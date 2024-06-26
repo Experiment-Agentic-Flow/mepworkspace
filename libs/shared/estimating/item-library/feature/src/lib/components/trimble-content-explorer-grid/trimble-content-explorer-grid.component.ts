@@ -116,14 +116,13 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.noDataText = this.translocoService.translateObject(
       'itemLibrary.trimbleContentExplorer.searchResults.noResultsText'
     );
-    this.gridOptions.showColumnLines = false;
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.headerFilter = {
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
     this.gridOptions.stateStoring = { enabled: false };
-    this.gridOptions.editing.allowUpdating = false;
+    this.gridOptions.editing.mode = 'cell';
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };
     this.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;

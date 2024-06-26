@@ -111,16 +111,12 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(grid.gridOptions.hoverStateEnabled).toBeTruthy();
     });
 
-    it('should not show column lines', () => {
-      expect(grid.gridOptions.showColumnLines).toBeFalsy();
-    });
-
     it('should not wrap word of grid results', () => {
       expect(grid.gridOptions.wordWrapEnabled).toBeFalsy();
     });
 
-    it('should not allow grid to edit the results', () => {
-      expect(grid.gridOptions.editing.allowUpdating).toBeFalsy();
+    it('should allow to edit grid cell', () => {
+      expect(grid.gridOptions.editing.mode).toEqual('cell');
     });
 
     it('should not show grid load panel', () => {

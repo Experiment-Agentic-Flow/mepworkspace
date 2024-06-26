@@ -1,4 +1,4 @@
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 export interface CalculateAssemblyPriceLaborRequest {
   assemblyQuantity?: number;
@@ -6,6 +6,11 @@ export interface CalculateAssemblyPriceLaborRequest {
   assemblyCount?: number;
   assemblyContents: [
     {
+      assemblyProperties?: {
+        itemFrequency: number; 
+        itemQuantity: number;
+        calculationBase: CalculationBaseType;
+      },
       discountMultiplier: number;
       quantity: number;
       unitPrice: number;
