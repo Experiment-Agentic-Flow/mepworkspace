@@ -1,5 +1,6 @@
 {
     "general":{
+        "cancel": "Cancel",
         "select": "Select",
         "showMore": "Show more",
         "countShow": "Showing {{current}} of {{total}}",
