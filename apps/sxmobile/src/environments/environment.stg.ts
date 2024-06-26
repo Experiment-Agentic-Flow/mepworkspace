@@ -21,7 +21,7 @@ export const environment: IEnvironment = {
   region: 'NA',
   showToasts: false,
   termsCommonTag: 'MEP-COMMON',
-  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_cxui_stg&response_type=code&redirect_uri=',
+  tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_sxmobile_stg&response_type=code&redirect_uri=',
   type: 'stg',
   features: {
     showBreadcrumbs: false,
