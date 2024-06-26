@@ -104,11 +104,6 @@ describe('FittingPrioritizationComponent', () => {
       expect(data).toEqual(systems);
     });
     expect(component.selectedSystem).toBe('system');
-    component.shapes$.subscribe((data) => {
-      data.forEach((shape, index) => {
-        expect(shape).toBe(shapes[index]);
-      });
-    });
     expect(component.selectedShape).toBe('shape1');
     component.fittingTypes$.subscribe((data) => {
       expect(data).toEqual(fittingTypes);
@@ -124,23 +119,6 @@ describe('FittingPrioritizationComponent', () => {
 
     // Assert
     expect(component.selectedSystem).toBe('');
-  });
-
-  it('should return add button object with the correct properties', () => {
-    // Assert
-    const spy = jest.spyOn(console, 'log');
-
-    // Act
-    const button = component.addButtonValues;
-    button.click();
-
-    // Assert
-    expect(button.name).toBe(GlobalConstants.AddComponentButton);
-    expect(button.width).toBe('100%');
-    expect(button.isBordered).toBeTruthy();
-    expect(button.imageSrc).toBe('assets/img/slide_add.png');
-    expect(typeof button.click).toBe('function');
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should not handle system change event', () => {
@@ -177,37 +155,6 @@ describe('FittingPrioritizationComponent', () => {
     expect(facade.getFittingTypes).toHaveBeenCalledWith(component.selectedSystem, component.selectedShape);
   });
 
-  it('should not handle shape change event', () => {
-    // Arrange
-    const event: DropdownItem = { value: undefined, previousValue: undefined};
-    component.selectedShape = 'shape 1';
-
-    // Act
-    component.onShapeChanged(event);
-
-    // Assert
-    expect(component.selectedShape).toBe('shape 1');
-  });
-
-  it('should handle shape change event', () => {
-    // Arrange
-    const event: DropdownItem = { value: 'shape 2', previousValue: undefined};
-    const fittingTypes = ['fittingType1', 'fittingType2'];
-
-    component.selectedSystem = 'system 1';
-    component.selectedShape = 'shape 1';
-    component.fittingTypes$ = of([]);
-
-    jest.spyOn(facade, 'getFittingTypes').mockReturnValue(of(fittingTypes));
-
-    // Act
-    component.onShapeChanged(event);
-
-    // Assert
-    expect(component.selectedShape).toBe('shape 2');
-    expect(facade.getFittingTypes).toHaveBeenCalledWith(component.selectedSystem, component.selectedShape);
-  });
-
   it('should not handle fitting type change event', () => {
     // Arrange
     const event: DropdownItem = { value: undefined, previousValue: undefined};
@@ -217,7 +164,7 @@ describe('FittingPrioritizationComponent', () => {
     component.onFittingTypeChanged(event);
 
     // Assert
-    expect(component.selectedFittingType).toBe('fittingType1');
+    expect(component.selectedFittingType).toBe('');
   });
 
   it('should handle fitting type change event', () => {
@@ -241,16 +188,14 @@ describe('FittingPrioritizationComponent', () => {
     component.selectedSystem = 'system 1';
     component.selectedShape = 'shape 1';
     component.selectedFittingType = 'fittingType1';
+    component.allFittings$ = of(fittings);
     component.fittingPrioritizationRows = [];
-
-    jest.spyOn(facade, 'getItems').mockReturnValue(of(fittings));
 
     // Act
     component.onFittingTypeChanged(event);
 
     // Assert
     expect(component.selectedFittingType).toBe('fittingType2');
-    expect(facade.getItems).toHaveBeenCalledWith(component.selectedSystem, component.selectedShape);
     expect(component.fittingPrioritizationRows.length).toBe(1);
   });
 

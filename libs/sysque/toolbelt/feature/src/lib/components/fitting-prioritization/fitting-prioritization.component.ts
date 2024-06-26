@@ -13,7 +13,6 @@ import { Observable, of } from 'rxjs';
 import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
-import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -45,6 +44,7 @@ export class FittingPrioritizationComponent implements OnInit {
   public systems$: Observable<SystemInfo[]>;
   public shapes$: Observable<{ shape: string; id: string }[]>;
   public fittingTypes$: Observable<string[]>;
+  public allFittings$: Observable<FittingPrioritization[]>;
 
   // The following variables are used to store the selected values
   public selectedSystem: string;
@@ -55,14 +55,8 @@ export class FittingPrioritizationComponent implements OnInit {
   public alertType: string;
   public warningMessage = '';
   public showWarning = false;
-  public alertHeight = 822;
-  public nonAlertHeight = 762;
-
-  //#endregion
-
-  //#region Private members
-
-  private allFittings$: Observable<FittingPrioritization[]>;
+  public alertHeight = 772;
+  public nonAlertHeight = 712;
 
   //#endregion
 
@@ -86,21 +80,6 @@ export class FittingPrioritizationComponent implements OnInit {
     this.initializeList();
   }
 
-  /**
-   * This method is used to get the values for the add component button
-   */
-  public get addButtonValues(): ITextButton<void> {
-    return {
-      name: GlobalConstants.AddComponentButton,
-      width: '100%',
-      isBordered: true,
-      imageSrc: 'assets/img/slide_add.png',
-      click: () => {
-        console.log('Button clicked');
-      },
-    };
-  }
-
   //#region Event handlers
 
   /**
@@ -119,21 +98,13 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // Get fitting types of the selected system and shape
     this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
-  }
 
-  /**
-   * Event handler for the shape changed event
-   * @param event - The event emitted by the shape dropdown
-   */
-  public onShapeChanged(event: DropdownItem): void {
-    // If the selected value is undefined, return
-    if (!event.value) return;
+    // Reset the selected fitting type and fitting prioritization rows
+    this.selectedFittingType = '';
+    this.fittingPrioritizationRows = [];
 
-    // Set the selected shape
-    this.selectedShape = event.value;
-
-    // Get fitting types of the selected system and shape
-    this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
+    // Get all fittings
+    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
   }
 
   /**
@@ -141,14 +112,19 @@ export class FittingPrioritizationComponent implements OnInit {
    * @param event - The event emitted by the fitting type dropdown
    */
   public onFittingTypeChanged(event: DropdownItem): void {
-    // If the selected value is undefined, return
-    if (!event.value) return;
+    // If the selected value is undefined, reset values and return
+    if (!event.value) {
+      // Reset the selected fitting type and fitting prioritization rows
+      this.selectedFittingType = '';
+      this.fittingPrioritizationRows = [];
+      return;
+    }
 
     // Set the selected fitting type
     this.selectedFittingType = event.value;
 
-    // Get fittings based on system, category and fitting type
-    this.getFittingPrioritizationRows();
+    // Filter the fittings based on the fitting type
+    this.getItemsBasedOnFittyngType();
   }
 
   //#endregion
@@ -228,7 +204,10 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   public revertChanges(): void {
     // If the user wants to revert the changes, the list of fittings will get back to the original order
-    this.getFittingPrioritizationRows();
+    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
+
+    // Filter the fittings based on the fitting type
+    this.getItemsBasedOnFittyngType();
   }
 
   /**
@@ -398,18 +377,20 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private getItemsBasedOnFittyngType(): void {
     this.fittingPrioritizationRows = [];
+    let countFittings = 1;
     
     // Get the fittings based on fitting type
     this.allFittings$.subscribe((fittings) => {
       fittings.forEach((item) => {
-        if (item.fittingType === this.selectedFittingType) {
+        if (this.getFittingTypeName(item.fittingType) === this.selectedFittingType) {
           this.fittingPrioritizationRows.push({
-            order: item.position,
+            order: countFittings.toString(),
             label: item.name,
             index: item.position,
             shape: item.shape,
             fittingType: item.fittingType,
           });
+          countFittings += 1;
         }
       });
     });
@@ -436,17 +417,6 @@ export class FittingPrioritizationComponent implements OnInit {
   }
 
   /**
-   * Get the fitting prioritization rows based on the fitting type
-   */
-  private getFittingPrioritizationRows(): void {
-    // Get all fittings
-    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
-
-    // Filter the fittings based on the fitting type
-    this.getItemsBasedOnFittyngType();
-  }
-
-  /**
    * Show alert message
    * @param message - The message to be shown in the alert
    * @param alertType - The type of the alert
@@ -468,6 +438,21 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private resetSelectedFittings(): void {
     this.fittingPrioritizationRows = this.fittingPrioritizationRows.map((fitting) => ({ ...fitting, selected: false }));
+  }
+
+  /**
+   * Get the matching fitting type name
+   * @param fittingType - The fitting type
+   * @returns - The matching fitting type name
+   */
+  private getFittingTypeName(fittingType: string): string {
+    return fittingType === GlobalConstants.JunctionBoxElbow
+      ? GlobalConstants.Elbow
+      : fittingType === GlobalConstants.JunctionBoxTee
+      ? GlobalConstants.Tee
+      : fittingType === GlobalConstants.JunctionBoxCross
+      ? GlobalConstants.Cross
+      : fittingType;
   }
 
   //#endregion
