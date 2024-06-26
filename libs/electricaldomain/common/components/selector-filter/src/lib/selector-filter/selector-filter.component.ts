@@ -41,8 +41,9 @@ export class SelectorFilterComponent<T> {
   }
 
   headerText(): string {
-    let selectedOptionsCount = this.filterOptions.options.filter(opt => opt.isSelected).length;
-    if (this.filterOptions.options.find(option => option.isSelected === true) !== undefined) {
+    let selectedOptions = this.filterOptions.options.filter(opt => opt.isSelected);
+    let selectedOptionsCount = selectedOptions ? selectedOptions.length : 0;
+    if (selectedOptions !== undefined && selectedOptionsCount !== 0) {
       return this.header + ' (' + selectedOptionsCount + ' ' + this.translocoService.translate("common.filter.selected") + ')';
     } else {
       return this.header;
