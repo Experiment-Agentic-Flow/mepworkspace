@@ -17,7 +17,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { EMPTY, Subject, of } from 'rxjs';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 
@@ -209,6 +209,34 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(2);
       expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(80);
     });
+
+    it('should reset the form when change the selected annotation', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            pointText: 'Text',
+            radius: 5,
+            opacity: 1,
+            strokeWidth: 8,
+            groupId: 'gid1',
+          },
+        ],
+      } as AnnotationGroup);
+
+      const selectedAnnotationIdsSubject = new Subject<string[]>();
+      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
+
+      createComponent();
+
+      component.ngOnInit();
+
+      jest.spyOn(component.updateAnnotationStyleForm, 'reset');
+
+      selectedAnnotationIdsSubject.next(['id_1']);
+
+      expect(component.updateAnnotationStyleForm.reset).toHaveBeenCalledWith({}, { emitEvent: false });
+    });
   });
 
   describe('ngAfterViewInit', () => {
@@ -226,18 +254,16 @@ describe('AnnotationStyleInputsComponent', () => {
         ],
       } as AnnotationGroup);
 
-      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
-      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
         radius: 10,
       });
 
-      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -265,18 +291,16 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
-      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
         pointText: 'Texty',
       });
 
-      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -303,18 +327,16 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
-      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
         linePattern: 1,
       });
 
-      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -339,18 +361,16 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
-      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
         strokeWidth: 15,
       });
 
-      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -375,18 +395,16 @@ describe('AnnotationStyleInputsComponent', () => {
           },
         ],
       } as AnnotationGroup);
-      const selectedAnnotationIdsSubject = new BehaviorSubject<string[]>(['id_1']);
-      annotationsFacade.selectedAnnotationIds$ = selectedAnnotationIdsSubject.asObservable();
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
         transparency: 80,
       });
 
-      selectedAnnotationIdsSubject.next(['other_id']);
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
@@ -417,7 +435,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.ngAfterViewInit();
 
       component.updateAnnotationStyleForm.patchValue({
@@ -751,7 +769,7 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, "updateAnnotationProperties");
+      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
       component.ngOnInit();
 
       component.onPointStyleChanged({ circleStyle: 'circle_style', symbolPointId: 'symbol_point_id' });
