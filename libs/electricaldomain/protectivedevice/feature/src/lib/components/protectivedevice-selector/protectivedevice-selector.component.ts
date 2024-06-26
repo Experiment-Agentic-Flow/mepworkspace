@@ -156,7 +156,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     else {
       responseOpts.forEach(opt => {
         let isSelected = selectedOpts.includes(opt.value);
-        filterOpts.options.push({ displayValue: opt.value, isSelected: isSelected, value: opt.value, count: opt.count})
+        filterOpts.options.push({ displayValue: opt.value, isSelected: isSelected, value: opt.value, count: opt.count })
       }
       );
     }
@@ -204,7 +204,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         break;
       case PdSelectorAction.ModifyManufacturerFilter:
         this.selectedManufacturerOpts = this.updateSelectedOptions(filterOpts);
-        if (this.selectedManufacturerOpts.length === 0){
+        if (this.selectedManufacturerOpts.length === 0) {
           this.selectedFamilyOpts = new Array<string>();
           this.selectedTypeOpts = new Array<string>();
           this.selectedProtectionOpts = new Array<string>();
@@ -212,14 +212,14 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         break;
       case PdSelectorAction.ModifyFamilyFilter:
         this.selectedFamilyOpts = this.updateSelectedOptions(filterOpts);
-        if (this.selectedFamilyOpts.length === 0){
+        if (this.selectedFamilyOpts.length === 0) {
           this.selectedTypeOpts = new Array<string>();
           this.selectedProtectionOpts = new Array<string>();
         }
         break;
       case PdSelectorAction.ModifyTypeFilter:
         this.selectedTypeOpts = this.updateSelectedOptions(filterOpts);
-        if (this.selectedTypeOpts.length === 0){
+        if (this.selectedTypeOpts.length === 0) {
           this.selectedProtectionOpts = new Array<string>();
         }
         break;
