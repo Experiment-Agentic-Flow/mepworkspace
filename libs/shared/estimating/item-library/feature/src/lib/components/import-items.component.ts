@@ -17,20 +17,31 @@ export class ImportItemsComponent {
   @Output() popupClosed: EventEmitter<boolean> = new EventEmitter();
 
   selectedFile: UploadFile;
+  importStatusMessage$: Observable<string>;
   invalidFileFormat = false;
-  importStatusTextKey$: Observable<string>;
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
       this.selectedFile = file;
     });
 
-    this.importStatusTextKey$ = this.importItemFacade.importStatus$.pipe(
-      map((status) =>
-        status === ImportItemsStatus.fileUploadCompleted
-          ? 'uploadingFile.messageProcessing'
-          : 'uploadingFile.messageUploading'
-      )
+    this.importStatusMessage$ = this.importItemFacade.importStatus$.pipe(
+      map((status) => {
+        let importStatusMessage = 'uploadingFile.messageUploading';
+
+        switch (status) {
+          case ImportItemsStatus.fileUploadCompleted:
+          case ImportItemsStatus.dataExtractionInProgress:
+          case ImportItemsStatus.dataExtractionCompleted:
+            importStatusMessage = 'uploadingFile.messageProcessing';
+            break;
+          default:
+            importStatusMessage = 'uploadingFile.messageUploading';
+            break;
+        }
+
+        return importStatusMessage;
+      })
     );
   }
 

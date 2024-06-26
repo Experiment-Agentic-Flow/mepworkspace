@@ -34,7 +34,7 @@
   </div>
   <div class="uploading-file-area" *ngIf="!!selectedFile">
     <div class="message">
-      {{ t(importStatusTextKey$ | async) }}
+      {{ t(importStatusMessage$ | async) }}
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
