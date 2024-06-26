@@ -1,7 +1,10 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
+import { TypicalsStateService } from '../application-services/typicals-state.service';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { switchMap, withLatestFrom } from 'rxjs';
 
 @Component({
   selector: 'mep-work-breakdown-quantity',
@@ -12,6 +15,7 @@ import { featureScopeFactory } from '../transloco.scope';
     TranslocoDirective,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
+    NgSelectModule
   ],
   providers: [
     {
@@ -23,7 +27,54 @@ import { featureScopeFactory } from '../transloco.scope';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalsWorkBreakdownQuantityComponent {
-
   workBreakdownStorageKey = 'typicals-panel';
+  wbsList: { id: string; name: string; }[];
 
+  companyWbsList: { id: string, name: string }[];
+
+  constructor(
+    private typicalsStateService: TypicalsStateService,
+    private translocoService: TranslocoService,
+  ) {
+
+    this.typicalsStateService.companySettings$
+      .pipe(
+        withLatestFrom(
+          this.typicalsStateService.selectedEstimate$,
+        ),
+        switchMap(([companySettings, selectedEstimate]) => {
+          const availableIndustry = [selectedEstimate.industry];
+          const companyCategories = this.typicalsStateService.getCompanyCategoriesWithoutTier(
+            companySettings.region,
+            availableIndustry
+          );
+          return companyCategories;
+        }),
+        withLatestFrom(this.typicalsStateService.estimateWbsTreeList$)
+      ).subscribe(([companyCategories, estimateWbsTreeList]) => {
+        this.companyWbsList = companyCategories.map((category) => ({
+          id: category.id,
+          name: category.name
+        })
+        );
+        const isEstimateWithCompanyWbs =
+          estimateWbsTreeList &&
+          estimateWbsTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id === wbs.id));
+
+        if (!isEstimateWithCompanyWbs) {
+          this.wbsList = estimateWbsTreeList.map((category) => ({
+            id: category.id,
+            name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+          }));
+        }
+        else {
+          this.wbsList = this.companyWbsList.map((category) => ({
+            id: category.id,
+            name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+          }));
+        }
+
+        this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
+      });
+  }
 }
