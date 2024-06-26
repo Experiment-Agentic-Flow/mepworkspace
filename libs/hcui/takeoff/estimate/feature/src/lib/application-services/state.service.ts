@@ -55,6 +55,7 @@ export abstract class StateService {
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract featureRecommendedTakeoff$: Observable<boolean>;
+  abstract featureAssemblyItemsEnhancements$: Observable<boolean>;
 
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
