@@ -63,9 +63,6 @@ export interface SelectionDevice {
   // Data about a device.
   deviceData: DeviceData;
 
-  // Specifies if the device has auto rating or not.
-  isAutoRating: boolean;
-
   // The rating.  
   rating: number;
 

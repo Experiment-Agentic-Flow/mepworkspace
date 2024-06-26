@@ -33,8 +33,6 @@ import { DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-acc
   ]
 })
 export class ProtectivedeviceCombinationComponent implements OnInit {
-  subscriptions: Subscription[] = []
-
   projectId: string;
   ownerId: string;
   locationId: string;
