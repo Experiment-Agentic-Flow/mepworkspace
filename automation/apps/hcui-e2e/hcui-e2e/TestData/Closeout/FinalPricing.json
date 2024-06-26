@@ -12,5 +12,33 @@
 	"GeneralExpense": "$25.58",
 	"ProjectTotal": "$469.58",
 	"TotalLaborHours": "999.900"
+  },
+   //Add adjustment in Rental Equipment final pricing page
+  {
+  "Adjustment": "5",
+	"Cost": "$305.18",
+	"ProjectTotal": "$749.18",
+	"TotalLaborHours": "999.900"
+  },
+  //Edit adjustment in Rental Equipment final pricing page
+  {
+  "Adjustment": "10",
+	"Cost": "$319.72",
+	"ProjectTotal": "$763.72",
+	"TotalLaborHours": "999.900"
+  },
+   //Add adjustment in Subcontractors final pricing page
+  {
+  "Adjustment": "5",
+	"Cost": "$6.75",
+	"ProjectTotal": "$450.75",
+	"TotalLaborHours": "999.900"
+  },
+  //Edit adjustment in Subcontractors final pricing page
+  {
+  "Adjustment": "10",
+	"Cost": "$7.07",
+	"ProjectTotal": "$451.07",
+	"TotalLaborHours": "999.900"
   }
 ]

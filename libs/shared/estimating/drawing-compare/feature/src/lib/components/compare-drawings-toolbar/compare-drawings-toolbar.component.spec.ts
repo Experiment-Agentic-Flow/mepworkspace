@@ -225,48 +225,59 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
-  describe('manual align Button', () => {
-    it('should not show the manualAlign button if in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = true;
-      fixture.detectChanges();
+  describe('manualAlignButton', () => {
+    const testCases: { isInManualAlignMode: boolean, result: boolean}[] = [
+      { isInManualAlignMode: false, result: true },
+      { isInManualAlignMode: true, result: false },
+    ];
 
-      const element = fixture.debugElement.query(By.css('#manualAlignButton'));
-      expect(element).toBeFalsy();
+    testCases.forEach((testCase) => {
+      it('should show the manualAlignButton button', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+        const component = fixture.componentInstance;
+        component.isInManualAlignMode = testCase.isInManualAlignMode;
+
+        fixture.detectChanges();
+
+        const element = fixture.debugElement.query(By.css('#manualAlignButton'));
+        expect(!!element).toBe(testCase.result);
+      });
     });
   });
 
   describe('saveOverlayButton', () => {
-    it('should show the saveOverlay button if not in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = false;
+    const testCases: { isInManualAlignMode: boolean, isInRealignMode: boolean, result: boolean}[] = [
+      { isInManualAlignMode: false, isInRealignMode: true, result: false },
+      { isInManualAlignMode: false, isInRealignMode: false, result: true },
+      { isInManualAlignMode: true, isInRealignMode: false, result: false },
+      { isInManualAlignMode: true, isInRealignMode: true, result: false },
+    ];
 
-      fixture.detectChanges();
+    testCases.forEach((testCase) => {
+      it('should show the saveOverlayButton button', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+        const component = fixture.componentInstance;
+        component.isInManualAlignMode = testCase.isInManualAlignMode;
+        component.isInRealignMode = testCase.isInRealignMode;
 
-      const element = fixture.debugElement.query(By.css('#saveOverlayButton'));
-      expect(element).toBeTruthy();
-    });
+        fixture.detectChanges();
 
-    it('should not show the saveOverlay button if in manual align mode', () => {
-      const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
-      const component = fixture.componentInstance;
-      component.isInManualAlignMode = true;
-
-      fixture.detectChanges();
-
-      const element = fixture.debugElement.query(By.css('#saveOverlayButton'));
-      expect(element).toBeFalsy();
+        const element = fixture.debugElement.query(By.css('#saveOverlayButton'));
+        expect(!!element).toBe(testCase.result);
+      });
     });
   });
 
   describe('copyAllAnnotationsButton', () => {
-    const testCases: { isInManualAlignMode: boolean, canCopyAllAnnotations: boolean, result: boolean}[] = [
-      { isInManualAlignMode: false, canCopyAllAnnotations: false, result: false },
-      { isInManualAlignMode: false, canCopyAllAnnotations: true, result: true },
-      { isInManualAlignMode: true, canCopyAllAnnotations: false, result: false },
-      { isInManualAlignMode: true, canCopyAllAnnotations: true, result: false },
+    const testCases: { isInManualAlignMode: boolean, isInRealignMode: boolean, canCopyAllAnnotations: boolean, result: boolean}[] = [
+      { isInManualAlignMode: false, isInRealignMode: false, canCopyAllAnnotations: false, result: false },
+      { isInManualAlignMode: false, isInRealignMode: false, canCopyAllAnnotations: true, result: true },
+      { isInManualAlignMode: true, isInRealignMode: false, canCopyAllAnnotations: false, result: false },
+      { isInManualAlignMode: true, isInRealignMode: false, canCopyAllAnnotations: true, result: false },
+      { isInManualAlignMode: false, isInRealignMode: true, canCopyAllAnnotations: false, result: false },
+      { isInManualAlignMode: false, isInRealignMode: true, canCopyAllAnnotations: true, result: false },
+      { isInManualAlignMode: true, isInRealignMode: true, canCopyAllAnnotations: false, result: false },
+      { isInManualAlignMode: true, isInRealignMode: true, canCopyAllAnnotations: true, result: false },
     ];
 
     testCases.forEach((testCase) => {
@@ -274,6 +285,7 @@ describe('CompareDrawingsToolbarComponent', () => {
         const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
         const component = fixture.componentInstance;
         component.isInManualAlignMode = testCase.isInManualAlignMode;
+        component.isInRealignMode = testCase.isInRealignMode;
         component.canCopyAllAnnotations = testCase.canCopyAllAnnotations;
 
         fixture.detectChanges();
@@ -314,6 +326,29 @@ describe('CompareDrawingsToolbarComponent', () => {
 
       const element = fixture.debugElement.query(By.css('#copyAllAnnotationsButton'));
       expect(element.nativeElement.textContent.trim()).toEqual('sharedDrawingCompareFeature.compareDrawingsToolbar.copyAnnotationsToNewVersionButton');
+    });
+  });
+
+  describe('realignDrawingsButton', () => {
+    const testCases: { isInManualAlignMode: boolean, isInRealignMode: boolean, result: boolean}[] = [
+      { isInManualAlignMode: false, isInRealignMode: true, result: true },
+      { isInManualAlignMode: false, isInRealignMode: false, result: false },
+      { isInManualAlignMode: true, isInRealignMode: false, result: false },
+      { isInManualAlignMode: true, isInRealignMode: true, result: false },
+    ];
+
+    testCases.forEach((testCase) => {
+      it('should show the realignDrawingsButton button', () => {
+        const fixture = TestBed.createComponent(CompareDrawingsToolbarComponent);
+        const component = fixture.componentInstance;
+        component.isInManualAlignMode = testCase.isInManualAlignMode;
+        component.isInRealignMode = testCase.isInRealignMode;
+
+        fixture.detectChanges();
+
+        const element = fixture.debugElement.query(By.css('#realignDrawingsButton'));
+        expect(!!element).toBe(testCase.result);
+      });
     });
   });
 });
