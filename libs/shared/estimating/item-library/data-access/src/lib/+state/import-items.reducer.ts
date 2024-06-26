@@ -59,7 +59,23 @@ const reducer = createReducer(
       estimatedTimeRemaining: undefined,
       importStatus: ImportItemsStatus.fileUploadCompleted,
     },
-  }))
+  })),
+  on(ImportItemsActions.dataExtractionInProgress, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: 15,
+      importStatus: ImportItemsStatus.dataExtractionInProgress,
+    },
+  })),
+  on(ImportItemsActions.dataExtractionCompleted, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: 30,
+      importStatus: ImportItemsStatus.dataExtractionCompleted,
+    },
+  })),
 );
 
 export function importItemsReducer(state: ImportItemsState | undefined, action: Action) {
