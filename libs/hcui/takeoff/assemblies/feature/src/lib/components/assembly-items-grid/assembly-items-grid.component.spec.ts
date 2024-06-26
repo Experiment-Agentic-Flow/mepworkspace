@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -12,6 +12,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { skip } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
 import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { TakeoffAssembliesFeatureStateServiceInterface as StateService } from '../../application-services/state.service';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
@@ -55,10 +56,15 @@ describe('AssemblyItemsGridComponent', () => {
     activeTakeoff$: of({} as any),
   });
 
+  const stateServiceStub = MockService(StateService, {
+    featureAssemblyItemsEnhancements$: of(false),
+  });
+
   const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'size' },
     base: { dataField: 'measureType' },
+    baseNew: { dataField: 'calculationBase' },
     howMany: { dataField: 'quantity' },
     howOften: { dataField: 'frequency' },
     totalQuantity: { dataField: 'totalQuantity' },
@@ -86,6 +92,7 @@ describe('AssemblyItemsGridComponent', () => {
           useFactory: () => assemblyItemsGridDefinitionStub,
         },
         { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
+        { provide: StateService, useFactory: () => stateServiceStub },  
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {
@@ -350,6 +357,8 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should set grid columns', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureAssemblyItemsEnhancements$ = of(false);
     TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
@@ -360,6 +369,23 @@ describe('AssemblyItemsGridComponent', () => {
     expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
     expect(component.gridOptions.columns[1].dataField).toEqual('size');
     expect(component.gridOptions.columns[2].dataField).toEqual('measureType');
+    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
+    expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
+    expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
+  });
+
+  it('should set grid columns - enhancements ff enabled', () => {
+    let stateService = TestBed.inject(StateService);
+    stateService.featureAssemblyItemsEnhancements$ = of(true);
+    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.gridOptions.columns).toBeTruthy();
+    expect(component.gridOptions.columns.length).toBe(6);
+    expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
+    expect(component.gridOptions.columns[1].dataField).toEqual('size');
+    expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
     expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
     expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
     expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
@@ -548,6 +574,146 @@ describe('AssemblyItemsGridComponent', () => {
       component.onSaving(event);
 
       expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('id1', ItemMeasureType.Count);
+    });
+
+    it('should call itemCalculationBaseChanged if an items calculationBase is changed', () => {
+      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
+      spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');
+      TestBed.inject(AssemblyItemsFacade);
+
+      let stateService = TestBed.inject(StateService);
+      stateService.featureAssemblyItemsEnhancements$ = of(true);
+      
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        cancel: false,
+        changes: [{ data: { calculationBase: CalculationBaseType.Count }, key: { assemblyItemId: 'id1' } }],
+      };
+      component.onSaving(event);
+
+      expect(assemblyItemsFacade.itemCalculationBaseChanged).toHaveBeenCalledWith('id1', CalculationBaseType.Count);
+    });
+  });
+
+  describe('onCellPrepared', () => {
+    it('should add "read-only-cell" class to cell element if calculationBase is "Absolute"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        column: {
+          dataField: 'frequency',
+        },
+        data: {
+          calculationBase: 'Absolute',
+        },
+        cellElement: {
+          classList: {
+            add: jasmine.createSpy('add'),
+            remove: jasmine.createSpy('remove'),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+
+      expect(event.cellElement.classList.add).toHaveBeenCalledOnceWith('read-only-cell');
+      expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
+    });
+
+    it('should remove "read-only-cell" class from cell element if calculationBase is not "Absolute"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        rowType: 'data',
+        column: {
+          dataField: 'frequency',
+        },
+        data: {
+          calculationBase: 'Count',
+        },
+        cellElement: {
+          classList: {
+            add: jasmine.createSpy('add'),
+            remove: jasmine.createSpy('remove'),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+
+      expect(event.cellElement.classList.add).not.toHaveBeenCalled();
+      expect(event.cellElement.classList.remove).toHaveBeenCalledOnceWith('read-only-cell');
+    });
+  });
+
+  describe('onEditingStart', () => {
+
+    it('should cancel editing if calculationBase is "Absolute" and column is "frequency"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        data: {
+          calculationBase: 'Absolute',
+        },
+        column: {
+          dataField: 'frequency',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(true);
+    });
+
+    it('should not cancel editing if calculationBase is not "Absolute"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        data: {
+          calculationBase: 'Count',
+        },
+        column: {
+          dataField: 'frequency',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(false);
+    });
+
+    it('should not cancel editing if column is not "frequency"', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const event = {
+        data: {
+          calculationBase: 'Absolute',
+        },
+        column: {
+          dataField: 'otherColumn',
+        },
+        cancel: false,
+      };
+
+      component.onEditingStart(event);
+
+      expect(event.cancel).toEqual(false);
     });
   });
 
