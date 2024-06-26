@@ -32,8 +32,6 @@ import { loader } from '../../transloco.scope';
   ]
 })
 export class ProtectivedeviceCombinationComponent implements OnInit {
-  subscriptions: Subscription[] = []
-
   projectId: string;
   ownerId: string;
   locationId: string;
