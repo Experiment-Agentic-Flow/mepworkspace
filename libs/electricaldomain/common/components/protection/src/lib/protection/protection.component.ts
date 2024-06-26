@@ -4,6 +4,7 @@ import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
 import { CircuitProtectionDeviceType, Ocpd } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
 import { loader } from '../transloco.scope';
+import { DeviceType, DeviceUseCase, VoltageLevel } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-electricaldomain-protection',
@@ -23,5 +24,6 @@ import { loader } from '../transloco.scope';
 })
 export class ProtectionComponent {
   @Input({ required: true }) ocpd!: Ocpd;
+  @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 }
