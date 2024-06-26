@@ -33,6 +33,9 @@ export interface GetFilteredRequest {
 
   // The protections that are included for the filtering process.
   protections: Array<string> | null | undefined;
+
+  // The use case for the device to pre-restrict the devices.
+  useCase: DeviceUseCase | null;
 }
 
 export interface FilterResponseOption<T>{
@@ -153,4 +156,34 @@ export interface GetDeviceRequest {
 
   // Id.
   id: DeviceDataId;
+}
+
+// A use case for the device being selected, this is used to pre-restrict the devices.
+export interface DeviceUseCase{
+  // The voltage level.
+  voltageLevel: VoltageLevel | null;
+
+  // The type of device.
+  deviceType: DeviceType | null;
+}
+
+// The type of device
+export enum DeviceType {
+  // An overcurrent protective device.
+  Ocpd,
+
+  // A residual current device.
+  Rcd,
+
+  // An arc fault detection device.
+  Afdd
+}
+
+// The voltage level.
+export enum VoltageLevel{
+  // The device is for low voltage
+  LowVoltage,
+
+  // The device is for high voltage
+  HighVoltage
 }

@@ -6,6 +6,7 @@ import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ng
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { loader } from '../transloco.scope';
+import { DeviceUseCase } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-electricaldomain-device',
@@ -29,6 +30,8 @@ export class DeviceComponent {
   @Input({ required: true }) deviceType!: CircuitProtectionDeviceType;
   @Input({ required: true }) isDeviceMandatory!: boolean;
   @Input({ required: true }) device!: ProtectiveDevice | null;
+  @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
+
 
   isDeviceAdded: boolean;
 
@@ -121,6 +124,7 @@ export class DeviceComponent {
   changeDevice(): void {
     this.navigationService.deviceCallerPath = `/pd/combination/${this.projectId}/${this.ownerId}/${this.locationId}`;
     this.navigationService.deviceType = this.deviceType;
+    this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
     this.router.navigate(['/pd/selector']);
   }
 }
