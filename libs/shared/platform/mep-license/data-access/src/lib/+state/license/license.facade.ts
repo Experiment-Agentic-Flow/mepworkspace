@@ -50,8 +50,9 @@ export class LicenseFacade {
   featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing));
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals));
-  
+
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
+
   newCustomerSelection(customer: Customer) {
     this.store.dispatch(LicenseActions.newCustomerSelection({ customer }));
   }
