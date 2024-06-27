@@ -66,10 +66,10 @@ export class ImportItemsEffects {
                 return ImportItemsActions.awaitingFileUpload();
               case ImportItemsStatus.fileUploadCompleted:
                 return ImportItemsActions.fileUploadCompleted();
-              case ImportItemsStatus.dataExtractionInProgress:
-                return ImportItemsActions.dataExtractionInProgress();
-              case ImportItemsStatus.dataExtractionCompleted:
-                return ImportItemsActions.dataExtractionCompleted();
+              case ImportItemsStatus.fileExtractionInProgress:
+                return ImportItemsActions.fileExtractionInProgress();
+              case ImportItemsStatus.fileExtractionCompleted:
+                return ImportItemsActions.fileExtractionCompleted();
               default:
                 return { type: 'NO_ACTION' };
             }

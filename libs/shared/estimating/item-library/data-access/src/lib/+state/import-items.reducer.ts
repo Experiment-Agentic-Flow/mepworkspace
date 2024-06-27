@@ -60,20 +60,20 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.fileUploadCompleted,
     },
   })),
-  on(ImportItemsActions.dataExtractionInProgress, (state) => ({
+  on(ImportItemsActions.fileExtractionInProgress, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       progressValue: 15,
-      importStatus: ImportItemsStatus.dataExtractionInProgress,
+      importStatus: ImportItemsStatus.fileExtractionInProgress,
     },
   })),
-  on(ImportItemsActions.dataExtractionCompleted, (state) => ({
+  on(ImportItemsActions.fileExtractionCompleted, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
       progressValue: 30,
-      importStatus: ImportItemsStatus.dataExtractionCompleted,
+      importStatus: ImportItemsStatus.fileExtractionCompleted,
     },
   })),
 );

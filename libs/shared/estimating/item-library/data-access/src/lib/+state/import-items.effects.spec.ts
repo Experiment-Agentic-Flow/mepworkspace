@@ -76,12 +76,24 @@ describe('ImportItemsEffects', () => {
   describe('listenToPricingUpdateEvents$', () => {
     [
       {
-        importStatus: ImportItemsStatus.awaitingFileUpload,
+        importStatus: undefined,
         action: { type: 'NO_ACTION' },
+      },
+      {
+        importStatus: ImportItemsStatus.awaitingFileUpload,
+        action: ImportItemsActions.awaitingFileUpload(),
       },
       {
         importStatus: ImportItemsStatus.fileUploadCompleted,
         action: ImportItemsActions.fileUploadCompleted(),
+      },
+      {
+        importStatus: ImportItemsStatus.fileExtractionInProgress,
+        action: ImportItemsActions.fileExtractionInProgress(),
+      },
+      {
+        importStatus: ImportItemsStatus.fileExtractionCompleted,
+        action: ImportItemsActions.fileExtractionCompleted(),
       },
     ].forEach((input) => {
       it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
