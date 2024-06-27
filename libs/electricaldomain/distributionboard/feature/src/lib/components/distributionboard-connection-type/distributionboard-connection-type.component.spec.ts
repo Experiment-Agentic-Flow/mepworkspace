@@ -1,13 +1,32 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DistributionboardConnectionTypeComponent } from './distributionboard-connection-type.component';
+import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { of } from 'rxjs';
 
 describe('DistributionboardConnectionTypeComponent', () => {
   let component: DistributionboardConnectionTypeComponent;
   let fixture: ComponentFixture<DistributionboardConnectionTypeComponent>;
 
+  let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
+    availableOptions: [
+      { available: true, displayValue: "AcThreePhaseNeutral", value: ElectricalConnectionType.AcThreePhaseNeutral, notAvailableReason: "" },
+      { available: true, displayValue: "AcThreePhase", value: ElectricalConnectionType.AcThreePhase, notAvailableReason: "" },
+      { available: true, displayValue: "AcSinglePhaseNeutral", value: ElectricalConnectionType.AcSinglePhaseNeutral, notAvailableReason: "" }
+    ],
+    available: true,
+    notAvailableReason: ''
+  }
+
+  let dbFacade: Partial<DistributionBoardFacade> = {
+    connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
+    connectionTypeOptions$: of(connectionTypeOptions)
+  }
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DistributionboardConnectionTypeComponent],
+      providers: [{provide: DistributionBoardFacade, useValue: dbFacade}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DistributionboardConnectionTypeComponent);
