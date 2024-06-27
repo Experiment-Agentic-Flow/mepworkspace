@@ -8,7 +8,7 @@ import { of } from 'rxjs';
 
 describe('AllJobsMenuService', () => {
   let licenseApi: LicenseApi;
-  
+
   const menuDefinitionStub = {
     allJobs() {
       return <Menu>{ id: 'menuAllJobs', link: '/allJobs' };
@@ -16,9 +16,9 @@ describe('AllJobsMenuService', () => {
   };
 
   beforeEach(() => {
-    licenseApi = MockService(LicenseApi);     
-    licenseApi.getFeatureFlagStatus = () => of(false);   
-    
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(false);
+
     TestBed.configureTestingModule({
       providers: [
         AllJobsMenuService,
@@ -26,15 +26,14 @@ describe('AllJobsMenuService', () => {
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
       ],
     });
-    
   });
 
-  it('should be created', () => {    
-     const subject = TestBed.inject(AllJobsMenuService);
-     expect(subject).toBeTruthy();
+  it('should be created', () => {
+    const subject = TestBed.inject(AllJobsMenuService);
+    expect(subject).toBeTruthy();
   });
 
-  it('should initialize allJobsMenu$ with an empty array when feature flag is false', () => {   
+  it('should initialize allJobsMenu$ with an empty array when feature flag is false', () => {
     const subject = TestBed.inject(AllJobsMenuService);
 
     subject.allJobsMenu$.subscribe((menu) => {
@@ -45,7 +44,7 @@ describe('AllJobsMenuService', () => {
   it('should return allJobs when have FF', () => {
     licenseApi.getFeatureFlagStatus = () => of(true);
     const subject = TestBed.inject(AllJobsMenuService);
-  
+
     const emissions = [];
     subject.allJobsMenu$.subscribe((v) => {
       emissions.push(v);
@@ -53,5 +52,4 @@ describe('AllJobsMenuService', () => {
 
     expect(emissions[0][0].id).toBe('menuAllJobs');
   });
-
 });

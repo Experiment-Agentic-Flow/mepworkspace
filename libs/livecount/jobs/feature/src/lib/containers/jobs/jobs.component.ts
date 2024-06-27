@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Injector } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
@@ -7,7 +7,7 @@ import { withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
-import { jobsPageConfigFactory } from './configuration/jobs-page-config-factory';
+import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { combineLatest } from 'rxjs';
 
 @Component({
@@ -17,8 +17,8 @@ import { combineLatest } from 'rxjs';
   providers: [
     {
       provide: JobsPageConfig,
-      useFactory: jobsPageConfigFactory,
-      deps: [ActivatedRoute],
+      useFactory: JobsPageConfigFactory,
+      deps: [ActivatedRoute, Injector],
     },
   ],
 })

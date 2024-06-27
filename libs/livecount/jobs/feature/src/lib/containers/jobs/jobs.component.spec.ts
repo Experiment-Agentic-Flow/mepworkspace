@@ -4,7 +4,7 @@ import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -13,20 +13,26 @@ import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
 import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
 import { JobsComponent } from './jobs.component';
+import { JobsPageConfig } from './configuration/jobs-page-config';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
   let fixture: ComponentFixture<JobsComponent>;
-  let jobsGridConfig: ProjectJobsPageConfig;
+  let projectJobsPageConfig: ProjectJobsPageConfig;
   let stateService: StateService;
 
   beforeEach(async () => {
-    jobsGridConfig = MockService(ProjectJobsPageConfig, {
-      options: {
-        columns: [],
-        toolbarOptions: {},
-      } as MEPGridOptions,
-    });
+    projectJobsPageConfig = MockService(
+      ProjectJobsPageConfig,
+      JSON.stringify({
+        options: {
+          columns: [{ name: 'name' } as MEPColumnOptions, { name: 'createdDate' } as MEPColumnOptions],
+          toolbarOptions: {},
+        } as MEPGridOptions,
+        showAllJobs: true,
+      })
+    );
 
     stateService = MockService(StateService, {
       allEstimates$: EMPTY,
@@ -39,18 +45,35 @@ describe('JobsComponent', () => {
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [RouterModule.forRoot([])],
+      imports: [
+        RouterModule.forRoot([]),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       declarations: [
         JobsComponent,
         MockComponent(EstimateGridComponent),
         MockComponent(ManageJobComponent),
         MockComponent(CopyJobComponent),
       ],
-      providers: [
-        { provide: StateService, useValue: stateService },
-        { provide: ProjectJobsPageConfig, useValue: jobsGridConfig },
-      ],
-    }).compileComponents();
+      providers: [{ provide: StateService, useValue: stateService }],
+    })
+      .overrideComponent(JobsComponent, {
+        set: {
+          providers: [
+            {
+              provide: JobsPageConfig,
+              useValue: projectJobsPageConfig,
+            },
+          ],
+        },
+      })
+      .compileComponents();
   });
 
   function createComponent() {
@@ -66,10 +89,11 @@ describe('JobsComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should set the gridOptions to the options from the jobsGridConfig', () => {
+    it('should set the gridOptions and showAllJobs from JobsPageConfig', () => {
       createComponent();
 
-      expect(component.gridOptions).toEqual(jobsGridConfig.gridOptions);
+      expect(component.gridOptions).toEqual(projectJobsPageConfig.gridOptions);
+      expect(component.showAllJobs).toEqual(projectJobsPageConfig.showAllJobs);
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {

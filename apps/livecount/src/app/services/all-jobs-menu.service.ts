@@ -14,7 +14,7 @@ export class AllJobsMenuService {
     this.allJobsMenu$ = this.licenseApi.getFeatureFlagStatus(FeatureFlags.LC_AllJobsPage).pipe(
       take(1),
       map((hasAllJobsPageFF) => {
-        return hasAllJobsPageFF ? [this.menuDefinition.allJobs()] : [];        
+        return hasAllJobsPageFF ? [this.menuDefinition.allJobs()] : [];
       })
     );
   }
