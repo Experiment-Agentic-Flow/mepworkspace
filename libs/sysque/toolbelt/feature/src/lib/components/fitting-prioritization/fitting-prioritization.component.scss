@@ -36,12 +36,28 @@
   align-self: stretch;
   gap: 28px;
   padding: 0px 18px;
-  width: 333px;
+  width: 360px;
   height: 32px;
 
   ::ng-deep .dx-dropdowneditor.dx-dropdowneditor-field-clickable, .dx-dropdowneditor.dx-dropdowneditor-field-clickable .dx-texteditor-input{
     border: transparent !important;
   }
+}
+
+.label-shape{
+  display: flex;
+  justify-content: center;
+  height: 30px;
+  width: 150px;
+  align-items: center;
+  flex-direction: column;
+  border-radius: 4px;
+  font-family: $primary-font;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 20px;
+  color: #a9a9a9; 
 }
 
 .fittings-list{
