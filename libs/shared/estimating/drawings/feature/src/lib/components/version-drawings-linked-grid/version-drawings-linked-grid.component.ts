@@ -37,9 +37,9 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     let change = changes.linkedDrawings as SimpleChange;
     if (this.gridOptions && change && change.previousValue !== change.currentValue) {
       this.gridOptions.dataSource = this.linkedDrawings;
-      if (this.focusedRow && ! this.linkedDrawings.find(ld => ld.currentDrawing.id == this.focusedRow.currentDrawing.id))
+      if (this.focusedRow && ! this.linkedDrawings.find(ld => ld.currentDrawing.id === this.focusedRow.currentDrawing.id))
         this.focusedRow = undefined;
-      if (this.hoveredRow && ! this.linkedDrawings.find(ld => ld.currentDrawing.id == this.hoveredRow.currentDrawing.id))
+      if (this.hoveredRow && ! this.linkedDrawings.find(ld => ld.currentDrawing.id === this.hoveredRow.currentDrawing.id))
         this.hoveredRow = undefined;
     }
     
@@ -68,38 +68,14 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     this.gridOptions.toolbarOptions.items = []; 
     this.gridOptions.height = '100%';
     //this.gridOptions.focusedRowEnabled = true;
-    this.gridOptions.onCellHoverChanged = (e) => this.onCellHoverChanged(e);
-    this.gridOptions.onFocusedRowChanged = (e) => this.onFocusedRowChanged(e);
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onCellHoverChanged = this.onCellHoverChanged.bind(this);
+    this.gridOptions.onFocusedRowChanged = this.onFocusedRowChanged.bind(this);
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged.bind(this);
   
     this.gridOptions.extensionMethods = createExtensionMethods(<VersionDrawingsLinkedGridExtensionMethods>{
-      unlinkDrawingsClicked: (event: { data: LinkedDrawingItem }) => this.onUnlinkDrawingsClicked(event),
+      unlinkDrawingsClicked: (event: { data: LinkedDrawingItem }) => this.onUnlinkDrawingsClicked(event.data),
     });
   }
-
-  onFocusedRowChanged(e: FocusedRowChangedEvent) {
-    this.updateFocusRow(e.row.data as LinkedDrawingItem)
-  }  
-
-  onSelectionChanged(e: SelectionChangedEvent) {
-    console.log("onSelectionChanged rowKey:" + e.selectedRowKeys[0] + "current:" + e.currentSelectedRowKeys[0]);  
-    this.updateFocusRow(e.selectedRowsData[0] as LinkedDrawingItem)
-  }
-    
-  updateFocusRow(focusedRow: LinkedDrawingItem) {
-    if (focusedRow) {
-      if (focusedRow != this.focusedRow) {
-        if (this.focusedRow && this.focusedRow != this.hoveredRow)
-          this.focusedRow.showUnlinkButton = false;
-
-        if (focusedRow && this.allowUnlinking)
-          focusedRow.showUnlinkButton = true;
-        
-        this.focusedRow = focusedRow;
-      } 
-    }          
-  }
-
 
   onCellHoverChanged(e: CellHoverChangedEvent) {
     const mouseOut = (e.eventType === 'mouseout');
@@ -118,8 +94,28 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     }
   }
 
-  onUnlinkDrawingsClicked(e: { data: LinkedDrawingItem }){
-    if (e.data?.showUnlinkButton) 
-      this.unlinkDrawingsClicked.emit(e.data);
+
+  onFocusedRowChanged(e: FocusedRowChangedEvent) {
+    this.updateFocusRow(e.row.data as LinkedDrawingItem)
+  }  
+
+  onSelectionChanged(e: SelectionChangedEvent) {
+    this.updateFocusRow(e.selectedRowsData[0] as LinkedDrawingItem)
+  }
+    
+  updateFocusRow(focusedRow: LinkedDrawingItem) {
+    if (focusedRow && focusedRow != this.focusedRow) {
+      if (this.focusedRow && this.focusedRow != this.hoveredRow)
+        this.focusedRow.showUnlinkButton = false;
+
+      if (this.allowUnlinking)
+        focusedRow.showUnlinkButton = true;
+      
+      this.focusedRow = focusedRow;
+    } 
+  }
+
+  onUnlinkDrawingsClicked(data: LinkedDrawingItem){
+    this.unlinkDrawingsClicked.emit(data);
   }
 }
