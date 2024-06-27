@@ -15,7 +15,7 @@ export const environment: IEnvironment = {
   licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  productId: '45b59d64-4284-48f5-9e74-5004e5c4da1e',
+  productId: 'd99f3d7d-b452-4fbb-82e7-1b507fe6bccd',
   production: false,
   redirectUrl: 'https://dev-sxui.trimbleplatform.ninja/login',
   region: 'NA',

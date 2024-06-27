@@ -15,7 +15,7 @@ export const environment: IEnvironment = {
   licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  productId: '034e1eb1-10c4-455a-a2fc-ed5fb532c84e',
+  productId: 'c521e721-2757-42f4-a17b-0a85e1a70d0d',
   production: true,
   redirectUrl: 'https://supplierxchange.trimble.com/login',
   region: 'NA',
