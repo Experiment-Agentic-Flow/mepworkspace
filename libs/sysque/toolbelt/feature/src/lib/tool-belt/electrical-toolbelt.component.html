@@ -64,7 +64,7 @@
               </div>
               <div class="item-label">{{ item.itemName }}</div>
               <!-- Nested item list -->
-              <div class="position-fixed pop-up-menu" *ngIf="selectedItem && selectedItem === item">
+              <div class="position-fixed pop-up-menu" [ngClass]="{'reporting-popup-menu' : isReportingDialog}" *ngIf="selectedItem && selectedItem === item">
                 <ul class="list-group">
                   <li
                     class="list-group-item list-item-left-control pl-0"

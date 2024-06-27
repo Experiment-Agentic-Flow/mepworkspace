@@ -111,13 +111,14 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     [When(@"the estimator locks the dimension annotation via the context menu")]
     public void WhenTheEstimatorLocksTheDimensionAnnotationViaTheContextMenu()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(85, 200)
       };
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Dimension", xyPointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption (85, 85, "lock");
     }
 
     [When(@"the estimator selects the dimension annotation")]

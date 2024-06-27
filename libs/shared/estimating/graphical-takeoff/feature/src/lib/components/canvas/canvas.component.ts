@@ -427,6 +427,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
             this.setCanvasViewPort();
           }
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.resetViewportCallback) {
+            this.setCanvasViewPort();
+          }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.saveLegendPositionCallBack) {
             this.saveLegendPosition(callbackEvent.data);
           }
