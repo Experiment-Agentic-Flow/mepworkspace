@@ -4,7 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { featureScopeFactory } from '../transloco.scope';
 import { TypicalsStateService } from '../application-services/typicals-state.service';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { switchMap, withLatestFrom } from 'rxjs';
+import { combineLatest, switchMap, withLatestFrom } from 'rxjs';
 
 @Component({
   selector: 'mep-work-breakdown-quantity',
@@ -37,11 +37,11 @@ export class TypicalsWorkBreakdownQuantityComponent {
     private translocoService: TranslocoService,
   ) {
 
-    this.typicalsStateService.companySettings$
+    combineLatest([
+      this.typicalsStateService.companySettings$,
+      this.typicalsStateService.selectedEstimate$,
+    ])
       .pipe(
-        withLatestFrom(
-          this.typicalsStateService.selectedEstimate$,
-        ),
         switchMap(([companySettings, selectedEstimate]) => {
           const availableIndustry = [selectedEstimate.industry];
           const companyCategories = this.typicalsStateService.getCompanyCategoriesWithoutTier(

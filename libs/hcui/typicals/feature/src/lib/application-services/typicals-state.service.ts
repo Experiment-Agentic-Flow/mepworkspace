@@ -9,6 +9,5 @@ export abstract class TypicalsStateService {
     abstract estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
     abstract selectedEstimate$: Observable<Estimate>;
     abstract companySettings$: Observable<CompanySettings>;
-    abstract featureHvacIndustry$: Observable<boolean>;
     abstract getCompanyCategoriesWithoutTier(region: WbsRegion, companyIndustries?: DiscriminatorIndustry[]): Observable<WbsTreeResponse[]>;
 }
