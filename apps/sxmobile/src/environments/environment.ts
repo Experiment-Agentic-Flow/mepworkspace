@@ -8,7 +8,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
   authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
-  consumerKey: '39ae41e4-03ef-45b0-bf58-367f9f69db1d',
+  consumerKey: '648ec034-8748-4b50-acf4-e14acc2f63ff',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
