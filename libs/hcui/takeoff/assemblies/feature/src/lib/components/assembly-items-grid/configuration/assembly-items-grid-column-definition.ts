@@ -190,7 +190,6 @@ export class AssemblyItemsGridDefinition {
   }
 
   baseNewCalculateDisplayValue(lineItem) {
-    // TODOSS - use backwards compatible approach - check if this is already handled somewhere else
     const calculationBase = lineItem.calculationBase;
     if (calculationBase === CalculationBaseType.Count) {
       return this.countCalculationBaseEntry.baseTranslation;

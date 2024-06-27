@@ -151,8 +151,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       if (items != undefined) {
         arrayLength = items.length;
         items.forEach(item => {
-          // TODOSS - what to do with items which don't have calculation base yet? - TODOSS check other places where this might be an issue
-          const calculationBase = this.getCalculationBase(item);
+          const calculationBase = item.calculationBase;
+
           if (calculationBase === CalculationBaseType.Count) {
             countItems++;
           } else if (calculationBase === CalculationBaseType.Length) {
@@ -164,7 +164,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       }
 
       if (absoluteItems === arrayLength) {
-        // TODOSS - all absolute assembly - check the behavior for this situation
+        // All absolute assembly - all flags will remain false 
       } else if (countItems === arrayLength || countItems + absoluteItems === arrayLength) {
         hasAllCountItems = true;
       } else if (lengthItems === arrayLength || lengthItems + absoluteItems === arrayLength) {
@@ -175,7 +175,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       hasSingleLengthItem = lengthItems === 1;
 
       // It is tricky to get the MEP grid to refresh lines that have not changed, which 
-      // is needed here.  So we determinine these cases ourselves and manually refesh.
+      // is needed here. So we determinine these cases ourselves and manually refesh.
       needRefresh = this.gridNeedsRefresh(items, hasSingleCountItem, hasSingleLengthItem, hasAllCountItems, hasAllLengthItems);
 
       this.hasSingleCountItem = hasSingleCountItem;
@@ -231,13 +231,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     if (this.featureAssemblyItemsEnhancements) {
       if (this.measureIsNotEditable() && dataField === "calculationBase") {
         const item: AssemblyItem = rowData;
-        const calculationBase = this.getCalculationBase(item);
+        const calculationBase = item.calculationBase;
 
-        if (calculationBase === CalculationBaseType.Count && this.takeoffHasCountMeasureType && this.hasSingleCountItem)
+        if (calculationBase === CalculationBaseType.Count && this.takeoffHasCountMeasureType && this.hasSingleCountItem) {
           disabled = true;
-        else if (calculationBase === CalculationBaseType.Length && this.takeoffHasLengthMeasureType && this.hasSingleLengthItem)
+        } else if (calculationBase === CalculationBaseType.Length && this.takeoffHasLengthMeasureType && this.hasSingleLengthItem) {
           disabled = true;
-        // TODOSS - handle all absolute assemblies
+        }
       }
     } else {
       if (this.measureIsNotEditable() && dataField === "measureType") {
@@ -323,11 +323,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     if (this.featureAssemblyItemsEnhancements) {
       if (this.measureIsNotEditable()) {
         // We should not allow the user to remove the last Count or Length item
-        const baselineCalculationBase = this.getCalculationBase(assemblyItem); // TODOSS - verify if this is still required since we handle it when the assembly is loaded
+        const baselineCalculationBase = assemblyItem.calculationBase;
         if (baselineCalculationBase === CalculationBaseType.Count || baselineCalculationBase === CalculationBaseType.Length) {
           let sameTypeItems = 0;
           for (let item of allItems) {
-            const currentCalculationBase = this.getCalculationBase(item); // TODOSS - verify if this is still required since we handle it when the assembly is loaded
+            const currentCalculationBase = item.calculationBase;
             if (currentCalculationBase === baselineCalculationBase) {
               sameTypeItems++;
             }
@@ -429,22 +429,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         this.selectedRow.next(undefined);
       }
     });
-  }
-
-  // TODOSS - partially duplicated in AssemblyCalculationService (with different type). Check if it possible to consolidate
-  getCalculationBase(assemblyItem: AssemblyItem): CalculationBaseType {
-    //Fallback to Length
-    let calculationBase = CalculationBaseType.Length;
-
-    if (assemblyItem.calculationBase) {
-      calculationBase = assemblyItem.calculationBase;
-    } else {
-      if (assemblyItem.measureType === ItemMeasureType.Count) {
-        calculationBase = CalculationBaseType.Count;
-      }
-    }
-
-    return calculationBase;
   }
 
   ngOnDestroy(): void {

@@ -19,7 +19,7 @@ export interface AssemblyTakeoffState {
   isExistingAssembly: boolean;
   isRecommendedAssembly: boolean;
   isCTAssemblyItemsEnhancementsEnabled: boolean;
-  isAllAbsoluteAssembly: boolean; // TODOSS - temporarily prevent saving all absolute assemblies in the db until proper support is added
+  isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
 }
 
 export const initialState: AssemblyTakeoffState = {
