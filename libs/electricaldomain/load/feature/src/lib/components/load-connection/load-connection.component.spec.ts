@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LoadConnectionComponent } from './load-connection.component';
-import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
