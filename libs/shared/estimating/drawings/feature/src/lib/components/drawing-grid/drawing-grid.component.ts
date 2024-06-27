@@ -29,6 +29,7 @@ import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -67,15 +68,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.stateService.enableTrimbleConnectProjects$,
     this.estimatesFacade.selectedEstimate$,
     this.stateService.selectedProject$,
+    this.projectsApi.deletedProjectsIds$,
   ]).pipe(
-    map(([enableTrimbleConnectProjects, selectedEstimate, selectedProject]) => {
+    map(([enableTrimbleConnectProjects, selectedEstimate, selectedProject, deletedProjects]) => {
       if (!enableTrimbleConnectProjects) {
         return AddDrawingsMode.UploadDrawings;
       }
       if (!selectedEstimate?.projectId || selectedEstimate.projectId === NO_PROJECT) {
         return AddDrawingsMode.AddDrawingsWithoutConnect;
       }
-      if (!selectedProject) {
+      if (!selectedProject || deletedProjects.includes(selectedProject.id)) {
         // known issue, project request popup does not appear for admins, they can get access via other means anyway
         return AddDrawingsMode.RequestProjectAccess;
       }
@@ -116,6 +118,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private translocoService: TranslocoService,
     private readonly stateService: StateService,
     private dialogService: MepDialogService,
+    private projectsApi: ProjectsApi,
     private router: Router
   ) {
     this.stateService.featureBatchDrawingVersioning$.subscribe((flag) => {
@@ -240,7 +243,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get selectedDrawings(): Drawing[] {
-    return this.drawings.filter(d => this.selectedDrawingIds.includes(d.id));
+    return this.drawings.filter((d) => this.selectedDrawingIds.includes(d.id));
   }
 
   createGridRowDrawings(
