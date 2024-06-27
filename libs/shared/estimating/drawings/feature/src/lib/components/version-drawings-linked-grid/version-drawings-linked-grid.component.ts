@@ -6,7 +6,6 @@ import { VersionDrawingsLinkedGridColumnDefinition } from './configuration/versi
 import { LinkedDrawingsCellTemplateComponent } from './templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 import { VersionDrawingsLinkedGridExtensionMethods } from './configuration/version-drawings-linked-grid-extension-methods';
 import { CellHoverChangedEvent, FocusedRowChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
-//import { LinkedDrawingsItemTemplateComponent } from '../version-drawings-linked-drawings/templates/linked-drawings-item-template/linked-drawings-item-template.component';
 
 @Component({
   selector: 'mep-version-drawings-linked-grid',
@@ -67,7 +66,6 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = []; 
     this.gridOptions.height = '100%';
-    //this.gridOptions.focusedRowEnabled = true;
     this.gridOptions.onCellHoverChanged = this.onCellHoverChanged.bind(this);
     this.gridOptions.onFocusedRowChanged = this.onFocusedRowChanged.bind(this);
     this.gridOptions.onSelectionChanged = this.onSelectionChanged.bind(this);
@@ -77,6 +75,7 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     });
   }
 
+  // We handle all hovering and selecting and displaying of the "Unlink" button here
   onCellHoverChanged(e: CellHoverChangedEvent) {
     const mouseOut = (e.eventType === 'mouseout');
 
@@ -93,7 +92,6 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
         this.hoveredRow.showUnlinkButton = true;
     }
   }
-
 
   onFocusedRowChanged(e: FocusedRowChangedEvent) {
     this.updateFocusRow(e.row.data as LinkedDrawingItem)
