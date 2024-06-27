@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   AnnotationPropertiesToUpdate,
@@ -23,7 +24,6 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class AnnotationsEffects {
@@ -572,7 +572,7 @@ export class AnnotationsEffects {
     )
   );
 
-  cloneAndUnlinkAnnotationsSuccess = createEffect(() =>
+  cloneAndUnlinkAnnotationsSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.cloneAndUnlinkAnnotationsSuccess),
       map(() => {

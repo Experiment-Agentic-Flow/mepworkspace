@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import * as SplitPrimaryDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import {
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
+import * as SplitPrimaryDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './split-window-drawing-update.orchestrator.effects';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroupSaveObject, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   let actions$;
@@ -45,7 +48,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   });
 
   describe('broadcastSaveAnnotationGroups$', () => {
-    it('should call AnnotationActions.saveAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups action ', () => {
+    it('should call AnnotationCommands.saveAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups action ', () => {
       const unlinkedGroupToDelete = {
         id: 'unlinked-group-to-delete-id-1',
         estimateLineItemId: undefined,
@@ -72,7 +75,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: AnnotationActions.saveAnnotationGroups(payload),
+        a: AnnotationCommands.saveAnnotationGroups(payload),
       });
 
       expect(effects.broadcastSaveAnnotationGroups$).toBeObservable(expected);

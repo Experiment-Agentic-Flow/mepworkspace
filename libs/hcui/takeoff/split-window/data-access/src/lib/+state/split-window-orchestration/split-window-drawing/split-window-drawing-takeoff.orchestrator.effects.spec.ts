@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingTakeoffOrchestratorEffects } from './split-window-drawing-takeoff.orchestrator.effects';
 
 describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
@@ -23,7 +23,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   });
 
   describe('broadcastSetCurrentAnnotationGroup$', () => {
-    it('should call AnnotationAction.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
+    it('should call AnnotationCommands.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
       actions$ = hot('a', {
         a: SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
           currentAnnotation: null,
@@ -31,7 +31,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: AnnotationActions.setCurrentAnnotationGroup(null),
+        a: AnnotationCommands.setCurrentAnnotationGroup(null),
       });
 
       expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);

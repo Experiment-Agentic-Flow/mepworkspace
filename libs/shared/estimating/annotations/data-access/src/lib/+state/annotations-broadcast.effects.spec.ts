@@ -1,18 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
-import { Action } from '@ngrx/store';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { AnnotationsBroadcastEffects } from './annotations-broadcast.effects';
-import * as AnnotationActions from './annotations.actions';
-import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
-import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AnnotationsBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -41,8 +40,8 @@ describe('AnnotationsBroadcastEffects', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
         AnnotationsBroadcastEffects,
@@ -61,7 +60,6 @@ describe('AnnotationsBroadcastEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-
   describe('broadcastDeleteTakeoffSuccess$', () => {
     it('should show delete success toast message on broadcastDeleteTakeoffSuccess action', () => {
       const successMessage = 'delete success message';
@@ -70,7 +68,7 @@ describe('AnnotationsBroadcastEffects', () => {
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: AnnotationCommands.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
       effects.broadcastDeleteTakeoffSuccess$.subscribe();
@@ -88,7 +86,7 @@ describe('AnnotationsBroadcastEffects', () => {
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+        a: AnnotationCommands.broadcastLinkAnnotationSuccess(
           'test-estimateLineItemId',
           'test-annotationGroupId',
           'test-description'
@@ -113,7 +111,7 @@ describe('AnnotationsBroadcastEffects', () => {
         { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
       ];
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds),
+        a: AnnotationCommands.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds),
       });
 
       effects.broadcastedUnlinkAnnotationSuccess$.subscribe();

@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { hot } from 'jasmine-marbles';
+import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './split-window-drawing-link-unlink.orchestrator.effects';
 
 describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
@@ -30,7 +30,7 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+        a: AnnotationCommands.broadcastLinkAnnotationSuccess(
           linkItem.estimateLineItemId,
           linkItem.annotationGroupId,
           linkItem.itemDescription

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';
 
 @Injectable()
 export class SplitWindowDrawingLinkUnlinkOrchestratorEffects {
