@@ -11,17 +11,17 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
-import { JobsGridConfig } from './configuration/jobs-grid-config';
+import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
 import { JobsComponent } from './jobs.component';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
   let fixture: ComponentFixture<JobsComponent>;
-  let jobsGridConfig: JobsGridConfig;
+  let jobsGridConfig: ProjectJobsPageConfig;
   let stateService: StateService;
 
   beforeEach(async () => {
-    jobsGridConfig = MockService(JobsGridConfig, {
+    jobsGridConfig = MockService(ProjectJobsPageConfig, {
       options: {
         columns: [],
         toolbarOptions: {},
@@ -48,7 +48,7 @@ describe('JobsComponent', () => {
       ],
       providers: [
         { provide: StateService, useValue: stateService },
-        { provide: JobsGridConfig, useValue: jobsGridConfig },
+        { provide: ProjectJobsPageConfig, useValue: jobsGridConfig },
       ],
     }).compileComponents();
   });
@@ -69,7 +69,7 @@ describe('JobsComponent', () => {
     it('should set the gridOptions to the options from the jobsGridConfig', () => {
       createComponent();
 
-      expect(component.gridOptions).toEqual(jobsGridConfig.options);
+      expect(component.gridOptions).toEqual(jobsGridConfig.gridOptions);
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {

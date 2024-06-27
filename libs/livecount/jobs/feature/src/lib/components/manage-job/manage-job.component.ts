@@ -77,7 +77,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.stateService.hasProjectsFeatureOnLC$
       .pipe(takeWhile(() => this.isAlive))
       .subscribe((isTrimbleConnectProjectsFeatureEnabled) => {
-        this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && (this.projectId === NO_PROJECT || !this.projectId);
+        this.isNoProjectSelected = isTrimbleConnectProjectsFeatureEnabled && this.projectId === NO_PROJECT;
       });
   }
 
