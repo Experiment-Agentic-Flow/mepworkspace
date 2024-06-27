@@ -15,7 +15,7 @@ import {
   TnEarthingSettingsOptions,
   TnFaultLevelRequest,
 } from '../../../../../common/data-access/src/lib/common.models';
-import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-access/src/lib/common.functions';
+import { isConnectionType3Phase, isThreePhase, isTnSystemEarthing, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
 import { SupplyFacade } from './supply.facade';
@@ -151,8 +151,8 @@ export class SupplyEffects {
           getFaultLevelsRequest = {
             type: action.typeOfFaultLevel,
             changedProperty: action.changedProperty,
-            phase: isThreePhase(supply!.phase!) ? 3 : 1,
-            nominalVoltage: isThreePhase(supply!.phase!)
+            phase: phaseCountFromConnectionType(supply!.connectionType!),
+            nominalVoltage: isConnectionType3Phase(supply!.connectionType!)
               ? supply!.nominalThreePhaseVoltage!
               : supply!.nominalSinglePhaseVoltage!,
             faultCurrent: supply!.phaseFaultLevels!.faultCurrent!,
@@ -175,8 +175,8 @@ export class SupplyEffects {
           getFaultLevelsRequest = {
             type: action.typeOfFaultLevel,
             changedProperty: action.changedProperty,
-            phase: isThreePhase(supply!.phase!) ? 3 : 1,
-            nominalVoltage: isThreePhase(supply!.phase!)
+            phase: phaseCountFromConnectionType(supply!.connectionType!),
+            nominalVoltage: isConnectionType3Phase(supply!.connectionType!)
               ? supply!.nominalThreePhaseVoltage!
               : supply!.nominalSinglePhaseVoltage!,
             faultCurrent: supply!.earthFaultLevels!.faultCurrent!,
@@ -256,7 +256,7 @@ export class SupplyEffects {
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
       withLatestFrom(this.supplyFacade.fetchedSupply$),
       switchMap(([[[action, projectId], supplyId], supply]) => {
-        if (isThreePhase(supply!.phase!)) {
+        if (isConnectionType3Phase(supply!.connectionType!)) {
           return [SupplyActions.update3PhaseVoltage({ voltage: supply!.nominalSinglePhaseVoltage! })];
         } else {
           return [
@@ -422,8 +422,8 @@ export class SupplyEffects {
       withLatestFrom(this.supplyFacade.fetchedSupply$),
       switchMap(([action, supply]) => {
         let faulLevelRequest: TnFaultLevelRequest = {
-          phase: supply!.phase!,
-          phaseNominalVoltage: isThreePhase(supply!.phase!)
+          phase: phaseCountFromConnectionType(supply!.connectionType!),
+          phaseNominalVoltage: isConnectionType3Phase(supply!.connectionType!)
             ? supply!.nominalThreePhaseVoltage!
             : supply!.nominalSinglePhaseVoltage!,
           tnEarthingSettings: supply!.tnEarthingSettings!,
