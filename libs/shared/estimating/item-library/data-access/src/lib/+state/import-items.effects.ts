@@ -64,6 +64,8 @@ export class ImportItemsEffects {
             switch (status) {
               case ImportItemsStatus.fileUploadCompleted:
                 return ImportItemsActions.fileUploadCompleted();
+              default:
+                return { type: 'NO_ACTION' };
             }
           })
         );
