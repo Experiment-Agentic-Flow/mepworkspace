@@ -4,7 +4,7 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
-import { Subject, combineLatest, of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
@@ -24,9 +24,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private originalItemId: string = null;
   private featureAssemblyItemsEnhancements = false;
 
-  // TODOSS - at the moment it is not possible to disable both length and count at the same time because of 
-  // how mep-takeoff-measure is coded. It is possible to disable one or the other but not both. Since changing that component
-  // might have side effects in other takeoff modes, it will be handled separately, together with the canvas on/off switch.
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
   );
