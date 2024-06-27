@@ -19,7 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
         public void LaunchContextMenu(int xCoord, int yCoord)
         {
-            _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(xCoord, yCoord);
+            _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(xCoord, yCoord);
             _canvasContextMenuPage.WaitForVisibilityOfCanvasContextMenu();
         }
 

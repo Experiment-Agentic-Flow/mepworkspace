@@ -91,6 +91,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
+  featureAssemblyItemsEnhancements$ = this.licenseFacade.featureAssemblyItemsEnhancements$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,

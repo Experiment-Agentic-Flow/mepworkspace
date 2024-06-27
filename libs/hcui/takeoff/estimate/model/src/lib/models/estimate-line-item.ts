@@ -1,5 +1,5 @@
 import { PriceOrigin } from './price-origin.enum';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType, CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { WbsMetadata } from '@hcworkspace/hcui/wbs/model';
 
@@ -62,6 +62,7 @@ export interface EstimateLineItem {
 export interface AssemblyProperties {
   itemFrequency?: number; // how often
   itemQuantity?: number; // how many
+  calculationBase?: CalculationBaseType; // base
 }
 
 export interface AnnotationProperties {

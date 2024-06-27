@@ -62,5 +62,13 @@
     >
       {{ t('copyAnnotationsToNewVersionButton') }}
     </button>
+
+    <button
+      *ngIf="!isInManualAlignMode && isInRealignMode"
+      id="realignDrawingsButton"
+      class="theme-button-primary"
+    >
+      {{ t('finishRealignButton') }}
+    </button>
   </div>
 </div>
