@@ -51,6 +51,7 @@
     "manualAlignAgainButton": "Manual Align Again",
     "nextButton": "Next",
     "finishButton": "Finish",
+    "finishRealignButton": "Realign Drawings",
     "versusAbbreviation": "vs"
   }
 }

@@ -19,9 +19,10 @@ export class DistributionboardCircuitlistComponent {
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
     this.circuits = distributionBoardFacade.circuits$; 
   }
-  convertPhaseToString(phase: CorePhase): string {
-    return phaseToString(phase);
-  }
+  // convertPhaseToString(phase: CorePhase): string {
+  //   return phaseToString(phase);
+  // }
+  
 }
 
 

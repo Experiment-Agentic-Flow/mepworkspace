@@ -21,5 +21,9 @@ export const fetchedPhaseFaultLevelsOptions = createSelector(getSupplyState, (st
 export const fetchedEarthFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.earthFaultLevels);
 export const phase = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.phase);
 
+export const connectionType = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.connectionType);
+export const connectionTypeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.connectionType);
+export const specificPhase = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.specificPhase);
+export const specificPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.specificPhase);
 // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
 // export const fetchedTnEarthingSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.tnEarthingSettings);

@@ -176,7 +176,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      PointCoords[] xyPointCoords = { new(85, 90) };
+      PointCoords[] xyPointCoords = { new(85, 87) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 
@@ -250,8 +250,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
     private void DrawBasicRectangleAnnotation()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-                         xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      RectangleCoords xyRecCoords = new(85, 85, 200, 200);
 
         _expectedRectangleData = _imperialRectangleData;
         _expectedStyleData = _defaultStyleData;
@@ -262,7 +261,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         _expectedStyleData = _customStyleData;
       }
 
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("Rectangle", xyRecCoords);
     }
   }
 }
