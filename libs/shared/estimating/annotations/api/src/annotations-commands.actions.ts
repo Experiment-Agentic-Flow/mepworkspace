@@ -39,7 +39,7 @@ export const broadcastSaveAnnotationGroupBySagaSuccess = createAction(
 export const cloneAndUnlinkAnnotationsSuccess = createAction('[Annotations API] Clone And Unlink Annotations Success');
 
 export const broadcastDeleteTakeoffSuccess = createAction(
-  '[Annotations Broadcast] Delete Takeoff Success',
+  '[Annotations API Broadcast] Delete Takeoff Success',
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
 
