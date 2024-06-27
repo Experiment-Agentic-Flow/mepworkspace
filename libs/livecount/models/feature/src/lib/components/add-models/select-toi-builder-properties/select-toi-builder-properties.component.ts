@@ -22,9 +22,11 @@ export class SelectToiBuilderPropertiesComponent {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.description`);
     this.warningMessage = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.warningMessage`);
   }
+  
   ngOnInit() {
     this.properties = this.selectedProperties;
   }
+
   cancel() {
     this.close.emit();
   }

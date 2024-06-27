@@ -45,6 +45,7 @@
     *ngIf="mapQuantitiesModalVisible"
     (close)="toggleMapQuantitiesModal()"
     (continue)="continueToAddToiBuilderProperties($event)"
+    [selectedProperties]="selectedProperties"
   ></mep-map-quantities>
   <mep-select-toi-builder-properties
     *ngIf="isSelectToiBuilderPropertiesModalVisible"

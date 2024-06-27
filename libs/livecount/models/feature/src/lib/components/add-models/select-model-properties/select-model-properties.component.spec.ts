@@ -66,7 +66,7 @@ describe('AddModelsComponent', () => {
     createComponent();
     component.properties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
     component.selectedProperties = ['Class,Tekla Common'];
-    component.onContinueToAddProperties();
+    component.onContinueToMapQuantities();
     expect(component.continue.emit).toHaveBeenCalledWith([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }]);
   })
 
