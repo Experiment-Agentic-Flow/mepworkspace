@@ -12,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { SymbolPointsService } from '../services/symbol-points.service';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsFacade } from './symbol-points.facade';
@@ -25,6 +25,7 @@ export class SymbolPointsEffects {
       ofType(SymbolPointsActions.loadSymbolPoints),
       switchMap(() => {
         return this.symbolPointsService.getAllIds().pipe(
+          filter((IdsResponse: DefaultSymbolPointIds) => IdsResponse.data && IdsResponse.data.length > 0),
           switchMap((IdsResponse: DefaultSymbolPointIds) => {
             return this.symbolPointsService.getByIds(IdsResponse.data).pipe(
               map((response: SymbolPoints) => SymbolPointsActions.loadSymbolPointsSuccess({ payload: response.data })),
@@ -121,7 +122,7 @@ export class SymbolPointsEffects {
     private symbolPointsFacade: SymbolPointsFacade,
     private symbolPointsService: SymbolPointsService,
     private toastService: ToastService,
-    private translocoService: TranslocoService,
+    private translocoService: TranslocoService
   ) {
     this.customerFacade.selectedCustomerId$.pipe(takeUntilDestroyed()).subscribe((customerSelectedId) => {
       if (customerSelectedId) {

@@ -76,6 +76,10 @@ describe('ImportItemsEffects', () => {
   describe('listenToPricingUpdateEvents$', () => {
     [
       {
+        importStatus: ImportItemsStatus.awaitingFileUpload,
+        action: { type: 'NO_ACTION' },
+      },
+      {
         importStatus: ImportItemsStatus.fileUploadCompleted,
         action: ImportItemsActions.fileUploadCompleted(),
       },

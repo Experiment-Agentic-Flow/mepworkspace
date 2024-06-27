@@ -7,8 +7,8 @@ import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SplitWindowTakeoffComponent } from './containers/split-window-takeoff/split-window-takeoff.component';
-import { HcuiTakeoffEstimateFeatureModule } from '../../../../estimate/feature/src/lib/hcui-takeoff-estimate-feature.module';
-import { featureScopeFactory } from '../../../../estimate/feature/src/lib/transloco.scope';
+import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
+import { featureScopeFactory } from './transloco.scope';
 
 export const splitWindowTakeoffRoutes: Route[] = [
   {
@@ -43,4 +43,4 @@ export const splitWindowTakeoffRoutes: Route[] = [
     },
   ],
 })
-export class HcuiSplitWindowFeatureModule {}
+export class HcuiTakeoffSplitWindowFeatureModule {}

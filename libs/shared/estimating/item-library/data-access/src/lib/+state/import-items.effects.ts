@@ -59,7 +59,7 @@ export class ImportItemsEffects {
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName === this.importItemsSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const statusUpdated$ = hub.on('statusUpdated').pipe(
+        const onStatusUpdated$ = hub.on('statusUpdated').pipe(
           map((status) => {
             switch (status) {
               case ImportItemsStatus.awaitingFileUpload:
@@ -70,11 +70,13 @@ export class ImportItemsEffects {
                 return ImportItemsActions.dataExtractionInProgress();
               case ImportItemsStatus.dataExtractionCompleted:
                 return ImportItemsActions.dataExtractionCompleted();
+              default:
+                return { type: 'NO_ACTION' };
             }
           })
         );
 
-        return merge(statusUpdated$, of(ngrxSignalr.startSignalRHub(hub)));
+        return merge(onStatusUpdated$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
