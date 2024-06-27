@@ -1,26 +1,63 @@
 import { Injectable } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { StateService } from '../application-services/state.service';
+import { take } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyCalculationService {
-  constructor() {}
+  private isAssemblyItemsEnhancementsEnabled: boolean;
+
+  constructor(
+    private stateService: StateService
+  ) {
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(take(1)).subscribe((isAssemblyItemsEnhancementsEnabled) => {
+      this.isAssemblyItemsEnhancementsEnabled = isAssemblyItemsEnhancementsEnabled;
+    });
+  }
 
   calculateTotal(
     estimateLineItem: EstimateLineItem,
     assemblyLength: number,
-    assemblyCount: number
+    assemblyCount: number,
   ) {
-    const isLengthItem = estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length;
+
+    let isLengthItem = estimateLineItem.measureType.toLowerCase() === ItemMeasureType.Length;
+
+    if (this.isAssemblyItemsEnhancementsEnabled) {
+      const calculationBase = this.getCalculationBase(estimateLineItem);
+      if (calculationBase === CalculationBaseType.Absolute) {
+        // The takeoff length or count doesn't influence the quantity
+        return estimateLineItem.quantity;
+      } else {
+        //Overwrite isLenghtItem if calculationBase is Count
+        isLengthItem = calculationBase === CalculationBaseType.Length;
+      }
+    }
+
     const assemblyLengthOrCount = (isLengthItem ? assemblyLength : assemblyCount) ?? 0;
 
     if (!estimateLineItem.assemblyProperties?.itemFrequency) {
-      //unsure if this existing code is the correct calculation buut left in for now for older assemblies
       return estimateLineItem.quantity * assemblyLengthOrCount;
     }
 
     return (assemblyLengthOrCount * (estimateLineItem.assemblyProperties?.itemQuantity ?? 1)) / estimateLineItem.assemblyProperties.itemFrequency;
+  }
+
+  getCalculationBase(assemblyItem: EstimateLineItem): CalculationBaseType {
+    //Fallback to Length
+    let calculationBase = CalculationBaseType.Length;
+
+    if (assemblyItem.assemblyProperties && assemblyItem.assemblyProperties.calculationBase) {
+      calculationBase = assemblyItem.assemblyProperties.calculationBase;
+    } else {
+      if (assemblyItem.measureType === ItemMeasureType.Count) {
+        calculationBase = CalculationBaseType.Count;
+      }
+    }
+
+    return calculationBase;
   }
 }

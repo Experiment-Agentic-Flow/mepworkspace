@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { Catalog, ContentItem } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from "guid-typescript";
@@ -28,6 +28,7 @@ export class AssemblyMapperService {
       assemblyItemId: Guid.create().toString(),
       catalog: assemblyItemContent.catalog,
       catalogNumber: assemblyItemContent.catalogNumber,
+      calculationBase: assemblyItemContent.assemblyItemCalculationBase,
       frequency: assemblyItemContent.assemblyItemFrequency,
       itemDescription: assemblyItemContent.itemDescription,
       itemId: assemblyItemContent.itemId,
@@ -57,6 +58,7 @@ export class AssemblyMapperService {
       estimateLineItemId: estimateLineItemId,
       assemblyItemId: Guid.create().toString(),
       catalog: lineItem.catalog,
+      calculationBase: lineItem.assemblyProperties?.calculationBase,
       frequency: lineItem.assemblyProperties?.itemFrequency,
       itemDescription: lineItem.itemDescription,
       itemId: lineItem.itemId,
@@ -83,6 +85,7 @@ export class AssemblyMapperService {
       assemblyProperties: {
         itemFrequency: assemblyItem.frequency,
         itemQuantity: assemblyItem.quantity,
+        calculationBase: assemblyItem.calculationBase,
       },
       catalog: assemblyItem.catalog as Catalog,
       catalogNumber: assemblyItem.catalogNumber,
@@ -126,6 +129,7 @@ export class AssemblyMapperService {
       assemblyItemId: item.id ?? Guid.create().toString(),
       catalog: item.catalog,
       catalogNumber: item.catalogNumber,
+      calculationBase: item.assemblyProperties?.calculationBase,  //calculation base
       frequency: item.assemblyProperties?.itemFrequency, //howOften
       frequencyManuallyChanged: false, 
       itemDescription: item.itemDescription,
