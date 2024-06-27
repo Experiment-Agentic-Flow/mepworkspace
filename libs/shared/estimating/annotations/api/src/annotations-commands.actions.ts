@@ -43,7 +43,6 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
 
-
 const allAnnotationCommands = union({
   saveAnnotationGroups,
   setCurrentAnnotationGroup,

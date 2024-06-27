@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { SplitWindowAuditTrailOrchestratorEffects } from './split-window-audit-trail.orchestrator.effects';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { MockService } from 'ng-mocks';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import { SplitWindowAuditTrailOrchestratorEffects } from './split-window-audit-trail.orchestrator.effects';
 
 describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   let actions$;
@@ -43,7 +43,7 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
-        a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
+        a: AnnotationCommands.cloneAndUnlinkAnnotationsSuccess(),
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();
@@ -56,7 +56,7 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
 
     it('should NOT publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isWindowDrawingDetached is false', () => {
       actions$ = hot('a', {
-        a: AnnotationActions.cloneAndUnlinkAnnotationsSuccess(),
+        a: AnnotationCommands.cloneAndUnlinkAnnotationsSuccess(),
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();

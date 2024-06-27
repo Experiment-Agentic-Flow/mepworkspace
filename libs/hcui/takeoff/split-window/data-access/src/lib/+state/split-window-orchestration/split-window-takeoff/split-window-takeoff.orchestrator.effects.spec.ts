@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
-import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffDetail, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -17,6 +14,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowTakeOffOrchestratorEffects } from './split-window-takeoff.orchestrator.effects';
 
 describe('SplitWindowTakeOffOrchestratorEffects', () => {
@@ -398,14 +397,14 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         annotations: [],
       } as AnnotationGroup;
       actions$ = hot('a', {
-        a: AnnotationActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+        a: AnnotationCommands.saveAnnotationGroupBySagaSuccess(annotationGroup),
       });
 
       effects.saveAnnotationGroupBySagaSuccess$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(annotationGroup)
+        AnnotationCommands.broadcastSaveAnnotationGroupBySagaSuccess(annotationGroup)
       );
     });
 
@@ -417,7 +416,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         annotations: [],
       } as AnnotationGroup;
       actions$ = hot('a', {
-        a: AnnotationActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+        a: AnnotationCommands.saveAnnotationGroupBySagaSuccess(annotationGroup),
       });
 
       effects.saveAnnotationGroupBySagaSuccess$.subscribe();

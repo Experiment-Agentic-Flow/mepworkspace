@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
-import { BehaviorSubject } from 'rxjs';
-import * as SpliWindowDrawingActions from '../split-window-drawing.actions';
-import * as SpliWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
+import * as SpliWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
+import * as SpliWindowDrawingActions from '../split-window-drawing.actions';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
 
 describe('SplitWindowDeleteOrchestratorEffects', () => {
   let actions$;
@@ -77,7 +77,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
   });
 
   describe('broadcastDeleteTakeoffFailure$', () => {
-    it('should call SharedGraphicalActions.restoreAnnotationGroupInCanvas', () => {
+    it('should call SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas', () => {
       const annotationGroupId = 'annotationGroupId1';
 
       actions$ = hot('a', {
@@ -85,7 +85,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: SharedGraphicalActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+        a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
       });
 
       expect(effects.broadcastDeleteTakeoffFailure$).toBeObservable(expected);
@@ -111,7 +111,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     it('should call SpliWindowDrawingActions.deleteTakeoffCompleted', () => {
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: AnnotationCommands.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
       });
 
       const expected = hot('a', {
@@ -137,7 +137,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledWith(
-        AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
+        AnnotationCommands.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
       );
     });
 

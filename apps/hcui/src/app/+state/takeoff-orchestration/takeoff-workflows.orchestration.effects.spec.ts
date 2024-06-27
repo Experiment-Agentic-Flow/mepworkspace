@@ -1,5 +1,5 @@
-import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 import { inject, TestBed } from '@angular/core/testing';
+import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -13,6 +13,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { EMPTY, Observable, of } from 'rxjs';
+import { TakeoffWorkflowsOrchestrationEffects } from './takeoff-workflows.orchestration.effects';
 
 describe('TakeoffWorkflowsOrchestrationEffects', () => {
   let actions$: Observable<any> = <any>{};
@@ -46,8 +47,8 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -116,7 +117,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return saveLineItemsBySagaSuccess, saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
+    it('should return saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -139,7 +140,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           a: EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: [estimateLineItem],
           }),
-          b: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+          b: AnnotationCommands.saveAnnotationGroupBySagaSuccess(annotationGroup),
         })
       );
     });
@@ -154,7 +155,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       } as AnnotationGroup;
 
       actions$ = hot('a', {
-        a: AnnotationsActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+        a: AnnotationCommands.saveAnnotationGroupBySagaSuccess(annotationGroup),
       });
 
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
