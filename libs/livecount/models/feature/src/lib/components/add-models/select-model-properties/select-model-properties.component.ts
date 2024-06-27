@@ -42,7 +42,7 @@ export class SelectModelPropertiesComponent {
     this.close.emit();
   }
 
-  onContinueToAddProperties() {
+  onContinueToMapQuantities() {
     const selectedModelProperties: PropertyInfo[] = this.selectedProperties.map(propertyId =>
       this.properties.find(property => property.id === propertyId)
     )

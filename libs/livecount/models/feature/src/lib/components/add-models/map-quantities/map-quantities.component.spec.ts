@@ -60,7 +60,7 @@ describe('MapQuantitiesComponent', () => {
     createComponent();
     const quantityField = { id: '1', name: 'quantityField1' };
     component.selectedQuantityFields = [quantityField];
-    component.deleteField(quantityField, {});
+    component.deleteField(quantityField.id);
     expect(component.selectedQuantityFields).toEqual([]);
     expect(component.showMessage).toBeTrue();
   });

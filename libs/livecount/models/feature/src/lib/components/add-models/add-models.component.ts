@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -29,6 +29,7 @@ export class AddModelsComponent {
   selectedItemTypes: string[] = [];
   selectedProperties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
+  mappedQuantities: QuantityMappingDetail[] = [];
   constructor(private modelsFacade: ModelsFacade) { }
 
   toggleAddModelModal() {
@@ -83,7 +84,8 @@ export class AddModelsComponent {
     this.toggleMapQuantitiesModal();
   }
 
-  continueToAddToiBuilderProperties() {
+  continueToAddToiBuilderProperties(mappedQuantities: QuantityMappingDetail[]) {
+    this.mappedQuantities = mappedQuantities;
     this.toggleMapQuantitiesModal();
     this.toggleSelectToiBuilderPropertiesModal();
   }
@@ -113,6 +115,7 @@ export class AddModelsComponent {
                 groupProperties: this.selectedToiBuilderProperties,
                 itemTypes: this.selectedItemTypes,
                 modelProperties: this.selectedProperties.map((property) => property.id),
+                quantityMappings: this.mappedQuantities,
               };
               this.modelsFacade.addModel(model);
             };
