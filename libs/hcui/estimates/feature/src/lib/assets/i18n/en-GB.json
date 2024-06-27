@@ -37,7 +37,7 @@
     "laborUnitNames": {
       "mcaaLabor": "MCAA Labour",
       "trimbleLabor": "Trimble Labour",
-      "necaNormal":"NECA Normal",
+      "necaNormal": "NECA Normal",
       "necaDifficult": "NECA Difficult",
       "necaVeryDifficult": "NECA Very Difficult"
     },
@@ -93,8 +93,8 @@
     "save": "Save",
     "create": "Create",
     "duplicateSuccess": "Estimate successfully duplicated",
-    "doNotCopy":"– Do not copy from Estimate –",
-    "createFromEstimate":"Create From Estimate"
+    "doNotCopy": "– Do not copy from Estimate –",
+    "createFromEstimate": "Create From Estimate"
   },
   "status": {
     "draft": "Draft",
@@ -111,10 +111,10 @@
   "requiredProject": "Project is required",
   "createNewProject": "Create New Project",
   "allEstimates": "All Estimates",
-  "estimateUnavailable": {
-    "title": "Estimate Unavailable",
-    "message": "This estimate cannot be opened. This could because its associated project was deleted in Trimble Connect.<br><br>You can either delete the estimate or <b>move the estimate to another project</b> by editing the estimate.",
+  "projectUnavailable": {
+    "title": "Project Unavailable",
+    "message": "The project of this estimate is no longer available because it has been deleted in Trimble Connect.<br><br>You can <b>move this estimate to another project</b> by editing the estimate.",
     "okButtonMessage": "OK, I understand"
   },
-  "notInvitedToProject":"Not Invited to Project"
+  "notInvitedToProject": "Not Invited to Project"
 }
