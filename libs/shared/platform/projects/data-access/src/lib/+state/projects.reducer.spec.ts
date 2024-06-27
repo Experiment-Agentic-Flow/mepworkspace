@@ -403,41 +403,32 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('getProjectFailure ', () => {
-    it('should add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is not found in the deletedProjectsIds list', () => {
+  describe('handleDeletedProject ', () => {
+    it('should add the projectId to the deletedProjectsIds list', () => {
       initialState.deletedProjectsIds = ['id1', 'id2'];
 
-      const action = ProjectsActions.getProjectFailure({
-        errorMessage: { error: { errorcode: 'PROJECT_DELETED' } },
-        projectId: 'id3',
-      });
+      const action = ProjectsActions.handleDeletedProject('id3');
       const newState = projectsReducer(initialState, action);
 
       expect(newState.deletedProjectsIds).toEqual(['id1', 'id2', 'id3']);
     });
 
-    it('should not add the projectId to the deletedProjectsIds list if PROJECT_DELETED error is received when retrieving the project from Connect and the projectId is found in the deletedProjectsIds list', () => {
-      initialState.deletedProjectsIds = ['id1', 'id2'];
+    it('should set the selectedProject and selectedProjectId with the selected project', () => {
+      initialState.selectedProjectId = undefined;
+      initialState.selectedProject = undefined;
 
-      const action = ProjectsActions.getProjectFailure({
-        errorMessage: { error: { errorcode: 'PROJECT_DELETED' } },
-        projectId: 'id1',
-      });
+      const expectedSelectedProject = {
+        id: '123456',
+        name: undefined,
+        rootId: undefined,
+        access: 'NO_ACCESS',
+      } as ProjectResponse;
+
+      const action = ProjectsActions.handleDeletedProject('123456');
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
-    });
-
-    it('should not add the projectId to the deletedProjectsIds list if  USER_NOT_IN_PROJECT error is received when retrieving the project from Connect', () => {
-      initialState.deletedProjectsIds = ['id1', 'id2'];
-
-      const action = ProjectsActions.getProjectFailure({
-        errorMessage: { error: { errorcode: 'USER_NOT_IN_PROJECT' } },
-        projectId: 'id3',
-      });
-      const newState = projectsReducer(initialState, action);
-
-      expect(newState.deletedProjectsIds).toEqual(['id1', 'id2']);
+      expect(newState.selectedProject).toEqual(expectedSelectedProject);
+      expect(newState.selectedProjectId).toEqual('123456');
     });
   });
 
