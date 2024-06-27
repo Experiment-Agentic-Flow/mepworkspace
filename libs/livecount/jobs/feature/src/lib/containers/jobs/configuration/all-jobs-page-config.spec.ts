@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AllJobsPageConfig } from './all-jobs-page-config';
 
 describe('AllJobsPageConfig', () => {
-  let service: AllJobsPageConfig;
+  let allJobsPageConfig: AllJobsPageConfig;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -19,11 +19,15 @@ describe('AllJobsPageConfig', () => {
       ],
       providers: [EstimateGridColumnDefinition],
     });
-    service = TestBed.inject(AllJobsPageConfig);
+    allJobsPageConfig = TestBed.inject(AllJobsPageConfig);
   });
 
   it('should be created', () => {
-    expect(service).toBeTruthy();
+    expect(allJobsPageConfig).toBeTruthy();
+  });
+
+  it('should have showAllJobs on true', () => {
+    expect(allJobsPageConfig.showAllJobs).toBeTrue();
   });
 
   it('should provide the right columns to All Jobs grid', () => {
