@@ -29,12 +29,10 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   @Input() id: any;
   @Input() selectedEstimateId: string;
-  @Input() set gridState(state: any) {
-    this._gridState = state;
-    this.setGridState();
-  }
 
+  @Input() gridState :any;
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
+  isRowSelected: boolean;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -53,6 +51,12 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     });
   }
 
+  ngOnChanges(changes: any) {
+    if (changes.gridState && !this.isRowSelected) {
+      this._gridState = changes.gridState.currentValue;
+      this.setGridState();
+    }
+  }
   ngAfterViewInit(): void {
     this.setGridState();
     this.elementGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
@@ -65,7 +69,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this._gridState);
-    this.elementGrid.dxGrid?.instance.refresh();
     this._gridState?.columns.forEach((col) => {
       this.elementGrid.dxGrid?.instance.columnOption(col.dataField, 'width', col.visibleWidth);
     });
@@ -109,15 +112,19 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private onSelectionChanged(e) {
-    this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
-    this.selectedRows.next(e.selectedRowsData || []);
+    // if (this.selectedRow && this.selectedRow?.parentId === null) return; // item grid selection changed and element grid selection cleared.
+    if (this.isRowSelected) {
+      // item grid selection changed and element grid selection cleared.
+      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
+      this.selectedRows.next(e.selectedRowsData || []);
+    }
   }
 
   onCellClick = (event: CellClickEvent) => {
     if (event) {
       let data = event.data;
       let column = event.column?.name;
-
+      this.isRowSelected = column === this.gridConfig.rowSelector;
       if (data) {
         let cellData = data[column];
         //emitted empty string in order to deselect the selected annotation on clicking away from the cell

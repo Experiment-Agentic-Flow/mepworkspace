@@ -74,6 +74,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
+  isRowSelected: boolean;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -272,7 +273,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private fetchTakeoffItemDetails() {
     let itemRowDetails: QuantityTakeoffItem;
-    if (this.selectedRow.parentId === null) {
+    if (this.selectedRow.parentId === null || !this.selectedRow.hasOwnProperty('parentId')) {
       itemRowDetails = this.selectedRow;
     } else {
       itemRowDetails = this.takeoffItems.items().find((item) => item.id === this.selectedRow.parentId);
@@ -315,8 +316,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private onSelectionChanged(e) {
-    this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
-    this.selectedRows.next(e.selectedRowsData || []);
+    if (this.isRowSelected) {
+      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
+      this.selectedRows.next(e.selectedRowsData || []);
+      this.isRowSelected = false;
+    }
   }
 
   private onContentReady = (event) => {
@@ -344,6 +348,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private currentGridState(gridState: any) {
+    //No changes in the grid state when row selector column is clicked
+    if (this.isRowSelected) return;
     if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {
       this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
         gridConfig: gridState,
@@ -408,7 +414,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     if (event) {
       let data = event.data;
       let column = event.column?.name;
-
+      this.isRowSelected = column === this.gridConfig.rowSelector;
       if (data) {
         let cellData = data[column];
         //emitted empty string in order to deselect the selected annotation on clicking away from the cell
