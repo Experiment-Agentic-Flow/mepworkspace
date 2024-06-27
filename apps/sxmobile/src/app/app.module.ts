@@ -19,6 +19,7 @@ import { EffectsModule } from "@ngrx/effects";
 import { StoreModule } from "@ngrx/store";
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
+import { metaReducers, reducers } from './+state/app.reducer';
 
 @NgModule({
   declarations: [AppComponent],
@@ -29,7 +30,15 @@ import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-s
     HttpClientModule,
     AppRoutingModule,
     RouterModule.forRoot([], {}),
-    StoreModule.forRoot({}, {}),
+    StoreModule.forRoot(reducers, {
+      metaReducers,
+      runtimeChecks: {
+        strictStateImmutability: true,
+        strictActionImmutability: true,
+        strictStateSerializability: false,
+        strictActionSerializability: false,
+      },
+    }),
     EffectsModule.forRoot([MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
