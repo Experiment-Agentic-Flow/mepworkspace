@@ -510,45 +510,53 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
 
-    const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-    ];
-
-    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
-
-    if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
-      const data = JSON.parse(event.newValue);
-      this.addFittingState = data;
-      this.fittingList$ = of(this.addFittingState.fittingList);
-      this.cdr.detectChanges();
-    }
-
-    if (systemActions.includes(event.key)) {
-      this.facade.updateSystemList();
-      this.systemInfo$ = this.facade.selectSystems();
-    }
-
-    if (categoryActions.includes(event.key)) {
-      this.storageEventListenerForCategories(event.key);
-    }
-
-    if (systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-      this.categoryList$ = of([]);
-      this.fittingList$ = of([]);
-      this.fittingList = [];
-    }
-
-    if (
-      event.key === GlobalConstants.CanExecutePasteLogic &&
-      event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()
-    ) {
-      this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-        this.copiedItemList = data;
-      });
-      this.onPasteEventLogic(this.copiedItemList);
+    switch (event.key) {
+      case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
+        const data = JSON.parse(event.newValue);
+        this.sysqueStateService.setElectricalState(data);
+        this.fittingList$ = of(this.addFittingState.fittingList);
+        this.cdr.detectChanges();
+        break;
+      case GlobalConstants.SYSTEM_CREATION_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventCreateSystem();
+        }
+        break;
+      case GlobalConstants.SYSTEM_DELETED_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventDeleteSystem();
+        }
+        break;
+      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventRenameSystem();
+        }
+        break;
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
+      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventDuplicateImportReorderedSystem();
+        }
+        break;
+      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
+      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
+      case GlobalConstants.CATEGORY_DELETED_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventListenerForCategories(event.key);
+        }
+        break;
+      case GlobalConstants.CanExecutePasteLogic:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.copyPasteService.duplicateItemList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+            this.copiedItemList = data;
+          });
+          this.onPasteEventLogic(this.copiedItemList);
+        }
+        break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        this.onCategoryChanged({ value: this.selectedCategory });
+        break;
     }
   }
 

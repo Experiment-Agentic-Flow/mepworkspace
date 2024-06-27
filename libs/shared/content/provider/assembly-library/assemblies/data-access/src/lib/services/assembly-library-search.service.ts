@@ -52,7 +52,7 @@ export class AssemblyLibrarySearchService {
       map((response) => {
         const searchResponse: AssemblyLibrarySearchResponse =
         {
-          totalItems: response ? response.itemCount : 0,
+          totalItems: response ? response.totalItems : 0,
           items: response ? response.items.map((item) => this.mapItemToAssembly(item)) : [],
         };
 
@@ -196,7 +196,12 @@ export class AssemblyLibrarySearchService {
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
       );
+      
+      //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
+      //Temporary fix until assemblyItem is updated to use calculationBase
+      //Overwrite calculationType with calculationBase retrived the assembly item
       if (this.featureAssemblyItemsEnhancements) {
+        lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
         lengthCountAssemblyComponent.catalog = Catalog.TopazComponent;
       }
       return lengthCountAssemblyComponent;
@@ -210,23 +215,28 @@ export class AssemblyLibrarySearchService {
     return components.map((component) => {
       // NOTE: This comment and the line that follows will be obsolete soon
       // As all assemblies in Assembly library are count, this needs to be count, regardless of it the component measure type is length
-      return this.convertContentListItemToAssemblyComponent(
+      let lengthCountAssemblyComponent = this.convertContentListItemToAssemblyComponent(
         contentListItems.find((x) => x.id === component.sourceId),
         component
       );
+
+      //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
+      //Temporary fix until assemblyItem is updated to use calculationBase
+      //Overwrite calculationType with calculationBase retrived the assembly item
+      lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
+
+      return lengthCountAssemblyComponent;
     });
   }
 
   convertContentListItemToAssemblyComponent(contentListItem: ContentListItem, item: LengthCountAssemblyComponent): LengthCountAssemblyComponent {
     return {
-      ...item,
+      source: item.source,
       sourceId: item.sourceId,
       componentId: item.sourceId,
       calculationType: item.calculationType,
       frequency: item.frequency,
       quantity: item.quantity,
-      //TODO: this will be used for get correct calculation type after the support for length/count will be enable 
-      //contentListItem.itemProps.measureType.toLowerCase() === ItemMeasureType.Count.toLowerCase() ? ItemMeasureType.Count : ItemMeasureType.Length,
       productName: contentListItem.description,
       productClass: contentListItem.itemProps.itemType,
       componentName: contentListItem.itemProps.size,
@@ -244,8 +254,8 @@ export class AssemblyLibrarySearchService {
           uomQuantity: contentListItem.itemProps.laborQuantity,
           laborValues: contentListItem.itemProps.laborValues,
         },
-      catalog: Catalog.ItemLibrary,
-    }
+        catalog: Catalog.ItemLibrary,
+    } as LengthCountAssemblyComponent;
   }
 
   getAssemblyDetail(assemblyId: string): Observable<AssemblyLibraryDetailResponse> {

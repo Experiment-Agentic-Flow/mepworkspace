@@ -23,6 +23,7 @@
     color: #ffffff;
     padding-top: 1px;
   }
+
   .stepper-layout {
     display: flex;
     flex-direction: row;
@@ -33,7 +34,7 @@
     height: 32px;
   }
 
-  .stepper-opacity{
+  .stepper-opacity {
     opacity: 0.5;
   }
 
@@ -60,4 +61,18 @@
     margin-right: 4px;
   }
 
+}
+
+::ng-deep .add-models-tag-box dx-tag-box div mep-chip .chip-container {
+  padding-left: 3px;
+  padding-right: 3px;
+  padding-top: 4.5px;
+
+  .colored-chip {
+    padding-bottom: 1px;
+
+    .clear-chip-btn {
+      margin: auto;
+    }
+  }
 }

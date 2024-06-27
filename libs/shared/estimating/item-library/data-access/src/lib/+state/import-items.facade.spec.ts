@@ -19,7 +19,13 @@ describe('ImportItemsFacade', () => {
   describe('selectedFile$', () => {
     it('should provide selected file from state', () => {
       const store = TestBed.inject(MockStore);
-      const selectedFile = { id: 'id-1', file: new File([''], 'filename'), progressValue: 0 };
+      const selectedFile = {
+        id: 'id-1',
+        file: new File([''], 'filename'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      };
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
       const subject = TestBed.inject(ImportItemsFacade);
@@ -37,9 +43,9 @@ describe('ImportItemsFacade', () => {
 
       const file = new File([''], 'filename');
       const subject = TestBed.inject(ImportItemsFacade);
-      subject.uploadFile(file);
+      subject.startImport(file);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.uploadFile({ file }));
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.startImport({ file }));
     });
   });
 

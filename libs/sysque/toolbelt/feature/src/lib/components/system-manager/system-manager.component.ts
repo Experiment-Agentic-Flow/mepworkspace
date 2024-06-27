@@ -238,12 +238,15 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
       : this.specificMenuSystems.find((system) => system.label === label).index;
 
     // The system for which the context menu is opened will be set as selected
-    this.allSystemsSelected ? this.toggleSelected(index) : this.toggleSelected(index);
+    this.toggleSelected(index);
 
     // Even if the context menu is closed, the system will remain selected
-    this.allSystemsSelected
-      ? (this.visibleInvisibleSystems.find((system) => system.label === label).selected = true)
-      : (this.specificMenuSystems.find((system) => system.label === label).selected = true);
+    const systems = this.allSystemsSelected ? this.visibleInvisibleSystems : this.specificMenuSystems;
+    const systemToSelect = systems.find((system) => system.label === label);
+
+    if (systemToSelect) {
+      systemToSelect.selected = true;
+    }
   }
 
   /**

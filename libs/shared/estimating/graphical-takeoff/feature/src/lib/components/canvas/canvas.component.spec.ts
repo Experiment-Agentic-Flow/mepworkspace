@@ -611,6 +611,28 @@ describe('CanvasComponent', () => {
     expect(window.console.log).toHaveBeenCalled();
   });
 
+  it('should set the viewport on resetViewportCallback', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.notify,
+      name: CANVAS_CALLBACK_NAME.resetViewportCallback,
+      data: '',
+    };
+    component.callbackDelegate(callback);
+    expect(component.notificationEvent.emit).toHaveBeenCalled();
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
+  });
+
+  it('should log to console if callback is not handled', () => {
+    const callback: CanvasCallback = {
+      type: CANVAS_CALLBACK_TYPE.other,
+      name: CANVAS_CALLBACK_NAME.resetViewportCallback,
+      data: '',
+    };
+    component.callbackDelegate(callback);
+
+    expect(window.console.log).toHaveBeenCalled();
+  });
+
   it('should call legend sort', () => {
     component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
     component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];

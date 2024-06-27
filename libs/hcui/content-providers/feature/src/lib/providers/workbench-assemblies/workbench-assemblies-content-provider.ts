@@ -105,11 +105,12 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           itemDescription: component.productName,
           itemType: component.productClass,
           manufacturerName: component.manufacturerName,
+          assemblyItemCalculationBase: component.calculationType,
           size: this.determineSize(component.componentName),
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: this.setMeasureType(component),
+          measureType: this.getMeasureType(component),
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
@@ -151,8 +152,8 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
-  private setMeasureType(component): string {
-    const measureType = component.measureType ?? component.calculationType;
-    return measureType ? measureType.toLowerCase() : 'count';
+  private getMeasureType(component): string {
+    return component.calculationType && component.calculationType.toLowerCase() === ItemMeasureType.Length 
+    ? ItemMeasureType.Length : ItemMeasureType.Count;
   }
 }

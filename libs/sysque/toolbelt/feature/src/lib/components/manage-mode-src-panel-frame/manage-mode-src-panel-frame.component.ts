@@ -319,40 +319,49 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
 
-    const systemActions = [
-      GlobalConstants.SYSTEM_CREATION_SUCCESS,
-      GlobalConstants.SYSTEM_DELETED_SUCCESS,
-      GlobalConstants.SYSTEM_RENAMED_SUCCESS,
-      GlobalConstants.SYSTEM_DUPLICATED_SUCCESS,
-    ];
-
-    const categoryActions = [GlobalConstants.CATEGORY_CREATION_SUCCESS, GlobalConstants.CATEGORY_RENAMED_SUCCESS];
-
-    const panelStates = [GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE];
-
-    if (panelStates.includes(event.key) && event.newValue !== event.oldValue) {
-      this.state = event.newValue && JSON.parse(event.newValue);
-      this.fittingList$ = of(this.state.fittingList);
-      this.cd.detectChanges();
-    }
-
-    if (systemActions.includes(event.key)) {
-      this.facade.updateSystemList();
-      this.systemInfo$ = this.facade.selectSystems();
-    }
-
-    if (categoryActions.includes(event.key)) {
-      this.storageEventListenerForCategories(event.key);
-    }
-
-    if (event && systemActions.includes(event.key) && event.key !== GlobalConstants.SYSTEM_CREATION_SUCCESS) {
-      this.categoryList$ = of([]);
-      this.fittingList$ = of([]);
-      this.fittingList = [];
-    }
-
-    if (event.key === GlobalConstants.CanExecutePasteLogic && event.newValue === 'true') {
-      this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
+    switch (event.key) {
+      case GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE:
+        this.state = event.newValue && JSON.parse(event.newValue);
+        this.fittingList$ = of(this.state.fittingList);
+        this.cd.detectChanges();
+        break;
+      case GlobalConstants.SYSTEM_CREATION_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventCreateSystem();
+        }
+        break;
+      case GlobalConstants.SYSTEM_DELETED_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventDeleteSystem();
+        }
+        break;
+      case GlobalConstants.SYSTEM_RENAMED_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventRenameSystem();
+        }
+        break;
+      case GlobalConstants.SYSTEM_DUPLICATED_SUCCESS:
+      case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
+      case GlobalConstants.REORDERED_SYSTEMS_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventDuplicateImportReorderedSystem();
+        }
+        break;
+      case GlobalConstants.CATEGORY_CREATION_SUCCESS:
+      case GlobalConstants.CATEGORY_RENAMED_SUCCESS:
+      case GlobalConstants.CATEGORY_DELETED_SUCCESS:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.storageEventListenerForCategories(event.key);
+        }
+        break;
+      case GlobalConstants.CanExecutePasteLogic:
+        if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
+          this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
+        }
+        break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        this.onCategoryChanged({ value: this.state.selectedCategory });
+        break;
     }
   }
 

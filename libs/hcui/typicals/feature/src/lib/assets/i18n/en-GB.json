@@ -4,5 +4,11 @@
     "create": "Create",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close"
+  },
+  "workBreakdown": {
+    "workBreakdownQuantity": "Work Breakdown and Quantity"
+  },
+  "typicalItems": {
+    "items": "Items"
   }
 }

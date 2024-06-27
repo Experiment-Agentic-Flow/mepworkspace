@@ -3,7 +3,7 @@ import { Store, select } from '@ngrx/store';
 
 import * as LoadActions from './load.actions';
 import * as LoadSelectors from './load.selectors';
-import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ElectricalConnectionType, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class LoadFacade {
@@ -32,10 +32,17 @@ export class LoadFacade {
   voltageDrop$ = this.store.pipe(select(LoadSelectors.voltageDrop));
   supplySecondaryV1Actual$ = this.store.pipe(select(LoadSelectors.supplySecondaryV1Actual));
   voltageDropLimitPercentage$ = this.store.pipe(select(LoadSelectors.voltageDropLimitPercentage));
+  connectionType$ = this.store.pipe(select(LoadSelectors.connectionType));
+  connectionTypeOptions$ = this.store.pipe(select(LoadSelectors.connectionTypeOpts));
 
+  /**@deprecated #Remove this method */
   updatePhase(phase: Phase) : void {
     console.log("Dispatching action setLoadPhase with phase:", phase);
     this.store.dispatch(LoadActions.setLoadPhase({phase}));
+  }
+
+  updateConnectionType(connectionType: ElectricalConnectionType): void {
+    this.store.dispatch(LoadActions.setConnectionType({ connectionType }));
   }
 
   updateUseGlobalLimit(useGlobalLimit: boolean): void {

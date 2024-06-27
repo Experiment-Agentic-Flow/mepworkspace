@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { GetCombinationRequest, GetFilteredRequest } from './protectivedevice.models';
+import { GetCombinationRequest, GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
+import { CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class ProtectivedeviceFacade {
@@ -14,7 +15,7 @@ export class ProtectivedeviceFacade {
    */
   loaded$ = this.store.pipe(select(ProtectivedeviceSelectors.loaded));
   getFilteredResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getFilteredResponse));
-  getCombinationResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getCombinationResponse));
+  ocpd$ = this.store.pipe(select(ProtectivedeviceSelectors.ocpd));
 
   getFiltered(getFilteredRequest: GetFilteredRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
@@ -22,5 +23,9 @@ export class ProtectivedeviceFacade {
 
   getCombination(getCombinationRequest: GetCombinationRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getCombination({ getCombinationRequest }));
+  }
+
+  getDevice(getDeviceRequest: GetDeviceRequest, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
+    this.store.dispatch(ProtectivedeviceActions.getDevice({ getDeviceRequest, deviceType, isAutoRating, rating}));
   }
 }
