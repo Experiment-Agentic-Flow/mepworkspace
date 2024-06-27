@@ -51,8 +51,6 @@ export class LicenseFacade {
 
   featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals));
   
-  featureAllJobsPage$ = this.featureFlagData$.pipe(map((data) => data.LC_AllJobsPage));
-
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 
   newCustomerSelection(customer: Customer) {
