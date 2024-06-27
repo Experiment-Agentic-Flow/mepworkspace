@@ -45,7 +45,6 @@ describe('CableConnectionComponent', () => {
   let cableFacade: Partial<CableFacade> = {
     fetchedEarthFaultDisconnectionTimeOptions$: of(efDiscTimeOpts),
     fetchedCable$: of(fetchedCable),
-    fetchedPhaseOptions$: of(phaseOpts),
     connectionTypeOptions$: of(connectionTypeOptions)
   }
 
