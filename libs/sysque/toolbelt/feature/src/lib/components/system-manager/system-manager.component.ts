@@ -17,7 +17,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, skip, take, takeUntil } from 'rxjs';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
@@ -455,13 +455,11 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public onImportClick(): void {
 
     // Browse the file and get the file path
-    this.systemManagerFacade.browseFile().pipe(take(1)).subscribe((response) => {
+    this.systemManagerFacade.browseFile().pipe(skip(1)).subscribe((response) => {
       // Check if the file path is invalid
       if (response === SystemManagerExportReturnCodes[SystemManagerExportReturnCodes.InvalidFileSelection]) {
         return;
       }
-
-      console.log('return-code', response);
 
       this.filePath = response;
       this.selectedFileName = response.split('\\').pop();
@@ -492,7 +490,6 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         );
       }
     });
-    
   }
 
   /**

@@ -15,7 +15,6 @@ import { Observable, from } from 'rxjs';
 export class ImportSystemsFacade implements IImportSystemsFacade {
   constructor(
     public backendService: BackendService,
-    public service: CallsService,
     private localStorageService: LocalStorageService
   ) {}
 
@@ -25,7 +24,7 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
 
   public windowResize(height: number, width: number): void {
     if (!!height && !!width) {
-      this.service.onWindowResize(height.toString(), width);
+      this.backendService.changeDialogDimensions(height, width);
     }
   }
 
