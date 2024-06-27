@@ -463,6 +463,7 @@ export class GlobalConstants {
   public static GetMainShape = 'GetMainShape';
   public static GetFittingTypes = 'GetFittingTypes';
   public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
+  public static GetFittingsBySystemAndFittingType = "GetFittingsBySystemAndFittingType";
   public static ReorderFittings = 'ReorderFittings';
   public static GetPatterns = 'GetPatterns';
 

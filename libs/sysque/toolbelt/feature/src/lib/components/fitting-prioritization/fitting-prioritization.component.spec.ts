@@ -33,7 +33,7 @@ describe('FittingPrioritizationComponent', () => {
   facade.getSystems = jest.fn().mockReturnValue(of([]));
   facade.getMainShape = jest.fn().mockReturnValue('');
   facade.getFittingTypes = jest.fn().mockReturnValue(of([]));
-  facade.getItems = jest.fn().mockReturnValue(of([]));
+  facade.getItemsBySystemAndFittingType = jest.fn().mockReturnValue(of([]));
   facade.reorderFittings = jest.fn().mockReturnValue(of(0));
 
   localStorage.setItem = jest.fn();
@@ -140,7 +140,6 @@ describe('FittingPrioritizationComponent', () => {
     const fittingTypes = ['fittingType1', 'fittingType2'];
     
     component.selectedSystem = 'system 1';
-    component.shapes$ = of([]);
     component.fittingTypes$ = of([]);
 
     jest.spyOn(facade, 'getMainShape').mockReturnValue(shapes);
@@ -188,8 +187,9 @@ describe('FittingPrioritizationComponent', () => {
     component.selectedSystem = 'system 1';
     component.selectedShape = 'shape 1';
     component.selectedFittingType = 'fittingType1';
-    component.allFittings$ = of(fittings);
     component.fittingPrioritizationRows = [];
+
+    jest.spyOn(facade, 'getItemsBySystemAndFittingType').mockReturnValue(of(fittings));
 
     // Act
     component.onFittingTypeChanged(event);
@@ -354,7 +354,7 @@ describe('FittingPrioritizationComponent', () => {
     component.fittingPrioritizationRows = fittings;
 
     // Act
-    const result = component.getRowClass({ index: '1', selected: true });
+    const result = component.getRowClass({ order: '1', selected: true });
 
     // Assert
     expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_SELECTED);
@@ -374,7 +374,7 @@ describe('FittingPrioritizationComponent', () => {
     component.fittingPrioritizationRows = fittings;
 
     // Act
-    const result = component.getRowClass({ index: '1', selected: false });
+    const result = component.getRowClass({ order: '1', selected: false });
 
     // Assert
     expect(result).toBe(GlobalConstants.BANDED_BACKGROUND_UNSELECTED);
@@ -401,7 +401,7 @@ describe('FittingPrioritizationComponent', () => {
     component.fittingPrioritizationRows = fittings;
 
     // Act
-    const result = component.getRowClass({ index: '2', selected: true });
+    const result = component.getRowClass({ order: '2', selected: true });
 
     // Assert
     expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_SELECTED);
@@ -428,7 +428,7 @@ describe('FittingPrioritizationComponent', () => {
     component.fittingPrioritizationRows = fittings;
 
     // Act
-    const result = component.getRowClass({ index: '2', selected: false });
+    const result = component.getRowClass({ order: '2', selected: false });
 
     // Assert
     expect(result).toBe(GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED);
@@ -452,17 +452,16 @@ describe('FittingPrioritizationComponent', () => {
     ];
 
     component.selectedSystem = 'system 1';
-    component.selectedShape = 'shape 1';
     component.selectedFittingType = 'fittingType1';
     component.fittingPrioritizationRows = [];
 
-    jest.spyOn(facade, 'getItems').mockReturnValue(of(fittings));
+    jest.spyOn(facade, 'getItemsBySystemAndFittingType').mockReturnValue(of(fittings));
 
     // Act
     component.revertChanges();
 
     // Assert
-    expect(facade.getItems).toHaveBeenCalledWith(component.selectedSystem, component.selectedShape);
+    expect(facade.getItemsBySystemAndFittingType).toHaveBeenCalledWith(component.selectedSystem, component.selectedFittingType);
     expect(component.fittingPrioritizationRows.length).toBe(1);
   });
 
@@ -524,7 +523,7 @@ describe('FittingPrioritizationComponent', () => {
     component.selectedFittingType = 'fittingType1';
     component.fittingPrioritizationRows = [];
 
-    jest.spyOn(facade, 'getItems').mockReturnValue(of(fittings));
+    jest.spyOn(facade, 'getItemsBySystemAndFittingType').mockReturnValue(of(fittings));
     jest.spyOn(facade, 'reorderFittings').mockReturnValue(FittingPrioritizationReturnCodes.Failed);
     jest.spyOn(component, 'onDismissClick');
     

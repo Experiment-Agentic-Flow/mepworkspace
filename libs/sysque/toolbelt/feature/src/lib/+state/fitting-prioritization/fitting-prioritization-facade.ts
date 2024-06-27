@@ -46,8 +46,8 @@ export class FittingPrioritizationFacade implements IFittingPrioritizationFacade
     return of(result as string[]);
   }
 
-  public getItems(systemName: string, shape: string): Observable<FittingPrioritization[]> {
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemAndShape, [systemName, shape]);
+  public getItemsBySystemAndFittingType(system: string, fittingType: string): Observable<FittingPrioritization[]>{
+    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemAndFittingType, [system, fittingType]);
     return of(result as FittingPrioritization[]);
   }
 

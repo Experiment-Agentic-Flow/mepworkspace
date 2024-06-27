@@ -41,9 +41,7 @@ export class FittingPrioritizationComponent implements OnInit {
 
   // The following observables are used to get the data from the backend
   public systems$: Observable<SystemInfo[]>;
-  public shapes$: Observable<{ shape: string; id: string }[]>;
   public fittingTypes$: Observable<string[]>;
-  public allFittings$: Observable<FittingPrioritization[]>;
 
   // The following variables are used to store the selected values
   public selectedSystem: string;
@@ -101,9 +99,6 @@ export class FittingPrioritizationComponent implements OnInit {
     // Reset the selected fitting type and fitting prioritization rows
     this.selectedFittingType = '';
     this.fittingPrioritizationRows = [];
-
-    // Get all fittings
-    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
   }
 
   /**
@@ -184,14 +179,14 @@ export class FittingPrioritizationComponent implements OnInit {
    * @param fittingVm - The row for which the class is needed
    * @returns - The class for the row
    */
-  public getRowClass(fittingVm: { index: string; selected: boolean }): string {
-    const position = this.getPosition(fittingVm.index);
+  public getRowClass(fittingVm: { order: string; selected: boolean }): string {
+    const position = parseInt(fittingVm.order)
 
-    if (position % 2 !== 0 && fittingVm.selected) {
+    if (position % 2 === 0 && fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
-    } else if (position % 2 !== 0 && !fittingVm.selected) {
+    } else if (position % 2 === 0 && !fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
-    } else if (position % 2 === 0 && fittingVm.selected) {
+    } else if (position % 2 !== 0 && fittingVm.selected) {
       return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
       return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
@@ -202,9 +197,6 @@ export class FittingPrioritizationComponent implements OnInit {
    * Revert the changes made in the order of the fittings
    */
   public revertChanges(): void {
-    // If the user wants to revert the changes, the list of fittings will get back to the original order
-    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
-
     // Filter the fittings based on the fitting type
     this.getItemsBasedOnFittyngType();
   }
@@ -246,7 +238,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.fittingPrioritizationRows.forEach((fitting) => {
       items.push({
         name: fitting.label,
-        position: fitting.order,
+        position: fitting.index,
         shape: fitting.shape,
         fittingType: fitting.fittingType,
       });
@@ -344,15 +336,6 @@ export class FittingPrioritizationComponent implements OnInit {
   }
 
   /**
-   * Get the position of the fitting in the list
-   * @param index - The index of the fitting
-   * @returns - The position of the fitting in the list
-   */
-  private getPosition(index: string): number {
-    return this.fittingPrioritizationRows.findIndex((system) => system.index === index);
-  }
-
-  /**
    * Initialize the list of systems, shapes, fitting types and items
    */
   private initializeList(): void {
@@ -382,7 +365,7 @@ export class FittingPrioritizationComponent implements OnInit {
     let countFittings = 1;
     
     // Get the fittings based on fitting type
-    this.allFittings$.subscribe((fittings) => {
+    this.facade.getItemsBySystemAndFittingType(this.selectedSystem, this.selectedFittingType).subscribe((fittings) => {
       fittings.forEach((item) => {
         if (this.getFittingTypeName(item.fittingType) === this.selectedFittingType) {
           this.fittingPrioritizationRows.push({
