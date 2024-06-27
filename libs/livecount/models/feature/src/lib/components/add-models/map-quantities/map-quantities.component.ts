@@ -35,6 +35,7 @@ export class MapQuantitiesComponent {
 
   onContinue() {
     const quantityMappingDetails: QuantityMappingDetail[] = Object.keys(this.mappedQuantities)
+      .filter(key => this.mappedQuantities[key].length > 0)
       .map(key => ({
         quantityName: key as MappingQuantities,
         mappingFields: this.mappedQuantities[key],
@@ -46,6 +47,12 @@ export class MapQuantitiesComponent {
   addQuantityFields(selectedFields: QuantityField[]) {
     this.selectedQuantityFields = selectedFields;
     this.showMessage = this.selectedQuantityFields.length < 1;
+
+    Object.keys(this.mappedQuantities).forEach(key => {
+      if (!this.selectedQuantityFields.some(field => field.id === key)) {
+        delete this.mappedQuantities[key];
+      }
+    })
   }
 
   deleteField(quantityFieldId: string) {
@@ -54,17 +61,9 @@ export class MapQuantitiesComponent {
     this.showMessage = this.selectedQuantityFields.length < 1;
   }
 
-  onValueChange(value: string[], quantityFieldId: string) {
-    this.mappedQuantities[quantityFieldId] = value;
-  }
-
   onTagRemoval(quantityPropertyId: string, quantityFieldId: string) {
     if (this.mappedQuantities[quantityFieldId]) {
       this.mappedQuantities[quantityFieldId] = this.mappedQuantities[quantityFieldId].filter((item) => item !== quantityPropertyId);
-    }
-
-    if (this.mappedQuantities[quantityFieldId].length === 0) {
-      delete this.mappedQuantities[quantityFieldId];
     }
   }
 }
