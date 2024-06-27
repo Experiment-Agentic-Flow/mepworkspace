@@ -39,16 +39,14 @@
               id="estimateName"
               data-product-input="estimateName"
               class="theme-input input-with-clear"
-              [class.invalid]="
-                showErrorForInvalidEstimateNameWhitespace || showErrorForInvalidCharactersInEstimateName
-              "
+              [class.invalid]="showErrorForWhitespaceInvalidEstimateName || showErrorForInvalidCharactersInEstimateName"
               name="estimateName"
               formControlName="estimateName"
               [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
               mepClearButton
               (ngModelChange)="onEstimateNameChanged($event)"
             />
-            <label class="theme-input-error-message" *ngIf="showErrorForInvalidEstimateNameWhitespace">
+            <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidEstimateName">
               {{ t('mepEstimates.estimates.nameRequired') }}
             </label>
             <label class="theme-input-error-message" *ngIf="showErrorForInvalidCharactersInEstimateName">
