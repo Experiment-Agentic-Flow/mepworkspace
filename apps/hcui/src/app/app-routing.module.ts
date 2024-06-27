@@ -392,7 +392,7 @@ const appRoutes: Routes = [
   {
     path: 'split-window-takeoff',
     loadChildren: () =>
-      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiSplitWindowFeatureModule),
+      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: {
@@ -423,7 +423,7 @@ const appRoutes: Routes = [
   {
     path: 'primary-drawing',
     loadChildren: () =>
-      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiSplitDrawingFeatureModule),
+      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitDrawingFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },

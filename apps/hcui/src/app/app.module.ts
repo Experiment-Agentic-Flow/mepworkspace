@@ -51,8 +51,8 @@ import {
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
-  HcuiSplitDrawingFeatureModule,
-  HcuiSplitWindowFeatureModule,
+  HcuiTakeoffSplitDrawingFeatureModule,
+  HcuiTakeoffSplitWindowFeatureModule,
   PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -598,8 +598,8 @@ import { TypicalsStateApiService } from './module-services/typicals-state.servic
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
-    HcuiSplitDrawingFeatureModule,
-    HcuiSplitWindowFeatureModule,
+    HcuiTakeoffSplitDrawingFeatureModule,
+    HcuiTakeoffSplitWindowFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,
