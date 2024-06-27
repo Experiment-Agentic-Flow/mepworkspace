@@ -173,16 +173,6 @@ describe('NewVersionDrawingsGridComponent', () => {
       expect(component.updateFocusRow).toHaveBeenCalled();
     });
 
-    it('should onFocusedRowChanged', () => {
-      let event = { row: { data: drawings[1]} } as FocusedRowChangedEvent;
-
-      createComponent();
-      spyOn(component, 'updateFocusRow');
-      component.onFocusedRowChanged(event);
-
-      expect(component.updateFocusRow).toHaveBeenCalled();
-    });
-        
     it('should updateFocusRow', () => {
       createComponent();
       component.focusedRow = drawings[0];

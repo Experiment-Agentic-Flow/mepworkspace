@@ -69,7 +69,6 @@ export class NewVersionDrawingsGridComponent implements OnInit, OnChanges {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
     this.gridOptions.onCellHoverChanged = this.onCellHoverChanged.bind(this);
-    this.gridOptions.onFocusedRowChanged = this.onFocusedRowChanged.bind(this);            
     this.gridOptions.onSelectionChanged = this.onSelectionChanged.bind(this);
     this.gridOptions.searchPanel = {
       visible: true,      
@@ -103,10 +102,6 @@ export class NewVersionDrawingsGridComponent implements OnInit, OnChanges {
   onSelectionChanged(e: SelectionChangedEvent) {
     this.updateFocusRow(e.selectedRowsData[0] as ExtendedDrawing);
   }
-    
-  onFocusedRowChanged(e: FocusedRowChangedEvent) {
-    this.updateFocusRow(e.row.data as ExtendedDrawing);
-  }  
 
   updateFocusRow(focusedRow: ExtendedDrawing) {
     if (focusedRow && focusedRow != this.focusedRow) { // have we changed the focus row to a diff drawing?

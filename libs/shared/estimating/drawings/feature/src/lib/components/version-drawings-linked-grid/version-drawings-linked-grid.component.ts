@@ -67,7 +67,6 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     this.gridOptions.toolbarOptions.items = []; 
     this.gridOptions.height = '100%';
     this.gridOptions.onCellHoverChanged = this.onCellHoverChanged.bind(this);
-    this.gridOptions.onFocusedRowChanged = this.onFocusedRowChanged.bind(this);
     this.gridOptions.onSelectionChanged = this.onSelectionChanged.bind(this);
   
     this.gridOptions.extensionMethods = createExtensionMethods(<VersionDrawingsLinkedGridExtensionMethods>{
@@ -92,10 +91,6 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
         this.hoveredRow.showUnlinkButton = true;
     }
   }
-
-  onFocusedRowChanged(e: FocusedRowChangedEvent) {
-    this.updateFocusRow(e.row.data as LinkedDrawingItem)
-  }  
 
   onSelectionChanged(e: SelectionChangedEvent) {
     this.updateFocusRow(e.selectedRowsData[0] as LinkedDrawingItem)

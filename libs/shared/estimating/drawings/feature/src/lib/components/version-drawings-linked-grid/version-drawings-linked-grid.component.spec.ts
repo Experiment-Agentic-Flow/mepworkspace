@@ -197,16 +197,6 @@ describe('VersionDrawingsLinkedGridComponent', () => {
 
       expect(component.updateFocusRow).toHaveBeenCalled();
     });
-
-    it('should onFocusedRowChanged', () => {
-      let event = { row: { data: linkedDrawings[1]} } as FocusedRowChangedEvent;
-
-      createComponent();
-      spyOn(component, 'updateFocusRow');
-      component.onFocusedRowChanged(event);
-
-      expect(component.updateFocusRow).toHaveBeenCalled();
-    });
         
     it('should updateFocusRow', () => {
       createComponent();
