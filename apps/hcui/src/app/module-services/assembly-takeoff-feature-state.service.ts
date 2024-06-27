@@ -20,6 +20,7 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   isFavoritesNewUXEnabled$: Observable<boolean>;
+  featureAssemblyItemsEnhancements$: Observable<boolean>;
 
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
@@ -57,5 +58,6 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
       })
     );
     this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
+    this.featureAssemblyItemsEnhancements$ = this.licenseFacade.featureAssemblyItemsEnhancements$;
   }
 }
