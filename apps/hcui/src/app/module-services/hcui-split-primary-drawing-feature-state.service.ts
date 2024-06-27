@@ -16,7 +16,6 @@ import { Observable, map } from 'rxjs';
 })
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
 
-  userId$: Observable<string>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
   selectedDrawing$: Observable<Drawing>;
@@ -32,7 +31,6 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
   ) {
     super();
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -43,7 +41,7 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;    
-    this.userId$ = this.mepAuthenticateFacade.userId$; 
+    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
+
   }
 }
