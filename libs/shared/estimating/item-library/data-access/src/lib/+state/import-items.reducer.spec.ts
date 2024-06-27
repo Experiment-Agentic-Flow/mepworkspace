@@ -95,7 +95,7 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('uploadFileCompleted', () => {
+  describe('fileUploadCompleted', () => {
     it('should set file progress value to 100 when file upload is completed', () => {
       const result = importItemsReducer(
         {
@@ -115,6 +115,50 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.progressValue).toEqual(0);
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileUploadCompleted);
+    });
+  });
+
+  describe('fileExtractionInProgress', () => {
+    it('should set file progress value to 15 when file extraction is in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileExtractionInProgress()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(15);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionInProgress);
+    });
+  });
+
+  describe('fileExtractionCompleted', () => {
+    it('should set file progress value to 30 when file extraction completed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileExtractionCompleted()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(30);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
   });
 

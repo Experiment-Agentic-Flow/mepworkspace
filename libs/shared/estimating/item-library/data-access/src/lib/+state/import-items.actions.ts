@@ -4,9 +4,9 @@ export const clearSelectedFile = createAction('[ImportItems] Clear Selected File
 
 export const awaitingFileUpload = createAction('[ImportItems] Awaiting File Upload');
 
-export const dataExtractionInProgress = createAction('[ImportItems] Data Extraction In Progress');
+export const fileExtractionInProgress = createAction('[ImportItems] File Extraction In Progress');
 
-export const dataExtractionCompleted = createAction('[ImportItems] Data Extraction Completed');
+export const fileExtractionCompleted = createAction('[ImportItems] File Extraction Completed');
 
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
 
