@@ -37,26 +37,31 @@ export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @Output() changeAssemblyName = new EventEmitter<string>();
   @Input() assemblyName: string;
-  @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent; 
-  @ViewChild(AssemblyDetailsGridNewComponent, { static: false }) public assemblyDetailsGridNew: AssemblyDetailsGridNewComponent; 
+  @ViewChild(AssemblyDetailsGridComponent, { static: false }) public assemblyDetailsGrid: AssemblyDetailsGridComponent;
+  @ViewChild(AssemblyDetailsGridNewComponent, { static: false }) public assemblyDetailsGridNew: AssemblyDetailsGridNewComponent;
   assemblyNameForm: FormGroup;
   maxDescriptionLenght: number = 256;
   assemblyItemsEnhancements: boolean = false;
 
   constructor(private formBuilder: FormBuilder,
     private stateService: StateService
-  ) { 
+  ) {
     this.stateService.assemblyItemsEnhancements$
-    .pipe(take(1))
-    .subscribe((assemblyItemsEnhancements) => {
-      this.assemblyItemsEnhancements = assemblyItemsEnhancements;
-    });
+      .pipe(take(1))
+      .subscribe((assemblyItemsEnhancements) => {
+        this.assemblyItemsEnhancements = assemblyItemsEnhancements;
+      });
   }
 
   ngOnInit() {
     this.assemblyNameForm = this.formBuilder.group({
       assemblyName: this.assemblyName,
     });
+
+    this.assemblyNameForm.valueChanges.subscribe(control => {
+      this.changeAssemblyName.emit(control.assemblyName);
+    });
+
   }
 
   onValidateAssembly(e) {
