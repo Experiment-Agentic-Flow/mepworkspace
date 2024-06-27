@@ -94,7 +94,8 @@
     "create": "Créer",
     "duplicateSuccess": "Offre dupliquée avec succès",
     "doNotCopy":"– Ne copiez pas l'offre –",
-    "createFromEstimate":"Copie d'une offre"
+    "createFromEstimate":"Copie d'une offre",
+    "invalidCharactersInEstimateName":"Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
   },
   "status": {
     "draft": "En traitement",

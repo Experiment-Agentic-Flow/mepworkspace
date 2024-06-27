@@ -584,10 +584,10 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.swapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      subject.swapDrawings('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SwapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+        new SwapDrawings('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
       );
     });
   });

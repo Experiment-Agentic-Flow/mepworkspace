@@ -102,16 +102,18 @@ describe('DrawingService', () => {
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .swapDrawings(false, 'drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+          .swapDrawings('drawing-1', 'drawing-2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
           .subscribe();
 
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/drawing-2`);
-        expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([
-          { op: 'replace', path: '/name', value: 'drawing-1_OLD' },
-          { op: 'replace', path: '/id', value: 'drawing-1' },
-          { op: 'replace', path: '/transformMatrix', value: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
-        ]);
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/versions`);
+        expect(req.request.method).toEqual('POST');
+        expect(req.request.body).toEqual(  
+          { 
+            originalDrawingId: 'drawing-1', 
+            revisedDrawingId: 'drawing-2', 
+            revisedDrawingTransformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
+          }
+        );
 
         req.flush([]);
       });
