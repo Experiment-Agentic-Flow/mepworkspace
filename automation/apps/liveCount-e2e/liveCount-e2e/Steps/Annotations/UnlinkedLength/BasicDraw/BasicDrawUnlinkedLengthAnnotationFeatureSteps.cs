@@ -9,7 +9,6 @@ using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using TechTalk.SpecFlow;
 
@@ -18,15 +17,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
   [Binding]
   internal class BasicDrawUnlinkedLengthAnnotationFeatureSteps
   {
-    #region Canvas Coordinates Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
-    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Canvas Coordinates Data
 
     #region Common Annotation Data
 
@@ -128,12 +118,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [When(@"the estimator draws one segment unlinked length annotation on default layer with default style")]
     public void WhenIDrawOneSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(200, 200)
       };
+
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      DrawUnlinkedLengthAnnotation(xyCoords);
+      DrawUnlinkedLengthAnnotation(xyPointCoords);
     }
 
     [When(@"the estimator draws three segment unlinked length annotation on default layer with default style")]
@@ -150,11 +141,11 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
     private void DrawUnlinked3SegmentLengthAnnotationCustomStyleLayer()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
-        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(200, 85),
+        new(250, 85)
       };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
@@ -168,7 +159,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawUnlinkedLengthAnnotation(xyCoords);
+      DrawUnlinkedLengthAnnotation(xyPointCoords);
     }
     private void DrawUnlinked3SegmentLengthAnnotationDefaultStyleLayer()
     {
@@ -176,7 +167,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
         new(85, 85),
         new(100, 85),
         new(200, 85),
-        new(250, 85),
+        new(250, 85)
       };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
@@ -192,9 +183,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    private void DrawUnlinkedLengthAnnotation(int[] xyCoords)
+    private void DrawUnlinkedLengthAnnotation(PointCoords[] xyPointCoords)
     {
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 

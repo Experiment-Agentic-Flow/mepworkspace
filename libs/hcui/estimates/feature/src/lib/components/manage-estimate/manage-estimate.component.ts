@@ -5,6 +5,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -15,13 +16,13 @@ import {
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -162,7 +163,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.userId = userId;
     });
 
-    this.estimateStateService.customerForest$.pipe(take(1)).subscribe((customerForest) => this.customerForest = customerForest);
+    this.estimateStateService.customerForest$
+      .pipe(take(1))
+      .subscribe((customerForest) => (this.customerForest = customerForest));
   }
 
   private storeSelectedIndustry() {
@@ -290,15 +293,24 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     e.component.content().parentElement.style.overflow = 'visible';
   }
 
-  public get showWarningForInvalidEstimateName() {
-    return this.estimateForm.get('estimateName').invalid && this.isOnSubmit;
+  private isEstimateNameInvalid() {
+    const estimateName = this.estimateForm?.controls.estimateName;
+    return this.isOnSubmit && estimateName.invalid && estimateName.errors;
   }
 
-  public get showWarningForInvalidMeasurementUnits() {
+  public get showErrorForWhitespaceInvalidEstimateName() {
+    return this.isEstimateNameInvalid() && this.estimateForm?.controls.estimateName.errors?.whitespace;
+  }
+
+  public get showErrorForInvalidCharactersInEstimateName() {
+    return this.isEstimateNameInvalid() && this.estimateForm?.controls.estimateName.errors?.invalidCharactersInName;
+  }
+
+  public get showErrorForInvalidMeasurementUnits() {
     return this.estimateForm.get('measurementUnits').invalid && this.isOnSubmit;
   }
 
-  public get showWarningForInvalidMCAAToken() {
+  public get showErrorForInvalidMCAAToken() {
     return !this.isNewEstimate && this.estimateViewModel.laborUnits === LaborUnits.MCAALabor
       ? false
       : this.currentLaborUnit === LaborUnits.MCAALabor && !this.isMCAAValid && this.isOnSubmit;
@@ -400,12 +412,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       return;
     }
     this.mapFormFieldsToViewModel();
-    let isTemplateEstimateSelected = this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
+    let isTemplateEstimateSelected =
+      this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
-      if(this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      if (this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
         this.handleCreateEstimateFromTemplate();
         return;
       }
@@ -493,11 +506,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
     this.selectedProject = event;
+    this.validateInvalidCharactersInEstimateName();
   }
 
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
+    this.validateInvalidCharactersInEstimateName();
   }
 
   onIndustryChanged(e: { type: DiscriminatorIndustry }) {
@@ -525,6 +540,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.selectedTemplateEstimateInfo = this.doNotCopyFromEstimateOption;
   }
 
+  onEstimateNameChanged() {
+    this.validateInvalidCharactersInEstimateName();
+  }
+
   private getTreeListForCurrentIndustry() {
     return this.referenceWbsTreeListForRegion
       .filter((tree) => tree.industry === this.currentIndustry.type)
@@ -549,7 +568,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     }
 
     let customerForestId: string = undefined;
-    if(this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+    if (this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
       customerForestId = this.customerForest;
     }
 
@@ -563,5 +582,24 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     );
 
     this.storeSelectedIndustry();
+  }
+
+  private validateInvalidCharactersInEstimateName() {
+    //invalid characters are not accepted in project name, in Connect.
+    //If a new estimate is created in a new project with the same name, invalid characters are also not accepted in the estimate name.
+    const estimateNameControl = this.estimateForm?.controls.estimateName;
+    const invalid =
+      this.isProjectRequired &&
+      !!this.selectedProject?.isCreateNewProjectOption &&
+      hasInvalidCharactersInName(estimateNameControl.value);
+    if (invalid) {
+      estimateNameControl.setErrors({ invalidCharactersInName: invalid });
+    }
+    //when name is valid against invalid characters, remove 'invalidCharactersInName' error
+    //whitespace validator is executed before this method is called from 'onSelectionChanged' so if name has whitespace error, it should not be removed;
+    //because we currently show only one error message, only set errors to null when invalidCharactersInName previously existed
+    else if (estimateNameControl.errors?.invalidCharactersInName) {
+      estimateNameControl.setErrors(null);
+    }
   }
 }
