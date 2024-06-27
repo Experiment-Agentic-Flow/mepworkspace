@@ -3,7 +3,7 @@
  */
 
 import {
-  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority,
+  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, NumberOptions, Phase, RegulatoryAuthority,
   SelectionOptions,
   SpacingOptions
 } from "../../../../../common/data-access/src/lib/common.models";
@@ -19,6 +19,7 @@ export interface ViewCable {
   discriminator?: string;
   description?: string;
   phase?: Phase;
+  connectionType? : ElectricalConnectionType;
   cableType?: CableType;
   installationMethod?: InstallationMethod;
   configuration?: CableConfig;
@@ -53,6 +54,7 @@ export interface CableOptions {
   cableThermalSettings?: CableThermalPropertiesOptions;
   size?: CableSizeOptions;
   phase?: SelectionOptions<Phase>;
+  connectionType?: SelectionOptions<ElectricalConnectionType>;
   cableNeutralSetting?: NeutralSizeConductorOptions;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
   parallelCablesSettings?: ParallelCablesSettingsOptions;
