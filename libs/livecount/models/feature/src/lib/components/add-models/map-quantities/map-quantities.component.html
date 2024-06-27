@@ -7,21 +7,29 @@
       <div id="map-quantities-header-container">
         <div class="header-dropdown">
           <h2>{{ t('newModelList.mapQuantities.header') }}</h2>
-          <mep-add-takeoff-quantity></mep-add-takeoff-quantity>
+          <mep-add-takeoff-quantity
+            [selectedQuantityFields]="selectedQuantityFields"
+            (applyFields)="addQuantityFields($event)"
+          ></mep-add-takeoff-quantity>
         </div>
-        <div class="message">
+        <div *ngIf="showMessage" class="message">
           <p>{{ t('newModelList.mapQuantities.message') }}</p>
         </div>
+        <dx-scroll-view class="quantity-fields-container" [showScrollbar]="never">
+          <div class="quantity-fields-header" *ngFor="let field of selectedQuantityFields">
+            <div class="quantity-fields">
+              <label class="add-models-label-shared">{{ field.name }}</label>
+              <modus-icon name="delete" color="black" (iconClick)="deleteField(field, $event)"></modus-icon>
+            </div>
+            <dx-tag-box displayExpr="name" valueExpr="id" placeholder="" [showDropDownButton]="false"> </dx-tag-box>
+          </div>
+        </dx-scroll-view>
       </div>
       <div class="buttons-section">
         <button id="add-models-cancel" class="theme-button-outline" (click)="cancel()">
           {{ t('newModelList.cancel') }}
         </button>
-        <button
-          id="continue-confirm"
-          class="theme-button-primary btn-primary"
-          (click)="onContinue()"
-        >
+        <button id="continue-confirm" class="theme-button-primary btn-primary" (click)="onContinue()">
           {{ t('newModelList.continue') }}
         </button>
       </div>

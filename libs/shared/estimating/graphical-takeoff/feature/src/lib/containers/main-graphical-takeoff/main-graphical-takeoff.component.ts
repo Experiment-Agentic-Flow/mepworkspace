@@ -1574,6 +1574,20 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare,
+        realignMode: false
+      };
+      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+    }
+  }
+
+  realignDrawings(overlay: DrawingOverlay) {
+    const initialDrawing = this.allDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
+    if (initialDrawing && revisedDrawing) {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: initialDrawing,
+        revisedDrawing: revisedDrawing,
+        realignMode: true
       };
       this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }

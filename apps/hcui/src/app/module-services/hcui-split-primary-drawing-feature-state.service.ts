@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { PrimaryDrawingStateService } from '@hcworkspace/hcui/split-primary-drawing/feature';
+import { PrimaryDrawingStateService } from '@hcworkspace/hcui/takeoff/split-window/feature';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
@@ -14,6 +15,8 @@ import { Observable, map } from 'rxjs';
   providedIn: 'root',
 })
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
+
+  userId$: Observable<string>;
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
   selectedDrawing$: Observable<Drawing>;
@@ -28,7 +31,8 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private mepAuthenticateFacade: MepAuthenticateFacade,
   ) {
     super();
     this.selectedAnnotationGroup$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -39,6 +43,7 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
-    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
+    this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;    
+    this.userId$ = this.mepAuthenticateFacade.userId$; 
   }
 }

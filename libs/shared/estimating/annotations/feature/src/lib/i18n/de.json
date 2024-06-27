@@ -147,7 +147,6 @@
     "manualAlignSuccessToastMsg": "Die Zeichnungen werden anhand der gewählten Ausrichtungspunkte ausgerichtet. Kopieren Sie Ihre Anmerkungen in die neue Zeichnung oder klicken Sie auf Erneut manuell ausrichten, um die Ausrichtung der Zeichnung zu verfeinern.",
     "firstManualAlignToastMsg": "Zeichnung 1: Setzen Sie zwei Ausrichtungspunkte auf die erste Zeichnung. Es ist wichtig, auf jeder Zeichnung die gleichen zwei Punkte zu wählen.",
     "secondManualAlignToastMsg": "Zeichnung 2: Wählen Sie auf der zweiten Zeichnung die gleichen zwei Punkte in der gleichen Reihenfolge. Es ist wichtig, die gleichen zwei Punkte zu wählen, die in der ersten Zeichnung verwendet wurden.",
-    "old": "ALT",
     "completeMsg": "Zeichnungsvergleich erfolgreich, Anmerkungen wurden auf der überarbeiteten Zeichnung platziert",
     "failedMsg": "Der Zeichnungsvergleich war nicht vollständig erfolgreich, die Anmerkungen wurden in die überarbeitete Zeichnung kopiert, aber von der ursprünglichen Zeichnung entfernt.",
     "scaleChangeNotificationMsg": {

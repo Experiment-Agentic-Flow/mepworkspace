@@ -4,14 +4,17 @@ import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
+import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
-import { FilterDictionary, PdSelectorAction } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
+import { PdSelectorAction, SelectionDevice } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 import { ProtectivedeviceSelectorComponent } from './protectivedevice-selector.component';
 
 describe('ProtectivedeviceSelectorComponent', () => {
   let component: ProtectivedeviceSelectorComponent;
   let fixture: ComponentFixture<ProtectivedeviceSelectorComponent>;
   let protectivedeviceFacadeStub: ProtectivedeviceFacade;
+  let navigationService: ProtectivedeviceSelectorNavigationService;
 
   function createComponent() {
     fixture = TestBed.createComponent(ProtectivedeviceSelectorComponent);
@@ -26,12 +29,14 @@ describe('ProtectivedeviceSelectorComponent', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
         })],
-      providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub }, provideMockStore()]
+      providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
+      provideMockStore(),
+        ProtectivedeviceSelectorNavigationService]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProtectivedeviceSelectorComponent);
     component = fixture.componentInstance;
-
+    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
     fixture.detectChanges();
   });
 
@@ -41,54 +46,36 @@ describe('ProtectivedeviceSelectorComponent', () => {
   });
 
   it('should updateFilters', () => {
-    let familiesByManufacturer = {} as FilterDictionary;
-    familiesByManufacturer["1st manufacturer option"] = ["1st family option", "2nd family option"];
-    familiesByManufacturer["2nd manufacturer option"] = ["2nd family option"];
-    familiesByManufacturer["3rd manufacturer option"] = ["3rd family option"];
-
-    let typesByFamily = {} as FilterDictionary;
-    typesByFamily["1st family option"] = ["1st type option", "2nd type option"];
-    typesByFamily["2nd family option"] = ["2nd type option"];
-    typesByFamily["3rd family option"] = ["3rd type option"];
-
-    let protectionsByType = {} as FilterDictionary;
-    protectionsByType["1st type option"] = ["1st protection option", "2nd protection option"];
-    protectionsByType["2nd type option"] = ["2nd protection option"];
-    protectionsByType["3rd type option"] = ["3rd protection option"];
-
     let getFilteredResponse = {
       pageIndex: 0,
       totalItems: 0,
       items: [],
       options: {
         categories: [
-          "1st category option",
-          "2nd category option",
-          "3rd category option"
+          { value: "1st category option", count: 1 },
+          { value: "2nd category option", count: 1 },
+          { value: "3rd category option", count: 1 }
         ],
         manufacturers: [
-          "1st manufacturer option",
-          "2nd manufacturer option",
-          "3rd manufacturer option"
+          { value: "1st manufacturer option", count: 1 },
+          { value: "2nd manufacturer option", count: 1 },
+          { value: "3rd manufacturer option", count: 1 }
         ],
         families: [
-          "1st family option",
-          "2nd family option",
-          "3rd family option"
+          { value: "1st family option", count: 1 },
+          { value: "2nd family option", count: 1 },
+          { value: "3rd family option", count: 1 }
         ],
         types: [
-          "1st type option",
-          "2nd type option",
-          "3rd type option"
+          { value: "1st type option", count: 1 },
+          { value: "2nd type option", count: 1 },
+          { value: "3rd type option", count: 1 }
         ],
         protections: [
-          "1st protection option",
-          "2nd protection option",
-          "3rd protection option"
-        ],
-        familiesByManufacturer: familiesByManufacturer,
-        typesByFamily: typesByFamily,
-        protectionsByType: protectionsByType
+          { value: "1st protection option", count: 1 },
+          { value: "2nd protection option", count: 1 },
+          { value: "3rd protection option", count: 1 }
+        ]
       }
     };
     component.updateFilters(getFilteredResponse);
@@ -182,13 +169,6 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(component.protectionFilterOpts!.options[2].displayValue).toBe("3rd protection option");
     expect(component.protectionFilterOpts!.options[2].isSelected).toBe(false);
     expect(component.protectionFilterOpts!.options[2].value).toBe("3rd protection option");
-
-    //
-    // FilterDictionary
-    //
-    expect(component.familiesByManufacturer).toBe(familiesByManufacturer);
-    expect(component.typesByFamily).toBe(typesByFamily);
-    expect(component.protectionsByType).toBe(protectionsByType);
   });
 
   it('should updateFilter', () => {
@@ -198,9 +178,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
     ];
 
     let options = [
-      "1st option",
-      "2nd option",
-      "3rd option"
+      { value: "1st option", count: 1 },
+      { value: "2nd option", count: 2 },
+      { value: "3rd option", count: 3 }
     ];
 
     let filterOpts = component.updateFilter(selectedOpts, options);
@@ -222,20 +202,17 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   it('should onFilterUpdated for onManufacturerFilterUpdated', () => {
     component.familyFilterOpts = { options: [] };
-    component.familiesByManufacturer = {} as FilterDictionary;
     component.selectedManufacturerOpts = [];
     component.typeFilterOpts = { options: [] };
-    component.typesByFamily = {} as FilterDictionary;
     component.selectedFamilyOpts = [];
     component.protectionFilterOpts = { options: [] };
-    component.protectionsByType = {} as FilterDictionary;
     component.selectedTypeOpts = [];
 
     let manufacturerFilterOpts = {
       options: [
-        { displayValue: "display 1st manufacturer option", isSelected: true, value: "1st manufacturer option" },
-        { displayValue: "display 2nd manufacturer option", isSelected: false, value: "2nd manufacturer option" },
-        { displayValue: "display 3rd manufacturer option", isSelected: true, value: "3rd manufacturer option" }
+        { displayValue: "display 1st manufacturer option", isSelected: true, value: "1st manufacturer option", count: 1 },
+        { displayValue: "display 2nd manufacturer option", isSelected: false, value: "2nd manufacturer option", count: 2 },
+        { displayValue: "display 3rd manufacturer option", isSelected: true, value: "3rd manufacturer option", count: 3 }
       ]
     };
     component.onFilterUpdated(manufacturerFilterOpts, PdSelectorAction.ModifyManufacturerFilter);
@@ -251,17 +228,15 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   it('should onFilterUpdated for onFamilyFilterUpdated', () => {
     component.typeFilterOpts = { options: [] };
-    component.typesByFamily = {} as FilterDictionary;
     component.selectedFamilyOpts = [];
     component.protectionFilterOpts = { options: [] };
-    component.protectionsByType = {} as FilterDictionary;
     component.selectedTypeOpts = [];
 
     let familyFilterOpts = {
       options: [
-        { displayValue: "display 1st family option", isSelected: true, value: "1st family option" },
-        { displayValue: "display 2nd family option", isSelected: false, value: "2nd family option" },
-        { displayValue: "display 3rd family option", isSelected: true, value: "3rd family option" }
+        { displayValue: "display 1st family option", isSelected: true, value: "1st family option", count: 1 },
+        { displayValue: "display 2nd family option", isSelected: false, value: "2nd family option", count: 2 },
+        { displayValue: "display 3rd family option", isSelected: true, value: "3rd family option", count: 3 }
       ]
     };
     component.onFilterUpdated(familyFilterOpts, PdSelectorAction.ModifyFamilyFilter);
@@ -277,14 +252,13 @@ describe('ProtectivedeviceSelectorComponent', () => {
 
   it('should onFilterUpdated for onTypeFilterUpdated', () => {
     component.protectionFilterOpts = { options: [] };
-    component.protectionsByType = {} as FilterDictionary;
     component.selectedTypeOpts = [];
 
     let typeFilterOpts = {
       options: [
-        { displayValue: "display 1st type option", isSelected: true, value: "1st type option" },
-        { displayValue: "display 2nd type option", isSelected: false, value: "2nd type option" },
-        { displayValue: "display 3rd type option", isSelected: true, value: "3rd type option" }
+        { displayValue: "display 1st type option", isSelected: true, value: "1st type option", count: 1 },
+        { displayValue: "display 2nd type option", isSelected: false, value: "2nd type option", count: 2 },
+        { displayValue: "display 3rd type option", isSelected: true, value: "3rd type option", count: 3 }
       ]
     };
     component.onFilterUpdated(typeFilterOpts, PdSelectorAction.ModifyTypeFilter);
@@ -301,9 +275,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
   it('should onFilterUpdated for onProtectionFilterUpdated', () => {
     let protectionFilterOpts = {
       options: [
-        { displayValue: "display 1st protection option", isSelected: true, value: "1st protection option" },
-        { displayValue: "display 2nd protection option", isSelected: false, value: "2nd protection option" },
-        { displayValue: "display 3rd protection option", isSelected: true, value: "3rd protection option" }
+        { displayValue: "display 1st protection option", isSelected: true, value: "1st protection option", count: 1 },
+        { displayValue: "display 2nd protection option", isSelected: false, value: "2nd protection option", count: 2 },
+        { displayValue: "display 3rd protection option", isSelected: true, value: "3rd protection option", count: 3 }
       ]
     };
     component.onFilterUpdated(protectionFilterOpts, PdSelectorAction.ModifyProtectionFilter);
@@ -320,9 +294,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
   it('should updateSelectedOptions', () => {
     let filterOpts = {
       options: [
-        { displayValue: "display 1st option", isSelected: true, value: "1st option" },
-        { displayValue: "display 2nd option", isSelected: false, value: "2nd option" },
-        { displayValue: "display 3rd option", isSelected: true, value: "3rd option" }
+        { displayValue: "display 1st option", isSelected: true, value: "1st option", count: 1 },
+        { displayValue: "display 2nd option", isSelected: false, value: "2nd option", count: 2 },
+        { displayValue: "display 3rd option", isSelected: true, value: "3rd option", count: 3 }
       ]
     };
     let selectedOpts = component.updateSelectedOptions(filterOpts);
@@ -333,42 +307,47 @@ describe('ProtectivedeviceSelectorComponent', () => {
     expect(selectedOpts[1]).toBe("3rd option");
   });
 
-  it('should getKeyByContainsInValue', () => {
-    let familiesByManufacturer = {} as FilterDictionary;
-    familiesByManufacturer["1st manufacturer option"] = ["1st family option"];
-    familiesByManufacturer["2nd manufacturer option"] = ["2nd family option"];
-    familiesByManufacturer["3rd manufacturer option"] = ["3rd family option"];
+  it('should select', () => {
+    navigationService.action = NavigationServiceAction.Cancel;
 
-    let key = component.getKeyByContainsInValue(familiesByManufacturer, "2nd family option");
+    let selectionDevice = {
+      deviceData: {
+        id: {
+          manufacturer: "m1",
+          family: "f1",
+          type: "t1",
+          protection: "p1"
+        } as DeviceDataId,
+        category: "c1",
+        manufacturer: "m1 display",
+        family: "f1 display",
+        type: "t1 display",
+        protection: "p1 display",
+        ratings: [6, 10, 15, 42]
+      },
+      rating: 42,
+    } as SelectionDevice;
 
-    expect(key).not.toBeUndefined;
-    expect(key).toBe("2nd manufacturer option");
+    component.select(selectionDevice);
+
+    console.log("navigationService.action: " + navigationService.action);
+    expect(navigationService.action).toBe(NavigationServiceAction.Select);
+    expect(navigationService.deviceDataId).toBe(selectionDevice.deviceData.id);
+    expect(navigationService.isAutoRating).toBe(false);
+    expect(navigationService.rating).toBe(selectionDevice.rating);
+
+    selectionDevice.rating = -1;
+    component.select(selectionDevice);
+
+    expect(navigationService.isAutoRating).toBe(true);
+    expect(navigationService.rating).toBe(selectionDevice.rating);
   });
 
-  it('should updateSelectedOptionsWithKey', () => {
-    let familyFilterOpts = {
-      options: [
-        { displayValue: "display 1st family option", isSelected: true, value: "1st family option" },
-        { displayValue: "display 2nd family option", isSelected: true, value: "2nd family option" },
-        { displayValue: "display 3rd family option", isSelected: true, value: "3rd family option" }
-      ]
-    };
+  it('should isCancelButtonVisible', () => {
+    navigationService.deviceCallerPath = "";
+    expect(component.isCancelButtonVisible()).toBe(false);
 
-    let familiesByManufacturer = {} as FilterDictionary;
-    familiesByManufacturer["1st manufacturer option"] = ["1st family option"];
-    familiesByManufacturer["2nd manufacturer option"] = ["2nd family option"];
-    familiesByManufacturer["3rd manufacturer option"] = ["3rd family option"];
-
-    let selectedManufacturerOpts = [
-      "1st manufacturer option",
-      "3rd manufacturer option"
-    ];
-
-    let selectedFamilyOpts = component.updateSelectedOptionsWithKey(familyFilterOpts, familiesByManufacturer, selectedManufacturerOpts);
-
-    expect(selectedFamilyOpts.length).toBe(2);
-
-    expect(selectedFamilyOpts[0]).toBe("1st family option");
-    expect(selectedFamilyOpts[1]).toBe("3rd family option");
+    navigationService.deviceCallerPath = "42";
+    expect(component.isCancelButtonVisible()).toBe(true);
   });
 });

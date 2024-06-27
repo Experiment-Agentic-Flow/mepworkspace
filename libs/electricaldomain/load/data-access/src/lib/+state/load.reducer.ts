@@ -279,6 +279,18 @@ const reducer = createReducer(
     }
   })),
 
+  on(LoadActions.setConnectionType, (state, { connectionType }) => ({
+    ...state,
+    loadEntity:
+    {
+      ...state.loadEntity,
+      currentState:
+      {
+        ...state.loadEntity?.currentState, connectionType: connectionType
+      }
+    }
+  })),
+
   on(LoadActions.getIs30mARcdRequired, (state) => ({ ...state, loaded: false, error: null })),
   on(LoadActions.getIs30mARcdRequiredSuccess, (state, { is30mARcdRequired }) => ({
     ...state,

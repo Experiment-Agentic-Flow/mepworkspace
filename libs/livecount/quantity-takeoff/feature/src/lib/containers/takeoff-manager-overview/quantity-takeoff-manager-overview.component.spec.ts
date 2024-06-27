@@ -5,7 +5,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -113,7 +113,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
     let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
-    component.onAddTakeoffButtonClick();
+    component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: false });
     expect(facadeSpy).toHaveBeenCalled();
   });
 
@@ -188,4 +188,22 @@ describe('TakeoffManagerOverviewComponent', () => {
     expect(component.twoDView).toBeFalse();
   });
 
+  it('should open takeoff Element slider panel on AddTakeoff Element Button Click', () => {
+    let facade = TestBed.inject(QuantityTakeoffFacade);
+    let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
+    component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: true });
+    expect(facadeSpy).toHaveBeenCalled();
+    expect(component.isTakeoffElementButtonClick).toBeTruthy();
+  });
+
+  it('should set selected row property on selecting a Takeoff row From Grid', () => {
+    expect(component.selectedRow).toBeUndefined();
+    const quantityTakeoffItem = {
+      id: 'qti-id',
+      itemDescription: 'QTI Description',
+    } as QuantityTakeoffItem;
+
+    component.selectedRowFromGrid(quantityTakeoffItem);
+    expect(component.selectedRow).toEqual(quantityTakeoffItem);
+  });
 });

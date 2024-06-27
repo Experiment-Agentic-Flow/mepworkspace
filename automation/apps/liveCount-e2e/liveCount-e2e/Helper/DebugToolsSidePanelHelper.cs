@@ -3,6 +3,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using System;
 
 namespace liveCount_e2e.Helper
@@ -40,17 +41,17 @@ namespace liveCount_e2e.Helper
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);
     }
 
-    public void DrawBasicLinkedAnnotation(string takeoffMode, int[] xyCoords)
+    public void DrawBasicLinkedAnnotation(string takeoffMode, PointCoords[] xyPointCoords)
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 
     public void DrawLinked3SegmentLengthWithVerticalContextMenu(string verticalType, string verticalLengthValue, int[] xyCoords, int[] xyCoords1)
     {
       LaunchDebugToolsAndSetDrawMode("Length");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xyCoords[0], xyCoords[1], verticalType);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xyCoords[0], xyCoords[1], verticalType);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();

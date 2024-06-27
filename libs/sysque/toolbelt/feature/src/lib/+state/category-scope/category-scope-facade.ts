@@ -6,8 +6,7 @@ import { Injectable } from '@angular/core';
 import { ICategoryScopeFacade } from '../../../../../data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { BehaviorSubject, Observable, from } from 'rxjs';
-import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater';
-import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper//tooltip-item-info';
+import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -28,6 +27,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { RightClickMenuUpdater } from '../../../../../utils/src/lib/common-helper/right-click-menu-updater/right-click-menu-updater';
 
 @Injectable({
   providedIn: 'root',
@@ -162,6 +162,16 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           this.store.dispatch(
             sendPopupRoutingAction({
               route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
+              width: sysquePopupConfig.width,
+              height: sysquePopupConfig.height,
+            })
+          );
+          break;
+        case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
+          createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+          this.store.dispatch(
+            sendPopupRoutingAction({
+              route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
               width: sysquePopupConfig.width,
               height: sysquePopupConfig.height,
             })

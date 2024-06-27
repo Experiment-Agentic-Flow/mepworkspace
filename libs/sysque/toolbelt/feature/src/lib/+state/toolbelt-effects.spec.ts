@@ -197,7 +197,7 @@ describe('ToolbeltEffects', () => {
         manufacturer: 'test',
         sizeRange: 'test',
         serviceType: 'test',
-        serviceColor: 'test',
+        serviceTypeColor: 'test',
         bendRadius: 'test',
         leadLength: 'test',
         angle: 'test',

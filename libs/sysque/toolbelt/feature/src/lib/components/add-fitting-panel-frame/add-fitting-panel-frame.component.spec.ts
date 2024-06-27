@@ -85,7 +85,7 @@ describe('AddFittingPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -116,7 +116,7 @@ describe('AddFittingPanelFrameComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     specId: '',
     defaultFor: '',
@@ -134,7 +134,7 @@ describe('AddFittingPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -165,7 +165,7 @@ describe('AddFittingPanelFrameComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     specId: '',
     defaultFor: '',
@@ -1162,5 +1162,19 @@ describe('AddFittingPanelFrameComponent', () => {
     expect(spy1).toHaveBeenCalledWith([]);
     expect(spy2).toHaveBeenCalledWith([]);
     expect(spy3).toHaveBeenCalledWith([]);
+  });
+
+  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    component.storageEventListener(testEvent);
+
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

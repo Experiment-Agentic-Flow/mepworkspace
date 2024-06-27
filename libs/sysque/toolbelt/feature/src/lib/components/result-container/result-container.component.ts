@@ -49,7 +49,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -70,7 +70,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -78,7 +78,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -142,7 +142,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     isEditViewSettings: false;
     isHanger: string;
     isSysQueConnectOn: false;
-    offSetType: string;
+    offsetType: string;
     bendType: string;
     defaultFor: string;
     position: string;
@@ -327,7 +327,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
+      serviceTypeColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -348,7 +348,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       defaultFor: '',
       position: '',
