@@ -59,7 +59,7 @@ export class ImportItemsEffects {
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName === this.importItemsSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onUploadFileCompleted$ = hub.on('statusUpdated').pipe(
+        const onStatusUpdated$ = hub.on('statusUpdated').pipe(
           map((status) => {
             switch (status) {
               case ImportItemsStatus.fileUploadCompleted:
@@ -70,7 +70,7 @@ export class ImportItemsEffects {
           })
         );
 
-        return merge(onUploadFileCompleted$, of(ngrxSignalr.startSignalRHub(hub)));
+        return merge(onStatusUpdated$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
