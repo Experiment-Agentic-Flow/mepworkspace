@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-
 import { By } from '@angular/platform-browser';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsLinkedGridConfig } from './configuration/version-drawings-linked-grid.config';
