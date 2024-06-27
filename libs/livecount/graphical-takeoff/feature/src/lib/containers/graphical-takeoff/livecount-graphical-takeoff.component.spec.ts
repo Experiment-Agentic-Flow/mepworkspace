@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationGroupSaveObject, DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -133,13 +133,35 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
   describe('onActivateDrawingCompareMode()', () => {
     it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
-      const drawings = <any>{ originalDrawing: { id: 'abc123' }, revisedDrawing: { id: 'def456' } };
-      spyOn(component, 'onToggleSpinner');
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: false
+      } as DrawingCompareConfig
 
-      component.onActivateDrawingCompareMode(drawings);
+      spyOn(component, 'onToggleSpinner');
+      component.onActivateDrawingCompareMode(drawingConfig);
 
       expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawings);
+      expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toBe(false);
+      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
+      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
+    });
+
+    it('should activate drawing compare mode and set realignMode to true', () => {
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: true
+      } as DrawingCompareConfig
+
+      spyOn(component, 'onToggleSpinner');
+      component.onActivateDrawingCompareMode(drawingConfig);
+
+      expect(component.isDrawingCompareMode).toBe(true);
+      expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });

@@ -1,6 +1,7 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
+import { DeviceData, GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
+import { CircuitProtectionDeviceType, Ocpd } from '../../../../../common/data-access/src/lib/common.models';
 
 export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
 
@@ -10,6 +11,8 @@ export interface ProtectivedeviceState {
   error?: string | null; // last known error (if any)
   getFilteredResponse?: GetFilteredResponse;
   getCombinationResponse?: GetCombinationResponse;
+  getDeviceResponse?: DeviceData;
+  ocpd?: Ocpd | null;
 }
 
 export interface ProtectivedevicePartialState {
@@ -36,9 +39,49 @@ const reducer = createReducer(
   on(ProtectivedeviceActions.getCombinationSuccess, (state, { getCombinationResponse }) => ({
     ...state,
     loaded: true,
-    getCombinationResponse: getCombinationResponse
+    ocpd: getCombinationResponse.ocpd
   })),
   on(ProtectivedeviceActions.getCombinationFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.getDevice, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getDeviceSuccess, (state, { getDeviceResponse, deviceType, isAutoRating, rating }) => {
+    let updatedRating = rating;
+    if (!isAutoRating && getDeviceResponse.ratings !== null && getDeviceResponse.ratings.length > 0 &&
+      !getDeviceResponse.ratings.includes(rating)) {
+      updatedRating = getDeviceResponse.ratings[0];
+    }
+
+    if (deviceType === CircuitProtectionDeviceType.Ocpd) {
+      let updatedOcpd = {
+        ...state.ocpd,
+        protectiveDevice: {
+          ...state.ocpd?.protectiveDevice,
+          protectiveDeviceType: {
+            ...state.ocpd?.protectiveDevice?.protectiveDeviceType,
+            pdKey: getDeviceResponse.id,
+          },
+          isAutoRating: isAutoRating,
+          rating: updatedRating,
+          manufacturer: getDeviceResponse.manufacturer,
+          family: getDeviceResponse.family,
+          type: getDeviceResponse.type,
+          protection: getDeviceResponse.protection,
+        }
+      } as Ocpd;
+
+      return {
+        ...state,
+        loaded: true,
+        ocpd: updatedOcpd
+      };
+    }
+
+    return {
+      ...state,
+      loaded: true
+    };
+  }),
+  on(ProtectivedeviceActions.getDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {
