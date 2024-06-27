@@ -4,7 +4,21 @@
 
 import { IAddFamilyInformationFacade } from "libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/add-family-information-facade-interface";
 import { Injectable } from "@angular/core";
-import { convertCableTrayStringToSysqueSizeRangeVM, convertCableTraySysqueSizeRangeVMToString, convertConduitStringToSysqueSizeRangeVM, convertConduitSysqueSizeRangeVMToString, convertFeetToMm, convertFieldFabStringToSysqueSizeRangeVM, convertHandAndMachineBendStringToSysqueSizeRangeVM, convertSysqueSizeRangeItemsVMToFieldFab, convertSysqueSizeRangeVMToHandAndMachineBendString, getCableTrayConnectors, getConduitConnectors, getJunctionBoxConnectors } from "../../../../../utils/src/lib/family-information.utils";
+import {
+  convertCableTrayStringToSysqueSizeRangeVM,
+  convertCableTraySysqueSizeRangeVMToString,
+  convertConduitStringToSysqueSizeRangeVM,
+  convertConduitSysqueSizeRangeVMToString,
+  convertFeetToMm,
+  convertFieldFabStringToSysqueSizeRangeVM,
+  convertHandAndMachineBendStringToSysqueSizeRangeVM,
+  convertSysqueSizeRangeItemsVMToFieldFab,
+  convertSysqueSizeRangeVMToHandAndMachineBendString,
+  getCableTrayConnectors,
+  getConduitConnectors,
+  getJunctionBoxConnectors,
+  applyChangesForLineGraphics,
+} from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
@@ -12,7 +26,7 @@ import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInfor
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ChangeFamilyInformationDialogDimensions, GetPdfLocationPath, OpenPdfFile, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
-import { Observable } from "rxjs";
+import { Observable, of } from "rxjs";
 import { selectOpenPdfFile, selectPdfLocationPath } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
@@ -20,15 +34,18 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { FamilyInformationReceiveController } from '../../receive-controllers/family-information-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Item } from '../../../../../../toolbelt/data-access/src/lib/domain/item';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
+import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   constructor(
     private store: Store<AddFamilyInformationState>,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    private localStorageService: LocalStorageService
+    private localStorageService: LocalStorageService,
+    private backendService: BackendService
   ) { }
 
   public getEditFamilyInformationItem(): IFamilyInformationItem {
@@ -167,5 +184,13 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   public openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes> {
     this.store.dispatch(OpenPdfFile({ filePath: path }));
     return this.store.select(selectOpenPdfFile);
+  }
+
+  public getPatterns(): Observable<string[]> {
+    return of(this.backendService.messageHandler.sendRequest(GlobalConstants.GetPatterns));
+  }
+
+  public applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem{
+    return applyChangesForLineGraphics(item, lineGraphicsDialogConfig);
   }
 }
