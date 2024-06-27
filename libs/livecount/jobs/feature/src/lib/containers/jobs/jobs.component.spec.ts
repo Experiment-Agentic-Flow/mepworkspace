@@ -15,16 +15,17 @@ import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config'
 import { JobsComponent } from './jobs.component';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { By } from '@angular/platform-browser';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
   let fixture: ComponentFixture<JobsComponent>;
-  let projectJobsPageConfig: ProjectJobsPageConfig;
+  let jobsPageConfig: JobsPageConfig;
   let stateService: StateService;
 
   beforeEach(async () => {
-    projectJobsPageConfig = MockService(
-      ProjectJobsPageConfig,
+    jobsPageConfig = MockService(
+      JobsPageConfig,
       JSON.stringify({
         options: {
           columns: [{ name: 'name' } as MEPColumnOptions, { name: 'createdDate' } as MEPColumnOptions],
@@ -68,7 +69,7 @@ describe('JobsComponent', () => {
           providers: [
             {
               provide: JobsPageConfig,
-              useValue: projectJobsPageConfig,
+              useValue: jobsPageConfig,
             },
           ],
         },
@@ -92,8 +93,8 @@ describe('JobsComponent', () => {
     it('should set the gridOptions and showAllJobs from JobsPageConfig', () => {
       createComponent();
 
-      expect(component.gridOptions).toEqual(projectJobsPageConfig.gridOptions);
-      expect(component.showAllJobs).toEqual(projectJobsPageConfig.showAllJobs);
+      expect(component.gridOptions).toEqual(jobsPageConfig.gridOptions);
+      expect(component.showAllJobs).toEqual(jobsPageConfig.showAllJobs);
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {
@@ -235,6 +236,26 @@ describe('JobsComponent', () => {
       component.onRowDblClick(expectedEstimate);
 
       expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
+    });
+  });
+
+  describe('showTitle', () => {
+    it('should have title if the showAllJobs is true', () => {
+      createComponent();
+      component.showAllJobs = true;
+      fixture.detectChanges();
+
+      const title = fixture.debugElement.query(By.css('#jobsTitle'));
+      expect(title).toBeTruthy();
+    });
+
+    it('should have title if the showAllJobs is false', () => {
+      createComponent();
+      component.showAllJobs = false;
+      fixture.detectChanges();
+
+      const title = fixture.debugElement.query(By.css('#jobsTitle'));
+      expect(title).toBeFalsy();
     });
   });
 });
