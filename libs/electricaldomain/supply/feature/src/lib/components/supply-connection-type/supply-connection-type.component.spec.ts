@@ -1,13 +1,26 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SupplyConnectionTypeComponent } from './supply-connection-type.component';
+import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
+import { of } from 'rxjs';
 
 describe('SupplyConnectionTypeComponent', () => {
   let component: SupplyConnectionTypeComponent;
   let fixture: ComponentFixture<SupplyConnectionTypeComponent>;
+  let connectionTypeOpts: SelectionOptions<ElectricalConnectionType> = {
+    available: true,
+    availableOptions: [],
+    notAvailableReason: '',
+  }
+  let supplyFacade: Partial<SupplyFacade> = {
+    connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
+    connectionTypeOptions$: of(connectionTypeOpts),
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SupplyConnectionTypeComponent],
+      providers: [{ provide: SupplyFacade, useValue: supplyFacade }]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyConnectionTypeComponent);
