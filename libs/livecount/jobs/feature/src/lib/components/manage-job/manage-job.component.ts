@@ -1,13 +1,14 @@
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { StateService } from '../../application-services/state.service';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { take, takeWhile } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
-import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import cloneDeep from 'lodash/cloneDeep';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
+import { TranslocoService } from '@ngneat/transloco';
+import cloneDeep from 'lodash/cloneDeep';
+import { take, takeWhile } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-manage-job',
@@ -102,10 +103,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   }
 
   onSubmit() {
-    if (this.isSubmitted) {
-      return;
-    }
-
     this.isSubmitted = true;
 
     if (this.jobForm.valid) {
@@ -170,14 +167,54 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   onSelectionChanged(event) {
     this.selectedProjectId = event.id;
     this.selectedProject = event;
+    this.validateInvalidCharactersInEstimateName();
   }
 
   onCreateNewProjectOptionClicked() {
     this.selectedProjectId = undefined;
     this.selectedProject = this.createNewProjectOption;
+    this.validateInvalidCharactersInEstimateName();
+  }
+
+  onNameChanged() {
+    this.validateInvalidCharactersInEstimateName();
   }
 
   private storeSelectedIndustry() {
     localStorage.setItem('lastIndustrySelected', JSON.stringify(this.currentIndustry));
+  }
+
+  private validateInvalidCharactersInEstimateName() {
+    //invalid characters are not accepted in project name, in Connect.
+    //If a new estimate is created in a new project with the same name, invalid characters are also not accepted in the estimate name.
+    const jobNameControl = this.jobForm?.controls.name;
+    const invalid =
+      !!this.selectedProject &&
+      this.selectedProject == this.createNewProjectOption &&
+      hasInvalidCharactersInName(jobNameControl.value.toString());
+
+    if (invalid) {
+      jobNameControl.setErrors({ invalidCharactersInName: invalid });
+    }
+    //when name is valid against invalid characters, remove 'invalidCharactersInName' error
+    //whitespace validator is executed before this method is called from 'onSelectionChanged' so if name has whitespace error, it should not be removed;
+    //because we currently show only one error message, only set errors to null when invalidCharactersInName previously existed
+    else if (jobNameControl.errors?.invalidCharactersInName) {
+      jobNameControl.setErrors(null);
+    }
+  }
+
+  private isJobNameInvalid() {
+    const jobName = this.jobForm?.controls.name;
+    return this.isSubmitted && jobName.invalid && jobName.errors;
+  }
+
+  public get showErrorForWhitespaceInvalidJobName(): boolean {
+    const jobName = this.jobForm?.controls.name;
+    return this.isJobNameInvalid() && (jobName.errors?.required || jobName.errors?.whitespace);
+  }
+
+  public get showErrorForInvalidCharactersInJobName(): boolean {
+    return this.isJobNameInvalid() && this.jobForm?.controls.name.errors?.invalidCharactersInName;
   }
 }
