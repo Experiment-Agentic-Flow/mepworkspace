@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AllJobsGridConfig } from './all-jobs-grid-config';
+import { AllJobsPageConfig } from './all-jobs-page-config';
 
-describe('AllJobsGridConfig', () => {
-  let service: AllJobsGridConfig;
+describe('AllJobsPageConfig', () => {
+  let service: AllJobsPageConfig;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -19,7 +19,7 @@ describe('AllJobsGridConfig', () => {
       ],
       providers: [EstimateGridColumnDefinition],
     });
-    service = TestBed.inject(AllJobsGridConfig);
+    service = TestBed.inject(AllJobsPageConfig);
   });
 
   it('should be created', () => {
@@ -28,19 +28,19 @@ describe('AllJobsGridConfig', () => {
 
   it('should provide the right columns to All Jobs grid', () => {
     const dataFields = ['name', 'projectId', 'estimatorName', 'createdDate'];
-    const config = TestBed.inject(AllJobsGridConfig);
+    const config = TestBed.inject(AllJobsPageConfig);
 
-    expect(config.options.columns.length).toEqual(dataFields.length);
+    expect(config.gridOptions.columns.length).toEqual(dataFields.length);
 
     dataFields.forEach((dataField, index) => {
-      expect(config.options.columns[index].dataField).toEqual(dataField);
+      expect(config.gridOptions.columns[index].dataField).toEqual(dataField);
     });
   });
 
   it('should provide the default toolbar options for Jobs grid', () => {
-    const config = TestBed.inject(AllJobsGridConfig);
+    const config = TestBed.inject(AllJobsPageConfig);
 
-    expect(config.options.toolbarOptions.items.length).toEqual(0);
-    expect(config.options.toolbarOptions.visible).toBeFalsy();
+    expect(config.gridOptions.toolbarOptions.items.length).toEqual(0);
+    expect(config.gridOptions.toolbarOptions.visible).toBeFalsy();
   });
 });

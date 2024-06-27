@@ -1,13 +1,13 @@
-import { Component, Inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { GridConfig } from './configuration/grid-config';
+import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
-import { GRID_CONFIG_TOKEN, gridConfigFactory } from './configuration/grid-config-token';
+import { jobsPageConfigFactory } from './configuration/jobs-page-config-factory';
 import { combineLatest } from 'rxjs';
 
 @Component({
@@ -16,9 +16,9 @@ import { combineLatest } from 'rxjs';
   styleUrls: ['./jobs.component.scss'],
   providers: [
     {
-      provide: GRID_CONFIG_TOKEN,
-      useFactory: gridConfigFactory,
-      deps: [ActivatedRoute]
+      provide: JobsPageConfig,
+      useFactory: jobsPageConfigFactory,
+      deps: [ActivatedRoute],
     },
   ],
 })
@@ -33,13 +33,9 @@ export class JobsComponent {
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
 
-  constructor(
-    @Inject(GRID_CONFIG_TOKEN) private gridConfig: GridConfig,
-    private stateService: StateService,
-    private activatedRoute: ActivatedRoute
-  ) {
-    this.gridOptions = this.gridConfig.options;
-    this.showAllJobs = activatedRoute.snapshot.data['showAllJobs'];
+  constructor(private jobsPageConfig: JobsPageConfig, private stateService: StateService) {
+    this.gridOptions = this.jobsPageConfig.gridOptions;
+    this.showAllJobs = this.jobsPageConfig.showAllJobs;
 
     combineLatest([this.stateService.allEstimates$])
       .pipe(
@@ -51,11 +47,11 @@ export class JobsComponent {
         )
       )
       .subscribe(([[estimates], selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
-        this.projectId = this.showAllJobs ? null : selectedProjectId; 
-
+        this.projectId = selectedProjectId;
         this.allEstimates = estimates;
 
-        if (hasProjectsFeatureOnLC && this.projectId) {
+        //TODO: remove showAllJobs condition and use configurePage from jobsPageConfig HON-27206
+        if (hasProjectsFeatureOnLC && !this.showAllJobs) {
           if (this.projectId === NO_PROJECT) {
             this.allEstimates = estimates.filter((e: EstimateInfo) => !e.projectId);
           } else {

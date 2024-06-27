@@ -1,19 +1,21 @@
 import { Injectable } from '@angular/core';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { GridConfig } from './grid-config';
+import { JobsPageConfig } from './jobs-page-config';
 
 @Injectable({
   providedIn: 'root',
 })
-export class AllJobsGridConfig implements GridConfig {
-  options: MEPGridOptions;
+export class AllJobsPageConfig implements JobsPageConfig {
+  gridOptions: MEPGridOptions;
+  showAllJobs: boolean;
 
   constructor(private columnDefinitions: EstimateGridColumnDefinition) {
-    this.options = createGridOptions({
+    this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
     });
+    this.showAllJobs = true;
   }
 
   private getGridColumns() {
