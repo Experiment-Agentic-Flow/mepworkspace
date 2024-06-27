@@ -68,9 +68,9 @@ export class NewVersionDrawingsGridComponent implements OnInit, OnChanges {
     this.gridOptions.showColumnHeaders = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = [];
-    this.gridOptions.onCellHoverChanged = (e) => this.onCellHoverChanged(e);
-    this.gridOptions.onFocusedRowChanged = (e) => this.onFocusedRowChanged(e);            
-    this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
+    this.gridOptions.onCellHoverChanged = this.onCellHoverChanged.bind(this);
+    this.gridOptions.onFocusedRowChanged = this.onFocusedRowChanged.bind(this);            
+    this.gridOptions.onSelectionChanged = this.onSelectionChanged.bind(this);
     this.gridOptions.searchPanel = {
       visible: true,      
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
@@ -101,30 +101,26 @@ export class NewVersionDrawingsGridComponent implements OnInit, OnChanges {
   } 
 
   onSelectionChanged(e: SelectionChangedEvent) {
-    console.log("onSelectionChanged rowKey:" + e.selectedRowKeys[0] + "current:" + e.currentSelectedRowKeys[0]);  
     this.updateFocusRow(e.selectedRowsData[0] as ExtendedDrawing);
   }
     
   onFocusedRowChanged(e: FocusedRowChangedEvent) {
-    console.log("onFocusedRowChanged id:" + e.row.data?.id);  
     this.updateFocusRow(e.row.data as ExtendedDrawing);
   }  
 
   updateFocusRow(focusedRow: ExtendedDrawing) {
-    if (focusedRow) {
-      if (focusedRow != this.focusedRow) {
-        if (this.focusedRow && this.focusedRow != this.hoveredRow)
-          this.focusedRow.showLinkButton = false;
+    if (focusedRow && focusedRow != this.focusedRow) { // have we changed the focus row to a diff drawing?
+      if (this.focusedRow && this.focusedRow != this.hoveredRow) // is the current focus row different from the hover row?
+        this.focusedRow.showLinkButton = false;
 
-        if (focusedRow && this.allowLinking)
-          focusedRow.showLinkButton = true;
-        
-        this.focusedRow = focusedRow;
-      } 
+      if (this.allowLinking)
+        focusedRow.showLinkButton = true;
+      
+      this.focusedRow = focusedRow;
     }          
   }
 
-  // notofy the parent that Link was clicked
+  // notify the parent that Link was clicked
   onLinkDrawingsClicked(drawing: ExtendedDrawing){
     this.drawingLinkClicked.emit(drawing);
   }
