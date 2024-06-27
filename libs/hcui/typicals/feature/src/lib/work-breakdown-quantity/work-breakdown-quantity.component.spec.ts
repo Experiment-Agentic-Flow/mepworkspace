@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { TypicalsWorkBreakdownQuantityComponent } from './work-breakdown-quantity.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TypicalsStateService } from '../application-services/typicals-state.service';
@@ -79,7 +78,6 @@ describe('TypicalsWorkBreakdownQuantityComponent', () => {
       .withArgs('typicals.workBreakdown.treeNames.WorkBreakdown2')
       .and.returnValue('System');
 
-
     const typicalsStateService = TestBed.inject(TypicalsStateService);
     typicalsStateService.companySettings$ = of(companySettings);
     typicalsStateService.selectedEstimate$ = of(selectedEstimate);
@@ -139,7 +137,6 @@ describe('TypicalsWorkBreakdownQuantityComponent', () => {
       .and.returnValue('Phase')
       .withArgs('typicals.workBreakdown.treeNames.WorkBreakdown4')
       .and.returnValue('Area');
-
 
     const typicalsStateService = TestBed.inject(TypicalsStateService);
     typicalsStateService.companySettings$ = of(companySettings);
