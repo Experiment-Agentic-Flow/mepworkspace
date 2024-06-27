@@ -13,11 +13,11 @@ import {
   AnnotationSettingsTabType,
   CurrentSelectionResult,
   DisplayUnit,
-  TagsState,
+  TagsState
 } from '../../../../feature/src/lib/models/annotation-settings';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class AnnotationSettingsService {
   constructor(private messageHandler: DotNetRequestMessageService, private localStorageService: LocalStorageService) {}
@@ -29,10 +29,12 @@ export class AnnotationSettingsService {
     );
   }
 
-  saveAnnotationSettings(annotationSettings: AnnotationSettings): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [
-      annotationSettings
-    ]);
+  saveAnnotationSettings(annotationSettings: AnnotationSettings): Observable<void> {
+    return from<Promise<void>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [
+        annotationSettings
+      ])
+    );
   }
 
   getDisplayUnits(): Observable<DisplayUnit> {
@@ -53,8 +55,10 @@ export class AnnotationSettingsService {
     );
   }
 
-  applyData(selectedTab: AnnotationSettingsTabType): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.APPLY_DATA_METHOD_NAME, [selectedTab]);
+  applyData(selectedTab: AnnotationSettingsTabType): Observable<void> {
+    return from<Promise<void>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.APPLY_DATA_METHOD_NAME, [selectedTab])
+    );
   }
 
   getCableTrayDataFromXml(): Annotation[] {
@@ -77,25 +81,25 @@ export class AnnotationSettingsService {
     }
     switch (name) {
       case GlobalConstants.SIZE_TAG_NAME:
-        return items.find((x) => x?.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME)?.active ===
+        return items.find(x => x?.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
 
       case GlobalConstants.ELEVATION_TAG_NAME:
-        return items.find((x) => x?.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME)?.active ===
+        return items.find(x => x?.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
 
       case GlobalConstants.ITEM_NUMBER_TAG_NAME:
-        return items.find((x) => x?.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME)?.active ===
+        return items.find(x => x?.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
 
       case GlobalConstants.SPOOL_TAG_NAME:
-        return items.find((x) => x?.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME)?.active ===
+        return items.find(x => x?.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME)?.active ===
           GlobalConstants.TRUE
           ? true
           : false;
@@ -116,28 +120,28 @@ export class AnnotationSettingsService {
       tabName === GlobalConstants.CONDUIT_SETTINGS_TAB_NAME
         ? dataFromXml.conduitAnnotation
         : dataFromXml.cableTrayAnnotation;
+        
     switch (tagName) {
       case GlobalConstants.SIZE_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) ??
-          new Annotation(tagName)
+          tagDataFromXml.find(x => x.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) ?? new Annotation(tagName)
         );
 
       case GlobalConstants.ELEVATION_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) ??
+          tagDataFromXml.find(x => x.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) ??
           new Annotation(tagName)
         );
 
       case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) ??
+          tagDataFromXml.find(x => x.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) ??
           new Annotation(tagName)
         );
 
       case GlobalConstants.SPOOL_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find((x) => x.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME) ??
+          tagDataFromXml.find(x => x.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME) ??
           new Annotation(tagName)
         );
 

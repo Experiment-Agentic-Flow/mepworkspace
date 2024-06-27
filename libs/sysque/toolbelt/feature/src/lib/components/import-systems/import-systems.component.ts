@@ -10,7 +10,7 @@ import {
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, switchMap, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'import-systems',
@@ -70,28 +70,25 @@ export class ImportSystemsComponent implements OnInit {
    */
   public ngOnInit(): void {
     this.filePath = this.facade.getLocalStorageForImportSystemsFile();
-
     this.facade
-      .getAllImportSystems(this.filePath)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.systemsList = response;
-      });
-
-    this.facade
-      .getSystemsFromConfiguration()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.configurationSystems = response;
-      });
-
+  .getAllImportSystems(this.filePath)
+  .pipe(
+    takeUntil(this.closed$),
+    switchMap((response) => {
+      this.systemsList = response;
+      return this.facade.getSystemsFromConfiguration();
+    }),
+    takeUntil(this.closed$)
+  )
+  .subscribe((response) => {
+    this.configurationSystems = response;
     //Initialize the systems dictionaries and errors
     this.systemsList.forEach((system) => {
       this.systemsDictionary[system] = '';
       this.systemsErrors[system] = '';
     });
     this.systemsList
-      .filter((system) => this.configurationSystems.map((s) => s).includes(system))
+      .filter((system) => this.configurationSystems ? this.configurationSystems.map((s) => s).includes(system) : false)
       .forEach((system) => {
         this.duplicateSystemsDictionary[system] = '';
       });
@@ -108,6 +105,7 @@ export class ImportSystemsComponent implements OnInit {
 
     //Enable Import button if no duplicate systems
     this.inputCompleted = !this.areDuplicates;
+  });
   }
 
   /**
@@ -261,20 +259,19 @@ export class ImportSystemsComponent implements OnInit {
     let result;
     this.facade
       .importSystemsLogic(this.systemsDictionary, this.filePath)
-      .pipe(takeUntil(this.closed$))
+      .pipe(take(1))
       .subscribe((response) => {
         result = response;
+        if (result === SystemManagerExportReturnCodes.ImportSuccess) {
+          //If the import is successful, close the window
+          localStorage.removeItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS);
+          localStorage.setItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS, 'true');
+          this.closeWindow();
+        } else {
+          //If the import fails, show an error message
+          this.showFailImportAlert();
+        }
       });
-
-    if (result === SystemManagerExportReturnCodes.ImportSuccess) {
-      //If the import is successful, close the window
-      localStorage.removeItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS);
-      localStorage.setItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS, 'true');
-      this.closeWindow();
-    } else {
-      //If the import fails, show an error message
-      this.showFailImportAlert();
-    }
   }
 
   //#endregion
