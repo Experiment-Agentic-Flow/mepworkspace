@@ -4,6 +4,7 @@ import * as ImportItemsActions from './import-items.actions';
 import { UploadFile } from '../models/upload-file.model';
 import { Guid } from 'guid-typescript';
 import { calculateTimeRemaining } from '@hcworkspace/shared/estimating/item-library/util';
+import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 export const IMPORT_ITEMS_FEATURE_KEY = 'importItemLibrary';
 
@@ -33,6 +34,7 @@ const reducer = createReducer(
       progressValue: 0,
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
+      importStatus: undefined,
     },
   })),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
@@ -53,8 +55,9 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: 100,
-      estimatedTimeRemaining: 0,
+      progressValue: 0, // reset progress to 0
+      estimatedTimeRemaining: undefined,
+      importStatus: ImportItemsStatus.fileUploadCompleted,
     },
   }))
 );

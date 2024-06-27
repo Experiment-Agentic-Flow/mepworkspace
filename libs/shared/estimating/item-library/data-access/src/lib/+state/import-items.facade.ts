@@ -9,6 +9,7 @@ export class ImportItemsFacade {
   private readonly store = inject(Store);
 
   selectedFile$ = this.store.select(ImportItemsSelectors.getSelectedFile);
+  importStatus$ = this.store.select(ImportItemsSelectors.getImportStatus);
 
   fileUploadCancelled() {
     this.store.dispatch(ImportItemsActions.fileUploadCancelled());
