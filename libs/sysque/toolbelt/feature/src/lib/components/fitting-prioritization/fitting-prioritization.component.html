@@ -9,16 +9,7 @@
     </div>
 
     <div class="shape-fitting-container">
-      <sysque-select-box
-        [data]="shapes$ | async"
-        [disabled]="true"
-        [key]="shapeKey"
-        [showClearButton]="true"
-        [placeholder]="shapePlaceholder"
-        [width]="150"
-        [height]="30"
-        [value]="selectedShape"
-      ></sysque-select-box>
+      <label class="label-shape">{{selectedShape}}</label>
 
       <sysque-select-box
         [data]="fittingTypes$ | async"

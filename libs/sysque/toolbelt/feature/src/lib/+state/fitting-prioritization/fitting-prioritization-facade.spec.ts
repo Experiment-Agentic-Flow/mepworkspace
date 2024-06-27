@@ -105,18 +105,16 @@ describe('FittingPrioritizationFacade', () => {
 
   it('should get shapes', () => {
     // Arrange
-    const shapes: string[] = ['shape1', 'shape2'];
+    const shape: string = 'shape1';
     const systemName = 'systemName';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(shapes));
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(shape);
 
     // Act
-    const result = facade.getShapes(systemName);
+    const result = facade.getMainShape(systemName);
 
     // Assert
-    result.subscribe(x => {
-      expect(x).toEqual(shapes);
-    });
+    expect(result).toEqual(shape);
   });
 
   it('should get fitting types', () => {

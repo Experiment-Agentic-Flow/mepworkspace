@@ -35,7 +35,6 @@ export class FittingPrioritizationComponent implements OnInit {
   public componentTitle = GlobalConstants.FittingPrioritizationTitle;
   public revertChangesButton = GlobalConstants.RevertChangesButton;
   public saveOrderButton = GlobalConstants.SaveOrderButton;
-  public shapePlaceholder = GlobalConstants.ShapePlaceholder;
   public fittingTypesPlaceholder = GlobalConstants.FittingTypePlaceholder;
   public columnsNames = GlobalConstants.FittingPrioritizationColumns;
   public shapeKey = GlobalConstants.ShapeKey;
@@ -94,7 +93,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.selectedSystem = event.value;
 
     // Get shapes of the selected system
-    this.createShapeList();
+    this.selectedShape = this.facade.getMainShape(this.selectedSystem);
 
     // Get fitting types of the selected system and shape
     this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
@@ -363,10 +362,13 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // If the selected system is undefined, return
     // Selected system is undefined when the user opens the dialog from toolbelt without selecting a system
-    if (!this.selectedSystem) return;
+    if (!this.selectedSystem) {
+      this.selectedShape = GlobalConstants.ShapePlaceholder;
+      return;
+    }
 
     // Get shapes of the selected system
-    this.createShapeList();
+    this.selectedShape = this.facade.getMainShape(this.selectedSystem);
 
     // Get fitting types of the selected system and shape
     this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
@@ -393,26 +395,6 @@ export class FittingPrioritizationComponent implements OnInit {
           countFittings += 1;
         }
       });
-    });
-  }
-
-  /**
-   * Create the list of shapes
-   */
-  private createShapeList(): void {
-    let otherList: { shape: string; id: string }[] = [];
-    let countShape = 0;
-    
-    this.facade.getShapes(this.selectedSystem).subscribe((shapes) => {
-      shapes.forEach((shape) => {
-        otherList.push({ shape: shape, id: countShape.toString() });
-        countShape += 1;
-      });
-    });
-
-    this.shapes$ = of(otherList);
-    this.shapes$.subscribe((shapes) => {
-      this.selectedShape = shapes[0].shape;
     });
   }
 

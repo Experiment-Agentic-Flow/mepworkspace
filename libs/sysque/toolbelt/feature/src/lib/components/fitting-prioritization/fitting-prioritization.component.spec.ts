@@ -31,7 +31,7 @@ describe('FittingPrioritizationComponent', () => {
   facade.resizeWindowHeight = jest.fn();
   facade.getState = jest.fn().mockReturnValue(of({}));
   facade.getSystems = jest.fn().mockReturnValue(of([]));
-  facade.getShapes = jest.fn().mockReturnValue(of([]));
+  facade.getMainShape = jest.fn().mockReturnValue('');
   facade.getFittingTypes = jest.fn().mockReturnValue(of([]));
   facade.getItems = jest.fn().mockReturnValue(of([]));
   facade.reorderFittings = jest.fn().mockReturnValue(of(0));
@@ -88,12 +88,12 @@ describe('FittingPrioritizationComponent', () => {
         isClearance: false
       }
     ];
-    const shapes = ['shape1', 'shape2'];
+    const shapes = 'shape1';
     const fittingTypes = ['fittingType1', 'fittingType2'];
 
     jest.spyOn(facade, 'getState').mockReturnValue(state);
     jest.spyOn(facade, 'getSystems').mockReturnValue(of(systems));
-    jest.spyOn(facade, 'getShapes').mockReturnValue(of(shapes));
+    jest.spyOn(facade, 'getMainShape').mockReturnValue(shapes);
     jest.spyOn(facade, 'getFittingTypes').mockReturnValue(of(fittingTypes));
 
     // Act
@@ -136,14 +136,14 @@ describe('FittingPrioritizationComponent', () => {
   it('should handle system change event', () => {
     // Arrange
     const event: DropdownItem = { value: 'system 2', previousValue: undefined};
-    const shapes = ['shape1', 'shape2'];
+    const shapes = 'shape1';
     const fittingTypes = ['fittingType1', 'fittingType2'];
     
     component.selectedSystem = 'system 1';
     component.shapes$ = of([]);
     component.fittingTypes$ = of([]);
 
-    jest.spyOn(facade, 'getShapes').mockReturnValue(of(shapes));
+    jest.spyOn(facade, 'getMainShape').mockReturnValue(shapes);
     jest.spyOn(facade, 'getFittingTypes').mockReturnValue(of(fittingTypes));
 
     // Act
@@ -151,7 +151,7 @@ describe('FittingPrioritizationComponent', () => {
 
     // Assert
     expect(component.selectedSystem).toBe('system 2');
-    expect(facade.getShapes).toHaveBeenCalledWith(component.selectedSystem);
+    expect(facade.getMainShape).toHaveBeenCalledWith(component.selectedSystem);
     expect(facade.getFittingTypes).toHaveBeenCalledWith(component.selectedSystem, component.selectedShape);
   });
 

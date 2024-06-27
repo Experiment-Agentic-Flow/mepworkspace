@@ -460,7 +460,7 @@ export class GlobalConstants {
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
   public static AddProjectParameter = 'AddProjectParameter';
   public static GetListOfSystems = 'GetListOfSystems';
-  public static GetShapes = 'GetShapes';
+  public static GetMainShape = 'GetMainShape';
   public static GetFittingTypes = 'GetFittingTypes';
   public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
   public static ReorderFittings = 'ReorderFittings';
