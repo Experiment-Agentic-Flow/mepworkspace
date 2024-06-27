@@ -275,6 +275,9 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
         }
 
         if (this.selectedAnnotation) {
+          //reset the form to clear the previous values -- see the bug HON-21887
+          this.updateAnnotationStyleForm.reset({}, { emitEvent: false });
+
           this.updateAnnotationStyleForm.setValue(
             {
               radius: ('radius' in this.selectedAnnotation && this.selectedAnnotation.radius) || null,
@@ -299,8 +302,13 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
     this.updateAnnotationStyleForm.valueChanges
       .pipe(
         distinctUntilChanged(),
+        debounceTime(1000),
+        takeUntil(this.unsubscribe$),
         filter(() => {
-          return !Object.values(this.updateAnnotationStyleForm.controls).some((c) => c.dirty && c.invalid);
+          const allControls = Object.values(this.updateAnnotationStyleForm.controls);
+          const invalidControls = allControls.some((c) => c.dirty && c.invalid);
+
+          return !invalidControls;
         }),
         map((values) => {
           const newValues = { ...values };
@@ -327,15 +335,20 @@ export class AnnotationStyleInputsComponent implements OnInit, OnDestroy, AfterV
             delete newValues.transparency;
           }
 
+          return newValues;
+        }),
+        filter((values) => {
+          // because the form is reset when the selected annotation changes, we need to check if there are any values to update
+          return Object.keys(values).length > 0;
+        }),
+        map((values) => {
           const props: AnnotationPropertiesToUpdate = {
             groupId: this.groupId,
             selectedAnnotationIds: [...this.selectedAnnotationIds],
-            ...newValues,
+            ...values,
           };
           return props;
-        }),
-        takeUntil(this.unsubscribe$),
-        debounceTime(1000)
+        })
       )
       .subscribe((props) => {
         this.annotationsFacade.updateAnnotationProperties(props);
