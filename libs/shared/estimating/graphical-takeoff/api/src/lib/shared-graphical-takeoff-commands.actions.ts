@@ -1,7 +1,7 @@
 import { createAction, props, union } from '@ngrx/store';
 
 export const restoreAnnotationGroupInCanvas = createAction(
-  '[SharedGraphicalTakeoff Page] Restore Annotation Group In Canvas',
+  '[SharedGraphicalTakeoff API] Restore Annotation Group In Canvas',
   props<{ groupId: string }>()
 );
 
