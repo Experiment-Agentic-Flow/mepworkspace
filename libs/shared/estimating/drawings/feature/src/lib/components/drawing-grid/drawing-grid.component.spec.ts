@@ -39,6 +39,7 @@ import {
   DrawingGridComponent,
   GridRowDrawing,
 } from './drawing-grid.component';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({ selector: 'dx-file-uploader', template: '' })
 class DevExtremeFileUploaderStubComponent {
@@ -63,6 +64,7 @@ describe('DrawingGridComponent', () => {
   let scalesService: ScalesService;
   let stateService: StateService;
   let toastService: ToastService;
+  let projectsApi: ProjectsApi;
 
   const router: Router = <any>{
     navigate() {},
@@ -159,6 +161,11 @@ describe('DrawingGridComponent', () => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
+    projectsApi = MockService(ProjectsApi, {
+      deletedProjectsIds$:EMPTY,
+    });
+    spyOnAllFunctions(projectsApi);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -196,6 +203,7 @@ describe('DrawingGridComponent', () => {
         { provide: ScalesService, useFactory: () => scalesService },
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
+        { provide: ProjectsApi, useValue: projectsApi },
       ],
     }).compileComponents();
   });
@@ -264,6 +272,7 @@ describe('DrawingGridComponent', () => {
       stateService.enableTrimbleConnectProjects$ = of(false);
       stateService.selectedProject$ = of(undefined);
       estimatesFacade.selectedEstimate$ = of(undefined);
+      projectsApi.deletedProjectsIds$ = of([]);
 
       createComponent();
 
@@ -274,6 +283,7 @@ describe('DrawingGridComponent', () => {
       stateService.enableTrimbleConnectProjects$ = of(true);
       stateService.selectedProject$ = of(undefined);
       estimatesFacade.selectedEstimate$ = of(undefined);
+      projectsApi.deletedProjectsIds$ = of([]);
 
       createComponent();
 
@@ -285,6 +295,7 @@ describe('DrawingGridComponent', () => {
       stateService.enableTrimbleConnectProjects$ = of(true);
       stateService.selectedProject$ = of(undefined);
       estimatesFacade.selectedEstimate$ = of(estimate);
+      projectsApi.deletedProjectsIds$ = of([]);
 
       createComponent();
 
@@ -296,6 +307,7 @@ describe('DrawingGridComponent', () => {
       stateService.enableTrimbleConnectProjects$ = of(true);
       stateService.selectedProject$ = of(undefined);
       estimatesFacade.selectedEstimate$ = of(estimate);
+      projectsApi.deletedProjectsIds$ = of([]);
 
       createComponent();
 
@@ -307,6 +319,19 @@ describe('DrawingGridComponent', () => {
       stateService.enableTrimbleConnectProjects$ = of(true);
       stateService.selectedProject$ = of(undefined);
       estimatesFacade.selectedEstimate$ = of(estimate);
+      projectsApi.deletedProjectsIds$ = of([]);
+
+      createComponent();
+
+      expect(component.addDrawingsMode).toEqual(AddDrawingsMode.RequestProjectAccess);
+    });
+
+    it('should set add drawing mode to request project access if the selected project is deleted in Connect', () => {
+      const estimate = { projectId: '123' } as Estimate;
+      stateService.enableTrimbleConnectProjects$ = of(true);
+      stateService.selectedProject$ = of(undefined);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+      projectsApi.deletedProjectsIds$ = of(['123']);
 
       createComponent();
 
@@ -319,6 +344,7 @@ describe('DrawingGridComponent', () => {
       stateService.enableTrimbleConnectProjects$ = of(true);
       stateService.selectedProject$ = of(projectResponse);
       estimatesFacade.selectedEstimate$ = of(estimate);
+      projectsApi.deletedProjectsIds$ = of([]);
 
       createComponent();
 
@@ -661,6 +687,7 @@ describe('DrawingGridComponent', () => {
         stateService.enableTrimbleConnectProjects$ = of(testCase.connectLicense);
         stateService.selectedProject$ = of(undefined);
         estimatesFacade.selectedEstimate$ = of(undefined);
+        projectsApi.deletedProjectsIds$ = of([]);
         const translocoService = TestBed.inject(TranslocoService);
         translocoService.translate = jasmine
           .createSpy('translate')
@@ -1580,6 +1607,7 @@ describe('DrawingGridComponent', () => {
         stateService.enableTrimbleConnectProjects$ = of(false);
         stateService.selectedProject$ = of(undefined);
         estimatesFacade.selectedEstimate$ = of(undefined);
+        projectsApi.deletedProjectsIds$ = of([]);
 
         createComponent();
 
