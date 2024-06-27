@@ -21,7 +21,6 @@ describe('TypicalsStateService', () => {
         getCompanyCategoriesWithoutTier() { },
     };
 
-
     beforeEach(() =>
         TestBed.configureTestingModule({
             providers: [
@@ -104,5 +103,4 @@ describe('TypicalsStateService', () => {
         subject.getCompanyCategoriesWithoutTier(region, companyIndustries);
         expect(spy).toHaveBeenCalledWith(region, companyIndustries);
       });
-
 });
