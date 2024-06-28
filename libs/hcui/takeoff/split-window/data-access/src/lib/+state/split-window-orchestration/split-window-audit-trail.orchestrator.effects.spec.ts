@@ -39,11 +39,11 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
   });
 
   describe('broadcastRefreshAudiTrailGrid$', () => {
-    it('should publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isWindowDrawingDetached is true', () => {
+    it('should publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService on annotationClonedAndUnlinked action and when isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
-        a: AnnotationEvents.cloneAndUnlinkAnnotationsSuccess(),
+        a: AnnotationEvents.annotationClonedAndUnlinked(),
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();
@@ -54,9 +54,9 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       );
     });
 
-    it('should NOT publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isWindowDrawingDetached is false', () => {
+    it('should NOT publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService on annotationClonedAndUnlinked action and when isWindowDrawingDetached is false', () => {
       actions$ = hot('a', {
-        a: AnnotationEvents.cloneAndUnlinkAnnotationsSuccess(),
+        a: AnnotationEvents.annotationClonedAndUnlinked(),
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();

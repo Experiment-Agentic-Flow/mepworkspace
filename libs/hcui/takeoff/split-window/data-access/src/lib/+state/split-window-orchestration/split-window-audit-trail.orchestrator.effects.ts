@@ -17,7 +17,7 @@ export class SplitWindowAuditTrailOrchestratorEffects {
   broadcastRefreshAudiTrailGrid$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationEvents.cloneAndUnlinkAnnotationsSuccess),
+        ofType(AnnotationEvents.annotationClonedAndUnlinked),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => this.broadcastService.publish(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()))

@@ -8,11 +8,11 @@ import * as AnnotationActions from '../annotations.actions';
 export class PublishEventEffects {
   constructor(private actions$: Actions) {}
 
-  cloneAndUnlinkAnnotationsSuccess$ = createEffect(() =>
+  annotationClonedAndUnlinked$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.cloneAndUnlinkAnnotationsSuccess),
       map(() => {
-        return AnnotationEvents.cloneAndUnlinkAnnotationsSuccess();
+        return AnnotationEvents.annotationClonedAndUnlinked();
       })
     )
   );

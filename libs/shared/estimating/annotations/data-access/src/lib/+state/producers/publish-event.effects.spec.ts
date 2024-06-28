@@ -16,14 +16,14 @@ describe('PublishEventEffects', () => {
     });
   });
 
-  describe('cloneAndUnlinkAnnotationsSuccess$', () => {
-    it('should dispatch AnnotationEvents.cloneAndUnlinkAnnotationsSuccess action', () => {
+  describe('annotationClonedAndUnlinked$', () => {
+    it('should dispatch AnnotationEvents.annotationClonedAndUnlinked action', () => {
       actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() });
 
-      const expectedAction = hot('a', { a: AnnotationEvents.cloneAndUnlinkAnnotationsSuccess() });
+      const expectedAction = hot('a', { a: AnnotationEvents.annotationClonedAndUnlinked() });
 
       const publishEventEffects = TestBed.inject(PublishEventEffects);
-      expect(publishEventEffects.cloneAndUnlinkAnnotationsSuccess$).toBeObservable(expectedAction);
+      expect(publishEventEffects.annotationClonedAndUnlinked$).toBeObservable(expectedAction);
     });
   });
 });
