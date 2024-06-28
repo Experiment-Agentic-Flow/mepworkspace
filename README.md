@@ -24,7 +24,10 @@ import { licenseKey } from './devextreme-license';
 config({ licenseKey });
 ```
 
-To generate the `devextreme-license.ts` file on Windows, run [devextreme.license.config.ps1](devextreme.license.config.ps1).
+To generate the `devextreme-license.ts` file locally run the following command:
+```bash
+npm run setup-dx
+```
 
 Before running it, make sure you have your DevExtreme license key. You can find it at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
 
