@@ -461,9 +461,10 @@ export class GlobalConstants {
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
   public static AddProjectParameter = 'AddProjectParameter';
   public static GetListOfSystems = 'GetListOfSystems';
-  public static GetShapes = 'GetShapes';
+  public static GetMainShape = 'GetMainShape';
   public static GetFittingTypes = 'GetFittingTypes';
   public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
+  public static GetFittingsBySystemAndFittingType = "GetFittingsBySystemAndFittingType";
   public static ReorderFittings = 'ReorderFittings';
   public static GetPatterns = 'GetPatterns';
 
@@ -713,6 +714,12 @@ export class GlobalConstants {
   public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
   public static ShapeKey = 'shape';
   public static ReorderingFittingsFailed = 'Unable to save fittings order changes';
+  public static Elbow = 'Elbow';
+  public static JunctionBoxElbow = 'JunctionBoxElbow';
+  public static Tee = 'Tee';
+  public static JunctionBoxTee = 'JunctionBoxTee';
+  public static Cross = 'Cross';
+  public static JunctionBoxCross = 'JunctionBoxCross';
 
   //#endregion
 
