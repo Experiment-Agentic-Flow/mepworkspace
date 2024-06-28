@@ -4,7 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../annotations.actions';
 
-@Injectable({ providedIn: 'root' })
+@Injectable()
 export class PublishEventEffects {
   constructor(private actions$: Actions) {}
 
