@@ -1,6 +1,6 @@
 <ng-container *ngIf="connectionTypeOptions !== null">
     <div class="common-chips-container-section">
-        <label class="common-content-area-section-header-text">Connection Type</label>
+        <label *transloco="let t" class="common-content-area-section-header-text">{{t('common.connectionType.headerText')}}</label>
     <mat-chip-list class="common-chips-section" *ngIf="connectionTypeOptions !== null">
             <mat-chip id="cntype_{{cntypeOpt.value}}" class="common-chip" 
                     *ngFor="let cntypeOpt of connectionTypeOptions" 

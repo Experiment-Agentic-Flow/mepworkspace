@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SpecificPhaseComponent } from './specific-phase.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('SpecificPhaseComponent', () => {
   let component: SpecificPhaseComponent;
@@ -7,7 +8,11 @@ describe('SpecificPhaseComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SpecificPhaseComponent],
+      imports: [SpecificPhaseComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SpecificPhaseComponent);

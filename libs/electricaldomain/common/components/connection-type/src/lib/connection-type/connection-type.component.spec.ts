@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectionTypeComponent } from './connection-type.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('ConnectionTypeComponent', () => {
   let component: ConnectionTypeComponent;
@@ -7,7 +8,11 @@ describe('ConnectionTypeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ConnectionTypeComponent],
+      imports: [ConnectionTypeComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConnectionTypeComponent);
