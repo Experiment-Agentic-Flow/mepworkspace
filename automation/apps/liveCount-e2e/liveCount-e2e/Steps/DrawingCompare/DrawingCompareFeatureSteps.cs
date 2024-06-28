@@ -125,7 +125,8 @@ namespace liveCount_e2e.Steps.DrawingCompare
     {
       _waitHelper.PowerNap("medium");
       _drawingComparePage.ClickCanvasDrawingCompareButton();
-      _drawingComparePage.ClickViewSavedOverlayButton(0);
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickViewSavedOverlayButton(1);
       _waitHelper.PowerNap("large");
       Assert.Equal("Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay", _drawingComparePage.ReturnTextSavedOverlayWarningText());
       Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
