@@ -31,11 +31,6 @@ export const syncSavedAnnotationGroup = createAction(
   (payload: AnnotationGroup) => ({ payload })
 );
 
-export const broadcastSyncSavedAnnotationGroup = createAction(
-  '[Annotations API Broadcast] Save Annotations Group By Saga Success',
-  (payload: AnnotationGroup) => ({ payload })
-);
-
 export const syncDeletedAnnotationGroup = createAction(
   '[Annotations API Broadcast] Sync Delete Annotation Group',
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
@@ -47,7 +42,6 @@ export const AnnotationCommands = {
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
   syncSavedAnnotationGroup,
-  broadcastSyncSavedAnnotationGroup,
   syncDeletedAnnotationGroup,
 };
 
