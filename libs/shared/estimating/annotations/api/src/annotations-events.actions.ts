@@ -1,7 +1,7 @@
 import { createAction } from '@ngrx/store';
 
-export const cloneAndUnlinkAnnotationsSuccess = createAction('[Annotations API] Clone And Unlink Annotations Success');
+export const annotationClonedAndUnlinked = createAction('[Annotations API] Annotations Cloned And Unlinked');
 
 export const AnnotationEvents = {
-  cloneAndUnlinkAnnotationsSuccess,
+  annotationClonedAndUnlinked,
 };
