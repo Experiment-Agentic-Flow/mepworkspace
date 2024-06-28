@@ -29,7 +29,6 @@ const routes: Routes = [{ path: 'dialog/fitting-prioritization-dialog', componen
     DxMenuModule,
     DxListModule,
     FittingPrioritizationRowTemplateModule,
-    SysqueTextButtonModule,
     DxoItemDraggingModule,
     SysqueAlertModule,
     RouterModule.forChild(routes),
