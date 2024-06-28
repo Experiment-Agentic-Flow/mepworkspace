@@ -350,4 +350,89 @@ describe('ProtectivedeviceSelectorComponent', () => {
     navigationService.deviceCallerPath = "42";
     expect(component.isCancelButtonVisible()).toBe(true);
   });
+  
+  it('should clearFilters', () =>{
+
+    component.categoryFilterOpts = {
+      options: [
+        { displayValue: "display 1st category option", isSelected: true, value: "1st category option", count: 1 },
+        { displayValue: "display 2nd category option", isSelected: false, value: "2nd category option", count: 2 },
+        { displayValue: "display 3rd category option", isSelected: true, value: "3rd category option", count: 3 }
+      ]
+    };
+    component.selectedCategoryOpts = [
+      "1st category option",
+      "3rd category option"
+    ]
+
+    component.manufacturerFilterOpts = {
+      options: [
+        { displayValue: "display 1st manufacturer option", isSelected: true, value: "1st manufacturer option", count: 1 },
+        { displayValue: "display 2nd manufacturer option", isSelected: false, value: "2nd manufacturer option", count: 2 },
+        { displayValue: "display 3rd manufacturer option", isSelected: true, value: "3rd manufacturer option", count: 3 }
+      ]
+    };
+    component.selectedManufacturerOpts = [
+      "1st manufacturer option",
+      "3rd manufacturer option"
+    ]
+
+    component.familyFilterOpts = {
+      options: [
+        { displayValue: "display 1st family option", isSelected: true, value: "1st family option", count: 1 },
+        { displayValue: "display 2nd family option", isSelected: false, value: "2nd family option", count: 2 },
+        { displayValue: "display 3rd family option", isSelected: true, value: "3rd family option", count: 3 }
+      ]
+    };
+    component.selectedFamilyOpts = [
+      "1st family option",
+      "3rd family option"
+    ]
+
+    component.typeFilterOpts = {
+      options: [
+        { displayValue: "display 1st type option", isSelected: true, value: "1st type option", count: 1 },
+        { displayValue: "display 2nd type option", isSelected: false, value: "2nd type option", count: 2 },
+        { displayValue: "display 3rd type option", isSelected: true, value: "3rd type option", count: 3 }
+      ]
+    };
+    component.selectedTypeOpts = [
+      "1st type option",
+      "3rd type option"
+    ]
+
+    component.protectionFilterOpts = {
+      options: [
+        { displayValue: "display 1st protection option", isSelected: true, value: "1st protection option", count: 1 },
+        { displayValue: "display 2nd protection option", isSelected: false, value: "2nd protection option", count: 2 },
+        { displayValue: "display 3rd protection option", isSelected: true, value: "3rd protection option", count: 3 }
+      ]
+    };
+    component.selectedProtectionOpts = [
+      "1st protection option",
+      "3rd protection option"
+    ]
+    // Check that at least one option is selected (true)
+    expect(component.anyFilterSelected()).toBe(true);
+
+    // Clear the filters.
+    component.clearFilters();
+    
+    // Check that no option is selected (false)
+    expect(component.anyFilterSelected()).toBe(false);
+
+    expect(component.action).toBe(PdSelectorAction.ClearFilters);
+
+    expect(component.lastAddedPage).toBe(0);
+
+    expect(component.selectedCategoryOpts!.length).toBe(0);
+
+    expect(component.selectedManufacturerOpts!.length).toBe(0);
+
+    expect(component.selectedFamilyOpts!.length).toBe(0);
+
+    expect(component.selectedTypeOpts!.length).toBe(0); 
+
+    expect(component.selectedProtectionOpts!.length).toBe(0);
+  })
 });
