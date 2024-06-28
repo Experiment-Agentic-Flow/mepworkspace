@@ -389,7 +389,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
   });
 
   describe('takeoffCreated$', () => {
-    it('should publish broadcastSyncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is true', () => {
+    it('should publish syncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const annotationGroup = {
         id: 'test group',
@@ -406,11 +406,11 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationCommands.broadcastSyncSavedAnnotationGroup(annotationGroup)
+        AnnotationCommands.syncSavedAnnotationGroup(annotationGroup)
       );
     });
 
-    it('should not publish broadcastSyncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is false', () => {
+    it('should not publish syncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is false', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const annotationGroup = {
         id: 'test group',

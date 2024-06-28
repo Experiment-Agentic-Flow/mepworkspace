@@ -177,7 +177,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          this.broadcastService.publish(AnnotationCommands.broadcastSyncSavedAnnotationGroup(action.takeoffInformation.annotationGroup));
+          this.broadcastService.publish(AnnotationCommands.syncSavedAnnotationGroup(action.takeoffInformation.annotationGroup));
         })
       ),
     { dispatch: false }

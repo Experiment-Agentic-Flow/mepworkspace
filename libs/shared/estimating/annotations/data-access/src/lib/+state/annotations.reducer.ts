@@ -195,7 +195,6 @@ export function annotationsReducer(
 
     case commitPendingAnnotationGroupSuccess.type:
     case AnnotationCommands.syncSavedAnnotationGroup.type:
-    case AnnotationCommands.broadcastSyncSavedAnnotationGroup.type:
     case saveNonTakeoffAnnotationsSuccess.type: {
       const savedGroup = 'payload' in action ? action.payload : action.group;
 
