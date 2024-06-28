@@ -9,7 +9,8 @@
     "cancel": "Annuler",
     "import": "Importation",
     "uploadingFile": {
-      "message": "Étape 1 de 2, téléchargement du fichier",
+      "messageUploading": "Étape 1 de 2, téléchargement du fichier",
+      "messageProcessing": "Étape 2 sur 2, Traitement du dossier",
       "delete": "Supprimer"
     },
     "percentComplete": "{{percent}}% des travaux sont terminés",

@@ -150,4 +150,18 @@ describe('AssembliesDataAccessStateService', () => {
       expect(emits[0]).toEqual([{ providerKey: 'Favorites' }]);
     });
   });
+
+  describe('favoritesSearchProviderConfigs$', () => {
+    it('should return featureAssemblyItemsEnhancements$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
+
+      const subject: TakeoffAssembliesFeatureStateService = TestBed.inject(TakeoffAssembliesFeatureStateService);
+
+      const emit = [];
+      subject.featureAssemblyItemsEnhancements$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(true);
+    });
+  });
 });

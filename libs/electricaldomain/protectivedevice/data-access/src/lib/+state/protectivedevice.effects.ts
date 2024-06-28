@@ -1,14 +1,16 @@
 import { Injectable, inject } from '@angular/core';
-import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { Actions, act, createEffect, ofType } from '@ngrx/effects';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
+import { DeviceData, GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
 
 @Injectable()
 export class ProtectivedeviceEffects {
   private actions$ = inject(Actions);
   private protectivedeviceService$ = inject(ProtectivedeviceService);
+  private navigationService$ = inject(ProtectivedeviceSelectorNavigationService);
 
   getFiltered$ = createEffect(() =>
     this.actions$.pipe(
@@ -42,6 +44,28 @@ export class ProtectivedeviceEffects {
             console.log(error.error.errors);
             alert(error.message);
             return of(ProtectivedeviceActions.getCombinationFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  getDevice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.getDevice),
+      switchMap((action) => {
+        this.navigationService$.selectionDetailsRetrieved = false;
+        return this.protectivedeviceService$.getDevice(action.getDeviceRequest).pipe(
+          map((response: DeviceData) => {
+            // console.log("response: " + response);
+            this.navigationService$.selectionDetailsRetrieved = true;
+            return ProtectivedeviceActions.getDeviceSuccess(
+              { getDeviceResponse: response, deviceType: action.deviceType, isAutoRating: action.isAutoRating, rating: action.rating });
+          }),
+          catchError((error) => {
+            console.log(error.error.errors);
+            alert(error.message);
+            return of(ProtectivedeviceActions.getDeviceFailure({ error }));
           })
         );
       })
