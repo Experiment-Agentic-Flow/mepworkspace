@@ -383,7 +383,7 @@ export interface Ocpd {
     protectiveDevice: ProtectiveDevice | null;
 
     // Specifies whether or not the OCPD is mandatory.
-    isOcpdMandatory: boolean;
+    isMandatory: boolean;
 }
 
 // Data about a device.
