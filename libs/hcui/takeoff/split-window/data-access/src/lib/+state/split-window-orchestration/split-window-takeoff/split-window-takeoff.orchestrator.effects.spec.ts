@@ -400,7 +400,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
       });
 
-      effects.syncSavedAnnotationGroup$.subscribe();
+      effects.takeoffCreated$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
@@ -419,7 +419,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
       });
 
-      effects.syncSavedAnnotationGroup$.subscribe();
+      effects.takeoffCreated$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();

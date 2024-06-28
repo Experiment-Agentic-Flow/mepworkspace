@@ -27,7 +27,7 @@ export const syncUnlinkedAnnotationGroup = createAction(
 );
 
 export const syncSavedAnnotationGroup = createAction(
-  '[Annotations API] Save Annotations Group By Saga Success',
+  '[Annotations API] Sync Saved Annotation Group',
   (payload: AnnotationGroup) => ({ payload })
 );
 
