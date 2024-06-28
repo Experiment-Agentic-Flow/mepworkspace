@@ -7,4 +7,5 @@ export * from './lib/+state/import-items.selectors';
 export * from './lib/+state/import-items.reducer';
 export * from './lib/+state/import-items.actions';
 export * from './lib/models/upload-file.model';
+export * from './lib/models/import-items-status.enum';
 export * from './lib/shared-estimating-item-library-data-access.module';

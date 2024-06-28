@@ -25,12 +25,12 @@ import { ToolsProvider } from '../../services/tools.provider';
 })
 export class CompareDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
-  
+
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
-  
+
   @Input() drawingCompareConfig: DrawingCompareConfig;
-  
+
   activeCommand: CanvasCommand = null;
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
@@ -39,7 +39,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
-  
+
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
@@ -48,7 +48,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   undoToolAsArray = [];
   featureDrawingVersioningSagaEnabled = false;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
-  
+
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
@@ -78,11 +78,21 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.snackbarService.hideAllSnackbars();
 
-    this.automaticallyAlignDrawings();
+    if (this.drawingCompareConfig?.realignMode) {
+      this.isInManualAlignMode = true;
+      const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix)
+      .then(() => {
+        this.onActivateManualAlignMode();
+        this.currentMatrix = realignMatrix;
+      });
+    } else {
+      this.automaticallyAlignDrawings();
+    }
 
     this.annotationsFacade.drawingCompareMatrix$
       .pipe(
-        takeUntil(this.unsubscribe$), 
+        takeUntil(this.unsubscribe$),
         skip(1),
         withLatestFrom(this.annotationsFacade.isDrawingAlignError$),
       )
@@ -105,7 +115,9 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           if (this.drawingCompareMode === DrawingCompareMode.auto) {
             this.snackbarService.toggleAutoAlignSuccess(true);
           } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-            this.snackbarService.toggleManualAlignSuccess(true);
+            this.drawingCompareConfig?.realignMode
+              ? this.snackbarService.toggleRealignSuccess(true)
+              : this.snackbarService.toggleManualAlignSuccess(true);
           }
         }
       });
@@ -284,7 +296,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedGraphicalTakeoffFeature.saveOverlayModal.title`),    
+      title: this.translocoService.translate(`sharedGraphicalTakeoffFeature.saveOverlayModal.title`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
@@ -387,6 +399,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
+
+    if (this.drawingCompareConfig?.realignMode) {
+      this.onCancelDrawingCompareMode();
+      return;
+    }
+
     this.drawingCompareMode = DrawingCompareMode.auto;
     this.automaticallyAlignDrawings();
   }
