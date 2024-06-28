@@ -4,6 +4,7 @@ import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+sta
 import { provideMockStore } from '@ngrx/store/testing';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DistributionboardDetailsComponent', () => {
   let component: DistributionBoardDetailsComponent;
@@ -25,7 +26,10 @@ describe('DistributionboardDetailsComponent', () => {
   
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionBoardDetailsComponent],
+      imports: [DistributionBoardDetailsComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),],
       providers: [
         {provide: DistributionBoardFacade, useValue: dbFacade},
          provideMockStore()

@@ -3,6 +3,7 @@ import { SupplyConnectionTypeComponent } from './supply-connection-type.componen
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('SupplyConnectionTypeComponent', () => {
   let component: SupplyConnectionTypeComponent;
@@ -19,7 +20,10 @@ describe('SupplyConnectionTypeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SupplyConnectionTypeComponent],
+      imports: [SupplyConnectionTypeComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),],
       providers: [{ provide: SupplyFacade, useValue: supplyFacade }]
     }).compileComponents();
 
