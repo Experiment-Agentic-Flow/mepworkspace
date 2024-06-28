@@ -125,8 +125,14 @@
     [showCloseButton]="false"
     [hideOnOutsideClick]="false"
     [showTitle]="true"
-    title="{{ t('runAIProcesses') }}"
+    titleTemplate="title"
+    [wrapperAttr]="{ class: 'run-ai-popup-wrapper' }"
   >
+    <div *dxTemplate="let data of 'title'">
+      <div class="run-ai-popup-title">
+        {{ t('runAIProcesses') }} <span class="beta-title">{{ t('beta') }}</span>
+      </div>
+    </div>
     <mep-automate-search-category
       *ngIf="isRunAIForSelectedDrawingsShowPopup"
       [selectedDrawingIds]="drawingsGrid?.dxGrid?.selectedRowKeys"
