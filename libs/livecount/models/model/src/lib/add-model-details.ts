@@ -16,6 +16,12 @@ export interface AddModelDetails {
   modelProperties: string[];
   quantityMappings: QuantityMappingDetail[];
 }
+export interface PropertyInfo {
+    id: string;
+    name: string;
+    setName: string;
+    type: string
+}
 export interface QuantityField {
   id: string;
   name: string;
