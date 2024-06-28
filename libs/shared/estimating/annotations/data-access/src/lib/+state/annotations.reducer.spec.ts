@@ -1,4 +1,4 @@
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,

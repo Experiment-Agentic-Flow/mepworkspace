@@ -4,7 +4,7 @@ import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffDetail, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';

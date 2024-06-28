@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -170,9 +170,11 @@ export class SplitWindowTakeOffOrchestratorEffects {
   );
 
   //toDo find a better place for this; it's not related to takeoff
+
   saveAnnotationGroupBySagaSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
+        //todo mtu use TakeoffOrchetsrtor initial action takeoffCreated
         ofType(AnnotationCommands.saveAnnotationGroupBySagaSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),

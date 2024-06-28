@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
-import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';

@@ -1,4 +1,4 @@
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationCommandsUnion } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   Annotation,
   AnnotationGroup,
@@ -160,7 +160,7 @@ export interface AnnotationsPartialState {
 
 export function annotationsReducer(
   state: AnnotationsState = initialState,
-  action: AnnotationActionsUnion | AnnotationCommands.AnnotationCommandsUnion
+  action: AnnotationActionsUnion | AnnotationCommandsUnion
 ): AnnotationsState {
   switch (action.type) {
     case AnnotationCommands.setCurrentAnnotationGroup.type:

@@ -1,11 +1,10 @@
-import { createAction, props, union } from '@ngrx/store';
+import { createAction, props } from '@ngrx/store';
 
 export const restoreAnnotationGroupInCanvas = createAction(
   '[SharedGraphicalTakeoff API] Restore Annotation Group In Canvas',
   props<{ groupId: string }>()
 );
 
-const allSharedGraphicalTakeoffCommands = union({
+export const SharedGraphicalTakeoffCommands = {
   restoreAnnotationGroupInCanvas,
-});
-export type SharedGraphicalTakeoffCommandsUnion = typeof allSharedGraphicalTakeoffCommands;
+};
