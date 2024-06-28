@@ -51,8 +51,8 @@ import {
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
-  HcuiSplitDrawingFeatureModule,
-  HcuiSplitWindowFeatureModule,
+  HcuiTakeoffSplitDrawingFeatureModule,
+  HcuiTakeoffSplitWindowFeatureModule,
   PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
@@ -321,6 +321,10 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
+import {
+  TypicalsStateService as TypicalsStateServiceInterface
+} from '@hcworkspace/hcui/typicals/feature';
+import { TypicalsStateApiService } from './module-services/typicals-state.service';
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -489,7 +493,11 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
-    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService }
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    {
+      provide: TypicalsStateServiceInterface,
+      useExisting: TypicalsStateApiService,
+    },
   ],
   imports: [
     AppEndpointModule,
@@ -590,8 +598,8 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
-    HcuiSplitDrawingFeatureModule,
-    HcuiSplitWindowFeatureModule,
+    HcuiTakeoffSplitDrawingFeatureModule,
+    HcuiTakeoffSplitWindowFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,

@@ -75,7 +75,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
   showPdc(ocpd: Ocpd | null | undefined): boolean {
     if (ocpd !== undefined && ocpd !== null &&
-      ocpd.isOcpdMandatory !== undefined && ocpd.protectiveDevice !== undefined) {
+      ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined) {
       return this.navigationService.action === NavigationServiceAction.Select
         ? this.navigationService.selectionDetailsRetrieved
         : true
