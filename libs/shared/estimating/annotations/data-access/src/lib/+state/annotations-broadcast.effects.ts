@@ -14,10 +14,10 @@ export class AnnotationsBroadcastEffects {
     private toastService: MepToastService
   ) {}
 
-  broadcastDeleteTakeoffSuccess$ = createEffect(
+  syncDeletedAnnotationGroup$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationCommands.broadcastDeleteTakeoffSuccess),
+        ofType(AnnotationCommands.syncDeletedAnnotationGroup),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
@@ -30,7 +30,7 @@ export class AnnotationsBroadcastEffects {
   broadcastedLinkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationCommands.broadcastLinkAnnotationSuccess),
+        ofType(AnnotationCommands.syncLinkedAnnotationGroup),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
@@ -43,7 +43,7 @@ export class AnnotationsBroadcastEffects {
   broadcastedUnlinkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationCommands.broadcastUnlinkAnnotationSuccess),
+        ofType(AnnotationCommands.syncUnlinkedAnnotationGroup),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink')

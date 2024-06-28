@@ -49,9 +49,9 @@ export class SplitWindowDeleteOrchestratorEffects {
     { dispatch: false }
   );
 
-  broadcastDeleteTakeoffSuccess$ = createEffect(() =>
+  syncDeletedAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationCommands.broadcastDeleteTakeoffSuccess),
+      ofType(AnnotationCommands.syncDeletedAnnotationGroup),
       map(() => {
         return SplitWindowDrawingActions.deleteTakeoffCompleted();
       })
@@ -68,7 +68,7 @@ export class SplitWindowDeleteOrchestratorEffects {
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationCommands.broadcastDeleteTakeoffSuccess(action.deleteInformation.annotationGroupId)
+            AnnotationCommands.syncDeletedAnnotationGroup(action.deleteInformation.annotationGroupId)
           );
         })
       ),

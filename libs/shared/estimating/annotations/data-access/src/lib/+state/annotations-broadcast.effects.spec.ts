@@ -60,18 +60,18 @@ describe('AnnotationsBroadcastEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('broadcastDeleteTakeoffSuccess$', () => {
-    it('should show delete success toast message on broadcastDeleteTakeoffSuccess action', () => {
+  describe('syncDeletedAnnotationGroup$', () => {
+    it('should show delete success toast message on syncDeletedAnnotationGroup action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationCommands.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
       });
 
-      effects.broadcastDeleteTakeoffSuccess$.subscribe();
+      effects.syncDeletedAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
@@ -86,7 +86,7 @@ describe('AnnotationsBroadcastEffects', () => {
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
       actions$ = hot('a', {
-        a: AnnotationCommands.broadcastLinkAnnotationSuccess(
+        a: AnnotationCommands.syncLinkedAnnotationGroup(
           'test-estimateLineItemId',
           'test-annotationGroupId',
           'test-description'
@@ -102,7 +102,7 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   describe('broadcastedUnlinkAnnotationSuccess$', () => {
-    it('should show unlink annotation success toast message on AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess action', () => {
+    it('should show unlink annotation success toast message on AnnotationCommands.syncUnlinkedAnnotationGroup action', () => {
       const successMessage = 'unlink annotation success message';
       const args = 'sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
@@ -111,7 +111,7 @@ describe('AnnotationsBroadcastEffects', () => {
         { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
       ];
       actions$ = hot('a', {
-        a: AnnotationCommands.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds),
+        a: AnnotationCommands.syncUnlinkedAnnotationGroup(unlinkTakeoffIds),
       });
 
       effects.broadcastedUnlinkAnnotationSuccess$.subscribe();

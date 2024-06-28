@@ -194,8 +194,8 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupSuccess.type:
-    case AnnotationCommands.saveAnnotationGroupBySagaSuccess.type:
-    case AnnotationCommands.broadcastSaveAnnotationGroupBySagaSuccess.type:
+    case AnnotationCommands.syncSavedAnnotationGroup.type:
+    case AnnotationCommands.broadcastSyncSavedAnnotationGroup.type:
     case saveNonTakeoffAnnotationsSuccess.type: {
       const savedGroup = 'payload' in action ? action.payload : action.group;
 
@@ -744,7 +744,7 @@ export function annotationsReducer(
     }
     case unlinkAnnotationSuccess.type:
     case unlinkTakeoffsSuccess.type:
-    case AnnotationCommands.broadcastUnlinkAnnotationSuccess.type: {
+    case AnnotationCommands.syncUnlinkedAnnotationGroup.type: {
       const annotationsGroups = [...state.annotationGroups];
 
       annotationsGroups.forEach((annotationGroup) => {
@@ -784,7 +784,7 @@ export function annotationsReducer(
     }
 
     case linkAnnotationSuccess.type:
-    case AnnotationCommands.broadcastLinkAnnotationSuccess.type: {
+    case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId
@@ -881,7 +881,7 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
-    case AnnotationCommands.broadcastDeleteTakeoffSuccess.type: {
+    case AnnotationCommands.syncDeletedAnnotationGroup.type: {
       const annotationGroups = state.annotationGroups.filter((group) => {
         if (group.id === action.deletedAnnotationGroupId) {
           return false;

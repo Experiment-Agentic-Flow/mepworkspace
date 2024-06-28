@@ -117,7 +117,7 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
   });
 
   describe('SAGA Takeoff flow', () => {
-    it('should return saveAnnotationGroupBySagaSuccess on takeoffCreated', () => {
+    it('should return syncSavedAnnotationGroup on takeoffCreated', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -140,12 +140,12 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
           a: EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: [estimateLineItem],
           }),
-          b: AnnotationCommands.saveAnnotationGroupBySagaSuccess(annotationGroup),
+          b: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
         })
       );
     });
 
-    it('should return saveTakeoffCompleted on saveAnnotationGroupBySagaSuccess', () => {
+    it('should return saveTakeoffCompleted on syncSavedAnnotationGroup', () => {
       const estimateTakeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       estimateTakeoffFacade.isLineItemCreated$ = of(true);
       const annotationGroup = {
@@ -155,12 +155,12 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       } as AnnotationGroup;
 
       actions$ = hot('a', {
-        a: AnnotationCommands.saveAnnotationGroupBySagaSuccess(annotationGroup),
+        a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
       });
 
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
-      expect(effect.saveAnnotationGroupBySagaSuccess$).toBeObservable(
+      expect(effect.syncSavedAnnotationGroup$).toBeObservable(
         cold('b', {
           b: GraphicalTakeoffActions.saveTakeoffCompleted(),
         })

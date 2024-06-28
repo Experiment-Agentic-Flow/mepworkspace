@@ -146,7 +146,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('linkLineItemAnnotationSuccess$', () => {
-    it('should publish broadcastLinkAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish syncLinkedAnnotationGroup via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const linkInformation = {
@@ -164,7 +164,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationCommands.broadcastLinkAnnotationSuccess(
+        AnnotationCommands.syncLinkedAnnotationGroup(
           linkInformation.estimateLineItemId,
           linkInformation.annotationGroupId,
           linkInformation.itemDescription
@@ -172,7 +172,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       );
     });
 
-    it(`should NOT publish broadcastLinkAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish syncLinkedAnnotationGroup via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const linkInformation = {
@@ -194,7 +194,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('unlinkAnnotationSuccess$', () => {
-    it('should publish AnnotationCommands.broadcastUnlinkAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish AnnotationCommands.syncUnlinkedAnnotationGroup via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const estimateLineItemId = 'estimateLineItemId';
@@ -207,11 +207,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationCommands.broadcastUnlinkAnnotationSuccess([{ takeoffId: estimateLineItemId }])
+        AnnotationCommands.syncUnlinkedAnnotationGroup([{ takeoffId: estimateLineItemId }])
       );
     });
 
-    it(`should NOT publish AnnotationCommands.broadcastUnlinkAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish AnnotationCommands.syncUnlinkedAnnotationGroup via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const estimateLineItemId = 'estimateLineItemId';

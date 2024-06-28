@@ -12,8 +12,8 @@ export const setCurrentAnnotationGroup = createAction(
   (group: AnnotationGroup) => ({ group })
 );
 
-export const broadcastLinkAnnotationSuccess = createAction(
-  '[Annotations API Broadcast] Link Annotation Success',
+export const syncLinkedAnnotationGroup = createAction(
+  '[Annotations API Broadcast] Sync Linked Annotation Group',
   (estimateLineItemId: string, annotationGroupId: string, itemDescription: string) => ({
     estimateLineItemId,
     annotationGroupId,
@@ -21,34 +21,34 @@ export const broadcastLinkAnnotationSuccess = createAction(
   })
 );
 
-export const broadcastUnlinkAnnotationSuccess = createAction(
-  '[Annotations API Broadcast] Unlink Annotation Success',
+export const syncUnlinkedAnnotationGroup = createAction(
+  '[Annotations API Broadcast] Sync Unlink Annotation Group',
   (unlinkTakeoffIds: UnlinkTakeoffId[]) => ({ unlinkTakeoffIds })
 );
 
-export const saveAnnotationGroupBySagaSuccess = createAction(
+export const syncSavedAnnotationGroup = createAction(
   '[Annotations API] Save Annotations Group By Saga Success',
   (payload: AnnotationGroup) => ({ payload })
 );
 
-export const broadcastSaveAnnotationGroupBySagaSuccess = createAction(
+export const broadcastSyncSavedAnnotationGroup = createAction(
   '[Annotations API Broadcast] Save Annotations Group By Saga Success',
   (payload: AnnotationGroup) => ({ payload })
 );
 
-export const broadcastDeleteTakeoffSuccess = createAction(
-  '[Annotations API Broadcast] Delete Takeoff Success',
+export const syncDeletedAnnotationGroup = createAction(
+  '[Annotations API Broadcast] Sync Delete Annotation Group',
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
 
 export const AnnotationCommands = {
   saveAnnotationGroups,
   setCurrentAnnotationGroup,
-  broadcastLinkAnnotationSuccess,
-  broadcastUnlinkAnnotationSuccess,
-  saveAnnotationGroupBySagaSuccess,
-  broadcastSaveAnnotationGroupBySagaSuccess,
-  broadcastDeleteTakeoffSuccess,
+  syncLinkedAnnotationGroup,
+  syncUnlinkedAnnotationGroup,
+  syncSavedAnnotationGroup,
+  broadcastSyncSavedAnnotationGroup,
+  syncDeletedAnnotationGroup,
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

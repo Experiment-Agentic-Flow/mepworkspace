@@ -21,7 +21,7 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('broadcastLinkAnnotationSuccess$', () => {
+  describe('syncLinkedAnnotationGroup$', () => {
     it('should return linkLineItemAnnotationCompleted', () => {
       const linkItem = {
         estimateLineItemId: 'estimateLineItemId1',
@@ -30,7 +30,7 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: AnnotationCommands.broadcastLinkAnnotationSuccess(
+        a: AnnotationCommands.syncLinkedAnnotationGroup(
           linkItem.estimateLineItemId,
           linkItem.annotationGroupId,
           linkItem.itemDescription
@@ -41,7 +41,7 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
         a: SplitWindowDrawingActions.linkLineItemAnnotationCompleted(),
       });
 
-      expect(effects.broadcastLinkAnnotationSuccess$).toBeObservable(expected);
+      expect(effects.syncLinkedAnnotationGroup$).toBeObservable(expected);
     });
   });
 });

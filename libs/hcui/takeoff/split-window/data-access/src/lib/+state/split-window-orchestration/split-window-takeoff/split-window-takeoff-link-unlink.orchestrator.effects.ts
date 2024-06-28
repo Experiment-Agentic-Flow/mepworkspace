@@ -61,7 +61,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          const bcAction = AnnotationCommands.broadcastLinkAnnotationSuccess(
+          const bcAction = AnnotationCommands.syncLinkedAnnotationGroup(
             action.linkInformation.estimateLineItemId,
             action.linkInformation.annotationGroupId,
             action.linkInformation.itemDescription
@@ -99,7 +99,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationCommands.broadcastUnlinkAnnotationSuccess([
+            AnnotationCommands.syncUnlinkedAnnotationGroup([
               { takeoffId: action.unlinkInformation.estimateLineItemId },
             ])
           );
