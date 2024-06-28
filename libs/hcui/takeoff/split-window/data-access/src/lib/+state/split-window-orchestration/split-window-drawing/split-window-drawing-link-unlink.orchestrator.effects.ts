@@ -9,9 +9,9 @@ export class SplitWindowDrawingLinkUnlinkOrchestratorEffects {
   constructor(private actions$: Actions) {}
 
   //the broadcasted action from annotations will be intercepted in window drawing and mapped with linkLineItemAnnotationCompleted from SplitPrimaryDrawingActions
-  broadcastLinkAnnotationSuccess$ = createEffect(() =>
+  syncLinkedAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationCommands.broadcastLinkAnnotationSuccess),
+      ofType(AnnotationCommands.syncLinkedAnnotationGroup),
       map(() => {
         return SplitWindowDrawingActions.linkLineItemAnnotationCompleted();
       })

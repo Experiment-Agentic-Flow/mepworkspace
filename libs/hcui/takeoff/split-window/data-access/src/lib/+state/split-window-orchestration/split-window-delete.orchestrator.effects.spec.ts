@@ -107,23 +107,23 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastDeleteTakeoffSuccess$', () => {
+  describe('syncDeletedAnnotationGroup$', () => {
     it('should call SpliWindowDrawingActions.deleteTakeoffCompleted', () => {
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationCommands.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
       });
 
       const expected = hot('a', {
         a: SpliWindowDrawingActions.deleteTakeoffCompleted(),
       });
 
-      expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
+      expect(effects.syncDeletedAnnotationGroup$).toBeObservable(expected);
     });
   });
 
   describe('deleteTakeoffSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when have isWindowDrawingDetached', () => {
+    it('should publish AnnotationCommands.syncDeletedAnnotationGroup via broadcastService when have isWindowDrawingDetached', () => {
       (spliWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const deletedAnnotationGroupId = 'test-id';
@@ -137,7 +137,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledWith(
-        AnnotationCommands.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId)
+        AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId)
       );
     });
 
@@ -147,7 +147,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       { isWindowDrawingDetached: true, deletedAnnotationGroupId: null },
       { isWindowDrawingDetached: true, deletedAnnotationGroupId: undefined },
     ].forEach((testCase) => {
-      it(`should NOT publish AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess via broadcastService when
+      it(`should NOT publish AnnotationCommands.syncDeletedAnnotationGroup via broadcastService when
         and isWindowDrawingDetached is ${testCase.isWindowDrawingDetached}
         and deletedAnnotationGroupId is ${testCase.deletedAnnotationGroupId}`, () => {
         (spliWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(
