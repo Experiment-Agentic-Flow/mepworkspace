@@ -16,11 +16,12 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;
   @ViewChild('overlaySettings') overlaySettingsComponent: OverlaySettingsComponent;
-  
+
   @Input() isOpen: boolean;
 
   @Output() drawingComparePanelCancelled = new EventEmitter();
   @Output() compareDrawingClicked = new EventEmitter();
+  @Output() realignClicked = new EventEmitter<DrawingOverlay>();
   @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
   @Output() currentOverlayChange = new EventEmitter<DrawingOverlay>();
 
@@ -43,7 +44,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   isExportOverlayPopupOpen = false;
 
   constructor(
-    private drawingsApi: DrawingsApi, 
+    private drawingsApi: DrawingsApi,
     private canvasManager: CanvasManager,
     private translocoService: TranslocoService,
   ) {
@@ -65,9 +66,9 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         const drawingChanged = this.activeDrawing !== selectedDrawing;
 
         this.activeDrawing = selectedDrawing;
-        
+
         this.overlaysForDrawing = savedOverlays.filter(
-          (overlay) => 
+          (overlay) =>
             (selectedDrawing?.id) && (overlay?.initialDrawingId === selectedDrawing.id || overlay?.revisedDrawingId === selectedDrawing.id)
         ).sort((a,b) => a.name.localeCompare(b.name));
 
@@ -146,15 +147,15 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
           this.currentOverlay.initialDrawingTransparency = event.transparency;
       }
 
-      this.drawingsApi.updateDrawingOverlay(this.currentOverlay);      
+      this.drawingsApi.updateDrawingOverlay(this.currentOverlay);
     }
   }
 
   cloneAndReplaceOverlay(overlayList: DrawingOverlay[], overlayInList: DrawingOverlay): DrawingOverlay {
-    // for some reason, we are having trouble updating "this.currentOverlay" properties, javascript is 
-    // throwing an exception about not allowing new fields to be added to the object, even though 
-    // "this.currentOverlay" is a plain javascript object (not even a class object).  So we are cloning 
-    // the object and replacing it in the "this.overlaysForDrawing" array.  This allows the assignments like   
+    // for some reason, we are having trouble updating "this.currentOverlay" properties, javascript is
+    // throwing an exception about not allowing new fields to be added to the object, even though
+    // "this.currentOverlay" is a plain javascript object (not even a class object).  So we are cloning
+    // the object and replacing it in the "this.overlaysForDrawing" array.  This allows the assignments like
     // "this.currentOverlay.initialDrawingColor = event.color" to proceed.
     let newOverlay = overlayInList;
     const index = overlayList.indexOf(overlayInList);
@@ -166,6 +167,10 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     }
 
     return newOverlay;
+  }
+
+  onRealignDrawingsClicked(overlay: DrawingOverlay) {
+    this.realignClicked.emit(overlay);
   }
 
   ngOnDestroy(): void {
