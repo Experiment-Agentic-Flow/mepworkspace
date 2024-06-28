@@ -3,6 +3,7 @@ import { DistributionboardConnectionTypeComponent } from './distributionboard-co
 import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DistributionboardConnectionTypeComponent', () => {
   let component: DistributionboardConnectionTypeComponent;
@@ -25,7 +26,10 @@ describe('DistributionboardConnectionTypeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardConnectionTypeComponent],
+      imports: [DistributionboardConnectionTypeComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),],
       providers: [{provide: DistributionBoardFacade, useValue: dbFacade}]
     }).compileComponents();
 

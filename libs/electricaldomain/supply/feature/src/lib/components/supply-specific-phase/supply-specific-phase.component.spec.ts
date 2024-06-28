@@ -3,6 +3,7 @@ import { SupplySpecificPhaseComponent } from './supply-specific-phase.component'
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { SelectionOptions, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 
 describe('SupplySpecificPhaseComponent', () => {
@@ -20,7 +21,10 @@ describe('SupplySpecificPhaseComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SupplySpecificPhaseComponent],
+      imports: [SupplySpecificPhaseComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),],
       providers: [{ provide: SupplyFacade, useValue: supplyFacade }]
     }).compileComponents();
 

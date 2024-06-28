@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SupplyConnectionVoltageComponent } from './supply-connection-voltage.component';
 import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('SupplyConnectionVoltageComponent', () => {
   let component: SupplyConnectionVoltageComponent;

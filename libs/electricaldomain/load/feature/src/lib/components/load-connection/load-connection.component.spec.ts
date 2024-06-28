@@ -4,6 +4,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('LoadConnectionComponent', () => {
   let component: LoadConnectionComponent;
@@ -25,7 +26,10 @@ describe('LoadConnectionComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LoadConnectionComponent],
+      imports: [LoadConnectionComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),],
       providers: [
         { provide: LoadFacade, useValue: loadFacade },
         provideMockStore()
