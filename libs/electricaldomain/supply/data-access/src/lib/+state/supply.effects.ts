@@ -251,7 +251,7 @@ export class SupplyEffects {
 
   callSupplyActionsUpdate3PhaseVoltageWhen3PhaseOrUpdateSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SupplyActions.setConnectionType, SupplyActions.setSpecificPhase, SupplyActions.set1PhaseVoltage),
+      ofType(SupplyActions.setConnectionType, SupplyActions.set1PhaseVoltage),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
       withLatestFrom(this.supplyFacade.fetchedSupply$),
