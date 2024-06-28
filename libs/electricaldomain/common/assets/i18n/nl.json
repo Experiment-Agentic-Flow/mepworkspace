@@ -16,5 +16,11 @@
     "filter": {
         "clearFilter": "Filter Wissen",
         "selected": "geselecteerd"
+    },
+    "connectionType": {
+        "headerText": "Type Aansluiting"
+    },
+    "specificPhase": {
+        "headerText": "Specifieke Fase"
     }
 }
