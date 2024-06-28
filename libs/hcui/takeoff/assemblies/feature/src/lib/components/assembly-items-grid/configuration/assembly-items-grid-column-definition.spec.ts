@@ -2,7 +2,7 @@ import { AssemblyItemsGridDefinition } from './assembly-items-grid-column-defini
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
@@ -175,6 +175,34 @@ describe('AssemblyItemsGridDefinition', () => {
 
     [
       {
+        calculationBase: CalculationBaseType.Count,
+        text: 'Count',
+      },
+      {
+        calculationBase: CalculationBaseType.Length,
+        text: 'Length',
+      },
+      {
+        calculationBase: CalculationBaseType.Absolute,
+        text: 'Absolute',
+      },
+    ].forEach((testCase) => {
+      it('baseCalculateDisplayValue should return the translated value for base column', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        spyOn(translocoService, 'translate').and.returnValue(testCase.text);
+
+        const lineItem = {
+          calculationBase: testCase.calculationBase,
+        };
+
+        const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+
+        expect(assemblyGridDefinition.baseNewCalculateDisplayValue(lineItem)).toEqual(testCase.text);
+      });
+    });
+
+    [
+      {
         measureType: ItemMeasureType.Count,
         text: 'Count',
       },
@@ -195,33 +223,6 @@ describe('AssemblyItemsGridDefinition', () => {
 
         expect(assemblyGridDefinition.baseCalculateDisplayValue(lineItem)).toEqual(testCase.text);
       });
-    });
-
-    it('should show the values for base column', () => {
-      const expectedResult = <any>[
-        {
-          baseKey: 'count',
-          baseTranslation: 'Count',
-        },
-        {
-          baseKey: 'length',
-          baseTranslation: 'Length',
-        },
-      ];
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (text) => {
-        if (text === 'assembliesTakeoffFeature.assemblyItems.count') {
-          return <any>'Count';
-        }
-        if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
-          return <any>'Length';
-        }
-      };
-
-      const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
-      const result = gridConfigFactory.getBaseValues();
-
-      expect(result).toEqual(expectedResult);
     });
 
     it('should lookup the values for base column', () => {
@@ -247,6 +248,40 @@ describe('AssemblyItemsGridDefinition', () => {
 
       const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
       const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
+
+      expect(result).toEqual(expectedResult);
+    });
+
+    it('should lookup the values for baseNew column', () => {
+      const expectedResult = <any>[
+        {
+          baseKey: 'Count',
+          baseTranslation: 'Count',
+        },
+        {
+          baseKey: 'Length',
+          baseTranslation: 'Length',
+        },
+        {
+          baseKey: 'Absolute',
+          baseTranslation: 'Absolute',
+        },
+      ];
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = (text) => {
+        if (text === 'assembliesTakeoffFeature.assemblyItems.count') {
+          return <any>'Count';
+        }
+        if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
+          return <any>'Length';
+        }
+        if (text === 'assembliesTakeoffFeature.assemblyItems.absolute') {
+          return <any>'Absolute';
+        }
+      };
+
+      const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
+      const result = (gridConfigFactory.baseNew.lookup.dataSource as Function)().store;
 
       expect(result).toEqual(expectedResult);
     });

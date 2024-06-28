@@ -14,6 +14,7 @@ export class CompareDrawingsToolbarComponent {
   @Input() revisedDrawingName: string;
   @Input() drawingCompareMode: DrawingCompareMode;
   @Input() isInManualAlignMode: boolean;
+  @Input() isInRealignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() canCopyAllAnnotations: boolean;
@@ -24,7 +25,7 @@ export class CompareDrawingsToolbarComponent {
   @Output() manualAlignNext = new EventEmitter<void>();
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
-  
+
   constructor(
     private annotationsFacade: AnnotationsFacade
   ) {}
@@ -33,11 +34,11 @@ export class CompareDrawingsToolbarComponent {
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
 
   get showCopyAllAnnotationsButton() {
-    return ! this.isInManualAlignMode && this.canCopyAllAnnotations
+    return !this.isInManualAlignMode && !this.isInRealignMode && this.canCopyAllAnnotations
   }
 
   get showSaveOverlayButton() {
-    return ! this.isInManualAlignMode
+    return !this.isInManualAlignMode && !this.isInRealignMode;
   }
 
   get saveOverlayButtonIsPrimary() {

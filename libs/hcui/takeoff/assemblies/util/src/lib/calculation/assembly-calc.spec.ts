@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import * as AssemblyCalc from './assembly-calc'
-import { AssemblyType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 
 describe('AssemblyCalc', () => {
 
   let itemsEmpty: AssemblyItem[] = [];
-  let itemsCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count } as AssemblyItem];
-  let itemsLength: AssemblyItem[] = [ { measureType: ItemMeasureType.Length } as AssemblyItem];
-  let itemsLengthAndCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count } as AssemblyItem, { measureType: ItemMeasureType.Length } as AssemblyItem];
+  let itemsCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count } as AssemblyItem];
+  let itemsLength: AssemblyItem[] = [ { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem];
+  let itemsLengthAndCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count } as AssemblyItem,
+     { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -83,4 +84,30 @@ describe('AssemblyCalc', () => {
       expect(result).toEqual(AssemblyType.LengthAndCount);
     });
   });  
+
+  describe('recalculateAssemblyTypeCalculationBase', () => {
+    it('should return Length if empty', () => {
+      const result = AssemblyCalc.recalculateAssemblyTypeCalculationBase(itemsEmpty);
+
+      expect(result).toEqual(AssemblyType.Length);
+    });
+
+    it('should return Count if count only', () => {
+      const result = AssemblyCalc.recalculateAssemblyTypeCalculationBase(itemsCount);
+
+      expect(result).toEqual(AssemblyType.Count);
+    });
+
+    it('should return Length if length only', () => {
+      const result = AssemblyCalc.recalculateAssemblyTypeCalculationBase(itemsLength);
+
+      expect(result).toEqual(AssemblyType.Length);
+    });
+
+    it('should return LengthAndCount if Length and Count', () => {
+      const result = AssemblyCalc.recalculateAssemblyTypeCalculationBase(itemsLengthAndCount);
+
+      expect(result).toEqual(AssemblyType.LengthAndCount);
+    });
+  });
 });
