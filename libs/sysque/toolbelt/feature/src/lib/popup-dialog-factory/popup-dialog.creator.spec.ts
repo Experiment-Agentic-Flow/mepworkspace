@@ -32,6 +32,7 @@ import {
   FittingPrioritizationDialogCreator,
   FieldFabFamilyInformationDialogCreator,
   HandAndMachineBendFamilyInformationDialogCreator,
+  SysQueGaugeDialogCreator,
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -43,6 +44,7 @@ import { JunctionBoxFamilyInformation } from '../components/add-family-informati
 import { FittingPrioritizationComponent } from '../components/fitting-prioritization/fitting-prioritization.component';
 import { FieldFabFamilyInformation } from '../components/add-family-information/field-fab-family-information/field-fab-family-information.component';
 import { HandAndMachineBendFamilyInformation } from '../components/add-family-information/hand-and-machine-bend-family-information/hand-and-machine-bend-family-information.component';
+import { SysqueGaugeComponent } from '../components/workspace/sysque-gauge/sysque-gauge-component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -69,6 +71,7 @@ describe('PopupDialogCreator', () => {
   let importSystemsDialogCreator: ImportSystemsDialogCreator;
   let duplicateSystemDialogCreator: PopupDialogCreator;
   let fittingPrioritizationDialogCreator: FittingPrioritizationDialogCreator;
+  let sysQueGaugeDialogCreator: SysQueGaugeDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -95,6 +98,7 @@ describe('PopupDialogCreator', () => {
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
     fittingPrioritizationDialogCreator = new FittingPrioritizationDialogCreator();
+    sysQueGaugeDialogCreator = new SysQueGaugeDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -224,5 +228,10 @@ describe('PopupDialogCreator', () => {
     fittingPrioritizationDialogCreator.createDialog(sysquePopupConfig);
 
     expect(sysquePopupConfig.component).toEqual(FittingPrioritizationComponent);
+  });
+
+  it('should create an instance of SysQueGaugeDialog', () => {
+    sysQueGaugeDialogCreator.createDialog(sysquePopupConfig);    
+    expect(sysquePopupConfig.component).toEqual(SysqueGaugeComponent);
   });
 });
