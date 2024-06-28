@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -43,7 +43,7 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
-        a: AnnotationCommands.cloneAndUnlinkAnnotationsSuccess(),
+        a: AnnotationEvents.cloneAndUnlinkAnnotationsSuccess(),
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();
@@ -56,7 +56,7 @@ describe('SplitWindowAuditTrailOrchestratorEffects', () => {
 
     it('should NOT publish EstimateTakeoffActions.refreshAuditTrailGrid via broadcastService when cloneAndUnlinkAnnotationsSuccess and isWindowDrawingDetached is false', () => {
       actions$ = hot('a', {
-        a: AnnotationCommands.cloneAndUnlinkAnnotationsSuccess(),
+        a: AnnotationEvents.cloneAndUnlinkAnnotationsSuccess(),
       });
 
       effects.broadcastRefreshAudiTrailGrid$.subscribe();

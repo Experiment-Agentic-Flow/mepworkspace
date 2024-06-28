@@ -36,21 +36,20 @@ export const broadcastSaveAnnotationGroupBySagaSuccess = createAction(
   (payload: AnnotationGroup) => ({ payload })
 );
 
-export const cloneAndUnlinkAnnotationsSuccess = createAction('[Annotations API] Clone And Unlink Annotations Success');
-
 export const broadcastDeleteTakeoffSuccess = createAction(
   '[Annotations API Broadcast] Delete Takeoff Success',
   (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
 );
 
-const allAnnotationCommands = union({
+export const AnnotationCommands = {
   saveAnnotationGroups,
   setCurrentAnnotationGroup,
   broadcastLinkAnnotationSuccess,
   broadcastUnlinkAnnotationSuccess,
   saveAnnotationGroupBySagaSuccess,
   broadcastSaveAnnotationGroupBySagaSuccess,
-  cloneAndUnlinkAnnotationsSuccess,
   broadcastDeleteTakeoffSuccess,
-});
+};
+
+const allAnnotationCommands = union(AnnotationCommands);
 export type AnnotationCommandsUnion = typeof allAnnotationCommands;

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';

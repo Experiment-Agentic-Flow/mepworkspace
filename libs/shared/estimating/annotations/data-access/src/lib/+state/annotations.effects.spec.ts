@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -2621,17 +2621,6 @@ describe('AnnotationEffects', () => {
         hot('a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('cloneAndUnlinkAnnotationsSuccess$', () => {
-    it('should dispatch AnnotationCommands.cloneAndUnlinkAnnotationsSuccess action', () => {
-      actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() });
-
-      const expectedAction = hot('a', { a: AnnotationCommands.cloneAndUnlinkAnnotationsSuccess() });
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      expect(annotationsEffects.cloneAndUnlinkAnnotationsSuccess$).toBeObservable(expectedAction);
     });
   });
 });

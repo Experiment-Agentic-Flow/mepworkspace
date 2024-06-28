@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
-import * as SharedGraphicalActions from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -10,7 +10,6 @@ import { filter, map, withLatestFrom } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from '../split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
-import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Injectable()
 export class SplitWindowDeleteOrchestratorEffects {

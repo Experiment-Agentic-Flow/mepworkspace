@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import * as AnnotationCommands from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -17,7 +17,7 @@ export class SplitWindowAuditTrailOrchestratorEffects {
   broadcastRefreshAudiTrailGrid$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationCommands.cloneAndUnlinkAnnotationsSuccess),
+        ofType(AnnotationEvents.cloneAndUnlinkAnnotationsSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => this.broadcastService.publish(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()))
