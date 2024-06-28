@@ -66,7 +66,7 @@ describe('Protectivedevice Reducer', () => {
 
       let getCombinationResponse = {
         ocpd: {
-          isOcpdMandatory: true,
+          isMandatory: true,
           protectiveDevice: {
             protectiveDeviceType: {
               pdKey: {
@@ -101,7 +101,7 @@ describe('Protectivedevice Reducer', () => {
   describe('getDeviceSuccess action', () => {
     it('should update ocpd (without updatedRating) in the state with the getDeviceSuccess data', () => {
       initialProtectivedeviceState.ocpd = {
-        isOcpdMandatory: true,
+        isMandatory: true,
         protectiveDevice: {
           protectiveDeviceType: {
             pdKey: {
@@ -142,7 +142,7 @@ describe('Protectivedevice Reducer', () => {
       let expectedResult = {
         loaded: true,
         ocpd: {
-          isOcpdMandatory: true,
+          isMandatory: true,
           protectiveDevice: {
             protectiveDeviceType: {
               pdKey: {
@@ -168,7 +168,7 @@ describe('Protectivedevice Reducer', () => {
 
     it('should update ocpd (with updatedRating) in the state with the getDeviceSuccess data', () => {
       initialProtectivedeviceState.ocpd = {
-        isOcpdMandatory: true,
+        isMandatory: true,
         protectiveDevice: {
           protectiveDeviceType: {
             pdKey: {
@@ -211,7 +211,7 @@ describe('Protectivedevice Reducer', () => {
       let expectedResult = {
         loaded: true,
         ocpd: {
-          isOcpdMandatory: true,
+          isMandatory: true,
           protectiveDevice: {
             protectiveDeviceType: {
               pdKey: {
@@ -239,7 +239,7 @@ describe('Protectivedevice Reducer', () => {
 
     it('should not update the ocpd in the state with the getDeviceSuccess data', () => {
       initialProtectivedeviceState.ocpd = {
-        isOcpdMandatory: true,
+        isMandatory: true,
         protectiveDevice: {
           protectiveDeviceType: {
             pdKey: {
