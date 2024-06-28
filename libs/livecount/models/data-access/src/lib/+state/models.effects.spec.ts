@@ -11,6 +11,7 @@ import { hot } from 'jasmine-marbles';
 import * as TC from 'trimble-connect-sdk';
 import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from './models.facade';
+import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
@@ -40,8 +41,9 @@ describe(ModelsEffects.name, () => {
     customerId: 'customerId',
     connectFileId: 'connectFileId',
     itemTypes: ['other', 'beam', 'column'],
-    modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
+    modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
     groupProperties: ['Class,Tekla Common'],
+    quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
   };
   beforeEach(() => {
     service = MockService(ModelsService);
