@@ -170,16 +170,14 @@ export class SplitWindowTakeOffOrchestratorEffects {
   );
 
   //toDo find a better place for this; it's not related to takeoff
-
-  syncSavedAnnotationGroup$ = createEffect(
+  takeoffCreated$ = createEffect(
     () =>
       this.actions$.pipe(
-        //todo mtu use TakeoffOrchetsrtor initial action takeoffCreated
-        ofType(AnnotationCommands.syncSavedAnnotationGroup),
+        ofType(TakeoffOrchestratorActions.takeoffCreated),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          this.broadcastService.publish(AnnotationCommands.broadcastSyncSavedAnnotationGroup(action.payload));
+          this.broadcastService.publish(AnnotationCommands.broadcastSyncSavedAnnotationGroup(action.takeoffInformation.annotationGroup));
         })
       ),
     { dispatch: false }
