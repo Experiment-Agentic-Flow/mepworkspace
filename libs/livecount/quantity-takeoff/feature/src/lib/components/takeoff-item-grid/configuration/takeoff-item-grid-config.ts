@@ -31,7 +31,7 @@ export class TakeoffItemGridConfig {
   detailExpand: string = 'detailExpand';
   private unsubscribe$ = new Subject<void>();
   jobModelProperties: string[];
-  columnsToShow: string[];
+  columnsToShow: string[] = [];
 
   validEditOperations = [
     ValidEditOperations.filtering,

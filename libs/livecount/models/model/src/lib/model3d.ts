@@ -9,6 +9,9 @@ export interface Model3D {
   createdDate: string;
   status: string;
   versionId?: string;
+  groupProperties: string[];
+  itemTypes: string[];
+  modelProperties: string[];
 }
 
 export enum StatusType {
@@ -24,6 +27,7 @@ export interface add3DModelTakeoffItemsInput {
   instanceId: string;
   referenceId: string;
   modelVersionId: string;
+  connectFileId: string;
   estimateId: string;
   name: string;
   groupProperties: string[];
