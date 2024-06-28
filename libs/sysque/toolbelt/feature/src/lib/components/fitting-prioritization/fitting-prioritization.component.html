@@ -9,7 +9,7 @@
     </div>
 
     <div class="shape-fitting-container">
-      <label class="label-shape">{{selectedShape}}</label>
+      <label class="label-shape">{{ selectedShape }}</label>
 
       <sysque-select-box
         [data]="fittingTypes$ | async"
@@ -54,12 +54,12 @@
 
   <div class="alert-container">
     <sysque-alert
-    [showAlertName]="true"
-    [alertType]="alertType"
-    [message]="warningMessage"
-    [isDissmisible]="true"
-    (closeButtonClicked)="onDismissClick()"
-    *ngIf="showWarning"
+      [showAlertName]="true"
+      [alertType]="alertType"
+      [message]="warningMessage"
+      [isDissmisible]="true"
+      (closeButtonClicked)="onDismissClick()"
+      *ngIf="showWarning"
     ></sysque-alert>
   </div>
 

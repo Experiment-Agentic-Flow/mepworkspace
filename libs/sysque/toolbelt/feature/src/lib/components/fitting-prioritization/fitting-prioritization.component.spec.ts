@@ -45,7 +45,7 @@ describe('FittingPrioritizationComponent', () => {
       declarations: [FittingPrioritizationComponent],
       providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade }],
     }).compileComponents();
-  
+
     fixture = TestBed.createComponent(FittingPrioritizationComponent);
     component = fixture.componentInstance;
     facade = TestBed.inject(FITTING_PRIORITIZATION_FACADE_TOKEN);
@@ -75,7 +75,7 @@ describe('FittingPrioritizationComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
     const systems: SystemInfo[] = [
       {
@@ -85,8 +85,8 @@ describe('FittingPrioritizationComponent', () => {
         inVisibility: '',
         systemShape: '',
         isHangerEnabled: false,
-        isClearance: false
-      }
+        isClearance: false,
+      },
     ];
     const shapes = 'shape1';
     const fittingTypes = ['fittingType1', 'fittingType2'];
@@ -123,7 +123,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should not handle system change event', () => {
     // Arrange
-    const event: DropdownItem = { value: undefined, previousValue: undefined};
+    const event: DropdownItem = { value: undefined, previousValue: undefined };
     component.selectedSystem = 'system 1';
 
     // Act
@@ -135,10 +135,10 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should handle system change event', () => {
     // Arrange
-    const event: DropdownItem = { value: 'system 2', previousValue: undefined};
+    const event: DropdownItem = { value: 'system 2', previousValue: undefined };
     const shapes = 'shape1';
     const fittingTypes = ['fittingType1', 'fittingType2'];
-    
+
     component.selectedSystem = 'system 1';
     component.fittingTypes$ = of([]);
 
@@ -156,7 +156,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should not handle fitting type change event', () => {
     // Arrange
-    const event: DropdownItem = { value: undefined, previousValue: undefined};
+    const event: DropdownItem = { value: undefined, previousValue: undefined };
     component.selectedFittingType = 'fittingType1';
 
     // Act
@@ -168,7 +168,7 @@ describe('FittingPrioritizationComponent', () => {
 
   it('should handle fitting type change event', () => {
     // Arrange
-    const event: DropdownItem = { value: 'fittingType2', previousValue: undefined};
+    const event: DropdownItem = { value: 'fittingType2', previousValue: undefined };
     const fittings: FittingPrioritization[] = [
       {
         name: 'fitting1',
@@ -181,7 +181,7 @@ describe('FittingPrioritizationComponent', () => {
         position: '2',
         shape: 'shape2',
         fittingType: 'fittingType2',
-      }
+      },
     ];
 
     component.selectedSystem = 'system 1';
@@ -228,21 +228,21 @@ describe('FittingPrioritizationComponent', () => {
         label: 'fitting 1',
         index: '0',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
+        fittingType: 'fittingType1',
       },
       {
         order: '2',
         label: 'fitting 2',
         index: '1',
         shape: 'Conduit',
-        fittingType: 'fittingType2'
+        fittingType: 'fittingType2',
       },
       {
         label: 'fitting 3',
         order: '3',
         index: '2',
         shape: 'Conduit',
-        fittingType: 'fittingType3'
+        fittingType: 'fittingType3',
       },
     ];
     component.fittingPrioritizationRows = fittings;
@@ -274,21 +274,21 @@ describe('FittingPrioritizationComponent', () => {
         label: 'fitting 1',
         index: '0',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
+        fittingType: 'fittingType1',
       },
       {
         order: '2',
         label: 'fitting 2',
         index: '1',
         shape: 'Conduit',
-        fittingType: 'fittingType2'
+        fittingType: 'fittingType2',
       },
       {
         label: 'fitting 3',
         order: '3',
         index: '2',
         shape: 'Conduit',
-        fittingType: 'fittingType3'
+        fittingType: 'fittingType3',
       },
     ];
     component.fittingPrioritizationRows = fittings;
@@ -320,15 +320,15 @@ describe('FittingPrioritizationComponent', () => {
         label: 'fitting 1',
         index: '0',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
+        fittingType: 'fittingType1',
       },
       {
         order: '2',
         label: 'fitting 2',
         index: '1',
         shape: 'Conduit',
-        fittingType: 'fittingType2'
-      }
+        fittingType: 'fittingType2',
+      },
     ];
     component.fittingPrioritizationRows = fittings;
 
@@ -348,8 +348,8 @@ describe('FittingPrioritizationComponent', () => {
         label: 'fitting 1',
         index: '1',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
-      }
+        fittingType: 'fittingType1',
+      },
     ];
     component.fittingPrioritizationRows = fittings;
 
@@ -368,8 +368,8 @@ describe('FittingPrioritizationComponent', () => {
         label: 'fitting 1',
         index: '1',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
-      }
+        fittingType: 'fittingType1',
+      },
     ];
     component.fittingPrioritizationRows = fittings;
 
@@ -388,15 +388,15 @@ describe('FittingPrioritizationComponent', () => {
         label: 'fitting 1',
         index: '1',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
+        fittingType: 'fittingType1',
       },
       {
         order: '1',
         label: 'fitting 2',
         index: '2',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
-      }
+        fittingType: 'fittingType1',
+      },
     ];
     component.fittingPrioritizationRows = fittings;
 
@@ -415,15 +415,15 @@ describe('FittingPrioritizationComponent', () => {
         label: 'fitting 1',
         index: '1',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
+        fittingType: 'fittingType1',
       },
       {
         order: '1',
         label: 'fitting 2',
         index: '2',
         shape: 'Conduit',
-        fittingType: 'fittingType1'
-      }
+        fittingType: 'fittingType1',
+      },
     ];
     component.fittingPrioritizationRows = fittings;
 
@@ -448,7 +448,7 @@ describe('FittingPrioritizationComponent', () => {
         position: '2',
         shape: 'shape2',
         fittingType: 'fittingType2',
-      }
+      },
     ];
 
     component.selectedSystem = 'system 1';
@@ -461,7 +461,10 @@ describe('FittingPrioritizationComponent', () => {
     component.revertChanges();
 
     // Assert
-    expect(facade.getItemsBySystemAndFittingType).toHaveBeenCalledWith(component.selectedSystem, component.selectedFittingType);
+    expect(facade.getItemsBySystemAndFittingType).toHaveBeenCalledWith(
+      component.selectedSystem,
+      component.selectedFittingType
+    );
     expect(component.fittingPrioritizationRows.length).toBe(1);
   });
 
@@ -473,7 +476,7 @@ describe('FittingPrioritizationComponent', () => {
         position: '1',
         shape: 'Conduit',
         fittingType: 'fittingType1',
-      }
+      },
     ];
 
     component.selectedSystem = 'system 1';
@@ -486,8 +489,8 @@ describe('FittingPrioritizationComponent', () => {
         index: '1',
         shape: 'Conduit',
         fittingType: 'fittingType1',
-        selected: true
-      }
+        selected: true,
+      },
     ];
 
     jest.spyOn(facade, 'reorderFittings').mockReturnValue(FittingPrioritizationReturnCodes.Success);
@@ -515,7 +518,7 @@ describe('FittingPrioritizationComponent', () => {
         position: '2',
         shape: 'shape2',
         fittingType: 'fittingType1',
-      }
+      },
     ];
 
     component.selectedSystem = 'system 1';
@@ -526,7 +529,7 @@ describe('FittingPrioritizationComponent', () => {
     jest.spyOn(facade, 'getItemsBySystemAndFittingType').mockReturnValue(of(fittings));
     jest.spyOn(facade, 'reorderFittings').mockReturnValue(FittingPrioritizationReturnCodes.Failed);
     jest.spyOn(component, 'onDismissClick');
-    
+
     // Act
     component.saveOrder();
 
@@ -537,7 +540,7 @@ describe('FittingPrioritizationComponent', () => {
     expect(component.alertType).toEqual(AlertType.Warning);
 
     tick(5000);
-    
+
     expect(component.onDismissClick).toHaveBeenCalled();
   }));
 });

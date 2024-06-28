@@ -180,7 +180,7 @@ export class FittingPrioritizationComponent implements OnInit {
    * @returns - The class for the row
    */
   public getRowClass(fittingVm: { order: string; selected: boolean }): string {
-    const position = parseInt(fittingVm.order)
+    const position = parseInt(fittingVm.order);
 
     if (position % 2 === 0 && fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
@@ -363,7 +363,7 @@ export class FittingPrioritizationComponent implements OnInit {
   private getItemsBasedOnFittyngType(): void {
     this.fittingPrioritizationRows = [];
     let countFittings = 1;
-    
+
     // Get the fittings based on fitting type
     this.facade.getItemsBySystemAndFittingType(this.selectedSystem, this.selectedFittingType).subscribe((fittings) => {
       fittings.forEach((item) => {
@@ -411,13 +411,16 @@ export class FittingPrioritizationComponent implements OnInit {
    * @returns - The matching fitting type name
    */
   private getFittingTypeName(fittingType: string): string {
-    return fittingType === GlobalConstants.JunctionBoxElbow
-      ? GlobalConstants.Elbow
-      : fittingType === GlobalConstants.JunctionBoxTee
-      ? GlobalConstants.Tee
-      : fittingType === GlobalConstants.JunctionBoxCross
-      ? GlobalConstants.Cross
-      : fittingType;
+    switch (fittingType) {
+      case GlobalConstants.JunctionBoxElbow:
+        return GlobalConstants.Elbow;
+      case GlobalConstants.JunctionBoxTee:
+        return GlobalConstants.Tee;
+      case GlobalConstants.JunctionBoxCross:
+        return GlobalConstants.Cross;
+      default:
+        return fittingType;
+    }
   }
 
   //#endregion
