@@ -64,7 +64,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     setupTransloco(translocoService, lang);
-    
+
     this.initialize();
 
     this.action = PdSelectorAction.Initialization;
@@ -100,6 +100,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
           case PdSelectorAction.ModifyFamilyFilter:
           case PdSelectorAction.ModifyTypeFilter:
           case PdSelectorAction.ModifyProtectionFilter:
+          case PdSelectorAction.ClearFilters:
             console.log("PdSelectorAction: " + PdSelectorAction[this.action]);
             this.selectionItems = this.convertDeviceDataToSelectionDevice(getFilteredResponse.items);
             break;
@@ -120,6 +121,38 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     });
 
     this.subscriptions.push(subscription1$);
+  }
+
+  anyFilterSelected(): boolean {
+    return this.selectedCategoryOpts!.length !== 0 || this.selectedManufacturerOpts!.length !== 0 || this.selectedFamilyOpts!.length !== 0 || 
+    this.selectedTypeOpts!.length !== 0 || this.selectedProtectionOpts!.length !== 0;
+  }
+
+  clearFilters(): void {
+    if (this.anyFilterSelected()) {
+      this.action = PdSelectorAction.ClearFilters;
+      this.selectedCategoryOpts = [];
+      this.selectedManufacturerOpts = [];
+      this.selectedFamilyOpts = [];
+      this.selectedTypeOpts = [];
+      this.selectedProtectionOpts = [];
+
+      let getFilteredRequest = {
+        regulation: Regulation.UkAmendment2,
+        pageIndex: 0,
+        pageSize: 100,
+        categories: this.selectedCategoryOpts,
+        manufacturers: this.selectedManufacturerOpts,
+        families: this.selectedFamilyOpts,
+        types: this.selectedTypeOpts,
+        protections: this.selectedProtectionOpts,
+        useCase: this.getUseCase()
+      };
+      this.lastAddedPage = 0;
+      console.log('%cDevelopment', 'background: black; color: Green');
+      console.log(getFilteredRequest);
+      this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+    }
   }
 
   convertDeviceDataToSelectionDevice(deviceDataItems: Array<DeviceData>): Array<SelectionDevice> {
@@ -157,7 +190,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       options: new Array<FilterOption<string>>
     }
 
-    if (selectedOpts === undefined) {
+    if (selectedOpts === undefined || selectedOpts.length === 0) {
       responseOpts.forEach(opt =>
         filterOpts.options.push({ displayValue: opt.value, isSelected: false, value: opt.value, count: opt.count })
       );
