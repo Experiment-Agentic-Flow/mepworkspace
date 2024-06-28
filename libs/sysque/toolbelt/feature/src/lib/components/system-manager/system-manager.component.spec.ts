@@ -889,7 +889,7 @@ describe('SystemManagerComponent', () => {
       wirefillSpec: ''
     };
     const dialogRoute = 'dialog/fitting-prioritization-dialog';
-    const sysquePopupConfig = { width: 450, height: 762 };
+    const sysquePopupConfig = { width: 450, height: 712 };
 
     jest.spyOn(systemManagerFacade, 'getState').mockReturnValue(state);
     jest.spyOn(systemManagerFacade, 'updateLocalStorage');

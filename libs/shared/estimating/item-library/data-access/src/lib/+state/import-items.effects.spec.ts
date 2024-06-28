@@ -55,6 +55,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       subject.startImport$.subscribe((result) => emits.push(result));
 
@@ -75,11 +76,15 @@ describe('ImportItemsEffects', () => {
   describe('listenToPricingUpdateEvents$', () => {
     [
       {
-        eventName: ImportItemsStatus.fileUploadCompleted,
+        importStatus: ImportItemsStatus.awaitingFileUpload,
+        action: { type: 'NO_ACTION' },
+      },
+      {
+        importStatus: ImportItemsStatus.fileUploadCompleted,
         action: ImportItemsActions.fileUploadCompleted(),
       },
     ].forEach((input) => {
-      it(`should start hub, handle ${input.eventName} event`, () => {
+      it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
         const hub = {
           hubName: importItemsSignalrBaseConfig.hubName,
           url: importItemsSignalrBaseConfig.url,
@@ -88,8 +93,8 @@ describe('ImportItemsEffects', () => {
           on: jest.fn(),
         };
         signalRHub.on.mockImplementation((eventName) => {
-          if (eventName === input.eventName) {
-            return of(input.action);
+          if (eventName === 'statusUpdated') {
+            return of(input.importStatus);
           }
           return EMPTY;
         });
@@ -118,6 +123,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       const emits = [];
@@ -150,6 +156,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       const emits = [];
@@ -176,6 +183,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       const blockBlobClient = {
@@ -212,6 +220,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
@@ -240,6 +249,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
@@ -265,6 +275,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));
@@ -293,6 +304,7 @@ describe('ImportItemsEffects', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));

@@ -397,6 +397,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
+
+    if (this.drawingCompareConfig?.realignMode) {
+      this.onCancelDrawingCompareMode();
+      return;
+    }
+
     this.drawingCompareMode = DrawingCompareMode.auto;
     this.automaticallyAlignDrawings();
   }
