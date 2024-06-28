@@ -409,8 +409,8 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       }
       const response = JSON.parse(event.newValue);
       if (response == AddFamilyInformationReturnCodes.Success) {
-        this.addFamilyInformationFacade.sendClosePopupAction();
         this.addFamilyInformationFacade.updateItem(this.item);
+        this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
