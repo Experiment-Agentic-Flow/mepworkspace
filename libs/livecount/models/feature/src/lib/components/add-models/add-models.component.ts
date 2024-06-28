@@ -14,7 +14,7 @@ export class AddModelsComponent {
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
   isSelectPropertiesModalVisible: boolean = false;
-  mapQuantitiesModalVisible: boolean = false;
+  isMapQuantitiesModalVisible: boolean = false;
   isSelectToiBuilderPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -53,7 +53,7 @@ export class AddModelsComponent {
   }
 
   toggleMapQuantitiesModal() {
-    this.mapQuantitiesModalVisible = !this.mapQuantitiesModalVisible;
+    this.isMapQuantitiesModalVisible = !this.isMapQuantitiesModalVisible;
     this.close.emit();
   }
 
