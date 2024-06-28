@@ -16,5 +16,12 @@
     "filter": {
         "clearFilter": "Clear Filter",
         "selected": "selected"
+    },
+    "connectionType": {
+        "headerText": "Connection Type"
+    },
+    "specificPhase": {
+        "headerText": "Specific Phase"
     }
+
 }
