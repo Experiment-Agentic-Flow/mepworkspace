@@ -388,7 +388,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     });
   });
 
-  describe('syncSavedAnnotationGroup$', () => {
+  describe('takeoffCreated$', () => {
     it('should publish broadcastSyncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const annotationGroup = {
@@ -397,7 +397,9 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         annotations: [],
       } as AnnotationGroup;
       actions$ = hot('a', {
-        a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
+        a: TakeoffOrchestratorActions.takeoffCreated({
+          takeoffInformation: { estimateLineItems: [], annotationGroup: annotationGroup },
+        }),
       });
 
       effects.takeoffCreated$.subscribe();
