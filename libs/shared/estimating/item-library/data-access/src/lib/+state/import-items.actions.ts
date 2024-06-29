@@ -20,4 +20,4 @@ export const uploadFile = createAction('[ImportItems] Upload File', props<{ url:
 
 export const startImport = createAction('[ImportItems] Start Import', props<{ file: File }>());
 
-export const fileImportStarted = createAction('[ImportItems] File Import Started');
+export const importSignalRHubConnected = createAction('[ImportItems] Import SignalR Hub Connected');
