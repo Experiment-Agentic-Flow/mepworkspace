@@ -31,12 +31,21 @@ const reducer = createReducer(
     selectedFile: {
       file,
       id: Guid.create().toString(),
-      progressValue: 0,
+      progressValue: 1,
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
       importStatus: undefined,
     },
   })),
+  on(ImportItemsActions.awaitingFileUpload, (state, _) => {
+    return {
+      ...state,
+      selectedFile: {
+        ...state.selectedFile,
+        progressValue: 3,
+      },
+    };
+  }),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
     return {
       ...state,

@@ -38,11 +38,11 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.file).toEqual(file);
     });
 
-    it('should set file progress value to 0 when starting the import', () => {
+    it('should set file progress value to 1 when starting the import', () => {
       const file = new File([''], 'filename');
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
 
-      expect(result.selectedFile.progressValue).toEqual(0);
+      expect(result.selectedFile.progressValue).toEqual(1);
     });
 
     it('should set file estimating time remaining value to undefined when starting the import', () => {
@@ -50,6 +50,22 @@ describe('Import Item Reduced', () => {
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
 
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
+    });
+  });
+
+  describe('awaitingFileUpload', () => {
+    it('should set progress value to 3 when the upload URL has been generated', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            progressValue: 0,
+          } as any,
+        },
+        ImportItemsActions.awaitingFileUpload()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(3);
     });
   });
 
