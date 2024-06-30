@@ -7,6 +7,8 @@ import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selec
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
+import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExtendedDrawing } from '../../models/extended-drawing';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -166,7 +168,59 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.selectedCurrentDrawing).toBeNull();
       expect(component.drawingsSelectedQuantity).toEqual("1");
     });
+
+    it('should getDrawingByIndex', () => {
+      createComponent();
+      let drawings  = [
+        { id: '1' }, 
+        { id: '2' }, 
+        { id: '3' }, 
+      ] as Drawing[];
+
+      let drawing = component.getDrawingByIndex(drawings, 0);
+      expect(drawing.id).toBe('1');
+      
+      drawing = component.getDrawingByIndex(drawings, 5);
+      expect(drawing.id).toBe('3');
+
+      drawing = component.getDrawingByIndex([], 0);
+      expect(drawing).toBeNull();
+    });    
   });
+
+  describe('onUnlinkDrawingsClicked', () => {
+    it('should return the linked drawings to where they came from', () => {
+      createComponent();
+      let selectedDrawings  = [
+        { id: '1' }, 
+        { id: '2' }, 
+        { id: '3' }, 
+      ] as Drawing[];
+      let availableNewDrawings  = [
+        { id: '5', showLinkButton: false }, 
+        { id: '6', showLinkButton: false }, 
+        { id: '7', showLinkButton: false }, 
+      ] as ExtendedDrawing[];
+
+      let linkedDrawingItem: LinkedDrawingItem = {
+        currentDrawing: selectedDrawings[2],
+        newDrawing: availableNewDrawings[2],
+        drawingNamesTooltip: '',
+        showUnlinkButton: true
+      };
+
+      component.selectedDrawings = [selectedDrawings[0], selectedDrawings[1]];
+      component.availableNewDrawings = [availableNewDrawings[0], availableNewDrawings[1]];
+      component.selectedLinkedDrawings = [ linkedDrawingItem ];
+      
+      component.onUnlinkDrawingsClicked(linkedDrawingItem);
+
+      expect(component.selectedDrawings.length).toBe(3);
+      expect(component.availableNewDrawings.length).toBe(3);
+      expect(component.selectedLinkedDrawings.length).toBe(0);
+    });
+  });
+
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe from all subscriptions', () => {

@@ -7,6 +7,7 @@
       <div id="currentVersionsContainer">
         <mep-version-drawings-selection-grid
           [drawings]="selectedDrawings"
+          [initiallySelected]="selectedCurrentDrawing"
           (drawingSelected)="onCurrentDrawingSelected($event)"
         ></mep-version-drawings-selection-grid>
       </div>
@@ -22,6 +23,7 @@
       <div id="linkedDrawingsContainer">
         <mep-version-drawings-linked-grid
           [linkedDrawings]="selectedLinkedDrawings"
+          (unlinkDrawingsClicked)="onUnlinkDrawingsClicked($event)"
         ></mep-version-drawings-linked-grid>        
       </div>
       

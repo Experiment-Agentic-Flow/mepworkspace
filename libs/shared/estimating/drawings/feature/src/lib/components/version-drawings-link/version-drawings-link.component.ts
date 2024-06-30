@@ -51,9 +51,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   onNewDrawingLinkClicked(e: ExtendedDrawing) {
     if (this.selectedCurrentDrawing) {   
       const selectedNewDrawing = e;
-      this.addLinkedDrawingItem(this.selectedCurrentDrawing, selectedNewDrawing);
+      this.addLinkedDrawingItem(this.selectedCurrentDrawing, selectedNewDrawing);      
     }
   }
+
+  onUnlinkDrawingsClicked(e: LinkedDrawingItem) {
+    this.selectedLinkedDrawings = this.selectedLinkedDrawings.filter(ldi => ldi.currentDrawing.id !== e.currentDrawing.id);
+    this.selectedDrawings = [...this.selectedDrawings, e.currentDrawing];
+    this.availableNewDrawings = [...this.availableNewDrawings, e.newDrawing as ExtendedDrawing];
+  }  
 
   addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing){
     const arrowRight = '\u2B9E';
@@ -65,12 +71,28 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
       showUnlinkButton: false
     });
 
-    this.selectedDrawings.splice(this.selectedDrawings.indexOf(currentDrawing), 1);
+    let indexCurrent = this.selectedDrawings.indexOf(currentDrawing);
+    
+    this.selectedDrawings.splice(indexCurrent, 1);
     this.availableNewDrawings.splice(this.availableNewDrawings.findIndex((item) => item.id === newDrawing.id), 1);
-    this.selectedCurrentDrawing = null;
+    this.selectedCurrentDrawing = this.getDrawingByIndex(this.selectedDrawings, indexCurrent); // keep selection so user can move through drawings
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();    
     newDrawing.showLinkButton = false;
-   }
+  }
+
+  getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
+    let drawing: Drawing = null;
+    if (drawings.length) {
+      // if off the end, pick the last
+      if (index >= drawings.length) {
+        index = drawings.length - 1;
+      }
+      
+      drawing = drawings[index];
+    }
+
+    return drawing;
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();

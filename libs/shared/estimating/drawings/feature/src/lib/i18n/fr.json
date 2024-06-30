@@ -75,7 +75,8 @@
     "linkedDrawingsHeader": "Dessins liés",
     "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici.",
     "linkButton": "Lier",
-    "linkButtonTooltip": "Lier la version actuelle du dessin sélectionné à la nouvelle version du dessin sélectionné"
+    "linkButtonTooltip": "Lier la version actuelle du dessin sélectionné à la nouvelle version du dessin sélectionné",
+    "unlinkButtonTooltip": "Supprimer le lien"       
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
