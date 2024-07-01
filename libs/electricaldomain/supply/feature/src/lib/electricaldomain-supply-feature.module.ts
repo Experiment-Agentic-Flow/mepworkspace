@@ -28,50 +28,10 @@ import { SupplyVoltagedropSettingComponent } from './components/supply-voltagedr
 import { SupplyConnectionTypeComponent } from './components/supply-connection-type/supply-connection-type.component';
 import { SupplySpecificPhaseComponent } from './components/supply-specific-phase/supply-specific-phase.component';
 
-export const supplyRoutes: Route[] = [
-  {
-    path: '',
-    component: SupplyComponent,
-  },
-];
 @NgModule({
   imports: [
     CommonModule,
-    RouterModule.forChild(supplyRoutes),
-    FormsModule,
-    MatProgressSpinnerModule,
-    MatProgressBarModule,
-    MatRadioModule,
-    MatDividerModule,
-    MatIconModule,
-    MatTooltipModule,
-    MatToolbarModule,
-    MatButtonModule,
-    MatSidenavModule,
-    MatListModule,
-    MatDividerModule,
-    MatChipsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatTableModule,
-    SupplyComponent,
-    SupplyConnectionTypeComponent,
-    SupplySpecificPhaseComponent,
-    SupplyConnectionVoltageComponent,
-    SupplyPhaseConductorSizingComponent,
-    SupplyVoltagedropSettingComponent,
-    SupplyFaultLevelsComponent,
-    SupplyVoltageComponent,
-    SupplyOverviewComponent,
-    SupplyParallelSuppliesComponent,
+
   ],
-  exports: [SupplyComponent,],
-  providers: [
-    {
-      provide: MAT_RADIO_DEFAULT_OPTIONS,
-      useValue: { color: 'accent' },
-    },
-  ],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ElectricaldomainSupplyFeatureModule { }
