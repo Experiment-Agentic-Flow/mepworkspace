@@ -29,10 +29,10 @@ The `devextreme-license.ts` file is generated automatically as a post install co
 npm run setup-dx
 ```
 
-Before running it, make sure you have your DevExtreme license key added in environment variables with `DEVEXTREME_KEY_SECRET` as the variable name and the license key as the variable value. Keep in mind that a Visual Studio Code or terminal window is required for the changes to take effect. For more details about how to set environment variables, see [Environment variables](#environment-variables).
+Before running it, make sure you have your DevExtreme license key added in environment variables with `DEVEXTREME_LICENSE_KEY` as the variable name and the license key as the variable value. Keep in mind that a Visual Studio Code or terminal window is required for the changes to take effect. For more details about how to set environment variables, see [Environment variables](#environment-variables).
 You can verify the value of the environment variable in the terminal by using the node command.
 ```bash
-node -e "console.log(process.env.DEVEXTREME_KEY_SECRET)"
+node -e "console.log(process.env.DEVEXTREME_LICENSE_KEY)"
 ```
 
 The license key can be found at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
