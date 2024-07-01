@@ -39,8 +39,12 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
     if (this.gridOptions && change && change.previousValue !== change.currentValue) {
       const drawing = change.currentValue as Drawing;
       if (drawing)
-          this.mepGrid?.dxGrid?.instance?.selectRows([ drawing.id], false);
+          this.selectRow(drawing.id);
     }
+  }
+
+  selectRow(id: string) {
+    this.mepGrid?.dxGrid?.instance?.selectRows([id], false);
   }
 
   private configureGridOptions() {
