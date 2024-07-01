@@ -12,6 +12,41 @@ import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/ta
 export class AssemblyItemsGridDefinition {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
+  private countCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Count,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
+  };
+  private lengthCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Length,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
+  };
+  private absoluteCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Absolute,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
+  };
+
+  private allowedCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+
+  setAllowedBaseValuesToDefault() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  }
+
+  setAllowedBaseValuesToCountAndAbsolute() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  }
+
+  setAllowedBaseValuesToLengthAndAbsolute() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  }
+    
   itemDescription = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
@@ -148,7 +183,7 @@ export class AssemblyItemsGridDefinition {
       maximumFractionDigits,
     });
 
-  baseCalculateDisplayValue(lineItem) {
+  baseCalculateDisplayValue(lineItem) { // to be removed when CT_AssemblyItemsEnhancements is removed
     return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
       ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
       : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
@@ -156,16 +191,16 @@ export class AssemblyItemsGridDefinition {
 
   baseNewCalculateDisplayValue(lineItem) {
     const calculationBase = lineItem.calculationBase;
-    if (calculationBase === CalculationBaseType.Length) {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
+    if (calculationBase === CalculationBaseType.Count) {
+      return this.countCalculationBaseEntry.baseTranslation;
     } else if (calculationBase === CalculationBaseType.Absolute) {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute');
+      return this.absoluteCalculationBaseEntry.baseTranslation;
     } else {
-      return this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count');
+      return this.lengthCalculationBaseEntry.baseTranslation;
     }
   }
 
-  getBaseValues = () => {
+  getBaseValues = () => { // to be removed when CT_AssemblyItemsEnhancements is removed
     return [
       {
         baseKey: ItemMeasureType.Count,
@@ -179,19 +214,7 @@ export class AssemblyItemsGridDefinition {
   };
 
   getBaseNewValues = () => {
-    return [
-      {
-        baseKey: CalculationBaseType.Count,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
-      },
-      {
-        baseKey: CalculationBaseType.Length,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
-      },
-      {
-        baseKey: CalculationBaseType.Absolute,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
-      },
-    ];
+    return this.allowedCalculationBaseValues;
   };
 }
+
