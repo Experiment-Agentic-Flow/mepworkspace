@@ -14,6 +14,7 @@ import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssembliesApi } from '../../../../api/src';
 import { AssemblyItemSourceType } from '../models/assembly-item-source-type'
@@ -997,7 +998,7 @@ describe('AssemblyLibrarySearchService', () => {
             size: '3/8-16 x 2-1/4"',
             priceQuantity: 0,
             laborQuantity: 0,
-            measureType: 'count',
+            measureType: 'Count',
             unitPrice: 1,
             laborHours: 1
           },
@@ -1017,15 +1018,15 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-            calculationType: "Count"
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
           {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
-            calculationType: "Count"
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1048,6 +1049,7 @@ describe('AssemblyLibrarySearchService', () => {
             productLine: 'Zinc Plated Steel Strut Clamps',
             material: 'Steel',
             manufacturerName: 'ERICO',
+            measureType: 'Count',
             pricing: {
               provider: 'traser',
               list: 172.62,
@@ -1071,6 +1073,7 @@ describe('AssemblyLibrarySearchService', () => {
             frequency: 1,
             catalogNumber: undefined,
             manufacturerName: undefined,
+            measureType: 'Count',
             material: undefined,
             productClass: undefined,
             catalog: Catalog.ItemLibrary,
@@ -1137,7 +1140,8 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-          }
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1160,6 +1164,7 @@ describe('AssemblyLibrarySearchService', () => {
             productLine: 'Zinc Plated Steel Strut Clamps',
             material: 'Steel',
             manufacturerName: 'ERICO',
+            measureType: 'Count',
             pricing: {
               provider: 'traser',
               list: 172.62,
@@ -1199,7 +1204,7 @@ describe('AssemblyLibrarySearchService', () => {
             size: '3/8-16 x 2-1/4"',
             priceQuantity: 0,
             laborQuantity: 0,
-            measureType: 'count',
+            measureType: 'Count',
             unitPrice: 1,
             laborHours: 1,
             itemType: "Pipe",
@@ -1222,15 +1227,15 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-            calculationType: "Count"
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
           {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
-            calculationType: "Count"
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1251,6 +1256,7 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.ContentListManager,
             catalog: Catalog.ItemLibrary,
             manufacturerName: "testM",
+            measureType: 'Count',
             material: undefined,
             pricing: { list: 1, uomQuantity: 0 },
             labor: { value: 1, uomQuantity: 0, laborValues: undefined }
@@ -1261,11 +1267,8 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and and requestedcount is equal with missing count `, () => {
-
-
       const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
       featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
-
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
@@ -1319,13 +1322,15 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
           {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
-          },
+            calculationBase: CalculationBaseType.Count
+          } as any,
         ],
       } as LengthCountAssemblyDetail;
 
@@ -1348,6 +1353,7 @@ describe('AssemblyLibrarySearchService', () => {
             productLine: 'Zinc Plated Steel Strut Clamps',
             material: 'Steel',
             manufacturerName: 'ERICO',
+            measureType: 'Count',
             pricing: {
               provider: 'traser',
               list: 172.62,

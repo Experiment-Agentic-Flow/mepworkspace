@@ -74,7 +74,8 @@
     "selectNewVersions": "Sélectionnez de nouvelles versions",
     "linkedDrawingsHeader": "Dessins liés",
     "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici.",
-    "link": "Lier"
+    "linkButton": "Lier",
+    "linkButtonTooltip": "Lier la version actuelle du dessin sélectionné à la nouvelle version du dessin sélectionné"
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",

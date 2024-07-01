@@ -267,14 +267,15 @@ const reducer = createReducer(
       }
     }
   })),
-  on(LoadActions.setLoadPhase, (state, { phase }) => ({
+
+  on(LoadActions.setConnectionType, (state, { connectionType }) => ({
     ...state,
     loadEntity:
     {
       ...state.loadEntity,
       currentState:
       {
-        ...state.loadEntity?.currentState, phase: phase
+        ...state.loadEntity?.currentState, connectionType: connectionType
       }
     }
   })),

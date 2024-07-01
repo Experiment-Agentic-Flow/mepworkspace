@@ -1,3 +1,4 @@
+import { TypicalItemsComponent } from './../typical-items/typical-items.component';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
@@ -32,7 +33,8 @@ import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quanti
     SharedLegacyUiModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
-    TypicalsWorkBreakdownQuantityComponent
+    TypicalsWorkBreakdownQuantityComponent,
+    TypicalItemsComponent
   ],
   providers: [
     {

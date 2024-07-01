@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SupplyComponent } from './supply.component';
+import { SupplyComponentModus } from './supply.modus.component';
 
 describe('SupplyComponent', () => {
-  let component: SupplyComponent;
-  let fixture: ComponentFixture<SupplyComponent>;
+  let component: SupplyComponentModus;
+  let fixture: ComponentFixture<SupplyComponentModus>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SupplyComponent],
+      declarations: [SupplyComponentModus],
     }).compileComponents();
 
     // fixture = TestBed.createComponent(SupplyComponent);

@@ -1,4 +1,4 @@
-<div *transloco="let t">
+<div *transloco="let t">  
   <dx-popup
     [width]="415"
     [height]="'auto'"
@@ -31,18 +31,15 @@
             class="theme-input input-with-clear"
             formControlName="name"
             [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
-            [class.invalid]="
-              isSubmitted && (jobForm?.controls.name.errors?.required || jobForm?.controls.name.errors?.whitespace)
-            "
+            [class.invalid]="showErrorForWhitespaceInvalidJobName || showErrorForInvalidCharactersInJobName"
             mepClearButton
+            (ngModelChange)="onNameChanged($event)"
           />
-          <label
-            class="theme-input-error-message"
-            *ngIf="
-              isSubmitted && (jobForm?.controls.name.errors?.required || jobForm?.controls.name.errors?.whitespace)
-            "
-          >
+          <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidJobName">
             {{ t('mepEstimates.estimates.nameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="showErrorForInvalidCharactersInJobName">
+            {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
           </label>
         </div>
 
