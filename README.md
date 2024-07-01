@@ -29,7 +29,8 @@ The `devextreme-license.ts` file is generated automatically as a post install co
 npm run setup-dx
 ```
 
-Before running it, make sure you have your DevExtreme license key added in environment variables with `DEVEXTREME_KEY_SECRET` as the variable name. Keep in mind that a VisualStudio Code or terminal window is required for the changes to take effect. You can also check the value of the environment variable in the terminal by using the node command.
+Before running it, make sure you have your DevExtreme license key added in environment variables with `DEVEXTREME_KEY_SECRET` as the variable name and the license key as the variable value. Keep in mind that a Visual Studio Code or terminal window is required for the changes to take effect. For more details about how to set environment variables, see [Environment variables](#environment-variables).
+You can verify the value of the environment variable in the terminal by using the node command.
 ```bash
 node -e "console.log(process.env.DEVEXTREME_KEY_SECRET)"
 ```
@@ -118,26 +119,9 @@ Building some of the larger applications in the monorepo locally (e.g. HCUI) can
 This problem can be solved by increasing the size of the heap memory which is allocated to Node which the Angular compiler uses when building the application.
 
 To do this set an environment variable `NODE_OPTIONS` to the value `--max-old-space-size=8192`. This will allocate 8Gb of memory to the heap - this should be enough to allow the application to build successfully. **Note that the separators need to be dashes not underscores and the first one is 2 dashes not one.** Older versions of Node support both options but there have been issues with later versions which do not seem to work correctly if underscores are used in the environment variable.
+For more details about how to set environment variables, see [Environment variables](#environment-variables).
 
 It is also possible to specify `--max-old-space-size=8192` as a switch on the Node command itself but this will only be active for a single command, and to avoid unexpected errors if this is accidentally left off it is recommended that the environment variable be set instead.
-
-To set up the environment variable:
-
-- on Windows
-
-  1. From the Start button search for the word _Environment_ and choose the option _Edit environment variables for your account_.
-  1. Confirm you don’t have the variable already set (or delete one of either user or system if you have both already set).
-
-     Note: Unless you are running as Administrator you will only be able to set the environment variable for your user account. In any case, to avoid confusion it is recommended to only set the variable on either the user account or the system and not on both.
-
-  1. Choose _New_
-  1. Set the Variable name to `NODE_OPTIONS` and the Variable value to `--max-old-space-size=8192`
-  1. Choose _OK_
-  1. If you have VSCode or a terminal window open you will need to close and re-open the window for the setting to take effect.
-
-- on Linux
-  1. You can set the environment variable in the `.bash_profile` or `.profile` configuration files.
-  1. Restart the shell.
 
 To verify heap size is configured correctly you can run the following:
 
@@ -153,6 +137,28 @@ To verify heap size is configured correctly you can run the following:
 If the output is not 8192 then you should check you have set the environment variable correctly. If not then the build will likely not succeed.
 
 If all else fails after following these instructions and checking you have the environment variable set then please put a message on the Monorepo General chat with the value you have set for the `NODE_OPTIONS` environment variable to and the output of the relevant command above.
+
+## Environment variables
+
+To set up the environment variable:
+
+- on Windows
+
+  1. From the Start button search for the word _Environment_ and choose the option _Edit environment variables for your account_.
+  1. Confirm you don’t have the variable already set (or delete one of either user or system if you have both already set).
+
+     Note: Unless you are running as Administrator you will only be able to set the environment variable for your user account. In any case, to avoid confusion it is recommended to only set the variable on either the user account or the system and not on both.
+
+  1. Choose _New_
+  1. Set the Variable name and the Variable value
+  1. Choose _OK_
+  1. If you have VSCode or a terminal window open you will need to close and re-open the window for the setting to take effect.
+
+- on Linux
+  1. You can set the environment variable in the `.bash_profile` or `.profile` configuration files.
+  1. Restart the shell.
+
+
 
 ## Other Info
 
