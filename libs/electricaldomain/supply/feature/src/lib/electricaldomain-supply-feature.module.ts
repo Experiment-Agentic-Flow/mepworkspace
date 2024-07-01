@@ -11,7 +11,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
-import { SupplyVoltageModusComponent } from './components/supply-voltage/supply-voltage-modus';
 import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplyParallelSuppliesComponent } from './components/supply-parallel-supplies/supply-parallel-supplies.component';
 import { SupplySystemComponent } from './components/supply-system/supply-system.component';
@@ -73,12 +72,11 @@ export const supplyRoutes: Route[] = [
     SupplyPhaseConductorSizingComponentSd,
     SupplyVoltagedropsettingModusComponent,
     SupplyFaultLevelsComponent,
-    SupplyVoltageModusComponent,
+    SupplyVoltageComponent,
     SupplyParallelSuppliesModusComponent,
     SupplyOverviewComponent,
   ],
   declarations: [
-    SupplyVoltageComponent,    
     SupplyPhaseConductorSizingComponent,
     SupplyParallelSuppliesComponent,
     SupplySystemComponent,
