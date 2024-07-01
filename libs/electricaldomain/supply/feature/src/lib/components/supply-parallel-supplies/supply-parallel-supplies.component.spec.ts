@@ -13,9 +13,9 @@ describe('SupplyParallelSuppliesComponent', () => {
       providers:[provideMockStore({})]
     }).compileComponents();
 
-    // fixture = TestBed.createComponent(SupplyParallelSuppliesComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
+    fixture = TestBed.createComponent(SupplyParallelSuppliesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {

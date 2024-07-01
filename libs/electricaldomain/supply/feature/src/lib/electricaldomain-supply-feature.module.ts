@@ -25,7 +25,6 @@ import { MatTableModule } from '@angular/material/table';
 import { SupplyOverviewComponent } from './components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
 import { SupplyVoltagedropSettingComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting.component';
-import { SupplyParallelSuppliesModusComponent } from './components/supply-parallel-supplies/supply-parallel-supplies';
 import { SupplyConnectionTypeComponent } from './components/supply-connection-type/supply-connection-type.component';
 import { SupplySpecificPhaseComponent } from './components/supply-specific-phase/supply-specific-phase.component';
 
@@ -63,10 +62,7 @@ export const supplyRoutes: Route[] = [
     SupplyVoltagedropSettingComponent,
     SupplyFaultLevelsComponent,
     SupplyVoltageComponent,
-    SupplyParallelSuppliesModusComponent,
     SupplyOverviewComponent,
-  ],
-  declarations: [
     SupplyParallelSuppliesComponent,
   ],
   exports: [SupplyComponent,],

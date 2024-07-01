@@ -10,7 +10,7 @@ import { SupplySpecificPhaseComponent } from '../supply-specific-phase/supply-sp
 import { SupplyVoltageComponent } from '../supply-voltage/supply-voltage.component';
 import { SupplyPhaseConductorSizingComponent } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplyVoltagedropSettingComponent } from '../supply-voltagedropsetting/supply-voltagedrop-setting.component';
-import { SupplyParallelSuppliesModusComponent } from '../supply-parallel-supplies/supply-parallel-supplies';
+import { SupplyParallelSuppliesComponent } from '../supply-parallel-supplies/supply-parallel-supplies.component';
 
 @Component({
   selector: 'mep-supply-connection-voltage',
@@ -25,8 +25,8 @@ import { SupplyParallelSuppliesModusComponent } from '../supply-parallel-supplie
             SupplyVoltageComponent,
             SupplyPhaseConductorSizingComponent,
             SupplyVoltagedropSettingComponent,
-            SupplyParallelSuppliesModusComponent
-    ]
+            SupplyParallelSuppliesComponent
+          ]
 })
 
 export class SupplyConnectionVoltageComponent implements OnInit {
