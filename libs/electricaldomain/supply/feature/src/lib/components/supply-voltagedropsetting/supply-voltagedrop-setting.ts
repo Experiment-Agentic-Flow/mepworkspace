@@ -1,9 +1,13 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions, SelectionOption, VoltageDropSupplyType, VoltageDropLimits, VoltageDropLimit, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, SupplyFacade, ViewSupply, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
 import { isNumberValid, numberValidationError, calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { Observable, of } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatTableModule } from '@angular/material/table';
 
 export enum VoltageDropSupplyTypeMode {
   Private,
@@ -26,7 +30,10 @@ interface LimitsPercentTable {
 @Component({
   selector: 'mep-supply-voltagedrop-setting',
   templateUrl: './supply-voltagedrop-setting.html',
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule],
   styleUrls: ['./supply-voltagedrop-setting.scss', '../../../../../../common/styles/common.styles.scss'],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 export class SupplyVoltagedropsettingModusComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply} from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -6,17 +6,32 @@ import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorS
 import { isConnectionType3Phase, isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute, Router } from '@angular/router';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatListModule } from '@angular/material/list';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 defineCustomElements();
 
 
 
 @Component({
-  selector: 'mep-supply-modus',
-  templateUrl: './supply.modus.component.html',
+  selector: 'mep-supply',
+  templateUrl: './supply.component.html',
+  imports:[CommonModule, 
+           FormsModule, 
+           MatToolbarModule, 
+           MatSidenavModule, 
+           MatListModule, 
+           MatProgressSpinnerModule],
   styleUrls: ['./supply.component.scss'],
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+
 })
-export class SupplyComponentModus implements OnInit {
+export class SupplyComponent implements OnInit {
   
   
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,

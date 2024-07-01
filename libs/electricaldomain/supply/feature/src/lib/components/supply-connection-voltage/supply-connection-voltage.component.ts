@@ -1,13 +1,33 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { MatChip } from '@angular/material/chips';
+import { FormsModule } from '@angular/forms';
+import { MatChip, MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFrequency } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Store } from '@ngrx/store';
+import { ConnectionTypeComponent } from 'connection-type';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyConnectionTypeComponent } from '../supply-connection-type/supply-connection-type.component';
+import { SupplySpecificPhaseComponent } from '../supply-specific-phase/supply-specific-phase.component';
+import { SupplyVoltageModusComponent } from '../supply-voltage/supply-voltage-modus';
+import { SupplyPhaseConductorSizingComponentSd } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing';
+import { SupplyVoltagedropsettingModusComponent } from '../supply-voltagedropsetting/supply-voltagedrop-setting';
+import { SupplyParallelSuppliesModusComponent } from '../supply-parallel-supplies/supply-parallel-supplies';
 
 @Component({
   selector: 'mep-supply-connection-voltage',
   templateUrl: './supply-connection-voltage.component.html',
   styleUrls: ['./supply-connection-voltage.component.scss'],
+  standalone: true,
+  imports: [CommonModule, 
+            FormsModule, 
+            MatChipsModule,
+            SupplyConnectionTypeComponent, 
+            SupplySpecificPhaseComponent,
+            SupplyVoltageModusComponent,
+            SupplyPhaseConductorSizingComponentSd,
+            SupplyVoltagedropsettingModusComponent,
+            SupplyParallelSuppliesModusComponent
+    ]
 })
 
 export class SupplyConnectionVoltageComponent implements OnInit {

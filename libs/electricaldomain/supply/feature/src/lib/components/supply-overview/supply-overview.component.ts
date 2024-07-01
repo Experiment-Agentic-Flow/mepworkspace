@@ -1,4 +1,6 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { SupplyEntity, SupplyFacade, ViewSupply, setSupplyDesc, setSupplyName } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
@@ -7,6 +9,8 @@ import { Observable } from 'rxjs';
   selector: 'mep-supply-overview',
   templateUrl: './supply-overview.component.html',
   styleUrls: ['./supply-overview.component.scss'],
+  standalone: true,
+  imports: [CommonModule, FormsModule]
 })
 export class SupplyOverviewComponent implements OnInit{
   supply$ : Observable<ViewSupply|undefined|null>;
