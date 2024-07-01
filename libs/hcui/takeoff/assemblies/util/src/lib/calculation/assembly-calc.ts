@@ -41,3 +41,7 @@ export const recalculateAssemblyTypeCalculationBase = (items: AssemblyItem[]): A
   //Fallback to Length until the corner case with all Absolute items is resolved
   return AssemblyType.Length;
 };
+
+export const isAllAbsoluteAssembly = (items: AssemblyItem[]): boolean => {
+  return items.every((item) => item.calculationBase === CalculationBaseType.Absolute);;
+};

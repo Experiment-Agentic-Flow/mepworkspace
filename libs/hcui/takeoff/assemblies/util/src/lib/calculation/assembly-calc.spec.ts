@@ -10,6 +10,14 @@ describe('AssemblyCalc', () => {
   let itemsLength: AssemblyItem[] = [ { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem];
   let itemsLengthAndCount: AssemblyItem[] = [ { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count } as AssemblyItem,
      { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem];
+  let itemsAbsolute: AssemblyItem[] = [ 
+    { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Absolute } as AssemblyItem,
+    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Absolute } as AssemblyItem
+  ];
+  let itemsAbsoluteAndLength: AssemblyItem[] = [ 
+    { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Absolute } as AssemblyItem,
+    { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length } as AssemblyItem
+  ];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -108,6 +116,20 @@ describe('AssemblyCalc', () => {
       const result = AssemblyCalc.recalculateAssemblyTypeCalculationBase(itemsLengthAndCount);
 
       expect(result).toEqual(AssemblyType.LengthAndCount);
+    });
+  });
+
+  describe('isAllAbsoluteAssembly', () => {
+    it('should return true if all items are absolute', () => {
+      const result = AssemblyCalc.isAllAbsoluteAssembly(itemsAbsolute);
+
+      expect(result).toEqual(true);
+    });
+
+    it('should return false if one item is not absolute', () => {
+      const result = AssemblyCalc.isAllAbsoluteAssembly(itemsAbsoluteAndLength);
+
+      expect(result).toEqual(false);
     });
   });
 });

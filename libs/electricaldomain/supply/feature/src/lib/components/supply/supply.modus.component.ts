@@ -3,7 +3,7 @@ import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply}
 import { Observable, of, Subject } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions, TnEarthingSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isConnectionType3Phase, isThreePhase } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ActivatedRoute, Router } from '@angular/router';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
@@ -111,7 +111,6 @@ export class SupplyComponentModus implements OnInit {
       }
     }));
     
-    this.supplyFacade.fetchedPhaseOptions$.pipe().subscribe(phaseOptions => {this.phaseOptions = phaseOptions});
     this.supplyFacade.fetchedFrequencyOptions$.pipe().subscribe(frqOpts => {this.frequencyOptions = frqOpts});
     this.supplyFacade.fetchedNominalThreePhaseVoltageOptions$.pipe().subscribe(nominal3pVoltageOpts => {this.nominalThreePhaseVoltageOptions = nominal3pVoltageOpts});
     this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$.pipe().subscribe(nominal1pVoltageOpts => {this.nominalSinglePhaseVoltageOptions = nominal1pVoltageOpts});
@@ -137,7 +136,7 @@ export class SupplyComponentModus implements OnInit {
     var isFormValid = this.isValidPhase && this.isValidFrequency && this.isValid1pVoltage && this.isValidPhaseConductorSizingMode && 
     this.isValidNumberInParallel && this.isValidVoltageDropLimit && this.isValidSystemEarthing && this.isValidPhaseFaultLevels && this.isValidEarthFaultLevels;
 
-    if(isThreePhase(this.supply.phase!)){
+    if(isConnectionType3Phase(this.supply.connectionType!)){
       isFormValid = isFormValid && this.isValid3pVoltage;
     }
 
