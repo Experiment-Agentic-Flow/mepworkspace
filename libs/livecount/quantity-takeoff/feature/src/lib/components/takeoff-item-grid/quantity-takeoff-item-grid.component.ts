@@ -44,7 +44,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
   @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
   @ViewChild('columnOptionsButton', { static: true }) columnOptionsButtonTemplate: TemplateRef<any>;
-  isDetailExpanded: boolean;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -69,13 +68,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
   selectedEstimateId: string;
   loaderEnabled: boolean;
+  isDetailExpanded: boolean;
+  isRowSelected: boolean;
+  elementRowSelected: boolean;
 
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
-  isRowSelected: boolean;
-  elementRowSelected: boolean;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -125,16 +125,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           //once the takeoff manager items fetch call completes, populate the columns dynamically based on data and enable filter o the grid
           if (!this.isGridLoaded) {
             this.setUpColumns();
-            }
-            // rowselector column needs to be fixed in order to show up as a first column
-            this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
-            //on grid setup, all collumns are not available so do this after populating columns
-            this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
-            this.hasAnnotation = false;
-            this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
-            this.isGridLoaded = true;
-            this.updateVisibleAndHiddenList();
-          //}
+          }
+          // rowselector column needs to be fixed in order to show up as a first column
+          this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
+          //on grid setup, all collumns are not available so do this after populating columns
+          this.mepGrid.dxGrid?._setOption('filterRow.visible', true);
+          this.hasAnnotation = false;
+          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
+          this.isGridLoaded = true;
+          this.updateVisibleAndHiddenList();
         }
       });
 
@@ -448,7 +447,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       let data = event.data;
       let column = event.column?.name;
       this.isRowSelected = column === this.gridConfig.rowSelector;
-      this.isDetailExpanded = event.column.type === 'detailExpand';
+      this.isDetailExpanded = event.column.type === this.gridConfig.detailExpand;
 
       if (data) {
         let cellData = data[column];
