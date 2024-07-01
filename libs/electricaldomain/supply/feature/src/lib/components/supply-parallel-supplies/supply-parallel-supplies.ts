@@ -1,8 +1,13 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
+
+defineCustomElements();
 
 const SINGLE_SUPPLY_MODE = "Single Supply";
 const PARALLEL_SUPPLY_MODE = "Parallel Supply";
@@ -11,6 +16,9 @@ const PARALLEL_SUPPLY_MODE = "Parallel Supply";
   selector: 'mep-supply-parallel-supplies-modus',
   templateUrl: './supply-parallel-supplies.html',
   styleUrls: ['./supply-parallel-supplies.scss'],
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  schemas:[CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyParallelSuppliesModusComponent implements OnInit {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {

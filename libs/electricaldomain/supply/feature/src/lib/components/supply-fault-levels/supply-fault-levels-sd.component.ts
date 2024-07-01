@@ -1,13 +1,19 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { FaultLevels, FaultLevelOptions, NumberOptions, SystemEarthing, SelectionOptions, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelZe, setFaultLevelRe, setFaultLevelXe, SupplyFacade, setSystemEarthing, setProtectiveEquipotentialBonding } from '@hcworkspace/electricaldomain/supply/data-access';
 import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../../../../../../common/data-access/src/lib/common.functions";
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { MatChipsModule } from '@angular/material/chips';
 
 @Component({
   selector: 'mep-supply-fault-levels-sd',
   templateUrl: './supply-modus-fault-levels.html',
   styleUrls: ['./supply-fault-levels.scss'],
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatChipsModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponentSd implements OnInit {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {

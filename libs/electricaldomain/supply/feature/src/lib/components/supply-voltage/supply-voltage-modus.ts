@@ -4,11 +4,15 @@ import { SupplyEntity, set3PhaseVoltage, set1PhaseVoltage, SupplyFacade, ViewSup
 import { NumberOptions } from "../../../../../../common/data-access/src/lib/common.models";
 import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
 import { Observable } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'mep-supply-voltage-modus',
   templateUrl: './supply-voltage-modus.html',
   styleUrls: ['./supply-voltage-modus.scss', '../../../../../../common/styles/common.modus.scss'],
+  standalone: true,
+  imports: [CommonModule, FormsModule]
 })
 export class SupplyVoltageModusComponent implements OnInit {
   constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {

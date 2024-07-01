@@ -3,10 +3,15 @@ import { Store } from '@ngrx/store';
 import { SelectionOptions, PhaseConductorSizingMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, SupplyFacade, setPhaseConductorSizingMode } from '@hcworkspace/electricaldomain/supply/data-access';
 import { MatRadioChange } from '@angular/material/radio';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatChipsModule } from '@angular/material/chips';
 
 @Component({
   selector: 'mep-supply-phase-conductor-sizing-sd',
   templateUrl: './supply-phase-conductor-sizing.html',
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatChipsModule],
   styleUrls: ['./supply-phase-conductor-sizing.scss', '../../../../../../common/styles/common.styles.scss'],
 })
 export class SupplyPhaseConductorSizingComponentSd implements OnInit {

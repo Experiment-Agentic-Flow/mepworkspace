@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { RouterModule, Route } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { SupplyComponentModus } from './components/supply/supply.modus.component';
+import { SupplyComponent } from './components/supply/supply.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS } from '@angular/material/radio';
@@ -42,7 +42,7 @@ export const supplyRoutes: Route[] = [
     path: '',
     // canActivate: [MepAuthenticateGuard],
     // canDeactivate: [CanDeactivateGuard],
-    component: SupplyComponentModus,
+    component: SupplyComponent,
     // resolve: {
     //   SummaryResolverService,
     // },
@@ -68,28 +68,32 @@ export const supplyRoutes: Route[] = [
     MatFormFieldModule,
     MatInputModule,
     MatTableModule,
+    SupplyComponent,
     SupplyConnectionTypeComponent,
-    SupplySpecificPhaseComponent
+    SupplySpecificPhaseComponent,
+    SupplyConnectionVoltageComponent,
+    SupplyPhaseConductorSizingComponentSd,
+    SupplyVoltagedropsettingModusComponent,
+    SupplyFaultLevelsComponentSd,
+    SupplyVoltageModusComponent,
+    SupplyParallelSuppliesModusComponent,
+    SupplyOverviewComponent,
   ],
   declarations: [
-    SupplyComponentModus,
     SupplyFrequencyComponent,
-    SupplyVoltageComponent,
-    SupplyVoltageModusComponent,
+    SupplyVoltageComponent,    
     SupplyPhaseConductorSizingComponent,
     SupplyParallelSuppliesComponent,
     SupplySystemComponent,
     SupplyVoltagedropsettingComponent,
     SupplyFaultLevelsComponent,
     SupplyTnsystemComponent,
-    SupplyFaultLevelsComponentSd,
-    SupplyOverviewComponent,
-    SupplyConnectionVoltageComponent,
-    SupplyPhaseConductorSizingComponentSd,
-    SupplyVoltagedropsettingModusComponent,
-    SupplyParallelSuppliesModusComponent,
+    
+    
+    
+    
   ],
-  exports: [ SupplyComponentModus, ],
+  exports: [ SupplyComponent, ],
   providers: [
     {
       provide: MAT_RADIO_DEFAULT_OPTIONS,

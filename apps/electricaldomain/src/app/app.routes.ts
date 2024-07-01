@@ -8,7 +8,7 @@ import {
   DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { ProtectivedeviceCombinationComponent, ProtectivedeviceSelectorComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
-import { SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
+import { SupplyComponent } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
@@ -37,7 +37,7 @@ export const appRoutes: Route[] = [
   { path: 'login/:code', component: DesktopAccessTokenLoginGuard, canActivate: [DesktopAccessTokenLoginGuard] },
   {
     path: 'supply/:projectId/:supplyId',
-    component: SupplyComponentModus,
+    component: SupplyComponent,
     //loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
     children: [
       { path: "overview", component: SupplyOverviewComponent },
