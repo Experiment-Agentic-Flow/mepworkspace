@@ -37,7 +37,7 @@ export class JobsComponent {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
 
-    combineLatest([this.stateService.allEstimates$])
+    this.stateService.allEstimates$
       .pipe(
         takeUntilDestroyed(),
         withLatestFrom(
@@ -46,7 +46,7 @@ export class JobsComponent {
           stateService.featureFlagData$
         )
       )
-      .subscribe(([[estimates], selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
+      .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
         this.allEstimates = estimates;
 
