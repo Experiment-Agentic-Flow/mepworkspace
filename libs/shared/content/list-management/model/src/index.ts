@@ -10,3 +10,4 @@ export * from './lib/content-list-items-by-ids-response.model';
 export * from './lib/content-list-tree-state.model';
 export * from './lib/list-added-event.model';
 export * from './lib/list-edited-event.model';
+export * from './lib/custom-topaz-data.model';

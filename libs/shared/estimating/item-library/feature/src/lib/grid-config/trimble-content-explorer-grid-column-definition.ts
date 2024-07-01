@@ -16,7 +16,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     allowEditing: true,
     dataType: 'number',
-    calculateCellValue: (rowData) => this.calculateDiscountMultiplier(rowData),
+    //calculateCellValue: (rowData) => this.calculateDiscountMultiplier(rowData),
   });
 
   netPrice = createColumnOptions({
@@ -26,7 +26,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     allowEditing: true,
     dataType: 'number',
-    calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
+    //calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
   });
 
   customLabor = createColumnOptions({
@@ -35,7 +35,6 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     alignment: 'right',
     allowEditing: true,
-    calculateCellValue: (rowData) => rowData.laborHours,
   });
 
   laborUnit = createColumnOptions({
@@ -44,7 +43,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     alignment: 'right',
     cellTemplate: 'precisionThreeCell',
   });
-  
+
   getColumns(): MEPColumnOptions[] {
     const columns = [this.discountMultiplier, this.netPrice, this.customLabor, this.laborUnit];
 
