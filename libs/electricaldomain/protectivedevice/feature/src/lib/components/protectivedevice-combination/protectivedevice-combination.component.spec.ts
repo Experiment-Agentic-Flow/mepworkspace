@@ -46,11 +46,11 @@ describe('ProtectivedeviceCombinationComponent', () => {
     expect(showPdc).toBe(false);
 
     let ocpd = {} as Ocpd;
-    // ocpd.isOcpdMandatory is undefined;
+    // ocpd.isMandatory is undefined;
     showPdc = component.showPdc(ocpd);
     expect(showPdc).toBe(false);
 
-    ocpd.isOcpdMandatory = true;
+    ocpd.isMandatory = true;
     // ocpd.protectiveDevice is undefined;
     showPdc = component.showPdc(ocpd);
     expect(showPdc).toBe(false);
