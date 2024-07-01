@@ -60,7 +60,7 @@ export class ModelsEffects {
     )
   );
 
-  add3DModelAndTakeoffItems = createEffect(() =>
+  add3DModelAndTakeoffItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.addModel),
       concatMap((_action) => {

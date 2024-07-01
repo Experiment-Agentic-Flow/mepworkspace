@@ -1,15 +1,14 @@
-import { ColumnOptions, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, Model3D } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
 describe('Models Reducer', () => {
-  let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
   const models = <any>[{ id: '123', name: 'model', estimateId: 'estimateId' }];
 
   describe('valid models Actions', () => {
     it('should set modelsLoaded as true', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: models };
-      const action = ModelsActions.loadModels({ psetParams });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsLoaded).toBe(false);
@@ -18,7 +17,7 @@ describe('Models Reducer', () => {
 
     it('should set selectedConnectFileId as undefined if current estimate is different from previous estimate', () => {
       const state = { modelsLoaded: true, modelsLoadError: 'error', modelsList: [] };
-      const action = ModelsActions.loadModels({ psetParams });
+      const action = ModelsActions.loadModels({ estimateId: 'estimateId' });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.selectedConnectFileId).toBeUndefined();
@@ -29,13 +28,19 @@ describe('Models Reducer', () => {
     it('should return list of models', () => {
       const models: Model3D[] = [
         {
-          id: 'id1',
-          name: '3DModel1',
-          thumbnailPath: 'model.png',
-          status: '1',
-          createdDate: '21/06/23',
-          estimateId: 'estimateId',
-          connectFileId: 'connectFileId',
+          id: 'modelID',
+          estimateId: '',
+          connectFileId: '',
+          name: '3D Model File Name',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          groupProperties: [],
+          itemTypes: [],
+          modelProperties: [],
+          customerId: 'CustomerId',
+          projectId: 'ProjectId',
+          versionId: '1',
         },
       ];
       const action = ModelsActions.modelsLoaded({ models: models });
@@ -53,31 +58,6 @@ describe('Models Reducer', () => {
       expect(result.modelsList.length).toBe(0);
       expect(result.modelsLoadError).toEqual('load error');
     });
-    it('should set psetLibraryCreated as true', () => {
-      const state = { psetLibraryCreated: false };
-
-      const action = ModelsActions.createLibrarySuccess({ psetParams });
-      const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.psetLibraryCreated).toBe(true);
-    });
-    it('should set psetLibraryCreated as false', () => {
-      const state = { psetLibraryCreated: true };
-      const action = ModelsActions.createLibrary({ psetParams });
-      const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.psetLibraryCreated).toBe(false);
-    });
-    it('should set psetDefinitionCreated as true', () => {
-      const state = { psetDefinitionCreated: false };
-      const action = ModelsActions.createDefinitionSuccess({ psetParams });
-      const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.psetDefinitionCreated).toBe(true);
-    });
-    it('should set psetDefinitionCreated as false', () => {
-      const state = { psetDefinitionCreated: true };
-      const action = ModelsActions.createDefinition({ psetParams });
-      const result: ModelsState = modelsReducer(<any>state, action);
-      expect(result.psetDefinitionCreated).toBe(false);
-    });
     it('should set selectedConnectFileId', () => {
       const state = { selectedConnectFileId: undefined };
       const action = ModelsActions.selectedModel({ connectFileId: 'connectFileId' });
@@ -93,8 +73,23 @@ describe('Models Reducer', () => {
 
     it('should set modelsList', () => {
       const state = { modelsList: [] };
-      const model = <any>[{ id: '123', name: 'model' }];
-      const action = ModelsActions.addModelSuccess({ model });
+      const action = ModelsActions.addModel({
+        model: {
+          id: 'modelID',
+          estimateId: '',
+          connectFileId: '',
+          name: '3D Model File Name',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          groupProperties: [],
+          itemTypes: [],
+          modelProperties: [],
+          customerId: 'CustomerId',
+          projectId: 'ProjectId',
+          versionId: '1',
+        },
+      });
       const result: ModelsState = modelsReducer(<any>state, action);
 
       expect(result.modelsList.length).toBe(1);
@@ -109,21 +104,21 @@ describe('Models Reducer', () => {
     });
     it('should set model3DTakeoffItemsAdded as true', () => {
       const state = { model3DTakeoffItemsAdded: false, model3DTakeoffItemsAdding: true };
-      const action = ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: true });
+      const action = ModelsActions.addModelSuccess({ isSuccess: true });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(true);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
     });
     it('should set model3DTakeoffItemsAdded as false', () => {
       const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
-      const action = ModelsActions.add3DModelTakeoffItemsSuccess({ isSuccess: false });
+      const action = ModelsActions.addModelSuccess({ isSuccess: false });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
     });
     it('should set model3DTakeoffItemsAdding as false on takeoffItem add error', () => {
       const state = { model3DTakeoffItemsAdded: true, model3DTakeoffItemsAdding: true };
-      const action = ModelsActions.add3DModelTakeoffItemsError({ error: 'error' });
+      const action = ModelsActions.addModelError({ error: 'error' });
       const result: ModelsState = modelsReducer(<any>state, action);
       expect(result.model3DTakeoffItemsAdded).toBe(false);
       expect(result.model3DTakeoffItemsAdding).toBe(false);
