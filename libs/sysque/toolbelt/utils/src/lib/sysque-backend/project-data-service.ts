@@ -95,8 +95,8 @@ export class ProjectDataService {
    * @param height - The new height of the dialog.
    * @returns An observable that emits 'OK' when the dimensions are successfully changed.
    */
-  public changeDialogDimensions(height: number): void {
-    this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [height]);
+  public changeDialogDimensions(height: number): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [height]));
   }
 
   /**
