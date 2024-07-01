@@ -15,10 +15,10 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;
-  isOnManageEstimate = false;
-  isSelectedEstimateProjectDeleted = false;
-  navigateAway$: Subject<boolean> = new Subject<boolean>();
-  projectUnavailableDialog: {
+  private isOnManageEstimate = false;
+  private isSelectedEstimateProjectDeleted = false;
+  private navigateAway$: Subject<boolean> = new Subject<boolean>();
+  private projectUnavailableDialog: {
     afterClosed$: Observable<boolean>;
   };
 
