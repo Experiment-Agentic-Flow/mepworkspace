@@ -53,7 +53,5 @@ export class SupplyConnectionVoltageComponent implements OnInit {
 
   selectChip(item: MatChip): void {
     item._animationsDisabled = true;
-    // item.se = !item.highlighted;
-     
   }
 }

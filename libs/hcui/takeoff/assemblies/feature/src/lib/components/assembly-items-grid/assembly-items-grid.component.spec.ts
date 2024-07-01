@@ -56,9 +56,11 @@ describe('AssemblyItemsGridComponent', () => {
     activeTakeoff$: of({} as any),
   });
 
-  const stateServiceStub = MockService(StateService, {
-    featureAssemblyItemsEnhancements$: of(false),
-  });
+  const stateServiceStub = {
+    get featureAssemblyItemsEnhancements$() {
+      return of(false);
+    },
+  };
 
   const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
@@ -68,6 +70,9 @@ describe('AssemblyItemsGridComponent', () => {
     howMany: { dataField: 'quantity' },
     howOften: { dataField: 'frequency' },
     totalQuantity: { dataField: 'totalQuantity' },
+    setAllowedBaseValuesToCountAndAbsolute: () => {},
+    setAllowedBaseValuesToLengthAndAbsolute: () => {},
+    setAllowedBaseValuesToDefault: () => {},
   };
 
   beforeEach(async () => {
@@ -357,8 +362,6 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should set grid columns', () => {
-    let stateService = TestBed.inject(StateService);
-    stateService.featureAssemblyItemsEnhancements$ = of(false);
     TestBed.inject(AssemblyItemsFacade);
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
@@ -375,8 +378,10 @@ describe('AssemblyItemsGridComponent', () => {
   });
 
   it('should set grid columns - enhancements ff enabled', () => {
-    let stateService = TestBed.inject(StateService);
-    stateService.featureAssemblyItemsEnhancements$ = of(true);
+    const stateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+
+
     fixture = TestBed.createComponent(AssemblyItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -581,8 +586,8 @@ describe('AssemblyItemsGridComponent', () => {
       spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');
       TestBed.inject(AssemblyItemsFacade);
 
-      let stateService = TestBed.inject(StateService);
-      stateService.featureAssemblyItemsEnhancements$ = of(true);
+      const stateService = TestBed.inject(StateService);
+      spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
       
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -797,6 +802,47 @@ describe('AssemblyItemsGridComponent', () => {
     });
   });
 
+  describe('initFromAssemblyType', () => {
+    [
+      { assemblyType: AssemblyType.Count, isInEditMode: true },
+      { assemblyType: AssemblyType.Length, isInEditMode: true },
+      { assemblyType: AssemblyType.LengthAndCount, isInEditMode: true },
+      { assemblyType: AssemblyType.LengthAndCount, isInEditMode: false },
+    ].forEach((testCase) => {
+      it('should initFromAssemblyType', () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+
+        const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        component.isInEditMode = testCase.isInEditMode;
+        component.isLinked = true;
+
+        const spyCount = spyOn(assemblyItemsGridDefinitionStub, 'setAllowedBaseValuesToCountAndAbsolute');
+        const spyLength = spyOn(assemblyItemsGridDefinitionStub, 'setAllowedBaseValuesToLengthAndAbsolute');
+        const spyLengthAndCount = spyOn(assemblyItemsGridDefinitionStub, 'setAllowedBaseValuesToDefault');
+
+        component.initFromAssemblyType(testCase.assemblyType);
+
+        if (testCase.isInEditMode) {
+          if (testCase.assemblyType === AssemblyType.Count) {
+            expect(spyCount).toHaveBeenCalled();
+          } else if (testCase.assemblyType === AssemblyType.Length) {
+            expect(spyLength).toHaveBeenCalled();
+          } else {
+            expect(spyLengthAndCount).toHaveBeenCalled();
+          }
+        } else {
+          expect(spyCount).not.toHaveBeenCalled();
+          expect(spyLength).not.toHaveBeenCalled();
+          expect(spyLengthAndCount).not.toHaveBeenCalled();
+        }
+      });
+    });
+  });
+
   describe('initFromAssemblyItems', () => {
     it('should initFromAssemblyItems', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -817,6 +863,117 @@ describe('AssemblyItemsGridComponent', () => {
       component.initFromAssemblyItems([{ itemId: '123', measureType: ItemMeasureType.Count } as AssemblyItem]);
 
       expect(component.hasSingleMeasureTypeItem).toHaveBeenCalled();
+    });
+
+    [
+      { 
+        testNumber: 1, bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: true, expectedHasSingleLengthItem : true, expectedHasAllCountItems: false, expectedHasAllLengthItems : false,
+      },
+      { 
+        testNumber: 2, bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: false, expectedHasSingleLengthItem : false, expectedHasAllCountItems: false, expectedHasAllLengthItems : true,
+      },
+      { 
+        testNumber: 3, bases: [CalculationBaseType.Length, CalculationBaseType.Absolute, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: false, expectedHasSingleLengthItem : true, expectedHasAllCountItems: false, expectedHasAllLengthItems : true,
+      },
+      { 
+        testNumber: 4, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: false, expectedHasSingleLengthItem : false, expectedHasAllCountItems: true, expectedHasAllLengthItems : false,
+      },
+      { 
+        testNumber: 5, bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: true, expectedHasSingleLengthItem : false, expectedHasAllCountItems: true, expectedHasAllLengthItems : false,
+      },
+      { 
+        testNumber: 6, bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: false, expectedHasSingleLengthItem : false, expectedHasAllCountItems: false, expectedHasAllLengthItems : false,
+      },
+      { 
+        testNumber: 7, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Count], 
+        expectedHasSingleCountItem: false, expectedHasSingleLengthItem : false, expectedHasAllCountItems: true, expectedHasAllLengthItems : false,
+      },
+      { 
+        testNumber: 8, bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Length], 
+        expectedHasSingleCountItem: false, expectedHasSingleLengthItem : false, expectedHasAllCountItems: false, expectedHasAllLengthItems : true,
+      },
+    ].forEach((testCase) => {
+      it(`should initialize member properties properly and refresh the grid. Test case number: ${testCase.testNumber}`, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+
+        const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let refreshWasCalled = false;
+        const dxGridMock = {
+          instance: {
+            refresh: () => {
+              refreshWasCalled = true
+            },
+          },
+        };
+
+        component.mepGrid.dxGrid = dxGridMock as any;
+        component.items = [];
+        
+        let inx = 0;
+        const assemblyItems: AssemblyItem[] = testCase.bases.map((base) => ({ itemId: (inx++).toString(), calculationBase: base } as AssemblyItem));
+
+        component.initFromAssemblyItems(assemblyItems);
+
+        expect(component.hasSingleCountItem).toBe(testCase.expectedHasSingleCountItem);
+        expect(component.hasSingleLengthItem).toBe(testCase.expectedHasSingleLengthItem);
+        expect(component.hasAllCountItems).toBe(testCase.expectedHasAllCountItems);
+        expect(component.hasAllLengthItems).toBe(testCase.expectedHasAllLengthItems);
+        expect(refreshWasCalled).toBe(true);
+      });
+    });
+
+    [
+      { 
+        testNumber: 1, bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: true, expectedHasSingleLengthItem : true, expectedHasAllCountItems: false, expectedHasAllLengthItems : false,
+      },
+      { 
+        testNumber: 2, bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Absolute], 
+        expectedHasSingleCountItem: false, expectedHasSingleLengthItem : false, expectedHasAllCountItems: false, expectedHasAllLengthItems : true,
+      },
+    ].forEach((testCase) => {
+      it(`should initialize member properties properly and not refresh the grid. Test case number: ${testCase.testNumber}`, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+
+        const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        let refreshWasCalled = false;
+        const dxGridMock = {
+          instance: {
+            refresh: () => {
+              refreshWasCalled = true
+            },
+          },
+        };
+
+        component.mepGrid.dxGrid = dxGridMock as any;
+        
+        let inx = 0;
+        const assemblyItems: AssemblyItem[] = testCase.bases.map((base) => ({ itemId: (inx++).toString(), calculationBase: base } as AssemblyItem));
+
+        component.items = assemblyItems;
+        component.hasSingleCountItem = testCase.expectedHasSingleCountItem;
+        component.hasSingleLengthItem = testCase.expectedHasSingleLengthItem;
+        component.hasAllCountItems = testCase.expectedHasAllCountItems;
+        component.hasAllLengthItems = testCase.expectedHasAllLengthItems;
+
+        component.initFromAssemblyItems(assemblyItems);
+
+        expect(refreshWasCalled).toBe(false);
+      });
     });
   });
 
@@ -925,6 +1082,199 @@ describe('AssemblyItemsGridComponent', () => {
       component.isInLinkingMode = true;
 
       expect(component.gridOptions.disableCellEditor('measureType', 0, {})).toBe(true);
+    });
+
+    [
+      { 
+        testCaseNumber: 1,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: false,
+        isLinked: false,
+        isInLinkingMode: true,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 2,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: false,
+        isLinked: false,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 3,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 4,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: false,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 5,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: false,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 6,
+        takeoffHasCountMeasureType: false, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: true, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 7,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: false, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: true,
+        calculationBase: CalculationBaseType.Length,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 8,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: false, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 9,
+        takeoffHasCountMeasureType: false, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: true, 
+        hasSingleLengthItem: false,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 10,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: true, 
+        hasSingleLengthItem: true,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: true,
+      },
+      { 
+        testCaseNumber: 11,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: true, 
+        hasSingleLengthItem: true,
+        calculationBase: CalculationBaseType.Length,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: true,
+      },
+      { 
+        testCaseNumber: 12,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: false, 
+        hasSingleCountItem: true, 
+        hasSingleLengthItem: true, 
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: true,
+      },
+      { 
+        testCaseNumber: 13,
+        takeoffHasCountMeasureType: true, 
+        takeoffHasLengthMeasureType: false, 
+        hasSingleCountItem: false, 
+        hasSingleLengthItem: true,
+        calculationBase: CalculationBaseType.Count,
+        isInEditMode: true,
+        isLinked: true,
+        isInLinkingMode: false,
+        expectedIsRowDisabled: false,
+      },
+      { 
+        testCaseNumber: 14,
+        takeoffHasCountMeasureType: false, 
+        takeoffHasLengthMeasureType: true, 
+        hasSingleCountItem: true, 
+        hasSingleLengthItem: true, 
+        calculationBase: CalculationBaseType.Length,
+        isInEditMode: false,
+        isLinked: false,
+        isInLinkingMode: true,
+        expectedIsRowDisabled: true,
+      },
+    ].forEach((testCase) => {
+      it(`should enable/disable the cell. Test case number: ${testCase.testCaseNumber}`, () => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+
+        const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+        const component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        // should return true when feature on and editing non-editable
+        component.takeoffHasCountMeasureType = testCase.takeoffHasCountMeasureType;
+        component.takeoffHasLengthMeasureType = testCase.takeoffHasLengthMeasureType;
+        component.hasSingleLengthItem = testCase.hasSingleLengthItem;
+        component.hasSingleCountItem = testCase.hasSingleCountItem;
+
+        component.isInEditMode = testCase.isInEditMode;
+        component.isLinked = testCase.isLinked;
+        component.isInLinkingMode = testCase.isInLinkingMode;
+
+        const row = { calculationBase: testCase.calculationBase};
+        expect(component.gridOptions.disableCellEditor('calculationBase', 0, row)).toBe(testCase.expectedIsRowDisabled);
+      });
     });
 
 
@@ -1099,6 +1449,52 @@ describe('AssemblyItemsGridComponent', () => {
 
       const result = component.getItemDeleteIsDisabled(items[1], items);
       expect(result).toBe(false);
+    });
+
+    it('should test getItemDeleteIsDisabled for single diff based selected row but isInLinkingMode is false ', () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isInEditMode = true;
+      component.isLinked = false;
+      component.isInLinkingMode = false;
+
+      const result = component.getItemDeleteIsDisabled(items[1], items);
+      expect(result).toBe(false);
+    });
+
+    describe('cannotDeleteLastAssemblyItemOfType', () => {
+      beforeEach(() => {
+        const stateService = TestBed.inject(StateService);
+        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+      });
+
+      [
+        {bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute], indexToDelete: 0, expectedIsDeleteDisabled: true, testNumber: 1},
+        {bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute], indexToDelete: 1, expectedIsDeleteDisabled: true, testNumber: 2},
+        {bases: [CalculationBaseType.Length, CalculationBaseType.Count, CalculationBaseType.Absolute], indexToDelete: 2, expectedIsDeleteDisabled: false, testNumber: 3},
+        {bases: [CalculationBaseType.Length, CalculationBaseType.Absolute, CalculationBaseType.Absolute], indexToDelete: 1, expectedIsDeleteDisabled: false, testNumber: 4},
+        {bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Absolute], indexToDelete: 0, expectedIsDeleteDisabled: false, testNumber: 5},
+        {bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Absolute], indexToDelete: 1, expectedIsDeleteDisabled: false, testNumber: 6},
+        {bases: [CalculationBaseType.Length, CalculationBaseType.Length, CalculationBaseType.Length], indexToDelete: 2, expectedIsDeleteDisabled: false, testNumber: 6},
+      ].forEach((testCase) => {
+        it(`should test getItemDeleteIsDisabled when editing is enabled. Test case number ${testCase.testNumber}`, () => {
+          const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+          const component = fixture.componentInstance;
+          fixture.detectChanges();
+
+          component.isInEditMode = true;
+          component.isLinked = true;
+          component.isInLinkingMode = false;
+
+          let inx = 0;
+          const assemblyItems: AssemblyItem[] = testCase.bases.map((base) => ({ itemId: (inx++).toString(), calculationBase: base } as AssemblyItem));
+
+          const result = component.getItemDeleteIsDisabled(assemblyItems[testCase.indexToDelete], assemblyItems);
+          expect(result).toBe(testCase.expectedIsDeleteDisabled);
+        });
+      });
     });
   });
 });

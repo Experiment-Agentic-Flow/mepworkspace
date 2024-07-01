@@ -94,7 +94,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastLinkLineItemAnnotationFailed$', () => {
     it('should show failure toast message on broadcastLinkLineItemAnnotationFailed action', () => {
       const message = 'failed link message';
-      const args = 'splitWindowDrawingDataAccess.linkAnnotation.failedLink';
+      const args = 'takeoffSplitWindowDataAccess.linkAnnotation.failedLink';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
 
       const action = SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed();
@@ -111,7 +111,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastUnlinkAnnotationFailed$', () => {
     it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed action', () => {
       const message = 'failed unlink annotation message';
-      const args = 'splitWindowDrawingDataAccess.unlinkAnnotation.failedUnlink';
+      const args = 'takeoffSplitWindowDataAccess.unlinkAnnotation.failedUnlink';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', { a: SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed() });
 
@@ -182,7 +182,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastUpdateLineItemByChangingAnnotationGroupSuccess$', () => {
     it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess action', () => {
       const message = 'Update successful';
-      const args = 'splitWindowDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
+      const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess(),
@@ -199,7 +199,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastUpdateLineItemByChangingAnnotationGroupFailure$', () => {
     it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure action', () => {
       const message = 'Failed to update the Audit Trail';
-      const args = 'splitWindowDrawingDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
+      const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', {
         a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure(),
@@ -294,7 +294,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastTakeoffSuccess$', () => {
     it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess action', () => {
       const message = 'Takeoff successful';
-      const args = 'splitWindowDrawingDataAccess.takeoff.takeoffSuccess';
+      const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffSuccess';
       const description = 'expected description';
       const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
 
@@ -311,7 +311,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastTakeoffThroughSagaSuccess$', () => {
     it('should show success toast message for line item on SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess action', () => {
       const message = 'Successfully added to Audit Trail';
-      const args = 'splitWindowDrawingDataAccess.takeoff.takeoffSuccess';
+      const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffSuccess';
       const itemDescription = 'line item description';
       const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
 
@@ -330,7 +330,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess$', () => {
     it('should show success toast message for item with fittings on SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess action', () => {
       const message = 'Successfully added to Audit Trail';
-      const args = 'splitWindowDrawingDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
+      const args = 'takeoffSplitWindowDataAccess.takeoff.takeoffWithAutomaticFittingsSuccess';
       const itemDescription = 'line item with fittings description';
       const numberOfFittings = 1;
       const translateSpy = spyOn(translocoServiceStub, 'translate').and.returnValue(message);
@@ -360,7 +360,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.error).toHaveBeenCalledOnceWith(message);
-      expect(translateSpy).toHaveBeenCalledOnceWith('splitWindowDrawingDataAccess.takeoff.takeoffFailure');
+      expect(translateSpy).toHaveBeenCalledOnceWith('takeoffSplitWindowDataAccess.takeoff.takeoffFailure');
     });
   });
 
