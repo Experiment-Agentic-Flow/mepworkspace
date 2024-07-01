@@ -124,13 +124,17 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   anyFilterSelected(): boolean {
-    return this.selectedCategoryOpts!.length !== 0 || this.selectedManufacturerOpts!.length !== 0 || this.selectedFamilyOpts!.length !== 0 || 
-    this.selectedTypeOpts!.length !== 0 || this.selectedProtectionOpts!.length !== 0;
+    return (this.selectedCategoryOpts !== undefined && this.selectedCategoryOpts!.length > 0) ||
+      (this.selectedManufacturerOpts !== undefined && this.selectedManufacturerOpts!.length > 0) ||
+      (this.selectedFamilyOpts !== undefined && this.selectedFamilyOpts!.length > 0) ||
+      (this.selectedTypeOpts !== undefined && this.selectedTypeOpts!.length > 0) ||
+      (this.selectedProtectionOpts !== undefined && this.selectedProtectionOpts!.length > 0);
   }
 
   clearFilters(): void {
     if (this.anyFilterSelected()) {
       this.action = PdSelectorAction.ClearFilters;
+      this.lastAddedPage = 0;
       this.selectedCategoryOpts = [];
       this.selectedManufacturerOpts = [];
       this.selectedFamilyOpts = [];
@@ -141,16 +145,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         regulation: Regulation.UkAmendment2,
         pageIndex: 0,
         pageSize: 100,
-        categories: this.selectedCategoryOpts,
-        manufacturers: this.selectedManufacturerOpts,
-        families: this.selectedFamilyOpts,
-        types: this.selectedTypeOpts,
-        protections: this.selectedProtectionOpts,
         useCase: this.getUseCase()
-      };
-      this.lastAddedPage = 0;
-      console.log('%cDevelopment', 'background: black; color: Green');
-      console.log(getFilteredRequest);
+      } as GetFilteredRequest;
       this.protectivedeviceFacade.getFiltered(getFilteredRequest);
     }
   }
