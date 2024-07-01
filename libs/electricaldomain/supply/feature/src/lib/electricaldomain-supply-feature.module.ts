@@ -18,7 +18,6 @@ import { SupplyParallelSuppliesComponent } from './components/supply-parallel-su
 import { SupplySystemComponent } from './components/supply-system/supply-system.component';
 import { SupplyVoltagedropsettingComponent } from './components/supply-voltagedropsetting/supply-voltagedropsetting.component';
 import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/supply-fault-levels.component';
-import { SupplyFaultLevelsComponentSd } from './components/supply-fault-levels/supply-fault-levels-sd.component';
 import { SupplyTnsystemComponent } from './components/supply-tnsystem/supply-tnsystem.component';
 
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -74,7 +73,7 @@ export const supplyRoutes: Route[] = [
     SupplyConnectionVoltageComponent,
     SupplyPhaseConductorSizingComponentSd,
     SupplyVoltagedropsettingModusComponent,
-    SupplyFaultLevelsComponentSd,
+    SupplyFaultLevelsComponent,
     SupplyVoltageModusComponent,
     SupplyParallelSuppliesModusComponent,
     SupplyOverviewComponent,
@@ -86,12 +85,7 @@ export const supplyRoutes: Route[] = [
     SupplyParallelSuppliesComponent,
     SupplySystemComponent,
     SupplyVoltagedropsettingComponent,
-    SupplyFaultLevelsComponent,
     SupplyTnsystemComponent,
-    
-    
-    
-    
   ],
   exports: [ SupplyComponent, ],
   providers: [

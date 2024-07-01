@@ -13,9 +13,9 @@ describe('SupplyFaultLevelsComponent', () => {
       providers:[provideMockStore({})]
     }).compileComponents();
 
-    // fixture = TestBed.createComponent(SupplyFaultLevelsComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
+    fixture = TestBed.createComponent(SupplyFaultLevelsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
