@@ -12,6 +12,9 @@ import { filter, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { environment } from '../environments/environment';
 import { SharedApplicationNavigationFeatureModule } from '@hcworkspace/shared/application/navigation/feature';
+import config from 'devextreme/core/config'; 
+import { licenseKey } from '../../../../devextreme-license'; 
+config({ licenseKey });
 
 @Component({
   selector: 'mep-root',
