@@ -81,7 +81,7 @@ describe('SystemPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -130,7 +130,7 @@ describe('SystemPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -628,7 +628,7 @@ describe('SystemPanelFrameComponent', () => {
           shape: 'Test Shape',
           lengthTooltip: '10',
           serviceType: 'Test Service Type',
-          serviceColor: 'Test Service Color',
+          serviceTypeColor: 'Test Service Color',
           leadLength: '5',
           bendRadius: '2',
           id: '123',
@@ -1909,5 +1909,22 @@ describe('SystemPanelFrameComponent', () => {
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith('system', 'category');
     expect(component.dockedState.selectedCategory).toBe('category');
     expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
+  });
+
+  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

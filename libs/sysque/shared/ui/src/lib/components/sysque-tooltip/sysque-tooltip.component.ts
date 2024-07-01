@@ -11,11 +11,8 @@ import { IHTMLContent, ITooltip } from './sysque-tooltip-types';
   templateUrl: './sysque-tooltip.component.html',
   styleUrls: ['./sysque-tooltip.component.scss'],
 })
-
 export class SysqueTooltipComponent {
   @Input() tooltipData: ITooltip;
-
-  constructor() { }
 
   public hasColor(tooltipItem: TooltipItem): boolean {
     return tooltipItem.header === 'Service Color' && tooltipItem.value !== '';
@@ -29,11 +26,9 @@ export class SysqueTooltipComponent {
     const isSizeRelatedHeader = isSizesHeader || isLeadLengthHeader || isBendRadiusHeader;
     if (isSizeRelatedHeader && hasNonEmptyValue) {
       return { templateName: 'size', data: tooltipItem.valueAsArray };
-    }
-    else if (this.hasColor(tooltipItem)) {
+    } else if (this.hasColor(tooltipItem)) {
       return { templateName: 'color', data: tooltipItem.value };
-    }
-    else {
+    } else {
       return { templateName: 'default', data: [tooltipItem.value] };
     }
   }

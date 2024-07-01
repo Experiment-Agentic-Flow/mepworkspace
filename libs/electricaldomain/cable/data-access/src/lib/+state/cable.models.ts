@@ -3,7 +3,7 @@
  */
 
 import {
-  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority,
+  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, NumberOptions, RegulatoryAuthority,
   SelectionOptions,
   SpacingOptions
 } from "../../../../../common/data-access/src/lib/common.models";
@@ -18,7 +18,7 @@ export interface ViewCable {
   name?: string;
   discriminator?: string;
   description?: string;
-  phase?: Phase;
+  connectionType? : ElectricalConnectionType;
   cableType?: CableType;
   installationMethod?: InstallationMethod;
   configuration?: CableConfig;
@@ -52,7 +52,7 @@ export interface CableOptions {
   thermalInsulation?: CableThermalInsulationOptions;
   cableThermalSettings?: CableThermalPropertiesOptions;
   size?: CableSizeOptions;
-  phase?: SelectionOptions<Phase>;
+  connectionType?: SelectionOptions<ElectricalConnectionType>;
   cableNeutralSetting?: NeutralSizeConductorOptions;
   earthFaultDisconnectionTime?: EarthFaultDisconnectionTimeOptions;
   parallelCablesSettings?: ParallelCablesSettingsOptions;
@@ -391,8 +391,8 @@ export interface CsCalculationRequest extends DeratingFactorsCalcRequest {
 export interface DeratingFactorsCalcRequest extends CableTypeBaseRequest {
   // The installation method id.
   installationMethodId: number;
-  // The phase of the cable.
-  cablePhase: Phase;
+  // The connection type of the cable.
+  connectionType: ElectricalConnectionType;
   // The cable size id.
   cableSizeId: number;
   // True if the cable size is automatic.
@@ -407,8 +407,8 @@ interface CableTypeBaseRequest {
 }
 
 export interface CaCalculationRequest extends CableTypeBaseRequest {
-  // The phase of the cable.
-  cablePhase: Phase;
+  // The connection type of the cable.
+  connectionType: ElectricalConnectionType;
   // The installation method id.
   installationMethodId: number;
   // The temperature

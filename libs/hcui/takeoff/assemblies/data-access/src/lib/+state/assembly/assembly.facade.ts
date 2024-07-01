@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
@@ -12,12 +11,14 @@ export class AssemblyFacade {
     assemblyLength$: Observable<number>;
     assemblyType$: Observable<AssemblyType>;
     assemblyCatalog$: Observable<string>;
+    isAllAbsoluteAssembly$: Observable<boolean>;
 
   constructor(private store: Store<any>) {
     this.assemblyCount$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCount);
     this.assemblyLength$ = this.store.select(AssemblyTakeoffQuery.getAssemblyLength);
     this.assemblyType$ = this.store.select(AssemblyTakeoffQuery.getAssemblyType);
     this.assemblyCatalog$ = this.store.select(AssemblyTakeoffQuery.getAssemblyCatalog);
+    this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
   }
 
   assemblySelectedForTakeoff(catalog: string, itemId: string, assemblyName: string) {

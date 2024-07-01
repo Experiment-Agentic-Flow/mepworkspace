@@ -59,17 +59,6 @@ const reducer = createReducer(
   })),
   on(DistributionBoardActions.applyDbChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true, isApplyEnabled: false, isApplying: false })),
 
-  on(DistributionBoardActions.setPhase, (state, { phase }) => ({...state,
-    distributionBoardEntity:
-      {...state.distributionBoardEntity,
-        currentState:
-        {
-          ...state.distributionBoardEntity?.currentState, 
-          phase: phase
-        }
-      }
-    })),
-
   on(DistributionBoardActions.setNoOfWays, (state, { noOfWays }) => ({
     ...state,
     distributionBoardEntity:
@@ -385,6 +374,20 @@ const reducer = createReducer(
       }
     }
   })),
+
+  on(DistributionBoardActions.setConnectionType, (state, { connectionType }) => (
+    {
+      ...state,
+      distributionBoardEntity: {
+        ...state.distributionBoardEntity,
+        currentState: {
+          ...state.distributionBoardEntity?.currentState,
+          connectionType: connectionType
+        }
+
+      }
+    }
+  )),
 
   on(DistributionBoardActions.setApplyEnabled, (state, { isApplyEnabled }) => ({ ...state, isApplyEnabled: isApplyEnabled })),
 

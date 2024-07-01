@@ -41,14 +41,12 @@ export interface IFeatureToggle {
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
-  TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
-  TruEst_LC_DrawingVersioning: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
@@ -58,6 +56,7 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
+
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -111,7 +110,6 @@ export class FeatureToggleData implements IFeatureToggle {
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
-  TruEst_DEV_EditAssemblyAfterTO: boolean;
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: boolean;
   TruEst_DEV_SaveEditedAssembly: boolean;
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
@@ -119,7 +117,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
   TruEst_DEV_NewCompanyWBSPage: boolean;
-  TruEst_LC_DrawingVersioning: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
@@ -130,6 +127,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
   TruEst_LC_RealignDrawings: boolean;
+  LC_AllJobsPage: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -183,7 +181,6 @@ export const initialFeatureData: FeatureToggleData = {
   LiveCount_TakeoffManager: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
-  TruEst_DEV_EditAssemblyAfterTO: false,
   TruEst_DEV_2DTakeoffCanvasSeparateWindow: false,
   TruEst_DEV_SaveEditedAssembly: false,
   TruEst_DEV_TopazPriceUpdate_Mock: false,
@@ -191,7 +188,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_ShowSourceName: false,
   TruEst_LC_AddImageToDrawing: false,
   TruEst_DEV_NewCompanyWBSPage: false,
-  TruEst_LC_DrawingVersioning: false,
   TruEst_LC_BatchDrawingVersioning: false,
   TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,
@@ -202,4 +198,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DrawingVersioningSaga: false,
   TruEst_DEV_Typicals: false,
   TruEst_LC_RealignDrawings: false,
+  LC_AllJobsPage: false,
 };
