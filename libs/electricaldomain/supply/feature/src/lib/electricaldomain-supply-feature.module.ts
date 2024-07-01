@@ -13,10 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
 import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplyParallelSuppliesComponent } from './components/supply-parallel-supplies/supply-parallel-supplies.component';
-import { SupplySystemComponent } from './components/supply-system/supply-system.component';
 import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/supply-fault-levels.component';
-import { SupplyTnsystemComponent } from './components/supply-tnsystem/supply-tnsystem.component';
-
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -71,8 +68,6 @@ export const supplyRoutes: Route[] = [
   ],
   declarations: [
     SupplyParallelSuppliesComponent,
-    SupplySystemComponent,
-    SupplyTnsystemComponent,
   ],
   exports: [SupplyComponent,],
   providers: [
