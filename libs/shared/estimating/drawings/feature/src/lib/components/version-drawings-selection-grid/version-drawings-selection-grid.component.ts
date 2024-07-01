@@ -18,7 +18,7 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
 
   gridOptions: MEPGridOptions;
 
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
     private gridConfig: VersionDrawingsSelectionGridConfig,
