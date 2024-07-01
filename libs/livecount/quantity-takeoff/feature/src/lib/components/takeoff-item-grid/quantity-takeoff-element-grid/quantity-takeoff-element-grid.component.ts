@@ -21,16 +21,13 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
-  rowSelector: string = 'rowSelector';
   private _gridState: any;
-
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
   @Input() id: any;
   @Input() selectedEstimateId: string;
-
-  @Input() gridState :any;
+  @Input() gridState: any;
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   isRowSelected: boolean;
 
@@ -44,22 +41,28 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
     this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
       if (row && row[0]) {
-        if (row[0].parentId === null) {
+        if (!row[0].parentId) {
           this.elementGrid.dxGrid?.instance?.deselectAll();
+        } else if (
+          row[0].parentId !== null && this.selectedRow &&
+          this.selectedRow?.parentId !== null &&
+          this.selectedRow?.parentId !== row[0].parentId //different takeoff element selected
+        ) {
+          this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
         }
+        this.selectedRow = row[0];
       }
     });
   }
 
   ngOnChanges(changes: any) {
-    if (changes.gridState && !this.isRowSelected) {
-      this._gridState = changes.gridState.currentValue;
-      this.setGridState();
-    }
+    this._gridState = changes.gridState.currentValue;
+    this.setGridState();
   }
+
   ngAfterViewInit(): void {
     this.setGridState();
-    this.elementGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
+    this.elementGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
 
@@ -112,11 +115,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private onSelectionChanged(e) {
-    // if (this.selectedRow && this.selectedRow?.parentId === null) return; // item grid selection changed and element grid selection cleared.
     if (this.isRowSelected) {
       // item grid selection changed and element grid selection cleared.
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
       this.selectedRows.next(e.selectedRowsData || []);
+      this.selectedRow = e.selectedRowsData[0];
     }
   }
 
