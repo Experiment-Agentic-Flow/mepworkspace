@@ -10,7 +10,6 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { SupplyFrequencyComponent } from './components/supply-frequency/supply-frequency.component';
 import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
 import { SupplyVoltageModusComponent } from './components/supply-voltage/supply-voltage-modus';
 import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
@@ -79,7 +78,6 @@ export const supplyRoutes: Route[] = [
     SupplyOverviewComponent,
   ],
   declarations: [
-    SupplyFrequencyComponent,
     SupplyVoltageComponent,    
     SupplyPhaseConductorSizingComponent,
     SupplyParallelSuppliesComponent,
