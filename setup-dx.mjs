@@ -2,8 +2,8 @@ import fs from 'node:fs/promises';
 
 const filePath = 'devextreme-license.ts';
 
-// Read the environment variable or use a default value
-const licenseKey = process.env.bamboo_DEVEXTREME_KEY_SECRET || 'NoLicenseDefined';
+// Read the licenseKey from environment variables, if not found use a placeholder
+const licenseKey = process.env.bamboo_DEVEXTREME_KEY_SECRET || process.env.DEVEXTREME_KEY_SECRET || 'NoLicenseDefined';
 
 //Create the licence file
 await fs.writeFile(filePath, `export const licenseKey = '${licenseKey}';`);
