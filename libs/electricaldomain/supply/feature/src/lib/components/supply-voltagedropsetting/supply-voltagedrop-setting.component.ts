@@ -29,14 +29,14 @@ interface LimitsPercentTable {
 
 @Component({
   selector: 'mep-supply-voltagedrop-setting',
-  templateUrl: './supply-voltagedrop-setting.html',
+  templateUrl: './supply-voltagedrop-setting.component.html',
   standalone: true,
   imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule],
   styleUrls: ['./supply-voltagedrop-setting.scss', '../../../../../../common/styles/common.styles.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
-export class SupplyVoltagedropsettingModusComponent implements OnInit {
+export class SupplyVoltagedropSettingComponent implements OnInit {
   constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.isValidLimitPercent = true;
     this.ligtingLimitPercent = 0;

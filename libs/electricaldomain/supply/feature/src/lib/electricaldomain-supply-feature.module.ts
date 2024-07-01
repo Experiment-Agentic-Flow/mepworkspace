@@ -14,7 +14,6 @@ import { SupplyVoltageComponent } from './components/supply-voltage/supply-volta
 import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplyParallelSuppliesComponent } from './components/supply-parallel-supplies/supply-parallel-supplies.component';
 import { SupplySystemComponent } from './components/supply-system/supply-system.component';
-import { SupplyVoltagedropsettingComponent } from './components/supply-voltagedropsetting/supply-voltagedropsetting.component';
 import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/supply-fault-levels.component';
 import { SupplyTnsystemComponent } from './components/supply-tnsystem/supply-tnsystem.component';
 
@@ -29,7 +28,7 @@ import {MatTableModule} from '@angular/material/table';
 import { SupplyOverviewComponent } from './components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
 import { SupplyPhaseConductorSizingComponentSd } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing';
-import { SupplyVoltagedropsettingModusComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting';
+import { SupplyVoltagedropSettingComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting.component';
 import { SupplyParallelSuppliesModusComponent } from './components/supply-parallel-supplies/supply-parallel-supplies';
 import { SupplyConnectionTypeComponent } from './components/supply-connection-type/supply-connection-type.component';
 import { SupplySpecificPhaseComponent } from './components/supply-specific-phase/supply-specific-phase.component';
@@ -70,7 +69,7 @@ export const supplyRoutes: Route[] = [
     SupplySpecificPhaseComponent,
     SupplyConnectionVoltageComponent,
     SupplyPhaseConductorSizingComponentSd,
-    SupplyVoltagedropsettingModusComponent,
+    SupplyVoltagedropSettingComponent,
     SupplyFaultLevelsComponent,
     SupplyVoltageComponent,
     SupplyParallelSuppliesModusComponent,
@@ -80,7 +79,6 @@ export const supplyRoutes: Route[] = [
     SupplyPhaseConductorSizingComponent,
     SupplyParallelSuppliesComponent,
     SupplySystemComponent,
-    SupplyVoltagedropsettingComponent,
     SupplyTnsystemComponent,
   ],
   exports: [ SupplyComponent, ],
