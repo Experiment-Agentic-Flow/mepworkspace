@@ -24,14 +24,19 @@ import { licenseKey } from './devextreme-license';
 config({ licenseKey });
 ```
 
-To generate the `devextreme-license.ts` file locally run the following command:
+The `devextreme-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
 ```bash
 npm run setup-dx
 ```
 
-Before running it, make sure you have your DevExtreme license key. You can find it at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
+Before running it, make sure you have your DevExtreme license key added in environment variables with `DEVEXTREME_KEY_SECRET` as the variable name. Keep in mind that a VisualStudio Code or terminal window is required for the changes to take effect. You can also check the value of the environment variable in the terminal by using the node command.
+```bash
+node -e "console.log(process.env.DEVEXTREME_KEY_SECRET)"
+```
 
-To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed.
+The license key can be found at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
+
+To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
 
 ## Helpful Links
 
