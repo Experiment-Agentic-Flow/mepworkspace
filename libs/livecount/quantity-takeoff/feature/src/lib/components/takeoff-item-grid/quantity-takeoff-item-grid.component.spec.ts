@@ -7,7 +7,11 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -315,6 +319,7 @@ describe('TakeoffItemGridComponent', () => {
   describe('onGridRowSelectionChange', () => {
     it('should updated the selected row data on change', () => {
       createComponent();
+      component.isRowSelected = true;
       fixture.detectChanges();
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -613,7 +618,7 @@ describe('TakeoffItemGridComponent', () => {
   describe('deleteButton', () => {
     it('should be disabled if no rows are selected', () => {
       createComponent();
-
+      component.isRowSelected = true;
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
@@ -1300,7 +1305,7 @@ describe('TakeoffItemGridComponent', () => {
 
     it('should be disabled if no rows are selected', () => {
       createComponent();
-
+      component.isRowSelected = true;
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
@@ -1344,6 +1349,27 @@ describe('TakeoffItemGridComponent', () => {
       component.ngOnInit();
 
       expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('validGridStateUpdate', () => {
+    it('should return false if isRowSelected is true', () => {
+      createComponent();
+      component.isRowSelected = true;
+      expect(component.validGridStateUpdate()).toBeFalsy();
+      expect(component.isRowSelected).toBeFalsy();
+    });
+    it('should return false if isDetailExpanded is true', () => {
+      createComponent();
+      component.isDetailExpanded = true;
+      expect(component.validGridStateUpdate()).toBeFalsy();
+      expect(component.isDetailExpanded).toBeFalsy();
+    });
+    it('should return false if elementRowSelected is true', () => {
+      createComponent();
+      component.elementRowSelected = true;
+      expect(component.validGridStateUpdate()).toBeFalsy();
+      expect(component.elementRowSelected).toBeFalsy();
     });
   });
 });

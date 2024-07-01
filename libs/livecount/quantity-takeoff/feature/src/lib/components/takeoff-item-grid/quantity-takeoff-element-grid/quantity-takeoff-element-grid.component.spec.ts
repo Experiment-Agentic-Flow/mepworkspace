@@ -139,6 +139,7 @@ describe('TakeoffElementGridComponent', () => {
         refresh: jasmine.createSpy('refresh'),
         state: jasmine.createSpy('state'),
         deselectAll: jasmine.createSpy('deselectAll'),
+        deselectRows: jasmine.createSpy('deselectRows'),
       },
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -238,6 +239,7 @@ describe('TakeoffElementGridComponent', () => {
   describe('onGridRowSelectionChange', () => {
     it('should update the selected row data on change', () => {
       createComponent();
+      component.isRowSelected = true;
       fixture.detectChanges();
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -254,16 +256,14 @@ describe('TakeoffElementGridComponent', () => {
       expect(spy).toHaveBeenCalledWith(row);
     });
 
-    it('should update undefined, if the selected row is undefined data on change', () => {
+    it('should not update selectedRow, if the isRowSelected is set to false', () => {
       createComponent();
+      component.isRowSelected = false;
       fixture.detectChanges();
-
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
       let spy = spyOn(facade, 'rowSelected');
-
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
-
-      expect(spy).toHaveBeenCalledWith(undefined);
+      expect(spy).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -289,7 +289,7 @@ describe('TakeoffElementGridComponent', () => {
 
       component.onCellClick({
         column: { name: 'count' },
-        data: { count: { annotationId: '1234'} },
+        data: { count: { annotationId: '1234' } },
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith('');
     });
@@ -329,5 +329,55 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(component.elementGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
     });
+
+    it('should clear the current Takeoff Element selection if the user has clicked another Takeoff Element', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: '2',
+      };
+      let selectedRow = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: '22',
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[selectedRow]);
+      component.ngOnInit();
+
+      expect(component.elementGrid.dxGrid.instance.deselectRows).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should set the grid state', () => {
+    createComponent();
+    component.gridState = {
+      columns: [
+        {
+          visibleIndex: 2,
+          dataField: 'itemType',
+          name: 'itemType',
+          dataType: 'string',
+          visible: true,
+          fixed: true,
+          visibleWidth: undefined,
+        },
+      ],
+      filterValue: null,
+      pageIndex: 0,
+      pageSize: 50,
+      searchText: '',
+    } as any;
+
+    component.ngOnChanges({ gridState: { currentValue: component.gridState } });
+    expect(component.gridState).toEqual(component.gridState);
+    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
   });
 });
