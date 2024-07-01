@@ -24,7 +24,7 @@ export class ModelsService {
   ) {}
 
   loadModels(estimateId: string): Observable<Model3D[]> {
-    return this.httpClient.get<Model3D[]>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/`, { params: {estimateId} });
+    return this.httpClient.get<Model3D[]>(`${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModels/${estimateId}`);
   }
 
   deleteModel(model3D: Model3D): Observable<boolean> {
