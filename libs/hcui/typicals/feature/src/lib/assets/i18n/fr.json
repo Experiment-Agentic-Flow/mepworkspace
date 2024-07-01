@@ -4,5 +4,20 @@
     "create": "Créer",
     "cancel": "Annuler",
     "closeButtonTooltip": "Fermer"
+  },
+  "workBreakdown": {
+    "workBreakdownQuantity": "Subdivision et quantité",
+    "workBreakdown": "Subdivision",
+    "placeholder": "Sélectionner la subdivision",
+    "infoText":"Sélectionnez votre subdivision et spécifiez les occurrences du typique par subdivision.",
+    "treeNames": {
+      "Work Breakdown": "Subdivision",
+      "WorkBreakdown2": "Système",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Zone"
+    }
+  },
+  "typicalItems": {
+    "items": "Articles"
   }
 }

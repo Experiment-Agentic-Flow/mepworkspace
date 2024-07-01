@@ -28,6 +28,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
   public paramIndex = -1;
   public item: IFamilyInformationItem;
   public localParams: Param[];
+  public isContainSizes = true;
 
   constructor(
     @Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade,
@@ -187,6 +188,7 @@ export class AssignProjectParameterValuesComponent implements OnInit {
    * @param projectParameter The project parameter to initialize.
    */
   private initializeProjectParameters(projectParameter: Param): void {
+    
     const sizeRange = this.item.sizeRange.split(',').filter((x) => !x.includes('*'));
     const validParamSizes = projectParameter.lstSizes.filter((x) => sizeRange.includes(x.id));
     if (validParamSizes?.length > 0 && projectParameter.name !== '') {
@@ -203,6 +205,10 @@ export class AssignProjectParameterValuesComponent implements OnInit {
           };
           this.projectParameters.push(paramSize);
         });
+    }
+    if(this.item.sizeRange === '') {
+      this.isContainSizes = false;
+      return;
     }
   }
 }

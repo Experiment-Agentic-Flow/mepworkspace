@@ -41,7 +41,6 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Suchen",
     "saveOverlayButton": "Überlagerung speichern",
-    "copyAllAnnotationsButton": "Alle Anmerkungen kopieren",
     "copyAnnotationsToNewVersionButton": "Anmerkungen in die neue Version kopieren",
     "cancelButton": "Abbrechen",
     "exitButton": "Beenden",

@@ -6,6 +6,7 @@ export interface QuantityTakeoffItemDetailsState {
   itemType: string;
   referenceId: string;
   instanceId: string;
+  parentId: string;
 }
 
 export const initialDetailState: QuantityTakeoffItemDetailsState = {
@@ -13,6 +14,7 @@ export const initialDetailState: QuantityTakeoffItemDetailsState = {
   itemType: undefined,
   referenceId: undefined,
   instanceId: undefined,
+  parentId: undefined,
 };
 
 export const quantityTakeoffItemDetailReducer = createReducer<QuantityTakeoffItemDetailsState>(
@@ -32,5 +34,9 @@ export const quantityTakeoffItemDetailReducer = createReducer<QuantityTakeoffIte
     ...state,
     referenceId: action.referenceId,
     instanceId: action.instanceId,
+  })),
+  on(quantityTakeoffItemDetailAction.updateParentId, (state, action) => ({
+    ...state,
+    parentId: action.parentId,
   }))
 );

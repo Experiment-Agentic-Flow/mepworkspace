@@ -4,9 +4,10 @@
 
 import { InjectionToken } from "@angular/core";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { FieldFabConduitSizeRangeVM, IFamilyInformationItem, Parameters } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, Parameters } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { Observable } from "rxjs";
+import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 
 export interface IAddFamilyInformationFacade {
   registerControllers(): void;
@@ -16,6 +17,8 @@ export interface IAddFamilyInformationFacade {
   convertConduitSysqueSizeRangeVMToString(data: SysqueSizeRangeItemsVM[]): string;
   convertFieldFabStringToSysqueSizeRangeVM(data: FieldFabConduitSizeRangeVM): SysqueSizeRangeItemsVM[];
   convertSysqueSizeRangeItemsVMToFieldFab(data: SysqueSizeRangeItemsVM[]): FieldFabConduitSizeRangeVM;
+  convertHandAndMachineBendStringToSysqueSizeRangeVM(data: HandAndMachineBendSizeRangeVM, offsetType: string): SysqueSizeRangeItemsVM[];
+  convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM;
   convertFeetToMm(feet: number): number;
   convertMmToFeet(mm: number): number;
   getFamilyInformationItem(): IFamilyInformationItem;
@@ -33,7 +36,8 @@ export interface IAddFamilyInformationFacade {
   getEditFamilyInformationItem(): IFamilyInformationItem;
   getPdfLocationPath(): Observable<string>;
   openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes>;
-
+  getPatterns(): Observable<string[]>;
+  applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem;
 }
 
 export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(

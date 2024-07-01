@@ -133,14 +133,26 @@ const reducer = createReducer(
   }),
   on(SupplyActions.getFaultLevelsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(SupplyActions.setPhase, (state, { phase }) => ({
+  on(SupplyActions.setConnectionType, (state, { connectionType }) => ({
     ...state,
     supplyEntity:
     {
       ...state.supplyEntity,
       currentState:
       {
-        ...state.supplyEntity?.currentState, phase: phase
+        ...state.supplyEntity?.currentState, connectionType: connectionType
+      }
+    }
+  })),
+
+  on(SupplyActions.setSpecificPhase, (state, { specificPhase }) => ({
+    ...state,
+    supplyEntity:
+    {
+      ...state.supplyEntity,
+      currentState:
+      {
+        ...state.supplyEntity?.currentState, specificPhase: specificPhase
       }
     }
   })),

@@ -1,3 +1,4 @@
+import { TypicalItemsComponent } from './../typical-items/typical-items.component';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
@@ -17,6 +18,7 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
 import { Router } from '@angular/router';
+import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 
 @Component({
   selector: 'manage-typicals',
@@ -31,6 +33,8 @@ import { Router } from '@angular/router';
     SharedLegacyUiModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
+    TypicalsWorkBreakdownQuantityComponent,
+    TypicalItemsComponent
   ],
   providers: [
     {
