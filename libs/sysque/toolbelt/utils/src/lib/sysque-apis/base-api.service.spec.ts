@@ -3,28 +3,41 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { BaseApiService } from './base-api.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { HttpParams } from '@angular/common/http';
+import { of } from 'rxjs';
 
 describe('BaseApiService', () => {
   let service: BaseApiService;
   let httpTestingController: HttpTestingController;
   const url = 'https://test.trimpleapi.com';
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [BaseApiService, { provide: DotNetRequestMessageService, useValue: { sendRequest: jest.fn() } }],
+      providers: [BaseApiService, { provide: DotNetRequestMessageService, useValue: { sendRequestAsync: jest.fn() } }],
     });
 
     service = TestBed.inject(BaseApiService);
     httpTestingController = TestBed.inject(HttpTestingController);
+   
+    jest.spyOn(service.messageHandler, 'sendRequestAsync')
+    .mockResolvedValue('mock-access-token');
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('should be created', async () => {
+    const mockAccessToken = 'mock-access-token';
+  jest.spyOn(service.messageHandler, 'sendRequestAsync').mockResolvedValue(mockAccessToken);
+
+  expect(service).toBeTruthy();
+  expect(service.messageHandler.sendRequestAsync).toHaveBeenCalled();
   });
 
   it('should get access token', () => {
     const mockAccessToken = 'mock-access-token';
-    const sendRequestSpy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(mockAccessToken);
+    const sendRequestSpy = jest.spyOn(service.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockAccessToken));
 
     const result = service.getAccessToken();
 
@@ -37,15 +50,15 @@ describe('BaseApiService', () => {
     const mockUserKey = 'mock-user-key';
     const mockApiKey = 'mock-api-key';
 
-    jest.spyOn(service, 'getAccessToken').mockReturnValue(mockAccessToken);
-    jest.spyOn(service.messageHandler, 'sendRequest').mockImplementation((arg: string) => {
+    jest.spyOn(service, 'getAccessToken').mockReturnValue(of(mockAccessToken));
+    jest.spyOn(service.messageHandler, 'sendRequestAsync').mockImplementation((arg: string) => {
       switch (arg) {
         case 'GetSysqueUserKey':
-          return mockUserKey;
+          return Promise.resolve(mockUserKey);
         case 'GetBuildingDataApiKey':
-          return mockApiKey;
+          return Promise.resolve(mockApiKey);
         default:
-          return '';
+          return Promise.resolve('');
       }
     });
     const createBasicHeadersSpy = jest.spyOn(service, 'createBasicHeaders');
@@ -70,10 +83,6 @@ describe('BaseApiService', () => {
     expect(result).toBe(expectedErrorMessageFull);
   });
 
-
-
-
-
   it('should handle undefined error', () => {
     const method = 'POST';
     const body = { data: 'some data' };
@@ -97,8 +106,6 @@ describe('BaseApiService', () => {
     expect(req.request.method).toEqual('GET');
     req.flush(expectedResult);
   });
-
-
 
   it('should handle GET requests with null', async () => {
     const expectedResult = { result: undefined };
@@ -177,7 +184,6 @@ describe('BaseApiService', () => {
     req.flush(expectedResult);
   });
 
-
   it('should handle DELETE requests', async () => {
     const expectedResult = { result: 'success' };
 
@@ -190,7 +196,6 @@ describe('BaseApiService', () => {
     req.flush(expectedResult);
   });
 
-
   it('should handle DELETE requests', async () => {
     const expectedResult = undefined;
 
@@ -202,6 +207,4 @@ describe('BaseApiService', () => {
     expect(req.request.method).toEqual('DELETE');
     // req.flush(expectedResult);
   });
-
-
 });
