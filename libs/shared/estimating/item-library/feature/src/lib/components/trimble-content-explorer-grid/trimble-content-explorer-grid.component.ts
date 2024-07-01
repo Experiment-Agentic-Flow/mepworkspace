@@ -6,6 +6,7 @@ import {
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -18,7 +19,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, filter, take } from 'rxjs';
+import { BehaviorSubject, Observable, Observer, Subject, first, map, raceWith, take, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 
 @Component({
@@ -57,6 +58,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private readonly UNIT_PRICE_COLUMN = 'unitPrice';
   private readonly LABOR_HOURS_COLUMN = 'laborHours';
   private readonly PRICE_QUANTITY_COLUMN = 'priceQuantity';
+  private unsubscribe = new Subject<void>();
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
@@ -64,8 +66,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   constructor(
     private translocoService: TranslocoService,
-    private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition
-  ) {}
+    private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
+    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
+  ) { }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
@@ -85,32 +88,20 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
           }
 
-          const data = this.results$
-            .pipe(
-              filter(
-                (result) =>
-                  // always propagate data when dealing with full dataset i.e client side paging
-                  this.paginationMode === 'client' ||
-                  // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
-                  result.pageNumber === pageToLoad ||
-                  pageToLoad === 1
-              ),
-              take(1)
-            )
-            .toPromise()
+          const data = this.loadResults(pageToLoad)
             .then((result) => {
               return {
-                data: [...result.data],
+                data: cloneDeep(result.data),
                 totalCount: result.totalCount,
               };
             });
-
           return data;
         },
         onLoaded: () => {
           this.isPageLoading = false;
         },
-      })
+      }),
+
     );
 
     this.gridOptions.noDataText = this.translocoService.translateObject(
@@ -220,5 +211,90 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     if (index !== -1 && column) {
       columns.splice(index + 1, 0, column);
     }
+  }
+
+  private loadResults(pageToLoad: number): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.results$.pipe(first()).subscribe((result) => {
+        // always propagate data when dealing with full dataset i.e client side paging
+        this.paginationMode === 'client' ||
+          // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
+          result.pageNumber === pageToLoad || pageToLoad === 1
+
+        if (!result.data?.length) {
+          return resolve({
+            data: [],
+            totalCount: 0,
+          });
+        }
+
+        this.setCustomProperties(result.data).then((data) => {
+          return resolve({
+            data: data,
+            totalCount: result.totalCount,
+          });
+        });
+
+      })
+    });
+  }
+
+  setCustomProperties(topazData: any[]): Promise<any> {
+    const ids = topazData.map((item) => item.id);
+
+    this.trimbleContentExplorerFacade.loadCustomData(ids);
+
+    this.trimbleContentExplorerFacade.customDataFailure$.pipe(take(1)).subscribe((_) => {
+      return topazData;
+    });
+
+    return new Promise((resolve, reject) => {
+      this.trimbleContentExplorerFacade.customData$.pipe(takeUntil(this.unsubscribe)).subscribe((customData) => {
+
+        const contentListItemsMap = this.createMapOfCustomItems(customData);
+
+        const data = topazData.map((item) => {
+          const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+
+          return {
+            ...item,
+            discountMultiplier: foundExtendedAttributesItem?.discountMultiplier ?? 1,
+            netPrice: foundExtendedAttributesItem?.netPrice ?? item.unitPrice,
+            customLabor: foundExtendedAttributesItem?.customLabor ?? item.laborHours
+          };
+        });
+
+        return resolve(data);
+      })
+    })
+
+  }
+
+  private createMapOfCustomItems(items): Map<string, any> {
+    const map = new Map<string, any>();
+    items.forEach((item) => {
+      map.set(item.topazId, item);
+    });
+    return map;
+  }
+
+  private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
+    return new Promise((resolve, reject) => {
+      const observer: Observer<any> = {
+        next: (item: T) => resolve(item),
+        error: (e) => reject(e),
+        complete: () => { },
+      };
+      const failureWithError$ = failure$.pipe(
+        map(() => {
+          throw new Error('Failure');
+        })
+      );
+      success$.pipe(raceWith(failureWithError$), take(1)).subscribe(observer);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }
