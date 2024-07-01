@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
-import { ChangeAssociatedProjectComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
+import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
 import {
@@ -93,6 +93,19 @@ const routes: Routes = [
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.projects,
       menuItemIds: ['menuJobs'],
+      showAllJobs: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.ALL_JOBS,    
+    children: [...jobsRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard], 
+    data: {
+      projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
+      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAllJobs'],      
+      showAllJobs: true,
     },
   },
   {
