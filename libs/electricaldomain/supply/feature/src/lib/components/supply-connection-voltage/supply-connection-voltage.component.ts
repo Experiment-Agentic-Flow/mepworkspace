@@ -8,7 +8,7 @@ import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/l
 import { SupplyConnectionTypeComponent } from '../supply-connection-type/supply-connection-type.component';
 import { SupplySpecificPhaseComponent } from '../supply-specific-phase/supply-specific-phase.component';
 import { SupplyVoltageComponent } from '../supply-voltage/supply-voltage.component';
-import { SupplyPhaseConductorSizingComponentSd } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing';
+import { SupplyPhaseConductorSizingComponent } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplyVoltagedropSettingComponent } from '../supply-voltagedropsetting/supply-voltagedrop-setting.component';
 import { SupplyParallelSuppliesModusComponent } from '../supply-parallel-supplies/supply-parallel-supplies';
 
@@ -23,7 +23,7 @@ import { SupplyParallelSuppliesModusComponent } from '../supply-parallel-supplie
             SupplyConnectionTypeComponent, 
             SupplySpecificPhaseComponent,
             SupplyVoltageComponent,
-            SupplyPhaseConductorSizingComponentSd,
+            SupplyPhaseConductorSizingComponent,
             SupplyVoltagedropSettingComponent,
             SupplyParallelSuppliesModusComponent
     ]
