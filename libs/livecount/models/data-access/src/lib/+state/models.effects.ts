@@ -14,7 +14,6 @@ export class ModelsEffects {
       switchMap((_action) => {
         return this.modelsService.loadModels(_action.estimateId).pipe(
           map((models) => {
-            console.log('models', models);
             return ModelsActions.modelsLoaded({ models });
           }),
           catchError((error) => {
@@ -24,23 +23,6 @@ export class ModelsEffects {
       })
     )
   );
-
-  //TODO: update model should be implemented in the model service
-  // updateModel$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(ModelsActions.updateModel),
-  //     concatMap((_action) => {
-  //       return this.modelsService.addOrUpdateModel(_action.model).pipe(
-  //         map((model) => {
-  //           return ModelsActions.updateModelSuccess({ model: _action.model });
-  //         }),
-  //         catchError((error) => {
-  //           return of(ModelsActions.updateModelError(error));
-  //         })
-  //       );
-  //     })
-  //   )
-  // );
 
   deleteModel$ = createEffect(() =>
     this.actions$.pipe(
