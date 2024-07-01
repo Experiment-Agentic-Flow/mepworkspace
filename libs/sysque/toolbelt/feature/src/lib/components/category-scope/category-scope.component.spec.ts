@@ -982,19 +982,19 @@ describe('CategoryScopeComponent', () => {
     expect(spy2).toHaveBeenCalled();
   });
 
-  it('should handle "remove default"', () => {
-    component.fittingList = [fittingItem1];
-    component.selectedSystem = 'Test System';
-    component.selectedCategory = 'Test Category';
-    const event = { itemData: { text: GlobalConstants.RemoveDefault } };
-    const index = 0;
-    jest.spyOn(component, 'setRemoveDefaultLogic');
-    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
 
-    component.onContextMenuItemClick(event, fittingItem1, index);
-
-    expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-  });
+it('should handle "remove default"', () => {
+  component.fittingList = [fittingItem1];
+  component.selectedSystem = 'Test System';
+  component.selectedCategory = 'Test Category';
+  const event = { itemData: { text: GlobalConstants.RemoveDefault } };
+  const index = 0;
+  jest.spyOn(component, 'setRemoveDefaultLogic');
+  jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+  jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(null));
+  component.onContextMenuItemClick(event, fittingItem1, index);
+  expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+});
 
   it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
     component.fittingList = [fittingItem1];
@@ -1004,8 +1004,8 @@ describe('CategoryScopeComponent', () => {
     const index = 0;
     jest
       .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
-      .mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
-    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
+      .mockReturnValue(of(FittingDefaultReturnCodes.SetAsDefault));
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
     jest.spyOn(component, 'casesSetOrRemoveDefault');
     jest.spyOn(component, 'updateItemsList');
 
@@ -1021,7 +1021,7 @@ describe('CategoryScopeComponent', () => {
     const index = 0;
     jest
       .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
-      .mockReturnValue(FittingDefaultReturnCodes.NotAvailable);
+      .mockReturnValue(of(FittingDefaultReturnCodes.NotAvailable));
     jest.spyOn(component, 'caseNotAvailableDefault');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -1036,7 +1036,7 @@ describe('CategoryScopeComponent', () => {
     const index = 0;
     jest
       .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
-      .mockReturnValue(FittingDefaultReturnCodes.NoSystemDef);
+      .mockReturnValue(of(FittingDefaultReturnCodes.NoSystemDef));
     jest.spyOn(component, 'caseNoSystemDefDefault');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -1049,7 +1049,7 @@ describe('CategoryScopeComponent', () => {
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(FittingDefaultReturnCodes.Error);
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(FittingDefaultReturnCodes.Error));
     jest.spyOn(component, 'caseErrorDefault');
 
     component.setRemoveDefaultLogic(event, fittingItem1, index);
@@ -1101,10 +1101,14 @@ describe('CategoryScopeComponent', () => {
     component.selectedCategory = 'Test Category';
     component.rightClickOption = GlobalConstants.Delete;
     jest.spyOn(component, 'responsesOfDelete');
+  
+    // Mock deleteItem to return an Observable
+    jest.spyOn(component.categoryFacade, 'deleteItem').mockReturnValue(of(DeleteItemReturnCodes.Success));
+  
     const spy = jest.spyOn(component, 'updateManageDest');
-
+  
     component.deleteItemYes();
-
+  
     expect(component.rightClickOption).toBe('');
     expect(spy).toHaveBeenCalled();
   });
@@ -1197,7 +1201,7 @@ describe('CategoryScopeComponent', () => {
   });
 
   it('should set tooltip when updateTootltip is called', () => {
-    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([
       { header: 'FittingType', value: fittingItem1.fittingType, valueAsArray: [] },
       { header: 'Angle', value: fittingItem1.angle, valueAsArray: [] },
@@ -1247,9 +1251,8 @@ describe('CategoryScopeComponent', () => {
     const index = 0;
     jest.spyOn(component, 'enableDisableFittingLogic');
     jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
-
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(of(FittingEnableDisableReturnCodes.Disable));
     component.onContextMenuItemClick(event, fittingItem1, index);
-
     expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
   });
 
@@ -1261,8 +1264,8 @@ describe('CategoryScopeComponent', () => {
     const index = 0;
     jest
       .spyOn(component.categoryFacade, 'enableDisableFitting')
-      .mockReturnValue(FittingEnableDisableReturnCodes.Enable);
-    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue([fittingItem1]);
+      .mockReturnValue(of(FittingEnableDisableReturnCodes.Enable));
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
     jest.spyOn(component, 'casesEnableOrDisable');
     jest.spyOn(component, 'updateItemsList');
 
@@ -1278,7 +1281,7 @@ describe('CategoryScopeComponent', () => {
     const index = 0;
     jest
       .spyOn(component.categoryFacade, 'enableDisableFitting')
-      .mockReturnValue(FittingEnableDisableReturnCodes.NoSystemDef);
+      .mockReturnValue(of(FittingEnableDisableReturnCodes.NoSystemDef));
     jest.spyOn(component, 'caseNoSystemDefEnableDisable');
 
     component.enableDisableFittingLogic(event, fittingItem1, index);
@@ -1291,7 +1294,7 @@ describe('CategoryScopeComponent', () => {
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.Enable } };
     const index = 0;
-    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(FittingEnableDisableReturnCodes.Error);
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(of(FittingEnableDisableReturnCodes.Error));
     jest.spyOn(component, 'caseErrorEnableDisable');
 
     component.enableDisableFittingLogic(event, fittingItem1, index);

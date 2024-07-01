@@ -278,10 +278,8 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingList);
-
-    component.onCategoryChanged(event);
-
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(of(fittingList));
+    component.onCategoryChanged(event);  
     expect(component.categoryMenuItems[1].disabled).toBe(true);
   });
 
@@ -311,10 +309,8 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingList);
-
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(of(fittingList));
     component.onCategoryChanged(event);
-
     expect(component.categoryMenuItems[1].disabled).toBe(false);
   });
 
@@ -1100,11 +1096,11 @@ describe('AddFittingPanelFrameComponent', () => {
     const viewChild = { resetStyle: jest.fn() } as any;
     component.categoryScope = viewChild;
     const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
-    jest.spyOn(mockFacade, 'checkForDuplicateItems').mockReturnValue(replaceResponse);
+  
+    jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue(of([]));
+    jest.spyOn(mockFacade, 'checkForDuplicateItems').mockReturnValue(of(replaceResponse));
     component.copiedItemInfo = new PastedItemsInfo();
-
     component.checkForDuplicateItems();
-
     expect(component.warningMsg).toBe("'Test Name'already exists. Do you want to replace?");
     expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
   });
