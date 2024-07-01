@@ -133,5 +133,15 @@ describe('VersionDrawingsSelectionGridComponent', () => {
 
       expect(mepGrid.gridOptions.dataSource).toEqual([{} as Drawing]);
     });
-  });
+
+    it('should initiallySelected', () => {
+      let drawings = [{id: '1'}, { id: '2'}] as Drawing[];
+      spyOn(component, 'selectRow').and.callThrough();
+      component.drawings = drawings;
+      component.initiallySelected = drawings[1];
+      component.ngOnChanges({ initiallySelected: { previousValue: undefined, currentValue: component.initiallySelected } } as any);
+
+      expect(component.selectRow).toHaveBeenCalled();
+    });
+});
 });

@@ -216,7 +216,9 @@ describe('VersionDrawingsLinkComponent', () => {
       component.onUnlinkDrawingsClicked(linkedDrawingItem);
 
       expect(component.selectedDrawings.length).toBe(3);
+      expect(component.selectedDrawings[2].id).toBe('3');
       expect(component.availableNewDrawings.length).toBe(3);
+      expect(component.availableNewDrawings[2].id).toBe('7');
       expect(component.selectedLinkedDrawings.length).toBe(0);
     });
   });
