@@ -10,6 +10,8 @@ import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating
 import { ImportItemsEffects, ngrxSignalr } from './import-items.effects';
 import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
+import { BlockBlobClient } from '@azure/storage-blob';
+import { cold } from 'jest-marbles';
 
 describe('ImportItemsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -19,7 +21,7 @@ describe('ImportItemsEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     const importItemsService = MockService(ImportItemsService, {
-      uploadFile() {
+      startImport() {
         return EMPTY;
       },
     });
@@ -39,16 +41,23 @@ describe('ImportItemsEffects', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('uploadFile$', () => {
-    it('uploadFile should dispatch a createSignalRHub action', () => {
+  describe('startImport$', () => {
+    it('startImport should dispatch a createSignalRHub action', () => {
       jest.spyOn(ngrxSignalr, 'createSignalRHub');
       const subject = TestBed.inject(ImportItemsEffects);
       const emits = [];
       const id = 'id';
       const file = new File([''], 'filename');
       const store = TestBed.inject(MockStore);
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, { id, file, progressValue: 0 });
-      subject.uploadFile$.subscribe((result) => emits.push(result));
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      });
+      subject.startImport$.subscribe((result) => emits.push(result));
 
       const expectedHubConnection = {
         url: `${importItemsSignalrBaseConfig.url}?groupId=${id}`,
@@ -57,7 +66,7 @@ describe('ImportItemsEffects', () => {
       };
 
       // Act
-      actions$.next(ImportItemsActions.uploadFile({ file }));
+      actions$.next(ImportItemsActions.startImport({ file }));
 
       // Assert
       expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
@@ -67,16 +76,15 @@ describe('ImportItemsEffects', () => {
   describe('listenToPricingUpdateEvents$', () => {
     [
       {
-        eventName: ImportItemsStatus.fileUploadInProgress,
-        returnValue: '50',
-        action: ImportItemsActions.fileUploadInProgress({ progressValue: '50' }),
+        importStatus: ImportItemsStatus.awaitingFileUpload,
+        action: { type: 'NO_ACTION' },
       },
       {
-        eventName: ImportItemsStatus.fileUploadCompleted,
+        importStatus: ImportItemsStatus.fileUploadCompleted,
         action: ImportItemsActions.fileUploadCompleted(),
       },
     ].forEach((input) => {
-      it(`should start hub, handle ${input.eventName} event`, () => {
+      it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
         const hub = {
           hubName: importItemsSignalrBaseConfig.hubName,
           url: importItemsSignalrBaseConfig.url,
@@ -85,10 +93,9 @@ describe('ImportItemsEffects', () => {
           on: jest.fn(),
         };
         signalRHub.on.mockImplementation((eventName) => {
-          if (eventName === input.eventName) {
-            return of(input.returnValue);
+          if (eventName === 'statusUpdated') {
+            return of(input.importStatus);
           }
-
           return EMPTY;
         });
         const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
@@ -107,13 +114,16 @@ describe('ImportItemsEffects', () => {
   });
 
   describe('importItemsSignalRHubStarted$', () => {
-    it('should start uploading file when import item signalr hub started', () => {
+    it('should start importing file when import item signalr hub started', () => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
         id: 'id',
         file: new File([''], 'filename'),
         progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       const emits = [];
@@ -127,30 +137,73 @@ describe('ImportItemsEffects', () => {
       );
 
       // Assert
-      expect(emits[0]).toEqual(ImportItemsActions.fileUploadStarted());
+      expect(emits[0]).toEqual(ImportItemsActions.fileImportStarted());
     });
   });
 
-  describe('fileUploadStarted$', () => {
-    it('should start file upload and return no action', () => {
+  describe('fileImportStarted$', () => {
+    it('should start file import and return no action', () => {
       const importItemsService = TestBed.inject(ImportItemsService);
-      jest.spyOn(importItemsService, 'uploadFile').mockReturnValue(of(true));
+      jest.spyOn(importItemsService, 'startImport').mockReturnValue(of('url'));
 
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
       const id = 'id';
       const file = new File([''], 'filename');
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, { id, file, progressValue: 0 });
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      });
 
       const emits = [];
-      subject.fileUploadStarted$.subscribe((result) => emits.push(result));
+      subject.fileImportStarted$.subscribe((result) => emits.push(result));
 
       // Act
-      actions$.next(ImportItemsActions.fileUploadStarted());
+      actions$.next(ImportItemsActions.fileImportStarted());
 
       // Assert
-      expect(emits).toEqual([{ type: 'NO_ACTION' }]);
-      expect(importItemsService.uploadFile).toHaveBeenCalledWith(id, file);
+      expect(importItemsService.startImport).toHaveBeenCalledWith(id);
+      expect(emits[0]).toEqual(ImportItemsActions.uploadFile({ url: 'url' }));
+    });
+  });
+
+  describe('uploadFile$', () => {
+    it('should start upload file to azure blob storage and return no action', () => {
+      const subject = TestBed.inject(ImportItemsEffects);
+      const store = TestBed.inject(MockStore);
+      const id = 'id';
+      const file = new File([''], 'filename');
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      });
+
+      const blockBlobClient = {
+        uploadData: jest.fn().mockImplementation((_, options) => {
+          options.onProgress({ loadedBytes: 10 * 1024 * 1024 });
+        }),
+      };
+      (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
+
+      actions$ = cold('-a', { a: ImportItemsActions.uploadFile({ url: 'url' }) }) as any;
+
+      subject.uploadFile$.subscribe(() => {
+        expect(blockBlobClient.uploadData).toHaveBeenCalled();
+        expect(store.dispatch).toHaveBeenCalledWith(
+          ImportItemsActions.fileUploadProgressChanged({
+            loadedBytes: 10 * 1024 * 1024,
+            bytesTotal: file.size,
+          })
+        );
+      });
     });
   });
 
@@ -161,7 +214,14 @@ describe('ImportItemsEffects', () => {
       const store = TestBed.inject(MockStore);
       const id = 'id';
       const file = new File([''], 'filename');
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, { id, file, progressValue: 0 });
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
 
@@ -183,7 +243,14 @@ describe('ImportItemsEffects', () => {
       const store = TestBed.inject(MockStore);
       const id = 'id';
       const file = new File([''], 'filename');
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, { id, file, progressValue: 0 });
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      });
       const emits = [];
       subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
 
@@ -202,7 +269,14 @@ describe('ImportItemsEffects', () => {
       const store = TestBed.inject(MockStore);
       const id = 'id';
       const file = new File([''], 'filename');
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, { id, file, progressValue: 0 });
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));
 
@@ -224,7 +298,14 @@ describe('ImportItemsEffects', () => {
       const store = TestBed.inject(MockStore);
       const id = 'id';
       const file = new File([''], 'filename');
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, { id, file, progressValue: 0 });
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      });
       const emits = [];
       subject.fileImportCancelled$.subscribe((result) => emits.push(result));
 

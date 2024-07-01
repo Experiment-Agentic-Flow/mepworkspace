@@ -42,6 +42,9 @@ export interface SpacingOptions {
     rangeOptions: NumberOptions;
 }
 
+/**
+ * @deprecated Phase has been deprecated. Use ElectricalConnectionType and/or SpecificPhase.
+**/
 export enum Phase {
     SingleA = 1,
     SingleB = 2,
@@ -49,11 +52,26 @@ export enum Phase {
     Three = 4,
 }
 
+/**
+ * @deprecated CorePhase has been deprecated. Use ConnectionType and/or SpecificPhase.
+**/
 export enum CorePhase{
     L1 = 0,
     L2 = 1,
     L3 = 2,
     L123 = 3,
+}
+
+export enum SpecificPhase {
+    SingleA = 1,
+    SingleB = 2,
+    SingleC = 3,
+}
+
+export enum ElectricalConnectionType {
+    AcThreePhase,
+    AcThreePhaseNeutral,
+    AcSinglePhaseNeutral,
 }
 
 export const availableLanguages = ['en','nl'];
@@ -286,7 +304,7 @@ export interface OptionsWrapper<TModel, TOptions>{
 
 export interface TnFaultLevelRequest{
     tnEarthingSettings: TnEarthingSettings | null;
-    phase: Phase;
+    phase: number;
     phaseNominalVoltage: number;
 }
 
@@ -349,7 +367,8 @@ export interface EarthFaultDisconnectionTimeOptions {
 export interface FilterOption<T> {
     isSelected: boolean,
     value: T,
-    displayValue: string
+    displayValue: string,
+    count: number
 }
 
 export interface FilterOptions<T> {
@@ -364,7 +383,7 @@ export interface Ocpd {
     protectiveDevice: ProtectiveDevice | null;
 
     // Specifies whether or not the OCPD is mandatory.
-    isOcpdMandatory: boolean;
+    isMandatory: boolean;
 }
 
 // Data about a device.
@@ -400,7 +419,7 @@ export interface ProtectiveDeviceType {
     pdKey: PDKey | null;
 
     // The circuit protection device type.
-    CircuitProtectionDeviceType: CircuitProtectionDeviceType | null;
+    circuitProtectionDeviceType: CircuitProtectionDeviceType | null;
 }
 
 // The protective device key.
@@ -430,3 +449,30 @@ export enum CircuitProtectionDeviceType {
     AddOnAfdd,
 }
 export const externalAuthenticationConstant = 'externalAuthentication';
+
+// Id for the device data.
+export interface DeviceDataId {
+    // Manufacturer.
+    manufacturer: string | null;
+
+    // Family.
+    family: string | null;
+
+    // Type.
+    type: string | null;
+
+    // Protection.
+    protection: string | null;
+}
+
+// Navigation service actions.
+export enum NavigationServiceAction {
+    // No action.
+    NoAction,
+
+    // The cancel action.
+    Cancel,
+
+    // The select action.
+    Select
+}

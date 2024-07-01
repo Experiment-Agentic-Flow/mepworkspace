@@ -1,0 +1,15 @@
+<div *transloco="let t; read: 'drawingsFeature'">
+  <div *dxTemplate="let cell of 'linkedDrawingsCellTemplate'" 
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField"
+    [title]="cell.data.drawingNamesTooltip"
+  >
+    <div id="linkedDrawings" class="item-container">
+      <div class="drawing-text-line-one">{{ cell.data.currentDrawing.name }}</div>
+      <div class="drawing-text-line-two">
+        <span class="image-container"><img src="assets/images/vector_png.png" /></span>
+        <span>{{ cell.data.newDrawing.name }}</span>
+      </div>
+    </div>
+  </div>
+</div>

@@ -304,7 +304,6 @@ describe('ProjectDataFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -327,14 +326,16 @@ describe('ProjectDataFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       pdfLocation: '',
       isUpgradeFieldFabBend: '',
       takeUp: '',
-      extraField: ''
+      extraField: '',
+      familyCategoryName: '',
+      leadOutLength: ''
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
 

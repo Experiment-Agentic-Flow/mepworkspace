@@ -1,20 +1,38 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LoadConnectionComponent } from './load-connection.component';
-import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
+import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
+import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('LoadConnectionComponent', () => {
   let component: LoadConnectionComponent;
   let fixture: ComponentFixture<LoadConnectionComponent>;
-  const loadFacadeStub = MockService(LoadFacade);
+  let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
+    availableOptions: [
+      { available: true, displayValue: "AcThreePhaseNeutral", value: ElectricalConnectionType.AcThreePhaseNeutral, notAvailableReason: "" },
+      { available: true, displayValue: "AcThreePhase", value: ElectricalConnectionType.AcThreePhase, notAvailableReason: "" },
+      { available: true, displayValue: "AcSinglePhaseNeutral", value: ElectricalConnectionType.AcSinglePhaseNeutral, notAvailableReason: "" }
+    ],
+    available: true,
+    notAvailableReason: ''
+  }
+
+  let loadFacade: Partial<LoadFacade> = {
+    connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
+    connectionTypeOptions$: of(connectionTypeOptions),
+  }
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LoadConnectionComponent],
+      imports: [LoadConnectionComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+        }),],
       providers: [
-        {provide: LoadFacade, useFactory: () => loadFacadeStub},
-         provideMockStore()
+        { provide: LoadFacade, useValue: loadFacade },
+        provideMockStore()
       ]
     }).compileComponents();
 
