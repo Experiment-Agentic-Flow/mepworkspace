@@ -24,10 +24,9 @@ import { MatListModule } from '@angular/material/list';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import {MatTableModule} from '@angular/material/table';
+import { MatTableModule } from '@angular/material/table';
 import { SupplyOverviewComponent } from './components/supply-overview/supply-overview.component';
 import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
-import { SupplyPhaseConductorSizingComponentSd } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing';
 import { SupplyVoltagedropSettingComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting.component';
 import { SupplyParallelSuppliesModusComponent } from './components/supply-parallel-supplies/supply-parallel-supplies';
 import { SupplyConnectionTypeComponent } from './components/supply-connection-type/supply-connection-type.component';
@@ -36,12 +35,7 @@ import { SupplySpecificPhaseComponent } from './components/supply-specific-phase
 export const supplyRoutes: Route[] = [
   {
     path: '',
-    // canActivate: [MepAuthenticateGuard],
-    // canDeactivate: [CanDeactivateGuard],
     component: SupplyComponent,
-    // resolve: {
-    //   SummaryResolverService,
-    // },
   },
 ];
 @NgModule({
@@ -68,7 +62,7 @@ export const supplyRoutes: Route[] = [
     SupplyConnectionTypeComponent,
     SupplySpecificPhaseComponent,
     SupplyConnectionVoltageComponent,
-    SupplyPhaseConductorSizingComponentSd,
+    SupplyPhaseConductorSizingComponent,
     SupplyVoltagedropSettingComponent,
     SupplyFaultLevelsComponent,
     SupplyVoltageComponent,
@@ -76,12 +70,11 @@ export const supplyRoutes: Route[] = [
     SupplyOverviewComponent,
   ],
   declarations: [
-    SupplyPhaseConductorSizingComponent,
     SupplyParallelSuppliesComponent,
     SupplySystemComponent,
     SupplyTnsystemComponent,
   ],
-  exports: [ SupplyComponent, ],
+  exports: [SupplyComponent,],
   providers: [
     {
       provide: MAT_RADIO_DEFAULT_OPTIONS,
@@ -90,4 +83,4 @@ export const supplyRoutes: Route[] = [
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class ElectricaldomainSupplyFeatureModule {}
+export class ElectricaldomainSupplyFeatureModule { }

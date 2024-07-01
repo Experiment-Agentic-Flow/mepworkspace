@@ -13,9 +13,9 @@ describe('SupplyPhaseConductorSizingComponent', () => {
       providers:[provideMockStore({})]
     }).compileComponents();
 
-    // fixture = TestBed.createComponent(SupplyPhaseConductorSizingComponent);
-    // component = fixture.componentInstance;
-    // fixture.detectChanges();
+    fixture = TestBed.createComponent(SupplyPhaseConductorSizingComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
   });
 
   it('should create', () => {
