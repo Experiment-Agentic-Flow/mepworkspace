@@ -156,38 +156,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 
-  //TODO: to be implemented
-  // describe('updateModel$', () => {
-  //   it('should dispatch updateModelSuccess', () => {
-  //     const serviceStub = TestBed.inject(ModelsService);
-  //     const psetResponse: TC.PSetResponse = <any>{
-  //       link: 'modelId',
-  //     };
-  //     const serviceResponse: TC.ServiceResponse<TC.PSetResponse> = <any>{
-  //       data: psetResponse,
-  //       response: <any>{ ok: true, status: 200, statusText: 'OK' },
-  //     };
-  //     const serviceSpy = spyOn(serviceStub, 'addOrUpdateModel').and.returnValue(of(serviceResponse));
-  //     actions = hot('-a-|', { a: ModelsActions.updateModel({ model }) });
-  //     const expected = hot('-a-|', {
-  //       a: ModelsActions.updateModelSuccess({ model }),
-  //     });
-  //     expect(effects.updateModel$).toBeObservable(expected);
-  //     expect(serviceSpy).toHaveBeenCalledTimes(1);
-  //   });
-
-  //   it('should emit an error action when there has been error updating model', () => {
-  //     actions = hot('a', { a: ModelsActions.updateModel({ model }) });
-
-  //     const serviceStub = TestBed.inject(ModelsService);
-  //     spyOn(serviceStub, 'addOrUpdateModel').and.returnValue(throwError('test-error'));
-
-  //     const subject: ModelsEffects = TestBed.inject(ModelsEffects);
-
-  //     subject.updateModel$.subscribe((result) => expect(result.type).toEqual(ModelsActions.updateModelError.type));
-  //   });
-  // });
-
   describe('deleteModel$', () => {
     it('should dispatch deleteModelSuccess', () => {
       const serviceStub = TestBed.inject(ModelsService);

@@ -147,30 +147,6 @@ describe('ModelsService', () => {
       expect(request.request.method).toEqual('DELETE');
     });
   });
-  // describe('add3DModelTakeoffItems', () => {
-  //   it('should add 3DModelTakeoffItems', () => {
-  //     const subject: ModelsService = TestBed.inject(ModelsService);
-  //     let model: AddModelDetails = {
-  //       id: 'id1',
-  //       name: '3DModel1',
-  //       thumbnailPath: 'mode1.png',
-  //       status: '1',
-  //       createdDate: '21/06/23',
-  //       estimateId: 'estimateId',
-  //       projectId: 'projectId',
-  //       customerId: 'customerId',
-  //       connectFileId: 'connectFileId',
-  //       itemTypes: ['other', 'beam', 'column'],
-  //       modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
-  //       groupProperties: ['Class,Tekla Common'],
-  //     };
-  //     subject.add3DModelTakeoffItems(model).subscribe();
-  //     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-  //     const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
-  //     const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
-  //     expect(request.request.method).toEqual('POST');
-  //   });
-  // });
 
   describe('loadModelProperties', () => {
     it('should load models properties', () => {
