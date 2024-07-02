@@ -1,10 +1,10 @@
 <ng-container *transloco="let t">
     <mep-electricaldomain-device header="{{t('common.protection.overcurrentProtectiveDevice')}}"
         [deviceType]=CircuitProtectionDeviceType.Ocpd [isDeviceMandatory]=ocpd.isMandatory
-        [device]=ocpd.protectiveDevice [useCase]="lvOcpdUseCase()">
+        [device]=ocpd.protectiveDevice [useCase]="lvOcpdUseCase">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.residualCurrentDevice')}}"
         [deviceType]=CircuitProtectionDeviceType.AddOnRcd [isDeviceMandatory]=false
-        [device]=rcd [useCase]="lvRcdUseCase()" [ocpdHasRcd]=ocpd.hasRcd>
+        [device]=rcd [useCase]="lvRcdUseCase" [ocpdHasRcd]=ocpd.hasRcd>
     </mep-electricaldomain-device>
 </ng-container>
