@@ -65,6 +65,7 @@ import {
   SharedUserInterfaceMepNavigationBreadcrumbsModule
 } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
+import { mobileNavigationConfig } from "./module-configs/mobile-navigation-config";
 
 @NgModule({
   declarations: [AppComponent],
@@ -88,7 +89,7 @@ import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoLocaleModule,
-    SharedApplicationNavigationFeatureModule,
+    SharedApplicationNavigationFeatureModule.forRoot(mobileNavigationConfig),
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),

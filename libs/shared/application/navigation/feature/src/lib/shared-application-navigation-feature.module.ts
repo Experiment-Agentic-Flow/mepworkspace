@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { ModuleWithProviders, NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceXngBreadcrumbModule } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
@@ -19,6 +19,7 @@ import { TopNavigationComponent } from './containers/top-navigation/top-navigati
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
+import { MobileNavigationConfig } from "./config/mobile-navigation-config";
 
 @NgModule({
   imports: [
@@ -56,4 +57,12 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
     UserSettingsMenuComponent,
   ],
 })
-export class SharedApplicationNavigationFeatureModule {}
+export class SharedApplicationNavigationFeatureModule {
+
+  static forRoot(config: MobileNavigationConfig): ModuleWithProviders<SharedApplicationNavigationFeatureModule> {
+    return {
+      ngModule: SharedApplicationNavigationFeatureModule,
+      providers: [{ provide: MobileNavigationConfig, useValue: config }],
+    };
+  }
+}
