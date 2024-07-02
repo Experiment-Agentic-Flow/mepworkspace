@@ -63,9 +63,7 @@ export class ModelsEffects {
       ofType(ModelsActions.modelsLoaded, ModelsActions.addModelSuccess, ModelsActions.deleteModelSuccess),
       withLatestFrom(this.modelsFacade.models$),
       switchMap(([_action, models]) => {
-        if (models.length > 0) {
-          return of(ModelsActions.loadColumnOptions({ estimateId: models[0].estimateId }));
-        }
+        return of(ModelsActions.loadColumnOptions({ estimateId: models[0]?.estimateId }));
       })
     )
   );
@@ -95,7 +93,7 @@ export class ModelsEffects {
       })
     )
   );
-  
+
   private modelProperties(modelId: string): Observable<string[]> {
     return this.modelsService.loadModelProperties(modelId).pipe(
       // use map to transform the properties array into a string array
