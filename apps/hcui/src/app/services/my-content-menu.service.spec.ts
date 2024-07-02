@@ -28,11 +28,6 @@ describe('MyContentMenuService', () => {
           id: 'menuItemLibrary',
         } as Menu;
       },
-      newFavorites: () => {
-        return {
-          id: 'menuNewFavorites',
-        } as Menu;
-      },
       companyWBS: () => {
         return {
           id: 'menuCompanyWBS',
@@ -134,8 +129,8 @@ describe('MyContentMenuService', () => {
     }));
   });
 
-  describe('Favorite List New UX', () => {
-    it('should contain the old favorite sub-menu in myContentManagement when TruEst_DEV_FavouritesNewUX feature flag is false', (done) => {
+  describe('Item Library', () => {
+    it('should contain the item library sub-menu in myContentManagement', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
@@ -147,10 +142,6 @@ describe('MyContentMenuService', () => {
       const trimbleLicense = {
         features: ['FEA-MEP-CRAFTTABLE'],
       } as TrimbleLicense;
-
-      licenseFacade.featureFlagData$ = of({
-        TruEst_DEV_FavouritesNewUX: false,
-      } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
 
       (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
@@ -158,63 +149,6 @@ describe('MyContentMenuService', () => {
       const subject = TestBed.inject(MyContentMenuService);
       subject.myContentManagement$.subscribe((result) => {
         expect(result).toEqual(expectedResult);
-        done();
-      });
-    });
-
-    it('should contain the new favorite sub-menu in myContentManagement when TruEst_DEV_FavouritesNewUX feature flag is true', (done) => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-
-      const expectedResult = {
-        id: 'menuMycontent',
-        items: [{ id: 'menuItemLibrary' }, { id: 'menuNewFavorites' }, { id: 'menuAssemblies' }],
-      } as Menu;
-
-      const trimbleLicense = {
-        features: ['FEA-MEP-CRAFTTABLE'],
-      } as TrimbleLicense;
-
-      licenseFacade.featureFlagData$ = of({
-        TruEst_DEV_FavouritesNewUX: true,
-      } as FeatureToggleData);
-      licenseFacade.license$ = of(trimbleLicense);
-
-      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
-
-      const subject = TestBed.inject(MyContentMenuService);
-      subject.myContentManagement$.subscribe((result) => {
-        expect(result).toEqual(expectedResult);
-        done();
-      });
-    });
-  });
-
-  describe('Item Library', () => {
-    it('should contain the item library sub-menu in myContentManagement', (done) => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      const regionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-
-      const expectedResult = {
-        id: 'menuMycontent',
-        items: [{ id: 'menuItemLibrary' }, { id: 'menuNewFavorites' }, { id: 'menuAssemblies' }],
-      } as Menu;
-
-      const trimbleLicense = {
-        features: ['FEA-MEP-CRAFTTABLE'],
-      } as TrimbleLicense;
-
-      licenseFacade.featureFlagData$ = of({
-        TruEst_DEV_FavouritesNewUX: true,
-      } as FeatureToggleData);
-      licenseFacade.license$ = of(trimbleLicense);
-
-      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
-
-      const subject = TestBed.inject(MyContentMenuService);
-      subject.myContentManagement$.subscribe((result) => {
-        expect(result).toEqual(expectedResult);
-        done();
       });
     });
   });
@@ -238,7 +172,7 @@ describe('MyContentMenuService', () => {
       } as FeatureToggleData);
       licenseFacade.license$ = of(trimbleLicense);
 
-     (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
+      (regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported as jasmine.Spy).and.returnValue(true);
 
       let result: Menu;
       const subject = TestBed.inject(MyContentMenuService);
