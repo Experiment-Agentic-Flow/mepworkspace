@@ -95,6 +95,35 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
     });
 
     [
+      { measureType: ItemMeasureType.Count, calculationBase: null, expectedCalculationBase: CalculationBaseType.Count},
+      { measureType: ItemMeasureType.Length, calculationBase: null, expectedCalculationBase: CalculationBaseType.Length},
+      { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count, expectedCalculationBase: CalculationBaseType.Count},
+      { measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Length, expectedCalculationBase: CalculationBaseType.Length},
+      { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Count, expectedCalculationBase: CalculationBaseType.Count},
+      { measureType: ItemMeasureType.Length, calculationBase: CalculationBaseType.Length, expectedCalculationBase: CalculationBaseType.Length},
+    ].forEach((testCase) => {
+      it('should fill the assembly items calculation base values', () => {
+        const items = <any>[
+          { 
+            measureType: testCase.measureType,
+            calculationBase: testCase.calculationBase,
+          }
+        ];
+
+        const result = assemblyTakeoffReducer(
+          state,
+          AssemblyAction.assemblyLoaded({
+            assembly: { assemblyType: AssemblyType.LengthAndCount, items: items } as Assembly,
+          })
+        );
+        expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
+        expect(result.assemblyItems[0]).toEqual(
+          jasmine.objectContaining({ measureType: testCase.measureType, calculationBase: testCase.expectedCalculationBase })
+        );
+      });
+    });
+
+    [
       { frequency: 5, measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count, quantity: 10, assemblyCount: 5, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 10},
       { frequency: 5, measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count, quantity: 10, assemblyCount: 0, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
       { frequency: 5, measureType: ItemMeasureType.Count, calculationBase: CalculationBaseType.Count, quantity: 10, assemblyCount: NaN, assemblyLength: 5, startingTotalQuantity: 25, expectedResult: 0},
@@ -853,6 +882,60 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
       expect(result.assemblyType).toEqual(AssemblyType.Length);
     });
 
+    it('should update assemblyType to length if all assembly items are absolute', () => {
+      const testState: AssemblyTakeoffState = {
+        ...state,
+        assemblyLength: 2,
+        assemblyCount: 1,
+        assemblyItems: [
+          <AssemblyItem>{
+            assemblyItemId: 'id1234',
+            calculationBase: CalculationBaseType.Count,
+            quantity: 6,
+            frequency: 2,
+            itemId: '1234',
+            totalQuantity: 1,
+          },
+          <AssemblyItem>{
+            assemblyItemId: 'id9101112',
+            calculationBase: CalculationBaseType.Absolute,
+            quantity: 3,
+            frequency: 2,
+            itemId: '9101112',
+            totalQuantity: 1.5,
+          },
+        ],
+        assemblyType: AssemblyType.LengthAndCount,
+      };
+
+      const result = assemblyTakeoffReducer(
+        testState,
+        AssemblyItemsAction.assemblyItemCalculationBaseChanged({ assemblyItemId: 'id1234', calculationBase: CalculationBaseType.Absolute })
+      );
+
+      expect(result.assemblyItems).toEqual([
+        <AssemblyItem>{
+          assemblyItemId: 'id1234',
+          calculationBase: CalculationBaseType.Absolute,
+          quantity: 6,
+          frequency: 1,
+          itemId: '1234',
+          totalQuantity: 6,
+          frequencyManuallyChanged: false,
+        },
+        <AssemblyItem>{
+          assemblyItemId: 'id9101112',
+          calculationBase: CalculationBaseType.Absolute,
+          quantity: 3,
+          frequency: 2,
+          itemId: '9101112',
+          totalQuantity: 1.5,
+        },
+      ]);
+      expect(result.assemblyType).toEqual(AssemblyType.Length);
+      expect(result.isAllAbsoluteAssembly).toEqual(true);
+    });
+
     it('should update assemblyType to count if all assembly items are count', () => {
       const testState: AssemblyTakeoffState = {
         ...state,
@@ -1117,23 +1200,33 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
         currentCalculationBase: CalculationBaseType.Length,
         itemMeasureType: ItemMeasureType.Count,
         assemblyType: AssemblyType.Length, isEditing: true, expectedCalculationBase: CalculationBaseType.Length,
-        calculationBase: CalculationBaseType.Length
+        calculationBase: CalculationBaseType.Length,
       },
       { currentCalculationBase: CalculationBaseType.Count,
         itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Count, isEditing: true, expectedCalculationBase: CalculationBaseType.Count,
-        calculationBase: CalculationBaseType.Count
+        calculationBase: CalculationBaseType.Count,
       },
       {
         currentCalculationBase: CalculationBaseType.Length,
         itemMeasureType: ItemMeasureType.Count,
         assemblyType: AssemblyType.Length, isRecommended: true, expectedCalculationBase: CalculationBaseType.Length,
-        calculationBase: CalculationBaseType.Length
+        calculationBase: CalculationBaseType.Length,
       },
       { currentCalculationBase: CalculationBaseType.Count,
         itemMeasureType: ItemMeasureType.Length,
         assemblyType: AssemblyType.Count, isRecommended: true, expectedCalculationBase: CalculationBaseType.Count,
-        calculationBase: CalculationBaseType.Count
+        calculationBase: CalculationBaseType.Count,
+      },
+      { currentCalculationBase: CalculationBaseType.Absolute,
+        itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isRecommended: true, expectedCalculationBase: CalculationBaseType.Count,
+        calculationBase: CalculationBaseType.Count,
+      },
+      { currentCalculationBase: CalculationBaseType.Absolute,
+        itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Length, isRecommended: true, expectedCalculationBase: CalculationBaseType.Length,
+        calculationBase: CalculationBaseType.Length,
       },
     ].forEach((test) => {
       it(`should add a custom item and change the item's measure type from '${test.itemMeasureType}' to '${test.assemblyType}'
@@ -1189,6 +1282,8 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
         ]);
         expect(result.assemblyType).toEqual(test.assemblyType);
         expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
+        // Doesn't matter what kind of item is added since it will be converted to the assembly type and there will be at least one assembly which is not absolute
+        expect(result.isAllAbsoluteAssembly).toEqual(false); 
       });
     });
 
@@ -1470,6 +1565,16 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
         calculationBase: CalculationBaseType.Count,
         assemblyType: AssemblyType.Count, isRecommended: true, expectedCalculationBase: CalculationBaseType.Count
       },
+      { currentCalculationBase: CalculationBaseType.Absolute,
+        itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Count, isRecommended: true, expectedCalculationBase: CalculationBaseType.Count,
+        calculationBase: CalculationBaseType.Count,
+      },
+      { currentCalculationBase: CalculationBaseType.Absolute,
+        itemMeasureType: ItemMeasureType.Length,
+        assemblyType: AssemblyType.Length, isRecommended: true, expectedCalculationBase: CalculationBaseType.Length,
+        calculationBase: CalculationBaseType.Length,
+      },
     ].forEach((test) => {
       it(`should add an assembly item and change the items calculation base from ${test.calculationBase} to ${test.assemblyType}
         and set the to match the assembly type when performing ${test.isEditing ? 'edit' : 'recommended'} takeoff that is linked`, () => {
@@ -1524,6 +1629,9 @@ describe('CT_AssemblyEnhancements - AssemblyTakeoffReducer ', () => {
         ]);
         expect(result.assemblyType).toEqual(test.assemblyType);
         expect(result.contentCatalog).toEqual(Catalog.EstimateAssembly);
+        // It doesn't matter what kind of item is added since it will be converted 
+        // to the assembly type and there will be at least one assembly which is not absolute
+        expect(result.isAllAbsoluteAssembly).toEqual(false); 
       });
     });
 

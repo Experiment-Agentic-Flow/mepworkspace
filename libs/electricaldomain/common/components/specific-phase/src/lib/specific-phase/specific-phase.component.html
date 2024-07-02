@@ -1,0 +1,15 @@
+<ng-container *ngIf="specificPhaseOptions !== null">
+    <div class="common-chips-container-section">
+        <label *transloco="let t" class="common-content-area-section-header-text">{{t('common.specificPhase.headerText')}}</label>
+    <mat-chip-list class="common-chips-section" *ngIf="specificPhaseOptions !== null">
+            <mat-chip id="spPhase_{{spOpt.value}}" class="common-chip"
+                    *ngFor="let spOpt of specificPhaseOptions" 
+                    [disabled]="!spOpt.available"
+                    disableRipple="true" 
+                    [highlighted]="spOpt.value === specificPhase" 
+                    (click)="onClickSpecificPhase(spOpt?.value)">
+                {{spOpt.displayValue}}
+            </mat-chip>
+        </mat-chip-list>
+    </div>
+</ng-container>
