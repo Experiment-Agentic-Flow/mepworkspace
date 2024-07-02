@@ -10,9 +10,9 @@
             <input class="add-models-checkbox-shared" type="checkbox" [checked]="selectedProperties.includes(property.id)"
               (change)="propertyChanged(property.id,$event)"
               [disabled]="(disableProperty && !selectedProperties.includes(property.id))" />
-            <div class="propertyTooltip">
+            <div class="propertyListItems-shared">
               <span>{{ property.name }}</span>
-              <span class="tooltiptext">{{ property.setName }}</span>
+              <span class="tooltipText-shared">{{ property.setName }}</span>
             </div>
           </label>
         </div>
