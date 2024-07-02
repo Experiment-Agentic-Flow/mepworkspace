@@ -32,7 +32,7 @@ interface LimitsPercentTable {
   templateUrl: './supply-voltagedrop-setting.component.html',
   standalone: true,
   imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule],
-  styleUrls: ['./supply-voltagedrop-setting.scss', '../../../../../../common/styles/common.styles.scss'],
+  styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
