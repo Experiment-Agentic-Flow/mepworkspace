@@ -3,9 +3,10 @@ import { ReportService } from '../../services/report.service';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule, PowerBIReportEmbedComponent } from 'powerbi-client-angular';
-import { take } from 'rxjs';
+import { combineLatest, filter, take } from 'rxjs';
 import { CommonModule } from '@angular/common';
-
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-reports',
@@ -25,21 +26,34 @@ export class ReportsComponent implements OnInit {
     type: 'report',
     embedUrl: '',
     tokenType: pbi.models.TokenType.Embed,
-    accessToken: '',    
-    id: '',     
+    accessToken: '',
+    id: '',
   };
+  parametersValue: IPaginatedReportParameter[] = [];
 
   @ViewChild(PowerBIReportEmbedComponent)
   reportObj!: PowerBIReportEmbedComponent;
-  constructor(public reportService: ReportService) {
+  constructor(public reportService: ReportService, public estimatesApi: EstimatesApi, public authenticateApi: AuthenticateApi) {
 
   }
 
   ngOnInit(): void {
-    this.embedReport();
+    combineLatest([this.estimatesApi.selectedEstimate$, this.authenticateApi.accessToken$])
+      .pipe(
+        filter(([selectedEstimate, accessToken]) => !!selectedEstimate && !!accessToken),
+        take(1))
+      .subscribe(([selectedEstimate, accessToken]) => {
+        this.parametersValue = [
+          { name: 'EstimateId', value: selectedEstimate.id },
+          { name: 'AccessToken', value: accessToken },
+          { name: 'EstimateName', value: selectedEstimate.name },
+        ];
+
+        this.embedReport();
+      });
   }
 
-  private embedReport() {  
+  private embedReport() {
     this.reportService.getQuotationEmbedConfig('QuotationReport').pipe(take(1)).subscribe((response) => {
       this.reportConfig = {
         ...this.reportConfig,
@@ -50,12 +64,6 @@ export class ReportsComponent implements OnInit {
       };
     });
   }
-
-  parametersValue: IPaginatedReportParameter[] = [
-    { name: 'EstimateId', value: '7d3c3106-3b2d-4179-96e7-5527b45f0825' },
-    { name: 'AccessToken', value: 'eyJ...' }, 
-    { name: 'EstimateName', value: 'Estimate 1' },   
-  ];
 
 }
 
