@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {MockService} from 'ng-mocks';
+import { MockService } from 'ng-mocks';
 import { SupplyComponent } from './supply.component';
 import { SupplyEntity, SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -28,8 +28,8 @@ describe('SupplyComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [SupplyComponent, RouterModule.forRoot([]), BrowserAnimationsModule],
-      providers: [{provide: SupplyFacade, useValue: supplyFacade}, provideMockStore<SupplyEntity>()]
-      
+      providers: [{ provide: SupplyFacade, useValue: supplyFacade }, provideMockStore<SupplyEntity>()]
+
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyComponent);

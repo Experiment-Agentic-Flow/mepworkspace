@@ -3,7 +3,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyVoltageComponent } from './supply-voltage.component';
 import { SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { dummyNumberOpts } from '../../../test';
 
 describe('SupplyVoltageComponent', () => {
