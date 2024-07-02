@@ -30,6 +30,10 @@
                         </div>
                     </div>
                 </div>
+
+                <div *ngIf="rcdCannotBeSelected()" class="device-warning-container">
+                    <label class="device-warning-text" [innerHTML]="t('common.device.rcdCannotBeSelected')"></label>
+                </div>
             </div>
         </ng-container>
     </div>
