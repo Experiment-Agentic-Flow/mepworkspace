@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';
@@ -9,16 +9,13 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 defineCustomElements();
 
-const SINGLE_SUPPLY_MODE = "Single Supply";
-const PARALLEL_SUPPLY_MODE = "Parallel Supply";
-
 @Component({
   selector: 'mep-supply-parallel-supplies',
   templateUrl: './supply-parallel-supplies.component.html',
   styleUrls: ['./supply-parallel-supplies.component.scss'],
   standalone: true,
   imports: [CommonModule, FormsModule],
-  schemas:[CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyParallelSuppliesComponent implements OnInit {
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
@@ -26,23 +23,23 @@ export class SupplyParallelSuppliesComponent implements OnInit {
     this.parallelMode = "";
     this.numberInParallel$ = supplyFacade.fetchedNumberInParallel$;
     this.numberInParallelOptions$ = supplyFacade.fetchedNumberInParallelOptions$;
-this.numberInParallel = 0;
+    this.numberInParallel = 0;
 
   }
 
-//   @Input() numberInParallel: number | undefined;
-numberInParallel$: Observable<number|undefined>;
+  //   @Input() numberInParallel: number | undefined;
+  numberInParallel$: Observable<number | undefined>;
 
-//   @Input() numberInParallelOptions: NumberOptions | undefined;
-numberInParallelOptions$: Observable<NumberOptions|undefined>;
+  //   @Input() numberInParallelOptions: NumberOptions | undefined;
+  numberInParallelOptions$: Observable<NumberOptions | undefined>;
 
-numberInParallel: number;
+  numberInParallel: number;
 
   @Output() isValid = new EventEmitter();
 
-  isSingleSupplyParallelMode : boolean;
+  isSingleSupplyParallelMode: boolean;
 
-  parallelMode : string;
+  parallelMode: string;
 
   ngOnInit(): void {
     this.numberInParallel$ = this.supplyFacade.fetchedNumberInParallel$;
@@ -51,30 +48,30 @@ numberInParallel: number;
 
   }
 
-onAddParallelSupply() : void{
+  onAddParallelSupply(): void {
     this.numberInParallel += 1;
-    if(!this.isNoInParallelValid()){
+    if (!this.isNoInParallelValid()) {
       this.numberInParallel = 20;
-    } 
-    this.store.dispatch(setNumberInParallel({numberInParallel: this.numberInParallel}));
-}
+    }
+    this.store.dispatch(setNumberInParallel({ numberInParallel: this.numberInParallel }));
+  }
 
-onRemoveParallelSupply() : void {
+  onRemoveParallelSupply(): void {
     this.numberInParallel -= 1
-    if(!this.isNoInParallelValid()){
+    if (!this.isNoInParallelValid()) {
       this.numberInParallel = 0;
     }
 
-    this.store.dispatch(setNumberInParallel({numberInParallel: this.numberInParallel}));
-}
-
-onUpdateParallelSupply() : void {
-  if(this.isNoInParallelValid()){
-    this.store.dispatch(setNumberInParallel({numberInParallel: this.numberInParallel}));
+    this.store.dispatch(setNumberInParallel({ numberInParallel: this.numberInParallel }));
   }
-}
 
-isNoInParallelValid(): boolean {
-  return this.numberInParallel !== null && this.numberInParallel >= 0 && this.numberInParallel <= 20;
-}
+  onUpdateParallelSupply(): void {
+    if (this.isNoInParallelValid()) {
+      this.store.dispatch(setNumberInParallel({ numberInParallel: this.numberInParallel }));
+    }
+  }
+
+  isNoInParallelValid(): boolean {
+    return this.numberInParallel !== null && this.numberInParallel >= 0 && this.numberInParallel <= 20;
+  }
 }

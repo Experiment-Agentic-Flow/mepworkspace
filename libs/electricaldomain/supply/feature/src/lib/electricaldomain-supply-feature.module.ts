@@ -1,37 +1,7 @@
-import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { RouterModule, Route } from '@angular/router';
+import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { SupplyComponent } from './components/supply/supply.component';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatRadioModule, MAT_RADIO_DEFAULT_OPTIONS } from '@angular/material/radio';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
-
-import { SupplyVoltageComponent } from './components/supply-voltage/supply-voltage.component';
-import { SupplyPhaseConductorSizingComponent } from './components/supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
-import { SupplyParallelSuppliesComponent } from './components/supply-parallel-supplies/supply-parallel-supplies.component';
-import { SupplyFaultLevelsComponent } from './components/supply-fault-levels/supply-fault-levels.component';
-import { MatToolbarModule } from '@angular/material/toolbar';
-import { MatButtonModule } from '@angular/material/button';
-import { MatSidenavModule } from '@angular/material/sidenav';
-import { MatListModule } from '@angular/material/list';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatTableModule } from '@angular/material/table';
-import { SupplyOverviewComponent } from './components/supply-overview/supply-overview.component';
-import { SupplyConnectionVoltageComponent } from './components/supply-connection-voltage/supply-connection-voltage.component';
-import { SupplyVoltagedropSettingComponent } from './components/supply-voltagedropsetting/supply-voltagedrop-setting.component';
-import { SupplyConnectionTypeComponent } from './components/supply-connection-type/supply-connection-type.component';
-import { SupplySpecificPhaseComponent } from './components/supply-specific-phase/supply-specific-phase.component';
 
 @NgModule({
-  imports: [
-    CommonModule,
-
-  ],
+  imports: [ CommonModule ],
 })
 export class ElectricaldomainSupplyFeatureModule { }

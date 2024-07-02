@@ -1,5 +1,6 @@
 @import '../../../../../../common/styles/common.styles.scss';
-.faultlevels-container{
+
+.faultlevels-container {
     display: flex;
     padding: 16px 20px;
     flex-direction: column;
@@ -20,13 +21,11 @@
 
 .system-network-header {
     color: var(--neutral-gray-8, #464B52);
-    /* Button/Button 2 */
     font-family: 'Open Sans', sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 600;
     line-height: 16px;
-    /* 114.286% */
     letter-spacing: 0.021px;
 }
 
@@ -51,15 +50,12 @@
 }
 
 .system-network-type-chip:active {
-
     background: transparent !important;
 }
 
 .style-outline:hover,
 .modus-chip:hover,
 .system-network-type-chip:hover {
-    // color: pink;
-    // background-color: #5aaeeb !important;
     border-radius: 9999px;
     border: 1px solid var(--blue-blue-light, #217CBB) !important;
     background: var(--blue-blue-pale, #DCEDF9) !important;
@@ -94,7 +90,6 @@
     min-height: 396px;
     flex-direction: column;
     align-items: flex-start;
-
     border-radius: 8px;
     border: 1px dashed var(--neutral-gray-0, #E0E1E9);
 }
@@ -105,7 +100,6 @@
     align-items: center;
     gap: 16px;
     align-self: stretch;
-
 }
 
 .faultlevelheader {
@@ -121,7 +115,6 @@
     justify-content: center;
     align-items: center;
     gap: 8px;
-
     border-radius: 2px;
 }
 
@@ -139,7 +132,6 @@
     align-items: flex-start;
     flex: 1 0 0;
     align-self: stretch;
-
     border-radius: 2px;
 }
 
@@ -151,7 +143,6 @@
     gap: 8px;
     flex: 1 0 0;
     align-self: stretch;
-
     border-radius: 2px;
 }
 
@@ -181,7 +172,6 @@
     padding: 7px 8px;
     align-items: center;
     gap: 8px;
-
     border-radius: 2px;
     border: 1px solid var(--neutral-gray-0, #E0E1E9);
     background: var(--neutral-white, #FFF);
@@ -195,15 +185,12 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-
     border-radius: 4px;
 }
 
 .resreacinput {
     flex: 1 0 0;
-
     color: var(--neutral-gray-2, #B7B9C3);
-
     /* Standard/Small Body */
     font-family: 'Open Sans', sans-serif;
     font-size: 12px;
@@ -222,7 +209,6 @@
     gap: 8px;
     flex: 1 0 0;
     align-self: stretch;
-
     border-radius: 2px;
 }
 
@@ -232,7 +218,6 @@
     flex-direction: column;
     align-items: flex-start;
     align-self: stretch;
-
     border-radius: 16px;
 }
 

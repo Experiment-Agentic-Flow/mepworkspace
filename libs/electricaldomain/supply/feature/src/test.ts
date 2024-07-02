@@ -27,7 +27,7 @@ export const dummyNumberOpts: NumberOptions = {
 let supply: ViewSupply = {
     phaseFaultLevels: { faultCurrent: 0.01, powerFactor: 0.95, re: 0.2, xe: 0.08, ze: 0.23 },
     earthFaultLevels: { faultCurrent: 0.01, powerFactor: 0.95, re: 0.2, xe: 0.08, ze: 0.23 },
-    voltageDropSettings: {addAdditionalDropAllowance: false, limitsPercent: 5, supplyType: VoltageDropSupplyType.Private, voltageDropMode: VoltageDropMode.Standard}
+    voltageDropSettings: { addAdditionalDropAllowance: false, limitsPercent: 5, supplyType: VoltageDropSupplyType.Private, voltageDropMode: VoltageDropMode.Standard }
 }
 
 let faultLevelOpts: FaultLevelOptions = {
@@ -38,13 +38,13 @@ let faultLevelOpts: FaultLevelOptions = {
     ze: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 1, maxValueInclusive: true, minValue: 0.02, minValueInclusive: true, notAvailableReason: '' },
 }
 
-let voltageDropSettingsOpts : VoltageDropSettingsOptions = {
-    addAdditionalDropAllowance: {available: true, notAvailableReason: ''},
+let voltageDropSettingsOpts: VoltageDropSettingsOptions = {
+    addAdditionalDropAllowance: { available: true, notAvailableReason: '' },
     limitsPercent: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 100, maxValueInclusive: true, minValue: 1, minValueInclusive: true, notAvailableReason: '' },
     minVoltageDropLimits: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 400, maxValueInclusive: true, minValue: 10, minValueInclusive: true, notAvailableReason: '' },
-    supplyType : {available: true, availableOptions: [], notAvailableReason: ''},
+    supplyType: { available: true, availableOptions: [], notAvailableReason: '' },
     voltageDropLimits: { additionalInfo: '', available: true, decimalPlaces: 2, maxValue: 400, maxValueInclusive: true, minValue: 10, minValueInclusive: true, notAvailableReason: '' },
-    voltageDropMode: {available: true, availableOptions: [], notAvailableReason: ''}
+    voltageDropMode: { available: true, availableOptions: [], notAvailableReason: '' }
 }
 
 export const supplyFacade: Partial<SupplyFacade> = {}
