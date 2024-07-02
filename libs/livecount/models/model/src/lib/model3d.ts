@@ -24,7 +24,6 @@ export const MODEL_3D_ACCEPTED_FILE_EXTENSIONS = ['ifc', 'skp', 'rvt', 'tekla'];
 
 export interface add3DModelTakeoffItemsInput {
   id: string;
-  instanceId: string;
   referenceId: string;
   modelVersionId: string;
   connectFileId: string;

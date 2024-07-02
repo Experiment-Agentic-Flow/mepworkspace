@@ -63,7 +63,9 @@ export class ModelsService {
 
   private add3DModelTakeoffItemsInput(model3D: AddModelDetails): add3DModelTakeoffItemsInput {
     let model3DInput: add3DModelTakeoffItemsInput = {
-      instanceId: model3D.id,
+      id: model3D.id,
+      status: model3D.status,
+      connectFileId: model3D.connectFileId,
       referenceId: model3D.connectFileId,
       modelVersionId: model3D.versionId,
       estimateId: model3D.estimateId,
@@ -73,9 +75,6 @@ export class ModelsService {
       modelProperties: model3D.modelProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
-      id: model3D.id,
-      status: model3D.status,
-      connectFileId: model3D.connectFileId,
     };
     return model3DInput;
   }
