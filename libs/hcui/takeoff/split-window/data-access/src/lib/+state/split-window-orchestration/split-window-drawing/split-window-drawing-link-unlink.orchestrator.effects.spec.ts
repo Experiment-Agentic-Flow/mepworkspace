@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';
+import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './split-window-drawing-link-unlink.orchestrator.effects';
 
 describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
@@ -21,27 +21,17 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncLinkedAnnotationGroup$', () => {
+  describe('annotationGroupLinked$', () => {
     it('should return linkLineItemAnnotationCompleted', () => {
-      const linkItem = {
-        estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
-        itemDescription: 'itemDescription',
-      };
-
       actions$ = hot('a', {
-        a: AnnotationCommands.syncLinkedAnnotationGroup(
-          linkItem.estimateLineItemId,
-          linkItem.annotationGroupId,
-          linkItem.itemDescription
-        ),
+        a: AnnotationEvents.annotationGroupLinked(),          
       });
 
       const expected = hot('a', {
-        a: SplitWindowDrawingActions.linkLineItemAnnotationCompleted(),
+        a: SplitWindowActions.linkLineItemAnnotationCompleted(),
       });
 
-      expect(effects.syncLinkedAnnotationGroup$).toBeObservable(expected);
+      expect(effects.annotationGroupLinked$).toBeObservable(expected);
     });
   });
 });

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -10,7 +10,7 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import * as SpliWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import * as SpliWindowDrawingActions from '../split-window-drawing.actions';
+import { SplitWindowActions } from '../split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
 
@@ -107,18 +107,17 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
     });
   });
 
-  describe('syncDeletedAnnotationGroup$', () => {
-    it('should call SpliWindowDrawingActions.deleteTakeoffCompleted', () => {
-      const deletedAnnotationGroupId = 'test-id';
+  describe('annotationGroupDeleted$', () => {
+    it('should call deleteTakeoffCompleted from SplitWindowActions', () => {      
       actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
+        a: AnnotationEvents.annotationGroupDeleted(),
       });
 
       const expected = hot('a', {
-        a: SpliWindowDrawingActions.deleteTakeoffCompleted(),
+        a: SplitWindowActions.deleteTakeoffCompleted(),
       });
 
-      expect(effects.syncDeletedAnnotationGroup$).toBeObservable(expected);
+      expect(effects.annotationGroupDeleted$).toBeObservable(expected);
     });
   });
 

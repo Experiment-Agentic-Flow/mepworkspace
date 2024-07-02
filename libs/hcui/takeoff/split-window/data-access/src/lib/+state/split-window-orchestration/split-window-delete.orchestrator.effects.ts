@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -8,7 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import * as SplitWindowDrawingActions from '../split-window-drawing.actions';
+import { SplitWindowActions } from '../split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 
 @Injectable()
@@ -49,11 +49,11 @@ export class SplitWindowDeleteOrchestratorEffects {
     { dispatch: false }
   );
 
-  syncDeletedAnnotationGroup$ = createEffect(() =>
+  annotationGroupDeleted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationCommands.syncDeletedAnnotationGroup),
+      ofType(AnnotationEvents.annotationGroupDeleted),
       map(() => {
-        return SplitWindowDrawingActions.deleteTakeoffCompleted();
+        return SplitWindowActions.deleteTakeoffCompleted();
       })
     )
   );
