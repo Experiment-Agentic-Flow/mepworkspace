@@ -56,6 +56,7 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
+
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -126,6 +127,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_DEV_Typicals: boolean;
   TruEst_LC_RealignDrawings: boolean;
+  LC_AllJobsPage: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -196,4 +198,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_LC_DrawingVersioningSaga: false,
   TruEst_DEV_Typicals: false,
   TruEst_LC_RealignDrawings: false,
+  LC_AllJobsPage: false,
 };
