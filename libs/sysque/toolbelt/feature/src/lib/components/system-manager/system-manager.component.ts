@@ -661,7 +661,7 @@ export class SystemManagerComponent implements OnInit {
     const result = this.systemManagerFacade.saveReorderedSystems(systems);
     if (result === SystemOptionsReturnCodes.Success) {
       this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
-      // If the reorder was successfull, the local storage will be updated
+      // If the reorder was successful, the local storage will be updated
       localStorage.removeItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS);
       localStorage.setItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS, 'true');
       // All the systems will be unselected
@@ -681,7 +681,7 @@ export class SystemManagerComponent implements OnInit {
     switch (event.key) {
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
-        // If the import/create was successfull, the visible and invisible systems will be updated
+        // If the import/create was successful, the visible and invisible systems will be updated
         this.getVisibleInvisibleSystems();
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:
