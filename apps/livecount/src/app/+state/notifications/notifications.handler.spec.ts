@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -464,6 +464,54 @@ describe('NotificationsHandler', () => {
     });
 
     describe('updateJob', () => {
+      it('should not update job if id for update does not match the selectedEstimateId because selectedEstimate has not yet been set in state', () => {
+        const selectedEstimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.selectedEstimate$ = of(selectedEstimate);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'updated_job_id',
+            name: 'updated_job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).not.toHaveBeenCalled();
+        expect(estimatesFacade.updateMeasurementAndIndustry).not.toHaveBeenCalled();             
+      });
+
+      it('should update job if id for update does match the selectedEstimateId because selectedEstimate has been set in state', () => {
+        const selectedEstimate = {
+          id: 'job_id',
+          name: 'job_name',
+          industry: DiscriminatorIndustry.Electrical,
+          measurementSystem: MeasurementSystem.UsScale,
+        } as Estimate;
+
+        estimatesFacade.selectedEstimate$ = of(selectedEstimate);
+
+        notificationsHandler.handle({
+          action: NOTIFICATION_COMMANDS.updateJob,
+          actionParams: {
+            id: 'job_id',
+            name: 'updated_job_name',
+            industry: 'Electrical',
+            systemOfMeasurement: 'Imperial',
+          },
+        });
+
+        expect(estimatesFacade.editEstimate).toHaveBeenCalled();
+        expect(estimatesFacade.updateMeasurementAndIndustry).not.toHaveBeenCalled();           
+      });
+
       it('should update pending for Measurement and Industry if the job is not found', () => {
         estimatesFacade.selectedEstimate$ = of(null);
 
