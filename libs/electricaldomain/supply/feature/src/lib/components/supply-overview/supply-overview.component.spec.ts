@@ -9,7 +9,7 @@ describe('SupplyOverviewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SupplyOverviewComponent],
+      imports: [SupplyOverviewComponent],
       providers:[provideMockStore({}), SupplyFacade]
     }).compileComponents();
 

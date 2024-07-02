@@ -37,7 +37,6 @@ export interface IFeatureToggle {
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -106,7 +105,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   LiveCount_Models: boolean;
-  TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -177,7 +175,6 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_LC_OrganizeDrawings: false,
   LiveCount_Models: false,
-  TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
