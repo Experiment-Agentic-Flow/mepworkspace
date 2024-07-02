@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
+import { CurrentDrawing, VersionDrawingsLinkComponent } from './version-drawings-link.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
@@ -145,9 +145,10 @@ describe('VersionDrawingsLinkComponent', () => {
       and remove the current drawing from the list to pick from and remove the new drawing from the list to pick from `, () => {
       createComponent(); 
       const arrowRight = '\u2B9E';      
-      const selectedCurrentDrawing = <any>{id:'1234', name: '1234'};
+      const selectedCurrentDrawing = <any>{id:'1234', name: '1234', removed: false};
       const newDrawingSelected = <any>{id:'5678', name: '5678', showLinkButton: false};
-      component.selectedDrawings = [selectedCurrentDrawing]; 
+      component.allCurrentDrawings = [selectedCurrentDrawing]; 
+      component.availableCurrentDrawings = [...component.allCurrentDrawings]; 
       component.availableNewDrawings = [newDrawingSelected];
       component.selectedCurrentDrawing = selectedCurrentDrawing
       component.selectedLinkedDrawings = [];
@@ -157,13 +158,13 @@ describe('VersionDrawingsLinkComponent', () => {
 
       expect(component.selectedLinkedDrawings).toEqual(
         [{
-          currentDrawing: <any>{id:'1234', name: '1234'},
+          currentDrawing: <any>{id:'1234', name: '1234', removed: true},
           newDrawing: <any>{id:'5678', name: '5678', showLinkButton: false},
           drawingNamesTooltip: selectedCurrentDrawing.name + '  ' + arrowRight + '  ' + newDrawingSelected.name,
           showUnlinkButton: false 
         }]
       );
-      expect(component.selectedDrawings).toEqual([]);
+      expect(component.availableCurrentDrawings).toEqual([]);
       expect(component.availableNewDrawings).toEqual([]);
       expect(component.selectedCurrentDrawing).toBeNull();
       expect(component.drawingsSelectedQuantity).toEqual("1");
@@ -175,7 +176,7 @@ describe('VersionDrawingsLinkComponent', () => {
         { id: '1' }, 
         { id: '2' }, 
         { id: '3' }, 
-      ] as Drawing[];
+      ] as CurrentDrawing[];
 
       let drawing = component.getDrawingByIndex(drawings, 0);
       expect(drawing.id).toBe('1');
@@ -191,11 +192,11 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('onUnlinkDrawingsClicked', () => {
     it('should return the linked drawings to where they came from', () => {
       createComponent();
-      let selectedDrawings  = [
-        { id: '1' }, 
-        { id: '2' }, 
-        { id: '3' }, 
-      ] as Drawing[];
+      let allCurrentDrawings  = [
+        { id: '1', removed: false }, 
+        { id: '2', removed: false }, 
+        { id: '3', removed: true }, 
+      ] as CurrentDrawing[];
       let availableNewDrawings  = [
         { id: '5', showLinkButton: false }, 
         { id: '6', showLinkButton: false }, 
@@ -203,20 +204,21 @@ describe('VersionDrawingsLinkComponent', () => {
       ] as ExtendedDrawing[];
 
       let linkedDrawingItem: LinkedDrawingItem = {
-        currentDrawing: selectedDrawings[2],
+        currentDrawing: allCurrentDrawings[2],
         newDrawing: availableNewDrawings[2],
         drawingNamesTooltip: '',
         showUnlinkButton: true
       };
 
-      component.selectedDrawings = [selectedDrawings[0], selectedDrawings[1]];
+      component.allCurrentDrawings = [...allCurrentDrawings];
+      component.availableCurrentDrawings = component.allCurrentDrawings.filter(d => !d.removed);
       component.availableNewDrawings = [availableNewDrawings[0], availableNewDrawings[1]];
       component.selectedLinkedDrawings = [ linkedDrawingItem ];
       
       component.onUnlinkDrawingsClicked(linkedDrawingItem);
 
-      expect(component.selectedDrawings.length).toBe(3);
-      expect(component.selectedDrawings[2].id).toBe('3');
+      expect(component.availableCurrentDrawings.length).toBe(3);
+      expect(component.availableCurrentDrawings[2].id).toBe('3');
       expect(component.availableNewDrawings.length).toBe(3);
       expect(component.availableNewDrawings[2].id).toBe('7');
       expect(component.selectedLinkedDrawings.length).toBe(0);
