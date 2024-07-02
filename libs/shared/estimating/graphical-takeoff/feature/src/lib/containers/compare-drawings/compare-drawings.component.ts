@@ -17,6 +17,7 @@ import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -49,6 +50,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   featureDrawingVersioningSagaEnabled = false;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
 
+  userId: string;
+
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
@@ -57,7 +60,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     public snackbarService: DrawingCompareSnackbarService,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private drawingsApi: DrawingsApi
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
@@ -120,6 +124,10 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
               : this.snackbarService.toggleManualAlignSuccess(true);
           }
         }
+      });
+      this.stateService.userId$.subscribe(userId => {
+        this.userId = userId;
+        this.drawingsApi.createVersionDrawingHubConnection(this.drawingCompareConfig.originalDrawing.id, userId);
       });
   }
 
@@ -467,5 +475,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.drawingsApi.disconnectVersionDrawingHub(this.drawingCompareConfig.originalDrawing.id, this.userId);
   }
 }

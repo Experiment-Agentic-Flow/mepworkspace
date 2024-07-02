@@ -11,6 +11,7 @@ import {
 } from './+state/unsynced-drawings.reducer';
 import { DrawingsApiService } from './api-services/drawings-api.service';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { VersionDrawingsEffects } from './+state/version-drawings.effects';
 
 @NgModule({
   imports: [
@@ -19,7 +20,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
     StoreModule.forFeature(UNSYNCED_DRAWINGS_FEATURE_KEY, unSyncedDrawingsReducer, {
       initialState: initialUnSyncedDrawingsState,
     }),
-    EffectsModule.forFeature([DrawingsEffects]),
+    EffectsModule.forFeature([DrawingsEffects, VersionDrawingsEffects]),
   ],
   providers: [{ provide: DrawingsApi, useExisting: DrawingsApiService }]
 })

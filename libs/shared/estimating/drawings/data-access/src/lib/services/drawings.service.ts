@@ -11,6 +11,7 @@ import {
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { Guid } from 'guid-typescript';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -88,6 +89,7 @@ export class DrawingsService {
 
     return this.httpClient.post(`${this.drawingsBaseUri}/drawing/drawingcompare/orchestrate`, 
         { 
+          correlationId: Guid.create().toString(),
           originalDrawingId: originalDrawingId, 
           revisedDrawingId: revisedDrawingId, 
           transformMatrix: matrixAsString
