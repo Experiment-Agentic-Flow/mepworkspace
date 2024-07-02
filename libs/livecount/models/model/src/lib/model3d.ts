@@ -1,3 +1,5 @@
+import { QuantityMappingDetail } from "./add-model-details";
+
 export interface Model3D {
   id: string;
   projectId?: string;
@@ -29,4 +31,5 @@ export interface add3DModelTakeoffItemsInput {
   groupProperties:string[];
   itemTypes :string[];
   modelProperties:string[];
+  quantityMappings: QuantityMappingDetail[];
 }
