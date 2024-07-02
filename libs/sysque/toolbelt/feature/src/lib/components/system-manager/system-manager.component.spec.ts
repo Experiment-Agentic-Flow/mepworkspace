@@ -66,8 +66,12 @@ describe('SystemManagerComponent', () => {
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
     // Arrange
     const response: SystemInfo[] = [
-      { id: '1', name: 'System 1', systemShape: 'test', unitType: 'test', inVisibility: 'true', isHangerEnabled: false, isClearance: false },
-      { id: '2', name: 'System 2', systemShape: 'test', unitType: 'test', inVisibility: 'true', isHangerEnabled: false, isClearance: false },
+      { id: '1', name: 'System 1', systemShape: 'test', unitType: 'test', inVisibility: 'false', isHangerEnabled: false, isClearance: false },
+      { id: '2', name: 'System 2', systemShape: 'test', unitType: 'test', inVisibility: 'false', isHangerEnabled: false, isClearance: false },
+    ];
+    const result: SystemManagerRowVm[] = [
+      { label: 'System 1', order: '1', switchValue: false, index: '0', shape: 'test' },
+      { label: 'System 2', order: '2', switchValue: false, index: '1', shape: 'test' },
     ];
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems').mockReturnValue(of(response));
 
@@ -76,10 +80,7 @@ describe('SystemManagerComponent', () => {
 
     // Assert
     expect(spy).toHaveBeenCalled();
-    expect(component.visibleInvisibleSystems).toEqual([
-      { index: '0', label: 'System 1', order: 1, shape: 'test', switchValue: false },
-      { index: '1', label: 'System 2', order: 2, shape: 'test', switchValue: false },
-    ]);
+    expect(component.visibleInvisibleSystems).toEqual(result);
   });
 
   it('should set title to "All Systems" and specificItems to false when item name is "All Systems"', () => {
@@ -1549,7 +1550,7 @@ describe('SystemManagerComponent', () => {
 
     // Assert
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
-      GlobalConstants.CREATE_SYSTEM_NAME_DIALOG,
+      "dialog/create-system-dialog",
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );
