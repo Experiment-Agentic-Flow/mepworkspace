@@ -3,7 +3,8 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ModelsActions from './models.actions';
 import { ModelsService } from '../services/models.service';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
+import { Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from './models.facade';
 
 @Injectable()
@@ -93,21 +94,23 @@ export class ModelsEffects {
       })
     )
   );
-
-  private modelProperties(modelId: string): Observable<string[]> {
+  private modelProperties(modelId: string): Observable<PropertyInfo[]> {
     return this.modelsService.loadModelProperties(modelId).pipe(
-      // use map to transform the properties array into a string array
-      map((properties) => {
-        let propertiesNames: string[] = [];
-        properties.items.forEach((psets) => {
-          psets.props.forEach((property) => {
-            let value = property.name + ',' + psets.name;
-            if (!propertiesNames.includes(value)) {
-              propertiesNames.push(value);
+      map((psetDefinition) => {
+        let properties: PropertyInfo[] = [];
+        psetDefinition.items.forEach((pset) => {
+          pset.props.forEach((prop) => {
+            let id = prop.name + ',' + pset.name;
+            let propName = prop.name;
+            let setName = pset.name;
+            let type = prop.type;
+            let property: PropertyInfo = { id: id, name: propName, setName: setName, type: type };
+            if (!properties.some(item => item.id === property.id)) {
+              properties.push(property);
             }
           });
         });
-        return propertiesNames;
+        return properties;
       })
     );
   }

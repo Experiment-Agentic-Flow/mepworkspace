@@ -8,6 +8,7 @@ import { AddModelDetails, ColumnOptions, Model3D } from '@hcworkspace/livecount/
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { Column } from '@trimble-oss/modus-web-components/loader';
+import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
@@ -57,8 +58,9 @@ describe('ModelsService', () => {
         customerId: 'customerId',
         connectFileId: 'connectFileId',
         itemTypes: ['other', 'beam', 'column'],
-        modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
+        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupProperties: ['Class,Tekla Common'],
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
       };
       subject.addModelAndTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -145,6 +147,31 @@ describe('ModelsService', () => {
         `${model3DQuantityTakeoffURI}/Connect3DModel/${model.id}/${model.estimateId}`
       );
       expect(request.request.method).toEqual('DELETE');
+    });
+  });
+  describe('add3DModelTakeoffItems', () => {
+    it('should add 3DModelTakeoffItems', () => {
+      const subject: ModelsService = TestBed.inject(ModelsService);
+      let model: AddModelDetails = {
+        id: 'id1',
+        name: '3DModel1',
+        thumbnailPath: 'mode1.png',
+        status: '1',
+        createdDate: '21/06/23',
+        estimateId: 'estimateId',
+        projectId: 'projectId',
+        customerId: 'customerId',
+        connectFileId: 'connectFileId',
+        itemTypes: ['other', 'beam', 'column'],
+        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
+        groupProperties: ['Class,Tekla Common'],
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
+      };
+      subject.add3DModelTakeoffItems(model).subscribe();
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
+      const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
+      expect(request.request.method).toEqual('POST');
     });
   });
 
