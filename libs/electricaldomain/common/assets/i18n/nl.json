@@ -3,10 +3,12 @@
         "currentDevice": "Huidige toestel",
         "on": "Aan",
         "changeDevice": "Toestel wijzigen",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "rcdCannotBeSelected": "Stroomkringbeveiliging uitgerust met aardlekbeveiligingsfunctie.<br>Aanvullende aardlekbeveiliging kan niet worden geselecteerd."        
     },
     "protection": {
-        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel"
+        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel",
+        "residualCurrentDevice": "Aardlekschakelaar"
     },
     "pageNotFound": {
         "title": "Pagina niet gevonden",
