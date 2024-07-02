@@ -22,11 +22,17 @@
             </div>
             <div class="add-models-tag-box">
               <dx-tag-box [dataSource]="quantityProperties" valueExpr="id" displayExpr="name" [searchEnabled]="true"
-                [(value)]="mappedQuantities[field.id]" tagTemplate="tag">
+                [(value)]="mappedQuantities[field.id]" itemTemplate="propertyListDropdown" tagTemplate="tag">
                 <div *dxTemplate="let quantityProperty of 'tag'">
                   <mep-chip [id]="quantityProperty.id" [text]="quantityProperty.name" [backgroundColor]="'transparent'"
                     [borderColor]="'#90939F'" (clearButtonClicked)="onTagRemoval($event, field.id)">
                   </mep-chip>
+                </div>
+                <div class="addModelDropdown" *dxTemplate="let item of 'propertyListDropdown'">
+                  <div class="propertyListItems-shared">
+                    <span>{{item.name}}</span>
+                    <span class="tooltipText-shared"> {{ item.setName }}</span>
+                  </div>
                 </div>
               </dx-tag-box>
             </div>
