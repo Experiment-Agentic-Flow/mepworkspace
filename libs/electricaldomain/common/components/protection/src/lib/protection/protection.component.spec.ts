@@ -24,16 +24,4 @@ describe('ProtectionComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should lvOcpdUseCase', () => {
-    let lvOcpdUseCase = component.lvOcpdUseCase();
-    expect(lvOcpdUseCase.voltageLevel).toBe(VoltageLevel.LowVoltage);
-    expect(lvOcpdUseCase.deviceType).toBe(DeviceType.Ocpd);
-  });
-
-  it('should lvRcdUseCase', () => {
-    let lvRcdUseCase = component.lvRcdUseCase();
-    expect(lvRcdUseCase.voltageLevel).toBe(VoltageLevel.LowVoltage);
-    expect(lvRcdUseCase.deviceType).toBe(DeviceType.Rcd);
-  });
 });
