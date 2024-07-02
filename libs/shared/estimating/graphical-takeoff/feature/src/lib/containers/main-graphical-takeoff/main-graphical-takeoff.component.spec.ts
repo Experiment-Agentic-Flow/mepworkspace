@@ -283,7 +283,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
-    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveAndInactiveDrawings$: of([]),
+    });
     (drawingsFacade.allActiveDrawings$ = of([
       drawing,
       {
@@ -3798,7 +3800,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         realignMode: true,
       };
 
-      component.allDrawings = [drawing1, drawing2, drawing3]
+      component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3]
       component.realignDrawings(overlay);
 
       expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);

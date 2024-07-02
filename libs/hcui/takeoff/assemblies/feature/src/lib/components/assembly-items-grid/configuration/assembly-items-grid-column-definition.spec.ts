@@ -5,6 +5,7 @@ import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco
 import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
+import exp from 'node:constants';
 
 describe('AssemblyItemsGridDefinition', () => {
   beforeEach(() => {
@@ -284,6 +285,39 @@ describe('AssemblyItemsGridDefinition', () => {
       const result = (gridConfigFactory.baseNew.lookup.dataSource as Function)().store;
 
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('setAllowedBaseValues', () => {
+    it('should call setAllowedBaseValuesToDefault and return the expected entries', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+      assemblyGridDefinition.setAllowedBaseValuesToDefault();
+
+      const entries = assemblyGridDefinition.getBaseNewValues();
+      expect(entries.length).toEqual(3);
+      expect(entries[0].baseKey).toEqual('Count');
+      expect(entries[1].baseKey).toEqual('Length');
+      expect(entries[2].baseKey).toEqual('Absolute');
+    });
+
+    it('should call setAllowedBaseValuesToCountAndAbsolute and return the expected entries', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+      assemblyGridDefinition.setAllowedBaseValuesToCountAndAbsolute();
+
+      const entries = assemblyGridDefinition.getBaseNewValues();
+      expect(entries.length).toEqual(2);
+      expect(entries[0].baseKey).toEqual('Count');
+      expect(entries[1].baseKey).toEqual('Absolute');
+    });
+
+    it('should call setAllowedBaseValuesToLengthAndAbsolute and return the expected entries', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+      assemblyGridDefinition.setAllowedBaseValuesToLengthAndAbsolute();
+
+      const entries = assemblyGridDefinition.getBaseNewValues();
+      expect(entries.length).toEqual(2);
+      expect(entries[0].baseKey).toEqual('Length');
+      expect(entries[1].baseKey).toEqual('Absolute');
     });
   });
 });

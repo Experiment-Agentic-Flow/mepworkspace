@@ -74,7 +74,8 @@
     "selectNewVersions": "Select new versions",
     "linkedDrawingsHeader": "Linked Drawings",
     "linkedDrawingsEmptyText": "Linked drawings will show here.",
-    "link": "Link"
+    "linkButton": "Link",
+    "linkButtonTooltip": "Link the selected current drawing version to the selected new drawing version"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",

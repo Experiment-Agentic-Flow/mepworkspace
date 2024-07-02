@@ -146,6 +146,7 @@ export class AssembliesUKMechanicalContentProvider implements ContentProvider {
           laborHours: this.setLaborHours(component),
           catalog: Catalog.Assemblies,
           assemblyItemFrequency: component.frequency,
+          assemblyItemCalculationBase: component.calculationType,
         }
     );
     return mappedItems;

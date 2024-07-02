@@ -157,7 +157,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xCoord, yCoord, "merge");
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
-      _waitHelper.PowerNap("large");
+      //_waitHelper.PowerNap("large");
     }
   }
 }
