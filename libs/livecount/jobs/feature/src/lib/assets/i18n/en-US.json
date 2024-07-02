@@ -75,7 +75,7 @@
     "estimateNamePlaceholder": "Enter name",
     "estimateIdPlaceholder": "Enter job ID",
     "grid": {
-      "noDataText": "There are no Jobs! Click \"Create Job\" to create an Job.",
+      "noDataText": "There are no Jobs! Click \"Create Job\" to create a Job.",
       "name": "Name",
       "estimateId": "Job ID",
       "status": "Status",

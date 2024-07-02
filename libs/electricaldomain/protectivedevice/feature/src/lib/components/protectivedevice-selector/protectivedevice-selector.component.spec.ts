@@ -350,4 +350,54 @@ describe('ProtectivedeviceSelectorComponent', () => {
     navigationService.deviceCallerPath = "42";
     expect(component.isCancelButtonVisible()).toBe(true);
   });
+  
+  it('should clearFilters', () =>{
+
+    component.selectedCategoryOpts = [
+      "1st category option",
+      "3rd category option"
+    ]
+
+    component.selectedManufacturerOpts = [
+      "1st manufacturer option",
+      "3rd manufacturer option"
+    ]
+
+    component.selectedFamilyOpts = [
+      "1st family option",
+      "3rd family option"
+    ]
+
+    component.selectedTypeOpts = [
+      "1st type option",
+      "3rd type option"
+    ]
+
+    component.selectedProtectionOpts = [
+      "1st protection option",
+      "3rd protection option"
+    ]
+    // Check that at least one option is selected (true)
+    expect(component.anyFilterSelected()).toBe(true);
+
+    // Clear the filters.
+    component.clearFilters();
+    
+    // Check that no option is selected (false)
+    expect(component.anyFilterSelected()).toBe(false);
+
+    expect(component.action).toBe(PdSelectorAction.ClearFilters);
+
+    expect(component.lastAddedPage).toBe(0);
+
+    expect(component.selectedCategoryOpts!.length).toBe(0);
+
+    expect(component.selectedManufacturerOpts!.length).toBe(0);
+
+    expect(component.selectedFamilyOpts!.length).toBe(0);
+
+    expect(component.selectedTypeOpts!.length).toBe(0); 
+
+    expect(component.selectedProtectionOpts!.length).toBe(0);
+  })
 });
