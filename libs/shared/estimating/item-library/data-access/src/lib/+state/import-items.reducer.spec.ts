@@ -4,6 +4,7 @@ import * as ImportItemsActions from './import-items.actions';
 import { ImportItemsState, initialImportItemsState, importItemsReducer } from './import-items.reducer';
 
 import cloneDeep from 'lodash/cloneDeep';
+import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 describe('Import Item Reduced', () => {
   let state: ImportItemsState;
@@ -64,6 +65,7 @@ describe('Import Item Reduced', () => {
             progressValue: 0,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
           },
         },
         ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
@@ -83,6 +85,7 @@ describe('Import Item Reduced', () => {
             progressValue: 0,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime() - 100000, // 100 seconds
+            importStatus: undefined,
           },
         },
         ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
@@ -103,13 +106,15 @@ describe('Import Item Reduced', () => {
             progressValue: 0,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
           },
         },
         ImportItemsActions.fileUploadCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(100);
-      expect(result.selectedFile.estimatedTimeRemaining).toEqual(0);
+      expect(result.selectedFile.progressValue).toEqual(0);
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileUploadCompleted);
     });
   });
 
@@ -124,6 +129,7 @@ describe('Import Item Reduced', () => {
             progressValue: 0,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
           },
         },
         ImportItemsActions.clearSelectedFile()

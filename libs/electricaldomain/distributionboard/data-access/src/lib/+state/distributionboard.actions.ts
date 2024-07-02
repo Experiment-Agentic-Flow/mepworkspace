@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { DistributionBoardEntity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
-import { ApplyResponse, ElectricalConnectionType, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const getDbOptions = createAction('[Get Db Options]', props<{projectId: string, dbId: string}>());
 export const getDbOptionsSuccess = createAction('[Get Db Options] Success', props<{projectId: string, dbId: string, distributionBoard: DistributionBoardEntity}>());
@@ -17,7 +17,6 @@ export const emitDbTriggeredEvents = createAction('[Emit DB Triggered Events]', 
 export const emitDbTriggeredEventsSuccess = createAction('[Emit DB Triggered Events] Success');
 export const emitDbTriggeredEventsFailure = createAction('[Emit DB Triggered Events] Failure');
 
-export const setPhase = createAction('[Set Db Phase]', props<{ phase: Phase }>());
 export const setNoOfWays = createAction('[Set Db No Of Ways]', props<{ noOfWays: number}>());
 export const setConnectionType = createAction('[Set Db ConnectionType]', props<{connectionType: ElectricalConnectionType}>());
 

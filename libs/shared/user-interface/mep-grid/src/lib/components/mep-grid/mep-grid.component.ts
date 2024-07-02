@@ -114,7 +114,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.mepGridRowEditingService.setEditingOptions(this.gridOptions.editing);
 
-    if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.mode === 'single') {
+    if (this.gridOptions.selection?.showRowSelector && this.gridOptions.selection.showCheckBoxesMode === 'none') {
       const columns = this.gridOptions.columns.filter((column) => column.name !== rowSelectorColumn.name);
       this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
     }
@@ -602,7 +602,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     this.dxGrid.instance.editCell(rowIndex, columnIndex);
     const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
     this.dxGrid.instance.focus(lastFocusedCell);
-  } 
+  }
 
   ngOnDestroy(): void {
     this.destroyed$.next();

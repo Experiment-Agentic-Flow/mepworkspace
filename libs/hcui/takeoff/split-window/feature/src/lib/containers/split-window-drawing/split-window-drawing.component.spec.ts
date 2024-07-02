@@ -11,6 +11,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
+  DrawingCompareConfig,
   SnackbarNames,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
@@ -871,12 +872,35 @@ describe('SplitWindowDrawingComponent', () => {
   describe('onActivateDrawingCompareMode', () => {
     it('should set the drawing config, set the spinner and drawing compare flag to true and disable Takeoff', () => {
       initComponent();
-      const input = { originalDrawing: undefined, revisedDrawing: undefined };
-      component.onActivateDrawingCompareMode(input);
+      const drawingConfig = {
+        originalDrawing: { id: 'abc123' },
+        revisedDrawing: { id: 'def456' },
+        realignMode: false
+      } as DrawingCompareConfig
 
-      expect(component.drawingCompareConfig).toEqual(input);
+      component.onActivateDrawingCompareMode(drawingConfig);
+
+      expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toEqual(false);
       expect(component.isSpinnerVisible).toEqual(true);
       expect(component.isDrawingCompareMode).toEqual(true);
+      expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
+    });
+
+    it('should activate drawing compare mode and set realignMode to true', () => {
+      initComponent();
+      const drawingConfig = {
+        originalDrawing: { id: 'test1' },
+        revisedDrawing: { id: 'test2' },
+        realignMode: true
+      } as DrawingCompareConfig
+
+      component.onActivateDrawingCompareMode(drawingConfig);
+
+      expect(component.drawingCompareConfig).toEqual(drawingConfig);
+      expect(component.drawingCompareConfig.realignMode).toEqual(true);
+      expect(component.isSpinnerVisible).toEqual(true);
+      expect(component.isDrawingCompareMode).toBe(true);
       expect(splitWindowDrawingFacade.toggleTakeoff).toHaveBeenCalledWith(true);
     });
   });

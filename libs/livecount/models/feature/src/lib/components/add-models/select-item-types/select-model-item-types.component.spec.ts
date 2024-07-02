@@ -83,7 +83,7 @@ describe('SelectModelItemTypesComponent', () => {
   it('should emit continue event', () => {
     createComponent();
     component.selectedItemTypes = [{ id: '1', name: 'column' }];
-    component.onContinueToAddItemTypes();
+    component.onContinueToSelectProperties();
     expect(component.continue.emit).toHaveBeenCalledWith(['1']);
   });
 

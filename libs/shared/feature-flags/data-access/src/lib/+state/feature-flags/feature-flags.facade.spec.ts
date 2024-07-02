@@ -288,22 +288,6 @@ describe('FeatureFlagsFacade', () => {
     });
   });
 
-  [{ featureFlagData: { TruEst_DEV_FavouritesNewUX: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureDevFavouritesNewUX$ should return TruEst_DEV_FavouritesNewUX FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureDevFavouritesNewUX$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
   [{ featureFlagData: { TruEst_DEV_TopazPriceUpdate_Mock: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureTruEstDevTopazPriceUpdateMock$ should return TruEst_DEV_TopazPriceUpdate_Mock FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {

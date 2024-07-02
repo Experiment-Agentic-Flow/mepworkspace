@@ -11,6 +11,7 @@ import { hot } from 'jasmine-marbles';
 import * as TC from 'trimble-connect-sdk';
 import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 import { ModelsFacade } from './models.facade';
+import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe(ModelsEffects.name, () => {
   let actions: Observable<any>;
@@ -40,8 +41,9 @@ describe(ModelsEffects.name, () => {
     customerId: 'customerId',
     connectFileId: 'connectFileId',
     itemTypes: ['other', 'beam', 'column'],
-    modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
+    modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
     groupProperties: ['Class,Tekla Common'],
+    quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
   };
   beforeEach(() => {
     service = MockService(ModelsService);
@@ -411,14 +413,20 @@ describe(ModelsEffects.name, () => {
         items: [
           {
             idx: 0,
-            name: 'pset',
+            name: 'Trimble Connect Identity Data',
             props: [
               {
-                name: 'prop1',
-                type: 'lengthMeasure',
+                name: 'Family Name',
+                type: 'string',
                 format: 'date-time',
                 nullable: false,
               },
+              {
+                name: 'Family Type',
+                type: 'string',
+                format: 'date-time',
+                nullable: false,
+              }
             ],
           },
         ],
@@ -432,7 +440,11 @@ describe(ModelsEffects.name, () => {
         a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
       });
       const expected = hot('-a-|', {
-        a: ModelsActions.modelPropertiesLoaded({ properties: ['prop1,pset'] }),
+        a: ModelsActions.modelPropertiesLoaded({ properties: [
+          { id: 'Family Name,Trimble Connect Identity Data', name: 'Family Name', setName: 'Trimble Connect Identity Data', type: 'string' }, 
+          { id: 'Family Type,Trimble Connect Identity Data', name: 'Family Type', setName: 'Trimble Connect Identity Data', type: 'string' }
+        ]
+      }),
       });
       expect(effects.loadModelProperties$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);

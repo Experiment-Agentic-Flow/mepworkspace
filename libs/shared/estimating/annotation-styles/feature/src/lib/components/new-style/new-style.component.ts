@@ -13,6 +13,11 @@ import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
 
+export interface PointStyle {
+  label: string;
+  pointStyle: string;
+  symbolPointId: string;
+}
 @Component({
   selector: 'mep-new-style',
   templateUrl: './new-style.component.html',
@@ -53,8 +58,8 @@ export class NewStyleComponent implements OnInit {
 
   linePatterns: LinePattern[];
 
-  pointStyles$: Observable<any>;
-  allPointStyles: any;
+  pointStyles$: Observable<PointStyle[]>;
+  allPointStyles: PointStyle[] = [];
   industriesDataSource: any;
 
   private defaultPointStyles = [

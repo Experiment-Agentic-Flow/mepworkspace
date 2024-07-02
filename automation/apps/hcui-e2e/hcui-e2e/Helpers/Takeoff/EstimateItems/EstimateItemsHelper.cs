@@ -68,8 +68,10 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
 
     public void CreateAndCommitEstimateItem(string regionIndustry, EstimateLineItemData estimateItemData, bool companyWBS = false, string wbsTag = "WBS")
     {
-      _customItemPage.ClickCreateButton();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _customItemPage.ClickCreateButton();
+      _customItemPage.IsRepalceButtonDisabled();
+      _customItemPage.IsCreateButtonDisabled();
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
       if (!string.IsNullOrEmpty(estimateItemData.Area))
       {
