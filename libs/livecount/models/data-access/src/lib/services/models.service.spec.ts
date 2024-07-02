@@ -8,6 +8,7 @@ import { AddModelDetails, ColumnOptions, Model3D } from '@hcworkspace/livecount/
 import { MODEL3D_QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/models/tokens';
 import { TRIMBLE_MODEL_API_URI } from '@hcworkspace/shared/platform/tokens';
 import { Column } from '@trimble-oss/modus-web-components/loader';
+import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('ModelsService', () => {
   const models3DConfig: Models3DConfig = <any>{
@@ -76,7 +77,10 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
+        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
+        groupProperties: ['Class,Tekla Common'],
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
       };
       subject.addOrUpdateModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -170,7 +174,10 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
+        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
+        groupProperties: ['Class,Tekla Common'],
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
       };
       subject.add3DModelTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

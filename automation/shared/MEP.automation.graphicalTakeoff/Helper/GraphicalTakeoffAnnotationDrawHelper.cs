@@ -1,16 +1,15 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using System;
-using Xunit.Sdk;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class GraphicalTakeoffAnnotationDrawHelper
   {
-    private ActionsHelper _actionsHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasKeyboardShortcutsHelper _canvasKeyboardShortcutsHelper;
@@ -25,10 +24,22 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasAnnotationHelper = new CanvasAnnotationHelper(_webDriverManager);
       _canvasContextMenuHelper = new CanvasContextMenuHelper(_webDriverManager);
       _canvasKeyboardShortcutsHelper = new CanvasKeyboardShortcutsHelper(_webDriverManager);
-      _actionsHelper = new ActionsHelper(_webDriverManager);
       _waitHelper = new WaitHelper(_webDriverManager);
     }
 
+    public void DrawAnyBasicAnnotationPoints(string annotationType, PointCoords[] xyPointCoords)
+    {
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar(annotationType);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+    }
+
+    public void DrawAnyBasicAnnotationRectangle(string annotationType, RectangleCoords xyRectCoords)
+    {
+      _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar(annotationType);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRectCoords);
+    }
+
+    [Obsolete("Use DrawAnyBasicAnnotationPoints and DrawAnyBasicAnnotationRectangle with PointCoords and RectangleCoords to draw with coords from top left instead of center.")]
     public void DrawAnyBasicAnnotation(string annotationType, string drawType, int[] xyCoords)
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar(annotationType);
@@ -60,7 +71,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xyCoords[0], xyCoords[1], "adders");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xyCoords[0], xyCoords[1], "adders");
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();
@@ -71,7 +82,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xyCoords[0], xyCoords[1], "elevation");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xyCoords[0], xyCoords[1], "elevation");
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthTextField();
       _graphicalTakeoffAnnotationPage.SendKeysVerticalLengthTextField(verticalLengthValue);
       _graphicalTakeoffAnnotationPage.ClickVerticalLengthCommitButton();

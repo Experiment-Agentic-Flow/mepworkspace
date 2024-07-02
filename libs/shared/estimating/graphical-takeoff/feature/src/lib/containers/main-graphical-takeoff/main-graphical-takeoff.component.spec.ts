@@ -50,7 +50,7 @@ import {
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -115,6 +115,7 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -262,7 +263,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     linkedViewService = MockService(LinkedViewService);
     spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
-    linkedViewService.linkingInProgress$ = of(false);
+    linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
     spyOnAllFunctions(canvasCallbackHandler);
@@ -282,7 +283,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
-    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveAndInactiveDrawings$: of([]),
+    });
     (drawingsFacade.allActiveDrawings$ = of([
       drawing,
       {
@@ -856,21 +859,39 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('linked view service linkingInProgress$', () => {
-    it('should display the linked view next snackbar if linkingInProgress$ is true', () => {
-      linkedViewService.linkingInProgress$ = of(true);
+  describe('linked view service linkingProgress$ 1', () => {
+    it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
 
       createComponent();
 
-      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(true);
     });
 
-    it('should NOT display the linked view next snackbar if linkingInProgress$ is false', () => {
-      linkedViewService.linkingInProgress$ = of(false);
+    it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
 
       createComponent();
 
-      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe('linked view service linkingProgress$ 2', () => {
+    it('should display the linked view next snackbar if linkingProgress$ is not notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.started);
+
+      createComponent();
+
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(true);
+    });
+
+    it('should NOT display the linked view next snackbar if linkingProgress$ is notStarted', () => {
+      linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
+
+      createComponent();
+
+      expect(drawingCanvasSnackbarService.toggleLinkedViewSecond).toHaveBeenCalledWith(false);
     });
   });
 
@@ -918,7 +939,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should hide the linked view next snackbar', () => {
       createComponent().onLinkedViewCancelled();
 
-      expect(drawingCanvasSnackbarService.toggleLinkedViewNext).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.toggleLinkedViewFirst).toHaveBeenCalledWith(false);
     });
   });
 
@@ -1236,22 +1257,22 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
       });
 
-      it('should reset temporary linked views if the tool selected is linkedView', () => {
+      it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
+        spyOn(linkedViewService, 'beginLinkingViews').and.callFake(() => {});
 
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedViewAnnotation']);
 
-        expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+        expect(linkedViewService.beginLinkingViews).toHaveBeenCalled();
       });
 
-      it('should reset temporary linked views if the tool selected is not linkedView', () => {
-        spyOn(linkedViewService, 'resetTemporaryLinkedViews').and.callFake(() => {});
+      it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
+        spyOn(linkedViewService, 'beginLinkingViews').and.callFake(() => {});
 
         component.onToolSelected(toolsProvider['autoCount']);
 
-        expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
+        expect(linkedViewService.beginLinkingViews).not.toHaveBeenCalled();
       });
 
       it(`should not call process command when the command has callback function`, () => {
@@ -3720,6 +3741,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const expected = {
         originalDrawing: component.activeDrawing,
         revisedDrawing: component.revisedDrawingForCompare,
+        realignMode: false,
       };
 
       component.compareDrawings();
@@ -3744,6 +3766,44 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         expect(component.activateDrawingCompareMode.emit).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe('realignDrawings', () => {
+    it('should emit the drawings config and realignMode', () => {
+      createComponent();
+      spyOn(component.activateDrawingCompareMode, 'emit');
+
+      const drawing1 = {
+        id: 'abc',
+        scaleId: '123',
+      } as Drawing;
+
+      const drawing2 = {
+          id: 'def',
+          scaleId: '456',
+      } as Drawing;
+
+      const drawing3 = {
+        id: 'test',
+        scaleId: '789',
+      } as Drawing;
+
+      const overlay = {
+        initialDrawingId: 'abc',
+        revisedDrawingId: 'def',
+      } as DrawingOverlay;
+
+      const expected = {
+        originalDrawing: drawing1,
+        revisedDrawing: drawing2,
+        realignMode: true,
+      };
+
+      component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3]
+      component.realignDrawings(overlay);
+
+      expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
     });
   });
 
@@ -4582,12 +4642,12 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('mep-split-primary-drawing router-outlet', () => {
-    it('should have router-outlet with name=mep-split-primary-drawing', () => {
+  describe('mep-split-window-drawing router-outlet', () => {
+    it('should have router-outlet with name=mep-split-window-drawing', () => {
       createComponent();
 
       const compiled = fixture.nativeElement;
-      expect(compiled.querySelector('router-outlet[name="mep-split-primary-drawing"]')).toBeTruthy();
+      expect(compiled.querySelector('router-outlet[name="mep-split-window-drawing"]')).toBeTruthy();
     });
   });
 

@@ -54,8 +54,7 @@
                         </label>
                       </div>
                       <div  class="theme-input-error-message"
-                      *ngIf="(projectForm.get('projectName').dirty || projectForm.get('projectName').touched) &&
-                      projectForm.get('projectName').invalid && projectForm.get('projectName').errors?.invalidProjectName" >
+                      *ngIf="isFormSubmitted && projectForm.get('projectName').invalid && projectForm.get('projectName').errors?.invalidProjectName" >
                           {{ t('projects.projectNameInvalid') }}
                       </div>
                     </div>
@@ -150,7 +149,8 @@
                     #projectAddress
                     id="project"
                     [loadedAddress]="loadedAddress"
-                    [isRequired]="false">
+                    (civicAddressChanged)="onAddressChange($event)"
+                    [isRequired]="isAddressFormRequired">
                   </mep-civic-address>
                 </div>
                 </div>

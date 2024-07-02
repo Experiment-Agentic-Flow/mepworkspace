@@ -1,6 +1,6 @@
 {
   "saveOverlayModal": {
-    "title": "Save Overlay",    
+    "title": "Save Overlay",
     "name": "Name",
     "cancelButton": "Cancel",
     "saveButton": "Save",
@@ -9,7 +9,8 @@
   "savedOverlays": {
     "title": "Saved Overlays",
     "view": "View",
-    "name": "Name"
+    "name": "Name",
+    "realign": "Realign"
   },
   "overlaySettings": {
     "title": "Overlay Settings",
@@ -32,7 +33,7 @@
     "noSavedOverlaysPrompt": "Start the drawing compare process to save a new overlay",
     "exportOverlayButton": "Export Overlay",
     "selectOverlayToDelete": "Select overlay to delete"
-  },  
+  },
   "compareDrawingsList": {
     "drawingCompareSelectionHint": "Select the drawing to compare to the active drawing.",
     "allDrawings": "All Drawings",
@@ -42,7 +43,6 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Search",
     "saveOverlayButton": "Save Overlay",
-    "copyAllAnnotationsButton": "Copy All Annotations",
     "copyAnnotationsToNewVersionButton": "Copy Annotations to New Version",
     "cancelButton": "Cancel",
     "exitButton": "Exit",
@@ -51,6 +51,7 @@
     "manualAlignAgainButton": "Manual Align Again",
     "nextButton": "Next",
     "finishButton": "Finish",
-    "versusAbbreviation": "vs"  
+    "finishRealignButton": "Realign Drawings",
+    "versusAbbreviation": "vs"
   }
 }

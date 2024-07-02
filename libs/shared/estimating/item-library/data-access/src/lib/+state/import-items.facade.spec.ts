@@ -4,6 +4,7 @@ import * as ImportItemsActions from './import-items.actions';
 import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsFacade } from './import-items.facade';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 describe('ImportItemsFacade', () => {
   beforeEach(() => {
@@ -19,7 +20,14 @@ describe('ImportItemsFacade', () => {
   describe('selectedFile$', () => {
     it('should provide selected file from state', () => {
       const store = TestBed.inject(MockStore);
-      const selectedFile = { id: 'id-1', file: new File([''], 'filename'), progressValue: 0 };
+      const selectedFile = {
+        id: 'id-1',
+        file: new File([''], 'filename'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
+      };
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
       const subject = TestBed.inject(ImportItemsFacade);
@@ -30,6 +38,27 @@ describe('ImportItemsFacade', () => {
     });
   });
 
+  describe('importStatus$', () => {
+    it('should provide import status from state', () => {
+      const store = TestBed.inject(MockStore);
+      const selectedFile = {
+        id: 'id-1',
+        file: new File([''], 'filename'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+        importStatus: ImportItemsStatus.fileUploadCompleted,
+      };
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+
+      const subject = TestBed.inject(ImportItemsFacade);
+      const emits = [];
+      subject.importStatus$.subscribe((response) => emits.push(response));
+
+      expect(emits[0]).toEqual(selectedFile.importStatus);
+    });
+  });
+
   describe('fileSelected', () => {
     it('should dispatch the file selected action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -37,9 +66,9 @@ describe('ImportItemsFacade', () => {
 
       const file = new File([''], 'filename');
       const subject = TestBed.inject(ImportItemsFacade);
-      subject.uploadFile(file);
+      subject.startImport(file);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.uploadFile({ file }));
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.startImport({ file }));
     });
   });
 

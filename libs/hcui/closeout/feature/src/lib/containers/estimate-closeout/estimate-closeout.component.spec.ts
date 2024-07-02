@@ -14,7 +14,7 @@ import { MockDirective } from 'ng-mocks';
 import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
-import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 
@@ -33,7 +33,7 @@ describe('EstimateCloseoutComponent', () => {
     updateTotals() {},
     loadBreakdownUsingLineItemData() {},
     updateTotalsUsingLineItemData() {},
-    
+
     get lineItemTotalLaborAndTotalPrice$() {
       return of();
     },
@@ -65,7 +65,7 @@ describe('EstimateCloseoutComponent', () => {
     get currency$() {
       return of();
     },
-    get allEstimates$() {
+    get selectedEstimate$() {
       return of();
     },
     exportEstimate() {},
@@ -134,18 +134,14 @@ describe('EstimateCloseoutComponent', () => {
 
   it('should set selectedEstimate', () => {
     const closeoutStateService: CloseoutStateService = TestBed.inject(CloseoutStateService);
-    const estimateInfo = { id: 'id' } as EstimateInfo;
-    spyOnProperty(closeoutStateService, 'allEstimates$').and.returnValue(of([estimateInfo]));
+    const estimate = { id: 'id' } as Estimate;
+    spyOnProperty(closeoutStateService, 'selectedEstimate$').and.returnValue(of(estimate));
 
-    const closeoutFacade = TestBed.inject(CloseoutFacade);
-    spyOnProperty(closeoutFacade, 'finalPricing$').and.returnValue(
-      of({ estimateId: 'id' } as FinalPricingPayloadModel)
-    );
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(component.selectedEstimate).toEqual(estimateInfo);
+    expect(component.selectedEstimate).toEqual(estimate);
   });
 
   it('should update finalPricingState on ngOnInit', () => {

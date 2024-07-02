@@ -1,0 +1,137 @@
+import { TestBed } from '@angular/core/testing';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockService } from 'ng-mocks';
+import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { BehaviorSubject } from 'rxjs';
+
+describe('SplitWindowUpdateOrchestratorEffects', () => {
+  let actions$;
+  let effects: SplitWindowUpdateOrchestratorEffects;
+  let broadcastService: BroadcastService;
+  let splitWindowDrawingFacade: SplitWindowDrawingFacade;
+  let coreTakeoffFacade: CoreTakeoffFacade;
+
+  beforeEach(async () => {
+    broadcastService = MockService(BroadcastService);
+    spyOnAllFunctions(broadcastService);
+
+    splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
+    splitWindowDrawingFacade.isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
+
+    coreTakeoffFacade = MockService(CoreTakeoffFacade);
+    coreTakeoffFacade.takeoffStarted$ = new BehaviorSubject<ActiveTakeoff>({
+      id: '12354',
+    } as ActiveTakeoff);
+
+    await TestBed.configureTestingModule({
+      providers: [
+        { provide: BroadcastService, useValue: broadcastService },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        SplitWindowUpdateOrchestratorEffects,
+        provideMockActions(() => actions$),
+      ],
+    });
+
+    effects = TestBed.inject(SplitWindowUpdateOrchestratorEffects);
+  });
+
+  it('should be created', () => {
+    expect(effects).toBeTruthy();
+  });
+
+  describe('updateLineItemByChangingAnnotationGroupSuccess$', () => {
+    [
+      { action: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess },
+      { action: GraphicalTakeoffActions.updateAnnotationGroupSuccess },
+    ].forEach((testCase) => {
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+        actions$ = hot('a', {
+          a: testCase.action({
+            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          }),
+        });
+
+        effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
+        );
+      });
+
+      it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
+ isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: testCase.action({
+            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          }),
+        });
+        effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('updateLineItemByChangingAnnotationGroupFailure$', () => {
+    [
+      { action: EstimateTakeoffActions.estimateTakeoffError },
+      { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
+    ].forEach((testCase) => {
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+        actions$ = hot('a', {
+          a: testCase.action,
+        });
+
+        effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).toHaveBeenCalledOnceWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
+        );
+      });
+
+      it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
+      when isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
+
+        actions$ = hot('a', {
+          a: testCase.action,
+        });
+
+        effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
+        getTestScheduler().flush();
+
+        expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('broadcastUpdateScale$', () => {
+    it('should call TakeoffOrchestratorActions.updateScale when have featureSplitWindowDrawing', () => {
+      actions$ = hot('a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
+      });
+
+      const expected = hot('a', {
+        a: TakeoffOrchestratorActions.updateScale({ drawingId: 'test', scaleMultiplierRatio: 1.4 }),
+      });
+      expect(effects.broadcastUpdateScale$).toBeObservable(expected);
+    });
+  });
+});

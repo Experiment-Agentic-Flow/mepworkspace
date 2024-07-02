@@ -7,24 +7,28 @@
       <div id="currentVersionsContainer">
         <mep-version-drawings-selection-grid
           [drawings]="selectedDrawings"
-          (drawingSelected)="onDrawingSelected($event)"
+          (drawingSelected)="onCurrentDrawingSelected($event)"
         ></mep-version-drawings-selection-grid>
       </div>
 
       <div id="newVersionsContainer">
         <mep-new-version-drawings-grid
-          [selectedDrawings]="selectedDrawings"
+          [drawings]="availableNewDrawings"
+          [allowLinking]="!!selectedCurrentDrawing"
+          (drawingLinkClicked)="onNewDrawingLinkClicked($event)"
         ></mep-new-version-drawings-grid>
       </div>
       
       <div id="linkedDrawingsContainer">
-        <mep-version-drawings-linked-drawings></mep-version-drawings-linked-drawings>
+        <mep-version-drawings-linked-grid
+          [linkedDrawings]="selectedLinkedDrawings"
+        ></mep-version-drawings-linked-grid>        
       </div>
       
 
     </div>
     <div class="version-drawings-modal-buttons">
-      <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsOfSelected', { count: drawingsSelectedQuantity, of: drawingsSelectedOfQuantity})"></span>
+      <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsOfLinked', { count: drawingsSelectedQuantity, of: drawingsSelectedOfQuantity})"></span>
       <button
         id="version-drawings-cancel"
         class="theme-button-outline"

@@ -81,6 +81,7 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -129,6 +130,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
+  allActiveAndInactiveDrawings: Drawing[];
   showDrawingsPanel = false;
   canRotate$ = combineLatest([this.annotationsFacade.annotationGroups$, this.activeDrawing$]).pipe(
     map(([annotationGroups, activeDrawing]) => {
@@ -403,6 +405,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
+    this.drawingsFacade.allActiveAndInactiveDrawings$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((allActiveAndInactiveDrawings) => {
+        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings
+      });
+
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
       .pipe(distinctUntilChanged())
       .subscribe((detachedMessage) => {
@@ -445,7 +453,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onLinkedViewCancelled() {
     this.linkedViewService.resetTemporaryLinkedViews();
     this.cancelRun();
-    this.snackbarService.toggleLinkedViewNext(false);
+    this.snackbarService.toggleLinkedViewFirst(false);
+    this.snackbarService.toggleLinkedViewSecond(false);
   }
 
   private startSubscriptions() {
@@ -595,8 +604,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
-      this.snackbarService.toggleLinkedViewNext(showSnackbar);
+    this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((linkingProgress) => {
+      this.snackbarService.toggleLinkedViewFirst(linkingProgress === LinkedViewStep.started);
+      this.snackbarService.toggleLinkedViewSecond(linkingProgress === LinkedViewStep.firstLinkAdded);
     });
 
     this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$
@@ -849,7 +859,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.tool?.name === AnnotationGroupType.linkedView) {
-      this.linkedViewService.resetTemporaryLinkedViews();
+      this.linkedViewService.beginLinkingViews();
     }
 
     this.processCommand(command);
@@ -1571,6 +1581,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare,
+        realignMode: false
+      };
+      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+    }
+  }
+
+  realignDrawings(overlay: DrawingOverlay) {
+    const initialDrawing = this.allActiveAndInactiveDrawings
+      .find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings
+      .find((drawing) => drawing.id === overlay.revisedDrawingId);
+
+    if (initialDrawing && revisedDrawing) {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: initialDrawing,
+        revisedDrawing: revisedDrawing,
+        realignMode: true
       };
       this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }

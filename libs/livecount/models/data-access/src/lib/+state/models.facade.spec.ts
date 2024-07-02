@@ -6,6 +6,7 @@ import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
 import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('ModelsFacade', () => {
   let actions$ = new ReplaySubject(1);
@@ -110,7 +111,10 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
+        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
+        groupProperties: ['Class,Tekla Common'],
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
       };
       subject.addModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -133,7 +137,10 @@ describe('ModelsFacade', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: '1',
-        itemTypes: [],
+        itemTypes: ['other', 'beam', 'column'],
+        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
+        groupProperties: ['Class,Tekla Common'],
+        quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
       };
       subject.updateModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -196,7 +203,7 @@ describe('ModelsFacade', () => {
 
   describe('model3DProperties$', () => {
     it('should fetch the model3DProperties from state', () => {
-      const expectedModelProperties = ['property1', 'property2'];
+      const expectedModelProperties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}]
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DProperties, expectedModelProperties);
       const subject = TestBed.inject(ModelsFacade);

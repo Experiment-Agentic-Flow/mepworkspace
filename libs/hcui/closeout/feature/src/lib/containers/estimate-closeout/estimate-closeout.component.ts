@@ -5,7 +5,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
-import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import cloneDeep from 'lodash/cloneDeep';
 import { diff } from 'deep-object-diff';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -26,7 +26,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   alive = true;
   finalPricingState: FinalPricingPayloadModel;
   isOnFinalPricing = false;
-  selectedEstimate: EstimateInfo;
+  selectedEstimate: Estimate;
   selectedEstimateId: string;
   hasQuotationbyAreaReportEnabled: boolean;
 
@@ -98,14 +98,11 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.closeoutFacade.loadBreakdownUsingLineItemData(lineItemPayload, this.selectedEstimateId);
       });
 
-    combineLatest([this.stateService.allEstimates$, this.closeoutFacade.finalPricing$])
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(([estimates, finalPricing]) => finalPricing != null)
-      )
-      .subscribe(([estimates, finalPricing]) => {        
-        this.selectedEstimate = estimates.find((estimate) => estimate.id === finalPricing.estimateId);
-      });
+    this.stateService.selectedEstimate$
+      .pipe(takeWhile(() => this.alive))
+      .subscribe((estimate) => {
+        this.selectedEstimate = estimate;
+    });
 
     this.isBusy$ = this.closeoutFacade.isBusy$;
 

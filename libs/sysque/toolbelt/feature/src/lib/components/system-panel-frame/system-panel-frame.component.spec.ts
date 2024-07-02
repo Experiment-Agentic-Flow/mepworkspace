@@ -25,6 +25,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -80,7 +81,7 @@ describe('SystemPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -111,7 +112,7 @@ describe('SystemPanelFrameComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     specId: '',
     defaultFor: '',
@@ -129,7 +130,7 @@ describe('SystemPanelFrameComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -160,7 +161,7 @@ describe('SystemPanelFrameComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     specId: '',
     defaultFor: '',
@@ -627,7 +628,7 @@ describe('SystemPanelFrameComponent', () => {
           shape: 'Test Shape',
           lengthTooltip: '10',
           serviceType: 'Test Service Type',
-          serviceColor: 'Test Service Color',
+          serviceTypeColor: 'Test Service Color',
           leadLength: '5',
           bendRadius: '2',
           id: '123',
@@ -655,7 +656,7 @@ describe('SystemPanelFrameComponent', () => {
           isEditViewSettings: false,
           isHanger: '',
           isSysQueConnectOn: false,
-          offSetType: '',
+          offsetType: '',
           bendType: '',
           imageDescriptionType: ImageDescriptionType.INN,
         },
@@ -1864,5 +1865,66 @@ describe('SystemPanelFrameComponent', () => {
     expect(spy1).toHaveBeenCalledWith([]);
     expect(spy2).toHaveBeenCalledWith([]);
     expect(spy3).toHaveBeenCalledWith([]);
+  });
+
+  it('should handle reorder fittings', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.REORDERED_FITTINGS_SUCCESS,
+      newValue: 'system',
+    });
+    const state: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      categoryList: [{ tabName: 'category', tabType: 'category', isCustomContent: 'true' }],
+      systemList: [],
+      fittingList: [],
+      checkBoxConfigs: [],
+      isHangerNeeded: false,
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      onlyFittingProcess: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: ''
+    };
+
+    component.dockedState.selectedSystem = 'system';
+    component.dockedState.selectedCategory = 'category';
+    component.dockedState.categoryList = [{ tabName: 'category', tabType: 'category', isCustomContent: 'true' }];
+
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(state);
+    jest.spyOn(facade, 'notifyGetFittingsListAction');
+    jest.spyOn(facade, 'updateLocalStorage');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(component.selectedCategory).toBe('category');
+    expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith('system', 'category');
+    expect(component.dockedState.selectedCategory).toBe('category');
+    expect(facade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, component.dockedState);
+  });
+
+  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    // Arrange
+    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
+      newValue: 'true',
+    });
+    component.selectedCategory = 'Category1';
+
+    jest.spyOn(component, 'onCategoryChanged');
+
+    // Act
+    component.storageEventListener(testEvent);
+
+    // Assert
+    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

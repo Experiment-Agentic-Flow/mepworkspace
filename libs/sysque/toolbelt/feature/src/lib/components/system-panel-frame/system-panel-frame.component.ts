@@ -598,6 +598,12 @@ export class SystemPanelFrameComponent implements OnInit {
           this.onPasteEventLogic(this.copiedItemList);
         }
         break;
+      case GlobalConstants.REORDERED_FITTINGS_SUCCESS:
+        this.storageEventForFittings(event.newValue);
+        break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        this.onCategoryChanged({ value: this.selectedCategory });
+        break;
       default:
         console.log('Unhandled storage event key:', event.key);
     }
@@ -785,6 +791,21 @@ export class SystemPanelFrameComponent implements OnInit {
   }
 
   //#endregion
+
+  /**
+   * Updates the fittings list when the fittings were reordered
+   * @param system - the system where the fittings were reordered
+   */
+  private storageEventForFittings(system: string): void {
+    // If the system where the fittings were reordered is not the selected system, then do nothing
+    if(system !== this.dockedState.selectedSystem) return;
+
+    // If the selected category is not the one where the fittings were reordered, then do nothing
+    if(this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) return;
+
+    // If the selected system and category are the ones where the fittings were reordered, then update the fittings list
+    this.onCategoryChanged({ value: this.dockedState.selectedCategory });
+  }
 
   public showAlertWindow(event: StorageEvent): void {
     const response = JSON.parse(event.newValue);

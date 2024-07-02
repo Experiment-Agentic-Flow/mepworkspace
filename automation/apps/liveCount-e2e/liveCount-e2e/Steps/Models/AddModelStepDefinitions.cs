@@ -47,11 +47,10 @@ namespace liveCount_e2e.Steps.Models
       _waitHelper = waitHelper;
     }
 
-    [Given(@"created a Job within a newly created Project and uploaded a model file to the Document Manager")]
-    public void GivenCreatedAJobWithinANewlyCreatedProjectAndUploadedAModelFileToTheDocumentManager()
+    [Given(@"Created a job within an existing project")]
+    public void GivenCreatedAJobWithinAnExistingProject()
     {
-      //_projectHelper.DeleteAllProjects();
-      _modelsSetupHelper.CreateJobWithinAProjectAndUploadAModelToTheDocumentManager(_modelFiles.RevitBasicSampleProject);
+      _modelsSetupHelper.EnsureProjectAndCreateJob();
     }
 
     [Then(@"the model is added to the Job")]
@@ -98,8 +97,7 @@ namespace liveCount_e2e.Steps.Models
     [When(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
     public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelButtonInTheModelsPage()
     {
-      // Navigate to Jobs page and open the first job
-      _webDriverManager.WebDriver.Navigate().Back();
+      // Open the first job
       _jobsPage.DoubleClickFirstJobDisplayed();
 
       // Navigate to Models page and click the Add Models button

@@ -74,6 +74,18 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
 
     #endregion Constructor
 
+    [Then(@"the estimator validates auto count search result name from review panel")]
+    public void ThenTheEstimatorValidatesAutoCountSearchResultNameFromReviewPanel()
+    {
+      Assert.Equal(searchResultNameReviewPanel.autoCountSearchResultNameReviewPanel, _graphicalTakeoffAutoCountPage.ReturnTextSearchResultNameReviewPanel());
+    }
+
+    [Then(@"the estimator validates the count of deselected search results")]
+    public void ThenTheEstimatorValidatesTheCountOfDeselectedSearchResults()
+    {
+      Assert.Equal(searchResultCount.selectedSearchResultCount, _graphicalTakeoffAutoCountPage.ReturnCountOfDeselectedSearchResults());
+    }
+
     [Then(@"the estimator validates the selected search results drawn on the canvas")]
     public void ThenTheEstimatorValidatesTheSelectedSearchResultsDrawnOnTheCanvas()
     {
@@ -89,18 +101,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(annotationDrawCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
-    }
-
-    [Then(@"the estimator validates auto count search result name from review panel")]
-    public void ThenTheEstimatorValidatesAutoCountSearchResultNameFromReviewPanel()
-    {
-      Assert.Equal(searchResultNameReviewPanel.autoCountSearchResultNameReviewPanel, _graphicalTakeoffAutoCountPage.ReturnTextSearchResultNameReviewPanel());
-    }
-
-    [Then(@"the estimator validates the count of deselected search results")]
-    public void ThenTheEstimatorValidatesTheCountOfDeselectedSearchResults()
-    {
-      Assert.Equal(searchResultCount.selectedSearchResultCount, _graphicalTakeoffAutoCountPage.ReturnCountOfDeselectedSearchResults());
     }
 
     [When(@"the estimator launches review on drawing for a primary auto count search")]
@@ -127,18 +127,16 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.ReviewOnDrawing
 
     private void CreatePrimaryAutoCountSearchReviewOnDrawing()
     {
-      int[] xyCoords = {
-        xy513CanvasCoordinates.xCoord, xy462CanvasCoordinates.yCoord,
-        xy555CanvasCoordinates.xCoord, xy543CanvasCoordinates.yCoord,
-      };
+      RectangleCoords xyRecCoords = new(513, 462, 555, 543);
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
         (
-        xyCoords,
+        xyRecCoords,
         "A1 90° Rotation 70%",
-        "90° Rotations",
-        sliderConfidence.seventyPercent
+        sliderConfidence.seventyPercent,
+        "90° Rotations"
+
         );
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
       // below naps are required as the review on drawing circles will not display correct state - will refactor once a solution is obtained

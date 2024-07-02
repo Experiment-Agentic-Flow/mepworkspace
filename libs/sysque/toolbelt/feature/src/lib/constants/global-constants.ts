@@ -27,6 +27,7 @@ export class GlobalConstants {
   public static CONDUIT_FAMILY_INFORMATION_DIALOG = 'Conduit Family Information';
   public static JUNCTION_BOX_FAMILY_INFORMATION_DIALOG = 'Junction Box Family Information';
   public static FIELD_FAB_FAMILY_INFORMATION_DIALOG = 'Field Fab Family Information';
+  public static HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG = 'Hand and Machine Bend Family Information';
   public static SYSTEM_MANAGER_DIALOG = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG = 'Electrical Settings';
   public static ADD_NEW_PROJECT_DIALOG = 'Add New Project';
@@ -40,6 +41,10 @@ export class GlobalConstants {
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
   public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
   public static CHANGE_PRIORITY_DIALOG = 'Change Priority';
+  public static CONDUIT_REPORT_DIALOG = 'Conduit Information';
+  public static CABLETRAY_REPORT_DIALOG = 'Cable Tray Information';
+  public static PANELCIRCUIT_REPORT_DIALOG = 'Panel/Circuit Information';
+  public static SYSQUE_GAUGE_DIALOG = 'Direct Take Off';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -61,6 +66,8 @@ export class GlobalConstants {
   public static IMPORT_SYSTEMS_SUCCESS = 'importSystemsSuccess';
   public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
+  public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
+  public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -234,7 +241,6 @@ export class GlobalConstants {
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
-  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
   public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
   public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
 
@@ -261,10 +267,12 @@ export class GlobalConstants {
   public static CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM =
     'Conduit Name already exists in this System. Please provide other name.';
   public static CABLE_TRAY_NAME_ALREADY_EXISTS_IN_REVIT = 'Cable tray name already exists in Revit.';
+  public static CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT = 'Conduit name already exists in Revit.';
   public static THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM = 'This family is already added in system.';
   public static PDF_FILE_DOES_NOT_EXIST = 'The specified PDF file does not exist.';
   public static LENGTH_SHOULD_BE_GREATER_THAN_ZERO = 'Length should be greater than 0.';
   public static PLEASE_ENTER_CABLE_TRAY_NAME = 'Please enter Cable Tray Name.';
+  public static PLEASE_ENTER_CONDUIT_NAME = 'Please enter Conduit Name.';
   public static FAILED_TO_IMPORT = 'Failed to import.';
   public static EXPORTED_SUCCESSFULLY = 'Successfully exported ';
   public static ASSIGN_PROJECT_PARAMETER_ERROR = 'Something went wrong. Please contact administrator.';
@@ -281,6 +289,17 @@ export class GlobalConstants {
   public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
   public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
   public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
+  public static LINE_GRAPHICS_FAILED = "Failed to save line graphics info";
+
+  // css classes keys
+  public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
+  public static ODD_BACKGROUND_UNSELECTED = 'odd-background-unselected';
+  public static EVEN_BACKGROUND_SELECTED = 'even-background-selected';
+  public static EVEN_BACKGROUND_UNSELECTED = 'even-background-unselected';
+  public static UNBANDED_BACKGROUND_SELECTED = 'unbanded-background-selected';
+  public static UNBANDED_BACKGROUND_UNSELECTED = 'unbanded-background-unselected';
+  public static BANDED_BACKGROUND_SELECTED = 'banded-background-selected';
+  public static BANDED_BACKGROUND_UNSELECTED = 'banded-background-unselected';
 
   //#endregion
 
@@ -441,6 +460,13 @@ export class GlobalConstants {
   public static GetDefinitionGroupParameters = 'GetDefinitionGroupParameters';
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
   public static AddProjectParameter = 'AddProjectParameter';
+  public static GetListOfSystems = 'GetListOfSystems';
+  public static GetMainShape = 'GetMainShape';
+  public static GetFittingTypes = 'GetFittingTypes';
+  public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
+  public static GetFittingsBySystemAndFittingType = "GetFittingsBySystemAndFittingType";
+  public static ReorderFittings = 'ReorderFittings';
+  public static GetPatterns = 'GetPatterns';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -522,6 +548,9 @@ export class GlobalConstants {
   public static DisableMenu = 'Disable';
   public static BuildingLayoutCategory = 'BuildingLayout';
   public static FieldFabConduitCategory = 'FieldFabConduit';
+  public static AddServiceMenuItem = 'Add Service';
+  public static RemoveServiceMenuItem = 'Remove Service';
+  public static LineGraphicsMenuItem = 'Define Line Graphics';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
@@ -658,7 +687,7 @@ export class GlobalConstants {
   public static DialogName = 'System Manager';
   public static ColumnsName: string[] = ['Order', 'Visible', 'Description'];
   public static ChangesSaveSuccessfully = 'Changes have been applied successfully';
-  public static ReorderingFailed = 'Unable to save system order changes';
+  public static ReorderingSystemsFailed = 'Unable to save system order changes';
 
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
@@ -683,6 +712,14 @@ export class GlobalConstants {
   public static ShapePlaceholder = 'Shape';
   public static FittingTypePlaceholder = 'Fitting Type';
   public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
+  public static ShapeKey = 'shape';
+  public static ReorderingFittingsFailed = 'Unable to save fittings order changes';
+  public static Elbow = 'Elbow';
+  public static JunctionBoxElbow = 'JunctionBoxElbow';
+  public static Tee = 'Tee';
+  public static JunctionBoxTee = 'JunctionBoxTee';
+  public static Cross = 'Cross';
+  public static JunctionBoxCross = 'JunctionBoxCross';
 
   //#endregion
 
@@ -775,6 +812,7 @@ export const dialogMap = new Map<string, string>([
   ['conduit-family-information-dialog', GlobalConstants.CONDUIT_FAMILY_INFORMATION_DIALOG],
   ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field-fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
+  ['hand-and-machine-bend-family-information-dialog', GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
   ['project-data-dialog', GlobalConstants.PROJECT_DATA_DIALOG],
@@ -787,4 +825,5 @@ export const dialogMap = new Map<string, string>([
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
   ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
   ['fitting-prioritization-dialog', GlobalConstants.CHANGE_PRIORITY_DIALOG],
+  ['sysque-gauge-dialog', GlobalConstants.SYSQUE_GAUGE_DIALOG],
 ]);

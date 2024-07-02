@@ -9,12 +9,14 @@ import { CableService } from '../services/cable.services';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest, Cpc } from './cable.models';
 import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { CableFacade } from './cable.facade';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class CableEffects {
   private actions$ = inject(Actions);
   private cableService$ = inject(CableService);
   private cableFacade$ = inject(CableFacade);
+  private webViewService = inject(WebViewService);
 
 getCableOptions$ = createEffect(() =>
 this.actions$.pipe(
@@ -72,6 +74,34 @@ this.actions$.pipe(
     }
   )
 )
+);
+
+applyCableChangesSuccess$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(CableActions.applyCableChangesSuccess),
+    switchMap(
+      action => {
+        return of(CableActions.emitCableTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+      }
+    )
+  )
+);
+
+emitCableTriggeredEvents$ = createEffect(() =>
+  this.actions$.pipe(
+    ofType(CableActions.emitCableTriggeredEvents),
+    switchMap(
+      action => {
+        this.webViewService.postMessage({
+          type: 'eventsTriggered',
+          data: {
+            eventIds: action.eventIds
+          }
+        });
+        return of(CableActions.emitCableTriggeredEventsSuccess());
+      }
+    )
+  )
 );
 
 callCableActionsUpdateCableOptions$ = createEffect(() =>
@@ -137,7 +167,7 @@ this.actions$.pipe(
         regulatoryAuthority: RegulatoryAuthority.UKAMD2,
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
-        cablePhase: cable?.phase!,
+        connectionType: cable?.connectionType!,
         cableSizeId: cable?.size?.id!,
         isCableSizeAuto: cable?.size?.isAuto!,
       };
@@ -193,7 +223,7 @@ this.actions$.pipe(
         regulatoryAuthority: RegulatoryAuthority.UKAMD2,
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
-        cablePhase: cable?.phase!,
+        connectionType: cable?.connectionType!,
         cableSizeId: cable?.size?.id!,
         isCableSizeAuto: cable?.size?.isAuto!,
       };
@@ -297,7 +327,7 @@ getCalculatedCa$ = createEffect(() =>
           //TODO add real RegulatoryAuthority
           regulatoryAuthority: RegulatoryAuthority.UKAMD2,
           cableTypeId: cable?.cableType?.id as number,
-          cablePhase: cable?.phase,
+          connectionType: cable?.connectionType,
           installationMethodId: cable?.installationMethod?.id,
           temperature: cable?.cableThermalSettings?.temperature as number,
         }

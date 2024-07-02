@@ -16,7 +16,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _byIndirectLaborViewLink = By.CssSelector(".line-item-title .clickable-text.view-button");
     private By _bySubContractorsViewLink = By.CssSelector(".final-pricing-title .clickable-text.view-button");
     private By _byAdjustmentTxtbox = By.CssSelector("#adjustment .dx-texteditor-input");
-    private By _TotalGeneralexpenseafterAdjustment = By.CssSelector(".final-pricing-total > p");
+    private By _TotalafterAdjustment = By.CssSelector(".final-pricing-total > p");
     #endregion By locators
 
     #region methods 
@@ -34,8 +34,18 @@ namespace hcui_e2e.Pages.Closeout
     }
     public string ReturnTotalGeneralExpenseAfterAdjustment()
     {
-      List<string> TotalGeneralExpense = ActionsHelper.ReturnTextFromWebElementsCollection(_TotalGeneralexpenseafterAdjustment);
+      List<string> TotalGeneralExpense = ActionsHelper.ReturnTextFromWebElementsCollection(_TotalafterAdjustment);
       return TotalGeneralExpense[3];
+    }
+    public string ReturnTotalRentalEquipmentAfterAdjustment()
+    {
+      List<string> TotalRentalEquipment = ActionsHelper.ReturnTextFromWebElementsCollection(_TotalafterAdjustment);
+      return TotalRentalEquipment[2];
+    }
+    public string ReturnTotalSubcontractorsAfterAdjustment()
+    {
+      List<string> TotalSubcontractors = ActionsHelper.ReturnTextFromWebElementsCollection(_TotalafterAdjustment);
+      return TotalSubcontractors[4];
     }
     #endregion methods
   }
