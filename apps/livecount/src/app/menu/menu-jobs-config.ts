@@ -7,6 +7,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { MenuDefinition } from './menu-definition';
+import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +18,8 @@ export class MenuJobsConfig {
     private licenseFacade: LicenseFacade,
     private menuDefinition: MenuDefinition,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private livecountConnectLicenseService: LivecountConnectLicenseService
+    private livecountConnectLicenseService: LivecountConnectLicenseService,
+    private allJobsService: AllJobsMenuService
   ) {}
 
   public getMenuItems(): Observable<MenuOptions> {
@@ -26,8 +28,9 @@ export class MenuJobsConfig {
       this.licenseFacade.featureFlagData$.pipe(take(1)),
       this.estimatesFacade.selectedEstimateId$.pipe(take(1)),
       this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
+      this.allJobsService.allJobsMenu$.pipe(take(1)),
     ]).pipe(
-      map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId, isProjectsFeatureEnabled]) => {
+      map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId, isProjectsFeatureEnabled, allJobsMenu]) => {
         const isModelsEnabled = featureFlagData?.LiveCount_Models;
         const isTakeoffManagerEnabled = featureFlagData?.LiveCount_TakeoffManager;
         const menuTopItems: Menu[] = [];
@@ -37,6 +40,8 @@ export class MenuJobsConfig {
           }
 
           menuTopItems.push(this.menuDefinition.jobs());
+
+          menuTopItems.unshift(...allJobsMenu);
         }
 
         if (isProjectsFeatureEnabled) {
@@ -48,11 +53,11 @@ export class MenuJobsConfig {
             menuTopItems.push(this.menuDefinition.separator());
           }
           menuTopItems.push(this.menuDefinition.drawings());
-          if(isModelsEnabled){
+          if (isModelsEnabled) {
             menuTopItems.push(this.menuDefinition.models());
           }
           menuTopItems.push(this.menuDefinition.graphicalTakeoff());
-          if(isTakeoffManagerEnabled) {
+          if (isTakeoffManagerEnabled) {
             menuTopItems.push(this.menuDefinition.quantityTakeoff());
           }
         }

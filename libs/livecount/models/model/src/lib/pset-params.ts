@@ -1,5 +1,5 @@
-export interface PsetParams{
-    projectId:string;
-    estimateId:string;
-    customerId:string;
+export interface PsetParams {
+    projectId: string;
+    estimateId: string;
+    customerId: string;
 }
