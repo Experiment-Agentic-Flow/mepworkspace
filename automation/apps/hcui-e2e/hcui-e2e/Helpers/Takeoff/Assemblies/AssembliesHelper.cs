@@ -84,32 +84,33 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
     {
       _auditTrailHelper.SelectAnAssemblyToEdit(index);
 
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-
       _contentSearchPage.WaitForPriceFieldToBeVisible();
 
       switch (measureType)
       {
         case "Count Based":
           _contentSearchPage.ReplaceDataInCountTextbox(quantity);
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           _contentSearchPage.IsLengthQuantityTextBoxDisabled();
           break;
 
         case "Length Based":
           _contentSearchPage.ReplaceDataInLengthTextbox(quantity);
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           _contentSearchPage.IsCountQuantityTextBoxDisabled();
           break;
 
         default:
           _contentSearchPage.IsCountQuantityTextBoxEnabled();
           _contentSearchPage.ReplaceDataInCountTextbox(quantity);
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           _contentSearchPage.IsLengthQuantityTextBoxEnabled();
           _contentSearchPage.ReplaceDataInLengthTextbox(quantity);
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
           break;
       }
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void OpenAssemblyInSlider(int index)

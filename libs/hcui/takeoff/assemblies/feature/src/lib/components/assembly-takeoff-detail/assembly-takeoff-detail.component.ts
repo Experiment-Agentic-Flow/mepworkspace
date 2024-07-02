@@ -5,7 +5,7 @@ import { AssemblyFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeof
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 
 @Component({
@@ -22,6 +22,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private estimateId: string = null;
   private catalog: string;
   private originalItemId: string = null;
+  private featureAssemblyItemsEnhancements = false;
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -43,6 +44,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.isDestroyed$)).subscribe((estimateId) => {
       this.estimateId = estimateId;
+    });
+
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(take(1)).subscribe((featureAssemblyItemsEnhancements) => {
+      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
     });
 
     this.assemblyFacade.assemblyCatalog$
@@ -81,6 +86,16 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.assemblyFacade.isAllAbsoluteAssembly$
+      .pipe(
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((isAllAbsoluteAssembly) => {
+        if (this.featureAssemblyItemsEnhancements) {
+          this.takeoffForm.controls.allAbsolute.setValue(isAllAbsoluteAssembly, { emitEvent: true } );
+        }
+      });
+
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
         filter((takeoff) => !!takeoff?.description),
@@ -94,6 +109,9 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         }
 
         this.takeoffForm.controls.description.setValue(description, { emitEvent: false });
+        if (this.featureAssemblyItemsEnhancements) {
+          this.takeoffForm.controls.allAbsolute.setValue(false, { emitEvent: false } );
+        }
       });
 
     this.coreTakeoffFacade.activeTakeoff$
@@ -114,6 +132,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     this.takeoffForm.addControl(
       'description',
       new FormControl('', [], [this.customAssemblyDescriptionUnique.bind(this)])
+    );
+
+    this.takeoffForm.addControl(
+      'allAbsolute',
+      new FormControl('', [], [this.allAbsoluteAssembly.bind(this)])
     );
   }
 
@@ -149,10 +172,23 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
     return of(null);
   }
 
+  
+  private allAbsoluteAssembly(control: AbstractControl) {
+    if (this.featureAssemblyItemsEnhancements) {
+      const isAllAbsolute = control.value === true;
+      if (isAllAbsolute) {
+        return of({ invalid: true, required: true });
+      }
+    }
+
+    return of(null);
+  }
+
   ngOnDestroy() {
     this.isDestroyed$.next();
     // Removing control to prevent existing async validators from being used
     // HON-22897 will address the root cause, at which point this code can be removed
     this.takeoffForm.removeControl('description');
+    this.takeoffForm.removeControl('allAbsolute');
   }
 }

@@ -186,6 +186,7 @@ export class ModelsService {
       groupProperties: model3D.groupProperties,
       itemTypes: model3D.itemTypes,
       modelProperties: model3D.modelProperties,
+      quantityMappings: model3D.quantityMappings,
     };
     return model3DInput;
   }

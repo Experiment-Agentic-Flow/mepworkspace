@@ -10,7 +10,7 @@ import { SelectorFilterComponent } from '../../../../../../common/components/sel
 import { FilterOption, FilterOptions, NavigationServiceAction, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
-import { DeviceData, FilterResponseOption, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
+import { DeviceData, DeviceUseCase, FilterResponseOption, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
 
 @Component({
@@ -58,23 +58,28 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   protectionFilterOpts: FilterOptions<string> | undefined;
   selectedProtectionOpts: Array<string> | undefined;
 
+  private deviceUseCase: DeviceUseCase | null;
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, private router: Router, route: ActivatedRoute, translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     setupTransloco(translocoService, lang);
-    
+
     this.initialize();
 
     this.action = PdSelectorAction.Initialization;
 
     this.navigationService.action = NavigationServiceAction.Cancel;
+    this.deviceUseCase = this.navigationService.deviceUseCase;
+    this.navigationService.deviceUseCase = null;
   }
 
   ngOnInit(): void {
     let getFilteredRequest = {
       regulation: Regulation.UkAmendment2,
       pageIndex: 0,
-      pageSize: 100
+      pageSize: 100,
+      useCase: this.getUseCase()
     } as GetFilteredRequest;
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
@@ -95,6 +100,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
           case PdSelectorAction.ModifyFamilyFilter:
           case PdSelectorAction.ModifyTypeFilter:
           case PdSelectorAction.ModifyProtectionFilter:
+          case PdSelectorAction.ClearFilters:
             console.log("PdSelectorAction: " + PdSelectorAction[this.action]);
             this.selectionItems = this.convertDeviceDataToSelectionDevice(getFilteredResponse.items);
             break;
@@ -115,6 +121,34 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     });
 
     this.subscriptions.push(subscription1$);
+  }
+
+  anyFilterSelected(): boolean {
+    return (this.selectedCategoryOpts !== undefined && this.selectedCategoryOpts!.length > 0) ||
+      (this.selectedManufacturerOpts !== undefined && this.selectedManufacturerOpts!.length > 0) ||
+      (this.selectedFamilyOpts !== undefined && this.selectedFamilyOpts!.length > 0) ||
+      (this.selectedTypeOpts !== undefined && this.selectedTypeOpts!.length > 0) ||
+      (this.selectedProtectionOpts !== undefined && this.selectedProtectionOpts!.length > 0);
+  }
+
+  clearFilters(): void {
+    if (this.anyFilterSelected()) {
+      this.action = PdSelectorAction.ClearFilters;
+      this.lastAddedPage = 0;
+      this.selectedCategoryOpts = [];
+      this.selectedManufacturerOpts = [];
+      this.selectedFamilyOpts = [];
+      this.selectedTypeOpts = [];
+      this.selectedProtectionOpts = [];
+
+      let getFilteredRequest = {
+        regulation: Regulation.UkAmendment2,
+        pageIndex: 0,
+        pageSize: 100,
+        useCase: this.getUseCase()
+      } as GetFilteredRequest;
+      this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+    }
   }
 
   convertDeviceDataToSelectionDevice(deviceDataItems: Array<DeviceData>): Array<SelectionDevice> {
@@ -152,7 +186,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       options: new Array<FilterOption<string>>
     }
 
-    if (selectedOpts === undefined) {
+    if (selectedOpts === undefined || selectedOpts.length === 0) {
       responseOpts.forEach(opt =>
         filterOpts.options.push({ displayValue: opt.value, isSelected: false, value: opt.value, count: opt.count })
       );
@@ -188,6 +222,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       families: this.selectedFamilyOpts,
       types: this.selectedTypeOpts,
       protections: this.selectedProtectionOpts,
+      useCase: this.getUseCase()
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
   }
@@ -238,8 +273,13 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       families: this.selectedFamilyOpts,
       types: this.selectedTypeOpts,
       protections: this.selectedProtectionOpts,
+      useCase: this.getUseCase()
     };
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
+  }
+
+  private getUseCase(): DeviceUseCase | null {
+    return this.deviceUseCase;
   }
 
   updateSelectedOptions(filterOpts: FilterOptions<string>): Array<string> {

@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { ColumnOptions, Model3D } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 export const MODELS_FEATURE_KEY = 'models';
 
@@ -13,7 +13,7 @@ export interface ModelsState {
   selectedConnectFileId?: string;
   model3DTakeoffItemsAdding?: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  properties: string[];
+  properties: PropertyInfo[];
   columnOptions: ColumnOptions;
 }
 export const initialState: ModelsState = {

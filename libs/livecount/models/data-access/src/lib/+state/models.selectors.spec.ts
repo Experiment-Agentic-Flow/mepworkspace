@@ -73,7 +73,7 @@ describe('models selectors', () => {
     expect(results).toBe(true);
   });
   it('getModel3DProperties() should return the model3DProperties', () => {
-    modelsState.properties = ['property1', 'property2', 'property3'];
+    modelsState.properties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
     const results = ModelsQuery.getModel3DProperties(storeState);
     expect(results).toEqual(modelsState.properties);
   });
