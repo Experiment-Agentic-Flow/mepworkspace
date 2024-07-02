@@ -11,6 +11,7 @@ import { LogoutComponent } from "@hcworkspace/shared-platform-mep-authenticate-f
 import { TopBarElements } from "@hcworkspace/shared/application/navigation/model";
 import { menuType } from "./menu/menu-type";
 import { projectRoutes } from "./components/projects/sxmobile-projects-feature.module";
+import { AccessGuard } from "@hcworkspace/shared/application/guard/data-access";
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -89,9 +90,23 @@ const routes: Routes = [
     },
   },
   {
+    path: 'apiError',
+    loadChildren: () =>
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'projects',
     children: [...projectRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],

@@ -52,6 +52,19 @@ import {
 } from "./module-services/application-settings-data-access-state.service";
 import { applicationSettingsConfig } from "./module-configs/application-settings.config";
 import { SxmobileProjectsFeatureModule } from "./components/projects/sxmobile-projects-feature.module";
+import {
+  LoginOrchestrationEffects
+} from "./+state/login-orchestration/login-orchestration.effects";
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface
+} from "@hcworkspace/shared/application/login-orchestration/data-access";
+import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
+import { StoreDevtoolsModule } from "@ngrx/store-devtools";
+import {
+  SharedUserInterfaceMepNavigationBreadcrumbsModule
+} from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
+import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
 
 @NgModule({
   declarations: [AppComponent],
@@ -71,7 +84,7 @@ import { SxmobileProjectsFeatureModule } from "./components/projects/sxmobile-pr
         strictActionSerializability: false,
       },
     }),
-    EffectsModule.forRoot([MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoLocaleModule,
@@ -83,7 +96,11 @@ import { SxmobileProjectsFeatureModule } from "./components/projects/sxmobile-pr
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
-    SxmobileProjectsFeatureModule
+    SxmobileProjectsFeatureModule,
+    !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+    SharedApplicationLoginOrchestrationDataAccessModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedPlatformGainsightUtilModule
   ],
   providers: [
     {
@@ -115,6 +132,7 @@ import { SxmobileProjectsFeatureModule } from "./components/projects/sxmobile-pr
       useExisting: NavigationStateService,
     },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   bootstrap: [AppComponent],
 })
