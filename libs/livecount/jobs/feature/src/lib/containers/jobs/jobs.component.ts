@@ -8,8 +8,6 @@ import { StateService } from '../../application-services/state.service';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
-import { combineLatest } from 'rxjs';
-
 @Component({
   selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
