@@ -14,27 +14,27 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   @Input() selectedDrawings: Drawing[]; 
   unsubscribe$ = new Subject<void>();
   
-  selectedCurrentDrawing: CurrentDrawing;
+  selectedCurrentDrawing: Drawing;
   drawingsSelectedQuantity: string;
   drawingsSelectedOfQuantity: string;
   selectedLinkedDrawings: LinkedDrawingItem[] = [];
   availableNewDrawings: ExtendedDrawing[];
-  allCurrentDrawings: CurrentDrawing[];
-  availableCurrentDrawings: CurrentDrawing[];
+  allCurrentDrawings: Drawing[];
+  availableCurrentDrawings: Drawing[];
 
   constructor( private drawingsFacade: DrawingsFacade,) {
   }
 
   ngOnInit(): void {
-    this.drawingsSelectedQuantity = "0";
-    this.drawingsSelectedOfQuantity = this.selectedDrawings?.length.toString();
-    this.allCurrentDrawings = this.selectedDrawings ? this.selectedDrawings.map(drawing => { return {...drawing, removed: false } as CurrentDrawing}) : [];
+    this.allCurrentDrawings = this.selectedDrawings ? [... this.selectedDrawings] : [];
     this.availableCurrentDrawings = [...this.allCurrentDrawings];
+    this.drawingsSelectedQuantity = "0";
+    this.drawingsSelectedOfQuantity = this.allCurrentDrawings?.length.toString();
     this.drawingsFacade.currentActiveDrawings$.pipe(takeUntil(this.unsubscribe$)).subscribe((currentActiveDrawings) => {
       const updatedDrawingsList: ExtendedDrawing[] = currentActiveDrawings.filter((activeDrawing) => {
         return activeDrawing.isDigitalDrawing 
         && !activeDrawing.hasAnnotations
-        && !this.selectedDrawings.some(selectedDrawing => selectedDrawing.id === activeDrawing.id);
+        && !this.allCurrentDrawings.some(selectedDrawing => selectedDrawing.id === activeDrawing.id);
       }).map((drawing) => {
         return {...drawing, showLinkButton: false}
       });
@@ -47,7 +47,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     this.close.emit();
   }
 
-  onCurrentDrawingSelected(e: CurrentDrawing) {
+  onCurrentDrawingSelected(e: Drawing) {
     this.selectedCurrentDrawing = e;
   }
 
@@ -58,15 +58,24 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     }
   }
 
+  // build the available list from the all list, removing linked drawings.  This will preserve order
+  getAvailableCurrentDrawings(): Drawing[] {
+    let availableCurrentDrawings = [];
+    this.allCurrentDrawings.forEach(drawing => {
+      if ( ! this.selectedLinkedDrawings.some(ld => ld.currentDrawing.id === drawing.id))
+        availableCurrentDrawings.push(drawing);
+    });
+
+    return availableCurrentDrawings;
+  }
+
   onUnlinkDrawingsClicked(e: LinkedDrawingItem) {
-    const currentDrawing = e.currentDrawing as CurrentDrawing;
     this.selectedLinkedDrawings = this.selectedLinkedDrawings.filter(ldi => ldi.currentDrawing.id !== e.currentDrawing.id);
-    currentDrawing.removed = false;
-    this.availableCurrentDrawings = this.allCurrentDrawings.filter(d => !d.removed);
+    this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
     this.availableNewDrawings = [...this.availableNewDrawings, e.newDrawing as ExtendedDrawing];
   }  
 
-  addLinkedDrawingItem(currentDrawing: CurrentDrawing, newDrawing: ExtendedDrawing){
+  addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing){
     const arrowRight = '\u2B9E';
 
     this.selectedLinkedDrawings.push({ 
@@ -78,16 +87,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
     let indexCurrent = this.availableCurrentDrawings.indexOf(currentDrawing);
     
-    currentDrawing.removed = true;
-    this.availableCurrentDrawings = this.allCurrentDrawings.filter(d => !d.removed);
+    this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
     this.availableNewDrawings.splice(this.availableNewDrawings.findIndex((item) => item.id === newDrawing.id), 1);
     this.selectedCurrentDrawing = this.getDrawingByIndex(this.availableCurrentDrawings, indexCurrent); // keep selection so user can move through drawings
     this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();    
     newDrawing.showLinkButton = false;
   }
 
-  getDrawingByIndex(drawings: CurrentDrawing[], index: number): CurrentDrawing {
-    let drawing: CurrentDrawing = null;
+  getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
+    let drawing: Drawing = null;
     if (drawings.length) {
       // if off the end, pick the last
       if (index >= drawings.length) {
@@ -103,10 +111,4 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
-}
-
-// In order to preserve the order of the left panel items through linking and unlinking, we remember the way the dialog recieves the original list of drawings
-// and maintain a removed flag so we can restore removed items easily to their original position
-export interface CurrentDrawing extends Drawing {
-  removed: boolean;
 }
