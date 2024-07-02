@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyFaultLevelsComponent } from './supply-fault-levels.component';
+import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
+import { supplyFacade } from '../../../test';
 
 describe('SupplyFaultLevelsComponent', () => {
   let component: SupplyFaultLevelsComponent;
@@ -9,8 +11,8 @@ describe('SupplyFaultLevelsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SupplyFaultLevelsComponent],
-      providers:[provideMockStore({})]
+      imports: [SupplyFaultLevelsComponent],
+      providers:[provideMockStore({}), {provide: SupplyFacade, useValue: supplyFacade}]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyFaultLevelsComponent);
