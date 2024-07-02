@@ -69,19 +69,19 @@ describe('ModelsService', () => {
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual(
         Object({
-          instanceId: 'id1',
           referenceId: 'connectFileId',
           modelVersionId: undefined,
           estimateId: 'estimateId',
           name: '3DModel1',
           groupProperties: ['Class,Tekla Common'],
           itemTypes: ['other', 'beam', 'column'],
-          modelProperties: ['Class,Tekla Common', 'Weight,Tekla Quantity'],
+          modelProperties:  ['Class,Tekla Common', 'Frame Width,Construction'],
           thumbnailPath: 'mode1.png',
           createdDate: '21/06/23',
           id: 'id1',
           status: '1',
           connectFileId: 'connectFileId',
+          quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
         })
       );
     });
@@ -167,7 +167,7 @@ describe('ModelsService', () => {
         groupProperties: ['Class,Tekla Common'],
         quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
       };
-      subject.add3DModelTakeoffItems(model).subscribe();
+      subject.addModelAndTakeoffItems(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);

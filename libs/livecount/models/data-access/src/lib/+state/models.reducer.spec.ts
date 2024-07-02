@@ -88,6 +88,7 @@ describe('Models Reducer', () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
+          quantityMappings: [],
         },
       });
       const result: ModelsState = modelsReducer(<any>state, action);
