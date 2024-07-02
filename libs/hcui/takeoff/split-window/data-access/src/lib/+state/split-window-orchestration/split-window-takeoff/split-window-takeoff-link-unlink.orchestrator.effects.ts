@@ -51,9 +51,10 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     )
   );
 
-  //the link annotation success action from main application will be intercepted here and broadcast an annotation action to the split window drawing if we are in split mode
+  //the link annotation success action from main application will be intercepted here 
+  //and broadcast command action in annotations to split window drawing if we are in split mode
   //this is because the split window drawing is detached from the main application
-  //and we need to update the annotations' state in the split window drawing
+  //and we need to update/sync the annotations' state in the split window drawing
   linkLineItemAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
@@ -32,4 +32,40 @@ describe('PublishEventEffects', () => {
       expect(publishEventEffects.annotationClonedAndUnlinked$).toBeObservable(expectedAction);
     });
   });
+
+  describe('syncAnnotationGroupLinked$', () => {
+    it('should dispatch AnnotationEvents.annotationGroupLinked action', () => {
+      const linkItem = {
+        estimateLineItemId: 'estimateLineItemId1',
+        annotationGroupId: 'annotationGroupId1',
+        itemDescription: 'itemDescription',
+      };
+      actions$ = hot('a', { a: AnnotationCommands.syncLinkedAnnotationGroup(
+        linkItem.estimateLineItemId,
+        linkItem.annotationGroupId,
+        linkItem.itemDescription
+      ) });
+
+      const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupLinked() });
+
+      const publishEventEffects = TestBed.inject(PublishEventEffects);
+      expect(publishEventEffects.syncAnnotationGroupLinked$).toBeObservable(expectedAction);
+    });
+  });
+
+  describe('syncDeletedAnnotationGroup$', () => {
+    it('should dispatch AnnotationEvents.annotationGroupDeleted action', () => {
+     
+      actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroup(
+        'deletedAnnotationGroupId1'
+      ) });
+
+      const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupDeleted() });
+
+      const publishEventEffects = TestBed.inject(PublishEventEffects);
+      expect(publishEventEffects.syncDeletedAnnotationGroup$).toBeObservable(expectedAction);
+    });
+  });
+
+
 });

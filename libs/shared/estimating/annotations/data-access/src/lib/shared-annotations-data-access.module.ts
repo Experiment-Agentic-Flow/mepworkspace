@@ -12,12 +12,13 @@ import { AnnotationsConfig } from './config/annotations.config';
 import { AnnotationsService } from './services/annotations.service';
 import { DrawingCompareService } from './services/drawing-compare.service';
 import { MeasurementReportService } from './services/measurement-report.service';
+import { PublishEventEffects } from './+state/producers/publish-event.effects';
 
 @NgModule({
   imports: [
     CommonModule,
     StoreModule.forFeature(fromAnnotations.ANNOTATIONS_FEATURE_KEY, fromAnnotations.annotationsReducer),
-    EffectsModule.forFeature([AnnotationsEffects, AnnotationsBroadcastEffects]),
+    EffectsModule.forFeature([AnnotationsEffects, AnnotationsBroadcastEffects, PublishEventEffects]),
   ],
   providers: [AnnotationsFacade, AnnotationsService, DrawingCompareService, MeasurementReportService, { provide: AnnotationsApi, useExisting: AnnotationsApiService }],
 })
