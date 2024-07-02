@@ -9,10 +9,12 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { AddFamilyInformationState } from './add-family-information-reducer';
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { AddFamilyInformationReturnCodes } from '../../models/family-information-model';
-import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
+import { of } from 'rxjs';
+import { LineGraphicsDialogConfig } from '../../components/add-family-information/line-graphics';
 
 describe('AddFamilyInformationFacade', () => {
   let messageService: ReceiveMessageHandler;
@@ -20,6 +22,10 @@ describe('AddFamilyInformationFacade', () => {
   let facade: AddFamilyInformationFacade;
   let store: MockStore<AddFamilyInformationState>;
   let familyInformationService: FamilyInformationService;
+  let backendService: BackendService;
+
+  backendService = {} as BackendService;
+  backendService.messageHandler = {} as any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -28,8 +34,9 @@ describe('AddFamilyInformationFacade', () => {
     messageService = TestBed.inject(ReceiveMessageHandler);
     localStorageService = TestBed.inject(LocalStorageService);
     familyInformationService = TestBed.inject(FamilyInformationService);
+    backendService = TestBed.inject(BackendService);
     store = TestBed.inject(MockStore);
-    facade = new AddFamilyInformationFacade(messageService, localStorageService, store, familyInformationService);
+    facade = new AddFamilyInformationFacade(store, messageService, localStorageService, backendService);
   });
 
   it('should call registerControllers of ReceiveMessageHandler when registerControllers is called', () => {
@@ -70,7 +77,6 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  
   it('should call convertFieldFabStringToSysqueSizeRangeVM of utils when convertFieldFabStringToSysqueSizeRangeVM is called', () => {
     const spy = jest.spyOn(facade, 'convertFieldFabStringToSysqueSizeRangeVM');
 
@@ -86,6 +92,23 @@ describe('AddFamilyInformationFacade', () => {
 
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should call convertHandAndMachineBendStringToSysqueSizeRangeVM of utils when convertHandAndMachineBendStringToSysqueSizeRangeVM is called', () => {
+    const spy = jest.spyOn(facade, 'convertHandAndMachineBendStringToSysqueSizeRangeVM');
+
+    facade.convertHandAndMachineBendStringToSysqueSizeRangeVM({} as HandAndMachineBendSizeRangeVM, 'test');
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call convertSysqueSizeRangeItconvertSysqueSizeRangeVMToHandAndMachineBendStringemsVMToFieldFab of utils when convertSysqueSizeRangeVMToHandAndMachineBendString is called', () => {
+    const spy = jest.spyOn(facade, 'convertSysqueSizeRangeVMToHandAndMachineBendString');
+
+    facade.convertSysqueSizeRangeVMToHandAndMachineBendString([], 'test');
+
+    expect(spy).toHaveBeenCalled();
+  });
+
 
   it('should call convertFeetToMm of utils when convertFeetToMm is called', () => {
     const spy = jest.spyOn(facade, 'convertFeetToMm');
@@ -117,14 +140,6 @@ describe('AddFamilyInformationFacade', () => {
     facade.getFamilyInformationResponse();
 
     expect(spy).toHaveBeenCalled();
-  });
-
-  it('should get junctionBoxFamilyInformationSaveResponse correctly', (done) => {
-    familyInformationService.setJunctionBoxFamilyInformationSaveResponse(AddFamilyInformationReturnCodes.Success);
-    facade.getJunctionBoxFamilyInformationSaveResponse().subscribe((response) => {
-      expect(response).toEqual(AddFamilyInformationReturnCodes.Success);
-      done();
-    });
   });
 
   it('should call getCableTrayConnectors of utils when getCableTrayConnectors is called', () => {
@@ -166,22 +181,6 @@ describe('AddFamilyInformationFacade', () => {
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(state);
     facade.updateItem(item);
     expect(localStorageService.getStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-  });
-
-  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.saveJunctionBoxFamilyInformationInXml({} as any);
-
-    expect(spy).toHaveBeenCalled();
-  });
-
-  it('should dispatch SaveJunctionBoxFamilyInformationInXml action when saveJunctionBoxFamilyInformationInXml is called', () => {
-    const spy = jest.spyOn(store, 'dispatch');
-
-    facade.saveJunctionBoxFamilyInformationInXml({} as any);
-
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should dispatch ChangeFamilyInformationDialogDimensions action when windowResize is called', () => {
@@ -247,5 +246,50 @@ describe('AddFamilyInformationFacade', () => {
     const spy = jest.spyOn(familyInformationService, 'openPdfFile');
 
     facade.openPdfFile(filePath);
+  });
+
+  it('should get patterns when getPatterns is called', () => {
+    // Arrange
+    const patterns: string[] = ['test1', 'test2'];
+    
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(patterns));
+
+    // Act
+    const result = facade.getPatterns();
+
+    // Assert
+    result.subscribe((data) => {
+      expect(data).toEqual(patterns);
+    });
+  });
+
+  it('should call applyChangesForLineGraphics of utils when applyChangesForLineGraphics is called', () => {
+    // Arrange
+    const item: IFamilyInformationItem = {
+      name: 'name',
+      systemName: 'system',
+      category: 'category',
+    } as IFamilyInformationItem;
+  
+    const lineGraphicsDialogConfig: LineGraphicsDialogConfig = {
+      currentPattern: 'pattern',
+      lineWeight: 1,
+      color: 'color',
+      patterns: [],
+      apply: () => {
+        console.log('Button clicked');
+      },
+      close: () => {
+        console.log('Button clicked');
+      },
+    };
+
+    // Act
+    const updatedItem = facade.applyChangesForLineGraphics(item, lineGraphicsDialogConfig);
+
+    // Assert
+    expect(updatedItem.linePattern).toBe(lineGraphicsDialogConfig.currentPattern);
+    expect(updatedItem.lineWeight).toBe(lineGraphicsDialogConfig.lineWeight.toString());
+    expect(updatedItem.serviceTypeColor).toBe(lineGraphicsDialogConfig.color);
   });
 });

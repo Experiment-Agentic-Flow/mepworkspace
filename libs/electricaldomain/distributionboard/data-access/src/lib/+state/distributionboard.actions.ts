@@ -1,6 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import { DistributionBoardEntity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
-import { ApplyResponse, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ApplyResponse, ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const getDbOptions = createAction('[Get Db Options]', props<{projectId: string, dbId: string}>());
 export const getDbOptionsSuccess = createAction('[Get Db Options] Success', props<{projectId: string, dbId: string, distributionBoard: DistributionBoardEntity}>());
@@ -13,9 +13,12 @@ export const updateDbOptionsFailure = createAction('[Update Db Options] Failure'
 export const applyDbChanges = createAction('[Apply Db Changes]', props<{projectId: string, dbId: string, distributionBoard: ViewDistributionBoard}>());
 export const applyDbChangesSuccess = createAction('[Apply Db Changes] Success', props<{applyResponse: ApplyResponse}>());
 export const applyDbChangesFailure = createAction('[Apply Db Changes] Failure', props<{error: any}>());
+export const emitDbTriggeredEvents = createAction('[Emit DB Triggered Events]', props<{eventIds: string[]}>());
+export const emitDbTriggeredEventsSuccess = createAction('[Emit DB Triggered Events] Success');
+export const emitDbTriggeredEventsFailure = createAction('[Emit DB Triggered Events] Failure');
 
-export const setPhase = createAction('[Set Db Phase]', props<{ phase: Phase }>());
 export const setNoOfWays = createAction('[Set Db No Of Ways]', props<{ noOfWays: number}>());
+export const setConnectionType = createAction('[Set Db ConnectionType]', props<{connectionType: ElectricalConnectionType}>());
 
 export const setDiversityMode = createAction('[Set Db Diversity Mode]', props<{ diversityMode: DiversityMode }>());
 export const setManualDiversityL1 = createAction('[Set Db Manual Diversity L1]', props<{ manualDiversityL1: number }>());

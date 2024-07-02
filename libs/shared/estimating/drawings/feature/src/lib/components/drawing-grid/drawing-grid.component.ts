@@ -45,7 +45,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   drawings$: Observable<Drawing[]>;
-  drawings: GridRowDrawing[];
+  drawings: GridRowDrawing[] = [];
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
@@ -233,6 +233,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.selectedEstimateId = selectedEstimate.id;
       this.selectedEstimateName = selectedEstimate.name;
     });
+  }
+
+  get selectedDrawingIds(): string[] {
+    return this.mepGrid.dxGrid.instance.getSelectedRowKeys();
+  }
+
+  get selectedDrawings(): Drawing[] {
+    return this.drawings.filter(d => this.selectedDrawingIds.includes(d.id));
   }
 
   createGridRowDrawings(
@@ -627,9 +635,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   deleteDrawings() {
-    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const drawingContainsAnnotations = this.drawings
-      .filter((x) => selectedDrawingIds.includes(x.id))
+      .filter((x) => this.selectedDrawingIds.includes(x.id))
       .some((x) => x.hasAnnotations);
     if (drawingContainsAnnotations) {
       const confirmDelete: Promise<boolean> = this.dialogFns
@@ -651,7 +658,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       const deleteDialog = this.dialogService.deleteConfirmation();
       deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
         if (deleteConfirmed) {
-          this.drawingsFacade.deleteDrawings(selectedDrawingIds);
+          this.drawingsFacade.deleteDrawings(this.selectedDrawingIds);
           this.mepGrid.dxGrid?.instance?.deselectAll();
         }
       });
@@ -721,9 +728,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   download() {
-    const selectedDrawingIds = this.mepGrid.dxGrid.selectedRowKeys;
     const selectedDigitalDrawings = this.drawings.filter(
-      (drawing) => drawing.isDigitalDrawing && selectedDrawingIds.includes(drawing.id)
+      (drawing) => drawing.isDigitalDrawing && this.selectedDrawingIds.includes(drawing.id)
     );
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 

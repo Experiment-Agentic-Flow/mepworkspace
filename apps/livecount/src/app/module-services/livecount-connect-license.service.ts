@@ -3,7 +3,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { Observable, from, of } from 'rxjs';
+import { Observable, firstValueFrom, from, of } from 'rxjs';
 import { catchError, filter, map, switchMap, take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 
@@ -77,29 +77,28 @@ export class LivecountConnectLicenseService {
       return from(this._hasConnectLicensePromise);
     }
 
-    this._hasConnectLicensePromise = this.mepAuthenticateFacade.validAuthentication$
-      .pipe(
-        filter((valid) => valid),
-        switchMap(() =>
-          this.projectsFacade.getConnectLicenses().pipe(
-            catchError((err) => {
-              console.error('Failed to get connect licenses.', err);
-              return of([]);
-            }),
-            map((connectLicenses) => {
-              const UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER = 99999;
+    const hasConnectLicense$ = this.mepAuthenticateFacade.validAuthentication$.pipe(
+      filter((valid) => valid),
+      switchMap(() =>
+        this.projectsFacade.getConnectLicenses().pipe(
+          catchError((err) => {
+            console.error('Failed to get connect licenses.', err);
+            return of([]);
+          }),
+          map((connectLicenses) => {
+            const UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER = 99999;
+            // Check if the user has at least a connect license with at least one customer (not necessarily the selected customer)
+            this._hasConnectLicense = connectLicenses.some((connectLicense) => {
+              return connectLicense.maxProjects >= UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER;
+            });
+            return this._hasConnectLicense;
+          })
+        )
+      ),
+      take(1)
+    );
 
-              // It is sufficient to verify if the user has a Connect license from a different customer
-              this._hasConnectLicense = connectLicenses.some((connectLicense) => {
-                return connectLicense.maxProjects >= UNLIMITED_CONNECT_PROJECTS_ACCESS_NUMBER;
-              });
-              return this._hasConnectLicense;
-            })
-          )
-        ),
-        take(1)
-      )
-      .toPromise();
+    this._hasConnectLicensePromise = firstValueFrom(hasConnectLicense$);
     return from(this._hasConnectLicensePromise);
   }
 }

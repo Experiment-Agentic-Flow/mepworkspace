@@ -458,6 +458,9 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
           this.checkForDuplicateItemsForCopyCategory();
         }
         break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        this.onCategoryChanged({ value: this.state.selectedCategory });
+        break;
     }
   }
 

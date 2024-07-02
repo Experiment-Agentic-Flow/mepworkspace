@@ -1,6 +1,4 @@
-import { DistributionBoardEntity } from './distributionboard.models';
 import {
-  DistributionBoardState,
   DistributionBoardPartialState,
   initialDistributionBoardState,
 } from './distributionboard.reducer';

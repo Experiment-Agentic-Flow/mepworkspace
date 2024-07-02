@@ -2,7 +2,7 @@ import { Component, forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LengthCountAssemblyComponent, PricingLaborComponent } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
@@ -14,7 +14,7 @@ import {
   SliderPanelComponent,
   SliderPanelTestDoubleComponent,
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { AssemblyCalculationService, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetailComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -48,6 +48,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
       wbsNodes$: of([]),
+      featureAssemblyItemsEnhancements$: of(false),
     });
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateLengthCountAssemblyPriceLabor() {
@@ -59,6 +60,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         return of([]);
       },
     });
+    const assemblyCalculationServiceStub = MockService(AssemblyCalculationService);
     const toastServiceStub: ToastService = <any>{
       error() {},
       success() {},
@@ -102,6 +104,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
+        { provide: AssemblyCalculationService, useFactory: () => assemblyCalculationServiceStub },
       ],
     }).compileComponents();
   });
@@ -339,6 +342,107 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
       });
     });
 
+    [
+      {
+        assemblyLength: 1,
+        assemblyCount: 1,
+        assemblyType: AssemblyType.LengthAndCount,
+        children: [
+          {
+            estimateId: 'estimateId',
+            id: 'id1',
+            quantity: 3,
+            assemblyProperties:{
+              calculationBase: CalculationBaseType.Length,
+            }
+          },
+          {
+            estimateId: 'estimateId',
+            id: 'id2',
+            quantity: 4,
+            assemblyProperties:{
+              calculationBase: CalculationBaseType.Count,
+            }
+          },
+        ],
+      },
+      {
+        assemblyLength: 3,
+        assemblyType: AssemblyType.Length,
+        children: [
+          {
+            estimateId: 'estimateId',
+            id: 'id1',
+            quantity: 3,
+            assemblyProperties:{
+              calculationBase: CalculationBaseType.Length,
+            }
+          },
+          {
+            estimateId: 'estimateId',
+            id: 'id2',
+            quantity: 6,
+            assemblyProperties:{
+              calculationBase: CalculationBaseType.Length,
+            }
+          },
+        ],
+      },
+      {
+        assemblyCount: 4,
+        assemblyType: AssemblyType.Count,
+        children: [
+          {
+            estimateId: 'estimateId',
+            id: 'id1',
+            quantity: 4,
+            assemblyProperties:{
+              calculationBase: CalculationBaseType.Count,
+            }
+          },
+          {
+            estimateId: 'estimateId',
+            id: 'id2',
+            quantity: 8,
+            assemblyProperties:{
+              calculationBase: CalculationBaseType.Count,
+            }
+          },
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should update duplicating line item children with assembly contents - assemblyItemsEnhancementsEnabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureAssemblyItemsEnhancements$ = of(true);
+        const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
+        spyOn(assemblyCalculationService, 'getCalculationBase').and.callFake((item) => item.assemblyProperties.calculationBase);
+        const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+        const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
+        component = fixture.componentInstance;
+        component.duplicateItem = <any>{
+          itemDescription: 'description',
+          catalogNumber: 'catalog-number',
+          sizeString: 'size',
+          isAssembly: true,
+          estimateId: 'estimateId',
+          id: 'id',
+          assemblyType: testCase.assemblyType,
+          assemblyLength: testCase.assemblyLength,
+          assemblyCount: testCase.assemblyCount,
+        };
+        component.isOpen = true;
+        const assemblyContents = testCase.children as any;
+        spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
+
+        fixture.componentInstance.ngOnChanges({
+          duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
+        });
+        fixture.detectChanges();
+
+        expect(component.duplicateItem.children).toEqual(assemblyContents);
+      });
+    });
+
     it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly', () => {
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
@@ -377,6 +481,58 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
 
       component.duplicateItem.children.forEach((item) => {
         expect(item.measureType).toEqual(ItemMeasureType.Count);
+      });
+      expect(component.duplicateItem.assemblyType).toEqual(AssemblyType.Count);
+      expect(component.duplicateItem.assemblyCount).toEqual(component.duplicateItem.quantity);
+    });
+
+    it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly - assemblyItemsEnhancementsEnabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.featureAssemblyItemsEnhancements$ = of(true);
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
+      spyOn(assemblyCalculationService, 'getCalculationBase').and.callFake((item) => item.assemblyProperties.calculationBase);
+
+      const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+        quantity: 5,
+      };
+      component.isOpen = true;
+
+      const assemblyContents = [
+        {
+          estimateId: 'estimateId',
+          id: 'id1',
+          quantity: 3,
+          assemblyProperties:{
+            calculationBase: CalculationBaseType.Length,
+          }
+        },
+        {
+          estimateId: 'estimateId',
+          id: 'id2',
+          quantity: 6,
+          assemblyProperties:{
+            calculationBase: CalculationBaseType.Count,
+          }
+        },
+      ] as any;
+      spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
+
+      fixture.componentInstance.ngOnChanges({
+        duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
+      });
+      fixture.detectChanges();
+
+      component.duplicateItem.children.forEach((item) => {
+        expect(item.assemblyProperties.calculationBase).toEqual(CalculationBaseType.Count);
       });
       expect(component.duplicateItem.assemblyType).toEqual(AssemblyType.Count);
       expect(component.duplicateItem.assemblyCount).toEqual(component.duplicateItem.quantity);

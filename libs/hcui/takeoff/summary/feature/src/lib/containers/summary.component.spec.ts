@@ -5,7 +5,6 @@ import {
   StateService,
   SummaryFacade,
   ProcurementService,
-  EstimateLineItemSummaryService,
   ManufacturerPriceUpdateStatus,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
@@ -32,7 +31,6 @@ describe('SummaryComponent', () => {
 
     const licenseFacadeStub = MockService(LicenseFacade, {
       featureProcurement$: EMPTY,
-      featureDevTopazDiscoveryNAMech$: EMPTY,
       featureTruEstDevTopazPriceUpdateMock$: of(false),
       featureCalculationsStateMachine$: of(false),
     });
@@ -158,7 +156,6 @@ describe('SummaryComponent', () => {
 
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureProcurement$ = of(true);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
       licenseFacade.featureTruEstDevTopazPriceUpdateMock$ = of(acceptMockUpdatePrices);
       const fixture = TestBed.createComponent(SummaryComponent);
       const component = fixture.componentInstance;
@@ -204,7 +201,6 @@ describe('SummaryComponent', () => {
         } as any;
         stateService.selectedEstimate$ = of(selectedEstimate);
         licenseFacade.featureProcurement$ = of(testCase.cxProcurementStatus);
-        licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
         const fixture = TestBed.createComponent(SummaryComponent);
         const component = fixture.componentInstance;
@@ -263,7 +259,6 @@ describe('SummaryComponent', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.featureCalculationsStateMachine$ = of(true);
       licenseFacade.featureProcurement$ = of(true);
-      licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
 
       const stateService = TestBed.inject(StateService);
       const selectedEstimate = {
@@ -316,137 +311,6 @@ describe('SummaryComponent', () => {
       expect(toastService.error).toHaveBeenCalledWith(
         `summaryFeature.${ManufacturerPriceUpdateStatus.PricingUpdateFailed}`
       );
-    });
-  });
-
-  describe('hide update prices button', () => {
-    [
-      {
-        region: 'US',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: false,
-      },
-      {
-        region: 'US',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: false,
-      },
-      {
-        region: 'CA',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: false,
-      },
-      {
-        region: 'CA',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: false,
-      },
-      {
-        region: 'US',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: false,
-      },
-      {
-        region: 'US',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: true,
-      },
-      {
-        region: 'CA',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: false,
-      },
-      {
-        region: 'CA',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: true,
-      },
-      {
-        region: 'UK',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: false,
-      },
-      {
-        region: 'UK',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: false,
-      },
-      {
-        region: 'UK',
-        industry: 'Electrical',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: false,
-      },
-      {
-        region: 'UK',
-        industry: 'Mechanical',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: false,
-      },
-      {
-        region: 'UK',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: true,
-      },
-      {
-        region: 'UK',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: true,
-      },
-      {
-        region: 'US',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: true,
-      },
-      {
-        region: 'US',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: true,
-      },
-      {
-        region: 'CA',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: true,
-        expected: true,
-      },
-      {
-        region: 'CA',
-        industry: 'HVAC',
-        featureDevTopazDiscoveryNAMech: false,
-        expected: true,
-      },
-    ].forEach((testCase) => {
-      it('should set updatePricesHidden$ based on selected estimate region, industry and access to DevTopazDiscoveryNAMech feature', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        const stateService = TestBed.inject(StateService);
-        const selectedEstimate = {
-          region: testCase.region,
-          industry: testCase.industry,
-        } as any;
-        stateService.selectedEstimate$ = of(selectedEstimate);
-        licenseFacade.featureProcurement$ = of(true);
-        licenseFacade.featureDevTopazDiscoveryNAMech$ = of(testCase.featureDevTopazDiscoveryNAMech);
-
-        const fixture = TestBed.createComponent(SummaryComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        expect(component.updatePricesHidden$.value).toEqual(testCase.expected);
-      });
     });
   });
 

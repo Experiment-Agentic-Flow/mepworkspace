@@ -63,7 +63,7 @@
     "ItemType": "4\" Octagon Steel Plaster Ring",
     "Manufacturer": "ABB Steel City",
     "Source": "Trade Service",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   {
     "RegionIndustry": "USMech",
@@ -73,7 +73,7 @@
     "ItemType": "Elbow",
     "Manufacturer": "Enfield",
     "Source": "Trade Service",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   {
     "RegionIndustry": "USElec",
@@ -84,7 +84,7 @@
     "Manufacturer": "",
     "Source": "Trimble Assemblies",
     "MeasureType": "Count Based",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   {
     "RegionIndustry": "USElec",
@@ -93,8 +93,8 @@
     "Size": "2xDx1\/2",
     "ItemType": "item type",
     "Manufacturer": "manufacturer",
-    "Source": "Item Library",
-    "WorkBreakdown": "WBS"
+    "Source": "Custom Library",
+    "Area": "Area 1"
   },
   // Used in CommonHelper to takeoff a Length based Trade Service from Favorites
   {
@@ -107,7 +107,7 @@
     "Manufacturer": "",
     "Source": "Trade Service",
     "MeasureType": "Length Based",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // NA Elec L&C Assembly
   {
@@ -132,27 +132,27 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "196.05",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   },
   // Takeoff a Trimble Recommended list from drill down
   {
-    "CatalogNumber": "01036",
+    "CatalogNumber": "PC413-Y-LF_3/4",
     "DiscountMultiplier": "",
-    "Manufacturer": "Cerro Flow",
+    "Manufacturer": "Nibco",
     "Drawing": "No drawing",
-    "ItemDescription": "Cerro CU Pipe Type L Hard Copper Solder x Solder",
-    "Labor": "0.045",
-    "MeasureType": "Length Based",
+    "ItemDescription": "Nibco BRZ PC413-Y-LF Check Valve P x P",
+    "Labor": "0.135",
+    "MeasureType": "Count Based",
     "NetPrice": "0.00",
     "Origin": "Manual",
     "Price": "0.00",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "Length": "10.00",
-    "TotalLabor": "0.450",
-    "Size": "1/2",
+    "Count": "10.00",
+    "TotalLabor": "1.350",
+    "Size": "3/4",
     "Source": "Trade Service",
     "TotalPrice": "0.00",
-    "WorkBreakdown": "WBS"
+    "Area": "Area 1"
   }
 ]

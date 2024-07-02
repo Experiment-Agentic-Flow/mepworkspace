@@ -1,3 +1,5 @@
+import { QuantityMappingDetail } from "./add-model-details";
+
 export interface Model3D {
   id: string;
   projectId?: string;
@@ -26,7 +28,8 @@ export interface add3DModelTakeoffItemsInput {
   estimateId: string;
   fileName: string;
   //After actual implementation of functionalities these fields should not be null
-  groupProperties?:string[];
+  groupProperties:string[];
   itemTypes :string[];
-  modelProperties?:string[];
+  modelProperties:string[];
+  quantityMappings: QuantityMappingDetail[];
 }

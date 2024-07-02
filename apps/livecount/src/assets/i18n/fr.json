@@ -182,6 +182,7 @@
   },
   "leftNavigation": {
     "jobs": "Emplois",
+    "allJobs": "Tous les travaux",
     "drawings": "Dessins",
     "models": "Des modèles",
     "quantityTakeoff": "Coldage de quantité",
@@ -227,13 +228,6 @@
     }
   },
   "cannotDeleteTakeoffToast": "L'annotation du décollage est liée à un élément d'estimation. Veuillez élaborer d'abord ou supprimer l'élément de l'estimation",
-  "linkedView": {
-    "nextStepToast": {
-      "content": "Appuyez sur le bouton Suivant lorsque vous êtes prêt à placer le deuxième nœud, puis placez le deuxième nœud",
-      "nextButton": "Suivant",
-      "cancelButton": "Annuler"
-    }
-  },
   "invalidLicense": {
     "title": "Uh-oh. Aucune licence n'a été trouvée.",
     "message": "Aucune licence LiveCount associée à cet e-mail n'a été trouvée. Ne laissez pas votre temps avec LiveCount End! Contactez votre administrateur système dès aujourd'hui pour renouveler votre licence.",
@@ -253,5 +247,6 @@
   },
   "calendar": {
     "today": "Aujourd'hui"
-  }
+  },
+  "allJobsTitle": "Tous les travaux"  
 }

@@ -3,21 +3,6 @@
 #selectItemTypesContainer {
   height: calc(100vh - 265px);
 
-  #selectItemTypesDescription {
-    font-size: $font-size-14;
-    margin: 18px 0px;
-  }
-
-  .item-types-label {
-    font-family: 'Open Sans', sans-serif;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 16px;
-    letter-spacing: 0.0015em;
-    text-align: left;
-    color: #464b52;
-  }
-
   .buttons-section {
     display: flex;
     justify-content: flex-end;
@@ -59,16 +44,21 @@
 
   #selectItemTypesDescription {
     padding-left: 20px;
-    font-family: 'Open Sans', sans-serif;
+    font-family: $sans-serif;
     font-size: $font-size-14;
     font-weight: 400;
     line-height: 21px;
     letter-spacing: 0.0015em;
     text-align: left;
+    margin: 18px 0px;
   }
 
   #item-types-container {
     height: calc(100vh - 370px);
     padding-left: 20px;
+  }
+
+  ::ng-deep .dx-scrollable-container{
+    padding-top: 1px !important;
   }
 }

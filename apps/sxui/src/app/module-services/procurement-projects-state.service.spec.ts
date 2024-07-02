@@ -7,7 +7,15 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { CreateOrdersRequest, ErpSync, OrderStatusEnum, OrderSummaryResponse, PhaseTypeEnum, ProcurementPage, ProjectInfo } from '@hcworkspace/sxui/orders/model';
+import {
+  CreateOrdersRequest,
+  ErpSync,
+  OrderStatusEnum,
+  OrderSummaryResponse,
+  PhaseTypeEnum,
+  ProcurementPage,
+  ProjectInfo,
+} from '@hcworkspace/sxui/orders/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProcurementProjectsStateService } from './procurement-projects-state.service';
@@ -16,7 +24,6 @@ import { AddressResponse } from '@hcworkspace/shared/platform/projects/model';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 
 describe('Service: ProjectsSharedStateService', () => {
-
   const mockOrderSummary1 = {
     id: 'id-1',
     number: 'number-1',
@@ -29,7 +36,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 1,
     totalQuantity: 1,
-    status: { value: OrderStatusEnum.Draft }
+    status: { value: OrderStatusEnum.Draft },
   } as OrderSummaryResponse;
 
   const mockOrderSummary2 = {
@@ -44,7 +51,7 @@ describe('Service: ProjectsSharedStateService', () => {
     lastModifiedDate: new Date(),
     totalCost: 2,
     totalQuantity: 2,
-    status: { value: OrderStatusEnum.Draft }
+    status: { value: OrderStatusEnum.Draft },
   } as OrderSummaryResponse;
 
   const mockOrderSummaries = {
@@ -53,21 +60,23 @@ describe('Service: ProjectsSharedStateService', () => {
     totalPages: 1,
     totalItems: 2,
     pageNumber: 1,
-    pageSize: 2
-  } as ProcurementPage<OrderSummaryResponse>
+    pageSize: 2,
+  } as ProcurementPage<OrderSummaryResponse>;
 
   const mockProjectInfo = {
     id: 'id-test',
-    name: 'name-test'
-  } as ProjectInfo
+    name: 'name-test',
+  } as ProjectInfo;
 
   const mockAddress = {
-    address: 'address',
-    addressLine2: 'address-line-2',
-    city: 'city',
-    country: 'country',
-    state: 'state',
-    postalCode: 'postal-code'
+    address: {
+      address1: 'address1',
+      address2: 'address-line-2',
+      city: 'city',
+      country: 'country',
+      stateProvince: 'state',
+      postalCode: 'postal-code',
+    },
   } as AddressResponse;
 
   beforeEach(() => {
@@ -80,11 +89,11 @@ describe('Service: ProjectsSharedStateService', () => {
       featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
     const distributorManagementFacadeStub = MockService(DistributorManagementFacade, {
-      loadRelationships() { },
+      loadRelationships() {},
       relationships$: EMPTY,
     });
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-      publishPricingItems: () => { },
+      publishPricingItems: () => {},
     });
     const mepAuthenticateFacadeStub = MockService(MepAuthenticateFacade, {
       sessionToken$: EMPTY,
@@ -93,9 +102,9 @@ describe('Service: ProjectsSharedStateService', () => {
       isCreateOrdersSuccess$: EMPTY,
       isCreateOrdersFailure$: EMPTY,
       orderSummaries$: EMPTY,
-      createOrders: () => { },
-      loadOrdersByOrderIds: () => { },
-      refreshOrderSummaries: () => { }
+      createOrders: () => {},
+      loadOrdersByOrderIds: () => {},
+      refreshOrderSummaries: () => {},
     });
     const projectsFacadeStub = MockService(ProjectsFacade, {
       selectedProject$: EMPTY,
@@ -103,8 +112,8 @@ describe('Service: ProjectsSharedStateService', () => {
     });
 
     const pricingStatusServiceStub = MockService(PricingStatusService, {
-      createHubConnection: () => { },
-      stopExistingHubConnection: () => { }
+      createHubConnection: () => {},
+      stopExistingHubConnection: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -116,7 +125,7 @@ describe('Service: ProjectsSharedStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
-        { provide: PricingStatusService, useFactory: ()=> pricingStatusServiceStub }
+        { provide: PricingStatusService, useFactory: () => pricingStatusServiceStub },
       ],
     });
   });
@@ -179,13 +188,13 @@ describe('Service: ProjectsSharedStateService', () => {
             distributorId: '1',
             distributorName: 'Distributor one',
             status: 'ContractorRequested',
-          }
+          },
         ],
         itemCount: 1,
         totalPages: 1,
         totalItems: 1,
         pageNumber: 1,
-        pageSize: 1
+        pageSize: 1,
       } as any;
 
       distributorManagementFacadeStub.relationships$ = of(relationships);
@@ -240,7 +249,6 @@ describe('Service: ProjectsSharedStateService', () => {
     });
   });
 
-
   describe('orders', () => {
     it('should return success status if create orders succeed', () => {
       const ordersFacade = TestBed.inject(OrdersFacade);
@@ -294,11 +302,11 @@ describe('Service: ProjectsSharedStateService', () => {
               unitPrice: 10,
               uomQuantity: 1,
               quantity: 10,
-              totalPrice: 10
+              totalPrice: 10,
             },
             catalog: 'catalog-test',
             isAlternate: false,
-            originalItem: undefined
+            originalItem: undefined,
           },
         ],
       };
@@ -380,8 +388,9 @@ describe('Service: ProjectsSharedStateService', () => {
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_CreateBOM: value } });
         const subject = TestBed.inject(ProcurementProjectsStateService);
         expect(subject.isCreateBomEnabled$).toBeObservable(hot('a', { a: value }));
-      }))
-  })
+      })
+    );
+  });
 
   describe('projectInfo$', () => {
     it('should provide the projectInfo$', () => {
@@ -444,8 +453,8 @@ describe('Service: ProjectsSharedStateService', () => {
       subject.loadAddress('1');
 
       expect(projectsFacade.loadAddress).toHaveBeenCalled();
-    })
-  })
+    });
+  });
 
   describe('createHubConnection', () => {
     it('should call createHubConnection on pricingService with correct parameters', () => {
@@ -455,22 +464,22 @@ describe('Service: ProjectsSharedStateService', () => {
       const isDialogVisible = true;
 
       spyOn(pricingService, 'createHubConnection');
-  
+
       service.createHubConnection(pricingRequestId, isDialogVisible);
-  
+
       expect(pricingService.createHubConnection).toHaveBeenCalledWith(pricingRequestId, isDialogVisible);
     });
   });
-  
+
   describe('stopExistingHubConnection', () => {
     it('should call stopExistingHubConnection on pricingService', () => {
       const service = TestBed.inject(ProcurementProjectsStateService);
       const pricingService = TestBed.inject(PricingStatusService);
-      
+
       spyOn(pricingService, 'stopExistingHubConnection');
 
       service.stopExistingHubConnection();
-  
+
       expect(pricingService.stopExistingHubConnection).toHaveBeenCalled();
     });
   });

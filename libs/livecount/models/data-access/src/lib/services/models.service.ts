@@ -183,8 +183,10 @@ export class ModelsService {
       modelVersionId: model3D.versionId,
       estimateId: model3D.estimateId,
       fileName: model3D.name,
+      groupProperties: model3D.groupProperties,
       itemTypes: model3D.itemTypes,
       modelProperties: model3D.modelProperties,
+      quantityMappings: model3D.quantityMappings,
     };
     return model3DInput;
   }

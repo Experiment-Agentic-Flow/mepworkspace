@@ -134,7 +134,7 @@ describe('Service: MenuDefinition', () => {
 
     const definitions = TestBed.inject(MenuDefinition);
     const data = definitions.itemLibrary();
-    expect(data.link).toEqual('/mycontent/item-library-old');
+    expect(data.link).toEqual('/mycontent/item-library');
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuItemLibrary');
@@ -166,20 +166,6 @@ describe('Service: MenuDefinition', () => {
     expect(data.icon).toEqual('icon-submenu.svg');
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuNewFavorites');
-  });
-
-  it(`should provide the newItemLibrary menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'caption';
-    };
-
-    const definitions = TestBed.inject(MenuDefinition);
-    const data = definitions.newItemLibrary();
-    expect(data.link).toEqual('/mycontent/item-library');
-    expect(data.icon).toEqual('icon-submenu.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuNewItemLibrary');
   });
 
   it(`should provide the myContent menu item`, () => {

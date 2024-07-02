@@ -1,9 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { loader } from '../transloco.scope';
+import { DeviceUseCase } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-electricaldomain-device',
@@ -24,14 +27,28 @@ import { loader } from '../transloco.scope';
 })
 export class DeviceComponent {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
-  @Input({ required: true }) idPrefix: string = "<SPECIFYIDPREFIX>";
+  @Input({ required: true }) deviceType!: CircuitProtectionDeviceType;
   @Input({ required: true }) isDeviceMandatory!: boolean;
   @Input({ required: true }) device!: ProtectiveDevice | null;
+  @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
+
 
   isDeviceAdded: boolean;
 
-  constructor(private translocoService: TranslocoService) {
-    this.isDeviceAdded = false;
+  projectId: string;
+  ownerId: string;
+  locationId: string;
+
+  CircuitProtectionDeviceType = CircuitProtectionDeviceType;
+
+  constructor(private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
+    private navigationService: ProtectivedeviceSelectorNavigationService) {
+
+    this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
+    this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
+    this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
+
+    this.isDeviceAdded = true;
   }
 
   showDevice(): boolean {
@@ -48,6 +65,10 @@ export class DeviceComponent {
 
   isDisabledOnOff(): boolean {
     return this.isDeviceMandatory;
+  }
+
+  showDeviceDetails(): boolean {
+    return this.isDeviceAdded;
   }
 
   getDeviceName(): string {
@@ -101,6 +122,9 @@ export class DeviceComponent {
   }
 
   changeDevice(): void {
-    console.log("Change device action.")
+    this.navigationService.deviceCallerPath = `/pd/combination/${this.projectId}/${this.ownerId}/${this.locationId}`;
+    this.navigationService.deviceType = this.deviceType;
+    this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
+    this.router.navigate(['/pd/selector']);
   }
 }

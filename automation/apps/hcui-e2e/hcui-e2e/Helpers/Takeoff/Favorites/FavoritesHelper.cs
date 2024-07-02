@@ -14,7 +14,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
     private Spinners _spinner;
     private WaitHelper _waitHelper;
     private AddItemsToFavoritesListsPage _addItemsPage;
-    private FavoritesListsPage _newFavoritesListsPage;
+    private FavoritesListsPage _favoritesListsPage;
 
     public FavoritesHelper(
       AddItemsToFavoritesListsPage AddItemsPage,
@@ -24,7 +24,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       )
     {
       _addItemsPage = AddItemsPage;
-      _newFavoritesListsPage = newFavoritesListsPage;
+      _favoritesListsPage = newFavoritesListsPage;
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
@@ -125,23 +125,23 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
 
     private void ClickNameDisplayedAndAssert(string favoriteListName)
     {
-      _newFavoritesListsPage.ClickNameDisplayed();
+      _favoritesListsPage.ClickNameDisplayed();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
-      Assert.Equal(favoriteListName, _newFavoritesListsPage.NameDisplayedValue());
+      _favoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
+      Assert.Equal(favoriteListName, _favoritesListsPage.NameDisplayedValue());
     }
 
     private void ClickNestedNameDisplayedAndAssert(string favoriteListName)
     {
-      _newFavoritesListsPage.ClickNestedNameDisplayed();
-      Assert.Equal(favoriteListName, _newFavoritesListsPage.NestedFavoriteNameDisplayed());
+      _favoritesListsPage.ClickNestedNameDisplayed();
+      Assert.Equal(favoriteListName, _favoritesListsPage.NestedFavoriteNameDisplayed());
     }
 
     public void CheckFavoritesListDeleted()
     {
-      _newFavoritesListsPage.WaitForGreenToastMessageToBeInvisible();
+      _favoritesListsPage.WaitForGreenToastMessageToBeInvisible();
 
-      int count = _newFavoritesListsPage.CountNameDisplayed();
+      int count = _favoritesListsPage.CountNameDisplayed();
 
       Assert.Equal(0, count);
     }
@@ -158,7 +158,7 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _addItemsPage.WaitForAddToListButtonDisabledToBeInvisible();
       _addItemsPage.ClickAddToListButton();
       _addItemsPage.WaitForToastMessageToBeVisible();
-      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+      _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
       _addItemsPage.WaitForToastMessageToNotBeVisible();
       _addItemsPage.ClickCloseIcon();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -192,45 +192,50 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
       _addItemsPage.WaitForCancelButtonToBeVisible();
       _addItemsPage.ClickModalSubmitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+      _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
     public void CreateList(string favoriteListName, Common.ToastMessage toastMessage)
     {
-      _newFavoritesListsPage.ClickAddListButton();
+      _favoritesListsPage.ClickAddListButton();
 
-      _newFavoritesListsPage.WaitForInputTextBoxToBeVisible();
+      _favoritesListsPage.WaitForInputTextBoxToBeVisible();
 
-      _newFavoritesListsPage.EnterListName(favoriteListName);
-
-      if (_newFavoritesListsPage.IsCreateListButtonEnabled())
+      if (_favoritesListsPage.IsInputTextboxEnabled())
       {
-        _newFavoritesListsPage.ClickCreateListButton();
+        _favoritesListsPage.IsDeleteButtonEnabled();
+        _favoritesListsPage.EnterListName(favoriteListName);
+      }
+      if (_favoritesListsPage.IsCreateListButtonEnabled())
+      {
+        _favoritesListsPage.ClickCreateListButton();
 
         _spinner.WaitForTinyBlueSpinnerToBeInvisible();
 
-        _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
+        _favoritesListsPage.WaitForGreenToastMessageToBeVisible();
 
-        _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+        _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+
+        _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       }
     }
 
     public void DeleteAllLists(Common.ToastMessage toastMessage)
     {
-      int numberOfLists = _newFavoritesListsPage.CountNameDisplayed();
+      int numberOfLists = _favoritesListsPage.CountNameDisplayed();
 
       for (int i = 0; i < numberOfLists; i++)
       {
         try
         {
-          _newFavoritesListsPage.ClickNameDisplayed(i);
-          _newFavoritesListsPage.ClickDeleteListButton();
-          _newFavoritesListsPage.WaitForCancelButtonToBeVisible();
-          _newFavoritesListsPage.ClickModalSubmit();
+          _favoritesListsPage.ClickNameDisplayed(i);
+          _favoritesListsPage.ClickDeleteListButton();
+          _favoritesListsPage.WaitForCancelButtonToBeVisible();
+          _favoritesListsPage.ClickModalSubmit();
           _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-          _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
-          _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
-          _newFavoritesListsPage.WaitForCancelButtonToBeInvisible();
+          _favoritesListsPage.WaitForGreenToastMessageToBeVisible();
+          _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+          _favoritesListsPage.WaitForCancelButtonToBeInvisible();
           i--;
           numberOfLists--;
         }
@@ -244,34 +249,34 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
     public void MoveAList(Common.ToastMessage toastMessage)
     {
       _waitHelper.PowerNap("large");
-      _newFavoritesListsPage.DragAndDropFavoriteList();
+      _favoritesListsPage.DragAndDropFavoriteList();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
-      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+      _favoritesListsPage.WaitForGreenToastMessageToBeVisible();
+      _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
     public void EditAFavoritesList(string favoritesListNameEdited, Common.ToastMessage toastMessage)
     {
-      _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
-      _newFavoritesListsPage.WaitForFavoriteListNameToBeVisible();
-      _newFavoritesListsPage.ClickTitleName();
-      _newFavoritesListsPage.WaitForEditButtonToBeVisible();
-      _newFavoritesListsPage.ClickEditButton();
-      _newFavoritesListsPage.WaitForCancelNewListButtonToBeVisible();
-      _newFavoritesListsPage.WaitForCreateButtonToBeVisible();
+      _favoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
+      _favoritesListsPage.WaitForFavoriteListNameToBeVisible();
+      _favoritesListsPage.ClickTitleName();
+      _favoritesListsPage.WaitForEditButtonToBeVisible();
+      _favoritesListsPage.ClickEditButton();
+      _favoritesListsPage.WaitForCancelNewListButtonToBeVisible();
+      _favoritesListsPage.WaitForCreateButtonToBeVisible();
       _waitHelper.PowerNap("medium");
-      _newFavoritesListsPage.RenameListName(favoritesListNameEdited);
-      _newFavoritesListsPage.ClickCreateListButton();
+      _favoritesListsPage.RenameListName(favoritesListNameEdited);
+      _favoritesListsPage.ClickCreateListButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _newFavoritesListsPage.WaitForGreenToastMessageToBeVisible();
-      _newFavoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
+      _favoritesListsPage.WaitForGreenToastMessageToBeVisible();
+      _favoritesListsPage.VerifyGreenToastMessage(toastMessage.Message);
     }
 
     public void SelectAFavoritesList()
     {
-      _newFavoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
-      _newFavoritesListsPage.ClickTitleName();
+      _favoritesListsPage.WaitForFavoriteListDescriptionToBeVisible();
+      _favoritesListsPage.ClickTitleName();
     }
 
     #region Private Methods

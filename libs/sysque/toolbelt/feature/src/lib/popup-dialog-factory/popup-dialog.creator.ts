@@ -29,6 +29,8 @@ import { AssignProjectDialog } from './dialogs/assign-project-dialog';
 import { JunctionBoxFamilyInformationDialog } from './dialogs/junction-box-family-information-dialog';
 import { AddNewProjectParameterDialog } from './dialogs/add-project-parameter-dialog';
 import { FittingPrioritizationDialog } from './dialogs/fitting-prioritization-dialog';
+import { HandAndMachineBendFamilyInformationDialog } from './dialogs/hand-and-machine-bend-family-information-dialog';
+import { SysQueGaugeDialog } from './dialogs/sysque-gauge-dialog';
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -167,6 +169,13 @@ export class FieldFabFamilyInformationDialogCreator extends PopupDialogCreator {
   }
 }
 
+//Create an instance for Hand and Machine Bend Family Information with diagram Dialog
+export class HandAndMachineBendFamilyInformationDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new HandAndMachineBendFamilyInformationDialog().create(sysquePopupConfig);
+  }
+}
+
 //Create an instance for System Manager Dialog
 export class SystemManagerDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
@@ -203,5 +212,11 @@ export class AddNewProjectParameterDialogCreator extends PopupDialogCreator {
 export class FittingPrioritizationDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new FittingPrioritizationDialog().create(sysquePopupConfig);
+  }
+}
+
+export class SysQueGaugeDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new SysQueGaugeDialog().create(sysquePopupConfig);
   }
 }
