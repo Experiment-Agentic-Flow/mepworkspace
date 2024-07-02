@@ -8,3 +8,4 @@ export * from './lib/containers/top-navigation/top-navigation.component';
 
 export * from './lib/components/left-navigation/left-navigation.component';
 export * from './lib/components/app-menu/app-menu.component';
+export * from './lib/config/mobile-navigation-config';
