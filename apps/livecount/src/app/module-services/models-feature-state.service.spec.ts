@@ -7,6 +7,7 @@ import { ModelsFeatureStateService } from './models-feature-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockService } from 'ng-mocks';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFeatureStateService', () => {
   let customerFacade: CustomerFacade;
@@ -84,10 +85,11 @@ describe('ModelsFeatureStateService', () => {
   });
   
   it('model3DProperties should provide value from ModelsFacade', () => {
-    modelsFacade.model3DProperties$ = of(<any>{ id: 'model-id' });
+    const propInfo: PropertyInfo[] = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string'}];
+    modelsFacade.model3DProperties$ = of(propInfo);
     const subject = TestBed.inject(ModelsFeatureStateService);
 
-    subject.model3DProperties$.subscribe((project) => expect(project).toEqual(<any>{ id: 'model-id' }));
+    subject.model3DProperties$.subscribe((project) => expect(project).toEqual(propInfo));
   });
 
   it('filesAndFolders$ should provide value from ProjectsFacade', () => {

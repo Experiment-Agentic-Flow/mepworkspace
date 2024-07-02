@@ -1,4 +1,4 @@
-import { AddModelDetails, Model3D, ColumnOptions } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, ColumnOptions, PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -38,7 +38,7 @@ export const deleteModelError = createAction(ModelsActionTypes.deleteModelError,
 export const loadModelProperties = createAction(ModelsActionTypes.LoadModelProperties, props<{ modelId: string }>());
 export const modelPropertiesLoaded = createAction(
   ModelsActionTypes.ModelPropertiesLoaded,
-  props<{ properties: string[] }>()
+  props<{ properties: PropertyInfo[] }>()
 );
 
 export const loadColumnOptions = createAction(ModelsActionTypes.LoadColumnOptions, props<{ estimateId: string }>());
