@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsSelectionGridConfig } from './configuration/version-drawings-selection-grid.config';
@@ -143,5 +141,5 @@ describe('VersionDrawingsSelectionGridComponent', () => {
 
       expect(component.selectRow).toHaveBeenCalled();
     });
-});
+  });
 });
