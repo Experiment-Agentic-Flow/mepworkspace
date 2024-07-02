@@ -6,6 +6,7 @@ import { Observable, map, switchMap } from 'rxjs';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
 
 /**
  * `DrawingsApiService`
@@ -25,6 +26,7 @@ export class DrawingsApiService implements DrawingsApi {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
+    private versionDrawingFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService
   ) {
@@ -53,4 +55,12 @@ export class DrawingsApiService implements DrawingsApi {
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
   }  
+
+  createVersionDrawingHubConnection(drawingId: string, userId: string) {
+    this.versionDrawingFacade.createVersionDrawingHubConnection(drawingId, userId);
+  }
+
+  disconnectVersionDrawingHub(drawingId: string, userId: string) {
+    this.versionDrawingFacade.disconnectVersionDrawingHub(drawingId, userId);
+  }
 }

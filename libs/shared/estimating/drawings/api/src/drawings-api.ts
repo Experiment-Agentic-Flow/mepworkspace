@@ -44,4 +44,14 @@ export abstract class DrawingsApi {
    * Update the specified overlay
    */
   abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay);  
+
+  /**
+   * Create a hub connection for versioning a drawing
+   */
+  abstract createVersionDrawingHubConnection(drawingId: string, userId: string);  
+
+  /**
+   * Disconnect from the version drawing hub
+   */
+  abstract disconnectVersionDrawingHub(drawingId: string, userId: string);
 }
