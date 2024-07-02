@@ -482,7 +482,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     const columnVisibilityMap = new Map();
 
     // Populate columnVisibilityMap with index information
-    (this.selectedView.gridConfig?.columns || []).forEach((col: any, index: any) => {
+    (this.selectedView?.gridConfig?.columns || []).forEach((col: any, index: any) => {
       columnVisibilityMap.set(col, index);
     });
 
