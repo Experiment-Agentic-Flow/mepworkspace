@@ -6,7 +6,7 @@
 
       <div id="currentVersionsContainer">
         <mep-version-drawings-selection-grid
-          [drawings]="selectedDrawings"
+          [drawings]="availableCurrentDrawings"
           [initiallySelected]="selectedCurrentDrawing"
           (drawingSelected)="onCurrentDrawingSelected($event)"
         ></mep-version-drawings-selection-grid>
