@@ -14,8 +14,12 @@
                 <div class="row">
                     <!-- 1st column -->
                     <div class="col">
-                        <div style="margin-bottom:20px;">
+                        <div class="filter-title-area" style="margin-bottom:20px;">
                             <label class="common-content-area-section-header-text">{{t('pd.selector.filters')}}</label>
+                            <modus-button class="clear-filters-button" id="clearFilters" color="primary" button-style="outline" size = "small" (click)="clearFilters()">
+                                {{t('pd.selector.clearFilters')}}</modus-button>
+                        </div>
+                        <div>
                         </div>
                         <mep-electricaldomain-selector-filter
                             [header]="t('pd.selector.category')"
