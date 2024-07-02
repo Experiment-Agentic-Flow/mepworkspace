@@ -105,7 +105,7 @@ export class SystemManagerComponent implements OnInit {
       isBordered: true,
       imageSrc: 'assets/img/slide_add.png',
       click: () => {
-        console.log('Button clicked');
+        this.onAddSystemClicked();
       },
     };
   }
@@ -144,7 +144,7 @@ export class SystemManagerComponent implements OnInit {
   public get importSystemsButtonValues(): ITextButton<void> {
     return {
       name: this.data.importButton,
-      width: '25%',
+      width: '30%',
       imageSrc: 'assets/img/import_system_icon.png',
       click: () => {
         this.onImportClick();
@@ -447,6 +447,21 @@ export class SystemManagerComponent implements OnInit {
   };
 
   /**
+   * Open the dialog for adding a new system
+   */
+  public onAddSystemClicked(): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
+
+  /**
    * This method is used to handle the click event of the import button
    * Get the file path and check if is valid
    * If the file is valid, update the local storage with the file path and open the import systems dialog
@@ -665,7 +680,8 @@ export class SystemManagerComponent implements OnInit {
 
     switch (event.key) {
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-        // If the import was successful, the visible and invisible systems will be updated
+      case GlobalConstants.SYSTEM_CREATION_SUCCESS:
+        // If the import/create was successful, the visible and invisible systems will be updated
         this.getVisibleInvisibleSystems();
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:

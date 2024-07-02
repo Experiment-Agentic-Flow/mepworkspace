@@ -6,56 +6,49 @@ import { EMPTY, of } from 'rxjs';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
-import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { Catalog, Region } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 
-describe('AssembliesDataAccessStateService', () => {
-  let estimateFacade = MockService(HcuiEstimatesFacade);
-  let licenseFacade = MockService(LicenseFacade);
-  let assembliesTakeoffSearchConfigFactory = MockService(AssembliesTakeoffSearchConfigFactory);
-  let libraryTakeoffSearchConfigFactory = MockService(LibraryTakeoffSearchConfigFactory);
-  let contentProviderFactory = MockService(ContentProviderFactory);
-  let wbsFacade = MockService(WbsFacade);
-
+describe('TakeoffAssembliesFeatureStateService', () => {
   beforeEach(() => {
-    licenseFacade.featureFlagData$ = EMPTY;
-    estimateFacade.currency$ = of(Currency.USD);
-    (estimateFacade.selectedEstimateId$ = of('123456')), spyOnAllFunctions(assembliesTakeoffSearchConfigFactory);
-    spyOnAllFunctions(libraryTakeoffSearchConfigFactory);
-
-    contentProviderFactory.takeoffAssemblyFavoritesContentProviders$ = of(<any>[
-      { contentSearchConfig: { provideName: 'library' } },
-      { contentSearchConfig: { provideName: 'topaz' } },
-    ]);
-
-    wbsFacade.wbsNodes$ = of(<any>[
-      {
-        id: '12',
-        nodeName: 'node12_test',
-        treeId: 'tr12',
-        treeName: 'WorkBreakdown2',
-      },
-      {
-        id: '11',
-        nodeName: 'office area test',
-        treeId: 'wbs_1',
-        treeName: 'Workbreakdown1',
-      },
-    ]);
+    const estimateFacade = MockService(HcuiEstimatesFacade, {
+      selectedEstimateId$: of('123456'),
+      selectedEstimate$: EMPTY,
+      currency$: of(Currency.USD),
+    });
+    const licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
+    });
+    const assembliesTakeoffSearchConfigFactory = MockService(AssembliesTakeoffSearchConfigFactory);
+    const libraryTakeoffSearchConfigFactory = MockService(LibraryTakeoffSearchConfigFactory);
+    const wbsFacade = MockService(WbsFacade, {
+      wbsNodes$: of(<any>[
+        {
+          id: '12',
+          nodeName: 'node12_test',
+          treeId: 'tr12',
+          treeName: 'WorkBreakdown2',
+        },
+        {
+          id: '11',
+          nodeName: 'office area test',
+          treeId: 'wbs_1',
+          treeName: 'Workbreakdown1',
+        },
+      ]),
+    });
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffAssembliesFeatureStateService,
-        { provide: HcuiEstimatesFacade, useValue: estimateFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: AssembliesTakeoffSearchConfigFactory, useValue: assembliesTakeoffSearchConfigFactory },
-        { provide: LibraryTakeoffSearchConfigFactory, useValue: libraryTakeoffSearchConfigFactory },
-        { provide: ContentProviderFactory, useValue: contentProviderFactory },
-        { provide: WbsFacade, useValue: wbsFacade },
+        { provide: HcuiEstimatesFacade, useFactory: () => estimateFacade },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: AssembliesTakeoffSearchConfigFactory, useFactory: () => assembliesTakeoffSearchConfigFactory },
+        { provide: LibraryTakeoffSearchConfigFactory, useFactory: () => libraryTakeoffSearchConfigFactory },
+        { provide: WbsFacade, useFactory: () => wbsFacade },
         { provide: FavoriteListsSearchConfigFactory, useFactory: () => MockService(FavoriteListsSearchConfigFactory) },
       ],
     });
@@ -90,6 +83,8 @@ describe('AssembliesDataAccessStateService', () => {
 
   describe('searchProviderConfigs$', () => {
     it('should call assembliesTakeoffSearchConfigFactory.getSearchConfigs', () => {
+      const assembliesTakeoffSearchConfigFactory = TestBed.inject(AssembliesTakeoffSearchConfigFactory);
+      spyOn(assembliesTakeoffSearchConfigFactory, 'getSearchConfigs');
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
 
       expect(assembliesTakeoffSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
@@ -98,6 +93,8 @@ describe('AssembliesDataAccessStateService', () => {
 
   describe('librarySearchProviderConfigs$', () => {
     it('should call libraryTakeoffSearchConfigFactory.getSearchConfigs', () => {
+      const libraryTakeoffSearchConfigFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
+      spyOn(libraryTakeoffSearchConfigFactory, 'getSearchConfigs');
       const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
 
       expect(libraryTakeoffSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
@@ -105,29 +102,7 @@ describe('AssembliesDataAccessStateService', () => {
   });
 
   describe('favoritesSearchProviderConfigs$', () => {
-    it('should map the old search configs for assembly favourites', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(false);
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of(<any>{
-        industry: 'Electrical',
-      });
-      const contentProviderFactory = TestBed.inject(ContentProviderFactory);
-      contentProviderFactory.takeoffAssemblyFavoritesContentProviders$ = of([
-        {
-          contentSearchConfig: { providerKey: 'Favorites' },
-        } as any,
-      ]);
-      const subject = TestBed.inject(TakeoffAssembliesFeatureStateService);
-      const emits = [];
-      subject.favoritesSearchProviderConfigs$.subscribe((x) => emits.push(x));
-
-      expect(emits[0]).toEqual([{ providerKey: 'Favorites' }]);
-    });
-
-    it('should map to new UX favorites search configs for assembly favourites', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(true);
+    it('should map to favorites search configs for assembly favourites', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.selectedEstimate$ = of(<any>{
         region: 'NA' as Region,
@@ -148,6 +123,20 @@ describe('AssembliesDataAccessStateService', () => {
       subject.favoritesSearchProviderConfigs$.subscribe((x) => emits.push(x));
 
       expect(emits[0]).toEqual([{ providerKey: 'Favorites' }]);
+    });
+  });
+
+  describe('favoritesSearchProviderConfigs$', () => {
+    it('should return featureAssemblyItemsEnhancements$ from LicenseFacade', () => {
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
+
+      const subject: TakeoffAssembliesFeatureStateService = TestBed.inject(TakeoffAssembliesFeatureStateService);
+
+      const emit = [];
+      subject.featureAssemblyItemsEnhancements$.subscribe((result) => emit.push(result));
+
+      expect(emit[0]).toEqual(true);
     });
   });
 });

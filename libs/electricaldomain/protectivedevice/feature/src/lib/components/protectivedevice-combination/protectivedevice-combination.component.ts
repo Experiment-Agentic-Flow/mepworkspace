@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { Observable } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
-import { Regulation } from '../../../../../../common/data-access/src/lib/common.models';
+import { NavigationServiceAction, Ocpd, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
-import { GetCombinationResponse } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 import { loader } from '../../transloco.scope';
+import { DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 
 @Component({
   selector: 'mep-protectivedevice-combination',
@@ -36,35 +37,57 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   ownerId: string;
   locationId: string;
 
-  getCombinationResponse$: Observable<GetCombinationResponse | undefined>;
-  isOcpdAdded: boolean;
+  ocpd$: Observable<Ocpd | null | undefined>;
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService) {
-    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
-    setupTransloco(translocoService, lang);
-
+  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService,
+    private navigationService: ProtectivedeviceSelectorNavigationService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
 
-    this.getCombinationResponse$ = protectivedeviceFacade.getCombinationResponse$;
-    this.isOcpdAdded = false;
+    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
+    setupTransloco(translocoService, lang);
+
+    this.ocpd$ = protectivedeviceFacade.ocpd$;
   }
 
   ngOnInit(): void {
-    let getCombinationRequest = {
-      regulation: Regulation.UkAmendment2,
-      projectId: this.projectId,
-      ownerId: this.ownerId,
-      locationId: this.locationId,
-    };
-    this.protectivedeviceFacade.getCombination(getCombinationRequest);
+    switch (this.navigationService.action) {
+      case NavigationServiceAction.Cancel:
+        return;
+      case NavigationServiceAction.Select:
+        let getDeviceRequest = {
+          regulation: Regulation.UkAmendment2,
+          id: this.navigationService.deviceDataId!
+        }
+        this.protectivedeviceFacade.getDevice(getDeviceRequest, this.navigationService.deviceType!, this.navigationService.isAutoRating!, this.navigationService.rating!);
+        break;
+      default:
+        let getCombinationRequest = {
+          regulation: Regulation.UkAmendment2,
+          projectId: this.projectId,
+          ownerId: this.ownerId,
+          locationId: this.locationId,
+        };
+        this.protectivedeviceFacade.getCombination(getCombinationRequest);
+    }
   }
 
-  showPdc(getCombinationResponse: GetCombinationResponse | null | undefined): boolean {
-    return getCombinationResponse !== undefined && getCombinationResponse !== null &&
-      getCombinationResponse.ocpd !== undefined && getCombinationResponse.ocpd !== null &&
-      getCombinationResponse.ocpd.isOcpdMandatory !== undefined &&
-      getCombinationResponse.ocpd.protectiveDevice !== undefined;
+  showPdc(ocpd: Ocpd | null | undefined): boolean {
+    if (ocpd !== undefined && ocpd !== null &&
+      ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined) {
+      return this.navigationService.action === NavigationServiceAction.Select
+        ? this.navigationService.selectionDetailsRetrieved
+        : true
+    }
+
+    return false;
+  }
+
+  lvOcpdUseCase(): DeviceUseCase{
+    return {
+      voltageLevel: VoltageLevel.LowVoltage,
+      deviceType: DeviceType.Ocpd
+    }
   }
 }

@@ -75,7 +75,7 @@
     "estimateNamePlaceholder": "Enter name",
     "estimateIdPlaceholder": "Enter job ID",
     "grid": {
-      "noDataText": "There are no Jobs! Click \"Create Job\" to create an Job.",
+      "noDataText": "There are no Jobs! Click \"Create Job\" to create a Job.",
       "name": "Name",
       "estimateId": "Job ID",
       "status": "Status",
@@ -91,7 +91,8 @@
     "deleteEstimateError": "Failed to delete job",
     "save": "Save",
     "create": "Create",
-    "industry": "Industry"
+    "industry": "Industry",
+    "invalidCharactersInEstimateName":"The name is invalid. Special characters /:*?\"<>| are not allowed when a project is created with the same name."
   },
   "industry": {
     "mechanical": "Mechanical",

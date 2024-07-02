@@ -1,4 +1,4 @@
-import { ColumnOptions, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, Model3D, PropertyInfo, PsetParams } from '@hcworkspace/livecount/models/model';
 import * as ModelsActions from './models.actions';
 import { ModelsState, initialState, modelsReducer } from './models.reducer';
 
@@ -140,7 +140,7 @@ describe('Models Reducer', () => {
 
     it('should set properties', () => {
       const state = { properties: [] };
-      const properties = <any>[{ id: '123', name: 'property' }];
+      const properties: PropertyInfo[] = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string'}];
       const action = ModelsActions.modelPropertiesLoaded({ properties });
       const result: ModelsState = modelsReducer(<any>state, action);
 
