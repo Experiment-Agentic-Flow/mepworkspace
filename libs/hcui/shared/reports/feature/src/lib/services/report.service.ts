@@ -6,8 +6,7 @@ import { Observable, of } from 'rxjs';
 export class ReportService {
   constructor(private httpClient: HttpClient) { }
 
-
-  getQuotationEmbedConfig(reportName: string): Observable<ConfigResponse> {
+  getQuotationEmbedConfig(): Observable<ConfigResponse> {
     return of({
       Id: 'a3d45870-7df3-45f8-8e18-1c93f9773c27',
       EmbedUrl:
