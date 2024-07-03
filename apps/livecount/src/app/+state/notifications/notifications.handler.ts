@@ -22,7 +22,6 @@ import { filter, map, take } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, RefreshType } from './models/notification-message';
-import { fil } from 'date-fns/locale';
 
 @Injectable({
   providedIn: 'root',
@@ -318,23 +317,17 @@ export class NotificationsHandler {
   }
 
   private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
-    const measurementSystem =
-      systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-    const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
-   
     this.estimatesFacade.selectedEstimate$
       .pipe(
-        filter((selectedEstimate) => {
-          if (selectedEstimate === null) {
-            this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
-            return false; 
-          }
-          return selectedEstimate.id === id;
-        }),
+        filter((selectedEstimate) => selectedEstimate?.id === id),
         take(1)
       )
       .subscribe((selectedEstimate) => {
         const estimate = cloneDeep(selectedEstimate);
+
+        const measurementSystem =
+          systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+        const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
 
         const anyChanges =
           estimate.name !== name ||
