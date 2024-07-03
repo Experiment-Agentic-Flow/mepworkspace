@@ -151,13 +151,34 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.fileExtractionInProgress()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(15);
+      expect(result.selectedFile.progressValue).toEqual(5);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionInProgress);
     });
   });
 
+  describe('collectionExtracted', () => {
+    it('should increase file progress value when collection extracted from file', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.collectionExtracted()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+    });
+  });
+
   describe('fileExtractionCompleted', () => {
-    it('should set file progress value to 30 when file extraction completed', () => {
+    it('should increase file progress value when file extraction completed', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -173,7 +194,7 @@ describe('Import Item Reduced', () => {
         ImportItemsActions.fileExtractionCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(30);
+      expect(result.selectedFile.progressValue).toEqual(5);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
   });

@@ -68,6 +68,8 @@ export class ImportItemsEffects {
                 return ImportItemsActions.fileUploadCompleted();
               case ImportItemsStatus.fileExtractionInProgress:
                 return ImportItemsActions.fileExtractionInProgress();
+              case ImportItemsStatus.collectionExtracted:
+                return ImportItemsActions.collectionExtracted();
               case ImportItemsStatus.fileExtractionCompleted:
                 return ImportItemsActions.fileExtractionCompleted();
               default:
