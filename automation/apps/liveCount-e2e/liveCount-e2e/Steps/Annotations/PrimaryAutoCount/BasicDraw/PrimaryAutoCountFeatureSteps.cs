@@ -160,7 +160,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _waitHelper.PowerNap("large");
-      _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedDrawnCount); _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedDrawnCount);
+      _assertHelper.AutoCountPrimaryResultsAssertHelper(_expectedDrawnCount);
     }
 
     [Then(@"the estimator filters results confidence and validates drawn results")]
