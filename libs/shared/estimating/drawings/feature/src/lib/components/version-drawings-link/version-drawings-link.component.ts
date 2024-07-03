@@ -73,6 +73,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     this.selectedLinkedDrawings = this.selectedLinkedDrawings.filter(ldi => ldi.currentDrawing.id !== e.currentDrawing.id);
     this.availableCurrentDrawings = this.getAvailableCurrentDrawings();
     this.availableNewDrawings = [...this.availableNewDrawings, e.newDrawing as ExtendedDrawing];
+    this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();    
   }  
 
   addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing){
