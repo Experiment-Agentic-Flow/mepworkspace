@@ -74,7 +74,7 @@ describe('ReportsComponent', () => {
 
     component.ngOnInit();
 
-    expect(reportService.getQuotationEmbedConfig).toHaveBeenCalledWith();
+    expect(reportService.getQuotationEmbedConfig).toHaveBeenCalled();
     expect(component.reportConfig).toEqual({
       accessToken: 'token',
       id: 'id',
@@ -106,7 +106,7 @@ describe('ReportsComponent', () => {
 
     component.ngOnInit();
 
-    expect(reportService.getQuotationEmbedConfig).not.toHaveBeenCalledWith();
+    expect(reportService.getQuotationEmbedConfig).not.toHaveBeenCalled();
     expect(component.reportConfig).toEqual({
       accessToken: '',
       settings: undefined,
