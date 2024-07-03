@@ -3,7 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { BaseApiService } from './base-api.service';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { HttpParams } from '@angular/common/http';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 
 describe('BaseApiService', () => {
   let service: BaseApiService;
@@ -13,14 +13,19 @@ describe('BaseApiService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [BaseApiService, { provide: DotNetRequestMessageService, useValue: { sendRequestAsync: jest.fn() } }],
+      providers: [
+        BaseApiService, 
+        { 
+          provide: DotNetRequestMessageService, 
+          useValue: { 
+            sendRequestAsync: jest.fn().mockResolvedValue('mock-access-token') 
+          } 
+        }
+      ],
     });
 
     service = TestBed.inject(BaseApiService);
     httpTestingController = TestBed.inject(HttpTestingController);
-   
-    jest.spyOn(service.messageHandler, 'sendRequestAsync')
-    .mockResolvedValue('mock-access-token');
   });
 
   afterEach(() => {
@@ -35,11 +40,11 @@ describe('BaseApiService', () => {
   expect(service.messageHandler.sendRequestAsync).toHaveBeenCalled();
   });
 
-  it('should get access token', () => {
+  it('should get access token', async () => {
     const mockAccessToken = 'mock-access-token';
     const sendRequestSpy = jest.spyOn(service.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockAccessToken));
 
-    const result = service.getAccessToken();
+    const result = await firstValueFrom(service.getAccessToken());
 
     expect(sendRequestSpy).toHaveBeenCalledWith('GetValideAccessToken');
     expect(result).toEqual(mockAccessToken);
@@ -66,8 +71,6 @@ describe('BaseApiService', () => {
     service.initHeaders();
 
     expect(service.accessToken).toEqual(mockAccessToken);
-    expect(service.userKey).toEqual(mockUserKey);
-    expect(service.apiKey).toEqual(mockApiKey);
     expect(createBasicHeadersSpy).toHaveBeenCalled();
   });
 

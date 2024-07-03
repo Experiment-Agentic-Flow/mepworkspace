@@ -150,7 +150,7 @@ describe('ImportSystemsComponent', () => {
     component.systemsDictionary = { [system]: 'New Name' };
     component.systemsErrors = { [system]: '' };
     component.inputCompleted = true;
-    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(SystemManagerExportReturnCodes.ImportSuccess);
+    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(of(SystemManagerExportReturnCodes.ImportSuccess));
     jest.spyOn(component, 'closeWindow');
 
     component.import();
@@ -166,7 +166,7 @@ describe('ImportSystemsComponent', () => {
     component.systemsDictionary = { [system]: 'New Name' };
     component.systemsErrors = { [system]: '' };
     component.inputCompleted = true;
-    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(SystemManagerExportReturnCodes.FailImport);
+    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(of(SystemManagerExportReturnCodes.FailImport));
 
     component.import();
 

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -41,7 +41,7 @@ describe('CategoryScopeFacade', () => {
       enableDisableFitting: jest.fn(),
       deleteItem: jest.fn(),
       messageHandler: {
-        sendRequest: jest.fn(),
+        sendRequestAsync: jest.fn(),
       },
     };
 
@@ -521,9 +521,9 @@ describe('CategoryScopeFacade', () => {
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(mockResult);
 
-    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     expect(expectedResult).toEqual(mockResult);
@@ -536,7 +536,7 @@ describe('CategoryScopeFacade', () => {
       itemName: 'item',
     };
 
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
 
     facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
 

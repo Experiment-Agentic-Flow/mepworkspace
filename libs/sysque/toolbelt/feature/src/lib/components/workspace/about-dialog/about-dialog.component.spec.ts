@@ -7,6 +7,7 @@ import { AboutDialogComponent } from './about-dialog.component';
 import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
 import { AboutInfo } from '../../../models/about-info';
 import { ABOUT_DIALOG_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
+import { of } from 'rxjs';
 
 
 describe('AboutDialogComponent', () => {
@@ -37,11 +38,13 @@ describe('AboutDialogComponent', () => {
   });
 
   it('should create', () => {
+    jest.spyOn(mockAboutDialogFacade, 'getUserData').mockReturnValue(of([]));
     expect(component).toBeTruthy();
   });
 
   it('should close window', () => {
     const spy = jest.spyOn(mockAboutDialogFacade, 'closeWindow');
+    jest.spyOn(mockAboutDialogFacade, 'getUserData').mockReturnValue(of([]));
     component.closeWindow();
     expect(spy).toHaveBeenCalled();
   });

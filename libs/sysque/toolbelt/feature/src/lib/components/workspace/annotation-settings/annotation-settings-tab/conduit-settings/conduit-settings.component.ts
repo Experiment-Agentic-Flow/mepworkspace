@@ -24,7 +24,6 @@ export class ConduitSettingsComponent implements OnInit {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
 
   ngOnInit(): void {
-  
     //load data for each tag
     this.loadData(this.GetAnnotationData());
   }

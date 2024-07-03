@@ -13,7 +13,7 @@ describe('ApplyIdEffects', () => {
   const backendService = <BackendService>{};
   backendService.browseClick = jest.fn(() => of('fileName.xlsx'));
   backendService.importScheduleClick = jest.fn(() => of('ok'));
-  backendService.changeDialogHeight = jest.fn(() => of('ok'));
+  backendService.changeDialogDimensions = jest.fn(() => of('ok'));
 
   beforeEach(() => {
     TestBed.configureTestingModule({

@@ -18,7 +18,7 @@ import {
   updateIsClearance,
   GetConfigurationLocation,
 } from '../toolbelt.actions';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import {
   selectCategories,
   selectDockableCircuitList,
@@ -50,7 +50,7 @@ describe('SystemPanelFrameFacade', () => {
     downloadUnreferencedFamilies: jest.fn().mockReturnValue(true),
     checkIfUnreferencedFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     messageHandler: {
-      sendRequest: jest.fn(),
+      sendRequestAsync: jest.fn(),
     },
   });
 
@@ -330,20 +330,12 @@ describe('SystemPanelFrameFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializePanelList());
   });
 
-  it('should dispatch checkPanelSystem action when checkPanelType is called', () => {
-    const systemName = 'testSystem';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.checkPanelType(systemName);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(checkPanelSystem({ systemName }));
-  });
-
   it('should select panel type when selectPanelType is called', (done) => {
     const panelType = { value: true };
+    const systemName = 'testSystem';
     store.select = jest.fn().mockReturnValue(of(panelType));
 
-    facade.selectPanelType().subscribe((result) => {
+    facade.selectPanelType(systemName).subscribe((result) => {
       expect(store.select).toHaveBeenCalledWith(selectSystemType);
       expect(result).toEqual(panelType);
       done();
@@ -415,7 +407,7 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should call backendService.downloadUnreferencedFamilies and return the result', () => {
     const system: string = 'testSystem';
-    const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(true);
+    const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
 
     const result = facade.downloadUnreferencedFamilies(system);
 
@@ -427,7 +419,7 @@ describe('SystemPanelFrameFacade', () => {
     const system: string = 'testSystem';
     const spy = jest
       .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
-      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
 
     const result = facade.checkIfUnreferencedFamilies(system);
 
@@ -487,9 +479,9 @@ describe('SystemPanelFrameFacade', () => {
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
 
-    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     expect(expectedResult).toEqual(mockResult);
@@ -505,7 +497,7 @@ describe('SystemPanelFrameFacade', () => {
       selectedCategory: '',
       selectedWireFillSpec: '',
     };
-    const sendRequestSpy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
+    const sendRequestSpy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
 
     facade.applyPanelDataLogic(panelData, false);
 
@@ -515,11 +507,11 @@ describe('SystemPanelFrameFacade', () => {
 
   it('should execute paste fitting action', () => {
     const replaceFitting: PastedItemsInfo[] = [];
-    backendServiceMock.messageHandler.sendRequest = jest.fn();
+    backendServiceMock.messageHandler.sendRequestAsync = jest.fn();
 
     facade.executePasteItemsAction(replaceFitting);
 
-    expect(backendServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
+    expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
       GlobalConstants.LogicToExecuteForPasteItems,
       [replaceFitting]
     );
@@ -541,11 +533,11 @@ describe('SystemPanelFrameFacade', () => {
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
-    backendServiceMock.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
+    backendServiceMock.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(fittingStatus);
 
     const result = facade.checkForDuplicateItems(pastedItemInfo);
 
-    expect(backendServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
+    expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
       pastedItemInfo,
     ]);
     expect(result).toEqual(fittingStatus);

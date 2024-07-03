@@ -25,7 +25,6 @@ import { CallsService } from '@hcworkspace/sysque/toolbelt/utils';
 
 @Injectable({ providedIn: 'root' })
 export class SystemManagerFacade implements ISystemManagerFacade {
-  private fileNameSubject = new BehaviorSubject<string>(null);
   constructor(
     private backendService: BackendService,
     private service: CallsService,

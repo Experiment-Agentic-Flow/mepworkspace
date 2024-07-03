@@ -321,7 +321,8 @@ describe('ElectricalSettingsComponent', () => {
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
     component.selectedValueMap[item.modifiers] = item;
     mockElectricalSettingsFacade.getInvalidShortcuts.mockReturnValue(of([{ returnCodes: 'Success', settingName: 'Test' }]));
-
+    jest.spyOn(mockElectricalSettingsFacade, 'getFittings').mockReturnValue(of([]));
+    
     component.onApplyClick();
 
     expect(component.isRevertButtonClicked).toBe(false);

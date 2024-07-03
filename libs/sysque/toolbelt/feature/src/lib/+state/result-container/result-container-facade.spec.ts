@@ -41,7 +41,7 @@ describe('ResultContainerFacade', () => {
   };
   let messageService: ReceiveMessageHandler;
   let messageHandler = <DotNetRequestMessageService><unknown>{
-    sendRequest: jest.fn()
+    sendRequestAsync: jest.fn()
   };
 
   beforeEach(() => {
@@ -217,7 +217,7 @@ describe('ResultContainerFacade', () => {
     expect(localStorageService.updateDispatchLocalStorage).toHaveBeenCalledWith(key, value);
   });
  
-  it('should call messageHandler.sendRequest with correct parameters', () => {
+  it('should call messageHandler.sendRequestAsync with correct parameters', () => {
     const itemInfo: ResultInformation = {
       ManufacturerResult: '',
       NameResult: '',
@@ -232,7 +232,7 @@ describe('ResultContainerFacade', () => {
     const selectedCategory = 'category1';
     const isCustomContent = 'custom1';
 
-    const spy = jest.spyOn(messageHandler, 'sendRequest');
+    const spy = jest.spyOn(messageHandler, 'sendRequestAsync');
 
     facade.addToSystem(itemInfo, selectedSystem, selectedCategory, isCustomContent);
 
