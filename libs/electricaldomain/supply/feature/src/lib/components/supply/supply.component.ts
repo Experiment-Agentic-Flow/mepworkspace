@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions, TnEarthingSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,10 +20,12 @@ defineCustomElements();
   templateUrl: './supply.component.html',
   imports: [CommonModule,
             FormsModule,
+            RouterModule,
             MatToolbarModule,
             MatSidenavModule,
             MatListModule,
-            MatProgressSpinnerModule],
+            MatProgressSpinnerModule
+            ],
   styleUrls: ['./supply.component.scss'],
   standalone: true,
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
