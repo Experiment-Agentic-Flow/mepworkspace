@@ -208,8 +208,14 @@
   },
   {
     // 34
-    // Scenario : Remaining Search Results - Missing Results Added
-    "secondaryAutoCountSearchCount": "935/935"
+    // Scenario : Secondary Search Review On Drawing Selected Results Drawn
+    "secondaryAutoCountSearchCount": "547 of 547"
+  },
+  {
+    // 35
+    // Scenario : Secondary Search Review On Drawing Selected Results Drawn
+    "secondaryAutoCountSearchName": "SecondarySearch",
+    "secondaryAutoCountSearchCount": "25/551"
   }
 
 ]
