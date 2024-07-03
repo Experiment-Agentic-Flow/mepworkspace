@@ -92,6 +92,10 @@ describe('ImportItemsEffects', () => {
         action: ImportItemsActions.fileExtractionInProgress(),
       },
       {
+        importStatus: ImportItemsStatus.collectionExtracted,
+        action: ImportItemsActions.collectionExtracted(),
+      },
+      {
         importStatus: ImportItemsStatus.fileExtractionCompleted,
         action: ImportItemsActions.fileExtractionCompleted(),
       },
