@@ -7,9 +7,8 @@ import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/d
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
-import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import { SplitWindowActions } from '../split-window-drawing.actions';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowDeleteOrchestratorEffects {
@@ -49,15 +48,7 @@ export class SplitWindowDeleteOrchestratorEffects {
     { dispatch: false }
   );
 
-  annotationGroupDeleted$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationEvents.annotationGroupDeleted),
-      map(() => {
-        return SplitWindowActions.deleteTakeoffCompleted();
-      })
-    )
-  );
-
+ 
   deleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -68,8 +59,13 @@ export class SplitWindowDeleteOrchestratorEffects {
         ),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationCommands.syncDeletedAnnotationGroup(action.deleteInformation.annotationGroupId)
+            SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffSuccess({
+              annotationGroupId: action.deleteInformation.annotationGroupId,
+            })
           );
+          // this.broadcastService.publish(
+          //   AnnotationCommands.syncDeletedAnnotationGroup(action.deleteInformation.annotationGroupId)
+          // );
         })
       ),
     { dispatch: false }

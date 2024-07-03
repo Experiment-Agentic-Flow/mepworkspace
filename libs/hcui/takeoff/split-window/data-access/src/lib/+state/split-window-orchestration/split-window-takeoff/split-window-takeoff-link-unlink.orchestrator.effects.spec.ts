@@ -164,11 +164,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationCommands.syncLinkedAnnotationGroup(
-          linkInformation.estimateLineItemId,
-          linkInformation.annotationGroupId,
-          linkInformation.itemDescription
-        )
+        SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
+          estimateLineItemId: linkInformation.estimateLineItemId,
+          annotationGroupId: linkInformation.annotationGroupId,
+          itemDescription: linkInformation.itemDescription
+        })
       );
     });
 
@@ -207,7 +207,9 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationCommands.syncUnlinkedAnnotationGroup([{ takeoffId: estimateLineItemId }])
+        SplitWindowDrawingBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
+          estimateLineItemId: estimateLineItemId,
+        })
       );
     });
 

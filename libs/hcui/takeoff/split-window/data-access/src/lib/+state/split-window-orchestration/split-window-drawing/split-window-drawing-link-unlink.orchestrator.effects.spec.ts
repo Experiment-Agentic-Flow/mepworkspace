@@ -1,9 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './split-window-drawing-link-unlink.orchestrator.effects';
+import { SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { ta } from 'date-fns/locale';
+import { take } from 'rxjs';
 
 describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
   let actions$;
@@ -24,7 +27,7 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
   describe('annotationGroupLinked$', () => {
     it('should return linkLineItemAnnotationCompleted', () => {
       actions$ = hot('a', {
-        a: AnnotationEvents.annotationGroupLinked(),          
+        a: AnnotationEvents.annotationGroupLinked(),
       });
 
       const expected = hot('a', {
@@ -32,6 +35,40 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
       });
 
       expect(effects.annotationGroupLinked$).toBeObservable(expected);
+    });
+  });
+
+  describe('unlinkLineItemAnnotationSuccess$', () => {
+    it('should return AnnotationCommands.syncUnlinkedAnnotationGroup', () => {
+      actions$ = hot('a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
+          estimateLineItemId: 'takeoffId',
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncUnlinkedAnnotationGroup([{ takeoffId: 'takeoffId' }]),
+      });
+
+      expect(effects.unlinkLineItemAnnotationSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastLinkLineItemAnnotationSuccess$', () => {
+    it('should return AnnotationCommands.syncLinkedAnnotationGroup', () => {
+      actions$ = hot('a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
+          estimateLineItemId: 'takeoffId',
+          annotationGroupId: 'annotationGroupId',
+          itemDescription: 'itemDescription',
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncLinkedAnnotationGroup('takeoffId', 'annotationGroupId', 'itemDescription'),
+      });
+
+      expect(effects.broadcastLinkLineItemAnnotationSuccess$).toBeObservable(expected);
     });
   });
 });

@@ -65,4 +65,20 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
       expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
     });
   });
+
+  describe('broadcastTakeoffCreated$', () => {
+    it('should call AnnotationCommands.syncSavedAnnotationGroup on broadcastTakeoffCreated action ', () => {
+      actions$ = hot('a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastTakeoffCreated({
+          annotationGroup: null,
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncSavedAnnotationGroup(null),
+      });
+
+      expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);
+    })
+  });
 });
