@@ -81,29 +81,9 @@ export class MenuDefinition {
     };
   }
 
-  itemLibrary(): Menu {
-    return {
-      id: 'menuItemLibrary',
-      text: this.translocoService.translate('leftNavigation.itemLibrary'),
-      link: '/mycontent/item-library-old',
-      icon: 'icon-submenu.svg',
-      items: [],
-    };
-  }
-
   favorites(): Menu {
     return {
       id: 'menuFavorites',
-      text: this.translocoService.translate('leftNavigation.favoriteLists'),
-      link: '/mycontent/favorites',
-      icon: 'icon-submenu.svg',
-      items: [],
-    };
-  }
-
-  newFavorites(): Menu {
-    return {
-      id: 'menuNewFavorites',
       text: this.translocoService.translate('leftNavigation.favoriteLists'),
       link: '/mycontent/favorite-lists',
       icon: 'icon-submenu.svg',
@@ -121,9 +101,9 @@ export class MenuDefinition {
     };
   }
 
-  newItemLibrary(): Menu {
+  itemLibrary(): Menu {
     return {
-      id: 'menuNewItemLibrary',
+      id: 'menuItemLibrary',
       text: this.translocoService.translate('leftNavigation.itemLibrary'),
       link: '/mycontent/item-library',
       icon: 'icon-submenu.svg',

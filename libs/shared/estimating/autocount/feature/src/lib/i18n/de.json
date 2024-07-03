@@ -3,7 +3,9 @@
     "createSearchSuccess": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist",
     "deleteSearchSuccess": "Automatische Zählung wurde erfolgreich gelöscht",
     "deleteSearchFailed": "Fehler beim Löschen",
-    "oneOrMoreResultsDeleted": "Ergebnis(se) gelöscht"
+    "oneOrMoreResultsDeleted": "Ergebnis(se) gelöscht",
+    "commitPendingMissedSymbolsSuccess": "[Successfully added {{symbolCount}} symbols to the {{searchName}} count]",
+    "commitPendingMissedSymbolsFailed": "[Failed to add symbols]"
   },
   "toast": {
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
@@ -52,6 +54,7 @@
     "drawAndContinue": "Zeichnen & Fortfahren",
     "drawAndCloseResults": "Zeichnen & Schliessen",
     "uncountedResults": "ungezählte Suchergebnisse",
+    "addMissedSymbols": "[Add Missed Symbols]",
     "reviewInGrid": "[Review in Grid]",
     "reviewOnDrawingButton": "Überprüfung auf Zeichnung",
     "selectAllResults": "Alle Ergebnisse auswählen",

@@ -1,7 +1,7 @@
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
   /**
@@ -17,6 +17,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
    */
   abstract get nextTakeoff(): NextTakeoff;
+
+  /**
+   * Emits the ids of the takeoffs which have had their quantities changed or were linked.
+   */
+  abstract readonly takeoffQtyOrLinkChanged$: Observable<{ takeoffIds: string[] }>;
 
   /**
    * Emits the current active tool. If defined, it means a tool is active on the canvas.
@@ -79,6 +84,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * Activates the tool for AutoCount that allows the user to select an area from the canvas.
    */
   abstract activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void;
+
+  /**
+   * Activates the tool for AutoCount that allows the user to add missed symbols to an existing search.
+   */
+  abstract activateAutoCountMissedSymbolsTool(): void;
 
   /**
    * Cancels any ongoing run. This will reset the active tool and emit an cancel run callback.

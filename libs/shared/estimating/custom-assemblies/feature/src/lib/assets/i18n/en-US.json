@@ -24,6 +24,8 @@
     "assemblyMovedFailure": "Assembly was not moved successfully",
     "disabledSaveButtonTooltip": "Assembly name and at least one item are required in the assembly",
     "disabledSaveButtonLimitTooltip": "Assembly cannot have more than {{limit}} items",
+    "disabledSaveButtonAbsoluteTooltip": "Assembly with all Absolute items is not supported",
+    "disabledSaveButtonDefaultTooltip": "Assembly has validation errors",
     "saveButton": "Save",
     "closeButton": "Close",
     "listMovedSuccess": "Folder was successfully moved",

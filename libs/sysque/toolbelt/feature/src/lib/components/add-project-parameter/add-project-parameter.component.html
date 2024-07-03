@@ -21,7 +21,7 @@
         <div class="item-container">
           <div class="t-label">Name</div>
           <modus-text-input style="width: 203px;"
-            #parameterName
+            #parameterName id="parameterNameText"
             (valueChange)="onParameterNameValueChange(parameterName.value)"
           ></modus-text-input>
         </div>
@@ -80,7 +80,7 @@
           [selectionMode]="selectionModeValue"
           [selectAllMode]="selectAllModeValue"
           [showSelectionControls]="true"
-          [selectedItemKeys]="[selectedCategory]"
+          [(selectedItemKeys)]="selectedParameterCategories"
           [selectByClick]="selectByClick"
           (onInitialized)="onInitialized($event)"
           (onSelectionChanged)="onCategoriesListSelectionChanged($event)"

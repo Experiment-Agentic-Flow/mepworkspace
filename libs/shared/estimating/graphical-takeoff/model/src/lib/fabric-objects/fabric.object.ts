@@ -2,6 +2,7 @@ import { FabricAnnotation } from './annotation/fabric.annotation';
 import { FabricManualDrawingAlignPoint } from './misc/fabric.drawing-compare-point';
 import { FabricLegend } from './misc/fabric.legend';
 import { FabricPolygonCircle, FabricPolygonWorkspaceCircle } from './misc/fabric.polygon-circle';
+import { FabricReviewCircle } from './misc/fabric.review-circle';
 import { FabricScaleCalibrationObject } from './misc/fabric.scale-calibration';
 
 export type FabricObject =
@@ -10,6 +11,7 @@ export type FabricObject =
   | FabricManualDrawingAlignPoint
   | FabricPolygonCircle
   | FabricPolygonWorkspaceCircle
+  | FabricReviewCircle
   | FabricScaleCalibrationObject
   | fabric.AnnotationOutline
   | fabric.Image

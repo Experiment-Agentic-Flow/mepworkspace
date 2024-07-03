@@ -8,11 +8,16 @@ import { GlobalConstants } from '../../constants/global-constants';
 import { PROJECT_DATA_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/project-data-facade-interface';
 import { IFamilyInformationItem, Param, ParamSize, Parameters } from '../add-family-information/add-family-information-types';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 
 describe('AssignProjectParameterValuesComponent', () => {
   let component: AssignProjectParameterValuesComponent;
   let fixture: ComponentFixture<AssignProjectParameterValuesComponent>;
-
+  let mockLocalStorageService: LocalStorageService = <LocalStorageService>(<unknown>{
+    updateDispatchLocalStorage: jest.fn(),
+  });
+  let messageService: ReceiveMessageHandler;
   const paramSizes: ParamSize[] = [
     {
       id: 'A',
@@ -77,7 +82,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     manufacturer: '',
     sizeRange: '1x2,2x3,3x4',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -98,7 +103,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     defaultFor: '',
     position: '',
@@ -113,7 +118,6 @@ describe('AssignProjectParameterValuesComponent', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
-    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -129,7 +133,13 @@ describe('AssignProjectParameterValuesComponent', () => {
     totalBendRun: '',
     addedWireLength: '',
     isEquipment: false,
-    jBoxType: ''
+    jBoxType: '',
+    pdfLocation: '',
+    isUpgradeFieldFabBend: '',
+    takeUp: '',
+    extraField: '',
+    familyCategoryName: '',
+      leadOutLength: ''
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),
@@ -146,8 +156,11 @@ describe('AssignProjectParameterValuesComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [AssignProjectParameterValuesComponent],
-      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],
+      providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade },
+        { provide: LocalStorageService, useValue: mockLocalStorageService },
+      ],
     }).compileComponents();
+    messageService = TestBed.inject(ReceiveMessageHandler);
   });
 
   beforeEach(() => {
@@ -204,7 +217,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     };
     const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
     component.storageEventListener(event as StorageEvent);
-    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(680);
     expect(component.warningMessage).toBe('Failed to import.');
   });
 
@@ -216,7 +229,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     };
     const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
     component.storageEventListener(event as StorageEvent);
-    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(680);
     expect(component.warningMessage).toBe('Successfully exported dummyName.xls.');
   });
 
@@ -228,7 +241,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     };
     const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
     component.storageEventListener(event as StorageEvent);
-    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(680);
     expect(component.warningMessage).toBe('Something went wrong. Please contact administrator.');
   });
 
@@ -246,7 +259,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     };
     const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
     component.storageEventListener(event as StorageEvent);
-    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(660);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(680);
     expect(component.warningMessage).toBe('Data added successfully');
     expect(component.projectParameters).toEqual([
       { id: 'A', value: 'Value A' },
@@ -258,7 +271,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     const changeDialogDimensionsSpy = jest.spyOn(mockFacade, 'changeDialogDimensions');
     const updateLocalStorageSpy = jest.spyOn(mockFacade, 'updateLocalStorage');
     component.onDismissClick();
-    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(625);
+    expect(changeDialogDimensionsSpy).toHaveBeenCalledWith(680);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.IMPORT_EXPORT_EXCEL_RESPONSE, null);
     expect(component.warningMessage).toBe('');
   });
@@ -321,7 +334,7 @@ describe('AssignProjectParameterValuesComponent', () => {
 
     item.sizeRange = '1x2,2x3,3x4';
     const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue([{"updatedProjectParameters":[param],"name": "dummyName"}]);
-    const component = new AssignProjectParameterValuesComponent(mockFacade as any);
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any,messageService, mockLocalStorageService);
 
     // Act
     component.ngOnInit();
@@ -367,7 +380,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue([param]);
     jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
    
-    const component = new AssignProjectParameterValuesComponent(mockFacade as any);
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any,messageService, mockLocalStorageService);
 
     // Act
     component.ngOnInit();
@@ -376,6 +389,51 @@ describe('AssignProjectParameterValuesComponent', () => {
     expect(component.paramName).toBe('paramNew');
     expect(component.item).toEqual( item );
     expect(component.projectParameters).toEqual(paramSizeList);
+  });
+
+  it('should initialize component properties correctly is parameter size is empty', () => {
+    // Arrange
+    const paramSizeList: ParamSize[] = [
+      {
+        id: '1x2',
+        value: '2',
+      },
+      {
+        id: '2x3',
+        value: '3',
+      },
+      {
+        id: '3x4',
+        value: '4',
+      },
+    ];
+    const param: Param = {
+      name: 'paramNew',
+      value: 'oldValue',
+      type: 'string',
+      category: 'category1',
+      group: 'group1',
+      groupParameterUnder: 'groupParameterUnder1',
+      isInstance: 'isInstance1',
+      isShared: 'isShared1',
+      lstSizes: paramSizeList,
+      isPushOption: true,
+      index: 0,
+    };  
+
+    item.sizeRange = '';
+    const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue([{"updatedProjectParameters":[param],"name": "dummyName"}]);
+    jest.spyOn(mockFacade, 'getEditFamilyItem').mockReturnValue([param]);
+    jest.spyOn(mockFacade, 'getFamilyInformationResponse').mockReturnValue(item);
+   
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any,messageService, mockLocalStorageService);
+
+    // Act
+    component.ngOnInit();
+
+    // Assert
+  
+    expect(component.isContainSizes).toBe(false);
   });
 
   it('should remove the storage event listener on ngOnDestroy', () => {
@@ -394,10 +452,11 @@ describe('AssignProjectParameterValuesComponent', () => {
     };   
     const getStorageSpy = jest.spyOn(mockFacade, 'getProjectParametersFromStorage').mockReturnValue({"updatedProjectParameters":[param],name: "dummyName"});
     const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
-    const component = new AssignProjectParameterValuesComponent(mockFacade as any);
+    const component = new AssignProjectParameterValuesComponent(mockFacade as any,messageService, mockLocalStorageService);
 
     component.ngOnDestroy();
 
     expect(removeEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
+  
 });

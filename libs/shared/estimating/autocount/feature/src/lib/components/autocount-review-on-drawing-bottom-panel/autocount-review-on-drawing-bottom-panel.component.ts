@@ -1,8 +1,9 @@
-import { Component, EventEmitter, OnDestroy, Output, ViewChild } from '@angular/core';
+import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { debounceTime, map, takeUntil } from 'rxjs/operators';
 import { SearchResultService } from '../../application-services/search-result.service';
 import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.component';
 
@@ -16,10 +17,17 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   selectedSearch: SearchResult;
   remainingSelectionCount: number;
   private readonly unsubscribe$ = new Subject<void>();
+  isSubSearch = false;
+
+  addingMissedSymbols$ = this.autocountFacade.activeContext$.pipe(
+    map((context) => context.type === AutocountContextType.AddingMissedSymbols),
+    debounceTime(1) // HACK: debounce to prevent dx-switch from toggling back immediately after clicking
+  );
 
   constructor(private autocountFacade: AutocountFacade, private searchResultService: SearchResultService) {}
 
   init(searchId: string, subSearchId: string, rotation: number) {
+    this.isSubSearch = !!subSearchId;
     this.autoDrawComponent.init(searchId, subSearchId, rotation);
 
     this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {
@@ -35,6 +43,13 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
 
   onClose() {
     this.autocountFacade.closeContext();
+  }
+
+  onToggleAddingMissedSymbols(e: { value?: boolean }) {
+    const wasAdding = this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols;
+    if (Boolean(e.value) !== wasAdding) {
+      this.autocountFacade.toggleAddingMissedSymbols();
+    }
   }
 
   onReviewSymbolsInGrid() {

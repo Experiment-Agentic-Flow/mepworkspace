@@ -18,15 +18,22 @@
       <div *dxTemplate="let item of 'item'">
         <div class="saved-overlay">
           <div>{{ item.name }}</div>
-          <mep-toggle-button
-            id="{{ 'savedOverlayToggle_' + item.id }}"
-            class="overlay-toggle-button"
-            [value]="item.id === currentToggledOnId"
-            (valueChanged)="onToggleValueChanged($event, item.id)"
-            (toggleClick)="onToggleClick($event, item.id)"
-          >
-          <!-- [value]="item.useAsBackground" -->
-          </mep-toggle-button>
+          <div class="toggle-realign-buttons">
+            <mep-toggle-button
+              id="{{ 'savedOverlayToggle_' + item.id }}"
+              class="overlay-toggle-button"
+              [value]="item.id === currentToggledOnId"
+              (valueChanged)="onToggleValueChanged($event, item.id)"
+              (toggleClick)="onToggleClick($event, item.id)"
+            >
+            </mep-toggle-button>
+            <button
+              id="{{ 'realignButton_' + item.id }}"
+              [hidden]="!featureRealignDrawingsEnabled"
+              class="btn realign-button"
+              (click)="onRealignButtonClick(item)"
+            >{{ t('realign') }}</button>
+          </div>
         </div>
       </div>
     </dx-list>

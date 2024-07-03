@@ -5,6 +5,7 @@ import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/d
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
+  AutocountContextType,
   MatchExtended,
   MatchSelection,
   ResultsToDraw,
@@ -117,6 +118,11 @@ export class AutocountDrawComponent implements OnDestroy {
   }
 
   private drawSelectedMatches() {
+    if (this.autocountFacade.activeContext().type === AutocountContextType.AddingMissedSymbols) {
+      // toggle adding missed symbols off to commit any pending symbols before drawing
+      this.autocountFacade.toggleAddingMissedSymbols();
+    }
+
     this.autocountFacade.uncountedMatches$.pipe(take(1)).subscribe((uncountedMatches) => {
       const selectedMatches = uncountedMatches.filter((match) => match.selected);
       if (!selectedMatches.length) {
@@ -131,7 +137,8 @@ export class AutocountDrawComponent implements OnDestroy {
             matches: selectedMatches,
             style: style,
             layerId: this.selectedAutoCountLayerId,
-            sourceName: this.searchResult.name
+            sourceName: this.searchResult.name,
+            addingMissedSymbols: false,
           };
           this.autocountFacade.drawResults(resultsToDraw);
 

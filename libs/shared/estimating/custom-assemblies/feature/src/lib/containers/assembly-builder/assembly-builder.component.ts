@@ -10,7 +10,7 @@ import { take, takeUntil } from 'rxjs/operators';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 import { AssembliesFacade, ROUTE_PATHS, } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyItemUi, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyItemUi, CalculationBaseType, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Breadcrumb, SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -56,6 +56,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   trackingAssemblyName: string;
   assemblyName: string;
   assemblyItems: AssemblyItemUi[];
+  saveButtonTooltipEntries: { key: string, value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
   leaveDialog: {
     afterClosed$: Observable<boolean>;
@@ -77,7 +78,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
-      this.stateService.assemblyItemsEnhancements$
+    this.stateService.assemblyItemsEnhancements$
       .pipe(take(1))
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
@@ -108,7 +109,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
       //TODO - Remove after the feature flag will be enabled
       //Overwrite the default splitter config 
-      if(this.assemblyItemsEnhancements && this.config.columns[0].size < 29){
+      if (this.assemblyItemsEnhancements && this.config.columns[0].size < 29) {
         this.config.columns[0].size = 29;
         this.config.columns[0].minSize = 29;
         this.config.columns[1].size = 71;
@@ -167,7 +168,40 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private isValidAssembly(): boolean {
-    return this.assemblyItems.length !== 0 && Boolean(this.assemblyName?.trim()) && this.assemblyItems.length <= this.itemsLimit;
+    this.saveButtonTooltipEntries = [];
+    // Prevent saving and display proper tooltip when no items
+    if (this.assemblyItems.length === 0) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      return false;
+    }
+
+    // Prevent saving and display proper tooltip when no assembly name
+    const nameMissing = !this.assemblyName?.trim();
+
+    // Prevent saving and display proper tooltip when all items have absolute calculation base
+    const allAssemblyItemsAbsolute = this.assemblyItems.length !== 0 && this.assemblyItems.every(item => item.calculationBase === CalculationBaseType.Absolute);
+
+    // Prevent saving and display proper tooltip items exceed the maximum limit
+    const itemsExceedLimit = this.assemblyItems.length > this.itemsLimit;
+
+    if (!allAssemblyItemsAbsolute && !nameMissing && !itemsExceedLimit) {
+      // Set default as save button may be disabled due to validation rules, even if this method returns true 
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonDefaultTooltip', value: undefined });
+      return true;
+    }
+
+    if (allAssemblyItemsAbsolute) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonAbsoluteTooltip', value: undefined });
+    }
+
+    if (nameMissing) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+    }
+
+    if (itemsExceedLimit) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonLimitTooltip', value: { limit: this.itemsLimit } });
+    }
+    return false;
   }
 
   setupBreadCrumbs() {
@@ -205,13 +239,16 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     //To be removed when the feature flag will be enabled
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
-    }else{
+    } else {
       dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     }
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {
-        if (dataGrid.hasEditData()) {
+
+        //Recheck the validity of the saved data. This is necessary because if the focus is not lost, the isAssemblyValid value may not be updated
+        this.isAssemblyValid = this.isValidAssembly();
+        if (!this.isAssemblyValid || dataGrid.hasEditData()) {
           //Validation rules are not met
           this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureSaveAssembly'));
           return;
@@ -238,6 +275,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
     this.assembliesFacade.saveSplitterConfiguration(cloneDeep(this.config));
   }
+
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

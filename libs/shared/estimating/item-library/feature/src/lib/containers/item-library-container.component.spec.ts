@@ -1,19 +1,20 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ItemLibraryContainerComponent } from './item-library-container.component';
-import { Observable, of } from 'rxjs';
-import { MockComponent, MockService } from 'ng-mocks';
-import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { By } from '@angular/platform-browser';
-import { StateService } from '../application-services/state.service';
-import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
-import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import { ContentListContainerComponent } from '@hcworkspace/shared/content/list-management/feature';
 import { ContentListOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, Observable, of } from 'rxjs';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import { StateService } from '../application-services/state.service';
 import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
+import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
-import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ItemLibraryContainerComponent } from './item-library-container.component';
+import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container/trimble-content-explorer-container.component';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
@@ -24,6 +25,7 @@ describe('ItemLibraryContainerComponent', () => {
     stateService = stateService = MockService(StateService, {
       featureMigrateLegacyItems$: of(false),
       featureTopazUserPricing$: of(false),
+      searchProviderConfigs$: EMPTY,
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
@@ -49,6 +51,7 @@ describe('ItemLibraryContainerComponent', () => {
         ItemLibraryContainerComponent,
         MockComponent(ContentListContainerComponent),
         MockComponent(ItemLibraryToolbarComponent),
+        MockComponent(TrimbleContentExplorerContainerComponent),
       ],
       providers: [
         {
@@ -149,19 +152,18 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     [true, false].forEach((isImportItemsEnabled) => {
-      it(`should ${
-        isImportItemsEnabled ? '' : 'not'
-      } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
-        stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
+      it(`should ${isImportItemsEnabled ? '' : 'not'
+        } enable Migrate Legacy Items if featureMigrateLegacyItems feature flag is ${isImportItemsEnabled}`, () => {
+          stateService.featureMigrateLegacyItems$ = of(isImportItemsEnabled);
 
-        initComponent();
-        component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
-        fixture.detectChanges();
+          initComponent();
+          component.activeToolbarItem = ItemLibraryToolbarOptions.CustomLibrary;
+          fixture.detectChanges();
 
-        const contentListContainer = contentListContainerQuery();
+          const contentListContainer = contentListContainerQuery();
 
-        expect(contentListContainer.options.listItemOptions.isImportItemsEnabled()).toEqual(isImportItemsEnabled);
-      });
+          expect(contentListContainer.options.isImportEnabled).toEqual(isImportItemsEnabled);
+        });
     });
   });
 
@@ -255,6 +257,21 @@ describe('ItemLibraryContainerComponent', () => {
       component.onActiveToolbarItemChange(ItemLibraryToolbarOptions.CustomLibrary);
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.CustomLibrary);
+    });
+  });
+
+  describe('when active toolbar is TrimbleLibrary', () => {
+    it('should show the trimble item library container', () => {
+      initComponent();
+
+      component.activeToolbarItem = ItemLibraryToolbarOptions.TrimbleLibrary;
+      fixture.detectChanges();
+
+      const trimbleItemLibraryContainer = fixture.debugElement
+        .query(By.directive(TrimbleContentExplorerContainerComponent))
+        .injector.get(TrimbleContentExplorerContainerComponent);
+
+      expect(trimbleItemLibraryContainer).not.toBeNull();
     });
   });
 });

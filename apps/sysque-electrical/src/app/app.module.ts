@@ -79,7 +79,7 @@ import { SelectCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+stat
 import { SelectSystemFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/select-system/select-system-facade';
 import { AboutDialogFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/about-dialog/about-dialog-facade';
 import { SystemCategoryOptionsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-system-category-options/sysque-system-category-options-facade';
-import { RemoveSystemCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/remove-system-category/remove-system-category-facade';
+import { DeleteSystemCategoryFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/delete-system-category/delete-system-category-facade';
 import { CategoryScopeFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/category-scope/category-scope-facade';
 import { SysqueTooltipFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/sysque-tooltip/sysque-tooltip-facade';
 import { SpecificationSettingsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/specification-settings/specification-settings-facade';
@@ -91,7 +91,7 @@ import { ROOT_PATH_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib
 import { SELECT_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-category-facade-interface';
 import { SELECT_SYSTEM_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
-import { REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/remove-system-category-facade-interface';
+import { DELETE_SYSTEM_CATEGORY_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/delete-system-category-facade-interface';
 import { ABOUT_DIALOG_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
 import { SYSQUE_TOOLTIP_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-tooltip-facade-interface';
@@ -112,11 +112,15 @@ import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-a
 import { IMPORT_SYSTEMS_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/import-systems-facade-interface';
 import { ImportSystemsFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-systems/import-systems-facade';
 import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { ColorPickerModule } from 'ngx-color-picker';
+import { FITTING_PRIORITIZATION_FACADE_TOKEN } from '../../../../libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
+import { FittingPrioritizationFacade } from '../../../../libs/sysque/toolbelt/feature/src/lib/+state/fitting-prioritization/fitting-prioritization-facade';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
     DxTemplateModule,
+    ColorPickerModule,
     BrowserModule,
     RouterModule.forRoot(appRoutes),
     HttpClientModule,
@@ -195,7 +199,7 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useClass: SelectSystemFacade },
         { provide: ABOUT_DIALOG_FACADE_TOKEN, useClass: AboutDialogFacade },
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useClass: SystemCategoryOptionsFacade },
-        { provide: REMOVE_SYSTEM_CATEGORY_FACADE_TOKEN, useClass: RemoveSystemCategoryFacade },
+        { provide: DELETE_SYSTEM_CATEGORY_FACADE_TOKEN, useClass: DeleteSystemCategoryFacade },
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useClass: CategoryScopeFacade },
         { provide: SYSQUE_TOOLTIP_FACADE_TOKEN, useClass: SysqueTooltipFacade },
         { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useClass: AddFittingPanelFrameFacade },
@@ -211,6 +215,7 @@ import { SysQueStateService } from '../../../../libs/sysque/toolbelt/utils/src/l
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useClass: AddFamilyInformationFacade },
         { provide: PROJECT_DATA_FACADE_TOKEN, useClass: ProjectDataFacade }, 
         { provide: IMPORT_SYSTEMS_FACADE_TOKEN, useClass: ImportSystemsFacade },
+        { provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useClass: FittingPrioritizationFacade }
       ],
     bootstrap: [AppComponent], 
     exports: [RouterModule]   

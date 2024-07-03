@@ -27,28 +27,20 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   ) {}
 
   public requestSystemOptions(
-    nameOfRequest: string,
+    requestName: string,
     systemName: string,
     selectedSystemOrCategory: string,
     oldSystemName?: string
   ): Observable<SystemOptionsReturnCodes> {
     let result: SystemOptionsReturnCodes;
-    switch (nameOfRequest) {
-      case GlobalConstants.OnCreateSystemDialogClick:
-        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
-        break;
-      case GlobalConstants.OnRenameSystemDialogClick:
-        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [
-          systemName,
-          oldSystemName,
-          selectedSystemOrCategory,
-        ]);
-        break;
-      case GlobalConstants.DuplicateSystemRequestName:
-        result = this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName, selectedSystemOrCategory]);
-        break;
-    }
-
+    result =
+      requestName === GlobalConstants.RenameSystemRequestName
+        ? this.backendService.messageHandler.sendRequest(requestName, [
+            systemName,
+            oldSystemName,
+            selectedSystemOrCategory,
+          ])
+        : this.backendService.messageHandler.sendRequest(requestName, [systemName, selectedSystemOrCategory]);
     return of(result);
   }
 
@@ -82,7 +74,6 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   }
 
   public getSystemState(): SysqueElectricalState {
-    const scope = this.localStorageService.getStorage(GlobalConstants.SCOPE);
-    return this.localStorageService.getStorage(scope) as SysqueElectricalState;
+    return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
   }
 }

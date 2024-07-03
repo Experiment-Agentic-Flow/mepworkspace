@@ -12,7 +12,7 @@
           <span>{{ t('uploadAreaUploadMessage') }}</span>
         </div>
       </div>
-      <div class="dropZone-upload-area-error"  *ngIf="invalidFileFormat">
+      <div class="dropZone-upload-area-error" *ngIf="invalidFileFormat">
         <img class="uploadIcon" src="/assets/estimation/images/cloud-upload-error.svg" />
         <span class="upload-area-message-error">{{ t('uploadAreaErrorMessage') }}</span>
         <div id="dropZoneErrorMessageArea">
@@ -34,7 +34,7 @@
   </div>
   <div class="uploading-file-area" *ngIf="!!selectedFile">
     <div class="message">
-      {{ t('uploadingFile.message') }}
+      {{ t(importStatusMessageKey$ | async) }}
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
@@ -62,6 +62,13 @@
         width="100%"
         [showStatus]="false"
       ></dx-progress-bar>
+      <div class="progress-time">
+        <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
+        <p>|</p>
+        <p class="estimated-time">
+          {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
+        </p>
+      </div>
     </div>
   </div>
   <div class="buttons-area">

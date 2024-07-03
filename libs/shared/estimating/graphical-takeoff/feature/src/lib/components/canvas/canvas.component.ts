@@ -53,7 +53,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
     userName: string;
     subJobId: string;
   };
-  @Input() activeAnnotations: { objects?: UngroupedAnnotation[] };
+  @Input() activeAnnotations: UngroupedAnnotation[];
   @Input() activeDrawing: Drawing;
   @Input() isInAdderMode: boolean;
   @Input() adderElevationPaneOpen: boolean;
@@ -74,7 +74,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   foregroundCanvasVisible: boolean;
 
-  currentRotation = 0;
   resizeId = null;
   currentViewport: { width: number; height: number };
   canvasLayoutElement: HTMLElement;
@@ -400,11 +399,11 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
 
   private toggleLegend() {
     const isLegendActive = this.legendProcessor.isLegendActive(this.activeDrawing);
-    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations?.objects);
+    this.legendProcessor.toggleLegend(!isLegendActive, this.activeDrawing, this.activeAnnotations);
   }
 
   private refreshLegend() {
-    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations?.objects);
+    this.legendProcessor.refreshLegend(this.activeDrawing, this.activeAnnotations);
   }
 
   private saveLegendPosition(legendPosition: LegendPosition) {
@@ -426,6 +425,9 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
           this.notificationEvent.emit(callbackEvent);
 
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.drawingLoadedCallback) {
+            this.setCanvasViewPort();
+          }
+          if (callbackEvent.name === CANVAS_CALLBACK_NAME.resetViewportCallback) {
             this.setCanvasViewPort();
           }
           if (callbackEvent.name === CANVAS_CALLBACK_NAME.saveLegendPositionCallBack) {
@@ -455,7 +457,7 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
             this.legendProcessor.sortLegend(
               callbackEvent.data.columnHeaderId,
               this.activeDrawing,
-              this.activeAnnotations?.objects
+              this.activeAnnotations
             );
           }
           break;

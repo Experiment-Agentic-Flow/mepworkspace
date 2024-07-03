@@ -13,20 +13,41 @@
     }
 
     &-title {
+      display: flex;
       font-size: 14px;
       font-style: normal;
       font-weight: 600;
       line-height: 21px;
       letter-spacing: 0.021px;
+      align-items: center;
+
+      &-text {
+        display: flex;
+        align-items: center;
+      }
     }
 
-    &-erp-sync {
+    .margin-left-auto {
       margin-left: auto;
      }
+
+    &-more-btn-wrapper {
+      position: relative;
+      bottom: 13px;
+      right: 45px;
+    }
 
     .vertical-divider {
       width: 2px;
       height: 24px;
+      background-color: $col_neutral_gray_2;
+      display: inline-block;
+      margin: 0 20px;
+    }
+
+    .horizontal-splitter {
+      width: 64px;
+      height: 1px;
       background-color: $col_neutral_gray_2;
       display: inline-block;
       margin: 0 20px;
@@ -43,7 +64,17 @@
     ::ng-deep .dx-toolbar-before {
       position: absolute;
       top: -47px;
-      left: 150px;
+      left: 450px;
+    }
+  }
+
+  &-submitted, &-ordered {
+    .order-items {
+      ::ng-deep .dx-toolbar-before {
+        position: absolute;
+        top: -47px;
+        left: 150px;
+      }
     }
   }
 }

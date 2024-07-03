@@ -1,0 +1,12 @@
+<div class="common-window-container" style="width:100%; height: 100vh;" fullscreen *transloco="let t">
+    <div style="width:100%">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+            <span class="common-toolbar-text">{{t('common.pageNotFound.title')}}</span>
+            <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
+    </div>
+    <div class="common-contentarea"  style="display: flex; flex-direction: column; width:100%; padding: 16px; gap:8px;">
+        <modus-message type="info">{{t('common.pageNotFound.message')}}</modus-message>
+        <modus-message type="info">{{t('common.pageNotFound.messageContact')}}</modus-message>
+    </div>
+</div>

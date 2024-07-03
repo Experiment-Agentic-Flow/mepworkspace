@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { catchError, map } from 'rxjs/operators';
 import { throwError } from 'rxjs';
-import { AssemblyType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AssemblyComponent,
   LengthCountAssemblyComponent,
@@ -20,6 +20,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
+  featureAssemblyItemsEnhancements: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
@@ -30,6 +31,10 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
+
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntilDestroyed()).subscribe((featureAssemblyItemsEnhancements) => {
+      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
+    });
   }
 
   getContentDetails(assemblyId: string) {
@@ -38,7 +43,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return assemblyDetails.pipe(
       map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
-          assemblyType: assembly.assemblyType as AssemblyType, //TODOSS - not actually a property of the assembly
+          assemblyType: null, // Will be calculated right after
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
@@ -56,17 +61,16 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           },
         };
 
-        // TODOSS - determine assembly type based on items children - this should be done based on the calculation base, not measure type
-        // It didn't matter before because we only had count assemblies
-        let itemMeasureTypes: ItemMeasureType[] = [];
+        let childrenCalculationTypes: CalculationBaseType[] = [];
         item.children.forEach((child) => {
-          itemMeasureTypes.push(child.measureType);
+          childrenCalculationTypes.push(child.assemblyItemCalculationBase);
         });
+
         item.assemblyType =
-          itemMeasureTypes.includes(ItemMeasureType.Count) ?
-            (itemMeasureTypes.includes(ItemMeasureType.Length) ? AssemblyType.LengthAndCount : AssemblyType.Count)
+          childrenCalculationTypes.includes(CalculationBaseType.Count) ?
+            (childrenCalculationTypes.includes(CalculationBaseType.Length) ? AssemblyType.LengthAndCount : AssemblyType.Count)
             : AssemblyType.Length;
-        
+
         switch (item.assemblyType) {
           case AssemblyType.Count: {
             item.measureType = ItemMeasureType.Count;
@@ -91,6 +95,8 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
+    // TODOSS - remove AssemblyComponent and consolidate the LengthCountAssemblyComponent type (pick better name)
+    // All ifs should be handled in assemblyLibrarySearchService
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
   ): ContentItem[] {
     const mappedItems = assemblyComponents.map(
@@ -104,16 +110,17 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: this.setMeasureType(component),
+          measureType: this.featureAssemblyItemsEnhancements ? component.measureType : this.getMeasureType(component),
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          catalog: this.featureAssemblyItemsEnhancements ? component.catalog : WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
+          assemblyItemCalculationBase: component.calculationType,
         }
-    );
+    )
     return mappedItems;
   }
 
@@ -146,7 +153,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
-  private setMeasureType(component): string {
+  private getMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
   }

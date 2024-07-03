@@ -97,13 +97,30 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      subject.updateReferenceId('referenceId', 'instanceId');
+      subject.updateReferenceId('referenceId', 'jobModelId');
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(
         QuantityTakeoffItemDetailsAction.updateQuantityTakeoffItemFileIds({
           referenceId: 'referenceId',
-          instanceId: 'instanceId',
+          jobModelId: 'jobModelId',
+        })
+      );
+    });
+  });
+
+  describe('parentIdUpdate', () => {
+    it('should dispatch a parentIdUpdate action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+      subject.updateParentId('parentId');
+
+      const action = dispatchSpy.calls.first().args[0];
+      expect(action).toEqual(
+        QuantityTakeoffItemDetailsAction.updateParentId({
+          parentId: 'parentId',
         })
       );
     });

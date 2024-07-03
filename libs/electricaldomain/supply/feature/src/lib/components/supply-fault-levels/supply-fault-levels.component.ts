@@ -1,18 +1,22 @@
-import { Component, OnInit, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { FaultLevels, FaultLevelOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { SupplyEntity, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelZe, setFaultLevelRe, setFaultLevelXe } from '@hcworkspace/electricaldomain/supply/data-access';
+import { FaultLevels, FaultLevelOptions, NumberOptions, SystemEarthing, SelectionOptions, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyEntity, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelZe, setFaultLevelRe, setFaultLevelXe, SupplyFacade, setSystemEarthing, setProtectiveEquipotentialBonding } from '@hcworkspace/electricaldomain/supply/data-access';
 import { isNumberValid, numberValidationError, decimalPlaceFormatter } from "../../../../../../common/data-access/src/lib/common.functions";
+import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import { MatChipsModule } from '@angular/material/chips';
 
 @Component({
   selector: 'mep-supply-fault-levels',
   templateUrl: './supply-fault-levels.component.html',
-  styleUrls: ['./supply-fault-levels.component.scss', '../supply/supply.component.scss'],
-  // This is needed in order to use the "custom-tooltip" from '../supply/supply.component.scss'
-  encapsulation: ViewEncapsulation.None
+  styleUrls: ['./supply-fault-levels.component.scss'],
+  standalone: true,
+  imports: [CommonModule, FormsModule, MatChipsModule],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponent implements OnInit {
-  constructor(private readonly store: Store<SupplyEntity>) {
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
     this.isValidPhaseFaultLevelFaultCurrent = true;
     this.isValidPhaseFaultLevelPowerFactor = true;
     this.isValidPhaseFaultLevelZe = true;
@@ -24,13 +28,33 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.isValidEarthFaultLevelZe = true;
     this.isValidEarthFaultLevelRe = true;
     this.isValidEarthFaultLevelXe = true;
+
+    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {this.phaseFaultLevels = supply?.phaseFaultLevels,
+                                                                 this.earthFaultLevels = supply?.earthFaultLevels,
+                                                                 this.systemEarthing = supply?.systemEarthing
+                                                                 });
+
+    this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {this.phaseFaultLevelsOptions = phaseFaultLvlOpts});
+    this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLvlOpts => {this.earthFaultLevelsOptions = earthFaultLvlOpts});
+    this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts => {this.systemEarthingOptions = sysEarthOpts});
   }
 
-  @Input() phaseFaultLevels: FaultLevels | null | undefined
-  @Input() earthFaultLevels: FaultLevels | null | undefined
+  sizes = [{ selected: true, name: 'Foo', selectable: true }, { selected: true, name: 'Bar', selectable: true }];
 
-  @Input() phaseFaultLevelsOptions: FaultLevelOptions | undefined;
-  @Input() earthFaultLevelsOptions: FaultLevelOptions | undefined;
+  // @Input() phaseFaultLevels: FaultLevels | null | undefined
+  phaseFaultLevels: FaultLevels | null | undefined
+  //@Input() earthFaultLevels: FaultLevels | null | undefined
+  earthFaultLevels: FaultLevels | null | undefined
+  //@Input() phaseFaultLevelsOptions: FaultLevelOptions | undefined;
+  phaseFaultLevelsOptions: FaultLevelOptions | undefined;
+  //@Input() earthFaultLevelsOptions: FaultLevelOptions | undefined;
+  earthFaultLevelsOptions: FaultLevelOptions | undefined;
+
+  SystemEarthing = SystemEarthing;
+  systemEarthing: SystemEarthing | undefined
+
+  systemEarthingOptions: SelectionOptions<SystemEarthing> | undefined;
+  ttEarthingSettings: TtEarthingSettings | undefined;
 
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
@@ -48,6 +72,17 @@ export class SupplyFaultLevelsComponent implements OnInit {
   isValidEarthFaultLevelXe: boolean;
 
   ngOnInit(): void {
+
+    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {this.phaseFaultLevels = supply?.phaseFaultLevels,
+      this.earthFaultLevels = supply?.earthFaultLevels,
+      this.systemEarthing = supply?.systemEarthing,
+      this.ttEarthingSettings = supply?.ttEarthingSettings
+      });
+
+this.supplyFacade.fetchedPhaseFaultLevelsOptions$.pipe().subscribe(phaseFaultLvlOpts => {this.phaseFaultLevelsOptions = phaseFaultLvlOpts});
+this.supplyFacade.fetchedEarthFaultLevelsOptions$.pipe().subscribe(earthFaultLvlOpts => {this.earthFaultLevelsOptions = earthFaultLvlOpts});
+this.supplyFacade.fetchedSystemEarthingOptions$.pipe().subscribe(sysEarthOpts => {this.systemEarthingOptions = sysEarthOpts});
+
     this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(this.phaseFaultLevelFaultCurrent, this.phaseFaultLevelsOptions!.faultCurrent);
     this.isValidPhaseFaultLevelPowerFactor = isNumberValid(this.phaseFaultLevelPowerFactor, this.phaseFaultLevelsOptions!.powerFactor);
     this.isValidPhaseFaultLevelZe = isNumberValid(this.phaseFaultLevelZe, this.phaseFaultLevelsOptions!.ze);
@@ -389,7 +424,22 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.updateIsValidEarthFaultLevels();
   }
   
-  
+  showSystemNetworkType(): boolean {
+    return this.systemEarthingOptions !== undefined && this.systemEarthingOptions !== null &&
+      this.systemEarthingOptions.available;
+  }
+
+  onClickTN(): void {
+    console.log("TN chip clicked");
+    this.systemEarthing = SystemEarthing.Tn;
+    this.store.dispatch(setSystemEarthing({systemEarthing: this.systemEarthing!}));
+  }
+
+  onClickTT(): void {
+    console.log("TT chip clicked");
+    this.systemEarthing = SystemEarthing.Tt;
+    this.store.dispatch(setSystemEarthing({systemEarthing: this.systemEarthing!}));
+  }
   
   
   //
@@ -414,5 +464,20 @@ export class SupplyFaultLevelsComponent implements OnInit {
 
   numberValidationError(propertyName: string, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions): string {
     return numberValidationError(propertyName, includePropertyMeasurementUnit, propertyMeasurementUnit, numberOptions);
+  }
+
+  enableProtectiveEquipotentialBonding(systemEarthing: SystemEarthing){
+    // System Earthing correspondence: Unspecified -> 0, Tn -> 1, Tt -> 2
+    // The Protective Equipotential Bonding is enabled only when using the TT system earthing
+    return SystemEarthing[systemEarthing] === "Tt";
+  }
+
+  onUpdateProtectiveEquipotentialBonding(): void {
+    console.log("Entered the onUpdateProtectiveEquipotentialBonding");
+
+    console.log("this.ttEarthingSettings!.protectiveEquipotentialBonding: " + this.ttEarthingSettings!.protectiveEquipotentialBonding);
+
+    console.log("Called the \"setProtectiveEquipotentialBonding\" action");
+    this.store.dispatch(setProtectiveEquipotentialBonding({protectiveEquipotentialBonding: this.ttEarthingSettings!.protectiveEquipotentialBonding}));
   }
 }

@@ -11,6 +11,7 @@ import {
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
+import { MockService } from 'ng-mocks';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{
@@ -25,13 +26,6 @@ describe('LicenseService', () => {
     },
     useLicenseV4: undefined,
   };
-  const logsFacadeStub: LogsFacade = <any>{
-    get allLogs$() {
-      return;
-    },
-    loadUserLogs() {},
-    saveLog(op, msg) {},
-  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -42,7 +36,7 @@ describe('LicenseService', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: LogsFacade, useFactory: () => MockService(LogsFacade) },
       ],
     });
   });

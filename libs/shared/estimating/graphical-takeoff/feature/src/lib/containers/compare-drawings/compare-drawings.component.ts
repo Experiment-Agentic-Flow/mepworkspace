@@ -25,12 +25,12 @@ import { ToolsProvider } from '../../services/tools.provider';
 })
 export class CompareDrawingsComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
-  
+
   @Output() deactivateDrawingCompare = new EventEmitter<{ success?: boolean; message: string }>();
   @Output() toggleSpinner = new EventEmitter<boolean>();
-  
+
   @Input() drawingCompareConfig: DrawingCompareConfig;
-  
+
   activeCommand: CanvasCommand = null;
   estimateId = null;
   manualAlignStep1Annotations: Annotation[] = [];
@@ -39,17 +39,16 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   manualAlignStep: ManualAlignStep = null;
   drawingCompareMode: DrawingCompareMode = null;
   canCopyAllAnnotations = false;
-  
+
   currentMatrix: TransformMatrix = null;
   unsubscribe$ = new Subject<void>();
   transformationIsOnlyXandY = false;
   isNextBtnDisabled = true;
   modalParameters: any;
   undoToolAsArray = [];
-  featureDrawingVersioningEnabled = false;
   featureDrawingVersioningSagaEnabled = false;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
-  
+
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
@@ -69,10 +68,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       this.estimateId = selectedEstimateId;
     });
 
-    this.stateService.featureDrawingVersioningEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
-      this.featureDrawingVersioningEnabled = value
-    );
-
     this.stateService.featureDrawingVersioningSagaEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
       this.featureDrawingVersioningSagaEnabled = value
     );
@@ -83,11 +78,21 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.snackbarService.hideAllSnackbars();
 
-    this.automaticallyAlignDrawings();
+    if (this.drawingCompareConfig?.realignMode) {
+      this.isInManualAlignMode = true;
+      const realignMatrix = { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+      this.canvasManager.loadDrawingsForCompare(this.drawingCompareConfig, realignMatrix)
+      .then(() => {
+        this.onActivateManualAlignMode();
+        this.currentMatrix = realignMatrix;
+      });
+    } else {
+      this.automaticallyAlignDrawings();
+    }
 
     this.annotationsFacade.drawingCompareMatrix$
       .pipe(
-        takeUntil(this.unsubscribe$), 
+        takeUntil(this.unsubscribe$),
         skip(1),
         withLatestFrom(this.annotationsFacade.isDrawingAlignError$),
       )
@@ -110,7 +115,9 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           if (this.drawingCompareMode === DrawingCompareMode.auto) {
             this.snackbarService.toggleAutoAlignSuccess(true);
           } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-            this.snackbarService.toggleManualAlignSuccess(true);
+            this.drawingCompareConfig?.realignMode
+              ? this.snackbarService.toggleRealignSuccess(true)
+              : this.snackbarService.toggleManualAlignSuccess(true);
           }
         }
       });
@@ -163,18 +170,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.onToolSelected(this.toolsProvider.manualDrawingAlign);
   }
 
-  // If no versions feature flag, append _OLD to original drawing name.
-  // When we remove featureDrawingVersioningEnabled, we can remove the originalDrawingNewName parameter from 
-  // saveOverlayAndCopyAnnotations and all subsequent calls dowwn the line to the DrawingService call.
-  getOldOriginalDrawingNewName(originalDrawingName: string): string {
-    return this.featureDrawingVersioningEnabled ? 
-        '' : 
-        `${originalDrawingName}_${this.translocoService.translate('sharedAnnotations.drawingCompare.old')}`;
-  }
-
   onCopyAllAnnotations() {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
-    const originalDrawingNewName = this.getOldOriginalDrawingNewName(originalDrawing.name);
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
         this.stateService.orchestrateCopyAnnotations(
@@ -187,16 +184,16 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         const overlay = this.getOverlay(
           this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
         );
-        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing, originalDrawingNewName);
+        this.saveOverlayAndCopyAnnotations(overlay, originalDrawing, revisedDrawing);
       }
     } else {
       this.deactivateDrawingCompareMode(false);
     }
   }
 
-  private copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName) {
+  private copyAnnotations(originalDrawing, revisedDrawing) {
     this.toggleSpinner.emit(true);
-    this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, originalDrawingNewName, this.currentMatrix);
+    this.stateService.swapDrawings(originalDrawing.id, revisedDrawing.id, this.currentMatrix);
     this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
 
     combineLatest([
@@ -217,7 +214,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       });
   }
 
-  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing, originalDrawingNewName) {
+  private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing) {
     this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
         return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
@@ -242,12 +239,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
             this.stateService.saveDrawingOverlay(newOverlay, true);
-            this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+            this.copyAnnotations(originalDrawing, revisedDrawing);
           }
         });
       } else {
         this.stateService.saveDrawingOverlay(newOverlay, true);
-        this.copyAnnotations(originalDrawing, revisedDrawing, originalDrawingNewName);
+        this.copyAnnotations(originalDrawing, revisedDrawing);
       }
     });
   }
@@ -299,7 +296,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   onSaveOverlay() {
     this.modalParameters = {
-      title: this.translocoService.translate(`sharedDrawingCompareFeature.saveOverlayModal.title`),
+      title: this.translocoService.translate(`sharedGraphicalTakeoffFeature.saveOverlayModal.title`),
       submitButtonIsEnabled: this.saveOverlaySubmitButtonIsEnabled,
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
@@ -402,6 +399,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
+
+    if (this.drawingCompareConfig?.realignMode) {
+      this.onCancelDrawingCompareMode();
+      return;
+    }
+
     this.drawingCompareMode = DrawingCompareMode.auto;
     this.automaticallyAlignDrawings();
   }

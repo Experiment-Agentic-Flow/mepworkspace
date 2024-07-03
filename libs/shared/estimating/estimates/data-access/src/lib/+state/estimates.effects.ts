@@ -32,7 +32,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             if (projects && projects.length > 0) {
               allEstimates = this.updateProjectDetailsForEstimates(estimatesList, projects);
             }
-            
+
             return EstimateActions.loadAllEstimatesInfoSuccess({ estimates: allEstimates });
           }),
           catchError((error) => {
@@ -89,36 +89,18 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   editEstimate$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateActions.editEstimate),
-      withLatestFrom(
-        this.estimatesFacade.selectedEstimate$,
-        this.projectsFacade.allUserProjects$,
-      ),
+      withLatestFrom(this.estimatesFacade.selectedEstimate$, this.projectsFacade.allUserProjects$),
       switchMap(([action, selectedEstimate, allUserProjects]) => {
         return this.estimateDataService.updateEstimate(action.estimate).pipe(
-          mergeMap((estimate: Estimate) => {
+          map((estimate: Estimate) => {
             let updatedEstimate = estimate;
+
             if (allUserProjects && allUserProjects.length > 0 && estimate.projectId !== selectedEstimate.projectId) {
               let projectEstimate = this.setProjectDetailsOnEstimate(estimate, allUserProjects);
               updatedEstimate = { ...estimate, ...projectEstimate };
             }
 
-            const emits: Action[] = [EstimateActions.editEstimateSuccess({ estimate: updatedEstimate })];
-            if (
-              action.estimate.region === 'US' &&
-              action.estimate.industry === DiscriminatorIndustry.Mechanical &&
-              action.estimate.version === 2 &&
-              action.estimate.laborUnits !== selectedEstimate.laborUnits
-            ) {
-              emits.push(
-                EstimateActions.changeLaborUnits({
-                  estimate: action.estimate,
-                  oldLaborUnits: selectedEstimate.laborUnits,
-                })
-              );
-            } else {
-              emits.push(EstimateActions.changeLaborSavingStatus({ change: false }));
-            }
-            return emits;
+            return EstimateActions.editEstimateSuccess({ estimate: updatedEstimate });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
@@ -144,24 +126,6 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
             console.error('Error', error);
 
-            return of(EstimateActions.editEstimateFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-
-  revertEditedEstimateLaborUnits$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateActions.revertEditedEstimateLaborUnits),
-      switchMap((action) => {
-        return this.estimateDataService.updateEstimate(action.estimate).pipe(
-          map((estimate: Estimate) => {
-            return EstimateActions.editEstimateSuccess({ estimate });
-          }),
-          catchError((error) => {
-            console.error('Error', error);
-            this.apiErrorRaise(error, 'revertEditedEstimateLaborUnits');
             return of(EstimateActions.editEstimateFailure({ error }));
           })
         );

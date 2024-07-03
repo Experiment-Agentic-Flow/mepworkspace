@@ -1,15 +1,46 @@
 import { Injectable } from '@angular/core';
-import { select, Store } from '@ngrx/store';
-import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
-import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { firstValueFrom, Observable } from 'rxjs';
-import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-
+import { select, Store } from '@ngrx/store';
+import { firstValueFrom, map, withLatestFrom } from 'rxjs';
+import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
+import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
+import * as SharedGraphicalTakeoffSelectors from './shared-graphical-takeoff.selectors';
 @Injectable()
 export class SharedGraphicalTakeoffFacade {
-  constructor(private readonly store: Store, private readonly actions$: Actions) {}
+  constructor(
+    private readonly store: Store,
+    private readonly actions$: Actions,
+    private readonly activeCanvasService: ActiveCanvasService,
+    private readonly annotationsApi: AnnotationsApi
+  ) {}
+
+  nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
+  get nextTakeoff() {
+    return this.activeCanvasService.nextTakeoff;
+  }
+
+  takeoffQtyOrLinkChanged$ = this.annotationsApi.annotationQtyOrLinkChanged$.pipe(
+    withLatestFrom(this.annotationsApi.annotationGroups$),
+    map(([annotationQtyOrLinkChanged, annotationGroups]) => {
+      const newMultiPageId = this.activeCanvasService.currentMultiPageRunInfo?.isNew
+        ? this.activeCanvasService.currentMultiPageRunInfo?.multiPageId
+        : null;
+
+      const takeoffIds = annotationGroups
+        .filter(
+          (group) =>
+            annotationQtyOrLinkChanged.changedAnnotationGroupIds.includes(group.id) &&
+            group.estimateLineItemId &&
+            (!group.multiPageId || group.multiPageId !== newMultiPageId)
+        )
+        .map((group) => group.estimateLineItemId);
+
+      return { takeoffIds };
+    })
+  );
 
   isMigratingCompanyStylesInProgress$ = this.store.pipe(
     select(SharedGraphicalTakeoffSelectors.getMigratingCompanyStylesProgress)
@@ -57,11 +88,19 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoCountTool({ secondarySearchArea }));
   }
 
+  activateAutoCountMissedSymbolsTool() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool());
+  }
+
   cancelRun(isExternal: boolean) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.cancelRun({isExternal}));
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelRun({ isExternal }));
   }
 
   resetActiveTool() {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetActiveTool());
+  }
+
+  clearNextTakeoff(): void {
+    this.activeCanvasService.clearNextTakeoff();
   }
 }
