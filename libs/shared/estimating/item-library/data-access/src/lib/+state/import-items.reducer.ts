@@ -73,15 +73,22 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: 15,
+      progressValue: 5,
       importStatus: ImportItemsStatus.fileExtractionInProgress,
+    },
+  })),
+  on(ImportItemsActions.collectionExtracted, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: state.selectedFile.progressValue + 5,
     },
   })),
   on(ImportItemsActions.fileExtractionCompleted, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: 30,
+      progressValue: state.selectedFile.progressValue + 5,
       importStatus: ImportItemsStatus.fileExtractionCompleted,
     },
   })),

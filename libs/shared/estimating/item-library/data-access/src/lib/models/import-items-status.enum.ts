@@ -2,5 +2,6 @@ export enum ImportItemsStatus {
     awaitingFileUpload = 0,
     fileUploadCompleted = 1,
     fileExtractionInProgress = 2,
-    fileExtractionCompleted = 3,
+    collectionExtracted = 3,
+    fileExtractionCompleted = 4,
 }

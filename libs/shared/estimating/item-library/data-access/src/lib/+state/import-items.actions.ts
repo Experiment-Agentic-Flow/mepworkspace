@@ -6,6 +6,8 @@ export const awaitingFileUpload = createAction('[ImportItems] Awaiting File Uplo
 
 export const fileExtractionInProgress = createAction('[ImportItems] File Extraction In Progress');
 
+export const collectionExtracted = createAction('[ImportItems] Collection Extracted');
+
 export const fileExtractionCompleted = createAction('[ImportItems] File Extraction Completed');
 
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
