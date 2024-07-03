@@ -6,6 +6,7 @@ import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../app.constants';
 import { map } from 'rxjs/operators';
 
+//TODO: remove this service when remove LC_AllJobsPage FF and add this.menuDefinition.allJobs() in menu configurations 
 @Injectable({ providedIn: 'root' })
 export class AllJobsMenuService {
   allJobsMenu$: Observable<Menu[]>;

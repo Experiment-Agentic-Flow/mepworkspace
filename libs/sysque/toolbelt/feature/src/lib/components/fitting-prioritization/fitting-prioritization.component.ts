@@ -9,7 +9,7 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';

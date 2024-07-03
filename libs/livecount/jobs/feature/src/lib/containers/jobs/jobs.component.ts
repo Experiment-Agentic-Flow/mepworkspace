@@ -8,8 +8,6 @@ import { StateService } from '../../application-services/state.service';
 import { JobsPageConfig } from './configuration/jobs-page-config';
 import { ActivatedRoute } from '@angular/router';
 import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
-import { combineLatest } from 'rxjs';
-
 @Component({
   selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
@@ -37,7 +35,7 @@ export class JobsComponent {
     this.gridOptions = this.jobsPageConfig.gridOptions;
     this.showAllJobs = this.jobsPageConfig.showAllJobs;
 
-    combineLatest([this.stateService.allEstimates$])
+    this.stateService.allEstimates$
       .pipe(
         takeUntilDestroyed(),
         withLatestFrom(
@@ -46,7 +44,7 @@ export class JobsComponent {
           stateService.featureFlagData$
         )
       )
-      .subscribe(([[estimates], selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
+      .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
         this.allEstimates = estimates;
 

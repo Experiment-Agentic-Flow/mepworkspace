@@ -184,7 +184,7 @@ describe('TakeoffItemGridComponent', () => {
     });
 
     takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
-      dataField: 'instanceId',
+      dataField: 'jobModelId',
       name: 'documentName',
       dataType: 'string',
       filterOperations: ['contains'],
@@ -306,7 +306,7 @@ describe('TakeoffItemGridComponent', () => {
       );
       expect(component.gridOptions.columns[3]).toEqual(
         jasmine.objectContaining({
-          dataField: 'instanceId',
+          dataField: 'jobModelId',
           name: 'documentName',
           dataType: 'string',
           filterOperations: ['contains'],
@@ -376,7 +376,7 @@ describe('TakeoffItemGridComponent', () => {
       itemDescription: 'item',
       itemType: 'window',
       origin: OriginType.manual,
-      instanceId: '1',
+      jobModelId: '1',
       estimateId: '1',
     };
     dataSource = new DataSource({
