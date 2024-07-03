@@ -7,7 +7,9 @@
       </ng-container>
     </ng-container>
 
-    <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
+    <ng-container *ngIf="!sxmobile">
+      <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
+    </ng-container>
 
     <div class="user-settings-wrapper" *ngIf="!(isUserSettingsHidden$ | async)">
       <button

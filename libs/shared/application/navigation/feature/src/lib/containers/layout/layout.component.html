@@ -14,10 +14,10 @@
 
   <div class="fx-flex-fill fx-layout-row fx-flex" id="centralContainer">
     <div *ngIf="isSidebarShown" [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : 'sidebar-expanded'">
-      <ng-container *ngIf="sxmobile; else navigation"></ng-container>
-      <ng-template #navigation>
+      <ng-container *ngIf="sxmobile"></ng-container>
+      <ng-container *ngIf="!sxmobile">
         <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
-      </ng-template>
+      </ng-container>
     </div>
     <div class="fx-flex" id="mainContent">
       <xng-breadcrumb separator=">" class="xng-breadcrumb" *ngIf="isActiveDevBreadcrumbs">
