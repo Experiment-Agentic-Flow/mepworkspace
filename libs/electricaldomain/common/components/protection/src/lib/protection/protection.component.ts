@@ -26,12 +26,12 @@ export class ProtectionComponent {
   @Input({ required: true }) rcd!: ProtectiveDevice | null;
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
-  readonly lvOcpdUseCase = {
+  readonly lvOcpdUseCase: DeviceUseCase = {
     voltageLevel: VoltageLevel.LowVoltage,
     deviceType: DeviceType.Ocpd
   };
 
-  readonly lvRcdUseCase = {
+  readonly lvRcdUseCase: DeviceUseCase = {
     voltageLevel: VoltageLevel.LowVoltage,
     deviceType: DeviceType.Rcd
   };
