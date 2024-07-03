@@ -200,6 +200,16 @@
     // Scenario : Delete Placed Point to update returned count
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
     "primaryAutoCountSearchCount": "8/127"
+  },
+  {
+    // 33
+    // Scenario : Remaining Search Results - Missing Results Added
+    "primaryAutoCountSearchCount": "24 uncounted search results"
+  },
+  {
+    // 34
+    // Scenario : Remaining Search Results - Missing Results Added
+    "secondaryAutoCountSearchCount": "935/935"
   }
 
 ]

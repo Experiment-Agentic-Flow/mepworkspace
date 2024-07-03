@@ -301,7 +301,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
       _waitHelper.PowerNap("large");
-      DeselectResultsReviewOnDrawing();
+      _graphicalTakeoffAutoCountHelper.DeselectResultsReviewOnDrawing();
       _graphicalTakeoffAutoCountPage.ClickAutoCountLayerDropdown();
       _graphicalTakeoffAutoCountPage.ClickSpecificRecordAutoCountLayerComboBox("LCN Auto Layer");
       _graphicalTakeoffAutoCountPage.ClickDrawAndContinueButton();
@@ -374,21 +374,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       }
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
       RunPrimaryAutoCountSearch(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
-    }
-
-    private void DeselectResultsReviewOnDrawing()
-    {
-      PointCoords[] xyPointCoords = {
-        new(530, 500),
-        new(730, 500),
-        new(900, 500),
-        new(1080, 500),
-      };
-      _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
-      Assert.True(_graphicalTakeoffAutoCountPage.IsDisabledCanvasToolBarDisplayed());
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("large");
     }
 
     private void DrawPrimaryAutoCountResults(int index)
