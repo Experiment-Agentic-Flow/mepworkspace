@@ -775,6 +775,20 @@ export class GlobalConstants {
     'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
 
   //#endregion
+
+  //#region Processing alerts
+
+  public static ProcessingTitle = 'Processing';
+  public static ProcessingStartBody = 'Initializing...';
+  public static ProcessingWorksharingNoAccessTitle = 'Permission checking';
+  public static ProcessingWorksharingNoAccessBody = 'You do not appear to have permission or access to this model.' + 
+  ' Please either try again with a different user name, modify the collaboration settings, or contact your admin.';
+  public static ProcessingNoActiveDocumentTitle = 'No active document';
+  public static ProcessingNoActiveDocumentBody = 'There\'s no active document in Revit';
+  public static ProcessingCableTrayFittings = 'cable tray fitting(s)';
+  public static ProcessingCableTrays = 'cable tray(s)';
+
+  //#endregion
 }
 
 // map between routing and the dialog name
