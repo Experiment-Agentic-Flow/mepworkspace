@@ -120,6 +120,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
       this.selectedRows.next(e.selectedRowsData || []);
       this.selectedRow = e.selectedRowsData[0];
+      this.isRowSelected = false;
     }
   }
 

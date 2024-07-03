@@ -254,6 +254,7 @@ describe('TakeoffElementGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
+      expect(component.isRowSelected).toBeFalsy();
     });
 
     it('should not update selectedRow, if the isRowSelected is set to false', () => {
