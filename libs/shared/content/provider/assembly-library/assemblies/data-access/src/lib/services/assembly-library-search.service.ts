@@ -194,7 +194,8 @@ export class AssemblyLibrarySearchService {
 
       let lengthCountAssemblyComponent = discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.sourceId),
-        component
+        component,
+        this.featureAssemblyItemsEnhancements
       );
       
       //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
@@ -243,6 +244,7 @@ export class AssemblyLibrarySearchService {
       catalogNumber: contentListItem.itemProps.catalogNumber,
       manufacturerName: contentListItem.itemProps.manufacturer,
       material: contentListItem.itemProps.material,
+      measureType: contentListItem.itemProps.measureType,
       pricing:
         <any>{
           list: Number(contentListItem.itemProps.unitPrice),

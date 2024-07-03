@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DeviceType, VoltageLevel } from '../../../../../data-access/src/lib/common.models';
 import { ProtectionComponent } from './protection.component';
 
 describe('ProtectionComponent', () => {

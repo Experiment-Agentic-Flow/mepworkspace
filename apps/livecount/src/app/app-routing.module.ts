@@ -93,6 +93,19 @@ const routes: Routes = [
       projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
       menuType: menuType.projects,
       menuItemIds: ['menuJobs'],
+      showAllJobs: false,
+    },
+  },
+  {
+    path: ROUTE_PATHS.ALL_JOBS,    
+    children: [...jobsRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard, ProjectGuard, FeatureFlagGuard], 
+    data: {
+      projectGuard: { redirectTo: ROUTE_PATHS.PROJECTS },
+      featureFlagGuard: { name: 'LC_AllJobsPage', redirectTo: '', useDefaultRedirect: true },
+      menuType: menuType.home,
+      menuItemIds: ['menuAllJobs'],      
+      showAllJobs: true,
     },
   },
   {
