@@ -86,18 +86,18 @@ describe('SubContractorsSection', () => {
         subContractors: {
           translatedHeader: 'estimateExport.finalPricing.subContractors',
           childRows: [
-            { cellValue: '1,000.00', translatedHeader: 'Flooring' },
-            { cellValue: '2,000.00', translatedHeader: 'Roofing' },
+            { cellValue: 1000, translatedHeader: 'Flooring' },
+            { cellValue: 2000, translatedHeader: 'Roofing' },
           ],
           deleteRow: false,
         },
         subContractors_total: {
-          cellValue: '20.15',
+          cellValue: 20.15,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: false,
         },
         subContractors_subtotal: {
-          cellValue: '15.00',
+          cellValue: 15,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
         },
@@ -157,12 +157,12 @@ describe('SubContractorsSection', () => {
           deleteRow: true,
         },
         subContractors_total: {
-          cellValue: '20.15',
+          cellValue: 20.15,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: true,
         },
         subContractors_subtotal: {
-          cellValue: '15.00',
+          cellValue: 15,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: true,
         },

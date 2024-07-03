@@ -21,12 +21,7 @@ export class MaterialSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.material'),
       },
       materialPricing_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.materialPricing.subtotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.materialPricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
@@ -61,12 +56,7 @@ export class MaterialSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       materialPricing_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.materialPricing.total,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.materialPricing.total,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,

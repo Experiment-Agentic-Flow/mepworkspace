@@ -24,9 +24,7 @@ export class SubContractorsSection {
         // total = subcon.lumpSum * (1 + group.tax) * (1 + group.overhead) * (1 + group.markup);
         const total = group.total; 
         const childRow = {
-          cellValue: this.translocoLocaleService.localizeNumber(total, 'decimal', undefined, {
-            minimumFractionDigits: 2,
-          }),
+          cellValue: total,
           translatedHeader: group.name,
         };
         childRows.push(childRow);
@@ -42,24 +40,14 @@ export class SubContractorsSection {
         deleteRow: deleteMe
       },
       subContractors_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.subContractorsPricing.total,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.subContractorsPricing.total,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteMe
       },
       subContractors_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.subContractorsPricing.subtotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.subContractorsPricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,

@@ -93,9 +93,9 @@ describe('EstimateDetailsAndTotalsSection', () => {
           removableRowForRegion: ['UK'],
         },
         globalFinalMarkupsAndTotal: { translatedHeader: 'estimateExport.finalPricing.globalFinalMarkupsAndTotal' },
-        projectSubTotal: { cellValue: '60.15', translatedHeader: 'estimateExport.finalPricing.projectSubTotal ($):' },
-        totalLabourHours: { cellValue: '43.000', translatedHeader: 'estimateExport.finalPricing.totalDirectLabourHours' },
-        projectTotal: { cellValue: '215.65', translatedHeader: 'estimateExport.finalPricing.projectTotal ($):' },
+        projectSubTotal: { cellValue: 60.15, translatedHeader: 'estimateExport.finalPricing.projectSubTotal ($):' },
+        totalLabourHours: { cellValue: 43, translatedHeader: 'estimateExport.finalPricing.totalDirectLabourHours' },
+        projectTotal: { cellValue: 215.65, translatedHeader: 'estimateExport.finalPricing.projectTotal ($):' },
       });
     });
   });

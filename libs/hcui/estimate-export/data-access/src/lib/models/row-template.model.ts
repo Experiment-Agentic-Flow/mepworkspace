@@ -4,5 +4,4 @@ export interface RowTemplate {
   removableRowForRegion?: string[];
   deleteRow?: boolean
   childRows?: RowTemplate[];
-  numFmt?: string;
 }

@@ -22,10 +22,9 @@ export class ExpensesSection {
  
       if (expense.adjustedTotal) { 
         const quantityText = this.translocoLocaleService.localizeNumber(expense.quantity, 'decimal');
-        const totalText = this.translocoLocaleService.localizeNumber(expense.adjustedTotal, 'decimal', undefined, { minimumFractionDigits: 2 });
         const params = { description: expense.generalExpense, quantity: quantityText };
         const generalExpenseHeader = this.translocoService.translate('estimateExport.finalPricing.generalExpenseHeader', params);
-        const childRow = { cellValue: totalText, translatedHeader: generalExpenseHeader }; 
+        const childRow = { cellValue: expense.adjustedTotal, translatedHeader: generalExpenseHeader }; 
  
         childRows.push(childRow); 
       } 
@@ -41,24 +40,14 @@ export class ExpensesSection {
         deleteRow: deleteMe                
       },
       expenses_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.generalExpensePricing.total,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.generalExpensePricing.total,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteMe
       },
       expenses_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.generalExpensePricing.subtotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.generalExpensePricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
