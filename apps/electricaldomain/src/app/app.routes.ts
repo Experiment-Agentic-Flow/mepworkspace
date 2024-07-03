@@ -8,7 +8,7 @@ import {
   DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { ProtectivedeviceCombinationComponent, ProtectivedeviceSelectorComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
-import { SupplyComponent, SupplyComponentModus } from '@hcworkspace/electricaldomain/supply/feature';
+import { SupplyComponent } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
@@ -19,7 +19,7 @@ import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib
 import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
 import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
-import { SupplyFaultLevelsComponentSd } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels-sd.component';
+import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -37,11 +37,11 @@ export const appRoutes: Route[] = [
   { path: 'login/:code', component: DesktopAccessTokenLoginGuard, canActivate: [DesktopAccessTokenLoginGuard] },
   {
     path: 'supply/:projectId/:supplyId',
-    component: SupplyComponentModus,
+    component: SupplyComponent,
     //loadChildren: () => import('@hcworkspace/electricaldomain/supply/feature').then((m) => m.ElectricaldomainSupplyFeatureModule),
     children: [
       { path: "overview", component: SupplyOverviewComponent },
-      { path: "faultconditions", component: SupplyFaultLevelsComponentSd },
+      { path: "faultconditions", component: SupplyFaultLevelsComponent },
       { path: "faultconditions/", redirectTo: "faultconditions", pathMatch:'prefix'  },
       { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
       { path: "connectionvoltage/", redirectTo: "connectionvoltage", pathMatch:'prefix' },
