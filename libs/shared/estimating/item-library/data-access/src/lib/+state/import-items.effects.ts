@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, of, filter, map, merge, withLatestFrom } from 'rxjs';
+import { switchMap, of, filter, map, merge, withLatestFrom, tap } from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
   HubAction,
@@ -39,22 +39,22 @@ export class ImportItemsEffects {
     private importItemsService: ImportItemsService
   ) {}
 
-  startImport$ = createEffect(() =>
+  createImportSignalRHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.startImport),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-      switchMap(([_, selectedFile]) => {
+      map(([_, selectedFile]) => {
         const hub = {
-          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`, // scope updates for the selected file
           hubName: this.importItemsSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
-        return of(ngrxSignalr.createSignalRHub(hub));
+        return ngrxSignalr.createSignalRHub(hub);
       })
     )
   );
 
-  listenToImportItemsEvents$ = createEffect(() =>
+  listenToImportEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName === this.importItemsSignalrBaseConfig.hubName),
@@ -62,8 +62,16 @@ export class ImportItemsEffects {
         const onStatusUpdated$ = hub.on('statusUpdated').pipe(
           map((status) => {
             switch (status) {
+              case ImportItemsStatus.awaitingFileUpload:
+                return ImportItemsActions.awaitingFileUpload();
               case ImportItemsStatus.fileUploadCompleted:
                 return ImportItemsActions.fileUploadCompleted();
+              case ImportItemsStatus.fileExtractionInProgress:
+                return ImportItemsActions.fileExtractionInProgress();
+              case ImportItemsStatus.collectionExtracted:
+                return ImportItemsActions.collectionExtracted();
+              case ImportItemsStatus.fileExtractionCompleted:
+                return ImportItemsActions.fileExtractionCompleted();
               default:
                 return { type: 'NO_ACTION' };
             }
@@ -75,20 +83,20 @@ export class ImportItemsEffects {
     )
   );
 
-  importItemsSignalRHubStarted$ = createEffect(() =>
+  importSignalRHubConnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(ngrxSignalr.signalrConnected),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       filter(([action, selectedFile]) => {
         return !!selectedFile && action.url === `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`;
       }),
-      map(() => ImportItemsActions.fileImportStarted())
+      map(() => ImportItemsActions.importSignalRHubConnected())
     )
   );
 
-  fileImportStarted$ = createEffect(() =>
+  importStarted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.fileImportStarted),
+      ofType(ImportItemsActions.importSignalRHubConnected), // Need to revisit this coupling on hub connected and starting the import
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       switchMap(([_, selectedFile]) => {
         return this.importItemsService.startImport(selectedFile.id).pipe(
@@ -100,16 +108,16 @@ export class ImportItemsEffects {
     )
   );
 
-  uploadFile$ = createEffect(
+  fileUploading$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(ImportItemsActions.uploadFile),
         withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-        map(([action, selectedFile]) => {
+        tap(([action, selectedFile]) => {
           const blobClient = new BlockBlobClient(action.url);
           blobClient.uploadData(selectedFile.file, {
             maxSingleShotSize: 10 * 1024 * 1024, // 10MB
-            blockSize: 10 * 1024 * 1024, // 10MB
+            blockSize: 4 * 1024 * 1024, // 4MB
             onProgress: (progress) => {
               this.store.dispatch(
                 ImportItemsActions.fileUploadProgressChanged({
