@@ -28,7 +28,9 @@ export class ProjectsFacade {
   address$ = this.store.select(projectsQuery.getAddress);
   isCreatedAddressSuccess$ = this.actions$.pipe(ofType(ProjectsActions.createAddressSuccess));
   isCreatedAddressFailure$ = this.actions$.pipe(ofType(ProjectsActions.createAddressFailure));
-  
+  isCreateProjectSuccess$ = this.actions$.pipe(ofType(ProjectsActions.createProjectSuccess));
+  isCreateProjectFailure$ = this.actions$.pipe(ofType(ProjectsActions.createProjectError));
+
   loadCustomerProjects() {
     this.store.dispatch(ProjectsActions.loadProjects());
   }
@@ -77,19 +79,39 @@ export class ProjectsFacade {
     return this.projectsService.getConnectLicenses();
   }
 
-  createAddress(createAddressRequest: AddressRequest) {
-    this.store.dispatch(ProjectsActions.createAddress({ createAddressRequest }));
+  createAddress(createAddressRequest: AddressRequest, projectId?: string) {
+    if (!projectId) {
+      projectId = this.generateUniqueId(12);
+    }
+
+    this.store.dispatch(ProjectsActions.createAddress({ createAddressRequest, projectId }));
   }
 
-  loadAddress(uuid: string) {
-    this.store.dispatch(ProjectsActions.loadAddress({ uuid }));
+  loadAddress(addressId: string) {
+    this.store.dispatch(ProjectsActions.loadAddress({ addressId }));
   }
 
-  updateAddress(uuid: string, updateAddressRequest: AddressRequest) {
-    this.store.dispatch(ProjectsActions.updateAddress({ uuid, updateAddressRequest }));
+  updateAddress(uuid: string, updateAddressRequest: AddressRequest, projectId: string) {
+    this.store.dispatch(ProjectsActions.updateAddress({ uuid, updateAddressRequest, projectId }));
   }
 
   deleteAddress(uuid: string) {
     this.store.dispatch(ProjectsActions.deleteAddress({ uuid }));
+  }
+
+  // function needed only once, when create project with address
+  generateUniqueId(length: number): string {
+    const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    let result = '';
+    const charactersLength = characters.length;
+    const randomValues = new Uint32Array(length);
+
+    crypto.getRandomValues(randomValues);
+
+    for (let i = 0; i < length; i++) {
+      result += characters.charAt(Math.floor(randomValues[i] % charactersLength));
+    }
+
+    return result;
   }
 }

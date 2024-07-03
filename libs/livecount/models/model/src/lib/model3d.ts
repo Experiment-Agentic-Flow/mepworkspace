@@ -1,3 +1,5 @@
+import { QuantityMappingDetail } from "./add-model-details";
+
 export interface Model3D {
   id: string;
   projectId?: string;
@@ -9,6 +11,9 @@ export interface Model3D {
   createdDate: string;
   status: string;
   versionId?: string;
+  groupProperties: string[];
+  itemTypes: string[];
+  modelProperties: string[];
 }
 
 export enum StatusType {
@@ -20,13 +25,17 @@ export enum StatusType {
 export const MODEL_3D_ACCEPTED_FILE_EXTENSIONS = ['ifc', 'skp', 'rvt', 'tekla'];
 
 export interface add3DModelTakeoffItemsInput {
-  instanceId: string;
+  id: string;
   referenceId: string;
   modelVersionId: string;
+  connectFileId: string;
   estimateId: string;
-  fileName: string;
-  //After actual implementation of functionalities these fields should not be null
-  groupProperties?:string[];
-  itemTypes :string[];
-  modelProperties?:string[];
+  name: string;
+  groupProperties: string[];
+  itemTypes: string[];
+  modelProperties: string[];
+  thumbnailPath: string;
+  createdDate: string;
+  status: string;
+  quantityMappings: QuantityMappingDetail[];
 }

@@ -14,7 +14,6 @@ export interface IFamilyInformationItem extends Item {
   partType: string
   isWall: boolean
   connectorCount: number
-  serviceTypeColor: string
   lineWeight: string
   linePattern: string
   length: string;
@@ -29,6 +28,12 @@ export interface IFamilyInformationItem extends Item {
   addedWireLength: string;
   isEquipment: boolean;
   jBoxType: string;
+  pdfLocation: string;
+  isUpgradeFieldFabBend: string;
+  takeUp: string;
+  extraField: string;
+  familyCategoryName : string;
+  leadOutLength: string;
 }
 
 //#region Data Project Params
@@ -47,12 +52,42 @@ export interface Param {
   isShared: string
   lstSizes: ParamSize[]
   isPushOption: boolean
-  index : number
+  index: number
 }
 
 export interface ParamSize {
   id: string
   value: string
+}
+
+export class FieldFabConduitSizeRangeVM {
+  sizeRange?: string
+  bendRadius?: string
+  leadLength?: string
+  takeUp?: string
+
+  constructor(sizeRange: string, bendRadius: string, leadLength: string, takeUp: string) {
+    this.sizeRange = sizeRange
+    this.bendRadius = bendRadius
+    this.leadLength = leadLength
+    this.takeUp = takeUp
+  }
+}
+
+export class HandAndMachineBendSizeRangeVM {
+  sizeRange?: string
+  bendRadius?: string
+  leadLength?: string
+  leadOutLength?: string
+  takeUp?: string
+
+  constructor(sizeRange: string, bendRadius: string, leadLength: string, leadOutLength: string, takeUp: string) {
+    this.sizeRange = sizeRange
+    this.bendRadius = bendRadius
+    this.leadLength = leadLength
+    this.leadOutLength = leadOutLength
+    this.takeUp = takeUp
+  }
 }
 
 //#endregion

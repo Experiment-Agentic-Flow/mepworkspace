@@ -20,11 +20,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
+    private By _byAddMissedSymbolsToggle = By.Id("toggle");
+    private By _byAutoCountLayerComboBox = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byAutoCountLayerDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
+    private By _byCanvasAnnotationToolBarDisabled = By.CssSelector("[class=\"canvas-toolbar-controls toolbar-disabled\"]");
+    private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
     private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
+    private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
-    private By _byConfidenceSlider = By.Id("createSearchConfidence");
+    private By _byConfidenceSlider = By.XPath("//dx-slider[@id='createSearchConfidence']//div[@class='dx-widget dx-slider-handle']");
     private By _byCreateSearchButtonModalAutoCount = By.Id("createSearchButton");
     private By _byCreateSearchNameAutoCount = By.Id("createSearchNameInput");
     private By _byCustomRotationEndSlider = By.CssSelector("[aria-label='Till']");
@@ -33,16 +39,21 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDeleteSecondaryAutoCountButton = By.CssSelector("[class=\"ticons ticons-trash_outline searchItemDelete\"]");
     private By _byDeselectedResultCheckbox = By.CssSelector("[class=\"ticons ticons-check_box_outline_blank\"]");
     private By _byDrawAndCloseButton = By.Id("autoCountSearchDrawAndCloseResultsButton");
+    private By _byEditSearchAreaButton = By.Id("createSearchEditSelectionButton");
+    private By _byEditSearchButton = By.Id("autoCountSearchResultEditSearchButton");
     private By _byIntervalSlider = By.Id("createSearchCustomRotationInterval");
     private By _byItemToSelectInRotationOptionDropdown = By.ClassName("ng-option-label");
     private By _byLaunchRepeatSearchButton = By.Id("repeatSearchButton");
     private By _byNewSearchAutoCountButton = By.Id("newSearchButton");
     private By _byPrimarySearchResultRow = By.CssSelector("[class='dx-item dx-accordion-item dx-accordion-item-closed']");
     private By _byRepeatSearchCheckBox = By.CssSelector("[class=\"theme-checkbox-label\"]");
+    private By _byResultsModalUncountedSearchResults = By.CssSelector("[class=\"uncounted-results-title\"]");
     private By _byReturnedSearchConfidenceSlider = By.XPath("//div[@id='autoCountSearchResult']//div[@class='dx-widget dx-slider-handle']");
     private By _byReviewInGridButton = By.Id("autoCountReviewSymbolsInGridButton");
     private By _byReviewOnDrawingButton = By.Id("autoCountSearchResultReviewOnDrawing");
+    private By _byReviewOnDrawingUncountedResults = By.Id("remainingSelectionCount");
     private By _byRotationOptions = By.Id("createSearchRotationSelect");
+    private By _bySearchAreaImage = By.CssSelector("[class=\"search-pattern-image\"]");
     private By _bySearchResultNameReviewPane = By.XPath("//div[@id='autoCountSearchResultName']");
     private By _bySecondarySearchFirstResultCount = By.XPath("//ul[@id='subSearchesList']//div[@class='searchItemMatches']");
     private By _bySecondarySearchIcon = By.CssSelector("[class=\"ticons ticons-search\"]");
@@ -59,6 +70,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
       double scale = (newEnd - newStart) / (originalEnd - originalStart);
       return newStart + ((value - originalStart) * scale);
     }
+
+    public void ClickAddMissedSymbolsToggle() => ActionsHelper.Click(_byAddMissedSymbolsToggle);
+
+    public void ClickAutoCountLayerDropdown() => ActionsHelper.Click(_byAutoCountLayerDropdown, index: 7);
+
+    public void ClickCloseAutoCountModalReviewOnDrawing() => ActionsHelper.Click(_byClickCloseAutoCountModalReviewOnDrawing, index: 1);
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
@@ -92,6 +109,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickDrawAndCloseButton() => ActionsHelper.Click(_byDrawAndCloseButton, index: 1);
 
+    public void ClickDrawAndContinueButton() => ActionsHelper.Click(_byClickDrawAndContinueButton, index: 1);
+
+    public void ClickEditSearchAreaButton() => ActionsHelper.Click(_byEditSearchAreaButton);
+
+    public void ClickEditSearchButton() => ActionsHelper.Click(_byEditSearchButton);
+
     public void ClickLaunchRepeatSearchButton() => ActionsHelper.Click(_byLaunchRepeatSearchButton);
 
     public void ClickNewSearchAutoCountButton() => ActionsHelper.Click(_byNewSearchAutoCountButton);
@@ -117,13 +140,20 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickOnReturnedSecondarySearchResult(int index)
     {
-      try
+      if (index == 0)
       {
-        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        ActionsHelper.SafeClick(_bySecondarySearchFirstResultCount);
       }
-      catch (StaleElementReferenceException)
+      else
       {
-        ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        try
+        {
+          ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        }
+        catch (StaleElementReferenceException)
+        {
+          ActionsHelper.Click(_bySecondarySearchFirstResultCount, index: index);
+        }
       }
     }
 
@@ -141,11 +171,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickSecondarySearchIcon() => ActionsHelper.Click(_bySecondarySearchIcon);
 
+    public void ClickSpecificRecordAutoCountLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byAutoCountLayerComboBox, layerName);
+
     public void ClickToExpandPrimarySearchResultPanel()
     {
-      ActionsHelper.MoveToElement(_byDeleteAutoCountButton);
-      _actions.MoveByOffset(25, 0).Click().Build().Perform();
+      ActionsHelper.SafeClickWithOffset(_byDeleteAutoCountButton, 25, 0);
     }
+
+    public bool IsDisabledCanvasToolBarDisplayed() => ActionsHelper.IsElementDisplayed(_byCanvasAnnotationToolBarDisabled);
+
+    public bool IsSearchAreaImageDisplayed() => ActionsHelper.IsElementDisplayed(_bySearchAreaImage);
 
     public void MoveConfidenceSliderToValue(int confidenceSliderValue)
     {
@@ -200,9 +235,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
       }
     }
 
+    public string ReturnTextResultsModalUncountedSearchResults() => ActionsHelper.ReturnText(_byResultsModalUncountedSearchResults);
+
+    public string ReturnTextReviewOnDrawingUncountedResults() => ActionsHelper.ReturnText(_byReviewOnDrawingUncountedResults);
+
     public string ReturnTextSearchResultNameReviewPanel() => ActionsHelper.ReturnText(_bySearchResultNameReviewPane);
 
-    public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount) => ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
+    public void SendKeysCreateSearchNameFieldAutoCount(string searchNameAutoCount)
+    {
+      ActionsHelper.Clear(_byCreateSearchNameAutoCount);
+      ActionsHelper.SendKeys(_byCreateSearchNameAutoCount, searchNameAutoCount);
+    }
 
     public void WaitForVisibilityOfFirstReturnedPrimarySearchResults() => WaitHelper.WaitUntilElementIsVisible(_byAutoCountSidePanelPrimarySearchCount, 300000);
 
@@ -210,14 +253,18 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private void MoveConfidenceSliderToPercent(By locatorToClickOn, int confidencePercent)
     {
-      int sliderWidth = 314;
-      int max = sliderWidth / 2;
-      int min = -sliderWidth / 2;
+      ActionsHelper.Click(locatorToClickOn);
+      for (int i = 0; i < 82; i++)
+      {
+        _actions.SendKeys(Keys.Left);
+      }
+      _actions.Perform();
 
-      int targetX = (int)ConvertRange(1, 100, min, max, confidencePercent);
-
-      ActionsHelper.MoveToElement(locatorToClickOn);
-      _actions.MoveByOffset(targetX, 0).Click().Build().Perform();
+      for (int i = 0; i < confidencePercent - 1; i++)
+      {
+        _actions.SendKeys(Keys.Right);
+      }
+      _actions.Perform();
     }
 
     private void MoveSlider(By locatorToClickOn, By locatorToStopOn, string directionToMoveSlider = "right")

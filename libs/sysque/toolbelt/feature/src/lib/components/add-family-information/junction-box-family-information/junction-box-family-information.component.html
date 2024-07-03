@@ -27,7 +27,7 @@
                 <sysque-number-box-options-line
                   [numberBoxItems]="additionalWireLengthItems" 
                   [showSpinButtons]="additionalWireLengthSpinButtons"
-                  (valueChanged)="onadditionalWireLengthValueChanged($event)">
+                  (valueChanged)="onAdditionalWireLengthValueChanged($event)">
                 </sysque-number-box-options-line>
               </div>
             </div>
@@ -47,7 +47,9 @@
             </div>
               <div class="project-data-container">
                 <sysque-switch-button 
-                  [buttonInfo]="projectDataButtonInfo">
+                  [buttonInfo]="projectDataButtonInfo"
+                  (switchClicked)="onProjectDataSwitchClicked($event)"
+                  (optionButtonClicked)="onProjectDataButtonClicked()">
                 </sysque-switch-button>
               </div>
           </div>

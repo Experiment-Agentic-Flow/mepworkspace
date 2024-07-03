@@ -62,7 +62,9 @@ import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
 import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
-import { VersionDrawingsLinkedDrawingsComponent } from './components/version-drawings-linked-drawings/version-drawings-linked-drawings.component';
+import { VersionDrawingsLinkedGridComponent } from './components/version-drawings-linked-grid/version-drawings-linked-grid.component';
+import { LinkDrawingsCellTemplateComponent } from './components/new-version-drawings/templates/link-drawings-cell-template/link-drawings-cell-template.component';
+import { LinkedDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -111,7 +113,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedPlatformProjectFilesFeatureModule,
     SharedUserInterfaceToggleButtonModule,
     SharedMepLicenseDataAccessModule,
-    VersionDrawingsLinkedDrawingsComponent,
   ],
   declarations: [
     DrawingRotationComponent,
@@ -124,6 +125,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     VersionDrawingsComponent,
     VersionDrawingsLinkComponent,
     VersionDrawingsSelectionGridComponent,
+    VersionDrawingsLinkedGridComponent,
     RequestConnectAccessComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
@@ -132,6 +134,8 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     PreviousDrawingsComponent,
     NewVersionDrawingsGridComponent,
     AutomateSearchCategoryComponent,
+    LinkDrawingsCellTemplateComponent,
+    LinkedDrawingsCellTemplateComponent,
   ],
   exports: [
     DrawingRotationComponent,
@@ -144,6 +148,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     VersionDrawingsComponent,
     VersionDrawingsLinkComponent,
     VersionDrawingsSelectionGridComponent,
+    VersionDrawingsLinkedGridComponent,
     AddDrawingsWithoutConnectComponent,
     DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,

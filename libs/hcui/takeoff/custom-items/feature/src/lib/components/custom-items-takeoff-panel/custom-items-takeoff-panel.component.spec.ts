@@ -1,16 +1,20 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { TakeoffPanelComponent, MEPFormTemplateDirective, TakeoffPricingAndLaborComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import {
+  MEPFormTemplateDirective,
+  TakeoffPanelComponent,
+  TakeoffPricingAndLaborComponent,
+} from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -19,17 +23,17 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     currencySymbol$: of('USD'),
   });
 
-  beforeEach(waitForAsync(() => {
+  beforeEach(async () => {
     const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() {} });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -39,15 +43,13 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
         MockComponent(WbsExtendedSelectionComponent),
-        MockComponent(TakeoffPricingAndLaborComponent)
+        MockComponent(TakeoffPricingAndLaborComponent),
       ],
-      providers: [
-        { provide: StateService, useValue: () => stateServiceStub },
-      ],
+      providers: [{ provide: StateService, useValue: () => stateServiceStub }],
     }).compileComponents();
-    
+
     TestBed.overrideProvider(CustomItemsTakeoffPanelFacade, { useFactory: () => customItemsTakeoffPanelFacade });
-  }));
+  });
 
   function initComponent() {
     fixture = TestBed.createComponent(CustomItemsTakeoffPanelComponent);
@@ -100,9 +102,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
 
       component.isAutoFittingsEnabled = true;
 
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement
@@ -117,9 +117,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
 
       component.isAutoFittingsEnabled = false;
 
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let autoFittingsComponent = fixture.debugElement.query(By.directive(AutoFittingsComponent));
@@ -134,10 +132,8 @@ describe('CustomItemsTakeoffPanelComponent', () => {
       let stateService = TestBed.inject(StateService);
       stateService.currencySymbol$ = of(expectedCurrency);
       initComponent();
-     
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, {});
 
       let pricingAndLaborComponent = fixture.debugElement
@@ -164,9 +160,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     it('should have the takeoffForm set', () => {
       initComponent();
       const expectedForm = new FormGroup({});
-      const mockDirective = ngMocks
-        .findInstances(MEPFormTemplateDirective)
-        .find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
       const wbsComponent = fixture.debugElement

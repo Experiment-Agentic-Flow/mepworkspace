@@ -18,9 +18,18 @@
     (continue)="continueToAddItemTypes($event)"
   ></mep-select-model>
   <div id="selectItemTypesTitle" *ngIf="!isSelectModelModalVisible" class="stepper-layout">
-    <span [ngClass]="{'stepper-opacity':!isSelectItemTypesModalVisible}"><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span>
-    <span [ngClass]="{'stepper-opacity':!isSelectPropertiesModalVisible}"><span class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span>
-    <span [ngClass]="{'stepper-opacity':!selectToiBuilderPropertiesModalVisible}"><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span>
+    <span [ngClass]="{ 'stepper-opacity': !isSelectItemTypesModalVisible }"
+      ><span class="stepper-number mr-2">1</span><span>{{ t('newModelList.selectItemTypes.title') }}</span></span
+    >
+    <span [ngClass]="{ 'stepper-opacity': !isSelectPropertiesModalVisible }"
+      ><span class="stepper-number mr-2">2</span><span>{{ t('newModelList.selectProperties.title') }}</span></span
+    >
+    <span [ngClass]="{ 'stepper-opacity': !isMapQuantitiesModalVisible }"
+      ><span class="stepper-number mr-2">3</span><span>{{ t('newModelList.mapQuantities.title') }}</span></span
+    >
+    <span [ngClass]="{ 'stepper-opacity': !isSelectToiBuilderPropertiesModalVisible }"
+      ><span class="stepper-number mr-2">4</span><span>{{ t('newModelList.toiBuilder.title') }}</span></span
+    >
   </div>
   <mep-select-model-item-types
     *ngIf="isSelectItemTypesModalVisible"
@@ -30,10 +39,16 @@
   <mep-select-model-properties
     *ngIf="isSelectPropertiesModalVisible"
     (close)="toggleSelectPropertiesModal()"
-    (continue)="continueToAddToiBuilderProperties($event)"
+    (continue)="continueToMapQuantities($event)"
   ></mep-select-model-properties>
+  <mep-map-quantities
+    *ngIf="isMapQuantitiesModalVisible"
+    (close)="toggleMapQuantitiesModal()"
+    (continue)="continueToAddToiBuilderProperties($event)"
+    [selectedProperties]="selectedProperties"
+  ></mep-map-quantities>
   <mep-select-toi-builder-properties
-    *ngIf="selectToiBuilderPropertiesModalVisible"
+    *ngIf="isSelectToiBuilderPropertiesModalVisible"
     (close)="toggleSelectToiBuilderPropertiesModal()"
     (continue)="addModel($event)"
     [selectedProperties]="selectedProperties"

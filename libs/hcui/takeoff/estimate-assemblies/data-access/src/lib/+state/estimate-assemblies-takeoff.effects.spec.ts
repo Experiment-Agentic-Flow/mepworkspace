@@ -8,7 +8,7 @@ import { initialState } from './estimate-assemblies-takeoff.reducer';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as EstimateAssembliesTakeoffContainerAction from './containers/estimate-assemblies-takeoff-container/estimate-assemblies-takeoff-container.actions';
 import * as EstimateAssembliesTakeoffActions from './estimate-assemblies-takeoff.actions';
-import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyAction, AssemblyTakeoffDataAccessStateServiceInterface, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MockService } from 'ng-mocks';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
@@ -257,6 +257,83 @@ describe('EstimateAssembliesTakeoffEffects', () => {
       expect(emits[0].assembly.assemblyType).toEqual(AssemblyType.LengthAndCount);
     });
 
+    [
+      {         
+        testNumber: 1, expectedAssemblyType: AssemblyType.Length,
+        items: [ 
+          { calculationBase: CalculationBaseType.Length, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Length, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      { 
+        testNumber: 2, expectedAssemblyType: AssemblyType.Count,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      {
+        testNumber: 3, expectedAssemblyType: AssemblyType.LengthAndCount,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Length, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      {
+        testNumber: 4, expectedAssemblyType: AssemblyType.LengthAndCount,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+          { calculationBase: null, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      {
+        testNumber: 5, expectedAssemblyType: AssemblyType.LengthAndCount,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+          { calculationBase: null, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      {
+        testNumber: 6, expectedAssemblyType: AssemblyType.Count,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      {
+        testNumber: 7, expectedAssemblyType: AssemblyType.Length,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Count },
+          { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Absolute, measureType: ItemMeasureType.Length },
+        ], 
+      },
+    ].forEach((testCase) => {
+      it(`should set the assembly according to the calculation base of the items. Test number: ${testCase.testNumber}`, () => {
+        const assembly = mockAssembly(1);
+        assembly.assemblyType = undefined;
+
+        let inx = 0;
+        assembly.items = testCase.items.map((item) => ({ itemId: (inx++).toString(), calculationBase: item.calculationBase, measureType: item.measureType } as AssemblyItem));
+
+        const mockMapper = TestBed.inject(AssemblyMapperService);
+        jest.spyOn(mockMapper, 'mapEstimateLineItemToAssembly').mockReturnValue(assembly);
+
+        const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
+        const emits = [];
+        effect.loadAssembly$.subscribe((action) => emits.push(action));
+
+        // Act
+        const selectedContent = { content: {catalog: 'test-catalog', itemId: 'item-id' } as any };
+        actions$.next(EstimateAssembliesTakeoffContainerAction.contentSelected(selectedContent));
+
+        // Assert
+        expect(emits[0].assembly.assemblyType).toEqual(testCase.expectedAssemblyType);
+      });
+    });
+
     it('should dispatch an assembly loaded action containing the assembly with Count item first', () => {
       const assembly = mockAssembly(1);
       const mockMapper = TestBed.inject(AssemblyMapperService);
@@ -414,6 +491,55 @@ describe('EstimateAssembliesTakeoffEffects', () => {
 
       // Assert
       expect(emits[0].assembly.assemblyType).toEqual(AssemblyType.LengthAndCount);
+    });
+
+    [
+      {         
+        testNumber: 1, expectedAssemblyType: AssemblyType.Length,
+        items: [ 
+          { calculationBase: CalculationBaseType.Length, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Length, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      { 
+        testNumber: 2, expectedAssemblyType: AssemblyType.Count,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+        ], 
+      },
+      {
+        testNumber: 3, expectedAssemblyType: AssemblyType.LengthAndCount,        
+        items: [ 
+          { calculationBase: CalculationBaseType.Count, measureType: ItemMeasureType.Length },
+          { calculationBase: CalculationBaseType.Length, measureType: ItemMeasureType.Length },
+        ], 
+      },
+    ].forEach((testCase) => {
+      it(`should set the assembly according to the calculation base of the items. Test number: ${testCase.testNumber}`, () => {
+        const assembly = mockAssembly(1);
+        assembly.assemblyType = undefined;
+
+        let inx = 0;
+        assembly.items = testCase.items.map((item) => ({ itemId: (inx++).toString(), calculationBase: item.calculationBase, measureType: item.measureType } as AssemblyItem));
+
+        const mockMapper = TestBed.inject(AssemblyMapperService);
+        jest.spyOn(mockMapper, 'mapEstimateLineItemToAssembly').mockReturnValue(assembly);
+
+        const effect = TestBed.inject(EstimateAssembliesTakeoffEffects);
+        const emits = [];
+        effect.loadRecommendedEstimateAssembly$.subscribe((action) => emits.push(action));
+
+        // Act
+        const selectedContent = {catalog: 'test-catalog', itemId: 'item-id' };
+        actions$.next(
+          EstimateAssembliesTakeoffActions.recommendedContentSelected( 
+            { content: selectedContent as any, annotationGroup: <any>{id: '123', annotations: [{id: '12345'}]} } 
+        ));
+
+        // Assert
+        expect(emits[0].assembly.assemblyType).toEqual(testCase.expectedAssemblyType);
+      });
     });
 
     it('should dispatch an assembly loaded action containing the assembly with Count item first', () => {

@@ -11,14 +11,13 @@ import { ToolsService } from '../../services/tools.service';
   styleUrls: ['./canvas-navigation-toolbar.component.scss'],
 })
 export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
-  @Input() canRotate;
+  @Input() canRotate = false;
   @Input() activeDrawing: any; //Required as input to the mep-drawing-rotation component.
   @Input() disabled = false;
   @Input() isInDrawingCompareMode = false;
   @Input() detachedMode = false;
   @Input() keybindings;
 
-  @Output() rotationChangedEvent: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() filterSelected: EventEmitter<any> = new EventEmitter<any>();
   @Output() viewsSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -56,10 +55,6 @@ export class CanvasNavigationToolbarComponent implements OnInit, OnDestroy {
 
   onToolSelected($event) {
     this.toolSelected.emit($event);
-  }
-
-  onRotationChanged($event) {
-    this.rotationChangedEvent.emit($event);
   }
 
   deselectFiltersAndViews() {

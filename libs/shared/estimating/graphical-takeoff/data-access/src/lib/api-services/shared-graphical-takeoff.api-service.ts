@@ -16,10 +16,12 @@ import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
   providedIn: 'root',
 })
 export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffApi {
-  nextTakeoff$ = this.activeCanvasService.nextTakeoff$;
+  nextTakeoff$ = this.sharedGraphicalTakeoffFacade.nextTakeoff$;
   get nextTakeoff() {
-    return this.activeCanvasService.nextTakeoff;
+    return this.sharedGraphicalTakeoffFacade.nextTakeoff;
   }
+
+  takeoffQtyOrLinkChanged$ = this.sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$;
 
   activeTool$ = this.activeCanvasService.activeTool$;
 
@@ -35,7 +37,7 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   }
 
   clearNextTakeoff(): void {
-    this.activeCanvasService.clearNextTakeoff();
+    this.sharedGraphicalTakeoffFacade.clearNextTakeoff();
   }
 
   selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false): void {
@@ -60,6 +62,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   activateAutoCountTool(secondarySearchArea?: SecondarySearchArea): void {
     this.sharedGraphicalTakeoffFacade.activateAutoCountTool(secondarySearchArea);
+  }
+
+  activateAutoCountMissedSymbolsTool(): void {
+    this.sharedGraphicalTakeoffFacade.activateAutoCountMissedSymbolsTool();
   }
 
   cancelRun(isExternal: boolean): void {

@@ -1,0 +1,51 @@
+<div id="trimbleItemLibraryResultsView" class="mep-grid mep-grid-compact">
+  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
+
+  <div id="begin-your-search" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
+    <div class="search-infographic">
+      <mep-search-infographic
+        [title]="
+          config.beginYourSearchTextTitle ||
+          ('contentSearch.defaultComponents.searchResults.beginYourSearch.title' | transloco)
+        "
+        [message]="
+          config.beginYourSearchTextMessage ||
+          ('contentSearch.defaultComponents.searchResults.beginYourSearch.message' | transloco)
+        "
+        [imagePath]="config.beginYourSearchImagePath || 'assets/images/beginYourSearch.svg'"
+      ></mep-search-infographic>
+    </div>
+  </div>
+  <div id="nothing-to-search-for" [hidden]="!showNothingToSearchForImage || showBeginYourSearchImage || showSelectedItemHasNoResultsImage">
+    <div class="search-infographic ">
+      <mep-search-infographic
+        [title]="
+          config.nothingToSearchForTextTitle ||
+          ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.title' | transloco)
+        "
+        [message]="
+          config.nothingToSearchForTextMessage ||
+          ('contentSearch.defaultComponents.searchResults.nothingToSearchFor.message' | transloco)
+        "
+        [imagePath]="config.nothingToSearchForImagePath"
+    ></mep-search-infographic>
+    </div>
+  </div>
+  <div id="selected-item-has-no-results" [hidden]="!showSelectedItemHasNoResultsImage || showBeginYourSearchImage || showNothingToSearchForImage">
+    <div class="search-infographic">
+      <mep-search-infographic
+        [title]="
+          config.selectedItemHasNoResultsTextTitle ||
+          ('contentSearch.defaultComponents.searchResults.selectedItemHasNoResults.title' | transloco)
+        "
+        [message]="
+          config.selectedItemHasNoResultsTextMessage ||
+          ('contentSearch.defaultComponents.searchResults.selectedItemHasNoResults.message' | transloco)
+        "
+        [imagePath]="config.selectedItemHasNoResultsImagePath"
+      ></mep-search-infographic>
+    </div>
+  </div>
+</div>
+
+

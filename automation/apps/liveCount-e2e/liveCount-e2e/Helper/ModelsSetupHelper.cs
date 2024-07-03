@@ -4,6 +4,11 @@ using MEP.automation.documentManager.Pages;
 using MEP.automation.project.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using System;
+using MEP.automation.project.Pages;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using liveCount_e2e.TestData.Models;
+using Newtonsoft.Json;
+using System.IO;
 
 namespace liveCount_e2e.Helper
 {
@@ -11,7 +16,7 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
-    public string ProjectName = "VicoNext " + id;
+    public string ProjectName = "VicoNext";
     private static Guid id = Guid.NewGuid();
     private readonly bool _isMetric;
     private DocumentManagerHelper _documentManagerHelper;
@@ -20,6 +25,7 @@ namespace liveCount_e2e.Helper
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
+    private ProjectsPage _projectsPage;
 
     #endregion Private Variables
 
@@ -29,7 +35,9 @@ namespace liveCount_e2e.Helper
       DocumentManagerPage documentManagerPage,
       DocumentManagerHelper documentManagerHelper,
       JobsHelper jobsHelper,
-      Spinners spinner)
+      Spinners spinner,
+      ProjectsPage projectsPage
+      )
     {
       _projectHelper = projectHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -37,6 +45,7 @@ namespace liveCount_e2e.Helper
       _documentManagerHelper = documentManagerHelper;
       _jobsHelper = jobsHelper;
       _spinner = spinner;
+      _projectsPage = projectsPage;
     }
 
     #region // Methods
@@ -48,23 +57,29 @@ namespace liveCount_e2e.Helper
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void CreateJobWithinAProjectAndUploadAModelToTheDocumentManager(string modelName)
+    public void EnsureProjectAndCreateJob()
     {
-      // Create a project
-      _projectHelper.CreateProject(ProjectName);
-      _projectHelper.OpenProject(ProjectName);
+      var count = _projectsPage.ReturnNumberOfProjects();
 
-      // Create a job
-      var unitOfMeasure = "Imperial (feet, inches)";
-      if (_isMetric)
+      if (count == 0)
       {
-        unitOfMeasure = "Metric (centimeters, meters)";
+        throw new Exception("No projects found.");
       }
-      _jobsHelper.CreateJob(unitOfMeasure);
+      else
+      {
+        _projectHelper.OpenProject(ProjectName);
 
-      // Upload a model
-      _leftHandNavigationPanelPage.ClickDocumentManagerLink();
-      _documentManagerHelper.UploadAModelFileToTheDocumentManager(modelName, ModelFileExtension.ifc);
+        //Delete all Jobs
+        _jobsHelper.DeleteAllJobs();
+
+        // Create a job
+        var unitOfMeasure = "Imperial (feet, inches)";
+        if (_isMetric)
+        {
+          unitOfMeasure = "Metric (centimeters, meters)";
+        }
+        _jobsHelper.CreateJob(unitOfMeasure);
+      }
     }
 
     #endregion // Methods

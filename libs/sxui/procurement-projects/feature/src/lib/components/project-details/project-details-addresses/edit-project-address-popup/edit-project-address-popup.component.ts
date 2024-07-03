@@ -1,21 +1,25 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from "@angular/core";
-import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { Subject } from "rxjs";
-import { AddressRequest, AddressResponse, ProjectModel } from "@hcworkspace/shared/platform/projects/model";
-import { CivicAddress, CivicAddressComponent } from "@hcworkspace/shared/user-interface/mep-civic-address";
-import { takeUntil } from "rxjs/operators";
-import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-access";
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Subject } from 'rxjs';
+import {
+  AddressFields,
+  AddressRequest,
+  AddressResponse,
+  ProjectModel,
+} from '@hcworkspace/shared/platform/projects/model';
+import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
+import { takeUntil } from 'rxjs/operators';
+import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 
 @Component({
   selector: 'mep-edit-project-address-popup',
   templateUrl: './edit-project-address-popup.component.html',
   styleUrls: ['./edit-project-address-popup.component.scss'],
 })
-export class EditProjectAddressPopupComponent implements OnChanges {
-
+export class EditProjectAddressPopupComponent implements OnChanges, OnInit {
   @Output() closePopup = new EventEmitter();
   @Input() popupVisible: boolean;
-  @Input() addressResponse: AddressResponse;
+  @Input() addressResponse: AddressFields;
   @ViewChild('projectAddress') civicAddressComponent: CivicAddressComponent;
   loadedAddress: CivicAddress;
   private readonly unsubscribe$ = new Subject<void>();
@@ -25,8 +29,7 @@ export class EditProjectAddressPopupComponent implements OnChanges {
   projectAddressType: string[] = ['Project Address', 'Billing Address', 'Shipping Address'];
   addressTypeFormControl = new FormControl(this.projectAddressType[0], [Validators.required]);
 
-  constructor(private projectsFacade: ProjectsFacade) {
-  }
+  constructor(private projectsFacade: ProjectsFacade) {}
 
   ngOnInit(): void {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
@@ -39,10 +42,10 @@ export class EditProjectAddressPopupComponent implements OnChanges {
     if (changes?.addressResponse?.currentValue) {
       const address = changes.addressResponse.currentValue;
       this.loadedAddress = {
-        address1: address.address,
-        address2: address.addressLine2,
+        address1: address.address1,
+        address2: address.address2,
         city: address.city,
-        stateProvince: address.state,
+        stateProvince: address.stateProvince,
         postalCode: address.postalCode,
         country: address.country,
       };
@@ -61,17 +64,17 @@ export class EditProjectAddressPopupComponent implements OnChanges {
       const addressRequest = this.getAddressFromForm(civicAddressForm);
 
       if (this.addressUuid) {
-        this.projectsFacade.updateAddress(this.addressUuid, addressRequest);
+        this.projectsFacade.updateAddress(this.addressUuid, addressRequest, this.selectedProject.id);
       }
     }
   }
 
   private getAddressFromForm(civicAddressForm: FormGroup) {
     return {
-      address: civicAddressForm.value.address1,
-      addressLine2: civicAddressForm.value.address2,
+      address1: civicAddressForm.value.address1,
+      address2: civicAddressForm.value.address2,
       city: civicAddressForm.value.city,
-      state: civicAddressForm.value.stateProvince,
+      stateProvince: civicAddressForm.value.stateProvince,
       country: civicAddressForm.value.country,
       postalCode: civicAddressForm.value.postalCode,
     } as AddressRequest;

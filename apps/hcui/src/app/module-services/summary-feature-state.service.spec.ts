@@ -4,7 +4,6 @@ import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
@@ -22,8 +21,7 @@ describe('SummaryFeatureStateService', () => {
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
-      featureFlagData$: EMPTY,
-      isTopazDiscoveryNaMechEnabled$: EMPTY,
+      featureFlagData$: EMPTY
     };
 
     const mepAuthenticateFacadeStub = <any>{
@@ -68,10 +66,6 @@ describe('SummaryFeatureStateService', () => {
       publishPricingItems: () => {},
     });
 
-    const wbsFacadeStub = <any>{
-      getTreeIdColors() {},
-    };
-
     TestBed.configureTestingModule({
       providers: [
         SummaryFeatureStateService,
@@ -83,7 +77,6 @@ describe('SummaryFeatureStateService', () => {
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },
-        { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
     });
@@ -296,17 +289,6 @@ describe('SummaryFeatureStateService', () => {
     expect(emits[0]).toEqual(expectedDate);
   });
 
-  it('should set "isTopazDiscoveryNaMechEnabled$" to value of "featureDevTopazDiscoveryNAMech$" from the license facade', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevTopazDiscoveryNAMech$ = of(true);
-
-    const emits = [];
-    const subject = TestBed.inject(SummaryFeatureStateService);
-    subject.isTopazDiscoveryNaMechEnabled$.subscribe((e) => emits.push(e));
-
-    expect(emits[0]).toEqual(true);
-  });
-
   it('should publish items for getting distributor pricing', () => {
     const pricingItems = [<PricingItem>{ identifier: '1' }, <PricingItem>{ identifier: '2' }];
     const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
@@ -316,17 +298,5 @@ describe('SummaryFeatureStateService', () => {
     subject.publishItemsForDistributorPricing('hcui', 'estimate-id-1', pricingItems);
 
     expect(distributorPricingFacade.publishPricingItems).toHaveBeenCalledWith('hcui', 'estimate-id-1', pricingItems);
-  });
-
-  it('should call getTreeIdColors from wbsFacade', () => {
-    const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    const exportSpy = spyOn(wbsFacade, 'getTreeIdColors');
-
-    const subject: SummaryFeatureStateService = TestBed.inject(SummaryFeatureStateService);
-    const treeIds: string[] = ['1', '2'];
-
-    subject.getWorkBreakdownTreeIdColors(treeIds);
-
-    expect(exportSpy).toHaveBeenCalledWith(treeIds);
   });
 });

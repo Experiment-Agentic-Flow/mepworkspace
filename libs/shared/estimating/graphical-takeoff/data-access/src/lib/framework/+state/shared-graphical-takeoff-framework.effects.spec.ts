@@ -11,7 +11,7 @@ import { Observable } from 'rxjs';
 import { AnnotationSelectionManager } from '../core/annotation-selection.manager';
 import { ActiveCanvasService } from './active.canvas.service';
 import { SharedGraphicalTakeoffFrameworkEffects } from './shared-graphical-takeoff-framework.effects';
-import { Count, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
 import { CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('SharedGraphicalTakeoffFrameworkEffects', () => {
@@ -77,9 +77,10 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
 
   describe('drawSearchResults$', () => {
     it('should draw search results', () => {
-      let resultsToDraw = {
+      const resultsToDraw: ResultsToDraw = {
         searchId: 'testId',
         matches: [],
+        addingMissedSymbols: false,
       };
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.drawSearchResults({ resultsToDraw }),
@@ -147,6 +148,28 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           name: 'Pattern Search',
           source: 'canvasToolAutoCountSearch',
           secondarySearchArea: secondarySearchArea,
+        },
+      } as CanvasCommand);
+    });
+  });
+
+  describe('activateAutoCountMissedSymbolsTool$', () => {
+    it('should activate auto count missed symbol tool', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.activateAutoCountMissedSymbolsTool(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      effects.activateAutoCountMissedSymbolsTool$.subscribe();
+
+      getTestScheduler().flush();
+
+      expect(canvasManager.changeTool).toHaveBeenCalledWith({
+        type: 'annotation',
+        command: 'drawAnnotation',
+        category: 'annotations',
+        tool: {
+          name: 'missingSymbol',
         },
       } as CanvasCommand);
     });

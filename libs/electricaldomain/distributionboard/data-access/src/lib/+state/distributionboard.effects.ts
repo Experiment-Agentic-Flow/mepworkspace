@@ -6,12 +6,14 @@ import { DistributionBoardService } from '../services/distributionboard.services
 import { DistributionBoardEntity } from './distributionboard.models';
 import { ApplyResponse } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from './distributionboard.facade';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class DistributionBoardEffects {
   private actions$ = inject(Actions);
   private service$ = inject(DistributionBoardService);
   private facade$ = inject(DistributionBoardFacade);
+  private webViewService = inject(WebViewService);
 
   getDbOptions$ = createEffect(() =>
     this.actions$.pipe(
@@ -50,7 +52,7 @@ export class DistributionBoardEffects {
     )
   );
 
-  applyCableChanges$ = createEffect(() =>
+  applyDbChanges$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.applyDbChanges),
       switchMap(
@@ -71,10 +73,38 @@ export class DistributionBoardEffects {
     )
   );
 
+  applyDbChangesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributionBoardActions.applyDbChangesSuccess),
+      switchMap(
+        action => {
+          return of(DistributionBoardActions.emitDbTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+        }
+      )
+    )
+  );
+
+  emitDbTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DistributionBoardActions.emitDbTriggeredEvents),
+      switchMap(
+        action => {
+          this.webViewService.postMessage({
+            type: 'eventsTriggered',
+            data: {
+              eventIds: action.eventIds
+            }
+          });
+          return of(DistributionBoardActions.emitDbTriggeredEventsSuccess());
+        }
+      )
+    )
+  );
+
   callDbActionsUpdateDbOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DistributionBoardActions.setDiversityMode,
-        DistributionBoardActions.setPhase, DistributionBoardActions.setNoOfWays),
+        DistributionBoardActions.setConnectionType, DistributionBoardActions.setNoOfWays),
       withLatestFrom(this.facade$.projectId$),
       withLatestFrom(this.facade$.dbId$),
       withLatestFrom(this.facade$.distributionBoard$),

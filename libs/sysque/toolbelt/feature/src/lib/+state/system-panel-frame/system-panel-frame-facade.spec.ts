@@ -62,7 +62,7 @@ describe('SystemPanelFrameFacade', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceColor: 'Test Service Color',
+    serviceTypeColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -93,7 +93,7 @@ describe('SystemPanelFrameFacade', () => {
     isEditViewSettings: false,
     isHanger: '',
     isSysQueConnectOn: false,
-    offSetType: '',
+    offsetType: '',
     bendType: '',
     specId: '',
     defaultFor: '',
@@ -129,16 +129,6 @@ describe('SystemPanelFrameFacade', () => {
     localStorageService = TestBed.inject(LocalStorageService);
     jest.spyOn(facade, 'getTooltipItemInfo');
     jest.spyOn(facade, 'applyPanelDataLogic');
-  });
-
-  it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
-    const system = 'testSystem';
-    const value = 'testValue';
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
-
-    facade.notifyGetFittingsListAction(system, value);
-
-    expect(dispatchSpy).toHaveBeenCalledWith(getFittingsListAction({ systemName: system, category: value }));
   });
 
   it('should dispatch getFittingsListAction when notifyGetFittingsListAction is called', () => {
@@ -227,7 +217,7 @@ describe('SystemPanelFrameFacade', () => {
       manufacturer: 'Manufacturer',
       sizeRange: 'Size range',
       serviceType: 'Service type',
-      serviceColor: 'Service color',
+      serviceTypeColor: 'Service color',
       bendRadius: 'Bend radius',
       leadLength: 'Lead length',
       angle: 'Angle',
@@ -248,7 +238,7 @@ describe('SystemPanelFrameFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       specId: '',
       defaultFor: '',
@@ -466,7 +456,7 @@ describe('SystemPanelFrameFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
+      serviceTypeColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -487,7 +477,7 @@ describe('SystemPanelFrameFacade', () => {
       isEditViewSettings: false,
       isHanger: '',
       isSysQueConnectOn: false,
-      offSetType: '',
+      offsetType: '',
       bendType: '',
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',

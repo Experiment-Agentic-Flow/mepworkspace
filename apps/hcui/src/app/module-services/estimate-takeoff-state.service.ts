@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { SplitPrimaryDrawingFacade } from '@hcworkspace/hcui/split-primary-drawing/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -30,7 +29,7 @@ import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
@@ -38,8 +37,6 @@ import { ContentProviderFactory } from '../services/factories/content-provider.f
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
-  isPrimaryDrawingDetached$: Observable<boolean>;
-  isPrimaryDrawingDetachable$: Observable<boolean>;
   alive = true;
   allActiveDrawings$: Observable<Drawing[]>;
   accessToken$: Observable<string>;
@@ -85,18 +82,15 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  featureDevEditAssemblyAfterTO$: Observable<boolean>;
-  featureSaveEditedAssembly$: Observable<boolean>;
-  isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
-  isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
+  featureAssemblyItemsEnhancements$ = this.licenseFacade.featureAssemblyItemsEnhancements$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -113,65 +107,39 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-    private splitPrimaryDrawingFacade: SplitPrimaryDrawingFacade,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
-    this.contentProviderConfigs$ = combineLatest([
-      this.licenseFacade.featureItemLibraryNew$,
-      this.estimatesFacade.selectedEstimate$,
-    ]).pipe(
-      switchMap(([isItemLibraryNew, selectedEstimate]) => {
-        if (isItemLibraryNew) {
-          const searchConfigs = this.contentProviderFactory.contentProviders$.pipe(
-            map((providers) =>
-              providers
-                .filter(
-                  (provider) =>
-                    provider.providerKey !== Catalog.ItemLibrary && provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary
-                )
-                .map((provider) => provider.contentSearchConfig)
-            )
-          );
-          const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
-            .getSearchConfig()
-            .pipe(map((searchConfig) => [searchConfig]));
-
-          return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
-            map(([config1, config2]) => [...config1, ...config2])
-          );
-        } else {
-          return this.contentProviderFactory.contentProviders$.pipe(
-            map((providers) =>
-              providers
-                .filter((provider) => provider.providerKey !== Catalog.Assemblies && provider.providerKey !== Catalog.AssemblyLibrary)
-                .map((provider) => provider.contentSearchConfig)
-            )
-          );
-        }
+    this.contentProviderConfigs$ = this.contentProviderFactory.contentProviders$.pipe(
+      map((providers) =>
+        providers
+          .filter(
+            (provider) =>
+              provider.providerKey !== Catalog.ItemLibrary &&
+              provider.providerKey !== Catalog.Assemblies &&
+              provider.providerKey !== Catalog.AssemblyLibrary
+          )
+          .map((provider) => provider.contentSearchConfig)
+      ),
+      switchMap((searchConfigs) => {
+        const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
+          .getSearchConfig()
+          .pipe(map((searchConfig) => [searchConfig]));
+        return combineLatest([of(searchConfigs), itemLibrarySearchConfig]).pipe(
+          map(([config1, config2]) => [...config1, ...config2])
+        );
       })
     );
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
-    this.assemblyFavoritesContentProviderConfigs$ = combineLatest([
-      this.licenseFacade.featureDevFavouritesNewUX$,
-      this.estimatesFacade.selectedEstimate$,
-    ]).pipe(
-      switchMap(([isFavouritesNewUX, selectedEstimate]) => {
-        const searchConfigs = isFavouritesNewUX
-          ? this.favoriteListsSearchConfigFactory
-              .getSearchConfig(
-                selectedEstimate.region,
-                Object.values(Catalog).filter(
-                  (value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary
-                )
-              )
-              .pipe(map((searchConfig) => [searchConfig]))
-          : this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$.pipe(
-              map((providers) => providers.map((provider) => provider.contentSearchConfig))
-            );
-
-        return searchConfigs;
+    this.assemblyFavoritesContentProviderConfigs$ = this.estimatesFacade.selectedEstimate$.pipe(
+      switchMap((selectedEstimate) => {
+        return this.favoriteListsSearchConfigFactory
+          .getSearchConfig(
+            selectedEstimate.region,
+            Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+          )
+          .pipe(map((searchConfig) => [searchConfig]));
       })
     );
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
@@ -239,12 +207,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
 
-    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureFlagData$.pipe(
-      map((flags) => flags.TruEst_DEV_EditAssemblyAfterTO)
-    );
-    this.featureSaveEditedAssembly$ = this.licenseFacade.featureDevSaveEditedAssembly$;
-    this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
-
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
     this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
@@ -258,21 +220,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
-    this.isPrimaryDrawingDetached$ = this.splitPrimaryDrawingFacade.isPrimaryDrawingDetached$;
-    this.isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
 
-    this.isTopazDiscoveryNaMechEnabled$ = this.licenseFacade.featureDevTopazDiscoveryNAMech$;
-
     this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
 
     this.isTypicalsEnabled$ = this.licenseFacade.featureDevTypicals$;
-  }
-
-  getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]> {
-    return this.wbsFacade.getTreeIdColors(treeIds);
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {
@@ -305,10 +259,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
-  }
-
-  combinePrimaryDrawing() {
-    this.splitPrimaryDrawingFacade.combinePrimaryDrawing();
   }
 
   ngOnDestroy() {

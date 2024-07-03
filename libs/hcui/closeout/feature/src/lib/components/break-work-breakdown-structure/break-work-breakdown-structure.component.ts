@@ -10,7 +10,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, Subject } from 'rxjs';
-import { map, takeUntil, switchMap } from 'rxjs/operators';
+import { map, takeUntil } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -65,18 +65,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
 
     this.stateService.estimateWbsTreeList$
       .pipe(
-        takeUntil(this.unsubscribe$),
-        switchMap((estimateWbsTreeList) => {
-          const wbsTreeList = cloneDeep(estimateWbsTreeList);
-          return this.stateService.getWorkBreakdownTreeIdColors(wbsTreeList.map((tree) => tree.id)).pipe(
-            map((data) => {
-              wbsTreeList.forEach((wbsTree) => {
-                wbsTree.color = data.find((item) => item.treeId === wbsTree.id).color;
-              });
-              return wbsTreeList;
-            })
-          );
-        })
+        takeUntil(this.unsubscribe$)       
       )
       .subscribe((wbsTreeList) => {
         this.workBreakdownTrees = wbsTreeList;
