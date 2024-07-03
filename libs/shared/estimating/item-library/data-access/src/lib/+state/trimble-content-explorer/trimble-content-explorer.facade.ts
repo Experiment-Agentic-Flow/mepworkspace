@@ -12,13 +12,18 @@ import { map } from "rxjs";
 export class TrimbleContentExplorerFacade {
   customData$ = this.store.select(trimbleContentExpolorerQuery.getCustomData);
 
-  customDataSuccess$ = this.actions$.pipe(
-    ofType(TrimbleContentExplorerActions.loadCustomDataSuccess),
+  customDataFailure$ = this.actions$.pipe(
+    ofType(TrimbleContentExplorerActions.loadCustomDataFailure),
+    map((action) => action.error)
+  );
+
+  customDataUpdatedSuccess$ = this.actions$.pipe(
+    ofType(TrimbleContentExplorerActions.saveCustomDataSuccess),
     map((action) => action.customData)
   );
 
-  customDataFailure$ = this.actions$.pipe(
-    ofType(TrimbleContentExplorerActions.loadCustomDataFailure),
+  customDataUpdatedFailure$ = this.actions$.pipe(
+    ofType(TrimbleContentExplorerActions.saveCustomDataFailure),
     map((action) => action.error)
   );
 
@@ -28,5 +33,7 @@ export class TrimbleContentExplorerFacade {
     this.store.dispatch(TrimbleContentExplorerActions.loadCustomData({ topazIds }));
   }
 
-
+  saveCustomData(customData) {
+    this.store.dispatch(TrimbleContentExplorerActions.saveCustomData({ customData }));
+  }
 }
