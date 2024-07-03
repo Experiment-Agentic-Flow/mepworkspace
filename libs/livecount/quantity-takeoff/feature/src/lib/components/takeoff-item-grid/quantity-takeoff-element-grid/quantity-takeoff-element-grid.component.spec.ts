@@ -130,6 +130,9 @@ describe('TakeoffElementGridComponent', () => {
         columnOption: jasmine.createSpy('columnOption'),
         refresh: jasmine.createSpy('refresh'),
         state: jasmine.createSpy('state'),
+        getScrollable: jasmine.createSpy('getScrollable').and.returnValue({
+          scrollTo: jasmine.createSpy('scrollTo'),
+        }),
       },
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -284,6 +287,16 @@ describe('TakeoffElementGridComponent', () => {
         data: { count: { annotationId: '1234'} },
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith('');
+    });
+  });
+
+  describe('scrollLeft', () => {
+    it('grid should scroll according to the master grid scroll', () => {
+      createComponent();
+      fixture.detectChanges();
+      component.scrollLeft = 10;
+
+      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({left: 10});
     });
   });
 });
