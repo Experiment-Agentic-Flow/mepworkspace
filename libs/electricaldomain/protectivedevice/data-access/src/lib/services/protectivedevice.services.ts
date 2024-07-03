@@ -29,7 +29,7 @@ export class ProtectivedeviceService {
 
     getDevice(getDeviceRequest: GetDeviceRequest): Observable<DeviceData> {
         console.log('%cGetDevice URL:', 'background: black; color: Orange');
-        var url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/device`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/device`;
         console.log(url);
         return this.httpClient.post<DeviceData>(url, getDeviceRequest);
     }

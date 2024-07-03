@@ -1,0 +1,44 @@
+.supply-voltage-section {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.reset-button-container {
+    display: flex;
+    height: 32px;
+    align-items: center;
+    gap: 4px;
+}
+
+.reset-button {
+    display: flex;
+    padding: 4px 8px;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+}
+
+.reset-button-text {
+    color: var(--primary-palette-trimble-blue, #0063A3);
+    /* Button/Button 1 */
+    font-family: 'Open Sans', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 16px;
+    /* 133.333% */
+    letter-spacing: 0.03px;
+}
+
+.label-text-normal {
+    color: var(--neutral-gray-8, #464B52);
+    font-family: 'Open Sans', sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16px;
+    /* 133.333% */
+    letter-spacing: 0.03px;
+}
