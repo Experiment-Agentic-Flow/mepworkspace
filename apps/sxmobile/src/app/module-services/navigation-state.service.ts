@@ -68,5 +68,10 @@ export class NavigationStateService implements StateService {
   }
 
   iconClick(iconName: string) {
+    if (iconName === this.getNavSettingsIcons()[0].name) {
+      // todo: implement search
+    } else if (iconName === this.getNavSettingsIcons()[1].name) {
+      // todo: implement cart
+    }
   }
 }
