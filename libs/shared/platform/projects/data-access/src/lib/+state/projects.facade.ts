@@ -104,9 +104,12 @@ export class ProjectsFacade {
     const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let result = '';
     const charactersLength = characters.length;
+    const randomValues = new Uint32Array(length);
+
+    crypto.getRandomValues(randomValues);
 
     for (let i = 0; i < length; i++) {
-      result += characters.charAt(Math.floor(Math.random() * charactersLength));
+      result += characters.charAt(Math.floor(randomValues[i] % charactersLength));
     }
 
     return result;

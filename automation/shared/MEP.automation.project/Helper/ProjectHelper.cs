@@ -80,13 +80,16 @@ namespace MEP.automation.project.Helper
 
       for (int i = 0; i < count; i++)
       {
-        _projectsPage.WaitUntilCreateButtonVisible();
-        _projectsPage.WaitUntilProjectNameVisible();
-        _projectsPage.ClickProjectNameInGrid();
-        _projectsPage.ClickDeleteButton();
-        _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
-        _spinner.WaitForBigBlueSpinnerToBeInvisible();
-        _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+        if(_projectsPage.ReturnGridName() != "VicoNext")
+        {
+          _projectsPage.WaitUntilCreateButtonVisible();
+          _projectsPage.WaitUntilProjectNameVisible();
+          _projectsPage.ClickProjectNameInGrid();
+          _projectsPage.ClickDeleteButton();
+          _deleteProjectPopUpPage.ClickYesDeleteButtonInPrompt();
+          _spinner.WaitForBigBlueSpinnerToBeInvisible();
+          _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+        }
       }
     }
 

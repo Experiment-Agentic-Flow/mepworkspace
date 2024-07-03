@@ -1,0 +1,28 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { SelectionOptions, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
+import { Observable } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { SpecificPhaseComponent } from 'specific-phase';
+
+@Component({
+  selector: 'mep-supply-specific-phase',
+  standalone: true,
+  imports: [CommonModule,FormsModule,SpecificPhaseComponent],
+  templateUrl: './supply-specific-phase.component.html',
+  styleUrl: './supply-specific-phase.component.scss',
+})
+export class SupplySpecificPhaseComponent {
+  specificPhase$: Observable<SpecificPhase | undefined>;
+  specificPhaseOptions$: Observable<SelectionOptions<SpecificPhase> | undefined>;
+
+  constructor(private supplyFacade: SupplyFacade) {
+    this.specificPhase$ = supplyFacade.specificPhase$;
+    this.specificPhaseOptions$ = supplyFacade.specificPhaseOptions$;
+  }
+
+  onClickSpecificPhase(specificPhase: SpecificPhase): void {
+    this.supplyFacade.updateSpecificPhase(specificPhase);
+  }
+}

@@ -2,6 +2,7 @@ using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
+using hcui_e2e.Pages.NavigationMenu;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -15,13 +16,19 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private CommonHelper _commonHelper;
     private FinalPricingPage _finalPricingPage;
     private FinalPricingHelper _finalPricingHelper;
+    private NavigationMenuPage _navigationMenuPage;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/FinalPricing.json"));
+    private List<CloseoutLineItemData> directLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/DirectLabor.json"));
+    private List<CloseoutLineItemData> breakdownFactoringDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
+    private List<CloseoutLineItemData> indirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
+
     private int index = 1;
-    public FinalPricingSteps(FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CommonHelper commonHelper)
+    public FinalPricingSteps(FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CommonHelper commonHelper, NavigationMenuPage navigationMenuPage)
     {
       _finalPricingPage = finalPricingPage;
       _finalPricingHelper = finalPricingHelper;
       _commonHelper = commonHelper;
+      _navigationMenuPage = navigationMenuPage;
     }
 
     [Given(@"the estimator navigates to Final Pricing page after takenoff an item and added general expenses")]
@@ -116,6 +123,63 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void ThenFinalSubcontractorsProjectTotalTotalLaborHoursShouldBeUpdatedCorrectly()
     {
       _finalPricingHelper.SubcontractorsAdjustment(closeoutDataList[5]);
+    }
+
+    [When(@"the estimator navigates to final pricing")]
+    public void WhenTheEstimatorNavigatesToFinalPricing()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _finalPricingPage.IsDownloadEstimateButtonVisible();
+    }
+
+    [Then(@"material calculations should be displayed correctly")]
+    public void ThenMaterialCalculationsShouldBeDisplayedCorrectly()
+    {
+      _finalPricingHelper.MaterialCalculations(closeoutDataList[6]);
+    }
+
+    [When(@"the estimator enters tax,overhead,markup for material")]
+    public void WhenTheEstimatorEntersTaxOverheadMarkupForMaterial()
+    {
+      _finalPricingPage.EnterTax(closeoutDataList[7].Tax, 0);
+      _finalPricingPage.EnterOverhead(closeoutDataList[7].Overhead, 0);
+      _finalPricingPage.EnterMarkup(closeoutDataList[7].Markup, 0);
+    }
+
+    [Then(@"material calculations should be displayed correctly after tax,overhead,markup")]
+    public void ThenMaterialCalculationsShouldBeDisplayedCorrectlyAfterTaxOverheadMarkup()
+    {
+      _finalPricingHelper.MaterialCalculations(closeoutDataList[7]);
+    }
+
+    [Given(@"the estimator adds labor details")]
+    public void GivenTheEstimatorAddsLaborDetails()
+    {
+      _finalPricingHelper.AddLaborDetails(directLaborDataList[0], breakdownFactoringDataList[1], indirectLaborDataList[0]);
+    }
+
+    [Then(@"labor calculations should be displayed correctly")]
+    public void ThenLaborCalculationsShouldBeDisplayedCorrectly()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickFinalPricingLink();
+      _finalPricingPage.IsDownloadEstimateButtonVisible();
+      _finalPricingHelper.LaborCalculations(closeoutDataList[8]);
+    }
+
+    [When(@"the estimator enters tax,overhead,markup for labor")]
+    public void WhenTheEstimatorEntersTaxOverheadMarkupForLabor()
+    {
+      _finalPricingPage.EnterTax(closeoutDataList[9].Tax, 1);
+      _finalPricingPage.EnterOverhead(closeoutDataList[9].Overhead, 1);
+      _finalPricingPage.EnterMarkup(closeoutDataList[9].Markup, 1);
+    }
+
+    [Then(@"labor calculations should be displayed correctly after tax,overhead,markup")]
+    public void ThenLaborCalculationsShouldBeDisplayedCorrectlyAfterTaxOverheadMarkup()
+    {
+      _finalPricingHelper.LaborCalculations(closeoutDataList[9]);
     }
 
   }
