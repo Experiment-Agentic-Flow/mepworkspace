@@ -75,19 +75,19 @@ describe('EquipmentSection', () => {
           translatedHeader: 'estimateExport.finalPricing.equipment',
           childRows: [
             {
-              cellValue: '247.50',
+              cellValue: 247.5,
               translatedHeader: 'estimateExport.finalPricing.rentalEquipmentHeader',
             },
           ],
           deleteRow: false,
         },
         equipment_total: <any>{
-          cellValue: '272.25',
+          cellValue: 272.25,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: false,
         },
         equipment_subtotal: {
-          cellValue: '247.50',
+          cellValue: 247.50,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
         },
@@ -159,9 +159,9 @@ describe('EquipmentSection', () => {
       expect(equipmentSection.formatEquipmentHeader).toHaveBeenCalledWith('Fence', '5', 'estimateExport.finalPricing.rateTypeList.months');
 
       expect(equipmentData.equipment.childRows.length).toEqual(3);
-      expect(equipmentData.equipment.childRows[0].cellValue).toEqual('250.00');
-      expect(equipmentData.equipment.childRows[1].cellValue).toEqual('840.00');
-      expect(equipmentData.equipment.childRows[2].cellValue).toEqual('375.00');
+      expect(equipmentData.equipment.childRows[0].cellValue).toEqual(250);
+      expect(equipmentData.equipment.childRows[1].cellValue).toEqual(840);
+      expect(equipmentData.equipment.childRows[2].cellValue).toEqual(375);
     });
 
     it('should mark the equipment section for removal if no rental data is added', () => {
@@ -195,12 +195,12 @@ describe('EquipmentSection', () => {
           deleteRow: true,
         },
         equipment_total: {
-          cellValue: '0.00',
+          cellValue: 0,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: true,
         },
         equipment_subtotal: {
-          cellValue: '0.00',
+          cellValue: 0,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: true,
         },

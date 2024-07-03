@@ -26,9 +26,7 @@ export class EquipmentSection {
         const quantityUnit = this.getRentalRateType(rentalEquipment.rateType);
            
         const childRow = {
-          cellValue: this.translocoLocaleService.localizeNumber(rentalEquipment.adjustedTotal, 'decimal', undefined, {
-            minimumFractionDigits: 2,
-          }),
+          cellValue: rentalEquipment.adjustedTotal,
           translatedHeader: this.formatEquipmentHeader(rentalEquipment.equipment, quantityText, quantityUnit)  
         };
         childRows.push(childRow);
@@ -44,24 +42,14 @@ export class EquipmentSection {
         deleteRow: deleteThisRow,
       },
       equipment_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.rentalEquipmentPricing.total,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.rentalEquipmentPricing.total,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteThisRow,
       },
       equipment_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.rentalEquipmentPricing.subtotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.rentalEquipmentPricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,

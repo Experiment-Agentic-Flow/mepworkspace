@@ -41,7 +41,6 @@ export class FinalMarkupSection {
           maximumFractionDigits: 2,
         }),
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
-        numFmt: '0.00%',
       },    
     } as FinalPricingSheetTemplate;
     return data;

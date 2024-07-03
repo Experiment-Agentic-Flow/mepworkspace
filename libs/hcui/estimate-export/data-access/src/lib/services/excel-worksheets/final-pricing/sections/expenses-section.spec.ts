@@ -65,11 +65,11 @@ describe('ExpensesSection', () => {
 
       expect(expensesData).toEqual(<any>{
         expenses: { translatedHeader: 'estimateExport.finalPricing.expenses', childRows: [
-          {cellValue: '100.00', translatedHeader: keyExpenses }, 
-          {cellValue: '200.00', translatedHeader: keyExpenses }], 
+          {cellValue: 100, translatedHeader: keyExpenses }, 
+          {cellValue: 200, translatedHeader: keyExpenses }], 
           deleteRow: false  },
-        expenses_total: { cellValue: '20.15', translatedHeader: 'estimateExport.finalPricing.total ($):', deleteRow: false  },
-        expenses_subtotal: { cellValue: '15.00', translatedHeader: 'estimateExport.finalPricing.subtotal ($):', deleteRow: false  },
+        expenses_total: { cellValue: 20.15, translatedHeader: 'estimateExport.finalPricing.total ($):', deleteRow: false  },
+        expenses_subtotal: { cellValue: 15, translatedHeader: 'estimateExport.finalPricing.subtotal ($):', deleteRow: false  },
         expenses_adjustment: { cellValue: '11.5%', translatedHeader: 'estimateExport.finalPricing.adjustment (%):', deleteRow: false  },
       });
     });

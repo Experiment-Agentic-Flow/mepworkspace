@@ -709,14 +709,21 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   customizeExcelCell(options): any {
     if (options.gridCell.rowType === 'data') {
+      if(options.excelCell.value && options.gridCell.value) {
+        options.excelCell.value = options.gridCell.value;
+        options.excelCell.numFmt = '0.000';
+      }
+
       switch (options.gridCell.column.dataField) {
         case 'discountMultiplier':
           if (options.gridCell.data.unitPrice === 0) {
             options.excelCell.value = null;
           }
-          options.excelCell.numFmt = '0.000';
           break;
-      }
+        }
+    } else if (options.gridCell.rowType === 'totalFooter' && options.excelCell.value && options.gridCell.value) {
+        options.excelCell.value = options.gridCell.value;
+        options.excelCell.numFmt = '0.000';
     } else if (options.gridCell.rowType === 'group') {
       switch (options.gridCell.column.dataField) {
         case 'drawingId':

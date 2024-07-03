@@ -1192,23 +1192,37 @@ describe('SummaryGridComponent', () => {
 
       describe('- equals to type of data -', () => {
         describe('- on colum dataField -', () => {
-          describe(' - equals to discountMultiplier -', () => {
-            it('should set the  number format on 0.000', () => {
-              const fixture = TestBed.createComponent(SummaryGridComponent);
-              const component = fixture.componentInstance;
-              const exportArgs = {
-                gridCell: { rowType: 'data', column: { dataField: 'discountMultiplier' }, data: { unitPrice: 0 } },
+          it('should set the  number format on 0.000', () => {
+            const fixture = TestBed.createComponent(SummaryGridComponent);
+            const component = fixture.componentInstance;
+            const exportArgs = {
+              gridCell: { rowType: 'data', column: { dataField: 'abcd' }, data: { unitPrice: 0 }, value: 5 },
+              excelCell: {
                 value: 5,
-                excelCell: {
-                  numFmt: '0.0',
-                },
-              };
+                numFmt: '0.0',
+              },
+            };
 
-              component.customizeExcelCell(exportArgs);
+            component.customizeExcelCell(exportArgs);
 
-              expect(exportArgs.excelCell.numFmt).toEqual('0.000');
-            });
+            expect(exportArgs.excelCell.numFmt).toEqual('0.000');
+          });
 
+          it('should set the excel value to grid value', () => {
+            const fixture = TestBed.createComponent(SummaryGridComponent);
+            const component = fixture.componentInstance;
+
+            const exportArgs = {
+              excelCell: { value: '5' },
+              gridCell: { rowType: 'data', column: { dataField: 'abcd' }, value: 5 },
+            };
+
+            component.customizeExcelCell(exportArgs);
+
+            expect(<any>exportArgs.excelCell.value).toEqual(5);
+          });
+
+          describe(' - equals to discountMultiplier -', () => {
             it('should set discoutMultiplier on null if gridcell data unit price equals 0', () => {
               const fixture = TestBed.createComponent(SummaryGridComponent);
               const component = fixture.componentInstance;
@@ -1235,25 +1249,39 @@ describe('SummaryGridComponent', () => {
               expect(exportArgs.excelCell.value).toEqual(5);
             });
           });
+        });
+      });
 
-          describe(' - not equals to discountMultiplier -', () => {
-            it('should not change the args', () => {
-              const fixture = TestBed.createComponent(SummaryGridComponent);
-              const component = fixture.componentInstance;
-              const expectedOptions = {
-                excelCell: { value: 5 },
-                gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
-              };
+      describe('- equals to type of totalFooter -', () => {
+        describe('- on colum dataField -', () => {
+          it('should set the  number format on 0.000', () => {
+            const fixture = TestBed.createComponent(SummaryGridComponent);
+            const component = fixture.componentInstance;
+            const exportArgs = {
+              gridCell: { rowType: 'totalFooter', column: { dataField: 'abcd' }, data: { unitPrice: 0 }, value: 5 },
+              excelCell: {
+                value: 5,
+                numFmt: '0.0',
+              },
+            };
 
-              const exportArgs = {
-                excelCell: { value: 5 },
-                gridCell: { rowType: 'data', column: { dataField: 'abcd' } },
-              };
+            component.customizeExcelCell(exportArgs);
 
-              component.customizeExcelCell(exportArgs);
+            expect(exportArgs.excelCell.numFmt).toEqual('0.000');
+          });
 
-              expect(exportArgs).toEqual(expectedOptions);
-            });
+          it('should set the excel value to grid value', () => {
+            const fixture = TestBed.createComponent(SummaryGridComponent);
+            const component = fixture.componentInstance;
+
+            const exportArgs = {
+              excelCell: { value: '5' },
+              gridCell: { rowType: 'totalFooter', column: { dataField: 'abcd' }, value: 5 },
+            };
+
+            component.customizeExcelCell(exportArgs);
+
+            expect(<any>exportArgs.excelCell.value).toEqual(5);
           });
         });
       });
