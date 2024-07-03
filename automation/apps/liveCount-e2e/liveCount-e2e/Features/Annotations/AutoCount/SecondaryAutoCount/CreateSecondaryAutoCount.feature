@@ -17,10 +17,17 @@ Scenario: Create and Draw Secondary Auto Count with ninety degree rotation
   And the estimator validates the count of drawn secondary results
   And the estimator validates secondary search is deleted
 
- @CreateDrawSecondaryAutoCount @NinetyDegreeRotation
+ @CreateDrawSecondaryAutoCount @CustomRotation
 Scenario: Create and Draw Secondary Auto Count with custom rotation 
   Given the estimator for LcSelenium has logged in
   When the estimator creates a secondary Auto Count with custom rotation
   Then the estimator validates the returned secondary search result
   And the estimator validates the count of drawn secondary results
   And the estimator validates secondary search is deleted
+
+  @CreateDrawPrimaryAutoCount
+  Scenario: Create and Draw primary Auto Count in a Polygon Workspace
+  Given the estimator for LcSelenium has logged in
+  And the estimator deselects search secondary results via review on drawing
+  Then the estimator validates the count of draw secondary results by Review On Drawing
+  #And the estimator deletes a point and validates count on auto count side panel
