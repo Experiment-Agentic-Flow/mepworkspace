@@ -10,12 +10,19 @@
           <label for="propertyStructure" class="property-title">{{ t('newModelList.toiBuilder.propertyStructure')
             }}</label>
           <div class="add-models-tag-box">
-            <dx-tag-box [dataSource]="properties" valueExpr="id" displayExpr="value" [searchEnabled]="true"
-              placeholder="Select property..." [(value)]="selectedToiBuilderProperties" tagTemplate="tag">
+            <dx-tag-box [dataSource]="properties" valueExpr="id" displayExpr="name" [searchEnabled]="true"
+              placeholder="Select property..." [(value)]="selectedToiBuilderProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
               <div *dxTemplate="let propertyData of 'tag'">
-                <mep-chip [id]="propertyData.id" [text]="propertyData.value" [backgroundColor]="'transparent'"
+                <mep-chip [id]="propertyData.id" [text]="propertyData.name" [backgroundColor]="'transparent'"
                   [borderColor]="'#90939F'" (clearButtonClicked)="onTagRemoval(propertyData.id)">
                 </mep-chip>
+              </div>
+
+              <div class="addModelDropdown" *dxTemplate="let item of 'propertyListDropdown'">
+                <div class="propertyListItems-shared">
+                  <span>{{ item.name }}</span>
+                  <span class="tooltipText-shared"> {{ item.setName }} </span>
+                </div>
               </div>
             </dx-tag-box>
           </div>

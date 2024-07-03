@@ -408,7 +408,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         ...defaultCustomButtonToolbarItem,
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
         tooltipText: this.translocoService.translate(
           'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
@@ -417,7 +417,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteItemButton',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
         tooltipText: this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteItem'),
         itemClicked: () => {
           this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
@@ -525,7 +525,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     const columnVisibilityMap = new Map();
 
     // Populate columnVisibilityMap with index information
-    (this.selectedView.gridConfig?.columns || []).forEach((col: any, index: any) => {
+    (this.selectedView?.gridConfig?.columns || []).forEach((col: any, index: any) => {
       columnVisibilityMap.set(col, index);
     });
 
