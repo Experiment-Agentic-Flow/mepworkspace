@@ -65,7 +65,7 @@
     "versionText": "Version",
     "uploaded": "Uploaded",
     "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
-    "drawingsOfSelected": "<strong>{{ count }} of {{ of }}</strong> drawings selected",
+    "drawingsOfLinked": "<strong>{{ count }} of {{ of }}</strong> drawings linked",
     "searchPlaceholder": "Search",
     "currentVersionsColumnLabel": "Current versions",
     "copyAnnotationsButton": "Copy Annotations to New Versions",
@@ -73,7 +73,9 @@
     "continue": "Continue",
     "selectNewVersions": "Select new versions",
     "linkedDrawingsHeader": "Linked Drawings",
-    "linkedDrawingsEmptyText": "Linked drawings will show here."
+    "linkedDrawingsEmptyText": "Linked drawings will show here.",
+    "linkButton": "Link",
+    "linkButtonTooltip": "Link the selected current drawing version to the selected new drawing version"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",

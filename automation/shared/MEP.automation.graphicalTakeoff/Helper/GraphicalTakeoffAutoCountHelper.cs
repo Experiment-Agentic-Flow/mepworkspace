@@ -1,6 +1,7 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -23,27 +24,16 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void CreateNewPrimaryAutoCountSearchAreaWithParameters
     (
-      int[] xyCoords,
+      RectangleCoords xyRectCoords,
       string searchNameAutoCount,
-      string rotationOption,
       int confidenceSliderValue,
+      string rotationOption,
       int intervalSliderValue = 0
       )
     {
       LaunchPrimaryAutoCountSearch();
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
-      _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
-      _graphicalTakeoffAutoCountPage.MoveConfidenceSliderToValue(confidenceSliderValue);
-      //small nap required to allow slider to reach final position
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
-      _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
-      if (rotationOption == "Custom Rotations")
-      {
-        _graphicalTakeoffAutoCountPage.MoveIntervalDegreesSliderToValue(intervalSliderValue);
-        //small nap required to allow slider to reach final position
-        _waitHelper.PowerNap("medium");
-      }
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRectCoords);
+      SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
     }
 
@@ -69,6 +59,45 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
+    }
+
+    public void ReRunSearchWithNewParameters(
+      string searchNameAutoCount,
+      int confidenceSliderValue,
+      string rotationOption,
+      int intervalSliderValue = 0
+      )
+    {
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickOnReturnedPrimarySearchResult(0);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickEditSearchButton();
+      SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
+      _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
+    }
+
+    public void SetAutoCountSearchParameters(
+      string searchNameAutoCount,
+      int confidenceSliderValue,
+      string rotationOption,
+      int intervalSliderValue = 0
+      )
+    {
+      _graphicalTakeoffAutoCountPage.SendKeysCreateSearchNameFieldAutoCount(searchNameAutoCount);
+      _graphicalTakeoffAutoCountPage.MoveConfidenceSliderToValue(confidenceSliderValue);
+      //small nap required to allow slider to reach final position
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickRotationOptionDropdown();
+      _graphicalTakeoffAutoCountPage.ClickRotationOption(rotationOption);
+      if (rotationOption == "Custom Rotations")
+      {
+        _graphicalTakeoffAutoCountPage.MoveIntervalDegreesSliderToValue(intervalSliderValue);
+        //small nap required to allow slider to reach final position
+        _waitHelper.PowerNap("medium");
+      }
     }
   }
 }

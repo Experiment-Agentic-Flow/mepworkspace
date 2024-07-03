@@ -42,6 +42,9 @@ export interface SpacingOptions {
     rangeOptions: NumberOptions;
 }
 
+/**
+ * @deprecated Phase has been deprecated. Use ElectricalConnectionType and/or SpecificPhase.
+**/
 export enum Phase {
     SingleA = 1,
     SingleB = 2,
@@ -49,11 +52,26 @@ export enum Phase {
     Three = 4,
 }
 
+/**
+ * @deprecated CorePhase has been deprecated. Use ConnectionType and/or SpecificPhase.
+**/
 export enum CorePhase{
     L1 = 0,
     L2 = 1,
     L3 = 2,
     L123 = 3,
+}
+
+export enum SpecificPhase {
+    SingleA = 1,
+    SingleB = 2,
+    SingleC = 3,
+}
+
+export enum ElectricalConnectionType {
+    AcThreePhase,
+    AcThreePhaseNeutral,
+    AcSinglePhaseNeutral,
 }
 
 export const availableLanguages = ['en','nl'];
@@ -286,7 +304,7 @@ export interface OptionsWrapper<TModel, TOptions>{
 
 export interface TnFaultLevelRequest{
     tnEarthingSettings: TnEarthingSettings | null;
-    phase: Phase;
+    phase: number;
     phaseNominalVoltage: number;
 }
 
@@ -298,6 +316,7 @@ export interface FaultLevelsResponse{
 export interface ApplyResponse{
     success: boolean
     errors: Array<string>
+    eventIds: Array<string>
 }
 
 export enum RegulatoryAuthority{
@@ -348,7 +367,8 @@ export interface EarthFaultDisconnectionTimeOptions {
 export interface FilterOption<T> {
     isSelected: boolean,
     value: T,
-    displayValue: string
+    displayValue: string,
+    count: number
 }
 
 export interface FilterOptions<T> {
@@ -362,8 +382,11 @@ export interface Ocpd {
     // The details of the protective device.
     protectiveDevice: ProtectiveDevice | null;
 
-    // Specifies whether or not the OCPD is mandatory.
-    isOcpdMandatory: boolean;
+    // Specifies whether the OCPD is mandatory.
+    isMandatory: boolean;
+
+    // Specifies whether the OCPD has RCD.
+    hasRcd: boolean;
 }
 
 // Data about a device.
@@ -399,7 +422,7 @@ export interface ProtectiveDeviceType {
     pdKey: PDKey | null;
 
     // The circuit protection device type.
-    CircuitProtectionDeviceType: CircuitProtectionDeviceType | null;
+    circuitProtectionDeviceType: CircuitProtectionDeviceType | null;
 }
 
 // The protective device key.
@@ -427,4 +450,62 @@ export enum CircuitProtectionDeviceType {
 
     // The add-on AFDD protective device.
     AddOnAfdd,
+}
+export const externalAuthenticationConstant = 'externalAuthentication';
+
+// Id for the device data.
+export interface DeviceDataId {
+    // Manufacturer.
+    manufacturer: string | null;
+
+    // Family.
+    family: string | null;
+
+    // Type.
+    type: string | null;
+
+    // Protection.
+    protection: string | null;
+}
+
+// Navigation service actions.
+export enum NavigationServiceAction {
+    // No action.
+    NoAction,
+
+    // The cancel action.
+    Cancel,
+
+    // The select action.
+    Select
+}
+
+// A use case for the device being selected, this is used to pre-restrict the devices.
+export interface DeviceUseCase {
+    // The voltage level.
+    voltageLevel: VoltageLevel | null;
+
+    // The type of device.
+    deviceType: DeviceType | null;
+}
+
+// The type of device
+export enum DeviceType {
+    // An overcurrent protective device.
+    Ocpd,
+
+    // A residual current device.
+    Rcd,
+
+    // An arc fault detection device.
+    Afdd
+}
+
+// The voltage level.
+export enum VoltageLevel {
+    // The device is for low voltage
+    LowVoltage,
+
+    // The device is for high voltage
+    HighVoltage
 }

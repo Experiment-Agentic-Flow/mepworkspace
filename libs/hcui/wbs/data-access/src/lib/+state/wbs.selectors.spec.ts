@@ -258,62 +258,7 @@ describe('Wbs Selectors', () => {
     const result = wbsQuery.getFilteredActiveNodes(storeState);
     expect(result).toEqual([<any>{ id: '1', nodeName: 'activeTestNode' }]);
   });
-
-  it('getTreeIdColors should return a list with the treeId and color', () => {
-    const wbsReferenceDataList: WbsReferenceData[] = [
-      <any>{
-        treeId: '1',
-        treeName: 'treeName1',
-        color: 'red',
-      },
-      <any>{
-        treeId: '2',
-        treeName: 'treeName2',
-        color: 'blue',
-      },
-      <any>{
-        treeId: '3',
-        treeName: 'treeName3',
-        color: 'green',
-      },
-    ];
-
-    const treeIdColorPairList = [
-      <any>{
-        treeId: '1',
-        color: 'red',
-      },
-      <any>{
-        treeId: '2',
-        color: 'blue',
-      },
-    ];
-
-    const storeState = {
-      workBreakdownStructures: <any>{
-        wbsReferenceDataList: wbsReferenceDataList,
-      },
-    };
-
-    const result = wbsQuery.getTreeIdColors(storeState, <any>{
-      treeIds: ['1', '2'],
-    });
-
-    expect(result).toBeTruthy();
-    expect(result.length).toEqual(2);
-    expect(result).toEqual(treeIdColorPairList);
-  });
-
-  it('getTreeIdColors should return an empty list when no tree is found by provided treeIds', () => {
-    const emptyRefDataState = {
-      workBreakdownStructures: {},
-    };
-
-    const result = wbsQuery.getTreeIdColors(emptyRefDataState, <any>{
-      treeIds: ['1', '2'],
-    });
-    expect(result).toEqual([]);
-  });
+  
 
   it('getSelectedCategory should return the selectedCategory from state', () => {
     const expectedSelectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'forestId', industry: DiscriminatorIndustry.Electrical };

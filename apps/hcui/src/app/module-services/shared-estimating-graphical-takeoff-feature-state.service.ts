@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -14,20 +14,19 @@ import {
   KeyboardShortcuts,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
   activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  activeDrawingSearches$ = this.autocountFacade.activeDrawingSearches$;
   activeLayerId$ = this.layersFacade.activeLayerId$;
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
@@ -59,11 +58,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
 
-  featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioning));
-
   enableTrimbleConnectProjects$ = of(true);
 
-  isCountedUpdated$ = this.autocountFacade.isCountedUpdated$;
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
@@ -84,7 +80,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   userName$ = this.mepAuthenticationFacade.userName$;
   userId$ = this.mepAuthenticationFacade.userId$;
-  selectedSearchId$ = this.autocountFacade.selectedSearchId$;
   selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
   showSegmentLength$ = combineLatest([
@@ -96,7 +91,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureDrawingVersioningSagaEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioningSaga));
+  featureDrawingVersioningSagaEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_DrawingVersioningSaga)
+  );
 
   canDeleteLinkedAnnotations = () => true;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
@@ -113,10 +110,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
-  setSelectedSearchId = (searchId: string) => this.autocountFacade.setSelectedSearchId(searchId);
-  swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
-    this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
-  updateCounts = (drawingUrl: string, counts: Count[]) => this.autocountFacade.updateCounts(drawingUrl, counts);
+  swapDrawings = (originalDrawingId, revisedDrawingId, revisedDrawingMatrix) =>
+    this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
@@ -175,7 +170,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix){
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
     this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
   }
 }

@@ -36,6 +36,7 @@ import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/co
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 
 @Component({
   selector: 'mep-orders',
@@ -56,6 +57,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   order: OrderResponse;
   isOrdered: boolean;
+  isDraft: boolean;
   breadCrumbs: Breadcrumb[];
   ordersToolbarItems: MEPToolbarItem[];
   isBusy = true;
@@ -83,8 +85,8 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   relationships: RelationshipResponse[] = [];
   vendorCode: string;
   erpJobCode: string;
-  changedSubmittedToOrdered: boolean = false;
   showSyncChangesToast: boolean = false;
+  newQuoteOrderUI = false;
 
   constructor(
     private translocoService: TranslocoService,
@@ -98,6 +100,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private navigationFacade: NavigationFacade,
+    private licenseFacade: LicenseFacade,
     private actions$: Actions
   ) { }
 
@@ -164,6 +167,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     this.setupApplyChangesButtonDisabledStream();
     this.setupOrderLines();
     this.setupVendorCode();
+    this.enableNewQuoteOrderUI();
   }
 
   navigateToPreviousPage() {
@@ -208,10 +212,6 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   onOrderDetailsValidationChanged(e: { isValid: boolean }) {
     this.isInvalid$.next(!e.isValid);
-  }
-
-  handleChangedSubmittedToOrdered($event: boolean) {
-    this.changedSubmittedToOrdered = $event;
   }
 
   calculateSendButtonStatus(isEmailToSupplier: boolean, isDigitalOrder) {
@@ -288,7 +288,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   canDeactivate() {
     if (this.hasUnsavedChanges$.getValue()) {
-      if (this.isSubmitted || this.changedSubmittedToOrdered) {
+      if (this.isSubmitted || this.isOrdered || this.newQuoteOrderUI) {
         return this.handleUnsavedSubmittedOrderChanges();
       }
       const unsavedChangesKey = this.isQuote ? 'orders.unsavedQuoteChangesWarningDialog' : 'orders.unsavedOrderChangesWarningDialog';
@@ -918,12 +918,13 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
 
   private checkStatus(order: OrderResponse) {
     this.isOrdered = order.status.value === OrderStatusEnum.Ordered;
+    this.isDraft = order.status.value === OrderStatusEnum.Draft;
     this.isChangePending = order.status.value === OrderStatusEnum.ChangesPending;
   }
 
   onSyncOrderValidationChanged(event) {
     if (event) {
-      if (this.isSubmitted || this.changedSubmittedToOrdered) {
+      if (this.isSubmitted || this.isOrdered) {
         this.orderItemsCardComponent.syncOrder();
       } else {
         this.orderItemsComponent.syncOrder();
@@ -932,7 +933,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   onSynOrderButtonClicked() {
-    if (this.isSubmitted || this.changedSubmittedToOrdered) {
+    if (this.isSubmitted || this.isOrdered) {
       this.orderDetailsCardComponent.submitSyncRequest();
     } else {
       this.orderDetailsComponent.submitSyncRequest();
@@ -1072,6 +1073,16 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
         }
       });
     });
+  }
+
+  private enableNewQuoteOrderUI() {
+    this.licenseFacade.featureFlagData$
+      .pipe(map((data) => data.SX_NewQuoteOrderUI))
+      .subscribe((visible: boolean) => {
+        if (visible) {
+          this.newQuoteOrderUI = true;
+        }
+      });
   }
 
   ngOnDestroy(): void {

@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { Count, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
@@ -25,7 +26,6 @@ import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -256,17 +256,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('featureDrawingVersioningEnabled$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingVersioning: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.featureDrawingVersioningEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('featureDrawingVersioningSagaEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -470,16 +459,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('AutocountFacade', () => {
-    it('should call the setSelectedSearchId on the AutocountFacade when setSelectedSearchId is called', () => {
-      const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'setSelectedSearchId');
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      service.setSelectedSearchId('searchId');
-
-      expect(facadeSpy).toHaveBeenCalledWith('searchId');
-    });
-
     it('should call the updateSelectedMatches on the AutocountFacade when updateSelectedMatches is called', () => {
       const autocountFacadeStub = TestBed.inject(AutocountFacade);
       const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
@@ -496,18 +475,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       service.updateSelectedMatches(selectedMatches);
 
       expect(facadeSpy).toHaveBeenCalledWith(selectedMatches);
-    });
-
-    it('should call the updateCounts on the AutocountFacade when updateCounts is called', () => {
-      const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'updateCounts');
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const counts: Count[] = [];
-
-      service.updateCounts('_test_', counts);
-
-      expect(facadeSpy).toHaveBeenCalledWith('_test_', counts);
     });
   });
 
@@ -579,7 +546,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-      subject.swapDrawings('orig_id_1234', 'rev_id_1234', 'new Original name', {
+      subject.swapDrawings('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,
@@ -588,7 +555,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         ty: 6,
       });
 
-      expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', 'new Original name', {
+      expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,
@@ -678,9 +645,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     it('Should call the orchestrateCopyAnnotations method on the drawings facade', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-      
+
       subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-  
+
       expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledTimes(1);
     });
   });

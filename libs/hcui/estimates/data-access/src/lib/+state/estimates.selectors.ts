@@ -2,6 +2,8 @@ import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { estimatesQuery, ESTIMATES_FEATURE_KEY } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { HcuiEstimatesState } from './estimates.reducer';
+import { WBS_CATEGORIES_COLORS } from '@hcworkspace/hcui/wbs/model';
+import cloneDeep from 'lodash/cloneDeep';
 
 const getEstimatesState = createFeatureSelector<HcuiEstimatesState>(ESTIMATES_FEATURE_KEY);
 
@@ -12,7 +14,14 @@ const getWbsTreeList = createSelector(
   estimatesQuery.getLoaded,
   (estimate, isLoaded) => {
     const selectedEstimateWbsTreeList = isLoaded && estimate ? (estimate as HcuiEstimate).workBreakdownTreeList : [];
-    return selectedEstimateWbsTreeList;
+    
+    const clonedTreeList = cloneDeep(selectedEstimateWbsTreeList);
+    //map the color of the wbs category by wbs tree name
+    clonedTreeList.forEach(wbsTree => {
+      wbsTree.color = WBS_CATEGORIES_COLORS[wbsTree.name];
+    });
+
+    return clonedTreeList;
   }
 );
 

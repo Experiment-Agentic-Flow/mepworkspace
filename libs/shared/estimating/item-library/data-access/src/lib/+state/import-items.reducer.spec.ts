@@ -4,6 +4,7 @@ import * as ImportItemsActions from './import-items.actions';
 import { ImportItemsState, initialImportItemsState, importItemsReducer } from './import-items.reducer';
 
 import cloneDeep from 'lodash/cloneDeep';
+import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 describe('Import Item Reduced', () => {
   let state: ImportItemsState;
@@ -22,58 +23,196 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('uploadFile', () => {
-    it('should set id when upload file', () => {
+  describe('startImport', () => {
+    it('should set id when starting the import', () => {
       const file = new File([''], 'filename');
-      const id = 'id-1';
-      const result = importItemsReducer({ ...state }, ImportItemsActions.uploadFile({ file }));
+      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
 
       expect(result.selectedFile.id).toBeDefined();
     });
 
-    it('should set file data when upload file', () => {
+    it('should set file data when starting the import', () => {
       const file = new File([''], 'filename');
-      const id = 'id-1';
-      const result = importItemsReducer({ ...state }, ImportItemsActions.uploadFile({ file }));
+      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
 
       expect(result.selectedFile.file).toEqual(file);
     });
 
-    it('should set file progress value to 0 when upload file', () => {
+    it('should set file progress value to 1 when starting the import', () => {
       const file = new File([''], 'filename');
-      const id = 'id-1';
-      const result = importItemsReducer({ ...state }, ImportItemsActions.uploadFile({ file }));
+      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
 
-      expect(result.selectedFile.progressValue).toEqual(0);
+      expect(result.selectedFile.progressValue).toEqual(1);
+    });
+
+    it('should set file estimating time remaining value to undefined when starting the import', () => {
+      const file = new File([''], 'filename');
+      const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
+
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
     });
   });
 
-  describe('fileUploadInProgress', () => {
-    it('should set file progress value when file upload in progress', () => {
+  describe('awaitingFileUpload', () => {
+    it('should set progress value to 3 when the upload URL has been generated', () => {
       const result = importItemsReducer(
-        { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 } },
-        ImportItemsActions.fileUploadInProgress({ progressValue: '50' })
+        {
+          ...state,
+          selectedFile: {
+            progressValue: 0,
+          } as any,
+        },
+        ImportItemsActions.awaitingFileUpload()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(3);
+    });
+  });
+
+  describe('fileUploadProgressChanged', () => {
+    it('should set file progress value when file upload in progress', () => {
+      const event = { loadedBytes: 50 };
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
       );
 
       expect(result.selectedFile.progressValue).toEqual(50);
     });
+
+    it('should set file estimated time remaining value when file upload in progress', () => {
+      const event = { loadedBytes: 50 };
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime() - 100000, // 100 seconds
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
+      );
+
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(10);
+    });
   });
 
-  describe('uploadFileCompleted', () => {
+  describe('fileUploadCompleted', () => {
     it('should set file progress value to 100 when file upload is completed', () => {
       const result = importItemsReducer(
-        { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 } },
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
         ImportItemsActions.fileUploadCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(100);
+      expect(result.selectedFile.progressValue).toEqual(0);
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileUploadCompleted);
+    });
+  });
+
+  describe('fileExtractionInProgress', () => {
+    it('should set file progress value to 15 when file extraction is in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileExtractionInProgress()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionInProgress);
+    });
+  });
+
+  describe('collectionExtracted', () => {
+    it('should increase file progress value when collection extracted from file', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.collectionExtracted()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+    });
+  });
+
+  describe('fileExtractionCompleted', () => {
+    it('should increase file progress value when file extraction completed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileExtractionCompleted()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
   });
 
   describe('clearSelectedFile', () => {
     it('should clear selected file', () => {
       const result = importItemsReducer(
-        { ...state, selectedFile: { file: new File([''], 'filename'), id: 'id-1', progressValue: 0 } },
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
         ImportItemsActions.clearSelectedFile()
       );
 

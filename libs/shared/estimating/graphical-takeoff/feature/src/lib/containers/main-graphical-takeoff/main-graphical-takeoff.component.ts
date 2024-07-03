@@ -11,6 +11,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -27,7 +28,6 @@ import {
   DetachedMessage,
   DrawingCompareConfig,
   MeasurementReportRequest,
-  UngroupedAnnotation,
   defaultKnownLength,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
@@ -38,6 +38,7 @@ import {
   MatchSelection,
   PatternSearchArea,
 } from '@hcworkspace/shared/estimating/autocount/model';
+import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -68,8 +69,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
-import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
@@ -79,8 +80,8 @@ import { CanvasCallbackHandler, DataHandlerOptions, QuantityEventData } from '..
 import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { ToolsProvider } from '../../services/tools.provider';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -118,9 +119,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly unsubscribe = new Subject<void>();
 
-  readonly activeDrawing$ = this.stateService.selectedDrawing$;
+  readonly activeDrawing$ = this.drawingsFacade.selectedDrawing$;
   private readonly isDigitalDrawingLoaded$ = combineLatest([
-    this.stateService.selectedDrawing$,
+    this.activeDrawing$,
     this.activeCanvasService.loadedDrawingId$,
   ]).pipe(
     map(([selectedDrawing, loadedDrawingId]) => {
@@ -129,10 +130,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
-  drawingChanged = false;
+  allActiveAndInactiveDrawings: Drawing[];
   showDrawingsPanel = false;
-  currentRotation = 0;
-  canRotate = true;
+  canRotate$ = combineLatest([this.annotationsFacade.annotationGroups$, this.activeDrawing$]).pipe(
+    map(([annotationGroups, activeDrawing]) => {
+      return Boolean(!annotationGroups.length && activeDrawing && !activeDrawing.transformMatrix);
+    })
+  );
 
   isDrawingCompareListDialogVisible = false;
   revisedDrawingForCompare: Drawing;
@@ -156,14 +160,55 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
-  activeAnnotations: { objects: UngroupedAnnotation[] } = null;
-  filteredAnnotationGroups: AnnotationGroup[];
-  get hasVisibleAnnotations(): boolean {
-    return this.activeAnnotations?.objects?.filter((annotation) => annotation.hidden !== true).length > 0;
-  }
   annotationGroupIdToDelete: string = null;
+  /**
+   * All annotation groups on the current drawing and (if applicable) the current sub-job.
+   */
+  readonly annotationGroups$ = combineLatest([
+    this.annotationsFacade.annotationGroups$,
+    this.stateService.selectedSubJob$,
+  ]).pipe(
+    map(([annotationGroups, selectedSubJob]) =>
+      selectedSubJob
+        ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === selectedSubJob.id)
+        : annotationGroups
+    )
+  );
   annotationGroups: AnnotationGroup[];
-  annotationFiltersInUse = false;
+  readonly filteredAnnotationGroups$ = combineLatest([
+    this.annotationGroups$,
+    this.annotationFiltersService.baseFilters$, // baseFilters included in combine so that we call `filterAnnotationGroups` when it changes; TODO: filtering logic feels like it should be somewhere in the annotations data-access lib
+    this.activeDrawing$,
+    this.autocountFacade.activeContextRequiresCanvas$,
+  ]).pipe(
+    map(([annotationGroups, _baseFilters, activeDrawing, autocountContextRequiresCanvas]) => {
+      let filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
+        annotationGroups,
+        this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id)
+      );
+
+      if (autocountContextRequiresCanvas) {
+        filteredAnnotationGroups = annotationGroups.filter((group) => {
+          const groupType = group.annotations[0].groupType;
+          return (
+            groupType === AnnotationGroupType.rectangularWorkspace || groupType === AnnotationGroupType.polygonWorkspace
+          );
+        });
+      }
+
+      return filteredAnnotationGroups;
+    })
+  );
+  readonly activeAnnotations$ = this.filteredAnnotationGroups$.pipe(
+    map((annotationGroups) => {
+      return annotationGroups
+        .map((group) => this.annotationSerializer.ungroup(group))
+        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
+    })
+  );
+  readonly hasVisibleAnnotations$ = this.activeAnnotations$.pipe(
+    map((activeAnnotations) => activeAnnotations.some((annotation) => annotation.hidden !== true))
+  );
 
   isDeleteTakeoffDialogVisible = false;
   takeoffIdToDelete: string = null;
@@ -179,7 +224,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly scales$ = combineLatest([
     this.annotationsFacade.annotationGroups$,
     this.scalesService.scales$,
-    this.stateService.selectedDrawing$,
+    this.activeDrawing$,
     this.activeCanvasService.isMultiPageRunInProgress$,
   ]).pipe(
     map(([annotations, scales, drawing, isMultiPageRun]) => {
@@ -257,10 +302,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly navigationToolsDisabled$ = this.isDigitalDrawingLoaded$.pipe(map((loaded) => !loaded));
   readonly graphicalTakeoffToolsDisabled$ = combineLatest([
     this.isDigitalDrawingLoaded$,
-    this.autocountFacade.inReviewOnDrawing$,
+    this.autocountFacade.activeContext$,
   ]).pipe(
-    map(([isDigitalDrawingLoaded, inReviewOnDrawing]) => {
-      return !isDigitalDrawingLoaded || inReviewOnDrawing;
+    map(([isDigitalDrawingLoaded, autocountContext]) => {
+      return (
+        !isDigitalDrawingLoaded ||
+        autocountContext.type === AutocountContextType.ReviewingOnDrawing ||
+        autocountContext.type === AutocountContextType.AddingMissedSymbols
+      );
     })
   );
 
@@ -314,6 +363,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
+
+    this.updateAnnotationFilterCategories();
   }
 
   private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
@@ -350,9 +401,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
 
-    this.stateService.allActiveDrawings$
+    this.drawingsFacade.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
+
+    this.drawingsFacade.allActiveAndInactiveDrawings$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((allActiveAndInactiveDrawings) => {
+        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings
+      });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
       .pipe(distinctUntilChanged())
@@ -396,7 +453,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onLinkedViewCancelled() {
     this.linkedViewService.resetTemporaryLinkedViews();
     this.cancelRun();
-    this.snackbarService.toggleLinkedViewNext(false);
+    this.snackbarService.toggleLinkedViewFirst(false);
+    this.snackbarService.toggleLinkedViewSecond(false);
   }
 
   private startSubscriptions() {
@@ -405,14 +463,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
       this.layers = layers;
-      this.annotationFiltersService.updateAnnotationFilterCategories(
-        this.annotationGroups,
-        this.layers,
-        this.drawingChanged
-      );
     });
 
-    this.stateService.selectedDrawing$
+    this.activeDrawing$
       .pipe(
         takeUntil(this.unsubscribe),
         filter((drawing) => !!drawing)
@@ -422,12 +475,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.activeDrawing = drawing;
 
         // selectedDrawing$ emits also if one or more properties changed for the same drawing
-        this.drawingChanged = previousDrawing?.id !== this.activeDrawing.id;
+        const drawingChanged = previousDrawing?.id !== this.activeDrawing.id;
 
         let shouldCancelRun = false;
 
         if (!this.activeCanvasService.isMultiPageRunInProgress) {
-          if (this.drawingChanged) {
+          if (drawingChanged) {
             shouldCancelRun = true;
           } else if (previousDrawing) {
             const isPreviousScaleSet = previousDrawing.scale || previousDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -442,7 +495,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.cancelRun();
         }
 
-        if (this.drawingChanged) {
+        if (drawingChanged) {
           this.resetAnnotations(this.activeDrawing.id);
         }
 
@@ -466,40 +519,18 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((scale) => (this.currentScale = scale));
 
-    combineLatest([this.annotationsFacade.annotationGroups$, this.estimateFacade.selectedSubJob$])
+    this.estimateFacade.selectedSubJob$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(([annotationGroups, selectedSubJob]) => {
-        this.selectedSubJob = selectedSubJob;
-        this.annotationGroups = this.selectedSubJob
-          ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === this.selectedSubJob.id)
-          : annotationGroups;
-        this.snackbarService.toggleAnnotationMerge(false);
-        this.snackbarService.toggleAnnotationSplit(false);
+      .subscribe((selectedSubJob) => (this.selectedSubJob = selectedSubJob));
 
-        //remove annotation groups from a different drawing this is needed to handle linked views created across drawings
-        this.annotationGroups = this.annotationGroups.filter((group) => group.drawingId === this.activeDrawing.id);
-
-        this.annotationFiltersService.updateAnnotationFilterCategories(
-          this.annotationGroups,
-          this.layers,
-          this.drawingChanged
-        );
-      });
-
-    this.annotationFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.annotationFilterChange();
+    this.annotationGroups$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationGroups) => {
+      this.annotationGroups = annotationGroups;
     });
 
-    //it is possible to not have transloco loaded and in this case annotation types are not translated.
-    //call one more time updateAnnotationFilterCategories to be sure that annotation type filters are translated
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
-        take(1)
-      )
-      .subscribe(() => {
-        this.annotationFiltersService.updateAnnotationFilterCategories(this.annotationGroups, this.layers, true);
-      });
+    this.activeAnnotations$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.cancelMerge();
+      this.cancelSplit();
+    });
 
     this.annotationsFacade.isAnnotationScaleUpdated$
       .pipe(
@@ -551,7 +582,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.handleSymbolPointToolCancelled();
 
-    combineLatest([this.stateService.selectedDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
+    combineLatest([this.activeDrawing$, this.activeCanvasService.currentMultiPageRunInfo$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([selectedDrawing, previousRunInfo]) => {
         this.isMultiPageRunDrawingChanged = selectedDrawing?.id !== previousRunInfo?.revisionId;
@@ -573,8 +604,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.linkedViewService.linkingInProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((showSnackbar) => {
-      this.snackbarService.toggleLinkedViewNext(showSnackbar);
+    this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe)).subscribe((linkingProgress) => {
+      this.snackbarService.toggleLinkedViewFirst(linkingProgress === LinkedViewStep.started);
+      this.snackbarService.toggleLinkedViewSecond(linkingProgress === LinkedViewStep.firstLinkAdded);
     });
 
     this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$
@@ -637,6 +669,31 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
+  private updateAnnotationFilterCategories() {
+    let lastDrawingId: string;
+    combineLatest([this.annotationGroups$, this.stateService.allLayers$])
+      .pipe(takeUntilDestroyed())
+      .subscribe(([annotationGroups, layers]) => {
+        const currentDrawingId = annotationGroups?.[0]?.drawingId;
+        const drawingChanged = lastDrawingId !== currentDrawingId;
+        lastDrawingId = currentDrawingId;
+
+        this.annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, drawingChanged);
+      });
+
+    //it is possible to not have transloco loaded and in this case annotation types are not translated.
+    //call one more time updateAnnotationFilterCategories to be sure that annotation type filters are translated
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
+        take(1),
+        withLatestFrom(this.annotationGroups$, this.stateService.allLayers$)
+      )
+      .subscribe(([_, annotationGroups, layers]) => {
+        this.annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, true);
+      });
+  }
+
   streamActiveScale() {
     this.stateService.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
       this.cancelMerge();
@@ -675,7 +732,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
-    this.drawingChanged = true;
     this.stateService.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
 
@@ -698,9 +754,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   get isPhysicalDrawing() {
     return !this.activeDrawing?.imagePath && !this.activeDrawing?.pngPath;
   }
-  get isIsometricDrawingWithAnnotation() {
-    return this.isIsometric && this.activeAnnotations?.objects?.length > 0;
-  }
+  readonly isIsometricDrawingWithAnnotation$ = combineLatest([this.activeDrawing$, this.annotationGroups$]).pipe(
+    map(([activeDrawing, annotationGroups]) => {
+      const isIsometric = activeDrawing?.scale?.scaleType === ScaleType.NoScale;
+      return isIsometric && annotationGroups.length > 0;
+    })
+  );
   get showRenameMenu() {
     const result = this.isRenameDrawingActive && !this.showManualRenameDrawing && !this.showAutoRenameDrawingPanel;
     return result;
@@ -800,7 +859,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.tool?.name === AnnotationGroupType.linkedView) {
-      this.linkedViewService.resetTemporaryLinkedViews();
+      this.linkedViewService.beginLinkingViews();
     }
 
     this.processCommand(command);
@@ -904,8 +963,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.leftCanvasPanelTitleText = undefined;
   }
-
-  onRotationChangedEvent = (event) => (this.currentRotation = this.activeDrawing.rotation);
 
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
@@ -1451,10 +1508,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.mainToolbar.openLayerSelector();
   }
 
-  private downloadActiveDrawing() {
+  private async downloadActiveDrawing() {
     const annotationsInActiveDrawing = this.activeCanvasService.hideAnnotations
       ? undefined
-      : this.filteredAnnotationGroups;
+      : await firstValueFrom(this.filteredAnnotationGroups$);
 
     this.exportService
       .exportDrawingWithAnnotations(this.activeDrawing.id, annotationsInActiveDrawing)
@@ -1476,39 +1533,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   setElevation(elevation: number): void {
     this.canvasManager.setElevation(elevation);
-  }
-
-  checkFiltersInUse() {
-    return this.hasVisibleAnnotations ? this.annotationFiltersService.annotationFiltersInUse : false;
-  }
-
-  private annotationFilterChange() {
-    this.autocountFacade.inReviewOnDrawing$.pipe(take(1)).subscribe((inReviewOnDrawing) => {
-      if (inReviewOnDrawing) {
-        return;
-      }
-
-      this.cancelMerge();
-      this.cancelSplit();
-
-      this.filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
-        this.annotationGroups,
-        this.linkedViewService.getTemporaryLinksForDrawing(this.activeDrawing.id)
-      );
-
-      const objects = this.filteredAnnotationGroups
-        .map((group) => this.annotationSerializer.ungroup(group))
-        .reduce((prev, current) => [...prev, ...current], []); // this would be Array.flat, but it's only supported on es2019
-
-      this.activeAnnotations = { objects };
-      this.drawingChanged = false;
-      this.annotationFiltersInUse = this.checkFiltersInUse();
-      this.setCanRotate();
-    });
-  }
-
-  setCanRotate() {
-    this.canRotate = !this.hasVisibleAnnotations && !this.annotationFiltersInUse && !this.activeDrawing.transformMatrix;
   }
 
   private setDefaultAddersValue(): void {
@@ -1557,6 +1581,23 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare,
+        realignMode: false
+      };
+      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+    }
+  }
+
+  realignDrawings(overlay: DrawingOverlay) {
+    const initialDrawing = this.allActiveAndInactiveDrawings
+      .find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings
+      .find((drawing) => drawing.id === overlay.revisedDrawingId);
+
+    if (initialDrawing && revisedDrawing) {
+      const drawingCompareConfig: DrawingCompareConfig = {
+        originalDrawing: initialDrawing,
+        revisedDrawing: revisedDrawing,
+        realignMode: true
       };
       this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }

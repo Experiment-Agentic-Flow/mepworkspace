@@ -7,10 +7,24 @@
       <div id="toi-builder-properties-container">
         <h2>{{ t('newModelList.toiBuilder.header') }}</h2>
         <div class="form-group">
-          <label for="propertyStructure" class="property-title">{{ t('newModelList.toiBuilder.propertyStructure') }}</label>
-          <div class="property-dropdown">
-            <modus-autocomplete [showOptionsOnFocus]="true" [options]="properties" [includeSearchIcon]="false">
-            </modus-autocomplete>
+          <label for="propertyStructure" class="property-title">{{ t('newModelList.toiBuilder.propertyStructure')
+            }}</label>
+          <div class="add-models-tag-box">
+            <dx-tag-box [dataSource]="properties" valueExpr="id" displayExpr="name" [searchEnabled]="true"
+              placeholder="Select property..." [(value)]="selectedToiBuilderProperties" itemTemplate="propertyListDropdown" tagTemplate="tag">
+              <div *dxTemplate="let propertyData of 'tag'">
+                <mep-chip [id]="propertyData.id" [text]="propertyData.name" [backgroundColor]="'transparent'"
+                  [borderColor]="'#90939F'" (clearButtonClicked)="onTagRemoval(propertyData.id)">
+                </mep-chip>
+              </div>
+
+              <div class="addModelDropdown" *dxTemplate="let item of 'propertyListDropdown'">
+                <div class="propertyListItems-shared">
+                  <span>{{ item.name }}</span>
+                  <span class="tooltipText-shared"> {{ item.setName }} </span>
+                </div>
+              </div>
+            </dx-tag-box>
           </div>
         </div>
       </div>
@@ -18,7 +32,8 @@
         <button id="add-models-cancel" class="theme-button-outline" (click)="cancel()">
           {{ t('newModelList.cancel') }}
         </button>
-        <button id="continue-confirm" class="theme-button-primary btn-primary" (click)="continueToAddModel()">
+        <button id="continue-confirm" class="theme-button-primary btn-primary"
+          [disabled]="selectedToiBuilderProperties.length < 1" (click)="continueToAddModel()">
           {{ t('newModelList.continue') }}
         </button>
       </div>

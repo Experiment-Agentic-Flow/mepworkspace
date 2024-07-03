@@ -21,6 +21,11 @@
       "close": "Fermer",
       "delete": "Supprimer",
       "continue": "Continuer",
+      "applyFields": "Appliquer les champs",
+      "deleteModel":{
+        "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",
+        "deleteModelAndTakeoffItemsMessage": "La suppression d'un modèle supprimera également tous les éléments de relevé associés dans votre projet. <br/> <br/> Etes-vous sûr de vouloir supprimer le modèle et les éléments de relevé ? Ça ne peut pas être annulé. <br/> <br/>"
+      },
       "selectItemTypes":{
         "title": "Sélectionnez les types d'éléments",
         "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."
@@ -28,7 +33,15 @@
       "selectProperties":{
         "title": "Sélectionnez les propriétés",
         "description": "Sélectionnez les propriétés disponibles parmi les types d'éléments précédemment sélectionnés à utiliser dans votre métré. Ces propriétés seront également utilisées pour définir vos éléments de relevé. Un maximum de <b>40 propriétés</b> peuvent être sélectionnées.",
-        "search": "Rechercher"
+        "search": "Rechercher",
+        "numberOfPropertiesSelected": "propriétés sélectionnés"
+      },
+      "mapQuantities": {
+        "title": "Associer des quantités",
+        "description": "Ajoutez les quantités de relevé que vous souhaitez utiliser pour vos données de quantité de modèle, puis associez les propriétés de quantités de modèle aux quantités de relevé respectives. Seules ces quantités associées seront disponibles au relevé.",
+        "message": "Ajoutez une ou plusieurs quantités de relevé pour commencer.",
+        "header": "Quantités de relevé",
+        "addTakeoffQuantity":"Ajouter quantité de relevé"
       },
       "toiBuilder": {
         "title": "Constructeur de TOI",
@@ -36,7 +49,8 @@
         "warningMessage": "Veuillez noter que des éléments de relevé distincts seront créés au cas où les éléments sous-jacents auraient des types d'éléments différents.",
         "header": "Constructeur d'éléments de relevé",
         "propertyStructure": "Propriété Structure",
-        "infoText": "You can drag the properties to reorder them."
+        "infoText": "You can drag the properties to reorder them.",
+        "selectProperty": "Sélectionnez une propriété..."
       },    
       "selectContextMenu": {
         "all": "Tous"

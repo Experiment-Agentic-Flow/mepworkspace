@@ -4,7 +4,7 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyLibrarySearchService,
@@ -19,6 +19,7 @@ import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-conte
 
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
+  let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
@@ -39,8 +40,11 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
+    featureAssemblyItemsEnhancemfent$ = new BehaviorSubject(false);
+
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      featureAssemblyItemsEnhancements$: featureAssemblyItemsEnhancemfent$.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -49,7 +53,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -120,50 +124,88 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
     });
 
-    it('should determine assemblyType based on items children', () => {
-      const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
-      [
-        {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          items: [
-            <any>{
-              itemDescription: 'Test1',
-              itemId: '99',
-              calculationType: 'count',
-            },
-          ],
-        },
-        {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          items: [
-            <any>{
-              itemDescription: 'Test1',
-              itemId: '99',
-              calculationType: 'length',
-            },
-          ],
-        },
-        {
-          assemblyId: '42336',
-          name: '100A 480V SERVICE',
-          items: [
-            <any>{
-              itemDescription: 'Test1',
-              itemId: '99',
-              calculationType: 'count',
-            },
-            <any>{
-              itemDescription: 'Test2',
-              itemId: '99',
-              calculationType: 'length',
-            },
-          ],
-        }
-      ].forEach((testCase: any) => {
+    [
+      { 
+        entries : [ 
+          { calculationType: 'Count', measureType: 'count' },
+        ],
+        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 1,      
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Length', measureType: 'length' },
+        ],
+        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 2,     
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Absolute', measureType: 'count' },
+        ],
+        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 3,        
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Count', measureType: 'count' },
+          { calculationType: 'Count', measureType: 'count' },
+        ],
+        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 4,        
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Count', measureType: 'count' },
+          { calculationType: 'Length', measureType: 'length' },
+        ],
+        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 5,        
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Count', measureType: 'count' },
+          { calculationType: 'Absolute', measureType: 'count' },
+        ],
+        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 6,        
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Length', measureType: 'count' },
+          { calculationType: 'Absolute', measureType: 'count' },
+        ],
+        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 7,        
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Length', measureType: 'length' },
+          { calculationType: 'Count', measureType: 'count' },
+          { calculationType: 'Absolute', measureType: 'length' },
+        ],
+        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 8,        
+      },
+      { 
+        entries : [ 
+          { calculationType: 'Length', measureType: 'count' },
+          { calculationType: 'Count', measureType: 'count' },
+          { calculationType: 'Absolute', measureType: 'count' },
+          { calculationType: 'Length', measureType: 'count' },
+        ],
+        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 9,        
+      },
+    ].forEach((testCase) => {
+      it(`should determine assemblyType based on items children. Test case number: ${testCase.testNumber}`, () => {
+        const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
 
-        let assemblyDetails = testCase;
+        const assemblyItems = testCase.entries.map((entry, index) => {
+          return {
+            itemDescription: `Test${index}`,
+            itemId: `${index}`,
+            calculationType: entry.calculationType,
+            measureType: entry.measureType,
+          }
+        });
+  
+        let assemblyDetails = {
+            assemblyId: '42336',
+            name: '100A 480V SERVICE',
+            items: assemblyItems 
+        };
         searchServiceNew.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
         const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
 
@@ -171,9 +213,11 @@ describe('WorkbenchAssembliesContentProvider', () => {
         subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
         expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
+        expect(emits[0].assemblyType).toEqual(testCase.expectedAssemblyType);
+        expect(emits[0].measureType).toEqual(testCase.expectedMeasureType);
       });
     });
-
+    
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
       const searchService = TestBed.inject(AssemblyLibrarySearchService);
       const assemblyDetails: AssemblyDetail = {
@@ -183,6 +227,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           <any>{
             itemDescription: 'Test1',
             itemId: '99',
+            calculationType: CalculationBaseType.Count,
           },
         ],
       };
@@ -227,7 +272,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
           itemId: '42336',
           catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           itemDescription: '100A 480V SERVICE',
-          measureType: ItemMeasureType.Count,
+          measureType: ItemMeasureType.Length,
+          assemblyType: AssemblyType.Length,
         })
       );
     });
@@ -243,18 +289,24 @@ describe('WorkbenchAssembliesContentProvider', () => {
           {
             componentId: 'component-id',
             componentGroup: undefined,
+            calculationBase: 'Count',
             productClass: 'component-type',
             productName: 'component-name',
             productLine: undefined,
             productType: 'undefined',
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
+            catalog: "ItemLibrary",
             catalogNumber: 'component-catalog-number',
             quantity: 12,
             material: 'component-material',
             measureType: 'count',
-            traser: undefined,
-            accubid: undefined,
+            traser: {
+              column3Price: 10,
+            },
+            accubid: {
+              labor: 20,
+            },
           },
         ],
       };
@@ -267,7 +319,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
           jasmine.objectContaining({
-            catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+            catalog: "AssemblyLibrary",
             catalogNumber: 'component-catalog-number',
             itemId: 'component-id',
             itemType: 'component-type',
@@ -277,15 +329,17 @@ describe('WorkbenchAssembliesContentProvider', () => {
             measureType: ItemMeasureType.Count,
             materialName: 'component-material',
             quantity: 12,
+            unitPrice: 10,
+            laborHours: 20,
           }),
         ])
       );
     });
 
-    it('should map the details of the selected length and count assembly components', () => {
+    ["ItemLibrary", "TopazComponent", "DummyCatalog"].forEach(catalog => it('should map the details of the selected length and count assembly components', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-
+      featureAssemblyItemsEnhancemfent$.next(true);
       const assemblyDetails: any = {
         assemblyId: '42336',
         name: '100A 480V SERVICE',
@@ -297,9 +351,11 @@ describe('WorkbenchAssembliesContentProvider', () => {
             productName: 'component-name',
             productLine: undefined,
             productType: 'undefined',
+            calculationType: 'Count',
             manufacturerName: 'component-manufacturer',
             componentName: 'component-size',
             catalogNumber: 'component-catalog-number',
+            catalog: catalog,
             quantity: 12,
             material: 'component-material',
             measureType: 'count',
@@ -311,15 +367,15 @@ describe('WorkbenchAssembliesContentProvider', () => {
         ],
       };
 
-      spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
-      const emits: ContentItem[] = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([
           jasmine.objectContaining({
-            catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+            catalog: catalog,
             catalogNumber: 'component-catalog-number',
             itemId: 'component-id',
             itemType: 'component-type',
@@ -334,7 +390,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
           }),
         ])
       );
-    });
+    }));
 
     describe('Assembly components size mapping', () => {
       it('should have no size for an assembly component if component name is undefined', () => {

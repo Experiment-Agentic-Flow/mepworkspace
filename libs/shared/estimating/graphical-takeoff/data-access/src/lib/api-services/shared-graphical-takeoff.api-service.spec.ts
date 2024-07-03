@@ -36,9 +36,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  it('nextTakeoff$ should be activeCanvasService.nextTakeoff$', () => {
+  it('nextTakeoff$ should be sharedGraphicalTakeoffFacade.nextTakeoff$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.nextTakeoff$).toBe(activeCanvasService.nextTakeoff$);
+    expect(api.nextTakeoff$).toBe(sharedGraphicalTakeoffFacade.nextTakeoff$);
   });
 
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
@@ -51,9 +51,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.loadedDrawingId$).toBe(activeCanvasService.loadedDrawingId$);
   });
 
-  it('nextTakeoff should get activeCanvasService.nextTakeoff', () => {
+  it('nextTakeoff should get sharedGraphicalTakeoffFacade.nextTakeoff', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    expect(api.nextTakeoff).toBe(activeCanvasService.nextTakeoff);
+    expect(api.nextTakeoff).toBe(sharedGraphicalTakeoffFacade.nextTakeoff);
+  });
+
+  it('takeoffQtyOrLinkChanged$ should get sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.takeoffQtyOrLinkChanged$).toBe(sharedGraphicalTakeoffFacade.takeoffQtyOrLinkChanged$);
   });
 
   it('setNextTakeoff should set next takeoff', () => {
@@ -70,7 +75,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
     api.clearNextTakeoff();
 
-    expect(activeCanvasService.clearNextTakeoff).toHaveBeenCalled();
+    expect(sharedGraphicalTakeoffFacade.clearNextTakeoff).toHaveBeenCalled();
   });
 
   it('selectAnnotationsByTakeoffIds should call facade', () => {
@@ -126,6 +131,14 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.activateAutoCountTool(secondarySearchArea);
 
     expect(sharedGraphicalTakeoffFacade.activateAutoCountTool).toHaveBeenCalledWith(secondarySearchArea);
+  });
+
+  it('activateAutoCountMissedSymbolsTool should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.activateAutoCountMissedSymbolsTool();
+
+    expect(sharedGraphicalTakeoffFacade.activateAutoCountMissedSymbolsTool).toHaveBeenCalled();
   });
 
   it('cancel should call facade', () => {

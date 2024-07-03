@@ -307,32 +307,6 @@ describe('WbsFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }));
   });
 
-  it('getTreeIdColors should return a list with treeId and color by treeIds', () => {
-    const subject = TestBed.inject(WbsFacade);
-    const treeIds = ['1', '2'];
-    const treeIdColorPairList = [
-      {
-        treeId: '1',
-        color: 'red',
-      },
-      {
-        treeId: '2',
-        color: 'blue',
-      },
-    ];
-
-    spyOn(store, 'select').and.callFake((selector) => {
-      if (selector === wbsQuery.getTreeIdColors) {
-        return of(treeIdColorPairList);
-      }
-      return EMPTY;
-    });
-
-    const emits = [];
-    subject.getTreeIdColors(treeIds).subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual(treeIdColorPairList);
-  });
-
   it('setSelectedCategory() should dispatch the categorySelected() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jasmine.createSpy('dispatch');

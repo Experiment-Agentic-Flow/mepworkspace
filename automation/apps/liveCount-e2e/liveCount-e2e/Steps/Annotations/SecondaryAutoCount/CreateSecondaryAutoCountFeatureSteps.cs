@@ -109,10 +109,10 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     [Then(@"the estimator validates the count of drawn secondary results")]
     public void ThenTheEstimatorValidatesTheCountOfDrawnSecondaryResults()
     {
-      int[] xyCoords = { 915, 275 };
+      PointCoords[] xyPointCoords = { new(915, 275) };
 
       DrawSecondaryAutoCountResults(0);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedSecondaryDrawnCount.secondaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
@@ -154,9 +154,10 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
     private void CreateSecondaryAutoCount(string rotationOption)
     {
       //createPrimaryAutoCount
-      int[] primarySearchxyCoords = { 510, 459, 558, 543 };
+      RectangleCoords xyRecCoords = new(510, 459, 558, 543 );
+
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _primarySearchName.primaryAutoCountSearchName, _rotation.originalRotation, _sliderConfidence.seventyPercent);
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _primarySearchName.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotation.originalRotation);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
 
       //createSecondaryAutoCount
