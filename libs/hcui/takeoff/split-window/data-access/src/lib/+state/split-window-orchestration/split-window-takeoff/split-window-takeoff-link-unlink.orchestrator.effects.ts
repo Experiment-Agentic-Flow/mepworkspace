@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -51,7 +50,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     )
   );
 
-  //the link annotation success action from main application will be intercepted here 
+  //the link annotation success action from main application will be intercepted here
   //and broadcast command action in annotations to split window drawing if we are in split mode
   //this is because the split window drawing is detached from the main application
   //and we need to update/sync the annotations' state in the split window drawing
@@ -62,11 +61,11 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          const bcAction = AnnotationCommands.syncLinkedAnnotationGroup(
-            action.linkInformation.estimateLineItemId,
-            action.linkInformation.annotationGroupId,
-            action.linkInformation.itemDescription
-          );
+          const bcAction = SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
+            estimateLineItemId: action.linkInformation.estimateLineItemId,
+            annotationGroupId: action.linkInformation.annotationGroupId,
+            itemDescription: action.linkInformation.itemDescription,
+          });
           this.broadcastService.publish(bcAction);
         })
       ),
@@ -100,9 +99,9 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationCommands.syncUnlinkedAnnotationGroup([
-              { takeoffId: action.unlinkInformation.estimateLineItemId },
-            ])
+            SplitWindowDrawingBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
+              estimateLineItemId: action.unlinkInformation.estimateLineItemId,
+            })
           );
         })
       ),

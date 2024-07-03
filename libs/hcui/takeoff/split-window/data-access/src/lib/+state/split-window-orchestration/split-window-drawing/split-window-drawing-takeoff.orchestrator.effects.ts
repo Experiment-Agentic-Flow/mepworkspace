@@ -47,4 +47,13 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
       })
     )
   );
+
+  broadcastTakeoffCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastTakeoffCreated),
+      map((action) => {
+        return AnnotationCommands.syncSavedAnnotationGroup(action.annotationGroup);
+      })
+    )
+  );
 }
