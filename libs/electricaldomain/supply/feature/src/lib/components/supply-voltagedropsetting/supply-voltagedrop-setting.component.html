@@ -107,7 +107,6 @@
             <modus-switch id="addAdditionalWiringSystems" #alw *ngIf="voltageDropSettings !== undefined && voltageDropSettings !== null && 
                       voltageDropSettingsOptions !== undefined && voltageDropSettingsOptions !== null 
                       && voltageDropSettings.sup!.voltageDropSettings!.voltageDropMode == VoltageDropMode.Standard"
-                      [(ngModel)]="voltageDropSettings.sup!.voltageDropSettings!.addAdditionalDropAllowance"
                 [checked]="voltageDropSettings.sup!.voltageDropSettings!.addAdditionalDropAllowance"
                 (switchClick)="onAddAdditionalWiringSystems(voltageDropSettings.sup!.voltageDropSettings!, alw.checked)"
                 label="Add additional allowance for wiring system over 100 m"></modus-switch>

@@ -75,7 +75,7 @@
     "estimateNamePlaceholder": "Voer naam in",
     "estimateIdPlaceholder": "Job ID invoeren",
     "grid": {
-      "noDataText": "Er zijn geen jobs! Klik op \"Job aanmaken\" om een ​​taak te maken.",
+      "noDataText": "Er zijn geen jobs! Klik op \"Job aanmaken\" om een job aan te maken.",
       "name": "Naam",
       "estimateId": "Job ID",
       "status": "Status",
