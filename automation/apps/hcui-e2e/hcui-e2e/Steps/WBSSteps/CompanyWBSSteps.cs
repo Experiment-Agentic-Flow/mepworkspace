@@ -48,7 +48,7 @@ namespace hcui_e2e.Steps.WBSSteps
       _waitHelper = waitHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _countBasedCustomItem.WorkBreakdown = _commonHelper.GenerateRandomValue();
+      _countBasedCustomItem.Area = _commonHelper.GenerateRandomValue();
       takeoffItemWithWbsTag = _commonHelper.GenerateRandomValue();
     }
     [Given(@"the estimator navigates to My Content - Work Breakdown")]
@@ -60,15 +60,15 @@ namespace hcui_e2e.Steps.WBSSteps
     [When(@"the estimator adds new tag")]
     public void WhenTheEstimatorAddsNewTag()
     {
-      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.AddWBSTag(_countBasedCustomItem.Area);
     }
 
     [Then(@"tag should be added in the grid")]
     public void ThenTagShouldBeAddedInTheGrid()
     {
-      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
+      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
       Assert.True(value);
-      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
     }
     [Given(@"the estimator adds new tag")]
     public void GivenTheEstimatorAddsNewTag()
@@ -79,13 +79,13 @@ namespace hcui_e2e.Steps.WBSSteps
     [When(@"the estimator deletes the tag")]
     public void WhenTheEstimatorDeletesTheTag()
     {
-      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.WorkBreakdown);
+      _estimateWbsHelper.DeleteWBSTag(_countBasedCustomItem.Area);
     }
 
     [Then(@"tag should be deleted from the grid")]
     public void ThenTagShouldBeDeletedFromTheGrid()
     {
-      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.WorkBreakdown);
+      bool value = _wbsPage.IsTagDisplayedInGrid(_countBasedCustomItem.Area);
       Assert.False(value);
     }
     [When(@"the estimator takeoff a estimate item with wbs")]
@@ -109,5 +109,11 @@ namespace hcui_e2e.Steps.WBSSteps
       _wbsPage.ClickCategory();
       _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
     }
+    [Given(@"the estimator has created a company wbs,project and estimate")]
+    public void GivenTheEstimatorHasCreatedACompanyWbsProjectAndEstimate()
+    {
+      _commonHelper.CommonStepsToCreateCompanyWBSProjectAndEstimate();
+    }
+
   }
 }

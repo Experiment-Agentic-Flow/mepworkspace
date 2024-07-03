@@ -30,10 +30,7 @@
 >
   <!-- https://js.devexpress.com/Documentation/ApiReference/Common/Object_Structures/PositionConfig/offset/ -->
   <dxo-position my="center" at="center" of="window" offset="8 20"> </dxo-position>
-  <mep-autocount-review-in-grid
-    (close)="closeContext()"
-    (defineSecondarySearchArea)="drawAutocountSearch($event)"
-  >
+  <mep-autocount-review-in-grid (close)="closeContext()" (defineSecondarySearchArea)="drawAutocountSearch($event)">
   </mep-autocount-review-in-grid>
 </dx-popup>
 
@@ -55,7 +52,10 @@
 
 <mep-autocount-review-on-drawing-bottom-panel
   id="autocountReviewOnDrawingBottomPanel"
-  [hidden]="(autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing"
+  [hidden]="
+    (autocountContextType$ | async) !== AutocountContextType.ReviewingOnDrawing &&
+    (autocountContextType$ | async) !== AutocountContextType.AddingMissedSymbols
+  "
 >
 </mep-autocount-review-on-drawing-bottom-panel>
 
@@ -69,7 +69,7 @@
 </mep-autocount-side-panel>
 
 <mep-snackbar
-  *ngIf="autoCountSnackbarConfig$ |async as autoCountSnackbarConfig"
+  *ngIf="autoCountSnackbarConfig$ | async as autoCountSnackbarConfig"
   (snackbarCancel)="autoCountSnackbarConfig.onCancel()"
   [config]="autoCountSnackbarConfig.config"
 ></mep-snackbar>

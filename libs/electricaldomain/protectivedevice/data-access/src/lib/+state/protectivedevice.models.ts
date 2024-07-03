@@ -1,4 +1,4 @@
-import { Ocpd, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, DeviceUseCase, Ocpd, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -33,6 +33,14 @@ export interface GetFilteredRequest {
 
   // The protections that are included for the filtering process.
   protections: Array<string> | null | undefined;
+
+  // The use case for the device to pre-restrict the devices.
+  useCase: DeviceUseCase | null;
+}
+
+export interface FilterResponseOption<T>{
+  value: T;
+  count: number;
 }
 
 // Response body from the service call used for getting the filtered devices.
@@ -54,9 +62,6 @@ export interface GetFilteredResponse {
 export interface SelectionDevice {
   // Data about a device.
   deviceData: DeviceData;
-
-  // Specifies if the device has auto rating or not.
-  isAutoRating: boolean;
 
   // The rating.  
   rating: number;
@@ -87,48 +92,27 @@ export interface DeviceData {
 
   // The ratings that are available for this protective device.  
   ratings: Array<number> | null;
-}
 
-// Id for the device data.
-export interface DeviceDataId {
-  // Manufacturer.
-  manufacturer: string | null;
-
-  // Family.
-  family: string | null;
-
-  // Type.
-  type: string | null;
-
-  // Protection.
-  protection: string | null;
+  // Specifies whether the device has RCD.
+  hasRcd: boolean | null;
 }
 
 // The options based on the filtered devices.
 export interface GetFilteredResponseOptions {
   // The categories options. 
-  categories: Array<string>;
+  categories: Array<FilterResponseOption<string>>;
 
   // The manufacturers options. 
-  manufacturers: Array<string>;
+  manufacturers: Array<FilterResponseOption<string>>;
 
   // The family options.
-  families: Array<string>;
+  families: Array<FilterResponseOption<string>>;
 
   // The type options.
-  types: Array<string>;
+  types: Array<FilterResponseOption<string>>;
 
   // The protection options.
-  protections: Array<string>;
-
-  // The families by manufacturer dictionary.
-  familiesByManufacturer: FilterDictionary | undefined;
-
-  // The types by family dictionary.
-  typesByFamily: FilterDictionary | undefined;
-
-  // The protections by type dictionary.
-  protectionsByType: FilterDictionary | undefined;
+  protections: Array<FilterResponseOption<string>>;
 }
 
 export interface FilterDictionary {
@@ -144,7 +128,8 @@ export enum PdSelectorAction {
   ModifyFamilyFilter,
   ModifyTypeFilter,
   ModifyProtectionFilter,
-  ModifyCategoryFilter
+  ModifyCategoryFilter,
+  ClearFilters
 }
 
 // Request body that contains the information used for getting the device combination data.
@@ -166,4 +151,16 @@ export interface GetCombinationRequest {
 export interface GetCombinationResponse {
   // The OCPD data.
   ocpd: Ocpd | null;
+
+  // The RCD data.
+  rcd: ProtectiveDevice | null;
+}
+
+// Request body that contains the information used for getting the device data.
+export interface GetDeviceRequest {
+  // The regulation.
+  regulation: Regulation;
+
+  // Id.
+  id: DeviceDataId;
 }

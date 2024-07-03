@@ -1,17 +1,21 @@
 import { TestBed } from '@angular/core/testing';
-import { EMPTY, of } from 'rxjs';
-import { ItemLibraryFeatureStateService } from './item-library-feature-state.service';
-import { MockService } from 'ng-mocks';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { TrimbleContentExplorerSearchConfigFactory } from '../services/factories/trimble-content-explorer-search-config.factory';
+import { ItemLibraryFeatureStateService } from './item-library-feature-state.service';
 
 describe('ItemLibraryFeatureStateService', () => {
+  let trimbleContentExplorerSearchConfigFactory = MockService(TrimbleContentExplorerSearchConfigFactory);
+
   beforeEach(() => {
     const licenseFacadeStub = MockService(LicenseFacade, {
       featureMigrateLegacyItems$: EMPTY,
     });
+    spyOnAllFunctions(trimbleContentExplorerSearchConfigFactory);
 
     TestBed.configureTestingModule({
-      providers: [ItemLibraryFeatureStateService, { provide: LicenseFacade, useFactory: () => licenseFacadeStub }],
+      providers: [ItemLibraryFeatureStateService, { provide: LicenseFacade, useFactory: () => licenseFacadeStub }, { provide: TrimbleContentExplorerSearchConfigFactory, useValue: trimbleContentExplorerSearchConfigFactory }],
     });
   });
 
@@ -33,6 +37,14 @@ describe('ItemLibraryFeatureStateService', () => {
         emits.push(featureMigrateLegacyItems)
       );
       expect(emits[0]).toEqual(featureMigrateLegacyItems);
+    });
+  });
+
+  describe('searchProviderConfigs$', () => {
+    it('should call trimbleContentExplorerSearchConfigFactory.getSearchConfigs', () => {
+      const subject = TestBed.inject(ItemLibraryFeatureStateService);
+
+      expect(trimbleContentExplorerSearchConfigFactory.getSearchConfigs).toHaveBeenCalled();
     });
   });
 });

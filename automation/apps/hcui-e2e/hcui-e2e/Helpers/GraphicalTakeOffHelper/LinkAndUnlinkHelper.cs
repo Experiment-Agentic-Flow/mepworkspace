@@ -61,6 +61,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
       _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
       _linkAndUnlinkAnnotationPage.ClickLinkAnnotation();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
       if (navigateToPrimaryDrawingWindow) _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
 
@@ -94,11 +95,15 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
 
       _linkAndUnlinkAnnotationPage.ClickUnlinkAnnotation();
+
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
     public void CommonStepsToVerifyALinkedItem(string measureType, bool checkInSplit = false, bool navigateToPrimaryApplicationWindow = false, bool doneSplit = false)
     {
       _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_linkedItem.Message);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
 
       _linkAndUnlinkAnnotationPage.VerifyGreenLinkedBadgIsPresent();
 
@@ -118,11 +123,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       //int[] xyCoords = { 200, 200, 400, 400 };
       int[] xyCoords = { -725, -205, -525, -5 };
 
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_unlinkedItem.Message);
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-
-      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_unlinkedItem.Message);
 
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsNotPresent();
 

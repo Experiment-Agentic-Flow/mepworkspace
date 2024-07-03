@@ -11,7 +11,7 @@ import { SystemManagerComponent } from 'libs/sysque/toolbelt/feature/src/lib/com
 import { ElectricalSettingsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/tools/electrical-settings';
 import { ConvertOptionsComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/convert-options';
 import { ApplyPanelDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/detailing/apply-panel-data';
-import { RemoveSystemCategoryComponent } from 'libs/sysque/toolbelt/feature/src/lib/remove-system-category';
+import { DeleteSystemCategoryComponent } from 'libs/sysque/toolbelt/feature/src/lib/delete-system-category';
 import { CableTrayFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/cable-tray-family-information';
 import { ConduitFamilyInformation } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/conduit-family-information';
 import { FieldFabFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/field-fab-family-information';
@@ -27,6 +27,10 @@ import { ProjectDataComponent } from 'libs/sysque/toolbelt/feature/src/lib/compo
 import { ImportSystemsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/import-systems/import-systems.component';
 import { AssignProjectParameterValuesComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/assign-project-parameter-values/assign-project-parameter-values.component';
 import { AddProjectParameterComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter/add-project-parameter.component';
+import { FittingPrioritizationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization/fitting-prioritization.component';
+import { HandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information';
+import { LineGraphicsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics';
+import { SysqueGaugeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge';
 
 export const appRoutes: Route[] = [
   {
@@ -201,23 +205,23 @@ export const appRoutes: Route[] = [
     canActivate: [AuthGuard],
   },
   {
-    path: 'dialog/remove-system-dialog',
-    component: RemoveSystemCategoryComponent,
+    path: 'dialog/delete-system-dialog',
+    component: DeleteSystemCategoryComponent,
     data: { isSystemOperation: true },
     loadChildren: () =>
       import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/remove-system-category/remove-system-category.module'
-      ).then((m) => m.RemoveSystemCategoryModule),
+        '../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module'
+      ).then((m) => m.DeleteSystemCategoryModule),
     canActivate: [AuthGuard],
   },
   {
-    path: 'dialog/remove-category-dialog',
-    component: RemoveSystemCategoryComponent,
+    path: 'dialog/delete-category-dialog',
+    component: DeleteSystemCategoryComponent,
     data: { isSystemOperation: false },
     loadChildren: () =>
       import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/remove-system-category/remove-system-category.module'
-      ).then((m) => m.RemoveSystemCategoryModule),
+        '../../../../libs/sysque/toolbelt/feature/src/lib/delete-system-category/delete-system-category.module'
+      ).then((m) => m.DeleteSystemCategoryModule),
     canActivate: [AuthGuard],
   },
   {
@@ -257,6 +261,24 @@ export const appRoutes: Route[] = [
     canActivate: [AuthGuard],
   },
   {
+    path: 'dialog/hand-and-machine-bend-family-information-dialog',
+    component: HandAndMachineBendFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information'
+      ).then((m) => m.HandAndMachineBendFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/line-graphics-dialog',
+    component: LineGraphicsComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics'
+      ).then((m) => m.LineGraphicsModule),
+    canActivate: [AuthGuard],
+  },
+  {
     path: 'dialog/project-data-dialog',
     component: ProjectDataComponent,
     loadChildren: () =>
@@ -290,6 +312,24 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter'
       ).then((m) => m.AddProjectParameterModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/fitting-prioritization-dialog',
+    component: FittingPrioritizationComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization'
+      ).then((m) => m.FittingPrioritizationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/sysque-gauge-dialog',
+    component: SysqueGaugeComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge'
+      ).then((m) => m.SysqueGaugeModule),
     canActivate: [AuthGuard],
   },
   {

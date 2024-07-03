@@ -2,10 +2,6 @@ using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
 using TechTalk.SpecFlow;
 
 namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
@@ -13,14 +9,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
   [Binding]
   internal class CopyPasteUnlinkedLengthAnnotationFeatureSteps
   {
-    #region Canvas Coordinates Data
-
-    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
-    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
-    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-
-    #endregion Canvas Coordinates Data
-
+ 
     #region Private Variables
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
@@ -52,11 +41,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     [When(@"the estimator copy and pastes the freehand highlighter annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheAnnotationOnTheSameDrawingByContextMenu()
     {
-      int[] xyCoords = { 50, 45, 300, 100 };
-
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(85, 85);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _waitHelper.PowerNap("large");
     }
 
@@ -65,15 +52,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.CopyPaste
     [When(@"the estimator copy and pastes the freehand highlighter annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheUnlinkedLengthAnnotationOnDifferentDrawing()
     {
-      int[] xyCoords = { 50, 45, 300, 100 };
-
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(85, 85);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasDrawingDropdownPage.WaitForInvisibilityOfExpandedCanvasScaleDropdown();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
       _waitHelper.PowerNap("large");
     }
   }

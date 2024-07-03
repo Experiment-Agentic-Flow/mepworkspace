@@ -1,9 +1,13 @@
 export class AddressResponse {
-  address: string;
-  addressLine2: string;
+  address: AddressFields;
+  addressId?: string;
+}
+
+export class AddressFields {
+  address1: string;
+  address2?: string;
   city: string;
-  state: string;
+  stateProvince: string;
   country: string;
   postalCode: string;
-  uuid: string;
 }

@@ -15,6 +15,9 @@ export interface ContentListOptions {
   /** Categories associated with the managed lists */
   categories: string[];
 
+  //** Allow the user to import items */
+  isImportEnabled: boolean;
+
   /** Options for list item functionality */
   listItemOptions: ListItemOptions;
 }
@@ -29,10 +32,10 @@ type PartialContentListOptions = Partial<Omit<ContentListOptions, 'listItemOptio
 export const defaultContentListOptions: ContentListOptions = {
   scope: '',
   categories: [],
+  isImportEnabled: false,
   listItemOptions: {
     isCreateItemEnabled: signal(true),
     isAddItemEnabled: signal(false),
-    isImportItemsEnabled: signal(false),
     columnOptions: [],
     searchConfigs: [],
   },

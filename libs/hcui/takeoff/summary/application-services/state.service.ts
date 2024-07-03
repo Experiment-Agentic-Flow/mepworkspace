@@ -27,13 +27,11 @@ export abstract class StateService {
   abstract sessionToken$: Observable<SessionToken>;
   abstract userId$: Observable<string>;
   abstract estimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
-  abstract isTopazDiscoveryNaMechEnabled$: Observable<boolean>;
   abstract isProcurementEnabled$: Observable<boolean>;
   abstract isPublishItemsForDistributorPricingSuccess$: Observable<any>;
   abstract isPublishItemsForDistributorPricingFailure$: Observable<any>;
 
   abstract closeContactsPanel();
-  abstract getWorkBreakdownTreeIdColors(treeIds: string[]): Observable<{ treeId: string; color: string }[]>;
   abstract openContactsPanel();
   abstract saveContact(contact);
   abstract publishItemsForDistributorPricing(applicationId: string, aggregateId: string, pricingItem: PricingItem[]);

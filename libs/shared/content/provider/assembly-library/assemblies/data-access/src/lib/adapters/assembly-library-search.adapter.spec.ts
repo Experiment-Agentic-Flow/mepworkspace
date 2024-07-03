@@ -14,13 +14,13 @@ describe('AssemblyLibrarySearchAdapter', () => {
   let licenseFacade: LicenseFacade;
   beforeEach(() => {
     const licenseFacade = MockService(LicenseFacade, {
-      featureDevAssemblyItemsEnhancements$: of(false)
+      featureAssemblyItemsEnhancements$: of(false)
     });
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
     const assembliesApi = MockService( {
-      featureDevAssemblyItemsEnhancements$: of(false),
+      featureAssemblyItemsEnhancements$: of(false),
     });
 
     TestBed.configureTestingModule({

@@ -5,7 +5,6 @@ import { VersionDrawingsComponent } from './version-drawings.component';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { EMPTY, of } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 
@@ -145,6 +144,17 @@ describe('VersionDrawingsComponent', () => {
       const mockEventData = <any>{ selectedRowKeys: [], component: { totalCount() {} } };
       mepGrid.gridOptions.onSelectionChanged(mockEventData);
       expect(component.onRowSelectionChanged).toHaveBeenCalledWith(mockEventData);
+    });
+  });
+
+  describe('configureGridOptions', () => {
+    it('should set the selectedRowKeys to the initially selected drawings', () => {
+      createComponent();
+      component.initiallySelectedDrawings = <any>[{ id: 'test' }, { id: 'test2' }];
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.selectedRowKeys).toEqual(<any>['test', 'test2' ]);
     });
   });
 

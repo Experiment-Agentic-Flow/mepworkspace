@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { createEffect, Actions, ofType, act } from '@ngrx/effects';
 import { fetch } from '@ngrx/router-store/data-persistence';
 import { Observable, of } from 'rxjs';
@@ -15,13 +15,16 @@ import {
   TnEarthingSettingsOptions,
   TnFaultLevelRequest,
 } from '../../../../../common/data-access/src/lib/common.models';
-import { isThreePhase, isTnSystemEarthing } from '../../../../../common/data-access/src/lib/common.functions';
+import { isConnectionType3Phase, isThreePhase, isTnSystemEarthing, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
 import * as SupplyFeature from './supply.reducer';
 import { SupplyService } from './supply.services';
 import { SupplyFacade } from './supply.facade';
+import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
 
 @Injectable()
 export class SupplyEffects {
+  private webViewService = inject(WebViewService);
+
   getSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.initializeSupply),
@@ -75,6 +78,34 @@ export class SupplyEffects {
     )
   );
 
+  applySupplyChangesSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.updateSupplySuccess),
+      switchMap(
+        action => {
+          return of(SupplyActions.emitSupplyTriggeredEvents({ eventIds: action.applyResponse.eventIds }));
+        }
+      )
+    )
+  );
+
+  emitSupplyTriggeredEvents$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SupplyActions.emitSupplyTriggeredEvents),
+      switchMap(
+        action => {
+          this.webViewService.postMessage({
+            type: 'eventsTriggered',
+            data: {
+              eventIds: action.eventIds
+            }
+          });
+          return of(SupplyActions.emitSupplyTriggeredEventsSuccess());
+        }
+      )
+    )
+  );
+
   getSinglePhaseNominalVoltage$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SupplyActions.update1PhaseVoltage),
@@ -120,8 +151,8 @@ export class SupplyEffects {
           getFaultLevelsRequest = {
             type: action.typeOfFaultLevel,
             changedProperty: action.changedProperty,
-            phase: isThreePhase(supply!.phase!) ? 3 : 1,
-            nominalVoltage: isThreePhase(supply!.phase!)
+            phase: phaseCountFromConnectionType(supply!.connectionType!),
+            nominalVoltage: isConnectionType3Phase(supply!.connectionType!)
               ? supply!.nominalThreePhaseVoltage!
               : supply!.nominalSinglePhaseVoltage!,
             faultCurrent: supply!.phaseFaultLevels!.faultCurrent!,
@@ -144,8 +175,8 @@ export class SupplyEffects {
           getFaultLevelsRequest = {
             type: action.typeOfFaultLevel,
             changedProperty: action.changedProperty,
-            phase: isThreePhase(supply!.phase!) ? 3 : 1,
-            nominalVoltage: isThreePhase(supply!.phase!)
+            phase: phaseCountFromConnectionType(supply!.connectionType!),
+            nominalVoltage: isConnectionType3Phase(supply!.connectionType!)
               ? supply!.nominalThreePhaseVoltage!
               : supply!.nominalSinglePhaseVoltage!,
             faultCurrent: supply!.earthFaultLevels!.faultCurrent!,
@@ -220,12 +251,12 @@ export class SupplyEffects {
 
   callSupplyActionsUpdate3PhaseVoltageWhen3PhaseOrUpdateSupplyOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SupplyActions.setPhase, SupplyActions.set1PhaseVoltage),
+      ofType(SupplyActions.setConnectionType, SupplyActions.set1PhaseVoltage),
       withLatestFrom(this.supplyFacade.fetchedProjectId$),
       withLatestFrom(this.supplyFacade.fetchedSupplyId$),
       withLatestFrom(this.supplyFacade.fetchedSupply$),
       switchMap(([[[action, projectId], supplyId], supply]) => {
-        if (isThreePhase(supply!.phase!)) {
+        if (isConnectionType3Phase(supply!.connectionType!)) {
           return [SupplyActions.update3PhaseVoltage({ voltage: supply!.nominalSinglePhaseVoltage! })];
         } else {
           return [
@@ -371,19 +402,19 @@ export class SupplyEffects {
     )
   );
 
-  getTnEarthingSettingOption$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SupplyActions.fetchTnEarthingSettingsOptions),
-      switchMap((action) => {
-        return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
-          map((response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) =>
-            SupplyActions.fetchTnEarthingSettingsOptionsSuccess({ tnEarthingSettingsOptions: response.options! })
-          ),
-          catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({ error })))
-        );
-      })
-    )
-  );
+   getTnEarthingSettingOption$ = createEffect(() =>
+     this.actions$.pipe(
+       ofType(SupplyActions.fetchTnEarthingSettingsOptions),
+       switchMap((action) => {
+         return this.supplyService.getTnEarthingsSettingsOptions(action.phase, action.tnEarthingSettings).pipe(
+           map((response: OptionsWrapper<TnEarthingSettings, TnEarthingSettingsOptions>) =>
+             SupplyActions.fetchTnEarthingSettingsOptionsSuccess({ tnEarthingSettingsOptions: response.options! })
+           ),
+           catchError((error) => of(SupplyActions.fetchTnEarthingSettingsOptionsFailure({ error })))
+         );
+       })
+     )
+   );
 
   calcFaultLevelByTnSupplySystem$ = createEffect(() =>
     this.actions$.pipe(
@@ -391,8 +422,8 @@ export class SupplyEffects {
       withLatestFrom(this.supplyFacade.fetchedSupply$),
       switchMap(([action, supply]) => {
         let faulLevelRequest: TnFaultLevelRequest = {
-          phase: supply!.phase!,
-          phaseNominalVoltage: isThreePhase(supply!.phase!)
+          phase: phaseCountFromConnectionType(supply!.connectionType!),
+          phaseNominalVoltage: isConnectionType3Phase(supply!.connectionType!)
             ? supply!.nominalThreePhaseVoltage!
             : supply!.nominalSinglePhaseVoltage!,
           tnEarthingSettings: supply!.tnEarthingSettings!,

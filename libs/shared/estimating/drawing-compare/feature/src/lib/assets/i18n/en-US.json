@@ -9,7 +9,8 @@
   "savedOverlays": {
     "title": "Saved Overlays",
     "view": "View",
-    "name": "Name"
+    "name": "Name",
+    "realign": "Realign"
   },
   "overlaySettings": {
     "title": "Overlay Settings",
@@ -42,7 +43,6 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Search",
     "saveOverlayButton": "Save Overlay",
-    "copyAllAnnotationsButton": "Copy All Annotations",
     "copyAnnotationsToNewVersionButton": "Copy Annotations to New Version",
     "cancelButton": "Cancel",
     "exitButton": "Exit",
@@ -51,6 +51,7 @@
     "manualAlignAgainButton": "Manual Align Again",
     "nextButton": "Next",
     "finishButton": "Finish",
-    "versusAbbreviation": "vs."  
+    "finishRealignButton": "Realign Drawings",
+    "versusAbbreviation": "vs."
   }
 }

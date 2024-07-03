@@ -202,7 +202,7 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1].estimateId).toEqual('678');
     });
 
-    it('should replace the annotation Group in annotationGroups if already exists', () => {
+    it('should replace the annotation Group in annotationGroups if already exists with the same drawingId', () => {
       const saveGroupObject1 = {
         annotationGroup: {
           id: '111',
@@ -223,13 +223,18 @@ describe('Annotations Reducer', () => {
         crudOperation: CrudOperation.save,
       } as AnnotationGroupSaveObject;
 
+      const state = <any>{
+        ...initialState,
+        drawingId: '321',
+      };
+
       const payload = [saveGroupObject1, saveGroupObject2];
-      const expected = [saveGroupObject1.annotationGroup, saveGroupObject2.annotationGroup];
+      const expected = [saveGroupObject2.annotationGroup];
 
       const action = annotationsActions.saveLinkedViewAnnotationsSuccess(payload);
-      const result: AnnotationsState = annotationsReducer(initialState, action);
+      const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
-      expect(result.annotationGroups.length).toEqual(2);
+      expect(result.annotationGroups.length).toEqual(1);  //only 1 of the 2 has the same drawingId
       expect(result.annotationGroups).toEqual(expected as AnnotationGroup[]);
     });
 

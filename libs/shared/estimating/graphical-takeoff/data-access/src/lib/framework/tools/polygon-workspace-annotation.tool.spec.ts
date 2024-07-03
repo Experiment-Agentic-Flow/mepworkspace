@@ -39,6 +39,7 @@ describe('PolygonWorkspaceAnnotationTool', () => {
 
     localizationUtilities = MockService(LocalizationUtilities);
     spyOnAllFunctions(localizationUtilities);
+    (localizationUtilities.localizeNumber as jasmine.Spy).and.callFake((x) => `${x}ft`);
 
     workspaceUtil = MockService(WorkspaceUtil);
     tool = new PolygonWorkspaceAnnotationTool(workspaceUtil, utilities, localizationUtilities);

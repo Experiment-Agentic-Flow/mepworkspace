@@ -1,0 +1,23 @@
+﻿{
+  "manageTypicals": {
+    "createNewTypicals": "Create Typical",
+    "create": "Create",
+    "cancel": "Cancel",
+    "closeButtonTooltip": "Close"
+  },
+  "workBreakdown": {
+    "workBreakdownQuantity": "Work Breakdown and Quantity",
+    "workBreakdown": "Work Breakdown",
+    "placeholder": "Select Work Breakdown",
+    "infoText":"Select your work breakdown and specify the occurrences of the typical per breakdown tag.",
+    "treeNames": {
+      "Work Breakdown": "Work Breakdown",
+      "WorkBreakdown2": "System",
+      "WorkBreakdown3": "Phase",
+      "WorkBreakdown4": "Area"
+    }
+  },
+  "typicalItems": {
+    "items": "Items"
+  }
+}

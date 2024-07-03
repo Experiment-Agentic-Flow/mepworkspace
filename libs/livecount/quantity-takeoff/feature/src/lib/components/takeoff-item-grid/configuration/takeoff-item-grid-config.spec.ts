@@ -183,11 +183,11 @@ describe('TakeoffItemGridConfig', () => {
     it('should return the document name', () => {
       let cellData = {
         column: {
-          dataField: 'instanceId',
+          dataField: 'jobModelId',
           name: 'itemType',
         },
         data: {
-          instanceId: '1-1',
+          jobModelId: '1-1',
         },
       };
 
