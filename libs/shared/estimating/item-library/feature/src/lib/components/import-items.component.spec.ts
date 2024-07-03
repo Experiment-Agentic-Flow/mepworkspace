@@ -183,42 +183,50 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('Uploading File Area', () => {
-    it('should show message for uploading the file step', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
-        id: '1',
-        file: new File([''], 'test.json'),
-        progressValue: 0,
-        estimatedTimeRemaining: undefined,
-        uploadStartTime: new Date().getTime(),
-        importStatus: ImportItemsStatus.awaitingFileUpload,
+    [undefined, ImportItemsStatus.awaitingFileUpload].forEach((importStatus) => {
+      it(`should show message for uploading the file step for import status: ${importStatus}`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 0,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+          importStatus: importStatus,
+        });
+        importItemsFacade.importStatus$ = of(importStatus);
+
+        initComponent();
+
+        const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
+          .nativeElement as HTMLDivElement;
+        expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageUploading ');
       });
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingFileUpload);
-
-      initComponent();
-
-      const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
-        .nativeElement as HTMLDivElement;
-      expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageUploading ');
     });
 
-    it('should show message for processing the file step', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
-        id: '1',
-        file: new File([''], 'test.json'),
-        progressValue: 0,
-        estimatedTimeRemaining: undefined,
-        uploadStartTime: new Date().getTime(),
-        importStatus: ImportItemsStatus.fileUploadCompleted,
+    [
+      ImportItemsStatus.fileUploadCompleted,
+      ImportItemsStatus.fileExtractionInProgress,
+      ImportItemsStatus.fileExtractionCompleted,
+    ].forEach((importStatus) => {
+      it(`should show message for processing the file step for import status: ${importStatus}`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 0,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+          importStatus: ImportItemsStatus.fileUploadCompleted,
+        });
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.fileUploadCompleted);
+
+        initComponent();
+
+        const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
+          .nativeElement as HTMLDivElement;
+        expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageProcessing ');
       });
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.fileUploadCompleted);
-
-      initComponent();
-
-      const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
-        .nativeElement as HTMLDivElement;
-      expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageProcessing ');
     });
 
     it('should show progress bar when file is uploading', () => {
