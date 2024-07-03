@@ -19,7 +19,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, Observable, Observer, Subject, first, map, raceWith, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Observer, Subject, filter, first, map, raceWith, take, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 
 @Component({
@@ -100,6 +100,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         onLoaded: () => {
           this.isPageLoading = false;
         },
+        update: (key, values) => {
+          console.log('key: ' + key)
+          console.log('values: ' + values)
+          this.trimbleContentExplorerFacade.saveCustomData(values);
+          const success$ = this.trimbleContentExplorerFacade.customDataUpdatedSuccess$.pipe(take(1));
+          const failure$ = this.trimbleContentExplorerFacade.customDataUpdatedFailure$.pipe(take(1));
+          return this.convertToPromise(success$, failure$);
+        },
       }),
 
     );
@@ -114,6 +122,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     };
     this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.allowUpdating = true;
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };
     this.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;
@@ -123,6 +132,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+
+    // this.trimbleContentExplorerFacade.customDataUpdatedSuccess$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+    //   this.refreshGrid();
+    // });
   }
 
   setSearchResults(results: any[]) {
@@ -267,7 +280,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         return resolve(data);
       })
     })
-
   }
 
   private createMapOfCustomItems(items): Map<string, any> {
@@ -296,5 +308,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  private refreshGrid() {
+    this.resultsGrid?.dxGrid?.instance.refresh();
   }
 }

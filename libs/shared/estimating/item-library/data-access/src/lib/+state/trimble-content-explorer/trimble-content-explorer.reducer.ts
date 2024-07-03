@@ -21,6 +21,10 @@ const reducer = createReducer(
     ...state,
     customData: action.customData
   })),
+  on(TrimbleContentExplorerActions.saveCustomDataSuccess, (state, action) => ({
+    ...state,
+    //customData: [...state.customData.map((item) => (item.id === action.customData.id ? action.customData : item))]
+  })),
 );
 
 export function trimbleContentExplorerReducer(state: TrimbleContentExplorerState | undefined, action: Action) {
