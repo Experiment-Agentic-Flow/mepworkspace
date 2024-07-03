@@ -16,7 +16,7 @@ describe('ImportSystemsFacade', () => {
 
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
-  backendService.changeHeightAndWidth = jest.fn();
+  backendService.changeDialogDimensions = jest.fn();
   backendService.onCloseWindow = jest.fn();
 
   localStorageService = {} as LocalStorageService;
@@ -42,7 +42,7 @@ describe('ImportSystemsFacade', () => {
   });
 
   it('should close window', () => {
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
     const sendRequestSpy = jest.spyOn(backendService, 'onCloseWindow');
 
     facade.closeWindow();
@@ -53,7 +53,7 @@ describe('ImportSystemsFacade', () => {
   it('should resize window', () => {
     const height = 500;
     const width = 500;
-    const sendRequestSpy = jest.spyOn(backendService, 'changeHeightAndWidth');
+    const sendRequestSpy = jest.spyOn(backendService, 'changeDialogDimensions');
 
     facade.windowResize(height, width);
 
@@ -62,7 +62,7 @@ describe('ImportSystemsFacade', () => {
 
   it('should get all import systems', () => {
     const filePath = 'file-path';
-    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(systems);
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(systems));
 
     const result = facade.getAllImportSystems(filePath);
 
@@ -71,7 +71,7 @@ describe('ImportSystemsFacade', () => {
   });
 
   it('should get all systems from configuration', () => {
-    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(systems);
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(systems));
 
     const result = facade.getSystemsFromConfiguration();
 
@@ -93,8 +93,8 @@ describe('ImportSystemsFacade', () => {
     const dictionary = { system1: 'system1', system2: 'system2', system3: 'system3' };
     const filePath = 'file-path';
     const spy = jest
-      .spyOn(backendService.messageHandler, 'sendRequest')
-      .mockReturnValue(SystemManagerExportReturnCodes.Success);
+      .spyOn(backendService.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));
 
     const result = facade.importSystemsLogic(dictionary, filePath);
 

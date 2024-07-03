@@ -14,7 +14,6 @@ import {
   getFittingsListActionSuccess,
   UpdateRootPathSuccess,
   InitializeRootPathSuccess,
-  updateOnlyFittingSuccess,
   initializeProjectListSuccess,
   initializeWireFillListSuccess,
   getProcessFittingStatusSuccess,
@@ -304,12 +303,6 @@ describe('ToolBelt Reducer', () => {
     const action = updateIsClearanceSuccess({ isClearanceUpdated });
     const result = toolbeltReducer(initialState, action);
     expect(result.isClearanceUpdated).toEqual(isClearanceUpdated);
-  });
-
-  it('should handle updateOnlyFittingSuccess', () => {
-    const action = updateOnlyFittingSuccess({ isOnlyFittingUpdated: 'true' });
-    const result = toolbeltReducer(initialState, action);
-    expect(result.isProcessFittingsOnly).toEqual("true");
   });
 
   it('should handle checkInvalidShortcutsSuccess', () => {

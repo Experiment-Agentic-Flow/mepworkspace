@@ -205,7 +205,7 @@ describe('AppShellFacade', () => {
   });
 
   it('should call backendService.downloadMissingFamilies and return the result', () => {
-    const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(true);
+    const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(of(true));
 
     const result = facade.downloadMissingFamilies();
 
@@ -214,7 +214,7 @@ describe('AppShellFacade', () => {
   });
 
   it('should call backendService.checkIfMissingFamilies and return the result', () => {
-    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
+    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
 
     const result = facade.checkIfMissingFamilies();
 

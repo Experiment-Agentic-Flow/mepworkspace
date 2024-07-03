@@ -68,7 +68,7 @@ describe('ToolbeltEffects', () => {
   const curateSearchService = <CurateSearchService>{};
   const buildingDataApiService = <BuildingDataApiService>{};
 
-  backendService.onAddProjectClick = jest.fn(() => of('ok'));
+  backendService.onAddProjectClick = jest.fn(() => of(undefined));
 
   dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() =>
     of([
@@ -207,7 +207,7 @@ describe('ToolbeltEffects', () => {
   );
 
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
-  backendService.sendClosePopupAction = jest.fn(() => of('ok'));
+  backendService.sendClosePopupAction = jest.fn(() => of(undefined));
   backendService.checkInvalidShortcutsOnOpening = jest.fn(() => of(ElectricalSettingsReturnCodes.Success));
   backendService.getConfigurationLocation = jest.fn(() => of('test'));
 
@@ -232,7 +232,7 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
   dataInitializerService.InitializeWireList = jest.fn(() => of([]));
-  dataInitializerService.onProcessFittingsOnly = jest.fn(() => of('OK'));
+  dataInitializerService.onProcessFittingsOnly = jest.fn(() => of(undefined));
 
   backendService.getTreeViewRootDirectory = jest.fn(() =>
     of([

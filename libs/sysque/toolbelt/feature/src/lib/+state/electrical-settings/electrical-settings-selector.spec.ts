@@ -3,8 +3,12 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ElectricalSettingsState } from './electrical-settings-reducer';
 import { ElectricalSettingsInformation } from '../../models/electrical-settings-information';
 import { ElectricalSettingsShortcuts } from '../../models/electrical-settings-shortcuts';
-import { selectElectricalInformation, selectElectricalPreferences, selectElectricalShortcuts, selectInvalidShortcuts } from './electrical-settings-selector';
-
+import {
+  selectElectricalInformation,
+  selectElectricalPreferences,
+  selectElectricalShortcuts,
+  selectInvalidShortcuts,
+} from './electrical-settings-selector';
 
 describe('Electrical Settings Selectors', () => {
   let store: MockStore<ElectricalSettingsState>;
@@ -15,10 +19,10 @@ describe('Electrical Settings Selectors', () => {
       providers: [
         provideMockStore({
           initialState: {
-            electricalInformation: new ElectricalSettingsInformation,
-            shortcuts: new ElectricalSettingsShortcuts,
+            electricalInformation: new ElectricalSettingsInformation(),
+            shortcuts: new ElectricalSettingsShortcuts(),
             invalidShortcuts: [],
-            applyPreferences: false
+            applyPreferences: false,
           },
         }),
       ],
@@ -27,29 +31,33 @@ describe('Electrical Settings Selectors', () => {
     store = TestBed.inject(MockStore);
     state = {
       electricalInformation: {
-        editDeleteAddFitting: true,
-        rotationAngle: '30',
-        imageDescription: '',
-        alternateDescription: '45',
-        tooltips: false,
-        worksharingNotification: false,
-        connectSize: '',
-        nominalSize: false,
-        menuInfo: []
+        result: {
+          editDeleteAddFitting: true,
+          rotationAngle: '30',
+          imageDescription: '',
+          alternateDescription: '45',
+          tooltips: false,
+          worksharingNotification: false,
+          connectSize: '',
+          nominalSize: false,
+          menuInfo: [],
+        },
       },
       shortcuts: {
-        shortcutsKeyOne: ['a', 'b'],
-        shortcutsKeyTwo: ['c', 'd'],
-        shortcutsKeyThree: ['e', 'f']
+        result: {
+          shortcutsKeyOne: ['a', 'b'],
+          shortcutsKeyTwo: ['c', 'd'],
+          shortcutsKeyThree: ['e', 'f'],
+        },
       },
-      invalidShortcuts: [],
-      applyPreferences: true
+      invalidShortcuts: { result: [] },
+      applyPreferences: true,
     };
     store.setState(state);
   });
 
   it('should select the electrical informations from state', () => {
-    const information = new ElectricalSettingsInformation(); 
+    const information = new ElectricalSettingsInformation();
     information.editDeleteAddFitting = true;
     information.rotationAngle = '30';
     information.imageDescription = '';
@@ -59,17 +67,17 @@ describe('Electrical Settings Selectors', () => {
     information.connectSize = '';
     information.nominalSize = false;
     information.menuInfo = [];
-    
+
     const result = selectElectricalInformation.projector(state);
     expect(result).toEqual(information);
   });
 
   it('should select the electrical shortcuts from state', () => {
-    const shortcuts = new ElectricalSettingsShortcuts(); 
+    const shortcuts = new ElectricalSettingsShortcuts();
     shortcuts.shortcutsKeyOne = ['a', 'b'];
     shortcuts.shortcutsKeyTwo = ['c', 'd'];
     shortcuts.shortcutsKeyThree = ['e', 'f'];
-    
+
     const result = selectElectricalShortcuts.projector(state);
     expect(result).toEqual(shortcuts);
   });

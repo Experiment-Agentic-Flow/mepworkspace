@@ -5,7 +5,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AddFittingPanelFrameFacade } from './add-fitting-panel-frame-facade';
@@ -388,7 +388,7 @@ describe('AddFittingPanelFrameFacade', () => {
     const categoryName: string = 'category';
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(mockResult);
 
-    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
     expect(expectedResult).toEqual(mockResult);
