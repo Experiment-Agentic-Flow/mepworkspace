@@ -23,9 +23,9 @@ export class MyContentMenuService {
   }
 
   private configureMyContentMenu(): Observable<Menu> {
-    return this.licenseFacade.featureFlagData$.pipe(
-      withLatestFrom(this.licenseFacade.license$, this.applicationSettingsFacade.applicationSettings$),
-      map(([featureData, license, applicationSettings]) => {
+    return this.licenseFacade.license$.pipe(
+      withLatestFrom(this.applicationSettingsFacade.applicationSettings$),
+      map(([license, applicationSettings]) => {
         const accessCraftTableEnabled =
           license.features.indexOf(FEA_MEP_CRAFTTABLE) > -1 &&
           this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
@@ -33,26 +33,19 @@ export class MyContentMenuService {
             applicationSettings.region,
             applicationSettings.selectedIndustries
           );
-        const removeCompanyWBSMenuItem = !featureData.TruEst_DEV_NewCompanyWBSPage;
-        return this.configureMyContentItems(accessCraftTableEnabled, removeCompanyWBSMenuItem);
+        return this.configureMyContentItems(accessCraftTableEnabled);
       })
     );
   }
 
   private configureMyContentItems(
-    accessCraftTableEnabled: boolean,
-    removeCompanyWBSMenuItem: boolean
+    accessCraftTableEnabled: boolean
   ): Menu {
     const myContentMenu = this.menuDefinition.myContent();
 
     if (!accessCraftTableEnabled) {
       this.removeMenuItemById(myContentMenu, this.menuDefinition.assemblies().id);
     }
-
-    if (removeCompanyWBSMenuItem) {
-      this.removeMenuItemById(myContentMenu, this.menuDefinition.companyWBS().id);
-    }
-
     return myContentMenu;
   }
 
