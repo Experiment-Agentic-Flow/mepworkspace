@@ -19,7 +19,7 @@ import { TopNavigationComponent } from './containers/top-navigation/top-navigati
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { MobileNavigationConfig } from "./config/mobile-navigation-config";
+import { SxmobileConfig } from "@hcworkspace/shared/application/navigation/feature";
 
 @NgModule({
   imports: [
@@ -59,10 +59,10 @@ import { MobileNavigationConfig } from "./config/mobile-navigation-config";
 })
 export class SharedApplicationNavigationFeatureModule {
 
-  static forRoot(config: MobileNavigationConfig): ModuleWithProviders<SharedApplicationNavigationFeatureModule> {
+  static forRoot(config: SxmobileConfig): ModuleWithProviders<SharedApplicationNavigationFeatureModule> {
     return {
       ngModule: SharedApplicationNavigationFeatureModule,
-      providers: [{ provide: MobileNavigationConfig, useValue: config }],
+      providers: [{ provide: SxmobileConfig, useValue: config }],
     };
   }
 }

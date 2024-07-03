@@ -14,10 +14,8 @@
 
   <div class="fx-flex-fill fx-layout-row fx-flex" id="centralContainer">
     <div *ngIf="isSidebarShown" [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : 'sidebar-expanded'">
-      <ng-container *ngIf="mobileNavigation; else regularView">
-        <!-- Mobile menu ui will be here -->
-      </ng-container>
-      <ng-template #regularView>
+      <ng-container *ngIf="sxmobile; else navigation"></ng-container>
+      <ng-template #navigation>
         <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
       </ng-template>
     </div>
