@@ -3,7 +3,9 @@
 
     <ng-container *ngIf="sxmobile">
       <ng-container *ngFor="let icon of sxmobileIcons">
-        <img [id]="icon.name" [src]="icon.path" (click)="iconClick(icon.name)" />
+        <div class="user-settings-wrapper user-settings-icons-wrapper">
+          <img [id]="icon.name" [src]="icon.path" (click)="iconClick(icon.name)" />
+        </div>
       </ng-container>
     </ng-container>
 
