@@ -62,6 +62,8 @@
     "laborQuantity": "Labour Unit",
     "noData": "No data",
     "noDataText": "There are no items to display.",
+    "auditTrailEmpty": "Your Audit Trail is Currently Empty",
+    "noItemsDescription": "Go to <b>Favourites</b>, <b>Library</b>, <b>Assemblies</b> or <b>Estimate Items</b> tab to add items.",
     "count": "Count",
     "length": "Length",
     "workBreakdown": "Work Breakdown",
