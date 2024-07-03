@@ -333,7 +333,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
       switchMap((categories) => {
         if (categories && categories.length > 0) {
           this.defaultCategory = categories[0].tabName;
-          console.log('category', this.defaultCategory);
           this.sysqueStateService.updateDestProperty('selectedCategory', this.defaultCategory);
         }
 
@@ -348,7 +347,6 @@ export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
       });
       this.sysqueStateService.updateDestProperty('fittingList', fittingList);
       this.fittingList = fittingList;
-      console.log('fitting', this.fittingList);
       this.updateState();
     });
   }
