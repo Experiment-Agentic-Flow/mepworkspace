@@ -54,7 +54,7 @@ export class FinalPricingWorksheet {
             }
 
             //B column is the column that contains the values
-            let valueCell = worksheet.getCell('B' + rowNumber);
+            const valueCell = worksheet.getCell('B' + rowNumber);
             headerCell.value = dataCell.translatedHeader;
             valueCell.value = dataCell.cellValue;
             valueCell.numFmt = '#,##0.00';
