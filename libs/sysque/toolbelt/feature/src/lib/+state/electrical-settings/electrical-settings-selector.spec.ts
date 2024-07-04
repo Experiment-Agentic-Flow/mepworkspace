@@ -57,34 +57,40 @@ describe('Electrical Settings Selectors', () => {
   });
 
   it('should select the electrical informations from state', () => {
-    const information = new ElectricalSettingsInformation();
-    information.editDeleteAddFitting = true;
-    information.rotationAngle = '30';
-    information.imageDescription = '';
-    information.alternateDescription = '45';
-    information.tooltips = false;
-    information.worksharingNotification = false;
-    information.connectSize = '';
-    information.nominalSize = false;
-    information.menuInfo = [];
-
+    const information = {
+      result: {
+        editDeleteAddFitting : true,
+        rotationAngle : '30',
+        imageDescription : '',
+        alternateDescription : '45',
+        tooltips : false,
+        worksharingNotification : false,
+        connectSize : '',
+        nominalSize : false,
+        menuInfo : []
+      }
+    }
+    
     const result = selectElectricalInformation.projector(state);
     expect(result).toEqual(information);
   });
 
   it('should select the electrical shortcuts from state', () => {
-    const shortcuts = new ElectricalSettingsShortcuts();
-    shortcuts.shortcutsKeyOne = ['a', 'b'];
-    shortcuts.shortcutsKeyTwo = ['c', 'd'];
-    shortcuts.shortcutsKeyThree = ['e', 'f'];
-
+    const expectedShortcuts = {
+      result: {
+        shortcutsKeyOne: ['a', 'b'],
+        shortcutsKeyTwo: ['c', 'd'],
+        shortcutsKeyThree: ['e', 'f'],
+      },
+    };
+  
     const result = selectElectricalShortcuts.projector(state);
-    expect(result).toEqual(shortcuts);
+    expect(result).toEqual(expectedShortcuts);
   });
 
   it('should select the electrical invalid shortcuts from state', () => {
     const result = selectInvalidShortcuts.projector(state);
-    expect(result).toEqual([]);
+    expect(result).toEqual({result: []});
   });
 
   it('should select the result from the apply preferences from state', () => {

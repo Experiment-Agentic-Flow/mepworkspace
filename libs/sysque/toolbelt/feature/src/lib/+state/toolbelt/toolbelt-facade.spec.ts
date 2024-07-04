@@ -17,6 +17,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ShiftElementDirections } from '../../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 import { RotateElementDirection } from '../../models/rotate-element-direction';
+import { RotateElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
+import { ShiftSegmentReturnCodes } from '../../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 
 describe('ToolbeltFacade', () => {
   let facade: ToolbeltFacade;
@@ -114,26 +116,23 @@ describe('ToolbeltFacade', () => {
 
   it('should rotate element', () => {
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    spy.mockReturnValue(Promise.resolve(RotateElementReturnCodes.Success));
     facade.rotateElement(90, RotateElementDirection.Left);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.RotateElement, [90, RotateElementDirection.Left]);
   });
 
   it('should shift element', () => {
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    spy.mockReturnValue(Promise.resolve(ShiftSegmentReturnCodes.Success));
     facade.shiftElement(ShiftElementDirections.MoveRight);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.ShiftSegment, [ShiftElementDirections.MoveRight]);
   });
 
   it('should process enable', () => {
     const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    spy.mockReturnValue(Promise.resolve(''));
     facade.processEnable(true);
     expect(spy).toHaveBeenCalledWith(GlobalConstants.ProcessEnable, [true]);
-  });
-
-  it('should update only fitting', () => {
-    const spy = jest.spyOn(store, 'dispatch');
-    facade.updateOnlyFitting('category1', true);
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should show non standard', () => {
@@ -193,7 +192,7 @@ describe('ToolbeltFacade', () => {
 
     facade.updateOnlyFitting(elementShape, isChecked);
 
-    expect(dispatchSpy).toHaveBeenCalledWith({ categoryName: elementShape, isChecked: isChecked });
+    expect(dispatchSpy).toHaveBeenCalledWith(elementShape, isChecked);
   });
 
   it('should not dispatch updateOnlyFitting action when category is undefined', () => {

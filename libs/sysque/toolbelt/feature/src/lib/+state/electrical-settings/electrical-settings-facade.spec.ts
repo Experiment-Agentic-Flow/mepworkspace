@@ -4,7 +4,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { Observable, of } from 'rxjs';
+import { Observable, firstValueFrom, of } from 'rxjs';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 import { ElectricalSettingsFacade } from './electrical-settings-facade';
 import { ElectricalSettingsState } from './electrical-settings-reducer';
@@ -147,7 +147,7 @@ describe('ElectricalSettingsFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should send request in backend service when getFittings is called', () => {
+  it('should send request in backend service when getFittings is called', async () => {
     const result: Item = {
       descriptionInstance: '',
       descriptionType: '',
@@ -203,10 +203,12 @@ describe('ElectricalSettingsFacade', () => {
       .spyOn(backendService.messageHandler, 'sendRequestAsync')
       .mockReturnValue(Promise.resolve(mockResult));
 
-    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
+      const expectedResultPromise = firstValueFrom(facade.getFittings(systemName, categoryName)); 
 
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-    expect(expectedResult).toEqual(mockResult);
+      const actualResult = await expectedResultPromise; 
+    
+      expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+      expect(actualResult).toEqual(mockResult);
   });
 
   it('should get local storage', () => {

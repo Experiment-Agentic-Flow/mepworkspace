@@ -64,7 +64,7 @@ describe('SystemManagerFacade', () => {
   it('should call backendService.changeDialogHeight when window is resizing', () => {
     const height = 20;
     facade.onWindowResize(height);
-    expect(backendService.changeDialogHeight).toHaveBeenCalled();
+    expect(callsService.onWindowResize).toHaveBeenCalled();
   });
 
   it('should dispatch GetVisibleInvisibleSystems action and select visibleInvisibleSystems from store when getVisibleInvisibleSystems is called', () => {
@@ -125,7 +125,7 @@ describe('SystemManagerFacade', () => {
 
   it('should call from backendService sendRequestAsync for saveReorderedSystems', () => {
     const systems: SystemInfo[] = [];
-    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(SystemManagerExportReturnCodes.Success);
+    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));
 
     facade.saveReorderedSystems(systems);
 

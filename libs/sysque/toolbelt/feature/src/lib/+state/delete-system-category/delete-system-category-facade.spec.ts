@@ -4,7 +4,7 @@
 
 import { DeleteSystemCategoryFacade } from './delete-system-category-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { of } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -108,14 +108,14 @@ describe('DeleteSystemFacade', () => {
     });
   });
 
-  it('should delete category', () => {
+  it('should delete category', async () => {
     const nameOfRequest = 'DeleteCategory';
     const categoryName = 'testCategory';
     const systemName = 'testSystem';
     backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(CategoryOptionsReturnCodes.Success);
     const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(CategoryOptionsReturnCodes.Success));
 
-    const result = facade.deleteCategory(nameOfRequest, categoryName, systemName);
+    const result = await firstValueFrom(facade.deleteCategory(nameOfRequest, categoryName, systemName));
     
     expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [categoryName, systemName]);
     expect(result).toBe(CategoryOptionsReturnCodes.Success);
