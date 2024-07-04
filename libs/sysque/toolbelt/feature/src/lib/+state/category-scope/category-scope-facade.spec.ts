@@ -469,7 +469,7 @@ describe('CategoryScopeFacade', () => {
     expect(backendServiceMock.deleteItem).toHaveBeenCalled();
   });
 
-  it('should send request in backend service when getFittings is called', () => {
+  it('should send request in backend service when getFittings is called', (done) => {
     const result: Item = {
       descriptionInstance: '',
       descriptionType: '',
@@ -521,12 +521,16 @@ describe('CategoryScopeFacade', () => {
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(mockResult);
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
 
-    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
-
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-    expect(expectedResult).toEqual(mockResult);
+    facade.getFittings(systemName, categoryName).subscribe({
+      next: (result) => {
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+        expect(result).toEqual(mockResult);
+        done();
+      },
+      error: done
+    });
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
