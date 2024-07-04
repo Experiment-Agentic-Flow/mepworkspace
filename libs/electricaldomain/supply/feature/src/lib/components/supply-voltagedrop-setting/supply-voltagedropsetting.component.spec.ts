@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { SupplyVoltagedropSettingComponent } from './supply-voltagedrop-setting.component';
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
-import { supplyFacade } from '../../../test';
+import { supplyFacade } from '../../../test-setup';
 
 describe('SupplyVoltagedropsettingComponent', () => {
   let component: SupplyVoltagedropSettingComponent;

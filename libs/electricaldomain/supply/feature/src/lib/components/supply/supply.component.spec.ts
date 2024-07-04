@@ -4,7 +4,7 @@ import { SupplyComponent } from './supply.component';
 import { SupplyEntity, SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { RouterModule } from '@angular/router';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { EMPTY } from 'rxjs';
 
 describe('SupplyComponent', () => {
@@ -27,7 +27,7 @@ describe('SupplyComponent', () => {
     supplyFacade.isLoaded$ = EMPTY;
 
     await TestBed.configureTestingModule({
-      imports: [SupplyComponent, RouterModule.forRoot([]), BrowserAnimationsModule],
+      imports: [SupplyComponent, RouterModule.forRoot([]), NoopAnimationsModule],
       providers: [{ provide: SupplyFacade, useValue: supplyFacade }, provideMockStore<SupplyEntity>()]
 
     }).compileComponents();
