@@ -33,7 +33,6 @@ defineCustomElements();
 })
 export class SupplyComponent implements OnInit {
 
-
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
     private route: ActivatedRoute) {
     this.supplies = [];
