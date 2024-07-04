@@ -11,6 +11,7 @@ import { RotateElementDirection } from 'libs/sysque/toolbelt/feature/src/lib/mod
 import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-directions';
 
 export interface IToolbeltFacade {
+  sendPopupRoutingNoDialogs(itemName:string, selectedSystemName:string):void
   sendPopupRoutingWpfDialogs(itemName: string, selectedSystemName: string): void
   sendPopupRoutingAction(itemName: any, width: number, height: number): void;
   sendRequest(arg0: string): any;

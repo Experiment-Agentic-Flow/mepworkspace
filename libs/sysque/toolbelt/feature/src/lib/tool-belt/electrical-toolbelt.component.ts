@@ -174,6 +174,12 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
       return;
     }
+    if(item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle')
+    {
+        let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+        this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem);
+        return;
+    }
 
     this.isReportingDialog = item.itemName === 'Reporting';
     this.itemName = item.itemName;
