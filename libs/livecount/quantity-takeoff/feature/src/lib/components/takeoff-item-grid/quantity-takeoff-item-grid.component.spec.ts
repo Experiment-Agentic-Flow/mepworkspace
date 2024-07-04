@@ -331,7 +331,7 @@ describe('TakeoffItemGridComponent', () => {
         origin: OriginType.manual,
         estimateId: '1',
       };
-      component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
+      component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys:[] ,selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
     });
@@ -586,7 +586,7 @@ describe('TakeoffItemGridComponent', () => {
           columnOption: jasmine.createSpy('columnOption'),
         },
       };
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{currentDeselectedRowKeys:[], selectedRowsData: [{ id: '123456' }] });
       let row1 = {
         id: '123456',
         itemDescription: 'desc',
@@ -622,7 +622,7 @@ describe('TakeoffItemGridComponent', () => {
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ currentDeselectedRowKeys:[], selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
@@ -652,7 +652,7 @@ describe('TakeoffItemGridComponent', () => {
       let buttonIsDisabled = true;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ currentDeselectedRowKeys:[], selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeFalsy();
@@ -1309,7 +1309,7 @@ describe('TakeoffItemGridComponent', () => {
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{currentDeselectedRowKeys:[], selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();

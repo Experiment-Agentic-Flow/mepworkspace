@@ -171,7 +171,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
               this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
             );
           }
-          this.onSelectionChanged([]);
+          this.onSelectionChanged({ currentDeselectedRowKeys:[], selectedRowsData: [] });
         });
       });
 
