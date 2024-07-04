@@ -12,7 +12,6 @@ import {
   initializeWireFillList,
   initializeProjectList,
   InitializePanelList,
-  checkPanelSystem,
   getDockableCircuitList,
   updateIsHangerNeeded,
   updateIsClearance,
@@ -405,29 +404,31 @@ describe('SystemPanelFrameFacade', () => {
     });
   });
 
-  it('should call backendService.downloadUnreferencedFamilies and return the result', () => {
+  it('should call backendService.downloadUnreferencedFamilies and return the result', (done) => {
     const system: string = 'testSystem';
     const spy = jest.spyOn(backendServiceMock, 'downloadUnreferencedFamilies').mockReturnValue(of(true));
-
-    const result = facade.downloadUnreferencedFamilies(system);
-
-    expect(spy).toHaveBeenCalled();
-    expect(result).toBe(true);
+  
+    facade.downloadUnreferencedFamilies(system).subscribe(result => {
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(true);
+      done();
+    });
   });
 
-  it('should call backendService.checkIfUnreferencedFamilies and return the result', () => {
+  it('should call backendService.checkIfUnreferencedFamilies and return the result', (done) => {
     const system: string = 'testSystem';
     const spy = jest
       .spyOn(backendServiceMock, 'checkIfUnreferencedFamilies')
       .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
-
-    const result = facade.checkIfUnreferencedFamilies(system);
-
-    expect(spy).toHaveBeenCalled();
-    expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+  
+    facade.checkIfUnreferencedFamilies(system).subscribe(result => {
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      done();
+    });
   });
 
-  it('should send request in backend service when getFittings is called', () => {
+  it('should send request in backend service when getFittings is called', (done) => {
     const result: Item = {
       descriptionInstance: '',
       descriptionType: '',
@@ -484,7 +485,11 @@ describe('SystemPanelFrameFacade', () => {
     const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-    expect(expectedResult).toEqual(mockResult);
+
+    expectedResult.subscribe(actualResult => {
+      expect(actualResult).toEqual(mockResult);
+      done();
+    });
   });
 
   it('should send request to apply panel data', () => {
@@ -517,7 +522,7 @@ describe('SystemPanelFrameFacade', () => {
     );
   });
 
-  it('should check if fitting already exists in destination', () => {
+  it('should check if fitting already exists in destination', (done) => {
     const pastedItemInfo: PastedItemsInfo[] = [
       {
         srcSystemName: 'sourceSystem',
@@ -533,13 +538,16 @@ describe('SystemPanelFrameFacade', () => {
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
-    backendServiceMock.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(fittingStatus);
-
-    const result = facade.checkForDuplicateItems(pastedItemInfo);
-
-    expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
-      pastedItemInfo,
-    ]);
-    expect(result).toEqual(fittingStatus);
+    backendServiceMock.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);
+  
+    const resultObservable = facade.checkForDuplicateItems(pastedItemInfo);
+  
+    resultObservable.subscribe(result => {
+      expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
+        pastedItemInfo,
+      ]);
+      expect(result).toEqual(fittingStatus);
+      done();
+    });
   });
 });

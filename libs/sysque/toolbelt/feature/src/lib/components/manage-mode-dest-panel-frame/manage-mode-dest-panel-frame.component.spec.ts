@@ -1346,8 +1346,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     const spy = jest.spyOn(facade, 'logicToExecuteForCopyCategory');
     const updateStatusSpy = jest.spyOn(component, 'updateStatus');
     const mockFittingsList = [item1, item2];
-
-    facade.getFittings = jest.fn().mockReturnValue(of(mockFittingsList));
+    facade.getFittings = jest.fn().mockReturnValue(of(mockFittingsList));  
     component.executeCopyCategoryLogic(isReplaceAll);
     expect(spy).toHaveBeenCalledWith(isReplaceAll);
     expect(updateStatusSpy).toHaveBeenCalled();
@@ -1386,17 +1385,6 @@ describe('ManageModeDestPanelFrameComponent', () => {
     // Assert
     expect(component.facade.checkForDuplicateItemsInDestForCopyCategory).toHaveBeenCalledWith(component.copiedItemList);
     expect(component.executeCopyCategoryLogic).toHaveBeenCalledWith(result);
-  });
-
-  it('should execute copy category logic', () => {
-    const isReplaceAll = true;
-    const spy1 = jest.spyOn(component.facade, 'logicToExecuteForCopyCategory');
-    const spy2 = jest.spyOn(component, 'updateStatus');
-
-    component.executeCopyCategoryLogic(isReplaceAll);
-
-    expect(spy1).toHaveBeenCalledWith(isReplaceAll);
-    expect(spy2).toHaveBeenCalled();
   });
 
   it('should emit pasteError when validation fails', () => {
