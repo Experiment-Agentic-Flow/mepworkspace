@@ -31,8 +31,8 @@ fdescribe('ImportItemsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         MockModule(DxFileUploaderModule),
         MockModule(DxProgressBarModule),
@@ -445,51 +445,76 @@ fdescribe('ImportItemsComponent', () => {
           file: {},
           hasError: true,
         } as any);
-  
+
         initComponent();
-  
+
         const errorIcon = fixture.debugElement.query(By.directive(SvgIconComponent)).injector.get(SvgIconComponent);
-        const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`)).nativeElement as HTMLDivElement;
-  
+        const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
+          .nativeElement as HTMLDivElement;
+
         expect(errorIcon.src).toEqual('/assets/estimation/images/info-outlined.svg');
         expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorUploading');
       });
-  
+
       it('should NOT show an error icon and message when there is no error', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile$ = of({
           file: {},
           hasError: false,
         } as any);
-  
+
         initComponent();
-  
+
         const errorIcon = fixture.debugElement.query(By.directive(SvgIconComponent));
         const errorText = fixture.debugElement.query(By.css(`[data-test-text='errorText']`));
-  
+
         expect(errorIcon).toBeNull();
         expect(errorText).toBeNull();
       });
-    })
-  });
-
-  describe('Retry Import', () => {
-    fit('should action the import to be retried when the retry button is clicked', () => {
-      const selectedFile = {
-        file: {},
-        hasError: false,
-      } as any;
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of(selectedFile);
-      jest.spyOn(importItemsFacade, 'retryImport');
-      initComponent();
-
-      const retryImportButton = fixture.debugElement.query(
-        By.css(`[data-test-button='retryImport']`)
-      ).nativeElement as HTMLButtonElement;
-      retryImportButton.click();
-
-      expect(importItemsFacade.retryImport).toHaveBeenCalled();
     });
-  })
+
+    describe('Retry Import', () => {
+      const queryRetryButton = () => fixture.debugElement.query(By.css(`[data-test-button='retryImport']`));
+      const generateSelectedFile = (hasError) => {
+        return {
+          file: {},
+          hasError: hasError,
+        } as any;
+      };
+      it('should show the retry button when an error occurs', () => {
+        const selectedFile = generateSelectedFile(true);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        initComponent();
+
+        const retryImportButton = queryRetryButton();
+
+        expect(retryImportButton).not.toBeNull();
+      });
+
+      it('should not show the retry button when no error has occured', () => {
+        const selectedFile = generateSelectedFile(false);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        initComponent();
+
+        const retryImportButton = queryRetryButton();
+
+        expect(retryImportButton).toBeNull();
+      });
+
+      it('should action the import to be retried when the retry button is clicked', () => {
+        const selectedFile = generateSelectedFile(true);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        jest.spyOn(importItemsFacade, 'retryImport');
+        initComponent();
+
+        const retryImportButton = queryRetryButton().nativeElement as HTMLButtonElement;
+        retryImportButton.click();
+
+        expect(importItemsFacade.retryImport).toHaveBeenCalled();
+      });
+    });
+  });
 });
