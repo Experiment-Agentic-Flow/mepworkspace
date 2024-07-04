@@ -319,10 +319,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private onSelectionChanged(e) {
-    if (this.isRowSelected) {
+    if (this.isRowSelected || this.rowDeselected(e)) {
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
       this.selectedRows.next(e.selectedRowsData || []);
     }
+  }
+
+  private rowDeselected(e): boolean {
+    return !this.elementRowSelected && e.currentDeselectedRowKeys.length > 0;
   }
 
   private onContentReady = (event) => {
