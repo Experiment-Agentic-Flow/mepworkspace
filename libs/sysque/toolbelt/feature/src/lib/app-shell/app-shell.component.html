@@ -141,7 +141,7 @@
       ></sysque-progress-bar>
     </div>
   </div>
-  <div *ngIf="isProcessingNoAccess || isProcessingNoActiveDocument || isWorksharingSyncNecessary || isDuplicateTypeNotFound" class="loading-overlay">
+  <div *ngIf="shouldDisplayPopup()" class="loading-overlay">
     <dx-dialog>
       <div class="dialog-content">
         <p class="dialog-title">{{ popupDialogTitle }}</p>
@@ -149,11 +149,7 @@
       </div>
       <div class="button-grid">
         <button class="button-yes-no" 
-          (click)="okClickPopupMessage(
-            isProcessingNoAccess ? 'ProcessingNoAccess' : 
-            isProcessingNoActiveDocument ? 'ProcessingNoActiveDocument' : 
-            isWorksharingSyncNecessary ? 'WorksharingSync' : 'Duplicate'
-          )">OK</button>
+          (click)="okClickPopupMessage(getPopupMessageType())">OK</button>
       </div>
     </dx-dialog>
   </div>
