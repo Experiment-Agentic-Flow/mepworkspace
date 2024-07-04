@@ -46,6 +46,7 @@
           class="theme-input-icon retry-import"
           data-test-button="retryImport"
           (click)="retryImport()"
+          *ngIf="selectedFile?.hasError"
         >
           <i class="modus-icons">refresh</i>
         </button>
