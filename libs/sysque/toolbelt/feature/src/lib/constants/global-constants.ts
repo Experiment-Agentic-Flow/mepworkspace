@@ -365,6 +365,7 @@ export class GlobalConstants {
 
   //Keys for message handler
   public static HandleWpfDialogs = 'HandleWPpfDialogs';
+  public static HandleCommandsWithNoDialogs = 'HandleCommandsWithNoDialogs';
   public static RightClickDrawingCommand = 'OnRightClickDrawingCommand';
   public static DrawingCommand = 'OnDrawingCommand';
   public static CheckCustomContentFamilies = 'CheckIfMissingCustomFamilies';
