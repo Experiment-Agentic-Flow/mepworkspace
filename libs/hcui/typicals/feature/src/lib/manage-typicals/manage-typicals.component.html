@@ -17,6 +17,7 @@
     title="{{ t('typicals.manageTypicals.createNewTypicals') }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding($event)"
+    (onShown)="onShown()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageTypicalsPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -36,9 +37,35 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
+      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <div class="form-group">
+          <label class="theme-input-label theme-input-required-asterisk">{{
+            t('typicals.manageTypicals.typicalsNameLabel')
+          }}</label>
+          <input
+            id="typicalsName"
+            class="theme-input input-with-clearinput-with-clear"
+            [class.invalid]="showWarningForInvalidtypicalsName || invalidtypicalsName"
+            name="typicalsName"
+            formControlName="typicalsName"
+            mepAutoSelect
+            [autoSelect]="shouldSelectNameInput"
+            (keypress)="onTypicalsNameKeyPress($event)"
+            [placeholder]="t('typicals.manageTypicals.typicalsNamePlaceholder')"
+            mepClearButton
+            (clearButtonClicked)="onResetError($event)"
+          />
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidtypicalsName">
+            {{ t('typicals.manageTypicals.typicalsNameRequired') }}
+          </label>
+          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidtypicalsName">
+            {{ t(errorKey) }}
+          </label>
+        </div>
+        <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
 
-      <mep-typical-items></mep-typical-items>
+        <mep-typical-items></mep-typical-items>
+      </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelNewTypicals" (click)="closePopUp()">
@@ -50,6 +77,7 @@
       <button
         class="theme-button-primary"
         id="btnCreateTypicals"
+        form="manageTypicalsForm"
         type="submit"
         [disabled]="isDisabledSaveButton"
         (click)="closePopUp()"
