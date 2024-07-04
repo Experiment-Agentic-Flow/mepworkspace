@@ -56,7 +56,7 @@ describe('AppShellComponent', () => {
     getStorage: jest.fn().mockReturnValue('Please select at least one CableTray.'),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
-    checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
