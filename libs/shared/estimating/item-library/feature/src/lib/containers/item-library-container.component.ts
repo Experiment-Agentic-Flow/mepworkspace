@@ -6,6 +6,8 @@ import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-gri
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -21,9 +23,15 @@ export class ItemLibraryContainerComponent {
   constructor(
     private stateService: StateService,
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
-    private importItemsFacade: ImportItemsFacade
+    private importItemsFacade: ImportItemsFacade,
+    private licenseApi: LicenseApi
   ) {
-    this.stateService.featureMigrateLegacyItems$.pipe(take(1)).subscribe((featureMigrateLegacyItems) => {
+    
+    combineLatest([
+      this.licenseApi.getFeatureFlagStatus('TruEst_DEV_MultipleLaborColumns').pipe(take(1)),
+      this.stateService.featureMigrateLegacyItems$.pipe(take(1))
+    ]).subscribe(([featureMultiLaborColumns, featureMigrateLegacyItems]) => {
+      const a = ''; // Define the variable 'a' with an appropriate value
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
         categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
@@ -31,7 +39,8 @@ export class ItemLibraryContainerComponent {
         listItemOptions: {
           isCreateItemEnabled: signal(true),
           isAddItemEnabled: signal(false),
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
+          columnOptions: featureMultiLaborColumns ?
+           this.itemLibraryGridColumnDefinition.getMultiLaborColumns() : this.itemLibraryGridColumnDefinition.getColumns(),
         },
       });
     });
