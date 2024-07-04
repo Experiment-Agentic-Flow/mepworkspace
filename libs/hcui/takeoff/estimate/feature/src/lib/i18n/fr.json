@@ -62,6 +62,8 @@
     "laborQuantity": "Unité de travail",
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher.",
+     "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
+    "noItemsDescription": "Allez dans l'onglet <b>Favoris</b>, <b>Assemblages</b>, <b>Bibliothèque</b> ou <b>Articles d'estimation</b> pour ajouter des articles.",
     "count": "Compte",
     "length": "Longueur",
     "workBreakdown": "Subdivision",
