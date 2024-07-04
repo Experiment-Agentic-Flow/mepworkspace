@@ -24,11 +24,11 @@ describe('ElectricalSettingsReducer', () => {
   });
 
   it('should handle GetElectricalSystemsInformationSuccess', () => {
-    const electricalInformation = new ElectricalSettingsInformation();
-    electricalInformation.editDeleteAddFitting = true;
-    const action = GetElectricalSystemsInformationSuccess({ electricalInformation: { result: electricalInformation } });
+    const electricalInformation = { result: new ElectricalSettingsInformation() };
+    electricalInformation.result.editDeleteAddFitting = true;
+    const action = GetElectricalSystemsInformationSuccess({ electricalInformation: electricalInformation });
     const result = ElectricalSettingsReducer(state, action);
-    expect(result.electricalInformation).toEqual(electricalInformation);
+    expect(result.electricalInformation).toEqual({ result: electricalInformation.result });
   });
 
   it('should handle GetElectricalShortcutsModifiersInformationSuccess', () => {
@@ -37,7 +37,7 @@ describe('ElectricalSettingsReducer', () => {
     shortcuts.result.shortcutsKeyTwo = ['b'];
     const action = GetElectricalShortcutsModifiersInformationSuccess({ shortcuts: shortcuts });
     const result = ElectricalSettingsReducer(state, action);
-    expect(result.shortcuts).toEqual(shortcuts.result);
+    expect(result.shortcuts).toEqual({ result: shortcuts.result });
   });
 
   it('should handle GetInvalidShortcutsSuccess', () => {

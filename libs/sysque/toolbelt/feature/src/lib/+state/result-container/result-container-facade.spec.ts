@@ -17,6 +17,7 @@ import { DotNetRequestMessageService, ReceiveMessageHandler } from '@mep/web-bro
 import { AddToSystemReceiveController } from '../../receive-controllers/add-to-system-receive-controller';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { AddToSystemReturnCodes } from '../../models/add-to-system-return-codes';
 
 
 describe('ResultContainerFacade', () => {
@@ -232,7 +233,7 @@ describe('ResultContainerFacade', () => {
     const selectedCategory = 'category1';
     const isCustomContent = 'custom1';
 
-    const spy = jest.spyOn(messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(AddToSystemReturnCodes.AlreadyExist));
 
     facade.addToSystem(itemInfo, selectedSystem, selectedCategory, isCustomContent);
 

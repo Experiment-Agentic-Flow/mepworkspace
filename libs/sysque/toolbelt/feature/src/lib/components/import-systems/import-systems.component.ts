@@ -21,7 +21,7 @@ export class ImportSystemsComponent implements OnInit {
   @Output() close = new EventEmitter();
 
   //#region Public members
-  
+
   public componentTitle = GlobalConstants.ImportSystemTitle;
   public alertMessage = GlobalConstants.CheckSystemName;
   public alertType = AlertType.WarningError;
@@ -71,41 +71,47 @@ export class ImportSystemsComponent implements OnInit {
   public ngOnInit(): void {
     this.filePath = this.facade.getLocalStorageForImportSystemsFile();
     this.facade
-  .getAllImportSystems(this.filePath)
-  .pipe(
-    takeUntil(this.closed$),
-    switchMap((response) => {
-      this.systemsList = response;
-      return this.facade.getSystemsFromConfiguration();
-    }),
-    takeUntil(this.closed$)
-  )
-  .subscribe((response) => {
-    this.configurationSystems = response;
-    //Initialize the systems dictionaries and errors
-    this.systemsList.forEach((system) => {
-      this.systemsDictionary[system] = '';
-      this.systemsErrors[system] = '';
-    });
-    this.systemsList
-      .filter((system) => this.configurationSystems ? this.configurationSystems.map((s) => s).includes(system) : false)
-      .forEach((system) => {
-        this.duplicateSystemsDictionary[system] = '';
+      .getAllImportSystems(this.filePath)
+      .pipe(
+        takeUntil(this.closed$),
+        switchMap((response) => {
+          this.systemsList = response;
+          return this.facade.getSystemsFromConfiguration();
+        }),
+        takeUntil(this.closed$)
+      )
+      .subscribe((response) => {
+        this.configurationSystems = response;
+        //Initialize the systems dictionaries and errors
+        this.systemsList.forEach((system) => {
+          this.systemsDictionary[system] = '';
+          this.systemsErrors[system] = '';
+        });
+        this.systemsList
+          .filter((system) =>
+            this.configurationSystems ? this.configurationSystems.map((s) => s).includes(system) : false
+          )
+          .forEach((system) => {
+            this.duplicateSystemsDictionary[system] = '';
+          });
+
+        this.areDuplicates = this.keys(this.duplicateSystemsDictionary).length > 0;
+        this.showAlert = this.areDuplicates;
+
+        //Resize window depending on if existing duplicate systems
+        if (this.areDuplicates) {
+          this.facade.windowResize(this.duplicateDialogHeight, this.duplicateDialogWidth);
+        } else {
+          this.facade.windowResize(this.nonDuplicateDialogHeight, this.nonDuplicateDialogWidth);
+        }
+
+        //Enable Import button if no duplicate systems
+        this.inputCompleted = !this.areDuplicates;
       });
+  }
 
-    this.areDuplicates = this.keys(this.duplicateSystemsDictionary).length > 0;
-    this.showAlert = this.areDuplicates;
-
-    //Resize window depending on if existing duplicate systems
-    if (this.areDuplicates) {
-      this.facade.windowResize(this.duplicateDialogHeight, this.duplicateDialogWidth);
-    } else {
-      this.facade.windowResize(this.nonDuplicateDialogHeight, this.nonDuplicateDialogWidth);
-    }
-
-    //Enable Import button if no duplicate systems
-    this.inputCompleted = !this.areDuplicates;
-  });
+  public setConfigurationSystems(value: string[]): void {
+    this.configurationSystems = value;
   }
 
   /**

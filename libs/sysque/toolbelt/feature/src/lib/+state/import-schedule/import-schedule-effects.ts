@@ -15,8 +15,8 @@ import {
   ImportScheduleClickSuccess,
 } from './import-schedule-actions';
 import { of } from 'rxjs';
-import { CallsService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../../constants/global-constants';
+import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-backend-service';
 
 @Injectable()
 export class ImportScheduleEffects {
