@@ -86,7 +86,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isDuplicateTypeNotFound = false;
   public isWorksharingSyncInProgress = false;
   private readonly closed$ = new Subject<void>();
-  
+
   //#endregion
 
   //#region Processing members
@@ -107,7 +107,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public progressBarBody = '';
   public popupDialogTitle = '';
   public popupDialogBody = '';
-  
+
   //#endregion
 
   constructor(
@@ -141,6 +141,28 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public ngAfterViewInit(): void {
     this.checkIfMissingFamilies();
     this.cd.detectChanges();
+  }
+
+  public shouldDisplayPopup(): boolean {
+    return (
+      this.isProcessingNoAccess || this.isProcessingNoActiveDocument ||
+      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound
+    );
+  }
+
+  public getPopupMessageType(): string {
+    if (this.isProcessingNoAccess) {
+      return 'ProcessingNoAccess';
+    } 
+    if (this.isProcessingNoActiveDocument) {
+      return 'ProcessingNoActiveDocument';
+    } 
+    if (this.isWorksharingSyncNecessary) {
+      return 'SyncNecessary';
+    } 
+    if (this.isDuplicateTypeNotFound) {
+      return 'NoDuplicateType';
+    }
   }
 
   public checkInvalidShortcuts(): void {
@@ -324,8 +346,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.alertMessage = '';
   }
 
-  public okClickPopupMessage(actionType: 'Duplicate' | 'WorksharingSync' | 'ProcessingNoAccess' | 'ProcessingNoActiveDocument'): void {
-    switch (actionType) {
+  public okClickPopupMessage(messageType: string): void {
+    switch (messageType) {
       case 'Duplicate':
         this.worksharingService.setDefaultTypeNotFoundForDuplicate(false);
         break;
@@ -458,24 +480,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
   //#endregion
 
   private initializeSubscriptions(): void {
-    this.worksharingService.worksharingSyncNecessary$.pipe(takeUntil(this.closed$)).subscribe((value) => 
-      this.setPopupDialogTitleAndBody(value, 'SyncNecessary'));
-    
-    this.worksharingService.defaultTypeNotFoundForDuplicate$.pipe(takeUntil(this.closed$)).subscribe((value) =>      
-      this.setPopupDialogTitleAndBody(value, 'NoDuplicateType')
-    );
+    this.worksharingService.worksharingSyncNecessary$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SyncNecessary'));
 
-    this.processingService.processingWorksharingNoAccess$.pipe(takeUntil(this.closed$)).subscribe((value) =>
-      this.setPopupDialogTitleAndBody(value, 'NoAccess')
-    );
+    this.worksharingService.defaultTypeNotFoundForDuplicate$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoDuplicateType'));
 
-    this.processingService.processingNoActiveDocument$.pipe(takeUntil(this.closed$)).subscribe((value) =>      
-      this.setPopupDialogTitleAndBody(value, 'NoActiveDocument')
-    );
+    this.processingService.processingWorksharingNoAccess$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoAccess'));
+
+    this.processingService.processingNoActiveDocument$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoActiveDocument'));
 
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
-      if(value) {
+      if (value) {
         this.progressBarBody = GlobalConstants.WorksharingProgressBody;
         this.progressBarTitle = GlobalConstants.WorksharingProgressTitle;
       } else {
@@ -488,20 +511,21 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
     this.processingService.initializeProcessing$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isProcessingInProgress = value;
-      if(value) {
+      if (value) {
         this.progressBarBody = GlobalConstants.ProcessingStartBody;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
-      
+
       this.cd.detectChanges();
     });
 
     this.processingService.processingCableTrayFittings$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      if(value !== 0) {
-        this.progressBarBody = GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrayFittings;
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrayFittings;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
       } else {
         this.progressBarBody = '';
@@ -512,8 +536,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
 
     this.processingService.processingCableTrays$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      if(value !== 0) {
-        this.progressBarBody = GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrays;
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrays;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
       } else {
         this.progressBarBody = '';
@@ -524,10 +549,13 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
   }
 
-  private setPopupDialogTitleAndBody(value: boolean, type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary'): void {
+  private setPopupDialogTitleAndBody(
+    value: boolean,
+    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary'
+  ): void {
     let titleKey = '';
     let bodyKey = '';
-  
+
     if (value) {
       switch (type) {
         case 'NoAccess':
@@ -542,12 +570,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
           break;
         case 'NoDuplicateType':
           titleKey = 'DuplicationDefaultTypeNotFoundTitle';
-          bodyKey = 'DuplicationDefaultTypeNotFoundBody';          
+          bodyKey = 'DuplicationDefaultTypeNotFoundBody';
           this.isDuplicateTypeNotFound = true;
           break;
         case 'SyncNecessary':
           titleKey = 'WorksharingSyncNecessaryTitle';
-          bodyKey = 'WorksharingSyncNecessaryBody';          
+          bodyKey = 'WorksharingSyncNecessaryBody';
           this.isWorksharingSyncNecessary = true;
           break;
       }
@@ -557,7 +585,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isDuplicateTypeNotFound = false;
       this.isWorksharingSyncNecessary = false;
     }
-  
+
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';
     this.popupDialogBody = value ? GlobalConstants[bodyKey] : '';
     this.cd.detectChanges();
