@@ -128,7 +128,7 @@ describe('AnnotationCommandsEffects', () => {
   });
 
   describe('saveAnnotationGroups$', () => {
-    it('should dispatch saveAnnotationGroups action on AnnotationCommands.saveAnnotationGroups action', () => {
+    it('should dispatch saveAnnotationGroups action from AnnotationCommands', () => {
       const annotationGroupSaveObject = [
         {
           annotationGroup: { user: { id: '', name: '' } },

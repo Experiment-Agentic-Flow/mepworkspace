@@ -7,7 +7,7 @@ import {
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import { SplitWindowDrawingBroadcastActions } from './split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.actions';
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
@@ -51,42 +51,33 @@ export class SplitWindowDrawingFacade {
     );
 
     this.linkLineItemAnnotationFailed$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed)
+      ofType(SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationFailed)
     );
 
-    this.selectedLineItemToBeLinked$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastLinkAnnotation)
-    );
+    this.selectedLineItemToBeLinked$ = this.actions$.pipe(ofType(SplitWindowBroadcastActions.broadcastLinkAnnotation));
 
-    this.deleteTakeoffFailed$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed)
-    );
+    this.deleteTakeoffFailed$ = this.actions$.pipe(ofType(SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed));
 
     this.finishTakeoffFromSplitTakeoff$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff)
+      ofType(SplitWindowBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff)
     );
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
-      ofType(
-        SplitWindowDrawingBroadcastActions.broadcastCountCleared,
-        SplitWindowDrawingBroadcastActions.broadcastLengthCleared
-      )
+      ofType(SplitWindowBroadcastActions.broadcastCountCleared, SplitWindowBroadcastActions.broadcastLengthCleared)
     );
 
-    this.deleteTakeoffCompleted$ = this.actions$.pipe(
-      ofType(SplitWindowActions.deleteTakeoffCompleted)
-    );
+    this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitWindowActions.deleteTakeoffCompleted));
 
     this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId)
+      ofType(SplitWindowBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId)
     );
 
     this.broadcastedSetIsWindowDrawingDisabled$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled)
+      ofType(SplitWindowBroadcastActions.broadcastSetIsWindowDrawingDisabled)
     );
 
     this.broadcastedSetIsWindowDrawingLoaded$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded)
+      ofType(SplitWindowBroadcastActions.broadcastSetIsWindowDrawingLoaded)
     );
   }
 

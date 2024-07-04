@@ -3,7 +3,7 @@ import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estima
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import { SplitWindowActions } from '../../split-window-drawing.actions';
-import { SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 @Injectable()
 export class SplitWindowDrawingDeleteOrchestratorEffects {
@@ -20,7 +20,7 @@ export class SplitWindowDrawingDeleteOrchestratorEffects {
 
   broadcastDeleteTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffSuccess),
+      ofType(SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess),
       map((action) => {
         return AnnotationCommands.syncDeletedAnnotationGroup(action.annotationGroupId);
       })

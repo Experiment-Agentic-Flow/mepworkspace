@@ -169,7 +169,7 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   props<{ annotationGroupId: string }>()
 );
 
-export const SplitWindowDrawingBroadcastActions = {
+export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
   broadcastLinkLineItemAnnotation,
@@ -202,5 +202,5 @@ export const SplitWindowDrawingBroadcastActions = {
   broadcastTakeoffCreated,
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
-  broadcastDeleteTakeoffSuccess
+  broadcastDeleteTakeoffSuccess,
 };

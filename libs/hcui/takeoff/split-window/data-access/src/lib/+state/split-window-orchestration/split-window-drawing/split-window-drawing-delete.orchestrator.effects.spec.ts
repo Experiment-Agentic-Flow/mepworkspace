@@ -4,7 +4,7 @@ import { SplitWindowDrawingDeleteOrchestratorEffects } from './split-window-draw
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { SplitWindowActions } from '../../split-window-drawing.actions';
-import { SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
   let actions$;
@@ -35,7 +35,7 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
   describe('broadcastDeleteTakeoffSuccess$', () => {
     it('should call syncDeletedAnnotationGroup from AnnotationCommands', () => {
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffSuccess({
+        a: SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
           annotationGroupId: 'annotationGroupId1',
         }),
       });

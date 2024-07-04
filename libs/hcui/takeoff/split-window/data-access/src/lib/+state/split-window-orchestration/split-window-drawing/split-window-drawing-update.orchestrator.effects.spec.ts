@@ -8,7 +8,7 @@ import {
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
-import * as SplitPrimaryDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './split-window-drawing-update.orchestrator.effects';
 
 describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
@@ -30,7 +30,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
   describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
     it('should call GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action ', () => {
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
+        a: SplitWindowBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
           itemIds: [],
           annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
         }),
@@ -71,7 +71,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
       ] as AnnotationGroupSaveObject[];
 
       actions$ = hot('a', {
-        a: SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups(payload),
+        a: SplitWindowBroadcastActions.broadcastSaveAnnotationGroups(payload),
       });
 
       const expected = hot('a', {
