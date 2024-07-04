@@ -38,11 +38,11 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.file).toEqual(file);
     });
 
-    it('should set file progress value to 0 when starting the import', () => {
+    it('should set file progress value to 1 when starting the import', () => {
       const file = new File([''], 'filename');
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
 
-      expect(result.selectedFile.progressValue).toEqual(0);
+      expect(result.selectedFile.progressValue).toEqual(1);
     });
 
     it('should set file estimating time remaining value to undefined when starting the import', () => {
@@ -50,6 +50,22 @@ describe('Import Item Reduced', () => {
       const result = importItemsReducer({ ...state }, ImportItemsActions.startImport({ file }));
 
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
+    });
+  });
+
+  describe('awaitingFileUpload', () => {
+    it('should set progress value to 3 when the upload URL has been generated', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            progressValue: 0,
+          } as any,
+        },
+        ImportItemsActions.awaitingFileUpload()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(3);
     });
   });
 
@@ -95,7 +111,7 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('uploadFileCompleted', () => {
+  describe('fileUploadCompleted', () => {
     it('should set file progress value to 100 when file upload is completed', () => {
       const result = importItemsReducer(
         {
@@ -115,6 +131,71 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.progressValue).toEqual(0);
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileUploadCompleted);
+    });
+  });
+
+  describe('fileExtractionInProgress', () => {
+    it('should set file progress value to 15 when file extraction is in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileExtractionInProgress()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionInProgress);
+    });
+  });
+
+  describe('collectionExtracted', () => {
+    it('should increase file progress value when collection extracted from file', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.collectionExtracted()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+    });
+  });
+
+  describe('fileExtractionCompleted', () => {
+    it('should increase file progress value when file extraction completed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+          },
+        },
+        ImportItemsActions.fileExtractionCompleted()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
   });
 
