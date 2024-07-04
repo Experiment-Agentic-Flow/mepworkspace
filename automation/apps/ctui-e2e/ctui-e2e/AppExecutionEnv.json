@@ -1,7 +1,7 @@
 {
-  "ExecutionEnvironment": "appsettings.dev.json",
+  "ExecutionEnvironment": "appsettings.stg.json",
   "UseAzureAppConfig": true,
-  "AzureAppConfigEnvironment": "dev",
+  "AzureAppConfigEnvironment": "stg",
   "AzureAppConfigDomains": [
     "Estimating"
   ],
