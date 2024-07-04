@@ -59,10 +59,10 @@ describe('SystemPanelFrameComponent', () => {
   facade.notifyGetDockablePanelListAction = jest.fn();
   facade.selectDockablePanelList = jest.fn().mockReturnValue(of([]));
   facade.updateSystemList = jest.fn();
-  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download);
-  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
-  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Error);
-  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.NoRootPath);
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NotDownload));
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
+  facade.checkIfUnreferencedFamilies = jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.NoRootPath));
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(true);
   facade.downloadUnreferencedFamilies = jest.fn().mockReturnValue(false);
   facade.getFittings = jest.fn().mockReturnValue(of([]));
@@ -222,7 +222,7 @@ describe('SystemPanelFrameComponent', () => {
     expect(component.menuItems[2].disabled).toBe(false);
   });
 
-  it('should handle category changes and update local storage', () => {
+  it('should handle category changes and update local storage', (done) => { // Use done callback for async handling
     const event = { value: 'test' };
     const notifyGetFittingsListActionSpy = jest.spyOn(facade, 'notifyGetFittingsListAction');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
@@ -231,7 +231,14 @@ describe('SystemPanelFrameComponent', () => {
     component.onCategoryChanged(event);
 
     expect(component.dockedState.selectedCategory).toBe('test');
-    expect(component.fittingList$).toEqual(of([]));
+
+    component.fittingList$.subscribe({
+        next: (value) => {
+            expect(value).toEqual([]);
+            done();
+        },
+        error: done
+    });
     expect(notifyGetFittingsListActionSpy).toHaveBeenCalledWith(component.dockedState.selectedSystem, event.value);
     expect(updateLocalStorageSpy).toHaveBeenCalledWith(
       GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
