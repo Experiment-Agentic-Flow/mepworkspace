@@ -4,7 +4,7 @@ import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-acce
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
@@ -51,7 +51,8 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
   );
 
   //the link annotation success action from main application will be intercepted here
-  //and broadcast command action in annotations to split window drawing if we are in split mode
+  //and broadcast an action to split window drawing if we are in split mode
+  //the broadcast action will be mapped with a command action from annotations
   //this is because the split window drawing is detached from the main application
   //and we need to update/sync the annotations' state in the split window drawing
   linkLineItemAnnotationSuccess$ = createEffect(
@@ -88,9 +89,11 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     { dispatch: false }
   );
 
-  //the unlink annotation action from main application will be intercepted here and broadcast an action to the split window drawing application if we are in split mode
+  //the unlink annotation action from main application will be intercepted here
+  //and broadcast an action to the split window drawing application if we are in split mode
   //this is because the split window drawing is detached from the main application
-  //and we need to unlink the annotation in the split window drawing (update annotations state in the split window drawing application)
+  //and we need to unlink the annotation in the split window drawing (update annotations
+  //state in the split window drawing application by using an annotation command)
   unlinkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(

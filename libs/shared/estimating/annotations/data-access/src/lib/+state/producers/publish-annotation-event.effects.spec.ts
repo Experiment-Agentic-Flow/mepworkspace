@@ -4,18 +4,18 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
 import * as AnnotationsActions from '../annotations.actions';
-import { PublishEventEffects } from './publish-event.effects';
+import { PublishAnnotationEventEffects } from './publish-annotation-event.effects';
 
-describe('PublishEventEffects', () => {
+describe('PublishAnnotationEventEffects', () => {
   let actions$: Observable<any>;
-  let effects: PublishEventEffects;
+  let effects: PublishAnnotationEventEffects;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PublishEventEffects, provideMockActions(() => actions$)],
+      providers: [PublishAnnotationEventEffects, provideMockActions(() => actions$)],
     });
 
-    effects = TestBed.inject(PublishEventEffects);
+    effects = TestBed.inject(PublishAnnotationEventEffects);
   });
 
   it('should be created', () => {
@@ -28,8 +28,8 @@ describe('PublishEventEffects', () => {
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationClonedAndUnlinked() });
 
-      const publishEventEffects = TestBed.inject(PublishEventEffects);
-      expect(publishEventEffects.annotationClonedAndUnlinked$).toBeObservable(expectedAction);
+      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventEffects);
+      expect(publishAnnotationEventEffects.annotationClonedAndUnlinked$).toBeObservable(expectedAction);
     });
   });
 
@@ -40,32 +40,29 @@ describe('PublishEventEffects', () => {
         annotationGroupId: 'annotationGroupId1',
         itemDescription: 'itemDescription',
       };
-      actions$ = hot('a', { a: AnnotationCommands.syncLinkedAnnotationGroup(
-        linkItem.estimateLineItemId,
-        linkItem.annotationGroupId,
-        linkItem.itemDescription
-      ) });
+      actions$ = hot('a', {
+        a: AnnotationCommands.syncLinkedAnnotationGroup(
+          linkItem.estimateLineItemId,
+          linkItem.annotationGroupId,
+          linkItem.itemDescription
+        ),
+      });
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupLinked() });
 
-      const publishEventEffects = TestBed.inject(PublishEventEffects);
-      expect(publishEventEffects.syncAnnotationGroupLinked$).toBeObservable(expectedAction);
+      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventEffects);
+      expect(publishAnnotationEventEffects.syncAnnotationGroupLinked$).toBeObservable(expectedAction);
     });
   });
 
   describe('syncDeletedAnnotationGroup$', () => {
     it('should dispatch AnnotationEvents.annotationGroupDeleted action', () => {
-     
-      actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroup(
-        'deletedAnnotationGroupId1'
-      ) });
+      actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroup('deletedAnnotationGroupId1') });
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupDeleted() });
 
-      const publishEventEffects = TestBed.inject(PublishEventEffects);
-      expect(publishEventEffects.syncDeletedAnnotationGroup$).toBeObservable(expectedAction);
+      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventEffects);
+      expect(publishAnnotationEventEffects.syncDeletedAnnotationGroup$).toBeObservable(expectedAction);
     });
   });
-
-
 });

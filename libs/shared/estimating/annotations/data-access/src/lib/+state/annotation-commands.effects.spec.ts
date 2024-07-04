@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import {  
+  AnnotationGroupSaveObject,
+  CrudOperation,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -11,11 +15,12 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AnnotationsBroadcastEffects } from './annotations-broadcast.effects';
+import { AnnotationCommandsEffects } from './annotation-commands.effects';
+import * as AnnotationActions from './annotations.actions';
 
-describe('AnnotationsBroadcastEffects', () => {
+describe('AnnotationCommandsEffects', () => {
   let actions$: Observable<Action>;
-  let effects: AnnotationsBroadcastEffects;
+  let effects: AnnotationCommandsEffects;
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
@@ -44,7 +49,7 @@ describe('AnnotationsBroadcastEffects', () => {
         }),
       ],
       providers: [
-        AnnotationsBroadcastEffects,
+        AnnotationCommandsEffects,
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
@@ -53,7 +58,7 @@ describe('AnnotationsBroadcastEffects', () => {
         provideMockActions(() => actions$),
       ],
     });
-    effects = TestBed.inject(AnnotationsBroadcastEffects);
+    effects = TestBed.inject(AnnotationCommandsEffects);
   });
 
   it('should be created', () => {
@@ -93,7 +98,7 @@ describe('AnnotationsBroadcastEffects', () => {
         ),
       });
 
-      effects.broadcastedLinkAnnotationSuccess$.subscribe();
+      effects.syncLinkedAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
@@ -114,11 +119,36 @@ describe('AnnotationsBroadcastEffects', () => {
         a: AnnotationCommands.syncUnlinkedAnnotationGroup(unlinkTakeoffIds),
       });
 
-      effects.broadcastedUnlinkAnnotationSuccess$.subscribe();
+      effects.syncUnlinkedAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('saveAnnotationGroups$', () => {
+    it('should dispatch saveAnnotationGroups action on AnnotationCommands.saveAnnotationGroups action', () => {
+      const annotationGroupSaveObject = [
+        {
+          annotationGroup: { user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+        },
+        {
+          annotationGroup: { user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[];
+
+      actions$ = hot('a', {
+        a: AnnotationCommands.saveAnnotationGroups(annotationGroupSaveObject),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationActions.saveAnnotationGroups(annotationGroupSaveObject),
+      });
+
+      expect(effects.saveAnnotationGroups$).toBeObservable(expected);
     });
   });
 });

@@ -7,8 +7,8 @@ import {
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
-import * as SplitWindowDrawingBroadcastedActions from './split-window-drawing-broadcast.actions';
-import * as SplitWindowDrawingActions from './split-window-drawing.actions';
+import { SplitWindowDrawingBroadcastActions } from './split-window-drawing-broadcast.actions';
+import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
 
@@ -47,57 +47,59 @@ export class SplitWindowDrawingFacade {
 
   constructor(private store: Store<WindowDrawingPartialState>, private actions$: Actions) {
     this.linkLineItemAnnotationCompleted$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingActions.linkLineItemAnnotationCompleted)
+      ofType(SplitWindowActions.linkLineItemAnnotationCompleted)
     );
 
     this.linkLineItemAnnotationFailed$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastedActions.broadcastLinkLineItemAnnotationFailed)
+      ofType(SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed)
     );
 
     this.selectedLineItemToBeLinked$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastedActions.broadcastLinkAnnotation)
+      ofType(SplitWindowDrawingBroadcastActions.broadcastLinkAnnotation)
     );
 
     this.deleteTakeoffFailed$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastedActions.broadcastDeleteTakeoffFailed)
+      ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed)
     );
 
     this.finishTakeoffFromSplitTakeoff$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastedActions.broadcastFinishTakeoffFromSplitTakeoff)
+      ofType(SplitWindowDrawingBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff)
     );
 
     this.takeoffQuantityCleared$ = this.actions$.pipe(
       ofType(
-        SplitWindowDrawingBroadcastedActions.broadcastCountCleared,
-        SplitWindowDrawingBroadcastedActions.broadcastLengthCleared
+        SplitWindowDrawingBroadcastActions.broadcastCountCleared,
+        SplitWindowDrawingBroadcastActions.broadcastLengthCleared
       )
     );
 
-    this.deleteTakeoffCompleted$ = this.actions$.pipe(ofType(SplitWindowDrawingActions.deleteTakeoffCompleted));
+    this.deleteTakeoffCompleted$ = this.actions$.pipe(
+      ofType(SplitWindowActions.deleteTakeoffCompleted)
+    );
 
     this.broadcastedSelectAnnotationByEstimateLineItemId$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastedActions.broadcastSelectAnnotationByEstimateLineItemId)
+      ofType(SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId)
     );
 
     this.broadcastedSetIsWindowDrawingDisabled$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastedActions.broadcastSetIsWindowDrawingDisabled)
+      ofType(SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled)
     );
 
     this.broadcastedSetIsWindowDrawingLoaded$ = this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastedActions.broadcastSetIsWindowDrawingLoaded)
+      ofType(SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded)
     );
   }
 
   splitWindowDrawing() {
-    this.store.dispatch(SplitWindowDrawingActions.splitWindowDrawing());
+    this.store.dispatch(SplitWindowActions.splitWindowDrawing());
   }
 
   combineWindowDrawing() {
-    this.store.dispatch(SplitWindowDrawingActions.combineWindowDrawing());
+    this.store.dispatch(SplitWindowActions.combineWindowDrawing());
   }
 
   setIsWindowDrawingDetached() {
-    this.store.dispatch(SplitWindowDrawingActions.setIsWindowDrawingDetached());
+    this.store.dispatch(SplitWindowActions.setIsWindowDrawingDetached());
   }
 
   linkLineItemAnnotation(linkItem: {
@@ -109,17 +111,15 @@ export class SplitWindowDrawingFacade {
     itemDescription: string;
     annotationSourceName: string;
   }) {
-    this.store.dispatch(SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem }));
+    this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }
 
   updateScale(drawingId: string, scaleMultiplier: number) {
-    this.store.dispatch(SplitWindowDrawingActions.updateScale({ drawingId, scaleMultiplier }));
+    this.store.dispatch(SplitWindowActions.updateScale({ drawingId, scaleMultiplier }));
   }
 
   startDeleteTakeoff(estimateLineItemId: string, annotationGroupId: string, estimateId: string) {
-    this.store.dispatch(
-      SplitWindowDrawingActions.startDeleteTakeoff({ estimateLineItemId, annotationGroupId, estimateId })
-    );
+    this.store.dispatch(SplitWindowActions.startDeleteTakeoff({ estimateLineItemId, annotationGroupId, estimateId }));
   }
 
   updateLineItemByChangingAnnotationGroup(
@@ -130,46 +130,44 @@ export class SplitWindowDrawingFacade {
       countedLength: number;
     }
   ) {
-    this.store.dispatch(
-      SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails })
-    );
+    this.store.dispatch(SplitWindowActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails }));
   }
 
   commitTakeoff() {
-    this.store.dispatch(SplitWindowDrawingActions.commitTakeoff());
+    this.store.dispatch(SplitWindowActions.commitTakeoff());
   }
 
   cancelTakeoff() {
-    this.store.dispatch(SplitWindowDrawingActions.cancelTakeoff());
+    this.store.dispatch(SplitWindowActions.cancelTakeoff());
   }
 
   setCurrentAnnotationGroup(currentAnnotation: AnnotationGroup) {
-    this.store.dispatch(SplitWindowDrawingActions.setCurrentAnnotationGroup({ currentAnnotation }));
+    this.store.dispatch(SplitWindowActions.setCurrentAnnotationGroup({ currentAnnotation }));
   }
 
   cancelLinkAnnotation() {
-    this.store.dispatch(SplitWindowDrawingActions.cancelLinkAnnotation());
+    this.store.dispatch(SplitWindowActions.cancelLinkAnnotation());
   }
 
   toggleTakeoff(toggleTakeoff: boolean) {
-    this.store.dispatch(SplitWindowDrawingActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
+    this.store.dispatch(SplitWindowActions.toggleTakeoffOnDrawingCompare({ toggleTakeoff }));
   }
 
   saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]) {
-    this.store.dispatch(SplitWindowDrawingActions.saveAnnotationGroups(annotationGroups));
+    this.store.dispatch(SplitWindowActions.saveAnnotationGroups(annotationGroups));
   }
 
   setIsWindowDrawingLoaded(isWindowDrawingLoaded: boolean) {
-    this.store.dispatch(SplitWindowDrawingActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded }));
+    this.store.dispatch(SplitWindowActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded }));
   }
 
   setIsWindowDrawingDisabled(isWindowDrawingDisabled: boolean) {
-    this.store.dispatch(SplitWindowDrawingActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled }));
+    this.store.dispatch(SplitWindowActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled }));
   }
 
   selectAnnotationByEstimateLineItemId(selectedLineItemId: string) {
     this.store.dispatch(
-      SplitWindowDrawingActions.selectAnnotationByEstimateLineItemId({
+      SplitWindowActions.selectAnnotationByEstimateLineItemId({
         selectedLineItemId,
       })
     );

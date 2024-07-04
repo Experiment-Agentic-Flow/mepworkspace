@@ -4,13 +4,10 @@ export const annotationClonedAndUnlinked = createAction('[Annotations API] Annot
 
 export const annotationGroupLinked = createAction('[Annotations API] Annotation Group Linked');
 
-export const annotationGroupDeleted = createAction(
-  '[Annotations API] Annotation Group Deleted'
-);
-
+export const annotationGroupDeleted = createAction('[Annotations API] Annotation Group Deleted');
 
 export const AnnotationEvents = {
   annotationClonedAndUnlinked,
   annotationGroupLinked,
-  annotationGroupDeleted
+  annotationGroupDeleted,
 };

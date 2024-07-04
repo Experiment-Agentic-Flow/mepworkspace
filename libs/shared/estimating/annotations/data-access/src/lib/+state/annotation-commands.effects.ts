@@ -7,7 +7,7 @@ import { map } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 
 @Injectable()
-export class AnnotationsBroadcastEffects {
+export class AnnotationCommandsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private translocoService: TranslocoService,
@@ -27,7 +27,7 @@ export class AnnotationsBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastedLinkAnnotationSuccess$ = createEffect(
+  syncLinkedAnnotationGroup$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(AnnotationCommands.syncLinkedAnnotationGroup),
@@ -40,7 +40,7 @@ export class AnnotationsBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastedUnlinkAnnotationSuccess$ = createEffect(
+  syncUnlinkedAnnotationGroup$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(AnnotationCommands.syncUnlinkedAnnotationGroup),
@@ -52,4 +52,13 @@ export class AnnotationsBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  saveAnnotationGroups$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AnnotationCommands.saveAnnotationGroups),
+      map((action) => {
+        return AnnotationActions.saveAnnotationGroups(action.payload);
+      })
+    );
+  });
 }
