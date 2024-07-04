@@ -34,7 +34,7 @@ import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quanti
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     TypicalsWorkBreakdownQuantityComponent,
-    TypicalItemsComponent
+    TypicalItemsComponent,
   ],
   providers: [
     {
@@ -59,6 +59,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
+  shouldSelectNameInput: boolean;
 
   constructor(private router: Router) {}
 
@@ -75,6 +76,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
+    this.shouldSelectNameInput = false;
 
     //remove outlet route
     const outlets = {};
@@ -89,5 +91,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   onPopupHiding() {
     this.closePopUp();
     this.errorKey = null;
+  }
+
+  onShown() {
+    this.shouldSelectNameInput = true;
   }
 }
