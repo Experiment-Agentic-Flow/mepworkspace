@@ -2,13 +2,12 @@ import { Injectable } from '@angular/core';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
@@ -169,7 +168,6 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  //toDo find a better place for this; it's not related to takeoff
   takeoffCreated$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -181,7 +179,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
             SplitWindowDrawingBroadcastActions.broadcastTakeoffCreated({
               annotationGroup: action.takeoffInformation.annotationGroup,
             })
-          );          
+          );
         })
       ),
     { dispatch: false }

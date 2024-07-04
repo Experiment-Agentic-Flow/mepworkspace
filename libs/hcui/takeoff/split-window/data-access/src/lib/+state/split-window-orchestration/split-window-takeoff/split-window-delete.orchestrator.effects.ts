@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -48,7 +47,6 @@ export class SplitWindowDeleteOrchestratorEffects {
     { dispatch: false }
   );
 
- 
   deleteTakeoffSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -63,9 +61,6 @@ export class SplitWindowDeleteOrchestratorEffects {
               annotationGroupId: action.deleteInformation.annotationGroupId,
             })
           );
-          // this.broadcastService.publish(
-          //   AnnotationCommands.syncDeletedAnnotationGroup(action.deleteInformation.annotationGroupId)
-          // );
         })
       ),
     { dispatch: false }

@@ -146,7 +146,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('linkLineItemAnnotationSuccess$', () => {
-    it('should publish syncLinkedAnnotationGroup via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish broadcastLinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const linkInformation = {
@@ -172,7 +172,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       );
     });
 
-    it(`should NOT publish syncLinkedAnnotationGroup via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish broadcastLinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const linkInformation = {
@@ -194,7 +194,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('unlinkAnnotationSuccess$', () => {
-    it('should publish AnnotationCommands.syncUnlinkedAnnotationGroup via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish broadcastUnlinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const estimateLineItemId = 'estimateLineItemId';
@@ -213,7 +213,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       );
     });
 
-    it(`should NOT publish AnnotationCommands.syncUnlinkedAnnotationGroup via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish broadcastUnlinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const estimateLineItemId = 'estimateLineItemId';

@@ -265,7 +265,7 @@ export class AnnotationsEffects {
 
   saveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.saveAnnotationGroups, AnnotationCommands.saveAnnotationGroups),
+      ofType(AnnotationActions.saveAnnotationGroups),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
       concatMap(([action, userId, userName]) => {
         // Known issue: if the payload includes pending annotation groups they will be sent to the server instead of
