@@ -21,6 +21,9 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
         unitPrice: 0.0,
         priceQuantity: 1,
         laborHours: 0.0,
+        //TODOMMAR : move under TruEst_DEV_MultipleLaborColumns feature flag 
+        labor2Hours: 0.0,
+        labor3Hours: 0.0,
         laborQuantity: 1,
         measureType: 'count',
       },
