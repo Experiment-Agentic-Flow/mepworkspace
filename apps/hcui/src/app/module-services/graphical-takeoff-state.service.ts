@@ -82,14 +82,6 @@ export class GraphicalTakeoffStateService extends StateService {
     return this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
   }
 
-  createTakeoffHubConnection(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
-  }
-
-  disconnectTakeoffHub(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
-  }
-
   notifyActiveAnnotationsUpdated() {
     this.notifyDetachedWindowService.notifyActiveAnnotationsUpdated();
   }

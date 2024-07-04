@@ -13,12 +13,12 @@ import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade
 })
 export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
 
-  constructor(private takeoffOrchestratorFacade: TakeoffOrchestratorFacade) {
-  }
+  constructor(private takeoffOrchestratorFacade: TakeoffOrchestratorFacade) { }
 
   createTakeoffHubConnection(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
   }
+
   disconnectTakeoffHub(estimateId: string, userId: string) {
     this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
