@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   AnnotationPropertiesToUpdate,

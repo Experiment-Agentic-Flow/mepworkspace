@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import { SplitWindowActions } from '../../split-window-drawing.actions';
-import { SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { AnnotationEvents, AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
@@ -22,7 +22,7 @@ export class SplitWindowDrawingLinkUnlinkOrchestratorEffects {
 
   unlinkLineItemAnnotationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess),
+      ofType(SplitWindowBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess),
       map((action) => {
         return AnnotationCommands.syncUnlinkedAnnotationGroup([{ takeoffId: action.estimateLineItemId }]);
       })
@@ -31,7 +31,7 @@ export class SplitWindowDrawingLinkUnlinkOrchestratorEffects {
 
   broadcastLinkLineItemAnnotationSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationSuccess),
+      ofType(SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess),
       map((action) => {
         return AnnotationCommands.syncLinkedAnnotationGroup(
           action.estimateLineItemId,

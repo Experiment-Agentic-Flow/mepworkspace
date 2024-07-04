@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
@@ -9,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
-import { SplitWindowDrawingBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
 
@@ -60,7 +59,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
+        a: SplitWindowBroadcastActions.broadcastStartDeleteTakeoff({
           estimateLineItemId: 'estimateLineItemId1',
           annotationGroupId: 'annotationGroupId1',
           estimateId: 'estimateId1',
@@ -80,7 +79,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       const annotationGroupId = 'annotationGroupId1';
 
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId }),
+        a: SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId }),
       });
 
       const expected = hot('a', {
@@ -95,7 +94,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       const args = 'estimateTakeoff.deleteItem.failureDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(message);
       actions$ = hot('-a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
+        a: SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({ annotationGroupId: 'annotationGroupId' }),
       });
 
       effects.broadcastDeleteTakeoffFailure$.subscribe();
@@ -121,7 +120,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledWith(
-        SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffSuccess({
+        SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
           annotationGroupId: deletedAnnotationGroupId,
         })
       );
@@ -168,7 +167,7 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastDeleteTakeoffFailed({
+        SplitWindowBroadcastActions.broadcastDeleteTakeoffFailed({
           annotationGroupId: deleteErrorInformation.annotationGroupId,
         })
       );
