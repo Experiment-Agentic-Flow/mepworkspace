@@ -317,13 +317,17 @@ export class NotificationsHandler {
   }
 
   private updateJob(id: string, name: string, systemOfMeasurement: string, industry: string) {
-   this.estimatesFacade.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
-      const estimate = cloneDeep(selectedEstimate);
-      const measurementSystem =
-        systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
-      const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
+    this.estimatesFacade.selectedEstimate$
+      .pipe(
+        filter((selectedEstimate) => selectedEstimate?.id === id),
+        take(1)
+      )
+      .subscribe((selectedEstimate) => {
+        const estimate = cloneDeep(selectedEstimate);
+        const measurementSystem =
+          systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+        const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
 
-      if (estimate) {
         const anyChanges =
           estimate.name !== name ||
           estimate.industry !== industryEnum ||
@@ -336,10 +340,7 @@ export class NotificationsHandler {
 
           this.estimatesFacade.editEstimate(estimate);
         }
-      } else {
-        this.estimatesFacade.updateMeasurementAndIndustry(id, measurementSystem, industryEnum);
-      }
-    });
+      });
   }
 
   private setOrCreateActiveLayer(layerName: string) {
