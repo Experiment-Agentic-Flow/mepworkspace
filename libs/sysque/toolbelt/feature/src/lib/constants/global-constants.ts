@@ -692,6 +692,32 @@ export class GlobalConstants {
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
 
+  //#region Convert Options Dialog
+
+  public static ConvertSystemBody = 'The object data will migrate to:';
+  public static RetainTheExistingObjectData = 'Retain the following existing object data';
+  public static AlertNameConvertSystem = 'Caution1'
+  public static IgnoreMessageForSysQueSession = 'Ignore this message for this SysQue session';
+  public static ServiceTypeNameAndColor = 'Service Type Name and Color';
+  public static ConduitIdNumberAndFilter = 'Conduit ID, Conduit Number, and Conduit Filter';
+  public static ValuesOfSharedProjectParameters = 'Values of shared project parameters';
+  public static FittingsDoNotSupportConvertSystem = 'Some Fittings do not support Convert System functionality.';
+  public static SelectAtLeastOneFabConduit = 'Please Select at least one FabConduit.';
+  public static FabConduitTypeRequired = 'FabConduit Type Required.';
+  public static FabConduitTypeNotAvailable = 'This Fab Conduit Type is not Available.';
+  public static SelectAtLeastOneCableTray = 'Please select at least one CableTray.';
+  public static CableTrayTypeRequired = 'CableTray Type Required.';
+  public static CableTrayTypeNotAvailable = 'This CableTray Type is not Available.';
+  public static CableTraySizeNotFound = 'CableTray Size not found for the Selected System.';
+  public static WarningToAvoidLossOfCustomData = 'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
+  public static PleaseSelectAtLeastOneSystem = 'Please Select at least one System.';
+  public static SelectedStructureDoesNotSupport = 'Selected structure does not support.';
+  public static AlignedCouplingButton = 'Aligned';
+  public static OptimizedCouplingButton = 'Optimized';
+  public static SelectCouplingAlignment = 'Select Coupling Alignment'
+
+  //#endregion
+
   //#region Import System(s) Dialog
 
   public static ImportSystemTitle = 'Import System(s)';

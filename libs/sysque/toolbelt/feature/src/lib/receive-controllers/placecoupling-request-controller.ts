@@ -1,5 +1,5 @@
 import { LocalStorageService } from "@hcworkspace/sysque/toolbelt/utils";
-import { ConvertOptionReturnCodes } from "../models/placecoupling-return-codes";
+import { ConvertOptionReturnCodes } from "../models/place-coupling-return-codes";
 import { GlobalConstants } from "../constants/global-constants";
 
 export class PlaceCouplingReceiveController {
