@@ -34,6 +34,7 @@ describe('Import Item Selectors', () => {
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
+        hasError: false
       };
       featureState.selectedFile = selectedFile;
       const result = getSelectedFile(storeState);
@@ -51,6 +52,7 @@ describe('Import Item Selectors', () => {
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
         importStatus: ImportItemsStatus.fileUploadCompleted,
+        hasError: false
       };
       featureState.selectedFile = selectedFile;
       const result = getImportStatus(storeState);

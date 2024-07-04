@@ -5,6 +5,7 @@ import {
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { getDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { Observable, map } from 'rxjs';
 
 @Component({
@@ -19,8 +20,8 @@ export class ImportItemsComponent {
   selectedFile: UploadFile;
   importStatusMessageKey$: Observable<string>;
   invalidFileFormat = false;
-
   constructor(private importItemFacade: ImportItemsFacade) {
+
     this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
       this.selectedFile = file;
     });
@@ -55,5 +56,9 @@ export class ImportItemsComponent {
 
   cancelFileUpload() {
     this.importItemFacade.fileUploadCancelled();
+  }
+  
+  retryImport() {
+    this.importItemFacade.retryImport();
   }
 }
