@@ -66,6 +66,13 @@ const reducer = createReducer(
     };
   }),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
+    if(state.selectedFile.importStatus >= ImportItemsStatus.fileUploadCompleted) {
+      // We're in processing phase, ignore any progress delayed progress changes
+      // This scenario occurs when on a slow network connection. The file gets uploaded and we recieve a signalR message
+      // from the service that we have consumed the file and then the local azure client provides a final progress change event.
+      return state;
+    }
+
     return {
       ...state,
       selectedFile: {
@@ -83,19 +90,38 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: 0, // reset progress to 0
+      progressValue: 100,
       estimatedTimeRemaining: undefined,
       importStatus: ImportItemsStatus.fileUploadCompleted,
+    },
+  })),
+  on(ImportItemsActions.fileUploadFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      hasError: true
     },
   })),
   on(ImportItemsActions.fileExtractionInProgress, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: 5,
+      progressValue: 0,
       importStatus: ImportItemsStatus.fileExtractionInProgress,
     },
   })),
+  on(ImportItemsActions.importHubConnectionLost, (state) => {
+    if(state.selectedFile.importStatus >= ImportItemsStatus.fileUploadCompleted) {
+      // We're in processing phase no need to error, we can wait for connection to be restored
+      return state;
+    }
+    return {
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      hasError: true
+    },
+  }}),
   on(ImportItemsActions.collectionExtracted, (state) => ({
     ...state,
     selectedFile: {
