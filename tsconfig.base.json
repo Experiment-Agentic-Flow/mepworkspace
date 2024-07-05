@@ -249,6 +249,7 @@
       "@hcworkspace/shared-platform-mep-authenticate-feature": [
         "libs/shared/platform/mep-authenticate/feature/src/index.ts"
       ],
+      "@hcworkspace/shared-platform-mep-authenticate-tokens": ["libs/shared/platform/mep-authenticate/tokens.ts"],
       "@hcworkspace/shared-platform-mep-contacts-data-access": [
         "libs/shared/platform/mep-contacts/data-access/src/index.ts"
       ],

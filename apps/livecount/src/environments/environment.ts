@@ -15,8 +15,6 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '3ed728f3-6447-4ac6-b315-ac8c2b141c7f',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   get licenseURIv3() {
     return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
     // return "http://localhost:5000/licenses/v3";

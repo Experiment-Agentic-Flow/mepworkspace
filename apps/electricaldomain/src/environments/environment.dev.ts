@@ -8,9 +8,9 @@ export const environment: IEnvironment = {
   loadLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-loadlogic/1.0',
   distributionboardLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-boardlogic/1.0',
   protectivedeviceLogic_URI: 'https://cloud.dev.api.trimblecloud.com/designersuite/ed-protectivedevicelogic/1.0',
-  
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
+  type: 'dev',
+  region: 'NA',
+
   clientIdQ: '&client_id=',
   consumerKey: 'b3a8567b-bbda-40a0-b0b5-35714396214c',
   productId: "d25ecf00-c76a-4ccd-9493-f65293218845",
