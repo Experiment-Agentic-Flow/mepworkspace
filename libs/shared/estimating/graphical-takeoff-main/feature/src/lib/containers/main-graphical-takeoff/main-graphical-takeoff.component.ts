@@ -71,16 +71,10 @@ import { Guid } from 'guid-typescript';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
-import { CanvasComponent } from '../../components/canvas/canvas.component';
-import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import { CanvasCallbackHandler, DataHandlerOptions, QuantityEventData } from '../../services/canvas-callback.handler';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { ExportService } from '../../services/export.service';
-import { LinkedViewService } from '../../services/linked-view.service';
-import { ToolsProvider } from '../../services/tools.provider';
+import { 
+  CanvasCallbackHandler, CanvasComponent, CanvasNavigationToolbarComponent, DataHandlerOptions, DrawingCanvasSnackbarService, 
+  ExportService, LinkedViewService, MainGraphicalTakeoffToolbarComponent, 
+  QuantityEventData, RenameDrawingComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
 @Component({
