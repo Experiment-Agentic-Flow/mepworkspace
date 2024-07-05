@@ -8,6 +8,7 @@ import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-option
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { combineLatest } from 'rxjs';
+import { flags } from '@hcworkspace/shared/estimating/item-library/flags';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -28,10 +29,9 @@ export class ItemLibraryContainerComponent {
   ) {
     
     combineLatest([
-      this.licenseApi.getFeatureFlagStatus('TruEst_DEV_MultipleLaborColumns').pipe(take(1)),
+      this.licenseApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
       this.stateService.featureMigrateLegacyItems$.pipe(take(1))
     ]).subscribe(([featureMultiLaborColumns, featureMigrateLegacyItems]) => {
-      const a = ''; // Define the variable 'a' with an appropriate value
       this.contentListOptions = createContentListOptions({
         scope: FEATURE_SCOPE_IDENTIFIER,
         categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category

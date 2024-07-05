@@ -25,6 +25,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
     return subject.getColumns().find((col) => col.dataField === dataField);
   };
 
+  const getMultiLaborColumnForTest = (dataField: string) => {
+    return subject.getMultiLaborColumns().find((col) => col.dataField === dataField);
+  };
+
   it('should create', () => {
     expect(subject).toBeTruthy();
   });
@@ -53,6 +57,35 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
   it('should provide columns that are editable', () => {
     const columns = subject.getColumns();
+    expect(columns.every((c) => c.allowEditing)).toBeTruthy();
+  });
+
+  it('should provide columns with correct data fields - multiple labor', () => {
+    const columns = subject.getMultiLaborColumns();
+    const expectedDataFields = [
+      'description',
+      'itemProps.catalogNumber',
+      'itemProps.itemType',
+      'itemProps.laborHours',
+      'itemProps.labor2Hours',
+      'itemProps.labor3Hours',
+      'itemProps.laborQuantity',
+      'itemProps.manufacturer',
+      'itemProps.material',
+      'itemProps.measureType',
+      'itemProps.unitPrice',
+      'itemProps.priceQuantity',
+      'itemProps.size',
+    ];
+    const actualDataFields = columns.map((c) => c.dataField);
+
+    actualDataFields.sort();
+    expectedDataFields.sort();
+    expect(actualDataFields).toEqual(expect.arrayContaining(expectedDataFields));
+  });
+
+  it('should provide columns that are editable - multiple labor', () => {
+    const columns = subject.getMultiLaborColumns();
     expect(columns.every((c) => c.allowEditing)).toBeTruthy();
   });
 
@@ -208,6 +241,88 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should display numbers in the cell as 3dp when not editing', () => {
       const column = getColumnForTest(laborHours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionThreeCell',
+        })
+      );
+    });
+  });
+
+  describe('Labor 2 hours', () => {
+    const labor2Hours = 'itemProps.labor2Hours';
+
+    it('should have a translated caption', () => {
+      const column = getMultiLaborColumnForTest(labor2Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.labor2Hours',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getMultiLaborColumnForTest(labor2Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+      const column = getMultiLaborColumnForTest(labor2Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 3dp when not editing', () => {
+      const column = getMultiLaborColumnForTest(labor2Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionThreeCell',
+        })
+      );
+    });
+  });
+
+  describe('Labor 3 hours', () => {
+    const labor3Hours = 'itemProps.labor3Hours';
+
+    it('should have a translated caption', () => {
+      const column = getMultiLaborColumnForTest(labor3Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.labor3Hours',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getMultiLaborColumnForTest(labor3Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+      const column = getMultiLaborColumnForTest(labor3Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 3dp when not editing', () => {
+      const column = getMultiLaborColumnForTest(labor3Hours);
       expect(column).toEqual(
         expect.objectContaining({
           cellTemplate: 'precisionThreeCell',

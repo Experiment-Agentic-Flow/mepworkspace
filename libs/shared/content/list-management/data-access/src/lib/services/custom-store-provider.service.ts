@@ -30,7 +30,20 @@ export class CustomStoreProviderService {
         this.listItemFacade.loadListItems(listId);
         const success$ = this.listItemFacade.itemsLoadedSuccess$.pipe(
           filter((items) => !!items),
-          map((items) => ({ data: items, totalCount: items.length }))
+          map((items) => (
+            {
+              //Backwards compatibility for items that do not have labor2Hours or labor3Hours
+              data: items.map(
+                item => {
+                  if (!item?.itemProps?.labor2Hours) {
+                    item.itemProps.labor2Hours = 0;
+                  }
+                  if (!item?.itemProps?.labor3Hours) {
+                    item.itemProps.labor3Hours = 0;
+                  } return item;
+                }
+              ), totalCount: items.length
+            }))
         );
         const failure$ = this.listItemFacade.itemsLoadedFailure$.pipe(
           filter((key) => key === listId),
