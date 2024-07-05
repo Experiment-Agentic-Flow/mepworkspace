@@ -1,0 +1,2 @@
+export * from './lib/shared-estimating-graphical-takeoff-main-feature.module';
+export * from './lib/containers/main-graphical-takeoff/main-graphical-takeoff.component';

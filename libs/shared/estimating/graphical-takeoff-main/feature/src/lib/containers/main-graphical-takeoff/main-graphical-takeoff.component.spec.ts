@@ -95,25 +95,25 @@ import { AutoCountContainerComponent } from 'libs/shared/estimating/autocount/fe
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { AddImageComponent } from '../../components/add-image/add-image.component';
-import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
-import { CanvasComponent } from '../../components/canvas/canvas.component';
-import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
-import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
-import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
+import { StateService } from '../../../../../../graphical-takeoff/feature/src/lib/application-services/state.service';
+import { AddImageComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/add-image/add-image.component';
+import { CanvasNavigationToolbarComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+import { CanvasComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/canvas/canvas.component';
+import { CanvasLayoutComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/canvas/layout/canvas-layout.component';
+import { HoverPanelComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/hover-panel/hover-panel.component';
+import { MainGraphicalTakeoffToolbarComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+import { RenameDrawingMenuComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/rename-drawing-menu/rename-drawing-menu.component';
+import { RenameDrawingComponent } from '../../../../../../graphical-takeoff/feature/src/lib/components/rename-drawing/rename-drawing.component';
 import {
   CanvasCallbackHandler,
   DataHandlerOptions,
   NotifyHandlerOptions,
   QuantityEventData,
-} from '../../services/canvas-callback.handler';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { ExportService } from '../../services/export.service';
-import { LinkedViewService } from '../../services/linked-view.service';
-import { ToolsProvider } from '../../services/tools.provider';
+} from '../../../../../../graphical-takeoff/feature/src/lib/services/canvas-callback.handler';
+import { DrawingCanvasSnackbarService } from '../../../../../../graphical-takeoff/feature/src/lib/services/drawing-canvas-snackbar-service';
+import { ExportService } from '../../../../../../graphical-takeoff/feature/src/lib/services/export.service';
+import { LinkedViewService } from '../../../../../../graphical-takeoff/feature/src/lib/services/linked-view.service';
+import { ToolsProvider } from '../../../../../../graphical-takeoff/feature/src/lib/services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 
