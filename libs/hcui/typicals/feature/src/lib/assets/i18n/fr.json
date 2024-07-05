@@ -4,8 +4,7 @@
     "create": "Créer",
     "cancel": "Annuler",
     "closeButtonTooltip": "Fermer",
-    "typicalsNameLabel": "Nom",
-    "typicalsNameRequired": "Le nom est requis"
+    "typicalsNameLabel": "Nom"
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Subdivision et quantité",

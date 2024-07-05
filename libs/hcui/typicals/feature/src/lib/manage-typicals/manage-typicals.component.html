@@ -36,7 +36,7 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm">
         <div class="form-group">
           <label class="theme-input-label theme-input-required-asterisk">
             {{ t('typicals.manageTypicals.typicalsNameLabel') }}
@@ -44,20 +44,11 @@
           <input
             id="typicalsName"
             class="theme-input input-with-clearinput-with-clear"
-            [class.invalid]="showWarningForInvalidtypicalsName || invalidtypicalsName"
             name="typicalsName"
             formControlName="typicalsName"
             [(ngModel)]="typicalsName"
-            (keypress)="onTypicalsNameKeyPress($event)"
             mepClearButton
-            (clearButtonClicked)="onResetError($event)"
           />
-          <label class="theme-input-error-message" *ngIf="showWarningForInvalidTypicalsName">
-            {{ t('typicals.manageTypicals.typicalsNameRequired') }}
-          </label>
-          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidTypicalsName">
-            {{ t(errorKey) }}
-          </label>
         </div>
         <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
 

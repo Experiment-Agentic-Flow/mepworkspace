@@ -50,6 +50,12 @@ describe('ManageTypicalsComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
     });
+
+     it('should reset the values in the form', () => {
+       component.closePopUp();
+
+       expect(component.manageTypicalsForm.get('typicalsName').value).toBeNull();
+     });
   });
 
   it('onPopupHiding should reset error and close popup', () => {
