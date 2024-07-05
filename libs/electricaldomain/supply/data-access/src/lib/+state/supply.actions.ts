@@ -43,8 +43,6 @@ export const getFaultLevels = createAction('[Get Fault Levels]', props<{typeOfFa
 export const getFaultLevelsSuccess = createAction('Get Fault Levels Upd Success', props<{typeOfFaultLevel: string, faultLevels: FaultLevels, withUlteriorGetEarthFaultLevels: boolean}>());
 export const getFaultLevelsFailure = createAction('Get Fault Levels Upd Failure', props<{error: any}>());
 
-/**@deprecated #Remove this action */
-export const setPhase = createAction('[Set phase]', props<{phase: Phase}>());
 export const setConnectionType = createAction('[Set Supply Connection Type]', props<{connectionType: ElectricalConnectionType}>());
 export const setSpecificPhase = createAction('[Set Supply Specific phase]', props<{specificPhase: SpecificPhase}>());
 export const setFrequency = createAction('[Set frequency]', props<{frequency: number}>());

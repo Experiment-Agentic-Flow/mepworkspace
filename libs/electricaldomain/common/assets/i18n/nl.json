@@ -3,10 +3,12 @@
         "currentDevice": "Huidige toestel",
         "on": "Aan",
         "changeDevice": "Toestel wijzigen",
-        "auto": "Automatisch"
+        "auto": "Automatisch",
+        "rcdCannotBeSelected": "Stroomkringbeveiliging uitgerust met aardlekbeveiligingsfunctie.\nAanvullende aardlekbeveiliging kan niet worden geselecteerd."        
     },
     "protection": {
-        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel"
+        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel",
+        "residualCurrentDevice": "Aardlekschakelaar"
     },
     "pageNotFound": {
         "title": "Pagina niet gevonden",
@@ -16,5 +18,11 @@
     "filter": {
         "clearFilter": "Filter Wissen",
         "selected": "geselecteerd"
+    },
+    "connectionType": {
+        "headerText": "Type Aansluiting"
+    },
+    "specificPhase": {
+        "headerText": "Specifieke Fase"
     }
 }

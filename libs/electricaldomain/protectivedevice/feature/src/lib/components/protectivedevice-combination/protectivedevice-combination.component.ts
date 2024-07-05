@@ -4,14 +4,13 @@ import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
-import { NavigationServiceAction, Ocpd, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
+import { NavigationServiceAction, Ocpd, ProtectiveDevice, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
-import { DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 
 @Component({
   selector: 'mep-protectivedevice-combination',
@@ -37,7 +36,10 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   ownerId: string;
   locationId: string;
 
-  ocpd$: Observable<Ocpd | null | undefined>;
+  protections$: Observable<{
+    ocpd: Ocpd | null | undefined;
+    rcd: ProtectiveDevice | null | undefined;
+  }>;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
@@ -48,7 +50,10 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     setupTransloco(translocoService, lang);
 
-    this.ocpd$ = protectivedeviceFacade.ocpd$;
+    this.protections$ = combineLatest({
+      ocpd: protectivedeviceFacade.ocpd$,
+      rcd: protectivedeviceFacade.rcd$
+    });
   }
 
   ngOnInit(): void {
@@ -75,19 +80,12 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
   showPdc(ocpd: Ocpd | null | undefined): boolean {
     if (ocpd !== undefined && ocpd !== null &&
-      ocpd.isOcpdMandatory !== undefined && ocpd.protectiveDevice !== undefined) {
+      ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined) {
       return this.navigationService.action === NavigationServiceAction.Select
         ? this.navigationService.selectionDetailsRetrieved
         : true
     }
 
     return false;
-  }
-
-  lvOcpdUseCase(): DeviceUseCase{
-    return {
-      voltageLevel: VoltageLevel.LowVoltage,
-      deviceType: DeviceType.Ocpd
-    }
   }
 }

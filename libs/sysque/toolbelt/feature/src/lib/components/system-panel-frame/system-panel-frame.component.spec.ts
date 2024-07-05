@@ -1862,6 +1862,7 @@ describe('SystemPanelFrameComponent', () => {
   });
 
   it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    // Arrange
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
       newValue: 'true',
@@ -1870,8 +1871,10 @@ describe('SystemPanelFrameComponent', () => {
 
     jest.spyOn(component, 'onCategoryChanged');
 
+    // Act
     component.storageEventListener(testEvent);
 
+    // Assert
     expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

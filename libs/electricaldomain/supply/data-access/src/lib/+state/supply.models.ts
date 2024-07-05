@@ -19,7 +19,6 @@ import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOption
   }
   
   export interface SupplyOptions{
-      phase: SelectionOptions<Phase>;
       connectionType: SelectionOptions<ElectricalConnectionType>;
       specificPhase: SelectionOptions<SpecificPhase>;
       hasNeutral: BooleanOptions;
@@ -43,8 +42,6 @@ import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOption
       name?: string;
       discriminator?: string;
       description?: string;
-      /** @deprecated Use {@link connectionType} and {@link specificPhase} instead. */
-      phase?: Phase;
       connectionType?: ElectricalConnectionType;
       specificPhase?: SpecificPhase;
       hasNeutral?: boolean;

@@ -17,6 +17,7 @@ describe('AssembliesContentProvider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
+      featureAssemblyItemsEnhancements$: of(false),
     });
 
     TestBed.configureTestingModule({
@@ -206,13 +207,17 @@ describe('AssembliesContentProvider', () => {
             measureType: 'count',
             pricing: undefined,
             labor: undefined,
-            unitPrice: 0,
-            laborHours: 0,
+            traser: {
+              column3Price: 10,
+            },
+            accubid: {
+              labor: 20,
+            },
           },
         ],
       };
 
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336', false).and.returnValue(of(assemblyDetails));
 
       const emits: ContentItem[] = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -230,8 +235,8 @@ describe('AssembliesContentProvider', () => {
             measureType: ItemMeasureType.Count,
             materialName: 'component-material',
             quantity: 12,
-            unitPrice: 0,
-            laborHours: 0,
+            unitPrice: 10,
+            laborHours: 20,
           }),
         ])
       );
@@ -253,7 +258,7 @@ describe('AssembliesContentProvider', () => {
           };
 
           spyOn(assemblySearchService, 'getAssemblyDetails')
-            .withArgs('42336')
+            .withArgs('42336', false)
             .and.returnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
           const emits: ContentItem[] = [];
@@ -431,7 +436,7 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336', false).and.returnValue(of(assemblyDetails));
     });
 
     [

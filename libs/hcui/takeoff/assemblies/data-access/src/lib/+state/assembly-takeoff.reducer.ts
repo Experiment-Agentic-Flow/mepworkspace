@@ -19,6 +19,7 @@ export interface AssemblyTakeoffState {
   isExistingAssembly: boolean;
   isRecommendedAssembly: boolean;
   isCTAssemblyItemsEnhancementsEnabled: boolean;
+  isAllAbsoluteAssembly: boolean; // Prevents saving all absolute assemblies in the db until proper support is added
 }
 
 export const initialState: AssemblyTakeoffState = {
@@ -31,6 +32,7 @@ export const initialState: AssemblyTakeoffState = {
   isExistingAssembly: false,
   isRecommendedAssembly: false,
   isCTAssemblyItemsEnhancementsEnabled: false,
+  isAllAbsoluteAssembly: false,
 };
 
 export interface AssemblyTakeoffPartialState {
@@ -86,6 +88,14 @@ export const assemblyTakeoffReducer = createReducer(
         if (calculationBase === CalculationBaseType.Absolute) {
           totalQuantity = item.quantity;
         }
+
+        return {
+          ...item,
+          calculationBase: calculationBase,
+          totalQuantity: totalQuantity,
+          priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+          laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+        };
       } else {
         if (item.measureType === ItemMeasureType.Count) {
           if (typeof action.assembly.count === 'number' && !Number.isNaN(action.assembly.count)) {
@@ -102,14 +112,14 @@ export const assemblyTakeoffReducer = createReducer(
             totalQuantity = 0;
           }
         }
-      }
 
-      return {
-        ...item,
-        totalQuantity: totalQuantity,
-        priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
-        laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
-      };
+        return {
+          ...item,
+          totalQuantity: totalQuantity,
+          priceQuantity: !isNaN(item.priceQuantity) && item.priceQuantity ? item.priceQuantity : 1,
+          laborQuantity: !isNaN(item.laborQuantity) && item.laborQuantity ? item.laborQuantity : 1,
+        };
+      }
     }),
   })),
   on(AssemblyAction.assemblyCountChanged, (state, action) => ({
@@ -329,6 +339,7 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: AssemblyCalc.recalculateAssemblyTypeCalculationBase(items),
+      isAllAbsoluteAssembly: AssemblyCalc.isAllAbsoluteAssembly(items),
     };
   }),
   on(AssemblyItemsAction.assemblyItemDetailsLoaded, (state, action) => {
@@ -371,6 +382,7 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyItems: items,
       assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
       contentCatalog: Catalog.EstimateAssembly,
+      isAllAbsoluteAssembly: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.isAllAbsoluteAssembly(items) : false,
     };
   }),
   on(AssemblyItemsAction.assemblyCustomItemAdded, (state, action) => {
@@ -408,6 +420,7 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: items,
       assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
+      isAllAbsoluteAssembly: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.isAllAbsoluteAssembly(items) : false,
     };
   }),
   on(AssemblyItemsAction.assemblyItemDeleted, (state, action) => {
@@ -420,6 +433,7 @@ export const assemblyTakeoffReducer = createReducer(
       contentCatalog: Catalog.EstimateAssembly,
       assemblyItems: [...items],
       assemblyType: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.recalculateAssemblyTypeCalculationBase(items) : AssemblyCalc.recalculateAssemblyType(items),
+      isAllAbsoluteAssembly: state.isCTAssemblyItemsEnhancementsEnabled ? AssemblyCalc.isAllAbsoluteAssembly(items) : false,
     };
   }),
   on(CoreTakeoffAction.descriptionUpdated, (state, action) => ({

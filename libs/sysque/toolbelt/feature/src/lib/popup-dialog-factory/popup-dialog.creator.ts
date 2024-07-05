@@ -30,6 +30,7 @@ import { JunctionBoxFamilyInformationDialog } from './dialogs/junction-box-famil
 import { AddNewProjectParameterDialog } from './dialogs/add-project-parameter-dialog';
 import { FittingPrioritizationDialog } from './dialogs/fitting-prioritization-dialog';
 import { HandAndMachineBendFamilyInformationDialog } from './dialogs/hand-and-machine-bend-family-information-dialog';
+import { SysQueGaugeDialog } from './dialogs/sysque-gauge-dialog';
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -211,5 +212,11 @@ export class AddNewProjectParameterDialogCreator extends PopupDialogCreator {
 export class FittingPrioritizationDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new FittingPrioritizationDialog().create(sysquePopupConfig);
+  }
+}
+
+export class SysQueGaugeDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new SysQueGaugeDialog().create(sysquePopupConfig);
   }
 }

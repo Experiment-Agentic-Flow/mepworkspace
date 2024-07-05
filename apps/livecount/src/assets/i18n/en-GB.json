@@ -182,6 +182,7 @@
   },
   "leftNavigation": {
     "jobs": "Jobs",
+    "allJobs": "All Jobs",
     "drawings": "Drawings",
     "models": "Models",
     "quantityTakeoff": "Quantity Takeoff",
@@ -246,5 +247,6 @@
   },
   "calendar": {
     "today": "Today"
-  }
+  },
+  "allJobsTitle": "All Jobs"  
 }
