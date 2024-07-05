@@ -669,6 +669,7 @@
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
       "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": ["libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": ["libs/shared/estimating/graphical-takeoff-main/flags"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"]
     }
   },

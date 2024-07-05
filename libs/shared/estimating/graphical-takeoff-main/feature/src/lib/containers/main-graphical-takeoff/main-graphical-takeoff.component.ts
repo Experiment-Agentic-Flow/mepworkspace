@@ -76,6 +76,9 @@ import {
   ExportService, LinkedViewService, MainGraphicalTakeoffToolbarComponent, 
   QuantityEventData, RenameDrawingComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { flags } from '@hcworkspace/shared/estimating/graphical-takeoff-main/flags';
+import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -265,7 +268,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
 
-  readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
+  readonly enableAddersElevation$ = this.licenseApi.getFeatureFlagStatus(flags.TruEst_LC_AddersElevation);
   readonly selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
     distinctUntilChanged()
   );
@@ -347,7 +350,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
+    private licenseApi: LicenseApi
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -389,9 +393,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
-      this.isAddersAndElevationsEnabled = enableAddersElevation;
-    });
+    this.licenseApi.getFeatureFlagStatus(flags.TruEst_LC_AddersElevation).pipe(take(1))
+    .subscribe(featureFlag => this.isAddersAndElevationsEnabled = featureFlag);
 
     this.startSubscriptions();
 
