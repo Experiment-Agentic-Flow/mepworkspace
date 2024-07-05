@@ -15,13 +15,13 @@
 :host ::ng-deep dx-progress-bar.dx-invalid {
   // Turn the progress bar container white with a red border
   .dx-trackbar-container.dx-progressbar-container {
-    background-color: white;
-    border-color: #da212c;
+    background-color: $col_neutral_white;
+    border-color: $col_red;
 
     // Turn the progress bar red
     .dx-trackbar-range.dx-progressbar-range {
-      background-color: #da212c;
-      border-color: #da212c;
+      background-color: $col_red;
+      border-color: $col_red;
     }
   }
 }
