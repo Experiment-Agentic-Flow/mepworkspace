@@ -439,21 +439,38 @@ describe('ImportItemsComponent', () => {
     });
 
     describe('Error information', () => {
-      it('should show an error icon and message when an error has occured', () => {
+      it('should show an error icon when an error has occured', () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
-        importItemsFacade.selectedFile$ = of({
-          file: {},
-          hasError: true,
-        } as any);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+
+        initComponent();
+        const errorIcon = fixture.debugElement.query(By.directive(SvgIconComponent)).injector.get(SvgIconComponent);
+
+        expect(errorIcon.src).toEqual('/assets/estimation/images/info-outlined.svg');
+      });
+
+      it('should show an upload error message when an error occurs during upload', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
 
         initComponent();
 
-        const errorIcon = fixture.debugElement.query(By.directive(SvgIconComponent)).injector.get(SvgIconComponent);
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
           .nativeElement as HTMLDivElement;
 
-        expect(errorIcon.src).toEqual('/assets/estimation/images/info-outlined.svg');
         expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorUploading');
+      });
+
+      it('should show an processing error message when an error occurs during processing', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.collectionExtracted);
+        initComponent();
+
+        const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
+          .nativeElement as HTMLDivElement;
+
+        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorProcessing');
       });
 
       it('should NOT show an error icon and message when there is no error', () => {
@@ -481,7 +498,7 @@ describe('ImportItemsComponent', () => {
           hasError: hasError,
         } as any;
       };
-      it('should show the retry button when an error occurs', () => {
+      it('should show the retry button when an error occurs during the upload stage', () => {
         const selectedFile = generateSelectedFile(true);
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile$ = of(selectedFile);
@@ -492,9 +509,21 @@ describe('ImportItemsComponent', () => {
         expect(retryImportButton).not.toBeNull();
       });
 
-      it('should not show the retry button when no error has occured', () => {
+      it('should NOT show the retry button when no errors have occured', () => {
         const selectedFile = generateSelectedFile(false);
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        initComponent();
+
+        const retryImportButton = queryRetryButton();
+
+        expect(retryImportButton).toBeNull();
+      });
+
+      it('should NOT show the retry button when an error has occured during file processing', () => {
+        const selectedFile = generateSelectedFile(false);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.collectionExtracted);
         importItemsFacade.selectedFile$ = of(selectedFile);
         initComponent();
 
