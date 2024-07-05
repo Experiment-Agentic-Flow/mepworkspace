@@ -19,7 +19,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
-import { AbstractControl, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'manage-typicals',
@@ -83,7 +83,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
-    this.shouldSelectNameInput = false;
+    this.manageTypicalsForm.reset();
 
     //remove outlet route
     const outlets = {};
@@ -100,7 +100,4 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.errorKey = null;
   }
 
-  onShown() {
-    this.shouldSelectNameInput = true;
-  }
 }

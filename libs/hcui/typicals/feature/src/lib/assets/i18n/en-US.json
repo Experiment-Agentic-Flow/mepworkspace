@@ -4,8 +4,7 @@
     "create": "Create",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close",
-    "typicalsNameLabel": "Name",
-    "typicalsNameRequired": "Name is required"
+    "typicalsNameLabel": "Name"
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Work Breakdown and Quantity",
