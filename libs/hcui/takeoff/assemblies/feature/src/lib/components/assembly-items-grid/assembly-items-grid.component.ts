@@ -14,12 +14,13 @@ import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
-import { AssemblyItemsGridDefinition } from './configuration/assembly-items-grid-column-definition';
+import { distinctUntilChanged, filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { AssemblyItemsGridDefinition, CalculationBaseTypeCombination } from './configuration/assembly-items-grid-column-definition';
 import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TakeoffAssembliesFeatureStateServiceInterface as StateService} from '../../application-services/state.service';
+import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'mep-assembly-items',
@@ -42,17 +43,28 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   selectedRow$ = this.selectedRow.asObservable();
 
   items: AssemblyItem[] = [];
-  takeoffHasCountMeasureType = false;
-  takeoffHasLengthMeasureType = false;
-  hasSingleCountItem = false;
-  hasSingleLengthItem = false;
+  takeoffHasCountMeasureType = false; // Remove when CT_AssemblyItemsEnhancements is enabled, can use local parameter
+  takeoffHasLengthMeasureType = false; // Remove when CT_AssemblyItemsEnhancements is enabled, can use local parameter
+  hasSingleCountItem = false; // Remove when CT_AssemblyItemsEnhancements is enabled
+  hasSingleLengthItem = false; // Remove when CT_AssemblyItemsEnhancements is enabled
   hasAllCountItems = false;
   hasAllLengthItems = false;
   isInEditMode = false;
   isInLinkingMode = false;
   isLinked = false;
 
+  singleCountItemIndex = -1;
+  singleLengthItemIndex = -1;
+  onlyOneLengthOrCountItemRemaining = false;
+
   featureAssemblyItemsEnhancements = false;
+
+  defaultAllowedBaseValues: CalculationBaseTypeCombination = CalculationBaseTypeCombination.All;
+
+  callCount = 0;
+  callCount_onCellPrepared = 0;
+  callCount_onEditingStart = 0;
+  callCount_disableCellEditor = 0;
 
   constructor(
     private stateService: StateService,
@@ -99,19 +111,34 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.configureDeleteIsDisabled();
     this.setupGridOptions();
 
-
-    combineLatest([
-      this.assemblyItemsFacade.assemblyItems$, 
-      this.assemblyFacade.assemblyType$, 
-      this.coreTakeoffFacade.activeTakeoff$,
-    ]).pipe(
+    this.assemblyItemsFacade.assemblyItems$.pipe(
+      withLatestFrom(this.assemblyFacade.assemblyType$),
       takeUntil(this.unsubscribe$))
       .subscribe(([
         items, 
-        assemblyType, 
-        activeTakeoff,
+        assemblyType,
       ]) => {
-        this.isLinked = activeTakeoff.isLinked;
+        console.log('assemblyItems$', 'callCount', this.callCount++,'assemblyType', assemblyType);
+
+        this.initFromAssemblyType(assemblyType);
+        this.initFromAssemblyItems(items);
+
+        this.selectedRow.next(undefined);  // initially no row is selected
+      });
+
+    this.coreTakeoffFacade.isMeasureLinked$.pipe(
+      filter(isMeasureLinked => isMeasureLinked != undefined || isMeasureLinked != null),
+      distinctUntilChanged(),
+      withLatestFrom(this.assemblyFacade.assemblyType$, this.assemblyItemsFacade.assemblyItems$),
+      takeUntil(this.unsubscribe$))
+      .subscribe(([
+        isMeasureLinked,
+        assemblyType, 
+        items,
+      ]) => {
+        console.log('isMeasureLinked$', 'callCount', this.callCount++, 'isMeasureLinked', isMeasureLinked, 'assemblyType', assemblyType);
+
+        this.isLinked = isMeasureLinked;
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items);
 
@@ -125,86 +152,114 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     if (this.featureAssemblyItemsEnhancements && this.measureIsNotEditable()) { // Otherwise the user can change the calculation base to any value
       if (assemblyType === AssemblyType.Count) {      
-        this.columnDefinitions.setAllowedBaseValuesToCountAndAbsolute();
+        this.defaultAllowedBaseValues = CalculationBaseTypeCombination.CountAndAbsolute;
       } else if (assemblyType === AssemblyType.Length) {
-        this.columnDefinitions.setAllowedBaseValuesToLengthAndAbsolute();
-      } else if (assemblyType === AssemblyType.LengthAndCount) {
-        this.columnDefinitions.setAllowedBaseValuesToDefault();
+        this.defaultAllowedBaseValues = CalculationBaseTypeCombination.LengthAndAbsolute;
+      } else {
+        this.defaultAllowedBaseValues = CalculationBaseTypeCombination.All;
       }
     }
   }
 
-  initFromAssemblyItems(items: AssemblyItem[]) {
-    this.gridOptions.dataSource = items;
-  
-    let needRefresh = false;
+  initFromAssemblyItems(stateItems: AssemblyItem[]) {
     if (this.featureAssemblyItemsEnhancements) {
-      let hasSingleCountItem = false;
-      let hasSingleLengthItem = false;
+      // TODOSS - handle stateItems undefined case
+
+      const clonedItems = cloneDeep(stateItems);
+    
       let hasAllCountItems = false;
       let hasAllLengthItems = false;
 
-      let countItems = 0;
-      let lengthItems = 0;
-      let absoluteItems = 0;
+      let absoluteItemsCount = 0;
       let arrayLength = 0;
-      if (items != undefined) {
-        arrayLength = items.length;
-        items.forEach(item => {
-          const calculationBase = item.calculationBase;
+
+      const countItemsIndices = [];
+      const lengthItemsIndices = [];
+
+      if (clonedItems != undefined) {
+        arrayLength = clonedItems.length;
+
+        for (let i = 0; i < arrayLength; i++) {
+          const calculationBase = clonedItems[i].calculationBase;
+          clonedItems[i]['isCalculationBaseEditable'] = true;
 
           if (calculationBase === CalculationBaseType.Count) {
-            countItems++;
+            countItemsIndices.push(i);
           } else if (calculationBase === CalculationBaseType.Length) {
-            lengthItems++;
+            lengthItemsIndices.push(i);
           } else if (calculationBase === CalculationBaseType.Absolute) {
-            absoluteItems++;
+            absoluteItemsCount++;
           }
-        });
+        }
       }
 
-      if (absoluteItems === arrayLength) {
+      if (absoluteItemsCount === arrayLength) {
         // All absolute assembly - all flags will remain false 
-      } else if (countItems === arrayLength || countItems + absoluteItems === arrayLength) {
+        // TODOSS - this means we started off with an all absolute assembly
+      } else if (countItemsIndices.length === arrayLength || countItemsIndices.length + absoluteItemsCount === arrayLength) {
         hasAllCountItems = true;
-      } else if (lengthItems === arrayLength || lengthItems + absoluteItems === arrayLength) {
+      } else if (lengthItemsIndices.length === arrayLength || lengthItemsIndices.length + absoluteItemsCount === arrayLength) {
         hasAllLengthItems = true;
       } 
 
-      hasSingleCountItem = countItems === 1;
-      hasSingleLengthItem = lengthItems === 1;
+      const singleCountItemIndex = countItemsIndices.length === 1 ? countItemsIndices[0] : -1;
+      if (singleCountItemIndex > -1 && this.takeoffHasCountMeasureType && this.measureIsNotEditable()) {
+        clonedItems[singleCountItemIndex]['isCalculationBaseEditable'] = false;
+      }
+      const singleLengthItemIndex = lengthItemsIndices.length === 1 ? lengthItemsIndices[0] : -1;
+      if (singleLengthItemIndex > -1 && this.takeoffHasLengthMeasureType && this.measureIsNotEditable()) {
+        clonedItems[singleLengthItemIndex]['isCalculationBaseEditable'] = false;
+      }
+
+      this.gridOptions.dataSource = clonedItems;
 
       // It is tricky to get the MEP grid to refresh lines that have not changed, which 
       // is needed here. So we determinine these cases ourselves and manually refesh.
-      needRefresh = this.gridNeedsRefresh(items, hasSingleCountItem, hasSingleLengthItem, hasAllCountItems, hasAllLengthItems);
+      const gridNeedsRefresh = this.items?.length != clonedItems?.length ||
+        singleCountItemIndex != this.singleCountItemIndex ||
+        singleLengthItemIndex != this.singleLengthItemIndex ||
+        hasAllCountItems != this.hasAllCountItems ||
+        hasAllLengthItems != this.hasAllLengthItems;
 
-      this.hasSingleCountItem = hasSingleCountItem;
-      this.hasSingleLengthItem = hasSingleLengthItem;
+      this.singleCountItemIndex = singleCountItemIndex;
+      this.singleLengthItemIndex = singleLengthItemIndex;
+      this.onlyOneLengthOrCountItemRemaining = 
+        (countItemsIndices.length === 1 && lengthItemsIndices.length === 0)
+        || (lengthItemsIndices.length === 1 && countItemsIndices.length === 0); 
       this.hasAllCountItems = hasAllCountItems;
       this.hasAllLengthItems = hasAllLengthItems;
+
+      if (gridNeedsRefresh && this.mepGrid?.dxGrid?.instance) {
+        this.mepGrid.dxGrid.instance.refresh();
+      }
+
+      this.items = clonedItems;
     }  else {
-      const hasSingleCountItem = this.hasSingleMeasureTypeItem(items, ItemMeasureType.Count);
-      const hasSingleLengthItem = this.hasSingleMeasureTypeItem(items, ItemMeasureType.Length);
-      const hasAllCountItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Count);
-      const hasAllLengthItems = this.hasAllMeasureTypeItems(items, ItemMeasureType.Length);
+      this.gridOptions.dataSource = stateItems;
+  
+      const hasSingleCountItem = this.hasSingleMeasureTypeItem(stateItems, ItemMeasureType.Count);
+      const hasSingleLengthItem = this.hasSingleMeasureTypeItem(stateItems, ItemMeasureType.Length);
+      const hasAllCountItems = this.hasAllMeasureTypeItems(stateItems, ItemMeasureType.Count);
+      const hasAllLengthItems = this.hasAllMeasureTypeItems(stateItems, ItemMeasureType.Length);
 
       // It is tricky to get the MEP grid to refresh lines that have not changed, which 
       // is needed here.  So we determinine these cases ourselves and manually refesh.
-      needRefresh = this.gridNeedsRefresh(items, hasSingleCountItem, hasSingleLengthItem, hasAllCountItems, hasAllLengthItems);
+      const needRefresh = this.gridNeedsRefresh(stateItems, hasSingleCountItem, hasSingleLengthItem, hasAllCountItems, hasAllLengthItems);
 
       this.hasSingleCountItem = hasSingleCountItem;
       this.hasSingleLengthItem = hasSingleLengthItem;
       this.hasAllCountItems = hasAllCountItems;
       this.hasAllLengthItems = hasAllLengthItems;
-    }
 
-    if (needRefresh && this.mepGrid?.dxGrid?.instance) {
-      this.mepGrid.dxGrid.instance.refresh();
+      if (needRefresh && this.mepGrid?.dxGrid?.instance) {
+        this.mepGrid.dxGrid.instance.refresh();
+      }
+      
+      this.items = stateItems;
     }
-    
-    this.items = items;
   }
 
+  // Remove when CT_AssemblyItemsEnhancements is enabled
   gridNeedsRefresh(items: AssemblyItem[], hasSingleCountItem: boolean, hasSingleLengthItem: boolean, hasAllCountItems: boolean, hasAllLengthItems: boolean) {
     return this.items?.length != items?.length ||
       hasSingleCountItem != this.hasSingleCountItem ||
@@ -213,34 +268,29 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       hasAllLengthItems != this.hasAllLengthItems;
   }
 
-  hasSingleMeasureTypeItem(items: AssemblyItem[], measureType: ItemMeasureType) {
+  hasSingleMeasureTypeItem(items: AssemblyItem[], measureType: ItemMeasureType) { // Remove when CT_AssemblyItemsEnhancements is enabled
     return items != undefined && items.filter(item => item.measureType === measureType).length === 1;
   }
 
-  hasAllMeasureTypeItems(items: AssemblyItem[], measureType: ItemMeasureType) {
+  hasAllMeasureTypeItems(items: AssemblyItem[], measureType: ItemMeasureType) { // Remove when CT_AssemblyItemsEnhancements is enabled
     return items != undefined && items.filter(item => item.measureType === measureType).length === items.length;
   }
 
-  measureIsNotEditable() { // Rename this method when featureAssemblyItemsEnhancements is removed
+  measureIsNotEditable() { // Rename this method when CT_AssemblyItemsEnhancements is removed
     return (this.isInEditMode && this.isLinked) || this.isInLinkingMode;
   }
 
   disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
+    console.log('disableCellEditor', 'callCount_disableCellEditor', this.callCount_disableCellEditor++, 'rowIndex', rowIndex);
+
     let disabled = false;
 
     if (this.featureAssemblyItemsEnhancements) {
-      if (this.measureIsNotEditable() && dataField === "calculationBase") {
-        const item: AssemblyItem = rowData;
-        const calculationBase = item.calculationBase;
-
-        if (calculationBase === CalculationBaseType.Count && this.takeoffHasCountMeasureType && this.hasSingleCountItem) {
-          disabled = true;
-        } else if (calculationBase === CalculationBaseType.Length && this.takeoffHasLengthMeasureType && this.hasSingleLengthItem) {
-          disabled = true;
-        }
+      if (dataField === 'calculationBase') {
+        return rowData['isCalculationBaseEditable'] === false; //TODOSS - maybe switch meaning
       }
     } else {
-      if (this.measureIsNotEditable() && dataField === "measureType") {
+      if (this.measureIsNotEditable() && dataField === 'measureType') {
         const item: AssemblyItem = rowData;
         if (this.takeoffHasCountMeasureType && !this.takeoffHasLengthMeasureType && this.hasAllCountItems)
           disabled = true;
@@ -288,8 +338,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     //Required to enable or disable the HowMany column when calculation base is changed from/to Absolute
     if (this.featureAssemblyItemsEnhancements) {
-      this.gridOptions.onCellPrepared = this.onCellPrepared;
-      this.gridOptions.onEditingStart = this.onEditingStart;
+      this.gridOptions.onCellPrepared = this.onCellPrepared.bind(this); //this.onCellPrepared; 
+      this.gridOptions.onEditingStart = this.onEditingStart.bind(this); //this.onEditingStart;
+
+      this.columnDefinitions.registerBaseValueCallback(this.onLookupBaseValues.bind(this));
     }
   }
 
@@ -297,8 +349,30 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 
+  onLookupBaseValues(options: { data?: any; key?: any }) : CalculationBaseTypeCombination {
+    if (options.data && this.onlyOneLengthOrCountItemRemaining
+      && (options.data.calculationBase === CalculationBaseType.Count 
+        || options.data.calculationBase === CalculationBaseType.Length)) {
+      // If this is the last remaining length or count item,
+      // we need to disallow the user from changing the calculation base to Absolute 
+      return CalculationBaseTypeCombination.CountAndLength;
+    }
+
+    return this.defaultAllowedBaseValues;
+  }
+
   //Set the styling of the frequency cell when the assembly is changed/opened
   onCellPrepared(event) {
+    console.log('onCellPrepared', 'callCount_onCellPrepared', this.callCount_onCellPrepared++, 'event', event);
+
+    if (event.rowType === 'data' && event.column.dataField === 'calculationBase') {
+      if (event.data.isCalculationBaseEditable === false) {
+        event.cellElement.classList.add('read-only-cell');
+      } else {
+        event.cellElement.classList.remove('read-only-cell');
+      }
+    }
+
     if (event.rowType === 'data' && event.column.dataField === 'frequency') {
       if (event.data.calculationBase === CalculationBaseType.Absolute) {
         event.cellElement.classList.add('read-only-cell');
@@ -310,6 +384,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   //Prevent the user from editing the frequency cell when the calculation base is Absolute
   onEditingStart(event) {
+    console.log('onEditingStart', 'callCount_onEditingStart', this.callCount_onEditingStart++);
+
     if (event.data.calculationBase === CalculationBaseType.Absolute && event.column.dataField === 'frequency') {
       event.cancel = true;
     }
