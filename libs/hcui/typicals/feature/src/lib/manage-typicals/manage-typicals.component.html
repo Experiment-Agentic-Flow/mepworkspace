@@ -17,7 +17,6 @@
     title="{{ t('typicals.manageTypicals.createNewTypicals') }}"
     [wrapperAttr]="{ class: 'manage-typicals-dialog' }"
     (onHiding)="onPopupHiding($event)"
-    (onShown)="onShown()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
       <button id="closeManageTypicalsPopUp" type="button" class="btn close-icon-holder" (click)="closePopUp()">
@@ -39,9 +38,9 @@
     <div *dxTemplate="let data of 'content'">
       <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
         <div class="form-group">
-          <label class="theme-input-label theme-input-required-asterisk">{{
-            t('typicals.manageTypicals.typicalsNameLabel')
-          }}</label>
+          <label class="theme-input-label theme-input-required-asterisk">
+            {{ t('typicals.manageTypicals.typicalsNameLabel') }}
+          </label>
           <input
             id="typicalsName"
             class="theme-input input-with-clearinput-with-clear"
@@ -50,15 +49,15 @@
             formControlName="typicalsName"
             mepAutoSelect
             [autoSelect]="shouldSelectNameInput"
+            [(ngModel)]="typicalsName"
             (keypress)="onTypicalsNameKeyPress($event)"
-            [placeholder]="t('typicals.manageTypicals.typicalsNamePlaceholder')"
             mepClearButton
             (clearButtonClicked)="onResetError($event)"
           />
-          <label class="theme-input-error-message" *ngIf="showWarningForInvalidtypicalsName">
+          <label class="theme-input-error-message" *ngIf="showWarningForInvalidTypicalsName">
             {{ t('typicals.manageTypicals.typicalsNameRequired') }}
           </label>
-          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidtypicalsName">
+          <label class="theme-input-error-message" *ngIf="errorKey && !showWarningForInvalidTypicalsName">
             {{ t(errorKey) }}
           </label>
         </div>
