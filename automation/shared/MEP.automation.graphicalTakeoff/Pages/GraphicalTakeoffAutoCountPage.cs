@@ -209,6 +209,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void MoveToPrimarySearchResultPanel() => ActionsHelper.MoveToElement(_byPrimarySearchResultRow);
 
+    public void MoveToSecondarySearchResultCount() => ActionsHelper.MoveToElement(_bySecondarySearchFirstResultCount);
+
     public int ReturnCountOfDeselectedSearchResults() => ActionsHelper.ReturnCount(_byDeselectedResultCheckbox);
 
     public string ReturnTextAutoCountSearchCount(int index)

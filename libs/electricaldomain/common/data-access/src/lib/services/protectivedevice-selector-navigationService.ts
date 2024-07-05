@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../common.models';
-import { DeviceUseCase } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationServiceAction } from '../common.models';
 
 @Injectable({
   providedIn: 'root',

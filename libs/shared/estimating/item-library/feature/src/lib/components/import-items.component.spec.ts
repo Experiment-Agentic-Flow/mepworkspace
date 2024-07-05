@@ -11,7 +11,7 @@ import {
   DxTooltipModule,
 } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
-import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { EMPTY, of } from 'rxjs';
 
 describe('ImportItemsComponent', () => {
@@ -21,6 +21,7 @@ describe('ImportItemsComponent', () => {
   beforeEach(waitForAsync(() => {
     const importItemsFacadeStub = MockService(ImportItemsFacade, {
       selectedFile$: EMPTY,
+      importStatus$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -182,6 +183,52 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('Uploading File Area', () => {
+    [undefined, ImportItemsStatus.awaitingFileUpload].forEach((importStatus) => {
+      it(`should show message for uploading the file step for import status: ${importStatus}`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 0,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+          importStatus: importStatus,
+        });
+        importItemsFacade.importStatus$ = of(importStatus);
+
+        initComponent();
+
+        const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
+          .nativeElement as HTMLDivElement;
+        expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageUploading ');
+      });
+    });
+
+    [
+      ImportItemsStatus.fileUploadCompleted,
+      ImportItemsStatus.fileExtractionInProgress,
+      ImportItemsStatus.fileExtractionCompleted,
+    ].forEach((importStatus) => {
+      it(`should show message for processing the file step for import status: ${importStatus}`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 0,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+          importStatus: ImportItemsStatus.fileUploadCompleted,
+        });
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.fileUploadCompleted);
+
+        initComponent();
+
+        const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
+          .nativeElement as HTMLDivElement;
+        expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageProcessing ');
+      });
+    });
+
     it('should show progress bar when file is uploading', () => {
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of({
@@ -190,6 +237,7 @@ describe('ImportItemsComponent', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       initComponent();
@@ -207,6 +255,7 @@ describe('ImportItemsComponent', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       initComponent();
@@ -223,6 +272,7 @@ describe('ImportItemsComponent', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       };
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of(selectedFile);
@@ -247,6 +297,7 @@ describe('ImportItemsComponent', () => {
           progressValue: 50,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
+          importStatus: undefined,
         });
 
         initComponent();
@@ -290,6 +341,7 @@ describe('ImportItemsComponent', () => {
         progressValue: 50,
         estimatedTimeRemaining: 1,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       initComponent();
@@ -314,6 +366,7 @@ describe('ImportItemsComponent', () => {
         progressValue: 100,
         estimatedTimeRemaining: 200,
         uploadStartTime: new Date().getTime(),
+        importStatus: undefined,
       });
 
       initComponent();
