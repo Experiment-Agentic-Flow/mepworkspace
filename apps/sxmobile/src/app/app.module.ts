@@ -20,10 +20,12 @@ import { StoreModule } from "@ngrx/store";
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
 import { metaReducers, reducers } from './+state/app.reducer';
+import { AppEndpointModule } from "./app-endpoint.module";
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     BrowserAnimationsModule,
     CommonModule,
