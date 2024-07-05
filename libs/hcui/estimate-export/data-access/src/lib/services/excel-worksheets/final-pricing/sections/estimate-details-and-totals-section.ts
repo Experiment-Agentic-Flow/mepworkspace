@@ -87,13 +87,15 @@ export class EstimateDetailsAndTotalsSection {
       },
       totalLabourHours: {
         cellValue: totalDirectLaborHours,
-        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalDirectLabourHours')
+        translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalDirectLabourHours'),
+        numFmt: '#,##0.000',
       },
       projectTotal: {
         cellValue: finalPricingState.footerProjectTotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
-          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`
+          ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        numFmt: '#,##0.00'
       },
     } as FinalPricingSheetTemplate;
     return data;

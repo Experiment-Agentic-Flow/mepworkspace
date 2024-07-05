@@ -1192,11 +1192,27 @@ describe('SummaryGridComponent', () => {
 
       describe('- equals to type of data -', () => {
         describe('- on colum dataField -', () => {
-          it('should set the  number format on 0.000', () => {
+          it('should set the  number format on 0.00', () => {
             const fixture = TestBed.createComponent(SummaryGridComponent);
             const component = fixture.componentInstance;
             const exportArgs = {
               gridCell: { rowType: 'data', column: { dataField: 'abcd' }, data: { unitPrice: 0 }, value: 5 },
+              excelCell: {
+                value: 5,
+                numFmt: '0.0',
+              },
+            };
+
+            component.customizeExcelCell(exportArgs);
+
+            expect(exportArgs.excelCell.numFmt).toEqual('0.00');
+          });
+
+          it('should set the  number format on 0.000 when dataField is labor', () => {
+            const fixture = TestBed.createComponent(SummaryGridComponent);
+            const component = fixture.componentInstance;
+            const exportArgs = {
+              gridCell: { rowType: 'data', column: { dataField: 'labor' }, data: { unitPrice: 0 }, value: 5 },
               excelCell: {
                 value: 5,
                 numFmt: '0.0',
@@ -1254,7 +1270,7 @@ describe('SummaryGridComponent', () => {
 
       describe('- equals to type of totalFooter -', () => {
         describe('- on colum dataField -', () => {
-          it('should set the  number format on 0.000', () => {
+          it('should set the  number format to 0.00', () => {
             const fixture = TestBed.createComponent(SummaryGridComponent);
             const component = fixture.componentInstance;
             const exportArgs = {
@@ -1267,7 +1283,7 @@ describe('SummaryGridComponent', () => {
 
             component.customizeExcelCell(exportArgs);
 
-            expect(exportArgs.excelCell.numFmt).toEqual('0.000');
+            expect(exportArgs.excelCell.numFmt).toEqual('0.00');
           });
 
           it('should set the excel value to grid value', () => {
