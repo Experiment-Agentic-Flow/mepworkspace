@@ -15,7 +15,7 @@ import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estima
 import { EMPTY, of } from 'rxjs';
 import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
 
-fdescribe('ImportItemsComponent', () => {
+describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
   let fixture: ComponentFixture<ImportItemsComponent>;
 
