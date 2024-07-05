@@ -68,7 +68,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
   selectedEstimateId: string;
   loaderEnabled: boolean;
-  isDetailExpanded: boolean;
   isRowSelected: boolean;
   elementRowSelected: boolean;
   scrollLeft: number;
@@ -172,7 +171,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
               this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
             );
           }
-          this.onSelectionChanged({ currentDeselectedRowKeys:[], selectedRowsData: [] });
+          this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
         });
       });
 
@@ -333,17 +332,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private onContentReady = (event) => {
     setTimeout(() => {
       let scroll = event.component.getScrollable();
-      scroll.on("scroll", () => {
+      scroll.on('scroll', () => {
         this.scrollLeft = scroll.scrollLeft();
-      })  
-     })
+      });
+    });
     this.updatedCurrentGridStateInfo();
     if (this.isColumnFilterActive) {
       this.addNoDataText(event);
-    }
-    if (this.loaderEnabled) {
-      this.mepGrid.dxGrid.instance.instance().endCustomLoading();
-      this.loaderEnabled = false;
     }
   };
 
@@ -397,9 +392,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   //No changes in the grid state when row selector/expand column is clicked
   validGridStateUpdate(): boolean {
     let isValidGridStateUpdate = true;
-    if (this.isRowSelected || this.isDetailExpanded || this.elementRowSelected) {
+    if (this.isRowSelected || this.elementRowSelected) {
       this.isRowSelected = false;
-      this.isDetailExpanded = false;
       this.elementRowSelected = false;
       isValidGridStateUpdate = false;
     }
@@ -458,7 +452,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       let data = event.data;
       let column = event.column?.name;
       this.isRowSelected = column === this.gridConfig.rowSelector;
-      this.isDetailExpanded = event.column.type === this.gridConfig.detailExpand;
 
       if (data) {
         let cellData = data[column];
