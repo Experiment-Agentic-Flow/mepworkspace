@@ -28,6 +28,9 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Input() id: any;
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
+  @Input() set scrollLeft(value: number) {
+    this.elementGrid.dxGrid?.instance.getScrollable().scrollTo({ left: value });
+  }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   isRowSelected: boolean;
 

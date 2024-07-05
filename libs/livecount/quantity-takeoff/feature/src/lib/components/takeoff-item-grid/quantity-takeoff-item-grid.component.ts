@@ -71,6 +71,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   isDetailExpanded: boolean;
   isRowSelected: boolean;
   elementRowSelected: boolean;
+  scrollLeft: number;
 
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -330,6 +331,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private onContentReady = (event) => {
+    setTimeout(() => {
+      let scroll = event.component.getScrollable();
+      scroll.on("scroll", () => {
+        this.scrollLeft = scroll.scrollLeft();
+      })  
+     })
     this.updatedCurrentGridStateInfo();
     if (this.isColumnFilterActive) {
       this.addNoDataText(event);

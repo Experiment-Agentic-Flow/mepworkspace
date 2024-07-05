@@ -541,6 +541,11 @@ describe('TakeoffItemGridComponent', () => {
           totalCount() {
             return 0;
           },
+          getScrollable() {
+            return {
+              on() {return;},
+            };
+          }
         },
       };
 
@@ -1371,5 +1376,55 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.validGridStateUpdate()).toBeFalsy();
       expect(component.elementRowSelected).toBeFalsy();
     });
+  });
+
+  describe('on grid horizontal Scroll', () => {
+    it('should update scrollLeft on scroll', fakeAsync(() => {
+      createComponent();
+      fixture.detectChanges();
+      
+      const mockScrollable = {
+        scrollLeft: jasmine.createSpy().and.returnValue(100), 
+        on: (eventName: string, callback: () => void) => {
+          if (eventName === 'scroll') {
+            callback();
+          }
+        }
+      };
+      const mockEvent = {
+        component: {
+          element() {
+            return {};
+          },
+          totalCount() {
+            return 0;
+          },
+          getScrollable: () => mockScrollable
+        },
+      };
+
+      component.currentGridStateInfo = {
+        columns: [
+          {
+            visibleIndex: 2,
+            dataField: 'itemType',
+            name: 'itemType',
+            dataType: 'string',
+            visible: true,
+            fixed: true,
+            visibleWidth: '16',
+          },
+        ],
+        filterValue: null,
+        pageIndex: 0,
+        pageSize: 50,
+        searchText: '',
+      } as any;
+      
+      component.mepGrid.gridOptions.onContentReady(mockEvent as any);
+      tick();
+  
+      expect(component.scrollLeft).toBe(100);
+    }));
   });
 });
