@@ -76,8 +76,8 @@ export class GlobalConstants {
   public static SYSTEM_DUPLICATED_SUCCESS = 'systemDuplicatedSuccess';
   public static CATEGORY_RENAMED_SUCCESS = 'categoryRenamedSuccess';
   public static CATEGORY_DELETED_SUCCESS = 'categoryDeletedSuccess';
-  public static PLACECOUPLING_RESPONSE = 'PlaceCouplingResponse';
-  public static CONVERTSYSTEM_RESPONSE = 'ConvertSystemResponse';
+  public static PLACE_COUPLING_RESPONSE = 'PlaceCouplingResponse';
+  public static CONVERT_SYSTEM_RESPONSE = 'ConvertSystemResponse';
   public static CONVERT_OPTION_TITLE = 'convertOptionTitle';
   public static PANEL_LIST = 'panelList';
   public static PROJECT_LIST = 'projectList';

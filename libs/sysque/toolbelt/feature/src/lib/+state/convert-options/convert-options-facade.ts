@@ -10,7 +10,7 @@ import { ConvertSystemInfo } from '../../models/convert-system-info';
 import { ConvertOptionReturnCodes } from '../../models/place-coupling-return-codes';
 import { ConvertOptionState } from '../../models/convert-option-state';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { PlaceCouplingReceiveController } from '../../receive-controllers/placecoupling-request-controller';
+import { PlaceCouplingReceiveController } from '../../receive-controllers/place-coupling-receive-controller';
 
 @Injectable({
   providedIn: 'root',

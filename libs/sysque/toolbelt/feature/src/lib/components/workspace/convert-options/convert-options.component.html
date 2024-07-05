@@ -17,7 +17,7 @@
         <mat-radio-group [(ngModel)]="selectedAlignment" (change)="alignmentChange($event)">
           <div class="radio-button" *ngFor="let item of alignmentOptions; let i = index">
             <img [src]="item.icon" class="img-borderless" alt="logo" />
-            <mat-radio-button class="radio-button-content" [value]="item.text">
+            <mat-radio-button class="radio-button-content" [value]="item.text" [checked]="item.text === selectedAlignment">
               {{ item.text }}
             </mat-radio-button>
           </div>
