@@ -263,4 +263,16 @@ describe('UserSettingsMenuComponent', () => {
 
     expect(stateService.getNavSettingsIcons).toHaveBeenCalled();
   });
+
+  it('should handle iconClick', () => {
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    stateService.iconClick = jasmine.createSpy('iconClick', () => {});
+
+    component.iconClick('cart');
+
+    expect(stateService.iconClick).toHaveBeenCalled();
+  });
 });
