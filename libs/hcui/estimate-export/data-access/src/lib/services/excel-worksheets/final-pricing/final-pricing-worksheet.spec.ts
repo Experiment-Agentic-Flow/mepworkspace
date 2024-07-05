@@ -2,18 +2,6 @@ import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  BreakdownPayloadModel,
-  FinalPricingPayloadModel,
-  GeneralExpensePricingModel,
-  LaborPricingModel,
-  MaterialPricingModel,
-  RentalEquipmentPricingModel,
-  SubContractorsPricingModel,
-} from '@hcworkspace/hcui/closeout/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
-import { using } from 'jasmine-test-cases';
 import { Worksheet, Workbook } from 'exceljs';
 import { FinalPricingWorksheet } from './final-pricing-worksheet';
 import { EstimateDetailsAndTotalsSection } from './sections/estimate-details-and-totals-section';
@@ -27,7 +15,7 @@ import { SubContractorsSection } from './sections/sub-contractors-section';
 describe('FinalPricingWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -82,13 +70,13 @@ describe('FinalPricingWorksheet', () => {
         },
       };
 
-      spyOn(EstimateDetailsAndTotalsSection.prototype, 'getData').and.returnValue(estimateDetailsAndTotalsData);
-      spyOn(FinalMarkupSection.prototype, 'getData').and.returnValue(finalMarkupData);
-      spyOn(MaterialSection.prototype, 'getData').and.returnValue(materialData);
-      spyOn(LabourSection.prototype, 'getData').and.returnValue(labourData);
-      spyOn(EquipmentSection.prototype, 'getData').and.returnValue(equipmentData);
-      spyOn(ExpensesSection.prototype, 'getData').and.returnValue(expensesData);
-      spyOn(SubContractorsSection.prototype, 'getData').and.returnValue(subContractorsData);
+      jest.spyOn(EstimateDetailsAndTotalsSection.prototype, 'getData').mockReturnValue(estimateDetailsAndTotalsData);
+      jest.spyOn(FinalMarkupSection.prototype, 'getData').mockReturnValue(finalMarkupData);
+      jest.spyOn(MaterialSection.prototype, 'getData').mockReturnValue(materialData);
+      jest.spyOn(LabourSection.prototype, 'getData').mockReturnValue(labourData);
+      jest.spyOn(EquipmentSection.prototype, 'getData').mockReturnValue(equipmentData);
+      jest.spyOn(ExpensesSection.prototype, 'getData').mockReturnValue(expensesData);
+      jest.spyOn(SubContractorsSection.prototype, 'getData').mockReturnValue(subContractorsData);
 
       const closeOutState = <any>{
         labor: <any>{
@@ -97,6 +85,9 @@ describe('FinalPricingWorksheet', () => {
       };
       const estimate = <any>{ id: '123456' };
       const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
+
+
+      //jest.spyOn(finalPricingWorksheet, 'getFinalPricingData');
 
       const finalPricingData = finalPricingWorksheet.getFinalPricingData(closeOutState, estimate);
 
@@ -135,57 +126,54 @@ describe('FinalPricingWorksheet', () => {
   });
 
   describe('export', () => {
-    using
-      .cases(
-        [
-          {
-            estimateTotal: <any>{
-              cellValue: '13',
-              translatedHeader: 'Estimate Total',
-            },
-            measurementUnits: <any>{
-              cellValue: null,
-              translatedHeader: 'Measurement Units',
-              removableRowForRegion: ['UK'],
-            },
-          },
-          'UK',
-        ],
-        [
-          {
-            subContractors: <any>{
-              cellValue: null,
-              translatedHeader: 'Subcontractors',
-              childRows: [{translatedHeader: "Flooring", cellValue: "2,000.00"}]
-            },
-            subContractors_subtotal: <any>{
-              cellValue: null,
-              translatedHeader: 'Subcontractors Subtotal',
-              removableRowForRegion: ['UK'],
-            },
-          },
-          'UK',
-        ],
-        [
-          {
-            subContractors: <any>{
-              cellValue: null,
-              translatedHeader: 'Subcontractors',
-              deleteRow: true
-            },
-            subContractors_subtotal: <any>{
-              cellValue: null,
-              translatedHeader: 'Subcontractors Subtotal',
-              removableRowForRegion: ['UK'],
-              deleteRow: true
-            },
-          },
-          'UK',
-        ]
-      )
-      .it(
+    [[
+      {
+        estimateTotal: <any>{
+          cellValue: '13',
+          translatedHeader: 'Estimate Total',
+        },
+        measurementUnits: <any>{
+          cellValue: null,
+          translatedHeader: 'Measurement Units',
+          removableRowForRegion: ['UK'],
+        },
+      },
+      'UK',
+    ],
+    [
+      {
+        subContractors: <any>{
+          cellValue: null,
+          translatedHeader: 'Subcontractors',
+          childRows: [{translatedHeader: "Flooring", cellValue: "2,000.00"}]
+        },
+        subContractors_subtotal: <any>{
+          cellValue: null,
+          translatedHeader: 'Subcontractors Subtotal',
+          removableRowForRegion: ['UK'],
+        },
+      },
+      'UK',
+    ],
+    [
+      {
+        subContractors: <any>{
+          cellValue: null,
+          translatedHeader: 'Subcontractors',
+          deleteRow: true
+        },
+        subContractors_subtotal: <any>{
+          cellValue: null,
+          translatedHeader: 'Subcontractors Subtotal',
+          removableRowForRegion: ['UK'],
+          deleteRow: true
+        },
+      },
+      'UK',
+    ]].forEach((finalPricingData: any, region) => {
+      it(
         'should update final pricing worksheet with final pricing and estimate information',
-        (finalPricingData, region) => {
+        () => {
           const workbook: Workbook = new Workbook();
           const worksheet: Worksheet = workbook.addWorksheet('Final Pricing');
 
@@ -201,10 +189,10 @@ describe('FinalPricingWorksheet', () => {
               return worksheet;
             },
           };
-          spyOn(fakeWorkBook, 'getWorksheet').and.returnValue(worksheet);
+          jest.spyOn(fakeWorkBook, 'getWorksheet').mockReturnValue(worksheet);
 
           const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
-          spyOn(finalPricingWorksheet, 'getFinalPricingData').and.returnValue(finalPricingData);
+          jest.spyOn(finalPricingWorksheet, 'getFinalPricingData').mockReturnValue(finalPricingData);
           let closeoutState = <any>{};
           if (finalPricingData[keys[0]]?.childRows?.length) {
             closeoutState = {sub: {groups: [{name: "Flooring", subContractors: [{lumpSum: 2000, using: true}]}]}};
@@ -236,5 +224,6 @@ describe('FinalPricingWorksheet', () => {
           });
         }
       );
+    });
   });
 });
