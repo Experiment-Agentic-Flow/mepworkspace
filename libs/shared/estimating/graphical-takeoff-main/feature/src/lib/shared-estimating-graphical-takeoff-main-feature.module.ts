@@ -23,7 +23,6 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
   imports: [
     CommonModule,
     RouterModule,
-    SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
@@ -38,7 +37,8 @@ import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annota
     SharedViewsFeatureModule,
     SharedUserInterfaceMepInfographicModule,
     SharedUserInterfaceMepSnackbarModule,
-    SharedStylesFeatureModule
+    SharedStylesFeatureModule,
+    SharedEstimatingGraphicalTakeoffFeatureModule,
   ],
   declarations: [
     MainGraphicalTakeoffComponent,
