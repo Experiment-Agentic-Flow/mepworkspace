@@ -140,6 +140,9 @@ describe('TakeoffElementGridComponent', () => {
         state: jasmine.createSpy('state'),
         deselectAll: jasmine.createSpy('deselectAll'),
         deselectRows: jasmine.createSpy('deselectRows'),
+        getScrollable: jasmine.createSpy('getScrollable').and.returnValue({
+          scrollTo: jasmine.createSpy('scrollTo'),
+        }),
       },
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -380,5 +383,15 @@ describe('TakeoffElementGridComponent', () => {
     component.ngOnChanges({ gridState: { currentValue: component.gridState } });
     expect(component.gridState).toEqual(component.gridState);
     expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
+  });
+
+  describe('scrollLeft', () => {
+    it('grid should scroll according to the master grid scroll', () => {
+      createComponent();
+      fixture.detectChanges();
+      component.scrollLeft = 10;
+
+      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({left: 10});
+    });
   });
 });
