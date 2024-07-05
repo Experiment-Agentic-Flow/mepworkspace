@@ -23,6 +23,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { GraphicalTakeoffComponent } from './containers/graphical-takeoff/graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
+import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -61,6 +62,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     HcuiTakeoffGraphicalDataAccessModule,
     SharedUserInterfaceMepSnackbarModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatingGraphicalTakeoffMainFeatureModule
   ],
   declarations: [GraphicalTakeoffComponent],
   exports: [RouterModule],

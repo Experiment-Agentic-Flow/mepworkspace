@@ -39,7 +39,6 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
-  abstract selectedSubJob$: Observable<SubJob>;
   abstract showPointText$: Observable<string>;
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;
