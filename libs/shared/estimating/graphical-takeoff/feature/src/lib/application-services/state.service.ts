@@ -1,5 +1,5 @@
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -39,6 +39,7 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<Estimate>;
   abstract selectedEstimateId$: Observable<string>;
   abstract selectedOrDefaultStyle$: Observable<CanvasStyle>;
+  abstract selectedSubJob$: Observable<SubJob>;
   abstract showPointText$: Observable<string>;
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;

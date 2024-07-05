@@ -103,7 +103,6 @@ import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphica
     SharedEstimatingAutoRenameFeatureModule,
     SharedUserInterfaceMepSpinnerModule,
     SharedPlatformProjectFilesFeatureModule,
-    SharedEstimatingGraphicalTakeoffMainFeatureModule
   ],
   declarations: [
     AddImageComponent,
