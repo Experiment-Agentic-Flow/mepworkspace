@@ -129,16 +129,16 @@ describe('ConvertOptionsComponent', () => {
 
     jest.spyOn(facade, 'getInitialData').mockReturnValue(convertSystemInfo);
     const setItemSpy = jest.spyOn(facade, 'updateLocalStorage');
-    component.facade.updateLocalStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
+    component.facade.updateLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, '');
 
     // Act
     component.initializeData();
 
     // Assert
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.CONVERT_SYSTEM_RESPONSE, '');
 
-    component.facade.updateLocalStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    component.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
 
     component.facade.updateLocalStorage(GlobalConstants.MSG_TITLE, '');
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
@@ -262,10 +262,10 @@ describe('ConvertOptionsComponent', () => {
   it('should handle storage event for PlaceCouplingResponse', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.PLACECOUPLING_RESPONSE,
+      key: GlobalConstants.PLACE_COUPLING_RESPONSE,
       newValue: JSON.stringify(ConvertOptionReturnCodes.CableTraySizeMismatch),
     });
-    component.facade.updateLocalStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    component.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
     jest.spyOn(facade, 'updateLocalStorage');
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue('test');
 
@@ -279,10 +279,10 @@ describe('ConvertOptionsComponent', () => {
   it('should handle storage event for PlaceCouplingResponse', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.PLACECOUPLING_RESPONSE,
+      key: GlobalConstants.PLACE_COUPLING_RESPONSE,
       newValue: JSON.stringify(''),
     });
-    component.facade.updateLocalStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    component.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
     jest.spyOn(facade, 'updateLocalStorage');
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue('test');
 
@@ -396,5 +396,43 @@ describe('ConvertOptionsComponent', () => {
     expect(component.convertOptionState.projectName).toEqual('Project 1');
     expect(component.convertOptionState.wirefillSpec).toEqual('Spec 1');
     expect(component.convertOptionState.selectedCategory).toEqual('Category 1');
+  });
+
+  it('should save data', () => {
+    // Arrange
+    const convertSystemInfo = new ConvertSystemInfo();
+    convertSystemInfo.systemName = 'Test System';
+    convertSystemInfo.isIgnoreChecked = true;
+    convertSystemInfo.isRetainChecked = false;
+    convertSystemInfo.isCouplingAlignment = true;
+    convertSystemInfo.showLabel = false;
+
+    component.systemName = 'Test System';
+    component.isIgnore = true;
+    component.isRetain = false;
+    component.selectedAlignment = GlobalConstants.AlignedCouplingButton;
+
+    jest.spyOn(facade, 'saveData');
+    jest.spyOn(facade, 'closeWindow');
+
+    // Act
+    component.saveData();
+
+    // Assert
+    expect(facade.saveData).toHaveBeenCalledWith(convertSystemInfo);
+    expect(facade.closeWindow).toHaveBeenCalled();
+  });
+
+  it('should change alignment', () => {
+    // Arrange
+    const event = { value: GlobalConstants.AlignedCouplingButton };
+
+    component.selectedAlignment = GlobalConstants.OptimizedCouplingButton;
+
+    // Act
+    component.alignmentChange(event);
+
+    // Assert
+    expect(component.selectedAlignment).toBe(GlobalConstants.AlignedCouplingButton);
   });
 });

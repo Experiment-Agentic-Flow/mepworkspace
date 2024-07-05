@@ -96,7 +96,7 @@ export class ConvertOptionsComponent implements OnInit {
    */
   public handleStorageEvent(event: StorageEvent): void {
     const isMatchedKey =
-      event.key === GlobalConstants.PLACECOUPLING_RESPONSE || event.key === GlobalConstants.CONVERTSYSTEM_RESPONSE;
+      event.key === GlobalConstants.PLACE_COUPLING_RESPONSE || event.key === GlobalConstants.CONVERT_SYSTEM_RESPONSE;
     const newEventValue = JSON.parse(event.newValue) === '';
     if (!isMatchedKey || newEventValue) {
       return;
@@ -235,12 +235,12 @@ export class ConvertOptionsComponent implements OnInit {
       this.convertSystemInfo.isRetainChecked = response.isRetainChecked;
       this.convertSystemInfo.showLabel = response.showLabel;
       this.convertSystemInfo.isCouplingAlignment = response.isCouplingAlignment;
+      this.selectedAlignment = this.convertSystemInfo.isCouplingAlignment ? GlobalConstants.AlignedCouplingButton : GlobalConstants.OptimizedCouplingButton;
     }
     if (!this.convertSystemInfo.showLabel) {
       this.itemList = this.itemList.filter((x) => x != GlobalConstants.ConduitIdNumberAndFilter);
       this.facade.changeDialogSizes(this.height + 10);
       this.height = this.height - 45;
-      this.selectedAlignment = this.convertSystemInfo.isCouplingAlignment ? GlobalConstants.AlignedCouplingButton : GlobalConstants.OptimizedCouplingButton;
     }
   }
 
@@ -278,8 +278,8 @@ export class ConvertOptionsComponent implements OnInit {
    */
   private validateSelection(): void {
     this.getDockableVariables();
-    this.facade.updateLocalStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
-    this.facade.updateLocalStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    this.facade.updateLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, '');
+    this.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
     this.facade.updateLocalStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateLocalStorage(GlobalConstants.MSG_CONTENT, '');
     const response = this.facade.validateSelection(this.convertOptionState);
