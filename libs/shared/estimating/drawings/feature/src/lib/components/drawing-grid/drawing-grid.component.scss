@@ -1,6 +1,5 @@
 @import 'trimbleThemes/theme.scss';
 
-
 ::ng-deep .version-drawings-modal {
   .dx-popup-content-scrollable {
     overflow: hidden;
@@ -312,7 +311,7 @@
   }
 }
 
-::ng-deep #versionDrawingsMenuButton{
+::ng-deep #versionDrawingsMenuButton {
   margin-right: 10px;
 }
 
@@ -328,7 +327,6 @@
     padding-top: 0;
     padding-bottom: 0;
   }
-
 }
 
 :host ::ng-deep #runAIForDrawingsMenuButton {
@@ -344,5 +342,31 @@
 
   svg {
     padding-right: $spacing-02;
+  }
+}
+
+::ng-deep .run-ai-popup-wrapper {
+  .run-ai-popup-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: $font-size-20;
+    font-family: Open Sans, Arial, sans-serif;
+    color: $col_trimble_gray;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+  }
+
+  .beta-title {
+    background-color: black;
+    color: white;
+    border-radius: 3px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-semi-bold;
+    padding: 0 6px;
+    margin: 0 6px;
+    display: flex;
+    align-items: center;
   }
 }

@@ -37,7 +37,6 @@ export interface IFeatureToggle {
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
-  TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -46,7 +45,6 @@ export interface IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
-  TruEst_DEV_NewCompanyWBSPage: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
@@ -106,7 +104,6 @@ export class FeatureToggleData implements IFeatureToggle {
   CSUI_ShowSiteUnderConstruction: boolean;
   TruEst_LC_OrganizeDrawings: boolean;
   LiveCount_Models: boolean;
-  TruEst_DEV_FavouritesNewUX: boolean;
   LiveCount_TakeoffManager: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -116,7 +113,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_AddImageToDrawing: boolean;
-  TruEst_DEV_NewCompanyWBSPage: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
@@ -177,7 +173,6 @@ export const initialFeatureData: FeatureToggleData = {
   CSUI_ShowSiteUnderConstruction: false,
   TruEst_LC_OrganizeDrawings: false,
   LiveCount_Models: false,
-  TruEst_DEV_FavouritesNewUX: false,
   LiveCount_TakeoffManager: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
@@ -187,7 +182,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
   TruEst_LC_AddImageToDrawing: false,
-  TruEst_DEV_NewCompanyWBSPage: false,
   TruEst_LC_BatchDrawingVersioning: false,
   TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,

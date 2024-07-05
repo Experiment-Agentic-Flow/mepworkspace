@@ -112,12 +112,4 @@ export class EstimatesFacade {
   setNextEstimate(estimate: EstimateWithCustomerId) {
     this.store.dispatch(EstimateActions.setNextEstimate({ estimate }));
   }
-
-  updateMeasurementAndIndustry(
-    estimateId: string,
-    systemOfMeasurement: MeasurementSystem,
-    industry: DiscriminatorIndustry
-  ) {
-    this.store.dispatch(EstimateActions.updateMeasurementAndIndustry({ estimateId, systemOfMeasurement, industry }));
-  }
 }

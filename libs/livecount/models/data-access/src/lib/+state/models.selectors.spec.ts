@@ -23,6 +23,12 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
       },
       {
         id: 'id2',
@@ -32,6 +38,12 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
       },
       {
         id: 'id3',
@@ -41,6 +53,12 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
       },
     ];
     const results = ModelsQuery.getAllModels(storeState);
