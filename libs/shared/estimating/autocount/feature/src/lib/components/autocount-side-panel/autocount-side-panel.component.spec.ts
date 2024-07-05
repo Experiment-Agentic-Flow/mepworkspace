@@ -154,8 +154,8 @@ describe('AutocountSidePanelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -187,22 +187,56 @@ describe('AutocountSidePanelComponent', () => {
     }).compileComponents();
   });
 
-  function initComponent() {
+  function createComponent() {
     fixture = TestBed.createComponent(AutoCountSidePanelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    return component;
   }
+
+  describe('constructor', () => {
+    it('should initialize automatedSearchResults and customSearchResults lists', () => {
+      const automatedSearchResult: SearchResult = {
+        searchId: '_automated_searchId_',
+        userId: '_userId_',
+        url: '_url_',
+        name: '_name_',
+        workspaceName: '_workspaceName_',
+        isAbandoned: false,
+        isDone: true,
+        isRepeatable: true,
+        startDate: '08.11.2021',
+        confidence: 0.8,
+        delta: 1,
+        height: 1,
+        width: 1,
+        rotations: [],
+        matches: [],
+        styleId: '_styleId_',
+        subSearches: [],
+        totalCounted: 0,
+        isAutomated: true,
+      };
+
+      autocountFacade.activeDrawingSearches$ = of([searchResult, automatedSearchResult]);
+      createComponent();
+
+      expect(component.automatedSearchResults).toEqual([automatedSearchResult]);
+      expect(component.customSearchResults).toEqual([searchResult]);
+    });
+  });
 
   describe('init', () => {
     it('should load search results for the active drawing url', fakeAsync(() => {
       stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
-      initComponent();
+      createComponent();
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
     }));
 
     it('should NOT load search results if there is not an active drawing', fakeAsync(() => {
       stateService.activeDrawing$ = of(null);
-      initComponent();
+      createComponent();
       expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
     }));
 
@@ -210,7 +244,7 @@ describe('AutocountSidePanelComponent', () => {
       const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
-      initComponent();
+      createComponent();
       activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing);
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([
@@ -223,7 +257,7 @@ describe('AutocountSidePanelComponent', () => {
       const activeDrawingSubject = new BehaviorSubject({ pngPath: 'test-path' } as Drawing);
       stateService.activeDrawing$ = activeDrawingSubject.asObservable();
 
-      initComponent();
+      createComponent();
       activeDrawingSubject.next({ pngPath: 'test-path' } as Drawing);
 
       expect((autocountFacade.loadSearchResults as jasmine.Spy).calls.allArgs()).toEqual([['test-path']]);
@@ -233,7 +267,7 @@ describe('AutocountSidePanelComponent', () => {
     it('should not generate image paths if are no loaded active searches', fakeAsync(() => {
       autocountFacade.activeDrawingSearches$ = of(null);
 
-      initComponent();
+      createComponent();
 
       expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
     }));
@@ -241,7 +275,7 @@ describe('AutocountSidePanelComponent', () => {
     it("should not generate image paths if doesn't exist active searches", fakeAsync(() => {
       autocountFacade.activeDrawingSearches$ = of([]);
 
-      initComponent();
+      createComponent();
 
       expect(autocountImageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
     }));
@@ -256,7 +290,7 @@ describe('AutocountSidePanelComponent', () => {
       stateService.activeDrawing$ = of({} as Drawing);
       stateService.allActiveDrawings$ = of([]);
 
-      initComponent();
+      createComponent();
 
       const doneAndRepeatableSearches = searches.filter((search) => search.isDone && search.isRepeatable);
       let results = [];
@@ -277,7 +311,7 @@ describe('AutocountSidePanelComponent', () => {
       stateService.activeDrawing$ = of(actualDrawing);
       stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
 
-      initComponent();
+      createComponent();
 
       expect(component.targetDrawings$).toBeObservable(
         hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.id !== actualDrawing.id) })
@@ -293,14 +327,14 @@ describe('AutocountSidePanelComponent', () => {
       stateService.activeDrawing$ = of(undefined);
       stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
 
-      initComponent();
+      createComponent();
 
       expect(component.targetDrawings$).toBeObservable(hot('--|'));
     });
 
     it('should restore selected items if can be found in activeDrawingSearches', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      initComponent();
+      createComponent();
       component.selectedSearches = [searchResult];
       component.ngOnInit();
 
@@ -309,7 +343,7 @@ describe('AutocountSidePanelComponent', () => {
 
     it('should empty selected items if cannot be found in activeDrawingSearches', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      initComponent();
+      createComponent();
       const otherSearchResult = { ...searchResult };
       otherSearchResult.searchId = '__otherId__';
 
@@ -323,7 +357,7 @@ describe('AutocountSidePanelComponent', () => {
       it('should NOT poll if there are no loaded active searches', fakeAsync(() => {
         autocountFacade.activeDrawingSearches$ = of(null);
 
-        initComponent();
+        createComponent();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
@@ -338,7 +372,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]);
 
-        initComponent();
+        createComponent();
         (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
@@ -353,7 +387,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]);
 
-        initComponent();
+        createComponent();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
@@ -367,7 +401,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]);
 
-        initComponent();
+        createComponent();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
@@ -382,7 +416,7 @@ describe('AutocountSidePanelComponent', () => {
           undefined,
         ]);
 
-        initComponent();
+        createComponent();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
@@ -398,7 +432,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]);
 
-        initComponent();
+        createComponent();
         (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
@@ -414,7 +448,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]);
 
-        initComponent();
+        createComponent();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
@@ -429,7 +463,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]);
 
-        initComponent();
+        createComponent();
 
         tick(AUTOCOUNT_POLL_INTERVAL_MS);
         expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
@@ -445,7 +479,7 @@ describe('AutocountSidePanelComponent', () => {
           } as SearchResult,
         ]);
 
-        initComponent();
+        createComponent();
         (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
         activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing); // changing url
@@ -464,7 +498,7 @@ describe('AutocountSidePanelComponent', () => {
         ]);
         autocountFacade.activeDrawingSearches$ = searchesSubject.asObservable();
 
-        initComponent();
+        createComponent();
         (autocountFacade.loadSearchResults as jasmine.Spy).calls.reset();
 
         searchesSubject.next([
@@ -482,7 +516,7 @@ describe('AutocountSidePanelComponent', () => {
       it(`should not generate image url for undefined search result`, fakeAsync(() => {
         autocountFacade.activeDrawingSearches$ = of(undefined);
 
-        initComponent();
+        createComponent();
         flush();
 
         expect(autocountImageService.generatePatternDataUrl).not.toHaveBeenCalled();
@@ -503,7 +537,7 @@ describe('AutocountSidePanelComponent', () => {
         } as SearchResult;
         autocountFacade.activeDrawingSearches$ = of([searchResult]);
 
-        initComponent();
+        createComponent();
         flush();
 
         expect(autocountImageService.generatePatternDataUrl).toHaveBeenCalledWith(searchResult, undefined, 90);
@@ -524,7 +558,7 @@ describe('AutocountSidePanelComponent', () => {
         } as SearchResult;
         autocountFacade.activeDrawingSearches$ = of([searchResult]);
 
-        initComponent();
+        createComponent();
         flush();
 
         expect(autocountImageService.generatePatternDataUrl).not.toHaveBeenCalled();
@@ -534,7 +568,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('onPanelClosed', () => {
     it('should emit autoCountPanelCancelled', fakeAsync(() => {
-      initComponent();
+      createComponent();
       const autoCountPanelCancelledSpy = spyOn(component.autoCountPanelCancelled, 'emit');
 
       component.onPanelClosed();
@@ -546,7 +580,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('onNewSearchClicked', () => {
     it('should emit newSearchClicked', fakeAsync(() => {
-      initComponent();
+      createComponent();
       const newSearchClickedSpy = spyOn(component.newSearchClicked, 'emit');
 
       component.onNewSearchClicked();
@@ -558,7 +592,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('onShowSearchResult', () => {
     beforeEach(() => {
-      initComponent();
+      createComponent();
     });
 
     it('should do nothing if the subsearch is not done', () => {
@@ -584,7 +618,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('deleteSearchResult()', () => {
     it('should call autocountFacade.deletePatternSearch', () => {
-      initComponent();
+      createComponent();
       component.deleteSearchResult('searchId');
       expect(autocountFacade.deletePatternSearch).toHaveBeenCalledWith('searchId');
     });
@@ -592,7 +626,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('deleteSubSearchResult()', () => {
     it('should call autocountFacade.deletePatternSubSearch', () => {
-      initComponent();
+      createComponent();
       component.deleteSubSearchResult('searchId', 'subSearchId');
       expect(autocountFacade.deletePatternSubSearch).toHaveBeenCalledWith('searchId', 'subSearchId');
     });
@@ -600,7 +634,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('onRepeatSearchClicked', () => {
     it('should emit repeatSearchClicked', fakeAsync(() => {
-      initComponent();
+      createComponent();
       const repeatSearchClickedSpy = spyOn(component.repeatSearchClicked, 'emit');
 
       component.onRepeatSearchClicked();
@@ -612,7 +646,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('onSelectionChanged', () => {
     beforeEach(() => {
-      initComponent();
+      createComponent();
     });
     it('should remove item from selected items', () => {
       component.selectedSearches = [searchResult];
@@ -748,7 +782,7 @@ describe('AutocountSidePanelComponent', () => {
         matches: matches,
       } as SearchResult;
 
-      initComponent();
+      createComponent();
     });
 
     it('should do nothing if the subsearch is not done', () => {
@@ -776,7 +810,7 @@ describe('AutocountSidePanelComponent', () => {
 
   describe('getSearchTitle()', () => {
     beforeEach(() => {
-      initComponent();
+      createComponent();
     });
 
     it('should call SearchResultService to get title of search result', () => {

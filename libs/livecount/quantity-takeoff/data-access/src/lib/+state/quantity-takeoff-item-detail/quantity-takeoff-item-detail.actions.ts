@@ -14,7 +14,7 @@ export const clearItemDetails = createAction('[Quantity Takeoff Item] Clear Item
 
 export const updateQuantityTakeoffItemFileIds = createAction(
   '[Quantity Takeoff Item] File Ids Update',
-  props<{ referenceId: string; instanceId: string }>()
+  props<{ referenceId: string; jobModelId: string }>()
 );
 
 export const updateParentId = createAction(

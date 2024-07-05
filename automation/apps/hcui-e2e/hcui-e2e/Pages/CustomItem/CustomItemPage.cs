@@ -26,10 +26,16 @@ namespace hcui_e2e.Pages.CustomItem
     private By _byRowSelector = By.CssSelector(".row-selector.read-only-cell");
     private By _bySize = By.CssSelector("[data-test-field='sizes']");
     private By _byTakeoffButton = By.Id("createContainer");
+    private By _byCreateButton = By.Id("createButton");
+    private By _byRepalceButton = By.Id("replace");
 
     #endregion By elements
 
     #region Methods
+
+    public void IsRepalceButtonDisabled() => ActionsHelper.IsElementEnabled(_byRepalceButton, Times.THREE_SECONDS);
+
+    public void IsCreateButtonDisabled() => ActionsHelper.IsElementEnabled(_byCreateButton, Times.THREE_SECONDS);
 
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateItemButton);
 

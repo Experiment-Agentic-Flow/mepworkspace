@@ -1,0 +1,57 @@
+<div class="common-window-container" fullscreen>
+  <div class="common-header">
+    <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+      <span class="common-toolbar-text">Supply Settings</span>
+      <span class="toolbar-spacer"></span>
+    </mat-toolbar>
+  </div>
+
+  <div class="common-contentarea">
+    <mat-sidenav-container class="common-side-nav">
+      <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
+        <mat-nav-list>
+          <mat-list-item id="supplyOverviewTab" routerLink="overview" class="common-nav-list-item"
+            [routerLinkActive]="['is-active']">
+            Overview
+          </mat-list-item>
+          <mat-list-item id="supplyConnectionAndVoltageTab" routerLink="connectionvoltage" class="common-nav-list-item"
+            [routerLinkActive]="['is-active']">
+            Connection & Voltage
+          </mat-list-item>
+          <mat-list-item id="supplyFaultConditionsTab" routerLink="faultconditions" class="common-nav-list-item"
+            [routerLinkActive]="['is-active']">
+            Fault Conditions
+          </mat-list-item>
+          <mat-list-item id="supplyProtectionTab" routerLink="protection" class="common-nav-list-item"
+            [routerLinkActive]="['is-active']">
+            Protection
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-sidenav>
+
+    </mat-sidenav-container>
+    <mat-sidenav-container class="common-nav-content-area" style="width:100%">
+      <mat-sidenav-content opened="true" style="width:100%">
+        <router-outlet></router-outlet>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+
+
+  </div>
+
+  <div class="common-footer">
+    <div class="common-apply-button-container">
+      <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
+        (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
+        <span *ngIf="!loaded">
+          <modus-spinner color="white" size=".5rem"></modus-spinner>
+          &nbsp;Applying...
+        </span>
+
+        <span *ngIf="loaded">Apply</span>
+      </button>
+
+    </div>
+
+  </div>
+</div>

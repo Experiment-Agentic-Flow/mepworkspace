@@ -85,16 +85,6 @@ export class MenuDefinition {
     return {
       id: 'menuFavorites',
       text: this.translocoService.translate('leftNavigation.favoriteLists'),
-      link: '/mycontent/favorites',
-      icon: 'icon-submenu.svg',
-      items: [],
-    };
-  }
-
-  newFavorites(): Menu {
-    return {
-      id: 'menuNewFavorites',
-      text: this.translocoService.translate('leftNavigation.favoriteLists'),
       link: '/mycontent/favorite-lists',
       icon: 'icon-submenu.svg',
       items: [],

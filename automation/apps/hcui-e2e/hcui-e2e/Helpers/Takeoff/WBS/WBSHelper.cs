@@ -184,6 +184,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     private void SetWbsTagFromManageButton(string wbsTagName)
     {
       _wbsComboAndSliderPage.ClickManageWbsButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       AddEnterAndSelectWbsTag(wbsTagName);
     }
   }
