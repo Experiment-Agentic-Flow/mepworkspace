@@ -324,6 +324,7 @@ export class NotificationsHandler {
       )
       .subscribe((selectedEstimate) => {
         const estimate = cloneDeep(selectedEstimate);
+
         const measurementSystem =
           systemOfMeasurement === 'Imperial' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
         const industryEnum: DiscriminatorIndustry = DiscriminatorIndustry[industry];
