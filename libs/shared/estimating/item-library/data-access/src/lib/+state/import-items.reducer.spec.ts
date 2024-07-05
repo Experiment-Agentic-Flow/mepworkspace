@@ -337,4 +337,32 @@ describe('Import Item Reduced', () => {
       expect(result.selectedFile.hasError).toEqual(true);
     });
   });
+
+  describe('fileExtractionFailed', () => {
+    it('should update the file status', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.fileExtractionFailed()
+      );
+
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionFailed);
+    });
+
+    it('should mark the selected file as having an error', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.fileExtractionFailed()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
+    });
+  });
 });

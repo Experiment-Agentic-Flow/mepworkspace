@@ -86,6 +86,8 @@ export class ImportItemsEffects {
                 return ImportItemsActions.collectionExtracted();
               case ImportItemsStatus.fileExtractionCompleted:
                 return ImportItemsActions.fileExtractionCompleted();
+              case ImportItemsStatus.fileExtractionFailed:
+                  return ImportItemsActions.fileExtractionFailed();
               default:
                 return { type: 'NO_ACTION' };
             }
