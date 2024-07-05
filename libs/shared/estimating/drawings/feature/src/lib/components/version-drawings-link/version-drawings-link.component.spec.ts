@@ -214,6 +214,7 @@ describe('VersionDrawingsLinkComponent', () => {
       component.availableNewDrawings = [availableNewDrawings[0], availableNewDrawings[1]];
       component.selectedLinkedDrawings = [ linkedDrawingItem ];
       component.availableCurrentDrawings = component.getAvailableCurrentDrawings();
+      component.drawingsSelectedQuantity = "1";
       
       component.onUnlinkDrawingsClicked(linkedDrawingItem);
 
@@ -222,6 +223,7 @@ describe('VersionDrawingsLinkComponent', () => {
       expect(component.availableNewDrawings.length).toBe(3);
       expect(component.availableNewDrawings[2].id).toBe('7');
       expect(component.selectedLinkedDrawings.length).toBe(0);
+      expect(component.drawingsSelectedQuantity).toBe("0");
     });
   });
 
