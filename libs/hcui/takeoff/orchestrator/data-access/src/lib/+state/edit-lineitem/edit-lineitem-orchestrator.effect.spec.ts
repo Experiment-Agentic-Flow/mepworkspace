@@ -127,7 +127,7 @@ describe('EditLineItemOrchestratorEffects', () => {
 
       expect(emits[0]).toEqual(
         EstimateTakeoffAction.editAssembly(<any>{
-          assembly: jasmine.objectContaining(<any>{
+          assembly: expect.objectContaining(<any>{
             id: '123456',
             material: 'copper',
             sizeString: '1/4',
@@ -204,7 +204,7 @@ describe('EditLineItemOrchestratorEffects', () => {
 
       expect(emits[0]).toEqual(
         EstimateTakeoffAction.editAssembly(<any>{
-          assembly: jasmine.objectContaining(<any>{
+          assembly: expect.objectContaining(<any>{
             id: '123456',
             material: 'copper',
             sizeString: '1/4',
@@ -283,7 +283,7 @@ describe('EditLineItemOrchestratorEffects', () => {
 
       actions$.next(EstimateTakeoffAction.editAssemblySuccess);
 
-      expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffEditSuccess()));
+      expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffEditSuccess()));
     });
   });
 
@@ -301,7 +301,7 @@ describe('EditLineItemOrchestratorEffects', () => {
 
         actions$.next(errorAction);
 
-        expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
+        expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
       });
     });
   });
