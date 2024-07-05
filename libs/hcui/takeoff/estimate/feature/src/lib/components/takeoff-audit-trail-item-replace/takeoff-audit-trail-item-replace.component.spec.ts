@@ -60,12 +60,9 @@ describe('TakeoffReplaceItemComponent', () => {
         },
         <ContentProvider>{ providerKey: Catalog.Assemblies, contentSearchConfig: { providerKey: Catalog.Assemblies } },
       ]),
-      contentProviderConfigs$: of([
-        { providerKey: 'ItemLibrary' } as ContentSearchProviderConfig,
-      ]),
+      contentProviderConfigs$: of([{ providerKey: 'ItemLibrary' } as ContentSearchProviderConfig]),
       selectedEstimateId$: of('testSelectedEstimateId'),
       selectedDrawing$: of(<Drawing>{}),
-      isFavoritesNewUXEnabled$: of(false),
     });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
@@ -101,8 +98,8 @@ describe('TakeoffReplaceItemComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -473,7 +470,7 @@ describe('TakeoffReplaceItemComponent', () => {
       { sourceCatalog: Catalog.ItemLibrary },
       { sourceCatalog: Catalog.TopazNaElectrical },
     ].forEach((element) => {
-      it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined and the current provider key is Favorites', () => {
+      it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined and the current provider key is Favorites with new UX Favorites Enabled', () => {
         const contentProviders: ContentProvider[] = [
           <any>{ providerKey: Catalog.Assemblies },
           <any>{ providerKey: Catalog.BuildingData },
@@ -499,60 +496,15 @@ describe('TakeoffReplaceItemComponent', () => {
         fixture.detectChanges();
 
         component.onContentSearchReady(searchOptions);
-        const sourceId = '1234';
+        const sourceIdentifier = '1234';
 
         selectedItemSubject.next({
-          data: <any>{ id: '1', sourceId: sourceId, source: element.sourceCatalog },
+          data: <any>{ id: '1', sourceIdentifier, source: element.sourceCatalog },
           providerKey: 'favorites',
         });
         fixture.detectChanges();
 
-        expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceId, element.sourceCatalog);
-      });
-
-      [
-        { sourceCatalog: Catalog.Assemblies },
-        { sourceCatalog: Catalog.BuildingData },
-        { sourceCatalog: Catalog.ItemLibrary },
-        { sourceCatalog: Catalog.TopazNaElectrical },
-      ].forEach((element) => {
-        it('should call prepareContentForTakeoff with the selected item sourceId and provider key when a search result item is defined and the current provider key is Favorites with new UX Favorites Enabled', () => {
-          const contentProviders: ContentProvider[] = [
-            <any>{ providerKey: Catalog.Assemblies },
-            <any>{ providerKey: Catalog.BuildingData },
-            <any>{ providerKey: Catalog.ItemLibrary },
-            <any>{ providerKey: Catalog.TopazNaElectrical },
-          ];
-          const stateService: StateService = TestBed.inject(StateService);
-          stateService.contentProviders$ = of(contentProviders);
-          stateService.isFavoritesNewUXEnabled$ = of(true);
-
-          const contentService: TakeoffContentService = TestBed.inject(TakeoffContentService);
-          contentService.prepareContentForTakeoff = jasmine.createSpy('prepareContentForTakeoff');
-
-          const fixture = TestBed.createComponent(TakeoffReplaceItemComponent);
-          const component = fixture.componentInstance;
-          const selectedItemSubject = new Subject<any>();
-          const searchOptions = <any>{
-            api: {
-              events: {
-                selectedItem$: selectedItemSubject.asObservable(),
-              },
-            },
-          };
-          fixture.detectChanges();
-
-          component.onContentSearchReady(searchOptions);
-          const sourceIdentifier = '1234';
-
-          selectedItemSubject.next({
-            data: <any>{ id: '1', sourceIdentifier, source: element.sourceCatalog },
-            providerKey: 'favorites',
-          });
-          fixture.detectChanges();
-
-          expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceIdentifier, element.sourceCatalog);
-        });
+        expect(contentService.prepareContentForTakeoff).toHaveBeenCalledWith(sourceIdentifier, element.sourceCatalog);
       });
     });
 
@@ -587,10 +539,9 @@ describe('TakeoffReplaceItemComponent', () => {
       fixture.detectChanges();
 
       component.onContentSearchReady(searchOptions);
-      const sourceId = '1234';
 
       selectedItemSubject.next({
-        data: <any>{ id: '1', sourceId: sourceId, source: Catalog.Luckins },
+        data: <any>{ id: '1', sourceIdentifier: '1234', source: Catalog.Luckins },
         providerKey: 'favorites',
       });
       fixture.detectChanges();

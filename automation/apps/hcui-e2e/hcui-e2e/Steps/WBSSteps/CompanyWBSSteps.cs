@@ -105,6 +105,8 @@ namespace hcui_e2e.Steps.WBSSteps
       _waitHelper.PowerNap("large");
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _estimateItemWithCompanyWBS, 0,true, takeoffItemWithWbsTag);
       _projectHelper.DeleteAllProjects();
+      _commonHelper.SelectMenuFromMyContent("Work Breakdown");
+      _wbsPage.ClickCategory();
       _estimateWbsHelper.DeleteWBSTag(takeoffItemWithWbsTag);
     }
     [Given(@"the estimator has created a company wbs,project and estimate")]

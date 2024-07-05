@@ -83,8 +83,3 @@ export const setNextSubJob = createAction(
 export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());
 
 export const clearSelectedSubJob = createAction('[Estimates] Clear Selected Sub Job');
-
-export const updateMeasurementAndIndustry = createAction(
-  '[Estimates] Update Measurement And Industry',
-  props<{ estimateId: string; systemOfMeasurement: MeasurementSystem; industry: DiscriminatorIndustry }>()
-);

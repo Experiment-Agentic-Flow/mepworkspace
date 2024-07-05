@@ -11,7 +11,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { SelectSystemModule } from '../select-system';
 import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { FittingPrioritizationRowTemplateModule } from './fitting-prioritization-row-template/fitting-prioritization-row-template.module';
-import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
 import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
 

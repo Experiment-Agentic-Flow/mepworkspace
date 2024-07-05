@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from 'libs/livecount/models/feature/src/lib/assets/default-data/mapping-quantities';
 
 describe('ModelsFacade', () => {
@@ -25,13 +25,19 @@ describe('ModelsFacade', () => {
     it('should fetch the models list from state', () => {
       const expectedModelDetails: Model3D[] = [
         {
-          id: 'id1',
-          name: '3DModel1',
-          thumbnailPath: 'model.png',
-          status: '1',
-          createdDate: '21/06/23',
-          estimateId: 'estimateid',
-          connectFileId: 'connectFileId',
+          id: 'modelID',
+          estimateId: '',
+          connectFileId: '',
+          name: '3D Model File Name',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          groupProperties: [],
+          itemTypes: [],
+          modelProperties: [],
+          customerId: 'CustomerId',
+          projectId: 'ProjectId',
+          versionId: '1',
         },
       ];
       const storeMock = TestBed.inject(MockStore);
@@ -88,11 +94,10 @@ describe('ModelsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
 
-      let psetParams: PsetParams = { estimateId: 'estimateId', projectId: 'projectId', customerId: 'customerId' };
-      subject.loadModels(psetParams);
+      subject.loadModels('estimateId');
 
       const action = dispatchSpy.calls.first().args[0];
-      expect(action).toEqual(ModelsAction.loadModels({ psetParams }));
+      expect(action).toEqual(ModelsAction.loadModels({ estimateId: 'estimateId' }));
     });
   });
 
@@ -153,17 +158,21 @@ describe('ModelsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       let model: Model3D = {
-        id: '1',
-        name: 'Name',
-        status: '1',
-        createdDate: '',
-        estimateId: '1',
+        id: 'modelID',
+        estimateId: '',
+        connectFileId: '',
+        name: '3D Model File Name',
         thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: '1',
+        createdDate: '',
+        status: '',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
       };
-      subject.selectedModel(model.id);
+      subject.selectedModel(model.connectFileId);
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(ModelsAction.selectedModel({ connectFileId: model.connectFileId }));
     });
@@ -185,15 +194,19 @@ describe('ModelsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       let model: Model3D = {
-        id: '1',
-        name: 'Name',
-        status: '1',
-        createdDate: '',
-        estimateId: '1',
+        id: 'modelID',
+        estimateId: '',
+        connectFileId: '',
+        name: '3D Model File Name',
         thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: '1',
+        createdDate: '',
+        status: '',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
       };
       subject.deleteModel(model);
       const action = dispatchSpy.calls.first().args[0];
@@ -219,15 +232,19 @@ describe('ModelsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
       const subject = TestBed.inject(ModelsFacade);
       let model: Model3D = {
-        id: '1',
-        name: 'Name',
-        status: '1',
-        createdDate: '',
-        estimateId: '1',
+        id: 'modelID',
+        estimateId: '',
+        connectFileId: '',
+        name: '3D Model File Name',
         thumbnailPath: '',
-        customerId: '1',
-        projectId: '1',
-        connectFileId: '1',
+        createdDate: '',
+        status: '',
+        groupProperties: [],
+        itemTypes: [],
+        modelProperties: [],
+        customerId: 'CustomerId',
+        projectId: 'ProjectId',
+        versionId: '1',
       };
       subject.loadModelProperties(model.id);
       const action = dispatchSpy.calls.first().args[0];

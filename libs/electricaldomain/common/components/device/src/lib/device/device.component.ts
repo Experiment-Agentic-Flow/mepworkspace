@@ -3,10 +3,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceUseCase, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { loader } from '../transloco.scope';
-import { DeviceUseCase } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-electricaldomain-device',
@@ -31,7 +30,7 @@ export class DeviceComponent {
   @Input({ required: true }) isDeviceMandatory!: boolean;
   @Input({ required: true }) device!: ProtectiveDevice | null;
   @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
-
+  @Input({ required: false }) ocpdHasRcd: boolean | undefined;
 
   isDeviceAdded: boolean;
 
@@ -60,15 +59,28 @@ export class DeviceComponent {
   }
 
   isCheckedOnOff(): boolean {
-    return this.isDeviceMandatory || this.isDeviceAdded;
+    if (this.isDeviceMandatory) {
+      return true;
+    }
+
+    if (this.rcdCannotBeSelected()) {
+      return false;
+    }
+
+    return this.isDeviceAdded;
   }
 
   isDisabledOnOff(): boolean {
-    return this.isDeviceMandatory;
+    return this.isDeviceMandatory || this.rcdCannotBeSelected();
   }
 
   showDeviceDetails(): boolean {
-    return this.isDeviceAdded;
+    return this.isDeviceAdded && !this.rcdCannotBeSelected();
+  }
+
+  rcdCannotBeSelected(): boolean {
+    return this.deviceType === CircuitProtectionDeviceType.AddOnRcd &&
+      this.ocpdHasRcd !== undefined && this.ocpdHasRcd;
   }
 
   getDeviceName(): string {
