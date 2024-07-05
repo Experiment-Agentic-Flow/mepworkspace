@@ -90,11 +90,44 @@ describe('NavigationStateService', () => {
     expect(getMenuOptionsSpy).toHaveBeenCalled();
   });
 
-  it('should get the header Icon', () => {
+  [
+    {
+      fullLogo: true,
+      expected: '../assets/images/sxmobile-logo-full.svg'
+    },
+    {
+      fullLogo: false,
+      expected: '../assets/images/sxmobile-logo.svg'
+    },
+    {
+      fullLogo: undefined,
+      expected: '../assets/images/sxmobile-logo.svg'
+    }
+  ].forEach(next => {
+    it('should get the header Icon', () => {
+      const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+      subject['fullLogo'] = next.fullLogo;
+
+      const result = subject.getHeaderIcon();
+
+      expect(result).toEqual(next.expected);
+    });
+  });
+
+  it('should get get navigation settings icons', () => {
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
+    const result = subject.getNavSettingsIcons();
+    const expected = [
+      {
+        path:'../assets/images/search.svg',
+        name: 'search',
+      },
+      {
+        path: '../assets/images/shopping-cart_outline.svg',
+        name: 'cart',
+      },
+    ];
 
-    const result = subject.getHeaderIcon();
-
-    expect(result).toEqual('../assets/images/sxmobile-logo-full.svg');
+    expect(result).toEqual(expected);
   });
 });
