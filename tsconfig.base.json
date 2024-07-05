@@ -160,6 +160,7 @@
         "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
+      "@hcworkspace/hcui/estimates/api": ["libs/hcui/estimates/api/src/index.ts"],
       "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"],
       "@hcworkspace/hcui/estimates/model": ["libs/hcui/estimates/model/src/index.ts"],
@@ -206,8 +207,8 @@
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],
-      "@hcworkspace/hcui/takeoff/split-window/feature": ["libs/hcui/takeoff/split-window/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/data-access": ["libs/hcui/takeoff/split-window/data-access/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/split-window/feature": ["libs/hcui/takeoff/split-window/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/data-access": ["libs/hcui/takeoff/summary/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
@@ -240,9 +241,7 @@
       "@hcworkspace/livecount/quantity-takeoff/tokens": ["libs/livecount/quantity-takeoff/tokens.ts"],
       "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
-      "@hcworkspace/shared-platform-mep-authenticate-api": [
-        "libs/shared/platform/mep-authenticate/api/src/index.ts"
-      ],
+      "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
       ],
@@ -424,13 +423,13 @@
       ],
       "@hcworkspace/shared/estimating/custom-assemblies/tokens": ["libs/shared/estimating/custom-assemblies/tokens.ts"],
       "@hcworkspace/shared/estimating/drawing-compare/api": ["libs/shared/estimating/drawing-compare/api/src/index.ts"],
-      "@hcworkspace/shared/estimating/drawing-compare/flags": ["libs/shared/estimating/drawing-compare/flags"],
       "@hcworkspace/shared/estimating/drawing-compare/data-access": [
         "libs/shared/estimating/drawing-compare/data-access/src/index.ts"
       ],
       "@hcworkspace/shared/estimating/drawing-compare/feature": [
         "libs/shared/estimating/drawing-compare/feature/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/drawing-compare/flags": ["libs/shared/estimating/drawing-compare/flags"],
       "@hcworkspace/shared/estimating/drawing-compare/model": [
         "libs/shared/estimating/drawing-compare/model/src/index.ts"
       ],
@@ -492,10 +491,8 @@
       "@hcworkspace/shared/estimating/item-library/feature": [
         "libs/shared/estimating/item-library/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/item-library/util": [
-        "libs/shared/estimating/item-library/util/src/index.ts"
-      ],
       "@hcworkspace/shared/estimating/item-library/tokens": ["libs/shared/estimating/item-library/tokens.ts"],
+      "@hcworkspace/shared/estimating/item-library/util": ["libs/shared/estimating/item-library/util/src/index.ts"],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
       ],
@@ -534,10 +531,10 @@
       "@hcworkspace/shared/platform/logrocket/data-access": ["libs/shared/platform/logrocket/data-access/src/index.ts"],
       "@hcworkspace/shared/platform/mep-contacts/model": ["libs/shared/platform/mep-contacts/model/src/index.ts"],
       "@hcworkspace/shared/platform/mep-contacts/tokens": ["libs/shared/platform/mep-contacts/tokens.ts"],
+      "@hcworkspace/shared/platform/mep-license/api": ["libs/shared/platform/mep-license/api/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/data-access": [
         "libs/shared/platform/mep-license/data-access/src/index.ts"
       ],
-      "@hcworkspace/shared/platform/mep-license/api": ["libs/shared/platform/mep-license/api/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
       "@hcworkspace/shared/platform/project-files/data-access": [
@@ -550,7 +547,9 @@
       "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
       "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
       "@hcworkspace/shared/platform/projects/tokens": ["libs/shared/platform/projects/tokens.ts"],
-      "@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator": ["libs/shared/platform/projects/utilities/connect-folder-name-validator/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator": [
+        "libs/shared/platform/projects/utilities/connect-folder-name-validator/src/index.ts"
+      ],
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
