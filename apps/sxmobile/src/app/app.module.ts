@@ -20,6 +20,7 @@ import { StoreModule } from "@ngrx/store";
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
 import { metaReducers, reducers } from './+state/app.reducer';
+import { ServiceWorkerModule } from '@angular/service-worker';
 import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule
@@ -84,6 +85,10 @@ import { sxmobileConfig } from "./module-configs/sxmobile-config";
         strictStateSerializability: false,
         strictActionSerializability: false,
       },
+    }),
+    ServiceWorkerModule.register('ngsw-worker.js', {
+      enabled: env.environment.production,
+      registrationStrategy: 'registerWhenStable:30000'
     }),
     EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
