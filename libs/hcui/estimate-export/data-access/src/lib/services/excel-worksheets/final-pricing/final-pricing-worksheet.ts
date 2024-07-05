@@ -57,7 +57,9 @@ export class FinalPricingWorksheet {
             const valueCell = worksheet.getCell('B' + rowNumber);
             headerCell.value = dataCell.translatedHeader;
             valueCell.value = dataCell.cellValue;
-            valueCell.numFmt = '#,##0.00';
+            if(dataCell.numFmt){
+              valueCell.numFmt = dataCell.numFmt;
+            }
 
             //calculate the width for each column
             columnHeaderWidth =
