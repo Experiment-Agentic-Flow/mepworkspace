@@ -9,7 +9,7 @@ import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/compon
 import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-alert';
 import { RouterModule, Routes } from '@angular/router';
 import { DxButtonModule } from 'devextreme-angular';
-import {MatRadioModule} from '@angular/material/radio';
+import { MatRadioModule } from '@angular/material/radio';
 
 const routes: Routes = [
   {
