@@ -105,34 +105,6 @@ export class ItemLibraryGridColumnDefinition {
         editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
       }),
 
-      // if(this.featureMultiLaborColumns) {
-      // //TODOMMAR : move under TruEst_DEV_MultipleLaborColumns feature flag 
-      // createColumnOptions({
-      //     alignment: 'right',
-      //     allowEditing: true,
-      //     caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours`),
-      //     cellTemplate: 'precisionThreeCell',
-      //     dataField: 'itemProps.labor2Hours',
-      //    defaultSetCellValue(newData, value, currentRowData) {
-      //       newData.itemProps.labor2Hours = 0.000;
-      //    },
-      //     dataType: 'number',
-      //     editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-      //   }),
-      // createColumnOptions({
-      //     alignment: 'right',
-      //     allowEditing: true,
-      //     caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours`),
-      //     cellTemplate: 'precisionThreeCell',
-      //     dataField: 'itemProps.labor3Hours',
-      //     dataType: 'number',
-      //     defaultSetCellValue(newData, value, currentRowData) {
-      //       newData.itemProps.labor3Hours = 0.000;
-      //     },
-      //     editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-      //   }),
-      // }
-
       createColumnOptions({
         alignment: 'right',
         allowEditing: true,
@@ -249,12 +221,10 @@ export class ItemLibraryGridColumnDefinition {
         caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours`),
         cellTemplate: 'precisionThreeCell',
         dataField: 'itemProps.labor2Hours',
-        defaultSetCellValue(newData, value, currentRowData) {
-          newData.itemProps.labor2Hours = 0.000;
-        },
         dataType: 'number',
         editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
       }),
+
       createColumnOptions({
         alignment: 'right',
         allowEditing: true,
@@ -262,9 +232,6 @@ export class ItemLibraryGridColumnDefinition {
         cellTemplate: 'precisionThreeCell',
         dataField: 'itemProps.labor3Hours',
         dataType: 'number',
-        defaultSetCellValue(newData, value, currentRowData) {
-          newData.itemProps.labor3Hours = 0.000;
-        },
         editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
       }),
 
