@@ -7,7 +7,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
+import { SxmobileConfig, UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -124,6 +124,10 @@ describe('LayoutComponent', () => {
         },
         { provide: LoggerConfigService, useValue: {} },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
+        {
+          provide: SxmobileConfig,
+          useFactory: () => MockService(SxmobileConfig, { sxmobile: false }),
+        },
       ],
     }).compileComponents();
   });
