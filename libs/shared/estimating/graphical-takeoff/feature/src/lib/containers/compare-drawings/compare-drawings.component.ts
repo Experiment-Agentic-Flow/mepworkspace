@@ -305,6 +305,32 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     };
   }
 
+  onRealignDrawingOverlay() {
+    this.stateService.drawingOverlays$.pipe(take(1),).subscribe(async (drawingOverlays) => {
+      const existingOverlay = drawingOverlays.find((overlay) => {
+        return (
+          overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id
+        );
+      });
+
+      if (existingOverlay) {
+        const realignedOverlay = {
+          ...existingOverlay,
+          initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+          revisedDrawingMatrix: this.currentMatrix,
+        };
+
+        this.stateService.realignDrawingOverlay(realignedOverlay);
+        this.stateService.drawingsRealigned$.pipe(take(2),).subscribe((drawingsRealigned) => {
+          if(drawingsRealigned) {
+            this.deactivateDrawingCompareMode(null);
+          }
+        });
+      }
+    });
+  }
+
   saveOverlaySubmitButtonIsEnabled(input: string) {
     if (!input) {
       return false;

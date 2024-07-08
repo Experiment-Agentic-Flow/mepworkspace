@@ -33,6 +33,7 @@ import {
   NextDrawing,
   OrchestrateCopyAnnotationsToNewDrawing,
   PreviousDrawing,
+  RealignDrawingOverlay,
   RefreshDrawings,
   ReplaceDrawingOverlay,
   RestoreDrawing,
@@ -91,6 +92,20 @@ describe('DrawingsFacade', () => {
       subject.loaded$.subscribe((loaded) => (loadedResult = loaded));
 
       expect(loadedResult).toEqual(true);
+    });
+  });
+
+  describe('drawingsRealigned$', () => {
+    it('should provide the drawings realigned boolean from state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsRealigned, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let drawingsRealignedResult;
+      subject.drawingsRealigned$.subscribe((drawingsRealigned) => (drawingsRealignedResult = drawingsRealigned));
+
+      expect(drawingsRealignedResult).toEqual(true);
     });
   });
 
@@ -817,6 +832,19 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         new SaveAndSwapDrawingOverlay({ name: 'Test ' } as DrawingOverlay)
       );
+    });
+  });
+
+  describe('realignDrawingOverlay', () => {
+    it('should dispatch a RealignDrawingOverlay action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlay = { name: 'Test ' } as DrawingOverlay;
+
+      subject.realignDrawingOverlay(mockOverlay);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(new RealignDrawingOverlay({ name: 'Test ' } as DrawingOverlay));
     });
   });
 

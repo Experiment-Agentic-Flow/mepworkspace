@@ -91,6 +91,9 @@ import {
   SaveDrawingOverlay,
   SaveDrawingOverlayError,
   SaveDrawingOverlaySuccess,
+  RealignDrawingOverlay,
+  RealignDrawingOverlayError,
+  RealignDrawingOverlaySuccess,
   SaveLegend,
   SaveLegendError,
   SaveLegendSuccess,
@@ -265,7 +268,7 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawing>(DrawingsActionTypes.DeleteDrawing),
-      concatMap((action) => 
+      concatMap((action) =>
         this.drawingService.deleteDrawing(action.drawingId).pipe(map(() => new DeleteDrawingSuccess(action.drawingId)))
       ),
       catchError((err) => {
@@ -278,7 +281,7 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
-      concatMap((action) => 
+      concatMap((action) =>
         this.drawingService.deleteDrawings(action.drawingIds).pipe(map(() => new DeleteDrawingsSuccess(action.drawingIds)))
       ),
       catchError((err) => {
@@ -288,13 +291,13 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  // Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after a delete.  But there are others listening for 
-  // for DeleteDrawingsSuccess and DeleteDrawingSuccess so contiue to to produce those.  
+  // Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after a delete.  But there are others listening for
+  // for DeleteDrawingsSuccess and DeleteDrawingSuccess so contiue to to produce those.
   loadAfterDeleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawingSuccess | DeleteDrawingsSuccess | DeleteDrawingsError>(DrawingsActionTypes.DeleteDrawingSuccess, DrawingsActionTypes.DeleteDrawingsSuccess, DrawingsActionTypes.DeleteDrawingsError),
       withLatestFrom(this.stateService.selectedEstimateId$),
-      map(([action, selectedEstimateId]) => 
+      map(([action, selectedEstimateId]) =>
         new LoadDrawings(selectedEstimateId)
       )
     )
@@ -565,6 +568,24 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
             return of(new SaveDrawingOverlayError(err));
+          })
+        );
+      })
+    )
+  );
+
+  realignDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType<RealignDrawingOverlay>(DrawingsActionTypes.RealignDrawingOverlay),
+      switchMap((action) => {
+        return this.drawingService.realignDrawingOverlay(action.overlay.initialDrawingMatrix, action.overlay.revisedDrawingMatrix, action.overlay.id).pipe(
+          map((data) => {
+            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            return new RealignDrawingOverlaySuccess(data);
+          }),
+          catchError((err) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(new RealignDrawingOverlayError(err));
           })
         );
       })

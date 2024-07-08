@@ -28,6 +28,7 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
+  drawingsRealigned: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -48,6 +49,7 @@ export const initialState: DrawingsState = {
   drawingsListFilterText: '',
 
   drawingOverlayList: [],
+  drawingsRealigned: false,
 };
 
 export function drawingsReducer(state: DrawingsState = initialState, action: DrawingsAction): DrawingsState {
@@ -643,6 +645,22 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       state = {
         ...state,
         drawingOverlayList: [],
+      };
+      break;
+    }
+    case DrawingsActionTypes.RealignDrawingOverlay:
+    case DrawingsActionTypes.RealignDrawingOverlayError:
+    {
+      state = {
+        ...state,
+        drawingsRealigned: false,
+      };
+      break;
+    }
+    case DrawingsActionTypes.RealignDrawingOverlaySuccess: {
+      state = {
+        ...state,
+        drawingsRealigned: true,
       };
       break;
     }

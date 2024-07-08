@@ -35,6 +35,9 @@ import {
   LoadDrawings,
   NextDrawingSuccess,
   PreviousDrawingSuccess,
+  RealignDrawingOverlay,
+  RealignDrawingOverlayError,
+  RealignDrawingOverlaySuccess,
   RefreshDrawingsSuccess,
   ReplaceDrawingOverlaySuccess,
   SaveAndSwapDrawingOverlaySuccess,
@@ -1212,6 +1215,57 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
+    });
+  });
+
+  describe('RealignDrawingOverlay', () => {
+    it('should set drawingsRealigned to false from state', () => {
+      const action = new RealignDrawingOverlay({
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay);
+      const state: DrawingsState = <DrawingsState>{
+        drawingsRealigned: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsRealigned).toEqual(false);
+    });
+  });
+
+  describe('RealignDrawingOverlayError', () => {
+    it('should set drawingsRealigned to false from state', () => {
+      const action = new RealignDrawingOverlayError({
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay);
+      const state: DrawingsState = <DrawingsState>{
+        drawingsRealigned: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsRealigned).toEqual(false);
+    });
+  });
+
+  describe('RealignDrawingOverlaySuccess', () => {
+    it('should set drawingsRealigned to true from state', () => {
+      const action = new RealignDrawingOverlaySuccess({
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay);
+      const state: DrawingsState = <DrawingsState>{
+        drawingsRealigned: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsRealigned).toEqual(true);
     });
   });
 });

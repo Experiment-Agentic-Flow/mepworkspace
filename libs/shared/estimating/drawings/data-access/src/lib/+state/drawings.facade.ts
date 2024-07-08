@@ -33,6 +33,7 @@ import {
   NextDrawing,
   OrchestrateCopyAnnotationsToNewDrawing,
   PreviousDrawing,
+  RealignDrawingOverlay,
   RefreshDrawings,
   ReplaceDrawingOverlay,
   RestoreDrawing,
@@ -64,6 +65,8 @@ export class DrawingsFacade {
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
+
+  drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
 
@@ -281,6 +284,10 @@ export class DrawingsFacade {
     } else {
       this.store.dispatch(new SaveDrawingOverlay(overlay));
     }
+  }
+
+  realignDrawingOverlay(overlay: DrawingOverlay) {
+    this.store.dispatch(new RealignDrawingOverlay(overlay));
   }
 
   replaceDrawingOverlay(overlay: DrawingOverlay) {

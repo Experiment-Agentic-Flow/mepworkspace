@@ -7,6 +7,7 @@ import {
   Drawing,
   DrawingOverlay,
   SORT_DIRECTION,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Store } from '@ngrx/store';
@@ -107,10 +108,10 @@ describe('DrawingService', () => {
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/versions`);
         expect(req.request.method).toEqual('POST');
-        expect(req.request.body).toEqual(  
-          { 
-            originalDrawingId: 'drawing-1', 
-            revisedDrawingId: 'drawing-2', 
+        expect(req.request.body).toEqual(
+          {
+            originalDrawingId: 'drawing-1',
+            revisedDrawingId: 'drawing-2',
             revisedDrawingTransformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
           }
         );
@@ -517,6 +518,27 @@ describe('DrawingService', () => {
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/drawing/drawing-1`);
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.url).toEqual(`${drawingsBaseUri}/overlay/drawing/drawing-1`);
+    });
+  });
+
+  describe('realignDrawingOverlay', () => {
+    it('should realign drawing overlay', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const initialDrawingMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const revisedDrawingMatrix = <TransformMatrix>{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+      subject.realignDrawingOverlay(initialDrawingMatrix, revisedDrawingMatrix, 'overlay-id').subscribe((overlay) => {});
+
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/overlay-id`);
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual([
+        { op: 'replace', path: '/initialDrawingMatrix', value: initialDrawingMatrix },
+        { op: 'replace', path: '/revisedDrawingMatrix', value: revisedDrawingMatrix },
+      ]);
+
+      req.flush([]);
     });
   });
 });
