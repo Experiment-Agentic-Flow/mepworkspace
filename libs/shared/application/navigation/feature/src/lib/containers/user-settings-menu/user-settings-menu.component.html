@@ -1,15 +1,15 @@
 <ng-container *transloco="let t; read: 'settingsMenu'">
   <div *ngIf="isAuthenticated$ | async" class="nav-settings">
 
-    <ng-container *ngIf="sxmobile">
-      <ng-container *ngFor="let icon of sxmobileIcons">
+    <ng-container *ngIf="navSettingsIconsVisible">
+      <ng-container *ngFor="let icon of navSettingsIcons">
         <div class="user-settings-wrapper user-settings-icons-wrapper">
           <img [id]="icon.name" [src]="icon.path" (click)="iconClick(icon.name)" />
         </div>
       </ng-container>
     </ng-container>
 
-    <ng-container *ngIf="!sxmobile">
+    <ng-container *ngIf="!navSettingsIconsVisible">
       <mep-gainsight-help-center *ngIf="!(isGainsightHidden$ | async)"></mep-gainsight-help-center>
     </ng-container>
 
