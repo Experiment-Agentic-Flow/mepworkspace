@@ -1,0 +1,8 @@
+{
+  "name": "shared-application-settings-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/application-settings/api/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:api"],
+  "projectType": "library"
+}

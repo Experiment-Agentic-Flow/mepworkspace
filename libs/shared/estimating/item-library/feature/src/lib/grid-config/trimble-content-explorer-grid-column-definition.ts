@@ -24,6 +24,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     dataField: 'netPrice',
     alignment: 'right',
     cellTemplate: 'precisionTwoCell',
+    headerCellTemplate: 'currencyHeaderCell',
     allowEditing: true,
     dataType: 'number',
     calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
@@ -44,7 +45,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     alignment: 'right',
     cellTemplate: 'precisionThreeCell',
   });
-  
+
   getColumns(): MEPColumnOptions[] {
     const columns = [this.discountMultiplier, this.netPrice, this.customLabor, this.laborUnit];
 

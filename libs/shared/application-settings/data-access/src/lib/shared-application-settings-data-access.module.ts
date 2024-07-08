@@ -8,6 +8,8 @@ import { ApplicationSettingsEffects } from './+state/application-settings/applic
 import { ApplicationSettingsFacade } from './+state/application-settings/application-settings.facade';
 import { ApplicationSettingsConfig } from './config/application-settings.config';
 import { ApplicationSettingsConfigService } from './config/application-settings-config.service';
+import { ApplicationSettingsApiService } from './api-services/application-settings-api.service';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @NgModule({
   imports: [
@@ -22,7 +24,9 @@ export class SharedApplicationSettingsDataAccessModule {
   static forRoot(config: ApplicationSettingsConfig): ModuleWithProviders<SharedApplicationSettingsDataAccessModule> {
     return {
       ngModule: SharedApplicationSettingsDataAccessModule,
-      providers: [{ provide: ApplicationSettingsConfigService, useValue: config }]
+      providers: [{ provide: ApplicationSettingsConfigService, useValue: config },
+      { provide: ApplicationSettingsApi, useExisting: ApplicationSettingsApiService }
+      ]
     };
   }
 }
