@@ -122,51 +122,55 @@ describe('FinalPricingWorksheet', () => {
   });
 
   describe('export', () => {
-    [[
+    let testCases = [
       {
-        estimateTotal: <any>{
-          cellValue: '13',
-          translatedHeader: 'Estimate Total',
+        finalPricingData: {
+          estimateTotal: <any>{
+            cellValue: '13',
+            translatedHeader: 'Estimate Total',
+          },
+          measurementUnits: <any>{
+            cellValue: null,
+            translatedHeader: 'Measurement Units',
+            removableRowForRegion: ['UK'],
+          },
         },
-        measurementUnits: <any>{
-          cellValue: null,
-          translatedHeader: 'Measurement Units',
-          removableRowForRegion: ['UK'],
-        },
+        region: 'UK',
       },
-      'UK',
-    ],
-    [
       {
-        subContractors: <any>{
-          cellValue: null,
-          translatedHeader: 'Subcontractors',
-          childRows: [{translatedHeader: "Flooring", cellValue: "2,000.00"}]
+        finalPricingData: {
+          subContractors: <any>{
+            cellValue: null,
+            translatedHeader: 'Subcontractors',
+            childRows: [{translatedHeader: "Flooring", cellValue: "2,000.00"}]
+          },
+          subContractors_subtotal: <any>{
+            cellValue: null,
+            translatedHeader: 'Subcontractors Subtotal',
+            removableRowForRegion: ['UK'],
+          },
         },
-        subContractors_subtotal: <any>{
-          cellValue: null,
-          translatedHeader: 'Subcontractors Subtotal',
-          removableRowForRegion: ['UK'],
-        },
+        region: 'UK',
       },
-      'UK',
-    ],
-    [
       {
-        subContractors: <any>{
-          cellValue: null,
-          translatedHeader: 'Subcontractors',
-          deleteRow: true
+        finalPricingData: {
+          subContractors: <any>{
+            cellValue: null,
+            translatedHeader: 'Subcontractors',
+            deleteRow: true
+          },
+          subContractors_subtotal: <any>{
+            cellValue: null,
+            translatedHeader: 'Subcontractors Subtotal',
+            removableRowForRegion: ['UK'],
+            deleteRow: true
+          },
         },
-        subContractors_subtotal: <any>{
-          cellValue: null,
-          translatedHeader: 'Subcontractors Subtotal',
-          removableRowForRegion: ['UK'],
-          deleteRow: true
-        },
-      },
-      'UK',
-    ]].forEach((finalPricingData, region) => {
+        region: 'UK',
+      }
+    ];
+
+    testCases.forEach((testCase) => {
       it(
         'should update final pricing worksheet with final pricing and estimate information',
         () => {
@@ -174,11 +178,11 @@ describe('FinalPricingWorksheet', () => {
           const worksheet: Worksheet = workbook.addWorksheet('Final Pricing');
 
           // build the fake Excel template
-          const keys = Object.keys(finalPricingData);
+          const keys = Object.keys(testCase.finalPricingData);
           worksheet.getCell('A3').name = keys[0];
-          worksheet.getCell('A3').value = finalPricingData[keys[0]].translatedHeader;
+          worksheet.getCell('A3').value = testCase.finalPricingData[keys[0]].translatedHeader;
           worksheet.getCell('A4').name = keys[1];
-          worksheet.getCell('A4').value = finalPricingData[keys[1]].translatedHeader;
+          worksheet.getCell('A4').value = testCase.finalPricingData[keys[1]].translatedHeader;
 
           const fakeWorkBook = {
             getWorksheet(worksheetName) {
@@ -188,12 +192,12 @@ describe('FinalPricingWorksheet', () => {
           jest.spyOn(fakeWorkBook, 'getWorksheet').mockReturnValue(worksheet);
 
           const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
-          jest.spyOn(finalPricingWorksheet, 'getFinalPricingData').mockReturnValue(<any>finalPricingData);
+          jest.spyOn(finalPricingWorksheet, 'getFinalPricingData').mockReturnValue(<any>testCase.finalPricingData);
           let closeoutState = <any>{};
-          if (finalPricingData[keys[0]]?.childRows?.length) {
+          if (testCase.finalPricingData[keys[0]]?.childRows?.length) {
             closeoutState = {sub: {groups: [{name: "Flooring", subContractors: [{lumpSum: 2000, using: true}]}]}};
           }
-          const estimate = <any>{ region: region };
+          const estimate = <any>{ region: testCase.region };
 
           finalPricingWorksheet.export(fakeWorkBook, closeoutState, estimate);
 
@@ -207,14 +211,14 @@ describe('FinalPricingWorksheet', () => {
             const headerCell = worksheet.getCell('A' + rowNumber);
             const valueCell = worksheet.getCell('B' + rowNumber);
             expect(headerCell.name).toBeUndefined();
-            if (! didchildrow && i == 1 && finalPricingData[keys[0]]?.childRows?.length) {
-              expect(headerCell.value).toEqual(finalPricingData[keys[0]].childRows[0].translatedHeader);
-              expect(valueCell.value).toEqual(finalPricingData[keys[0]].childRows[0].cellValue);
+            if (! didchildrow && i == 1 && testCase.finalPricingData[keys[0]]?.childRows?.length) {
+              expect(headerCell.value).toEqual(testCase.finalPricingData[keys[0]].childRows[0].translatedHeader);
+              expect(valueCell.value).toEqual(testCase.finalPricingData[keys[0]].childRows[0].cellValue);
               didchildrow = true;
             }
             else {
-              expect(valueCell.value).toEqual(finalPricingData[keys[i]].cellValue);
-              expect(headerCell.value).toEqual(finalPricingData[keys[i]].translatedHeader);
+              expect(valueCell.value).toEqual(testCase.finalPricingData[keys[i]].cellValue);
+              expect(headerCell.value).toEqual(testCase.finalPricingData[keys[i]].translatedHeader);
               ++i;
             }
           });
