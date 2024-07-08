@@ -46,7 +46,7 @@ export class AssemblyItemsGridDefinition {
   private countAndLengthCalculationBaseValues = 
     [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
 
-  registerBaseValueCallback(callback: AllowedBaseValuesDelegate) {
+  registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
     this.allowedBaseValuesCallback = callback;
   }
     
@@ -192,7 +192,7 @@ export class AssemblyItemsGridDefinition {
       : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
   }
 
-  baseNewCalculateDisplayValue(lineItem) {
+  baseNewCalculateDisplayValue(lineItem) { // to be renamed when CT_AssemblyItemsEnhancements is removed
     const calculationBase = lineItem.calculationBase;
     if (calculationBase === CalculationBaseType.Count) {
       return this.countCalculationBaseEntry.baseTranslation;
@@ -216,7 +216,7 @@ export class AssemblyItemsGridDefinition {
     ];
   };
 
-  getBaseNewValues = (options: { data?: any; key?: any }) => {
+  getBaseNewValues = (options: { data?: any; key?: any }) => { // to be renamed when CT_AssemblyItemsEnhancements is removed
     if (this.allowedBaseValuesCallback) {
       const allowedValues = this.allowedBaseValuesCallback(options);
       switch (allowedValues) {
