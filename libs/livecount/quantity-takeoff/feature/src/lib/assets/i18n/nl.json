@@ -113,5 +113,7 @@
     "manual": "Handmatig",
     "model3D": "3D model"
   },
-  "columnOptions": "Kolomopties"
+  "columnOptions": "Kolomopties",
+  "downloadTakeoffData": "Gegevens downloaden"
+
 }
