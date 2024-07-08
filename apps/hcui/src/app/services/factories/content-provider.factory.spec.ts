@@ -23,14 +23,11 @@ import {
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
-import { MockService } from 'ng-mocks';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
@@ -45,12 +42,7 @@ describe('ContentProviderFactory ', () => {
       featureItemManager$: of(true),
       featureHvacIndustry$: of(false),
       license$: of({features: []} as TrimbleLicense),
-      featureDevFavouritesNewUX$: EMPTY,
     };
-    const appSettingsFacadeStub = {
-      applicationSettings$: of(<any>{}),
-    };
-    const buildingDataContentProvider = {};
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
     const discoveryNAMechanicalProvider = {};
@@ -73,19 +65,12 @@ describe('ContentProviderFactory ', () => {
     const assemblyFavoritesContentProvider = {};
     const recommendedItemsContentProvider = {};
 
-    const regionsIndustriesHelperMock = {
-      checkIfSelectedRegionAndIndustriesAreSupported() {
-        return false;
-      },
-    };
-
     TestBed.configureTestingModule({
       providers: [
         ContentProviderFactory,
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: ItemLibraryContentProvider, useFactory: () => itemLibraryContentProvider },
         { provide: FavoritesContentProvider, useFactory: () => favoritesContentProvider },
         { provide: RecommendedItemsContentProvider, useFactory: () => recommendedItemsContentProvider },
@@ -101,10 +86,6 @@ describe('ContentProviderFactory ', () => {
         { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
-        {
-          provide: RegionsIndustriesHelper,
-          useFactory: () => MockService(RegionsIndustriesHelper, regionsIndustriesHelperMock),
-        },
       ],
     });
 
@@ -163,149 +144,12 @@ describe('ContentProviderFactory ', () => {
   });
 
   describe('assembliesContentProviders$', () => {
-    it('should return both of the assemblies content providers if customer has root folders loaded and NA Electrical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
-      assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
-      workbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
-      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(false);
-      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-      expect(assembliesProviders).toEqual([assembliesContentProvider, workbenchAssembliesContentProvider]);
-    });
-
-    it('should return both of the assemblies content providers if customer has root folders loaded with category search and NA Electrical with drilldown', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
-      assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
-      workbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
-      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(false);
-      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      applicationSettings.applicationSettings$ = of({ region: Discriminator.CA } as ApplicationSettings);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-      expect(assembliesProviders).toEqual([assembliesContentProvider, workbenchAssembliesContentProvider]);
-    });
-
-    it('should return workbench assemblies content providers if customer has root folders loaded with category search and NA Mechanical with drilldown', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
-      assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
-      workbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
-      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
-      licenseFacade.featureDevFavouritesNewUX$ = of(false);
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-      expect(assembliesProviders).toEqual([workbenchAssembliesContentProvider]);
-    });
-
-    it('should return none of the assemblies content providers if customer has root folders loaded and NA Mechanical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
-      assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
-      workbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
-      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(false);
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Mechanical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(false);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-      expect(assembliesProviders).toEqual([]);
-    });
-
-    it('should return Trimble assemblies content provider if customer does not have root folders loaded and is NA Electrical', () => {
-      const assembliesContentProvider = TestBed.inject(AssembliesNAContentProvider);
-      assembliesContentProvider.providerKey = Catalog.Assemblies;
-      const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
-      workbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
-      const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureDevFavouritesNewUX$ = of(false);
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
-      applicationSettings.applicationSettings$ = of({ region: Discriminator.US } as ApplicationSettings);
-      estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-      spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(true);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-      expect(assembliesProviders).toEqual([assembliesContentProvider]);
-    });
-
-    [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical].forEach((industry) => {
-      it(`should return UK ${industry} Assemblies`, () => {
-        const assembliesUKElectricalContentProvider = TestBed.inject(AssembliesUKElectricalContentProvider);
-        assembliesUKElectricalContentProvider.providerKey = Catalog.Assemblies;
-        const assembliesUKMechanicalContentProvider = TestBed.inject(AssembliesUKMechanicalContentProvider);
-        assembliesUKMechanicalContentProvider.providerKey = Catalog.Assemblies;
-        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
-        const estimatesFacade = TestBed.inject(EstimatesFacade);
-        applicationSettings.applicationSettings$ = of({ region: Discriminator.UK } as ApplicationSettings);
-        estimatesFacade.selectedEstimate$ = of({ industry } as Estimate);
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevFavouritesNewUX$ = of(false);
-
-        const subject = TestBed.inject(ContentProviderFactory);
-        let assembliesProviders;
-        subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-        expect(assembliesProviders).toEqual([
-          industry === DiscriminatorIndustry.Electrical
-            ? assembliesUKElectricalContentProvider
-            : assembliesUKMechanicalContentProvider,
-        ]);
-      });
-    });
-
     [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
-      it(`should return single assemblies provider for any region when new favorites UX is enabled`, () => {
+      it(`should return single assemblies provider for any region`, () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
-        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        applicationSettings.applicationSettings$ = of({ region } as ApplicationSettings);
         estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevFavouritesNewUX$ = of(true);
 
         const subject = TestBed.inject(ContentProviderFactory);
         let assembliesProviders;
@@ -316,17 +160,14 @@ describe('ContentProviderFactory ', () => {
     });
 
     [Discriminator.US, Discriminator.CA, Discriminator.UK].forEach((region) => {
-      it(`should return single workbench assemblies provider for supported region when new favorites UX is enabled`, () => {
+      it(`should return single workbench assemblies provider for supported region`, () => {
         const assembliesContentProvider = TestBed.inject(AssembliesContentProvider);
         assembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
         const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
         workbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
-        const applicationSettings = TestBed.inject(ApplicationSettingsFacade);
         const estimatesFacade = TestBed.inject(EstimatesFacade);
-        applicationSettings.applicationSettings$ = of({ region } as ApplicationSettings);
         estimatesFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
         const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.featureDevFavouritesNewUX$ = of(true);
         licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
         const subject = TestBed.inject(ContentProviderFactory);
@@ -478,9 +319,6 @@ describe('ContentProviderFactory ', () => {
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
-
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
@@ -517,9 +355,6 @@ describe('ContentProviderFactory ', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
-
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -585,9 +420,6 @@ describe('ContentProviderFactory ', () => {
         when the when the license is non-eu and the estimate industry is Electrical`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.isUkLicenseFlag$ = of(false);
-
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -702,9 +534,6 @@ describe('ContentProviderFactory ', () => {
       const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
       workbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
 
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
-
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
 
@@ -735,9 +564,6 @@ describe('ContentProviderFactory ', () => {
 
       const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
       workbenchAssembliesContentProvider.providerKey = Catalog.AssemblyLibrary;
-
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of(<any>{ region: Discriminator.US });
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });

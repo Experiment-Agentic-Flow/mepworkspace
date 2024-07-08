@@ -5,6 +5,8 @@
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -357,4 +359,20 @@ export function convertFeetToMm(feet: number): number {
 
 export function convertMmToFeet(mm: number): number {
   return mm / 304.8;
+}
+
+/**
+ * Update the line graphics information for the item
+ * @param item - Family information item
+ * @param lineGraphicsDialogConfig - Line graphics dialog configuration
+ * @returns - Updated family information item
+ */
+export function applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem {
+  // Update the line graphics information for the item
+  item.linePattern = lineGraphicsDialogConfig.currentPattern;
+  item.lineWeight = lineGraphicsDialogConfig.lineWeight.toString();
+  item.serviceTypeColor = lineGraphicsDialogConfig.color;
+
+  // Return the updated family information item
+  return item;
 }

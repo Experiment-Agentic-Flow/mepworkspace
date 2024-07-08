@@ -79,28 +79,4 @@
     padding: 7px 0px;
   }
 
-  .propertyTooltip {
-    position: relative;
-    display: inline-block;
-    text-align: center;
-    padding-left: 18px;
-    border-radius: 5px;
-    .tooltiptext {
-      font-weight: 700;
-      font-size: 10px;
-      background-color: #cbcdd6;
-      color: black;
-      border: 1px solid #ccc;
-      border-radius: 2px;
-      text-align: center;
-      padding: 0px 2px;
-      margin-left: 10px;
-      transform: translateX(-50%);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-    &:hover .tooltiptext {
-      opacity: 1;
-    }
-  }
 }
