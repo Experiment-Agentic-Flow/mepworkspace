@@ -3,6 +3,7 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
   EventEmitter,
+  Inject,
   Input,
   OnChanges,
   OnDestroy,
@@ -10,7 +11,7 @@ import {
   Output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -19,6 +20,9 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'manage-typicals',
@@ -34,7 +38,7 @@ import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quanti
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     TypicalsWorkBreakdownQuantityComponent,
-    TypicalItemsComponent
+    TypicalItemsComponent,
   ],
   providers: [
     {
@@ -60,7 +64,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private typicalsFacade: TypicalsFacade,
+    private translocoService: TranslocoService,
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
+    private toastService: MepToastService
+  ) {
+    this.handleSuccessEvents();
+  }
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
@@ -89,5 +101,17 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   onPopupHiding() {
     this.closePopUp();
     this.errorKey = null;
+  }
+
+  onSavedTypicals() {
+    this.typicalsFacade.saveTypical(true);
+
+    this.closePopUp();
+  }
+
+  private handleSuccessEvents() {
+    this.typicalsFacade.typicalSaveSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.toastService.success(this.translocoService.translate('typicals.workBreakdown.addTypicalSucces'));
+    });
   }
 }

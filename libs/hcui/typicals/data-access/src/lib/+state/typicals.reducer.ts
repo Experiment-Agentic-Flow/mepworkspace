@@ -1,24 +1,25 @@
 import { Action, createReducer, on } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
 
-export const WBS_FEATURE_KEY = 'typicals';
+export const TYPICALS_FEATURE_KEY = 'typicals';
 
 export interface TypicalsState {
-  test: string;
+  saveTypical: boolean;
 }
 
 export interface TypicalsPartialState {
-  readonly [WBS_FEATURE_KEY]: TypicalsState;
+  readonly [TYPICALS_FEATURE_KEY]: TypicalsState;
 }
 
 export const initialState: TypicalsState = {
-  test: '',
+  saveTypical: false,
 };
 
 export const reducer = createReducer(
   initialState,
-  on(TypicalsActions.savedTypicalSuccess, (state) => ({
+  on(TypicalsActions.saveTypicalSuccess, (state) => ({
     ...state,
+    saveTypical: true,
   }))
 );
 
