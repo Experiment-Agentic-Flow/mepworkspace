@@ -1,4 +1,4 @@
-import { Component, HostListener, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, Inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { TranslocoService } from '@ngneat/transloco';
@@ -6,7 +6,6 @@ import { custom } from 'devextreme/ui/dialog';
 import { Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { NAVIGATION_STATE_SERVICE, StateService } from '../../application-services/state.service';
-import { SxmobileConfig } from "@hcworkspace/shared/application/navigation/feature";
 
 @Component({
   selector: 'mep-user-settings-menu',
@@ -30,8 +29,8 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
   clickedInside = false;
   isUserSettingsPopoverVisible = false;
   isGainsightPopoverVisible = false;
-  sxmobile = false;
-  sxmobileIcons: { path: string; name: string }[];
+  @Input() navSettingsIconsVisible = false;
+  navSettingsIcons: { path: string; name: string }[];
 
   @HostListener('click')
   clickInside() {
@@ -50,7 +49,6 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
-    @Inject(SxmobileConfig) private sxmobileConfig: SxmobileConfig,
     private translocoService: TranslocoService,
     private navigationFacade: NavigationFacade
   ) {}
@@ -63,9 +61,8 @@ export class UserSettingsMenuComponent implements OnInit, OnDestroy {
     this.navigationFacade.isUserSettingsPopoverVisible$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isUserSettingsPopoverVisible) => (this.isUserSettingsPopoverVisible = isUserSettingsPopoverVisible));
-    this.sxmobile = this.sxmobileConfig.sxmobile;
-    if (this.sxmobile) {
-      this.sxmobileIcons = this.stateService.getNavSettingsIcons();
+    if (this.navSettingsIconsVisible) {
+      this.navSettingsIcons = this.stateService.getNavSettingsIcons();
     }
   }
 

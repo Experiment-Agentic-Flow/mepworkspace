@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceXngBreadcrumbModule } from '@hcworkspace/shared/user-interface/xng-breadcrumb';
@@ -19,7 +19,6 @@ import { TopNavigationComponent } from './containers/top-navigation/top-navigati
 import { UserSettingsMenuComponent } from './containers/user-settings-menu/user-settings-menu.component';
 
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
-import { SxmobileConfig } from "@hcworkspace/shared/application/navigation/feature";
 
 @NgModule({
   imports: [
@@ -57,12 +56,4 @@ import { SxmobileConfig } from "@hcworkspace/shared/application/navigation/featu
     UserSettingsMenuComponent,
   ],
 })
-export class SharedApplicationNavigationFeatureModule {
-
-  static forRoot(config: SxmobileConfig): ModuleWithProviders<SharedApplicationNavigationFeatureModule> {
-    return {
-      ngModule: SharedApplicationNavigationFeatureModule,
-      providers: [{ provide: SxmobileConfig, useValue: config }],
-    };
-  }
-}
+export class SharedApplicationNavigationFeatureModule {}

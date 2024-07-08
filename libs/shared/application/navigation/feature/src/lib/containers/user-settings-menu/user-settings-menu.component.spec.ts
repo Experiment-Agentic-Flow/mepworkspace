@@ -7,7 +7,6 @@ import { MockComponent, MockProvider, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { NAVIGATION_STATE_SERVICE } from '../../application-services/state.service';
 import { UserSettingsMenuComponent } from './user-settings-menu.component';
-import { SxmobileConfig } from "@hcworkspace/shared/application/navigation/feature";
 
 describe('UserSettingsMenuComponent', () => {
   let navigationFacade: NavigationFacade;
@@ -51,10 +50,6 @@ describe('UserSettingsMenuComponent', () => {
         {
           provide: NavigationFacade,
           useValue: navigationFacade,
-        },
-        {
-          provide: SxmobileConfig,
-          useFactory: () => MockService(SxmobileConfig, { sxmobile: false }),
         },
       ],
     }).compileComponents();
@@ -252,10 +247,10 @@ describe('UserSettingsMenuComponent', () => {
     expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
   });
 
-  it('should set sxmobileIcons', () => {
+  it('should set navSettingsIcons', () => {
     const fixture = TestBed.createComponent(UserSettingsMenuComponent);
     const component = fixture.componentInstance;
-    component['sxmobileConfig'].sxmobile = true;
+    component.navSettingsIconsVisible = true;
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.getNavSettingsIcons = jasmine.createSpy('getNavSettingsIcons', () => <{ path: string; name: string }[]>{});
 

@@ -18,7 +18,6 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
 import { LocalizationFnsType } from '@hcworkspace/shared/legacy/util';
-import { SxmobileConfig } from "../../config/sxmobile-config";
 
 @Component({
   selector: 'mep-layout',
@@ -42,7 +41,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   defaultDataConfiguration = { topBarElements: undefined, menuType: undefined };
-  sxmobile = false;
+  @Input() navSettingsIconsVisible = false;
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
@@ -50,7 +49,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
     private translation: TranslocoService,
     private activatedRoute: ActivatedRoute,
     private navigationFacade: NavigationFacade,
-    @Inject(SxmobileConfig) private sxmobileConfig: SxmobileConfig,
   ) {
     this.router.events
       .pipe(
@@ -130,7 +128,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
       this.isSidebarExpanded = isSidebarExpanded;
       this.setSideWidth();
     });
-    this.sxmobile = this.sxmobileConfig.sxmobile;
   }
 
   setSideWidth() {
