@@ -20,7 +20,7 @@ export class ApplyIdFacade implements IApplyIdFacade {
   constructor(
     private store: Store<ApplyIdState>,
     private readonly receiveMessageHandler: ReceiveMessageHandler,
-    localStorage: LocalStorageService
+    private localStorage: LocalStorageService
   ) {
     this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorage));
   }
