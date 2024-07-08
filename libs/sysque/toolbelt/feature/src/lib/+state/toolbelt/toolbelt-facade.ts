@@ -40,6 +40,10 @@ export class ToolbeltFacade implements IToolbeltFacade {
     this.store.dispatch(sendPopupRoutingAction({ route: itemName, width: width, height: height }));
   }
 
+  sendPopupRoutingNoDialogs(itemName: string, selectedSystemName: string): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.HandleCommandsWithNoDialogs, [itemName, selectedSystemName]);
+  }
+
   sendRequest(message: string) {
     return this.backendService.messageHandler.sendRequest(message);
   }
