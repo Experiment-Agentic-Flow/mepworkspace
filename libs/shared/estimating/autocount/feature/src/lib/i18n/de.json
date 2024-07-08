@@ -17,7 +17,10 @@
     "autoCount": "Automatische Zählung",
     "newSearch": "Neue Suche",
     "repeatSearch": "Suche wiederholen",
-    "automateTakeoffCannotBeDeleted": "[Searches found using the Automate Takeoff process cannot be deleted]"
+    "automateTakeoffCannotBeDeleted": "[Searches found using the Automate Takeoff process cannot be deleted]",
+    "AISymbolRecognition": "[AI Symbol Recognition]",
+    "customAutoCounts": "[Other Auto Counts]",
+    "beta": "Beta"
   },
   "search": {
     "cancelButton": "Abbrechen",
