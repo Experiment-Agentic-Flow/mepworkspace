@@ -160,6 +160,8 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.CABLETRAY_REPORT_DIALOG,
       GlobalConstants.PANELCIRCUIT_REPORT_DIALOG
     ];
+    const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+
     if (this.isItemDisabled(item)) {
       return;
     }
@@ -170,9 +172,13 @@ export class ElectricalToolbeltComponent implements OnInit {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
     if (dialogConstants.includes(item.itemName)) {
-      let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
       return;
+    }
+    if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle')
+    {
+        this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem);
+        return;
     }
 
     this.isReportingDialog = item.itemName === 'Reporting';

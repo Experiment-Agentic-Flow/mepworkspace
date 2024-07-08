@@ -1,29 +1,32 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MockService } from 'ng-mocks';
+import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
 import { ApplicationSettingsApiService } from './application-settings-api.service';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { applicationSettingsQuery } from '../+state/application-settings/application-settings.selectors';
 
 describe('ApplicationSettingsApiService', () => {
+  let applicationSettingsFacade: ApplicationSettingsFacade;
+
   beforeEach(() => {
+    const region = signal('US' as const);
+    applicationSettingsFacade = MockService(ApplicationSettingsFacade, {
+      get region() {
+        return region;
+      },
+    });
+
     TestBed.configureTestingModule({
-      providers: [ApplicationSettingsApiService, provideMockStore({})],
+      providers: [
+        ApplicationSettingsApiService,
+        { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },
+      ],
     });
   });
 
-  afterEach(() => {
-    TestBed.inject(MockStore).resetSelectors();
-  });
-
-  describe('region$', () => {
-    it('should provide the region', () => {
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(applicationSettingsQuery.getRegion, "US");
-
-      const subject = TestBed.inject(ApplicationSettingsApiService);
-      let regionData;
-      subject.region$.subscribe((region) => (regionData = region));
-
-      expect(regionData).toEqual('US');
+  describe('region', () => {
+    it('should be region from ApplicationSettingsFacade', () => {
+      const api = TestBed.inject(ApplicationSettingsApiService);
+      expect(api.region).toBe(applicationSettingsFacade.region);
     });
   });
 });

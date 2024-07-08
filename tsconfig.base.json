@@ -240,9 +240,7 @@
       "@hcworkspace/livecount/quantity-takeoff/tokens": ["libs/livecount/quantity-takeoff/tokens.ts"],
       "@hcworkspace/livecount/quantity-takeoff/ui": ["libs/livecount/quantity-takeoff/ui/src/index.ts"],
       "@hcworkspace/meplicense": ["libs/meplicense/src/index.ts"],
-      "@hcworkspace/shared-platform-mep-authenticate-api": [
-        "libs/shared/platform/mep-authenticate/api/src/index.ts"
-      ],
+      "@hcworkspace/shared-platform-mep-authenticate-api": ["libs/shared/platform/mep-authenticate/api/src/index.ts"],
       "@hcworkspace/shared-platform-mep-authenticate-data-access": [
         "libs/shared/platform/mep-authenticate/data-access/src/index.ts"
       ],
@@ -256,9 +254,7 @@
       "@hcworkspace/shared-platform-mep-contacts-ui": ["libs/shared/platform/mep-contacts/ui/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
-      "@hcworkspace/shared/application-settings/api": [
-        "libs/shared/application-settings/api/src/index.ts"
-      ],
+      "@hcworkspace/shared/application-settings/api": ["libs/shared/application-settings/api/src/index.ts"],
       "@hcworkspace/shared/application-settings/data-access": [
         "libs/shared/application-settings/data-access/src/index.ts"
       ],
@@ -495,9 +491,7 @@
       "@hcworkspace/shared/estimating/item-library/feature": [
         "libs/shared/estimating/item-library/feature/src/index.ts"
       ],
-      "@hcworkspace/shared/estimating/item-library/util": [
-        "libs/shared/estimating/item-library/util/src/index.ts"
-      ],
+      "@hcworkspace/shared/estimating/item-library/util": ["libs/shared/estimating/item-library/util/src/index.ts"],
       "@hcworkspace/shared/estimating/item-library/tokens": ["libs/shared/estimating/item-library/tokens.ts"],
       "@hcworkspace/shared/estimating/symbol-points/data-access": [
         "libs/shared/estimating/symbol-points/data-access/src/index.ts"
@@ -553,7 +547,9 @@
       "@hcworkspace/shared/platform/projects/feature": ["libs/shared/platform/projects/feature/src/index.ts"],
       "@hcworkspace/shared/platform/projects/model": ["libs/shared/platform/projects/model/src/index.ts"],
       "@hcworkspace/shared/platform/projects/tokens": ["libs/shared/platform/projects/tokens.ts"],
-      "@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator": ["libs/shared/platform/projects/utilities/connect-folder-name-validator/src/index.ts"],
+      "@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator": [
+        "libs/shared/platform/projects/utilities/connect-folder-name-validator/src/index.ts"
+      ],
       "@hcworkspace/shared/platform/terms-of-service/data-access": [
         "libs/shared/platform/terms-of-service/data-access/src/index.ts"
       ],
