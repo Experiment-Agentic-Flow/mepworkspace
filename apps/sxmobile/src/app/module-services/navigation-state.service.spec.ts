@@ -65,7 +65,7 @@ describe('NavigationStateService', () => {
 
   it('should call authentication facade logout on logout', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout');
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout');
 
     const subject: NavigationStateService = TestBed.inject(NavigationStateService);
     subject.logout();
@@ -75,8 +75,7 @@ describe('NavigationStateService', () => {
 
   it('should get the menuOptions when menu type is loaded', () => {
     const menuConfigFactory = TestBed.inject(MenuConfigFactory);
-    const getMenuOptionsSpy = spyOn(menuConfigFactory, 'getMenuOptions').and.callFake(() => of({} as any));
-
+    const getMenuOptionsSpy = jest.spyOn(menuConfigFactory, 'getMenuOptions').mockImplementation(() => of({} as any));
     const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.menuType$ = of(menuType.home);
     navigationFacade.isMenuTypeLoaded$ = of(true);
