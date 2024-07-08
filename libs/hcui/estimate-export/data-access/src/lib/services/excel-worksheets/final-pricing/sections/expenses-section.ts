@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class ExpensesSection {
@@ -24,7 +25,7 @@ export class ExpensesSection {
         const quantityText = this.translocoLocaleService.localizeNumber(expense.quantity, 'decimal');
         const params = { description: expense.generalExpense, quantity: quantityText };
         const generalExpenseHeader = this.translocoService.translate('estimateExport.finalPricing.generalExpenseHeader', params);
-        const childRow = { cellValue: expense.adjustedTotal, translatedHeader: generalExpenseHeader }; 
+        const childRow = { cellValue: expense.adjustedTotal, translatedHeader: generalExpenseHeader, cellFormat: CellFormat.TwoDecimalsWithComma }; 
  
         childRows.push(childRow); 
       } 
@@ -44,14 +45,16 @@ export class ExpensesSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       expenses_subtotal: {
         cellValue: finalPricingState.generalExpensePricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-          deleteRow: deleteMe
+        deleteRow: deleteMe, 
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       expenses_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(

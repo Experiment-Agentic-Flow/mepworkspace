@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class MaterialSection {
@@ -25,6 +26,7 @@ export class MaterialSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       materialPricing_tax: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -60,6 +62,7 @@ export class MaterialSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
     } as FinalPricingSheetTemplate;
     return data;

@@ -4,6 +4,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { EquipmentSection } from './equipment-section';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 describe('EquipmentSection', () => {
   beforeEach(() => {
@@ -77,7 +78,8 @@ describe('EquipmentSection', () => {
             {
               cellValue: 247.5,
               translatedHeader: 'estimateExport.finalPricing.rentalEquipmentHeader',
-            },
+              cellFormat: CellFormat.TwoDecimalsWithComma
+            }
           ],
           deleteRow: false,
         },
@@ -85,11 +87,13 @@ describe('EquipmentSection', () => {
           cellValue: 272.25,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: false,
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         equipment_subtotal: {
           cellValue: 247.50,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: false,
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         equipment_adjustment: {
           cellValue: '10%',
@@ -198,11 +202,13 @@ describe('EquipmentSection', () => {
           cellValue: 0,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
           deleteRow: true,
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         equipment_subtotal: {
           cellValue: 0,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
           deleteRow: true,
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         equipment_adjustment: {
           cellValue: '0%',
