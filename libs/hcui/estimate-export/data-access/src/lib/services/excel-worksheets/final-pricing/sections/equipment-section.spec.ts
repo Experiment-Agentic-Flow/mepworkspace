@@ -8,7 +8,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 describe('EquipmentSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -150,7 +150,7 @@ describe('EquipmentSection', () => {
         dueDate: new Date(),
       };
 
-      spyOn(equipmentSection, 'formatEquipmentHeader').and.callThrough();
+      jest.spyOn(equipmentSection, 'formatEquipmentHeader');
 
       const equipmentData = equipmentSection.getData(closeOutState, estimate);
 
