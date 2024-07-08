@@ -11,6 +11,7 @@ import {
   stopSignalRHub,
   signalrConnected,
   signalrError,
+  signalrReconnecting,
 } from 'ngrx-signalr-core';
 
 import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/item-library/tokens';
@@ -29,6 +30,7 @@ export const ngrxSignalr = {
   signalrHubUnstarted,
   signalrConnected,
   signalrError,
+  signalrReconnecting
 };
 
 @Injectable()
@@ -43,7 +45,7 @@ export class ImportItemsEffects {
 
   hubConnectionLost$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ngrxSignalr.signalrError),
+      ofType(ngrxSignalr.signalrError, signalrReconnecting),
       filter((action) => {
         return action.hubName === this.importItemsSignalrBaseConfig.hubName;
       }),

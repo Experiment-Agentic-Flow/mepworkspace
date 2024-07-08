@@ -4,7 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, ReplaySubject, of, throwError } from 'rxjs';
 import * as ImportItemsActions from './import-items.actions';
-import { signalrConnected, signalrError } from 'ngrx-signalr-core';
+import { signalrConnected, signalrError, signalrReconnecting } from 'ngrx-signalr-core';
 import { ImportItemsService } from '../service/import-items.service';
 import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/item-library/tokens';
 import { ImportItemsEffects, ngrxSignalr } from './import-items.effects';
@@ -166,25 +166,25 @@ describe('ImportItemsEffects', () => {
   });
 
   describe('hubConnectionLost$', () => {
-    it('should dispatch a hub connection lost action when connection to the import signalr hub is lost', () => {
-      const subject = TestBed.inject(ImportItemsEffects);
-      const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-
-      const emits = [];
-      subject.hubConnectionLost$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(
-        signalrError({
-          hubName: importItemsSignalrBaseConfig.hubName
-        } as any)
-      );
-
-      // Assert
-      expect(emits[0]).toEqual(ImportItemsActions.importHubConnectionLost());
+    [signalrReconnecting, signalrError].forEach(testAction => {
+      it('should dispatch a hub connection lost action when connection to the import signalr hub is lost', () => {
+        const subject = TestBed.inject(ImportItemsEffects);
+        const store = TestBed.inject(MockStore);
+        const selectedFile = createSelectedFile();
+        store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+  
+        const emits = [];
+        subject.hubConnectionLost$.subscribe((result) => emits.push(result));
+        
+        const props = { hubName: importItemsSignalrBaseConfig.hubName } as any;
+        // Act
+        actions$.next(testAction(props));
+  
+        // Assert
+        expect(emits[0]).toEqual(ImportItemsActions.importHubConnectionLost());
+      });
     });
+    
 
     it('should NOT dispatch a hub connection lost action when connection to the other signalr hub is lost', () => {
       const subject = TestBed.inject(ImportItemsEffects);
