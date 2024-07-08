@@ -8,30 +8,26 @@ import { TypicalsService } from '../services/typicals.service';
 export class TypicalsEffects {
   constructor(
     private actions$: Actions<TypicalsActions.TypicalsActionsUnion>,
-    private typicalsService: TypicalsService,
+    private typicalsService: TypicalsService
   ) {}
 
-  savedTypical$ = createEffect(() =>
+  saveTypical$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TypicalsActions.savedTypical),
-      exhaustMap(() => {
-        return this.typicalsService.savedTypical().pipe(
+      ofType(TypicalsActions.saveTypical),
+      map((action) => {
+        return this.typicalsService.saveTypical().pipe(
           map((result) => {
-            
-            return TypicalsActions.savedTypicalSuccess({response: result});
-          }),
-          
+            return TypicalsActions.saveTypicalSuccess({ response: result });
+          })
         );
       })
     )
-  );  
-       
-  bulkUpdateNodesSuccess$ = createEffect(() =>
+  );
+
+  saveTypicalSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TypicalsActions.savedTypicalSuccess),
-      map((action) =>
-       //action.response ? this.toastService.success('Typical saved successfully') : this.toastService.error('Typical save failed');
-      )
+      ofType(TypicalsActions.saveTypicalSuccess),
+      map((action) => action.response)
     )
   );
 }

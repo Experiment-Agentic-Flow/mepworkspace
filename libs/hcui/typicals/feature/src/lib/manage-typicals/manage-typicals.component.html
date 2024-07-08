@@ -52,11 +52,10 @@
         id="btnCreateTypicals"
         type="submit"
         [disabled]="isDisabledSaveButton"
-        (click)="closePopUp()"
+        (click)="onSavedTypicals()"
       >
         {{ t('typicals.manageTypicals.create') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>
 </div>
-
