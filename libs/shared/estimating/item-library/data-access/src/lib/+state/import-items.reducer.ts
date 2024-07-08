@@ -30,6 +30,7 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
+      id: Guid.create().toString(),
       progressValue: 1,
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
