@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, getCurrencySymbol } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import {
   ISearchResultsPanelComponent,
@@ -20,6 +20,9 @@ import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, filter, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api"
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -61,14 +64,23 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
+  currencySymbol = "";
 
   constructor(
     private translocoService: TranslocoService,
-    private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition
-  ) {}
+    private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
+    private applicationSettingsApi: ApplicationSettingsApi
+  ) {
+    this.applicationSettingsApi.region$.pipe((take(1), takeUntilDestroyed())).subscribe((region) => {
+      let currency = this.getCurrencyBasedOnRegion(region);
+      this.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
+
+    });
+  }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
+    this.gridOptions.currencySymbol = this.currencySymbol;
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
@@ -219,6 +231,15 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     const index = columns.findIndex((column) => column.dataField === dataField);
     if (index !== -1 && column) {
       columns.splice(index + 1, 0, column);
+    }
+  }
+
+  private getCurrencyBasedOnRegion(region): Currency {
+    switch (region) {
+      case 'UK':
+        return Currency.GBP;
+      default:
+        return Currency.USD;
     }
   }
 }

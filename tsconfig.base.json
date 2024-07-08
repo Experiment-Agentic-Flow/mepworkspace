@@ -256,6 +256,9 @@
       "@hcworkspace/shared-platform-mep-contacts-ui": ["libs/shared/platform/mep-contacts/ui/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
+      "@hcworkspace/shared/application-settings/api": [
+        "libs/shared/application-settings/api/src/index.ts"
+      ],
       "@hcworkspace/shared/application-settings/data-access": [
         "libs/shared/application-settings/data-access/src/index.ts"
       ],
