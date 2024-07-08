@@ -19,7 +19,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'manage-typicals',
@@ -62,15 +62,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
-  shouldSelectNameInput: boolean;
   manageTypicalsForm: FormGroup;
 
-  constructor(private formBuilder: FormBuilder, private router: Router) {}
+  constructor(private router: Router) {}
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
-    this.manageTypicalsForm = this.formBuilder.group({
-      typicalsName: [''],
+    this.manageTypicalsForm = new FormGroup({
+      typicalsName: new FormControl('')
     });
   }
 
