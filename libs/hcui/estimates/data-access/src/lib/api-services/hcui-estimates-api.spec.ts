@@ -1,23 +1,25 @@
 import { TestBed } from "@angular/core/testing";
 import { HcuiEstimatesApiService } from "./hcui-estimates-api";
-import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { hcuiEstimatesQuery } from "../+state/estimates.selectors";
 import { WorkBreakdownTree } from "@hcworkspace/hcui/wbs/model";
+import { HcuiEstimatesFacade } from "../+state/estimates.facade";
+import { of } from "rxjs";
 
 describe('HcuiEstimatesApiService', () => {
     beforeEach(() => {
+      const hcuiEstimatesFacadeStub = {
+        wbsTreeList$: [],
+      };
+
       TestBed.configureTestingModule({
-        providers: [HcuiEstimatesApiService, provideMockStore({})],
+        providers: [
+          HcuiEstimatesApiService,
+          { provide: HcuiEstimatesFacade, useValue: hcuiEstimatesFacadeStub }
+        ],
       });
-    });
-  
-    afterEach(() => {
-      TestBed.inject(MockStore).resetSelectors();
     });
   
     describe('estimateWbsTreeList$', () => {
       it('should provide the currently estimate wbs tree list', () => {
-        const storeMock = TestBed.inject(MockStore);
         const wbsTreeListExpected = [
           <WorkBreakdownTree>{
             id: 'id1',
@@ -25,7 +27,8 @@ describe('HcuiEstimatesApiService', () => {
             color: 'red',
           },
         ];
-        storeMock.overrideSelector(hcuiEstimatesQuery.getWbsTreeList, wbsTreeListExpected);
+        const hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
+        hcuiEstimatesFacade.wbsTreeList$ = of(wbsTreeListExpected);
   
         const subject = TestBed.inject(HcuiEstimatesApiService);
         let estimateWbsTreeList;
