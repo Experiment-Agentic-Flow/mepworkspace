@@ -85,10 +85,6 @@ describe('FinalPricingWorksheet', () => {
       };
       const estimate = <any>{ id: '123456' };
       const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
-
-
-      //jest.spyOn(finalPricingWorksheet, 'getFinalPricingData');
-
       const finalPricingData = finalPricingWorksheet.getFinalPricingData(closeOutState, estimate);
 
       expect(EstimateDetailsAndTotalsSection.prototype.getData).toHaveBeenCalledWith(closeOutState, estimate);
@@ -170,7 +166,7 @@ describe('FinalPricingWorksheet', () => {
         },
       },
       'UK',
-    ]].forEach((finalPricingData: any, region) => {
+    ]].forEach((finalPricingData, region) => {
       it(
         'should update final pricing worksheet with final pricing and estimate information',
         () => {
@@ -192,7 +188,7 @@ describe('FinalPricingWorksheet', () => {
           jest.spyOn(fakeWorkBook, 'getWorksheet').mockReturnValue(worksheet);
 
           const finalPricingWorksheet = TestBed.inject(FinalPricingWorksheet);
-          jest.spyOn(finalPricingWorksheet, 'getFinalPricingData').mockReturnValue(finalPricingData);
+          jest.spyOn(finalPricingWorksheet, 'getFinalPricingData').mockReturnValue(<any>finalPricingData);
           let closeoutState = <any>{};
           if (finalPricingData[keys[0]]?.childRows?.length) {
             closeoutState = {sub: {groups: [{name: "Flooring", subContractors: [{lumpSum: 2000, using: true}]}]}};
