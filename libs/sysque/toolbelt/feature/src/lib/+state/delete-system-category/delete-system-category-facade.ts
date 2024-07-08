@@ -26,7 +26,7 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
     public backendService: BackendService
   ) {}
 
-  removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
+  public removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
     return from<Promise<SystemOptionsReturnCodes>>(
       this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName])
     );
@@ -36,11 +36,11 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
     return from<Promise<CategoryOptionsReturnCodes>>(this.backendService.messageHandler.sendRequestAsync(requestName, [categoryName, systemName]));
   }
 
-  closeWindow(): Observable<void> {
+  public closeWindow(): Observable<void> {
     return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('OnCloseWindow'));
   }
 
-  windowResize(height: number): Observable<void> {
+  public windowResize(height: number): Observable<void> {
     return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ChangeHeight', [height]));
   }
 

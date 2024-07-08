@@ -23,7 +23,7 @@ export class AuthGuard {
   
         var tempToken = localStorage.getItem('token');
         if (tempToken && this.checkExpProp(tempToken)) {
-          return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetValideAccessToken')).pipe(
+          return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetValidAccessToken')).pipe(
             map((response) => {
               localStorage.setItem('token', response);
               return true;
