@@ -4,6 +4,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { SubContractorsSection } from './sub-contractors-section';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 describe('SubContractorsSection', () => {
   beforeEach(() => {
@@ -86,20 +87,22 @@ describe('SubContractorsSection', () => {
         subContractors: {
           translatedHeader: 'estimateExport.finalPricing.subContractors',
           childRows: [
-            { cellValue: 1000, translatedHeader: 'Flooring' },
-            { cellValue: 2000, translatedHeader: 'Roofing' },
+            { cellValue: 1000, translatedHeader: 'Flooring', cellFormat: CellFormat.TwoDecimalsWithComma },
+            { cellValue: 2000, translatedHeader: 'Roofing', cellFormat: CellFormat.TwoDecimalsWithComma },
           ],
           deleteRow: false,
         },
         subContractors_total: {
           cellValue: 20.15,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
-          deleteRow: false,
+          deleteRow: false, 
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         subContractors_subtotal: {
           cellValue: 15,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
-          deleteRow: false,
+          deleteRow: false, 
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         subContractors_adjustment: {
           cellValue: '11.5%',
@@ -159,12 +162,14 @@ describe('SubContractorsSection', () => {
         subContractors_total: {
           cellValue: 20.15,
           translatedHeader: 'estimateExport.finalPricing.total ($):',
-          deleteRow: true,
+          deleteRow: true, 
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         subContractors_subtotal: {
           cellValue: 15,
           translatedHeader: 'estimateExport.finalPricing.subtotal ($):',
-          deleteRow: true,
+          deleteRow: true, 
+          cellFormat: CellFormat.TwoDecimalsWithComma
         },
         subContractors_adjustment: {
           cellValue: '11.5%',

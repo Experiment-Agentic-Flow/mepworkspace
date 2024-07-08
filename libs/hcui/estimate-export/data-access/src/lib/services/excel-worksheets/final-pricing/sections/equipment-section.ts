@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class EquipmentSection {
@@ -27,7 +28,8 @@ export class EquipmentSection {
            
         const childRow = {
           cellValue: rentalEquipment.adjustedTotal,
-          translatedHeader: this.formatEquipmentHeader(rentalEquipment.equipment, quantityText, quantityUnit)  
+          translatedHeader: this.formatEquipmentHeader(rentalEquipment.equipment, quantityText, quantityUnit),
+          cellFormat: CellFormat.TwoDecimalsWithComma,
         };
         childRows.push(childRow);
       }
@@ -47,6 +49,7 @@ export class EquipmentSection {
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteThisRow,
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       equipment_subtotal: {
         cellValue: finalPricingState.rentalEquipmentPricing.subtotal,
@@ -54,6 +57,7 @@ export class EquipmentSection {
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         deleteRow: deleteThisRow,
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       equipment_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(

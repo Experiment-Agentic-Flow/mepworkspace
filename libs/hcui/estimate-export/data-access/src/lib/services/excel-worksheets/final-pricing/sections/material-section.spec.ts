@@ -4,6 +4,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { MaterialSection } from './material-section';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 describe('MaterialSection', () => {
   beforeEach(() => {
@@ -65,11 +66,11 @@ describe('MaterialSection', () => {
 
       expect(materialData).toEqual(<any>{
         material: { translatedHeader: 'estimateExport.finalPricing.material' },
-        materialPricing_subtotal: { cellValue: 15, translatedHeader: 'estimateExport.finalPricing.subtotal ($):' },
+        materialPricing_subtotal: { cellValue: 15, translatedHeader: 'estimateExport.finalPricing.subtotal ($):', cellFormat: CellFormat.TwoDecimalsWithComma},
         materialPricing_tax: { cellValue: '20.01%', translatedHeader: 'estimateExport.finalPricing.tax (%):', removableRowForRegion: [ 'UK' ] },
         materialPricing_overhead: { cellValue: '23.79%', translatedHeader: 'estimateExport.finalPricing.overhead (%):', removableRowForRegion: [ 'UK' ] },
         materialPricing_markup: { cellValue: '19.87%', translatedHeader: 'estimateExport.finalPricing.markup (%):' },
-        materialPricing_total: { cellValue: 20.15, translatedHeader: 'estimateExport.finalPricing.total ($):' }
+        materialPricing_total: { cellValue: 20.15, translatedHeader: 'estimateExport.finalPricing.total ($):', cellFormat: CellFormat.TwoDecimalsWithComma }
       });
     });
   });

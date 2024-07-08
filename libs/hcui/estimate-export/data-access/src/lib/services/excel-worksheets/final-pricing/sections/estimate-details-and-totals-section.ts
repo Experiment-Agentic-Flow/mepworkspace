@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class EstimateDetailsAndTotalsSection {
@@ -84,18 +85,19 @@ export class EstimateDetailsAndTotalsSection {
         cellValue: projectSubTotal,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.projectSubTotal') +
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       totalLabourHours: {
         cellValue: totalDirectLaborHours,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalDirectLabourHours'),
-        numFmt: '#,##0.000',
+        cellFormat: CellFormat.ThreeDecimalsWithComma,
       },
       projectTotal: {
         cellValue: finalPricingState.footerProjectTotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        numFmt: '#,##0.00'
+          cellFormat: CellFormat.TwoDecimalsWithComma,
       },
     } as FinalPricingSheetTemplate;
     return data;

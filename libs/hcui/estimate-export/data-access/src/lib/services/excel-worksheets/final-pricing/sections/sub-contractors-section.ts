@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class SubContractorsSection {
@@ -26,6 +27,7 @@ export class SubContractorsSection {
         const childRow = {
           cellValue: total,
           translatedHeader: group.name,
+          cellFormat: CellFormat.TwoDecimalsWithComma
         };
         childRows.push(childRow);
       }
@@ -44,14 +46,16 @@ export class SubContractorsSection {
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       subContractors_subtotal: {
         cellValue: finalPricingState.subContractorsPricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       subContractors_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(
