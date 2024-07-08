@@ -117,6 +117,11 @@ export const toolGroupsData = [{
             items: []
         },
         {
+            itemName: 'Apply Nominal Size',
+            itemIcon: 'Icon=Electrical_Apply Nominal,State=Default.png',
+            items: []
+        },
+        {
             itemName: 'Download Missing Families',
             itemIcon: 'Trade=Electrical, Icon=DownloadMissing, Size=Small, Enabled=True64w.png',
             items: []
@@ -129,6 +134,11 @@ export const toolGroupsData = [{
         {
             itemName: 'Import Schedule',
             itemIcon: 'Trade=All, Icon=ImportSchedule, SIze=Small, Enabled=True64w.png',
+            items: []
+        },
+        {
+            itemName: 'Update Extended Data',
+            itemIcon: 'UpdateExtendedData.png',
             items: []
         },
         {

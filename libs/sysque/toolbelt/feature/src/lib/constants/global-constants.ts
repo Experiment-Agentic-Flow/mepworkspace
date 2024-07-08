@@ -45,6 +45,10 @@ export class GlobalConstants {
   public static CABLETRAY_REPORT_DIALOG = 'Cable Tray Information';
   public static PANELCIRCUIT_REPORT_DIALOG = 'Panel/Circuit Information';
   public static SYSQUE_GAUGE_DIALOG = 'Direct Take Off';
+  public static APPLY_EQUIPMENT_DETAILS = 'Apply Equipment Details';
+  public static APPLY_SYSTEM_DATA = 'Apply System Data';
+  public static APPLY_NOMINAL_SIZE = 'Apply Nominal Size';
+  public static UPDATE_EXTENDED_DATA = 'Update Extended Data'
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
