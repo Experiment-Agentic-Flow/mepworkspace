@@ -158,7 +158,10 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
       GlobalConstants.CONDUIT_REPORT_DIALOG,
       GlobalConstants.CABLETRAY_REPORT_DIALOG,
-      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG
+      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
+      GlobalConstants.APPLY_EQUIPMENT_DETAILS,
+      GlobalConstants.APPLY_SYSTEM_DATA,
+      GlobalConstants.UPDATE_EXTENDED_DATA
     ];
     if (this.isItemDisabled(item)) {
       return;
