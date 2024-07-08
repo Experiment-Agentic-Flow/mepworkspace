@@ -38,7 +38,7 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
+    const logoutSpy = jest.spyOn(mepAuthenticateFacade, 'logout').mockImplementation(() => {});
     app.logout();
     expect(logoutSpy).toHaveBeenCalled();
   });
