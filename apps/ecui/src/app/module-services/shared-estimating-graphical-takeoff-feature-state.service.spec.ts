@@ -1,13 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import {
