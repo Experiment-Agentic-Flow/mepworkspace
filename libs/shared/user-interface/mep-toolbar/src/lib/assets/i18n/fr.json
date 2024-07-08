@@ -1,7 +1,7 @@
 {
   "templates": {
-    "deleteTagDisabled": "Pour supprimer un article, sélectionnez d'abord une ligne.",
-    "deleteTagEnabled": "Supprimer",
+    "deleteTagDisabled": "Pour supprimer un article, sélectionnez une ligne",
+    "deleteTagEnabled": "Supprimer le article",
     "editTagDisabled": "Pour modifier un article, sélectionnez d'abord une ligne.",
     "editTagEnabled": "Modifier"
   }
