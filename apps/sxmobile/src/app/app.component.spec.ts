@@ -72,7 +72,7 @@ describe('AppComponent', () => {
     translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
 
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const navigationFacadeSpy = spyOn(navigationFacade, 'setUserSettings');
+    const navigationFacadeSpy = jest.spyOn(navigationFacade, 'setUserSettings');
     fixture.detectChanges();
 
     expect(navigationFacadeSpy).toHaveBeenCalled();
