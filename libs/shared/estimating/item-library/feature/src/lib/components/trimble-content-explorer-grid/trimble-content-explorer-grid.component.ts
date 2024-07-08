@@ -20,7 +20,6 @@ import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, filter, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api"
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
@@ -60,22 +59,21 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private readonly UNIT_PRICE_COLUMN = 'unitPrice';
   private readonly LABOR_HOURS_COLUMN = 'laborHours';
   private readonly PRICE_QUANTITY_COLUMN = 'priceQuantity';
+  private currencySymbol: string;
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
-  currencySymbol = "";
+
 
   constructor(
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {
-    this.applicationSettingsApi.region$.pipe((take(1), takeUntilDestroyed())).subscribe((region) => {
-      let currency = this.getCurrencyBasedOnRegion(region);
-      this.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
-
-    });
+    let region = this.applicationSettingsApi.region();
+    let currency = this.getCurrencyBasedOnRegion(region);
+    this.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
   }
 
   ngOnInit(): void {
