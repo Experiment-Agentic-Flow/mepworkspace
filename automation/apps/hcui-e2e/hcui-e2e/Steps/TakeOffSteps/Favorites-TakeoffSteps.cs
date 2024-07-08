@@ -93,7 +93,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[12], 0, false, "", false);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[12], 0, false, "", true);
       _projectHelper.DeleteAllProjects();
     }
   }
