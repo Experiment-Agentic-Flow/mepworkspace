@@ -34,6 +34,9 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.setGridState();
   }
 
+  @Input() set scrollLeft(value: number) {
+    this.elementGrid.dxGrid?.instance.getScrollable().scrollTo({ left: value });
+  }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
 
   constructor(
@@ -79,7 +82,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.paging = {
       pageSize: 50,
       enabled: true,
-    }
+    };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';

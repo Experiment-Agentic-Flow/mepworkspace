@@ -1,0 +1,20 @@
+.phase-conductor-chip {
+    display: flex;
+    padding: 7px 12px !important;
+    align-items: center;
+    height: 16px !important;
+    background-color: transparent !important;
+    border-radius: 9999px !important;
+    border: 1px solid var(--neutral-gray-4, #90939F);
+
+}
+
+.phase-conductor-chip:hover {
+    border-radius: 9999px;
+    border: 1px solid var(--blue-blue-light, #217CBB) !important;
+    background: var(--blue-blue-pale, #DCEDF9) !important;
+}
+
+.phase-conductor-chip:active {
+    background: transparent !important;
+}

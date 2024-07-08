@@ -31,12 +31,21 @@ const reducer = createReducer(
     selectedFile: {
       file,
       id: Guid.create().toString(),
-      progressValue: 0,
+      progressValue: 1,
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
       importStatus: undefined,
     },
   })),
+  on(ImportItemsActions.awaitingFileUpload, (state, _) => {
+    return {
+      ...state,
+      selectedFile: {
+        ...state.selectedFile,
+        progressValue: 3,
+      },
+    };
+  }),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
     return {
       ...state,
@@ -59,7 +68,30 @@ const reducer = createReducer(
       estimatedTimeRemaining: undefined,
       importStatus: ImportItemsStatus.fileUploadCompleted,
     },
-  }))
+  })),
+  on(ImportItemsActions.fileExtractionInProgress, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: 5,
+      importStatus: ImportItemsStatus.fileExtractionInProgress,
+    },
+  })),
+  on(ImportItemsActions.collectionExtracted, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: state.selectedFile.progressValue + 5,
+    },
+  })),
+  on(ImportItemsActions.fileExtractionCompleted, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: state.selectedFile.progressValue + 5,
+      importStatus: ImportItemsStatus.fileExtractionCompleted,
+    },
+  })),
 );
 
 export function importItemsReducer(state: ImportItemsState | undefined, action: Action) {
