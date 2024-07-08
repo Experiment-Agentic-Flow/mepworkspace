@@ -508,6 +508,23 @@ describe('Projects Reducer', () => {
       expect(newState.permissionDeniedProjectsIds).toEqual(['id1', 'id2', 'id3']);
     });
 
+    it('should retain project id as permission denied if error has code "OBJECT_NOT_FOUND" because the project has been deleted in Connect', () => {
+      const permissionDeniedProjectsIds = ['id1', 'id2'];
+
+      const newState = projectsReducer(
+        {
+          ...initialState,
+          selectedProjectId: 'id3',
+          permissionDeniedProjectsIds,
+        },
+        ProjectsActions.getFilesAndFoldersFailure({
+          error: { error: { errorcode: 'OBJECT_NOT_FOUND' } },
+        })
+      );
+
+      expect(newState.permissionDeniedProjectsIds).toEqual(['id1', 'id2', 'id3']);
+    });
+
     it('should not set a different "permissionDeniedProjectsIds" array, if the selected project is already remembered', () => {
       const permissionDeniedProjectsIds = ['id1', 'id2', 'id3'];
 

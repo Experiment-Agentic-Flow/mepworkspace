@@ -163,7 +163,8 @@ export const reducer = createReducer(
   }),
   on(ProjectsActions.getFilesAndFoldersFailure, (state, action) => {
     if (
-      action.error?.error?.errorcode === 'PERMISSION_DENIED' &&
+      (action.error?.error?.errorcode === 'PERMISSION_DENIED' ||
+        action.error?.error?.errorcode === 'OBJECT_NOT_FOUND') &&
       !state.permissionDeniedProjectsIds.includes(state.selectedProjectId)
     ) {
       const permissionDeniedProjectsIds = [...state.permissionDeniedProjectsIds, state.selectedProjectId];
