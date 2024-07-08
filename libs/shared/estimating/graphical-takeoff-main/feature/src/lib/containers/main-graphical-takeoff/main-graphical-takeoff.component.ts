@@ -50,7 +50,6 @@ import {
   CanvasManager,
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
-  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
   CANVAS_CALLBACK_NAME,
@@ -79,6 +78,7 @@ import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/mod
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '@hcworkspace/shared/estimating/graphical-takeoff-main/flags';
 import { StateService } from '../../application-services/state.service';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -248,7 +248,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     map((activePopupType) => activePopupType === PopupType.CreateStyleDialog)
   );
   readonly isStyleSaving$ = this.stylesFacade.isStyleSaving$;
-  readonly isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
+  readonly isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffApi.isMigratingCompanyStylesInProgress$;
   styleLevel: StyleLevel = StyleLevel.Job;
 
   selectedEstimateId: string = null;
@@ -342,7 +342,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private multiWindowService: MultiWindowService,
     private savedOverlaysService: SavedOverlaysService,
     private scalesService: ScalesService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private symbolPointsFacade: SymbolPointsFacade,
@@ -430,13 +430,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds([takeoffId]);
+        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([takeoffId]);
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameCompleted();
-    this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+    this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
   }
 
   ngAfterViewInit(): void {
@@ -606,7 +606,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.snackbarService.toggleLinkedViewSecond(linkingProgress === LinkedViewStep.firstLinkAdded);
     });
 
-    this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$
+    this.sharedGraphicalTakeoffApi.showRenameCurrentDrawingForm$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
@@ -795,13 +795,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawingPanel = false;
       this.autoRenameApi.cancelAutoRename();
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
 
     if (command.command === COMMAND.manualRenameCurrentDrawing) {
       this.isRenameDrawingActive = !command.state;
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(true);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(true);
       this.showManualRenameDrawing = true;
 
       /* Keyboard shortcut not selecting input test as selecting manual rename from menu by clicking rename icon.
@@ -1434,13 +1434,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private prepareAutoRenameCancelled(): void {
     this.autoRenameApi.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
     });
   }
 
   private prepareAutoRenameCompleted(): void {
     this.autoRenameApi.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
       this.drawingsFacade.loadAll(this.selectedEstimateId);
     });
   }

@@ -28,7 +28,6 @@ export const graphicalTakeoffRoutes: Route[] = [
   imports: [CommonModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedAnnotationsFeatureModule,
-    SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedEstimatingDrawingCompareFeatureModule,
     SharedLayersFeatureModule,
     SharedLegacyUiModule,
