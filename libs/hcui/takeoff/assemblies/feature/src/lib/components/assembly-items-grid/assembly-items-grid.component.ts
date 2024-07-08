@@ -385,7 +385,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$),
       distinctUntilChanged(),
       map((row) => {
-        console.log('this.deleteTooltipText$ = this.selectedRow$', 'row', row);
+        console.log('this.deleteIsDisabled$ = this.selectedRow$', 'row', row);
         
         const allItems = this.getAllAssemblyItems();
         return this.getItemDeleteIsDisabled(row, allItems);
