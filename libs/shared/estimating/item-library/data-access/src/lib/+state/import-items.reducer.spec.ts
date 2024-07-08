@@ -6,6 +6,7 @@ import { ImportItemsState, initialImportItemsState, importItemsReducer } from '.
 import cloneDeep from 'lodash/cloneDeep';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 import { UploadFile } from '../models/upload-file.model';
+import { Guid } from 'guid-typescript';
 
 describe('Import Item Reduced', () => {
   let state: ImportItemsState;
@@ -254,6 +255,7 @@ describe('Import Item Reduced', () => {
   describe('retryImport', () => {
     it('should reinitialize the selected file for import', () => {
       const selectedFile = createSelectedFile({
+        id: Guid.create().toString(),
         hasError: true,
         progressValue: 3,
         uploadStartTime: 1720044815772,
@@ -273,7 +275,8 @@ describe('Import Item Reduced', () => {
           estimatedTimeRemaining: undefined,
         })
       );
-
+      expect(result.selectedFile.id).not.toEqual(selectedFile.id);
+      expect(result.selectedFile.id).toHaveLength(36);
       expect(result.selectedFile.uploadStartTime).toBeGreaterThan(selectedFile.uploadStartTime);
     });
   });
