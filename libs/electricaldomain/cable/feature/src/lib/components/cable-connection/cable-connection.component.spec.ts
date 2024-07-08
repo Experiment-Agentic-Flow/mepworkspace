@@ -3,7 +3,7 @@ import { CableConnectionComponent } from './cable-connection.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableEntity, CableFacade, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { EarthFaultDisconnectionTimeOptions, Phase, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, Phase, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 
 describe('CableConnectionComponent', () => {
@@ -32,10 +32,20 @@ describe('CableConnectionComponent', () => {
     notAvailableReason: ''
   }
 
+  let connectionTypeOptions: SelectionOptions<ElectricalConnectionType> = {
+    availableOptions: [
+      { available: true, displayValue: "AcThreePhaseNeutral", value: ElectricalConnectionType.AcThreePhaseNeutral, notAvailableReason: "" },
+      { available: true, displayValue: "AcThreePhase", value: ElectricalConnectionType.AcThreePhase, notAvailableReason: "" },
+      { available: true, displayValue: "AcSinglePhaseNeutral", value: ElectricalConnectionType.AcSinglePhaseNeutral, notAvailableReason: "" }
+    ],
+    available: true,
+    notAvailableReason: ''
+  }
+
   let cableFacade: Partial<CableFacade> = {
     fetchedEarthFaultDisconnectionTimeOptions$: of(efDiscTimeOpts),
     fetchedCable$: of(fetchedCable),
-    fetchedPhaseOptions$: of(phaseOpts)
+    connectionTypeOptions$: of(connectionTypeOptions)
   }
 
   beforeEach(async () => {

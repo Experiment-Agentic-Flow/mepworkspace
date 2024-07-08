@@ -3,46 +3,44 @@
     border-radius: 4px;
     overflow: hidden;
   }
-  
+
   .mat-table {
     display: table;
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
   }
-  
+
   .mat-table-container {
     padding-left: 16px;
-    padding-top: 11px; 
+    padding-top: 11px;
   }
-  
+
   .mat-header-row {
     display: table-row;
     background-color: #f0f0f0b5;
   }
-  
+
   .mat-row {
     display: table-row;
   }
-  
+
   .mat-header-cell, .mat-cell {
     display: table-cell;
-    padding: 5px;
     border-bottom: 1px solid #ccc;
-    border-right: 1px solid #ccc; 
+    border-right: 1px solid #ccc;
     text-align: left;
     padding: 14px;
   }
-  
+
   .mat-header-cell:last-child, .mat-cell:last-child {
-    border-right: none; 
+    border-right: none;
   }
-  
+
   .mat-header-cell {
     font-weight: bold;
   }
-  
+
   .mat-cell {
     vertical-align: top;
   }
-  

@@ -288,22 +288,6 @@ describe('FeatureFlagsFacade', () => {
     });
   });
 
-  [{ featureFlagData: { TruEst_DEV_FavouritesNewUX: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureDevFavouritesNewUX$ should return TruEst_DEV_FavouritesNewUX FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-
-      const emits = [];
-      facade.featureDevFavouritesNewUX$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
   [{ featureFlagData: { TruEst_DEV_TopazPriceUpdate_Mock: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
     it('featureTruEstDevTopazPriceUpdateMock$ should return TruEst_DEV_TopazPriceUpdate_Mock FF value', () => {
       spyOn(store, 'select').and.callFake((selector) => {
@@ -315,21 +299,6 @@ describe('FeatureFlagsFacade', () => {
 
       const emits = [];
       facade.featureTruEstDevTopazPriceUpdateMock$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
-  [{ featureFlagData: { TruEst_DEV_NewCompanyWBSPage: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureNewCompanyWBSPage$ should return TruEst_DEV_NewCompanyWBSPage FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureNewCompanyWBSPage$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     });
@@ -390,36 +359,6 @@ describe('FeatureFlagsFacade', () => {
       const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
       const emits = [];
       facade.featureCalculationsStateMachine$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
-  [{ featureFlagData: { TruEst_DEV_SaveEditedAssembly: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureCalculationsStateMachine$ should return TruEst_DEV_SaveEditedAssembly FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureDevSaveEditedAssembly$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([testCase.expectedResult]);
-    });
-  });
-
-  [{ featureFlagData: { TruEst_DEV_EditAssemblyAfterTO: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
-    it('featureCalculationsStateMachine$ should return TruEst_DEV_EditAssemblyAfterTO FF value', () => {
-      spyOn(store, 'select').and.callFake((selector) => {
-        if (selector === featureFlagsQuery.getFlagsData) {
-          return of(testCase.featureFlagData);
-        }
-      });
-      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
-      const emits = [];
-      facade.featureDevEditAssemblyAfterTO$.subscribe((data) => emits.push(data));
 
       expect(emits).toEqual([testCase.expectedResult]);
     });

@@ -105,7 +105,7 @@ export class SystemManagerComponent implements OnInit {
       isBordered: true,
       imageSrc: 'assets/img/slide_add.png',
       click: () => {
-        console.log('Button clicked');
+        this.onAddSystemClicked();
       },
     };
   }
@@ -144,7 +144,7 @@ export class SystemManagerComponent implements OnInit {
   public get importSystemsButtonValues(): ITextButton<void> {
     return {
       name: this.data.importButton,
-      width: '25%',
+      width: '30%',
       imageSrc: 'assets/img/import_system_icon.png',
       click: () => {
         this.onImportClick();
@@ -233,12 +233,15 @@ export class SystemManagerComponent implements OnInit {
       : this.specificMenuSystems.find((system) => system.label === label).index;
 
     // The system for which the context menu is opened will be set as selected
-    this.allSystemsSelected ? this.toggleSelected(index) : this.toggleSelected(index);
+    this.toggleSelected(index);
 
     // Even if the context menu is closed, the system will remain selected
-    this.allSystemsSelected
-      ? (this.visibleInvisibleSystems.find((system) => system.label === label).selected = true)
-      : (this.specificMenuSystems.find((system) => system.label === label).selected = true);
+    const systems = this.allSystemsSelected ? this.visibleInvisibleSystems : this.specificMenuSystems;
+    const systemToSelect = systems.find((system) => system.label === label);
+
+    if (systemToSelect) {
+      systemToSelect.selected = true;
+    }
   }
 
   /**
@@ -442,6 +445,21 @@ export class SystemManagerComponent implements OnInit {
       this.dragAndDropFromBottomToTop(startIndex, endIndex);
     }
   };
+
+  /**
+   * Open the dialog for adding a new system
+   */
+  public onAddSystemClicked(): void {
+    let sysquePopupConfig = new SysquePopupConfig();
+
+    // Create a new popup dialog configuration
+    createDialog(sysquePopupConfig, GlobalConstants.CREATE_SYSTEM_NAME_DIALOG);
+    this.systemManagerFacade.onSystemManagerItemClick(
+      this.getDialogRoute(GlobalConstants.CREATE_SYSTEM_NAME_DIALOG),
+      sysquePopupConfig.width,
+      sysquePopupConfig.height
+    );
+  }
 
   /**
    * This method is used to handle the click event of the import button
@@ -662,7 +680,8 @@ export class SystemManagerComponent implements OnInit {
 
     switch (event.key) {
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
-        // If the import was successful, the visible and invisible systems will be updated
+      case GlobalConstants.SYSTEM_CREATION_SUCCESS:
+        // If the import/create was successful, the visible and invisible systems will be updated
         this.getVisibleInvisibleSystems();
         break;
       case GlobalConstants.SYSTEM_DELETED_SUCCESS:

@@ -11,18 +11,18 @@ import {
   ViewChild,
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { LengthCountAssemblyComponent, PriceLaborQuantity } from '@hcworkspace/hcui/shared/ui';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { AssemblyCalculationService, EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffItemBasicDetail } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
-import { catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
@@ -54,6 +54,7 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   selectedKeys: string[];
   countQuantity = 0;
   lengthQuantity = 0;
+  isAssemblyItemsEnhancementsEnabled = false;
 
   get countControl() {
     return this.lengthCountAssemblyComponent?.lengthCountForm?.get('count');
@@ -76,7 +77,8 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private takeoffWbsService: TakeoffWbsBuilderService,
-    private estimateTakeoffFacade: EstimateTakeoffFacade
+    private estimateTakeoffFacade: EstimateTakeoffFacade,
+    private assemblyCalculationService: AssemblyCalculationService
   ) {
     this.duplicateAuditTrailForm = this.formBuilder.group({});
   }
@@ -86,6 +88,10 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     if (changes.duplicateItem && changes.duplicateItem.currentValue) {
       this.itemChange$.next(this.duplicateItem);
     }
+
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(take(1)).subscribe((isAssemblyItemsEnhancementsEnabled) => {
+      this.isAssemblyItemsEnhancementsEnabled = isAssemblyItemsEnhancementsEnabled;
+    });
   }
 
   ngOnInit(): void {
@@ -134,26 +140,52 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
     return this.assemblyTakeoffService.getAssemblyContents(assembly.estimateId, assembly.id).pipe(
       map((components) => {
         assembly.children = components;
-        //when an assembly item is duplicated we need to know each value of the how many/how often ratio
-        //so we will store this ratio on the quantity property of line item
-        //which will be used when the price and labor are calculated before changing them
-        if (assembly.assemblyType != null) {
-          components.forEach((lineItem) => {
-            if (lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
-              lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
-            } else {
-              lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
-            }
-          });
+        if (this.isAssemblyItemsEnhancementsEnabled) {
+          //when an assembly item is duplicated we need to know each value of the how many/how often ratio
+          //so we will store this ratio on the quantity property of line item
+          //which will be used when the price and labor are calculated before changing them
+          if (assembly.assemblyType != null) {
+            components.forEach((lineItem) => {
+              const calculationBase = this.assemblyCalculationService.getCalculationBase(lineItem);
+              if (calculationBase === CalculationBaseType.Length) {
+                lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
+              } else if (calculationBase === CalculationBaseType.Absolute ) {
+                // Keep the quantity as is
+              } else {
+                lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
+              }
+            });
+          } else {
+            // if the quantity has value and assemblyType is null, is an old assembly
+            assembly.assemblyCount = assembly.quantity;
+            assembly.assemblyType = AssemblyType.Count;
+            assembly.children.forEach((item) => {
+              item.assemblyProperties.calculationBase = CalculationBaseType.Count; 
+            });
+          }
+          return assembly;
         } else {
-          // if the quantity has value and assemblyType is null, is an old assembly
-          assembly.assemblyCount = assembly.quantity;
-          assembly.assemblyType = AssemblyType.Count;
-          assembly.children.forEach((item) => {
-            item.measureType = ItemMeasureType.Count;
-          });
-        }
-        return assembly;
+          //when an assembly item is duplicated we need to know each value of the how many/how often ratio
+          //so we will store this ratio on the quantity property of line item
+          //which will be used when the price and labor are calculated before changing them
+          if (assembly.assemblyType != null) {
+            components.forEach((lineItem) => {
+              if (lineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
+                lineItem.quantity = lineItem.quantity / assembly.assemblyLength;
+              } else {
+                lineItem.quantity = lineItem.quantity / assembly.assemblyCount;
+              }
+            });
+          } else {
+            // if the quantity has value and assemblyType is null, is an old assembly
+            assembly.assemblyCount = assembly.quantity;
+            assembly.assemblyType = AssemblyType.Count;
+            assembly.children.forEach((item) => {
+              item.measureType = ItemMeasureType.Count;
+            });
+          }
+          return assembly;
+        }        
       }),
       catchError((error) => {
         this.toastService.error(

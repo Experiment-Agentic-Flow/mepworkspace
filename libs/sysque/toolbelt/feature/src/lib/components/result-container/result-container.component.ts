@@ -49,7 +49,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceColor: '',
+    serviceTypeColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -78,7 +78,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -316,7 +316,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
+      serviceTypeColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
