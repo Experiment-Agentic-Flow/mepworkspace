@@ -1,22 +1,12 @@
-/* eslint-disable */
-export default {
-  displayName: 'shared-estimating-graphical-takeoff-main-feature',
-  preset: '../../../../../jest.preset.js',
-  setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
-  coverageDirectory: '../../../../../coverage/libs/shared/estimating/graphical-takeoff-main/feature',
-  transform: {
-    '^.+\\.(ts|mjs|js|html)$': [
-      'jest-preset-angular',
-      {
-        tsconfig: '<rootDir>/tsconfig.spec.json',
-        stringifyContentPathRegex: '\\.(html|svg)$',
-      },
-    ],
+import jestConfigBuilder from '../../../../../jest.config-builder';
+
+export default jestConfigBuilder('shared/estimating/drawing-compare/feature', {
+  coverageThreshold: {
+    global: {
+      statements: 98,
+      branches: 96,
+      functions: 98,
+      lines: 98,
+    },
   },
-  transformIgnorePatterns: ['node_modules/(?!.*\\.mjs$)'],
-  snapshotSerializers: [
-    'jest-preset-angular/build/serializers/no-ng-attributes',
-    'jest-preset-angular/build/serializers/ng-snapshot',
-    'jest-preset-angular/build/serializers/html-comment',
-  ],
-};
+});
