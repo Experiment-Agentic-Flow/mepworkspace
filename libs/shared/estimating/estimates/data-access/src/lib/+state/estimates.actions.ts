@@ -1,12 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  Estimate,
-  EstimateInfo,
-  EstimateWithCustomerId,
-  LaborUnits,
-  MeasurementSystem,
-  SubJob,
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props } from '@ngrx/store';
 
