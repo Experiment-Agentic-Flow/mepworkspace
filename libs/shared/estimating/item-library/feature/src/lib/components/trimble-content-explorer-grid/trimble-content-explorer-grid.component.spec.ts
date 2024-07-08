@@ -10,7 +10,7 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { of } from 'rxjs';
+import { signal } from '@angular/core';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('TrimbleContentExplorerGridComponent', () => {
@@ -30,7 +30,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
     applicationSettingsApi = MockService(ApplicationSettingsApi);
-    applicationSettingsApi.region$ = of("US");
+    applicationSettingsApi.region = signal('US' as Region);
 
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
@@ -491,17 +491,9 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
-      applicationSettingsApi.region$ = of("US");
-      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance;
-      component.showBeginYourSearchImage = false;
-      component.pageSize = 1;
-      component.config = {
-        gridOptions: createGridOptions({
-          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-        }),
-      };
-      fixture.detectChanges();
+
+      applicationSettingsApi.region = signal('US' as Region);
+
       component.resultsGrid = {
         dxGrid: {
           pager: {
@@ -527,12 +519,14 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
     [
-      { region: 'UK', expected: '£' },
-      { region: 'US', expected: '$' },
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
       { region: 'CA', expected: '$' },
     ].forEach((testCase) => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, fakeAsync(() => {
-        applicationSettingsApi.region$ = of(testCase.region as Region);
+
+        applicationSettingsApi.region = signal(testCase.region as Region);
+
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
 
