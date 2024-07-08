@@ -5,29 +5,30 @@
   "sourceRoot": "libs/shared/estimating/graphical-takeoff-main/feature/src",
   "prefix": "mep",
   "targets": {
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/shared/estimating/graphical-takeoff-main/feature/src/test.ts",
-        "tsConfig": "libs/shared/estimating/graphical-takeoff-main/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/graphical-takeoff-main/feature/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-main-feature"]
-    },
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": [
           "libs/shared/estimating/graphical-takeoff-main/feature/**/*.ts",
           "libs/shared/estimating/graphical-takeoff-main/feature/**/*.html"
         ]
       }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/shared/estimating/graphical-takeoff-main/feature/jest.config.ts",
+        "tsConfig": "libs/shared/estimating/graphical-takeoff-main/feature/tsconfig.spec.json",
+        "passWithNoTests": true,
+        "codeCoverageExclude": ["**/debug-tools-panel/**"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["trimbleThemes"]
+        }
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-main-feature"]
     }
   },
   "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    },
     "@nx/angular:component": {
       "style": "scss"
     }

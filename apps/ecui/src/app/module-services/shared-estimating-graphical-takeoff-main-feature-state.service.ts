@@ -2,25 +2,19 @@ import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
-  KeyboardShortcuts,
-  SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest, of } from 'rxjs';
-import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { of } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
@@ -43,14 +37,10 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
-    private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade
   ) {
     super();
