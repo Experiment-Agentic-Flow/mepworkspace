@@ -54,7 +54,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     hasAllLengthItems: false,
     singleCountItemIndex: -1,
     singleLengthItemIndex: -1,
-    onlyOneLengthOrCountItemRemaining: false,
+    idOfLastRemainingLengthOrCountItem: null,
   };
 
   defaultAllowedBaseValues: CalculationBaseTypeCombination = CalculationBaseTypeCombination.All;
@@ -217,11 +217,14 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       singleLengthItemIndex: singleLengthItemIndex,
       hasAllCountItems: hasAllCountItems,
       hasAllLengthItems: hasAllLengthItems,
-      onlyOneLengthOrCountItemRemaining: 
-        (countItemsIndices.length === 1 && lengthItemsIndices.length === 0)
-        || (lengthItemsIndices.length === 1 && countItemsIndices.length === 0),
       items: clonedItems,
+      idOfLastRemainingLengthOrCountItem: null,
     };
+    if (countItemsIndices.length === 1 && lengthItemsIndices.length === 0) {
+      this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem = clonedItems[countItemsIndices[0]].assemblyItemId;
+    } else if (lengthItemsIndices.length === 1 && countItemsIndices.length === 0) {
+      this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem = clonedItems[lengthItemsIndices[0]].assemblyItemId;
+    }
 
     if (gridNeedsRefresh && this.mepGrid?.dxGrid?.instance) {
       this.mepGrid.dxGrid.instance.refresh();
@@ -288,10 +291,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   onLookupBaseValues(options: { data?: any; key?: any }) : CalculationBaseTypeCombination {
     console.log('onLookupBaseValues', 'data', options.data);
+    console.log('onLookupBaseValues', 'data', options.key);
 
-    if (options.data && this.itemsPropertiesCache.onlyOneLengthOrCountItemRemaining
-      && (options.data.calculationBase === CalculationBaseType.Count 
-        || options.data.calculationBase === CalculationBaseType.Length)) {
+    if (options.key && (options.key.assemblyItemId === this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem)) {
       // If this is the last remaining length or count item,
       // we need to disallow the user from changing the calculation base to Absolute 
       return CalculationBaseTypeCombination.CountAndLength;
@@ -334,24 +336,14 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     return (this.mepGrid?.dxGrid?.dataSource ?? []) as AssemblyItem[];
   }
 
-  cannotDeleteLastAssemblyItemOfType(assemblyItem: AssemblyItem, allItems: AssemblyItem[]): boolean {
+  cannotDeleteLastAssemblyItemOfType(assemblyItem: AssemblyItem): boolean {
     if (this.measureIsNotEditable()) {
+      // We should not allow the user to remove the last Count or the last Length item
+      return assemblyItem['isCalculationBaseDisabled'];
+    } else {
       // We should not allow the user to remove the last Count or Length item
-      const baselineCalculationBase = assemblyItem.calculationBase;
-      if (baselineCalculationBase === CalculationBaseType.Count || baselineCalculationBase === CalculationBaseType.Length) {
-        let sameTypeItems = 0;
-        for (let item of allItems) {
-          const currentCalculationBase = item.calculationBase;
-          if (currentCalculationBase === baselineCalculationBase) {
-            sameTypeItems++;
-          }
-          if (sameTypeItems > 1) {
-            break;
-          }
-        }
-        if (sameTypeItems < 2) {
-          return true;
-        }
+      if (assemblyItem.assemblyItemId === this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem) {
+        return true;
       }
     }
     return false;
@@ -372,14 +364,12 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   getItemDeleteTooltipKey(row: AssemblyItem, allItems: AssemblyItem[]): string {
-    console.log('getItemDeleteTooltipKey', 'row', row);
-
     let tooltipTextKey: string;
     if (row) {
       if (allItems.length < 2) {
         tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty';
-      } else if (this.cannotDeleteLastAssemblyItemOfType(row, allItems)) {
-        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems';
+      } else if (this.cannotDeleteLastAssemblyItemOfType(row)) {
+        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems'; // TODOSS incorrect message
       } else {
         tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip';
       }
@@ -404,13 +394,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   getItemDeleteIsDisabled(row: AssemblyItem, allItems: AssemblyItem[]): boolean {
-    console.log('getItemDeleteIsDisabled', 'row', row);
-
     let isDisabled = false;
     if (row) {
       if (allItems.length < 2) {
         isDisabled = true;
-      } else if (this.cannotDeleteLastAssemblyItemOfType(row, allItems)) {
+      } else if (this.cannotDeleteLastAssemblyItemOfType(row)) {
         isDisabled = true;
       }
     } else {
