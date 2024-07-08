@@ -11,7 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
@@ -35,7 +35,7 @@ import { map, takeUntil } from 'rxjs/operators';
 })
 export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Input() gridOptions: MEPGridOptions;
-  @Input() dataSource: Estimate[] = [];
+  @Input() dataSource: EstimateInfo[] = [];
   @Input() hideCreateEstimateButton = true;
   @Input() hideCopyEstimateButton = true;
   @Input() hideEditEstimateButton = true;

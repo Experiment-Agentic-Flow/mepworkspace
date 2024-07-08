@@ -22,4 +22,8 @@
     height: auto;
     max-height: 450px;
   }
+
+  ::ng-deep dx-data-grid#mepGrid .dx-scrollbar-horizontal {
+    visibility: hidden;
+  }
 }

@@ -26,9 +26,9 @@ describe('Service: TakeoffOrchestrator', () => {
   });
 
   it('createTakeoffHubConnection() should dispatch a createSignalRHub() action', () => {
-    spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+    jest.spyOn(ngrxSignalr, 'createSignalRHub');
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const estimateId = '112';
@@ -45,17 +45,17 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('disconnectTakeoffHub() should dispatch a stopSignalRHub() action and call off for events', () => {
     const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE);
-    spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+    jest.spyOn(ngrxSignalr, 'stopSignalRHub');
 
     const hub: ISignalRHub = <any>{
-      off: jasmine.createSpy('hub').and.callThrough(),
+      off: jest.fn(() => 'hub'),
     };
-    spyOn(ngrxSignalr, 'findHub').and.callFake(() => {
+    jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(() => {
       return hub;
     });
 
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const estimateId = '112';
@@ -71,7 +71,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const lineItems = [{ id: '123' } as EstimateLineItem];
     const annotation = {
@@ -89,7 +89,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item id, estimate id and annotation group id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       estimateLineItemId: 'estimateLineItemId1',
@@ -106,7 +106,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('isUnlinkedSuccessfully$ should return true if the unlink is successfully', () => {
     const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'select').and.callFake((selector) => {
+    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === TakeoffOrchestratorSelectors.getUnlinkSuccessResult) {
         return of(true);
       }
@@ -123,7 +123,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('startDeleteTakeoff() should dispatch a startDeleteTakeoff() action with the line item id, estimate id and annotationGroup id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       estimateLineItemId: 'estimateLineItemId1',
@@ -140,7 +140,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('linkLineItemAnnotation() should dispatch an linkLineItemAnnotation() action with the line item, estimate and annotationGroup ids', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       annotationGroupId: 'annotationGroupId1',
@@ -162,7 +162,7 @@ describe('Service: TakeoffOrchestrator', () => {
   it('linkSuccessResult$ should return true if the link is successfully', () => {
     const linkSuccessResult = { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' };
     const storeMock = TestBed.inject(Store);
-    spyOn(storeMock, 'select').and.callFake((selector) => {
+    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === TakeoffOrchestratorSelectors.getLinkSuccessResult) {
         return of(linkSuccessResult);
       }
@@ -183,7 +183,7 @@ describe('Service: TakeoffOrchestrator', () => {
       errorMessage: 'error message',
     };
 
-    spyOn(storeMock, 'select').and.callFake((selector) => {
+    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === TakeoffOrchestratorSelectors.getLinkErrorInformation) {
         return of({ linkErrorInformation: linkErrorInformation });
       }
@@ -203,7 +203,7 @@ describe('Service: TakeoffOrchestrator', () => {
       errorMessage: 'error message',
     };
 
-    spyOn(storeMock, 'select').and.callFake((selector) => {
+    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === TakeoffOrchestratorSelectors.getDeleteErrorInformation) {
         return of({ deleteErrorInformation: deleteErrorInformation });
       }
@@ -219,7 +219,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const drawingId = 'id';
     const scaleMultiplierRatio = 1;
@@ -234,7 +234,7 @@ describe('Service: TakeoffOrchestrator', () => {
   it('updateScaleInformation$ should return the update scale success value from state', () => {
     const storeMock = TestBed.inject(Store);
 
-    spyOn(storeMock, 'select').and.callFake((selector) => {
+    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === TakeoffOrchestratorSelectors.getUpdateScaleInformation) {
         return of(true);
       }
