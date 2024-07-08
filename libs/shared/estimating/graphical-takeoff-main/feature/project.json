@@ -23,7 +23,14 @@
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
+        },
+        "configurations": {
+          "ci": {
+            "ci": true,
+            "codeCoverage": true
+          }
         }
+
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-main-feature"]
     }

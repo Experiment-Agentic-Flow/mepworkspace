@@ -1,6 +1,6 @@
 import jestConfigBuilder from '../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/estimating/drawing-compare/feature', {
+export default jestConfigBuilder('shared/estimating/graphical-takeoff-main/feature', {
   coverageThreshold: {
     global: {
       statements: 98,
