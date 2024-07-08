@@ -110,6 +110,10 @@ export enum DrawingsActionTypes {
   SaveDrawingOverlaySuccess = '[Drawings] Save Drawing Overlay Success',
   SaveDrawingOverlayError = '[Drawings] Save Drawing Overlay Error',
 
+  RealignDrawingOverlay = '[Drawings] Realign Drawing Overlay',
+  RealignDrawingOverlaySuccess = '[Drawings] Realign Drawing Overlay Success',
+  RealignDrawingOverlayError = '[Drawings] Realign Drawing Overlay Error',
+
   ReplaceDrawingOverlay = '[Drawings] Replace Drawing Overlay',
   ReplaceDrawingOverlaySuccess = '[Drawings] Replace Drawing Overlay Success',
   ReplaceDrawingOverlayError = '[Drawings] Replace Drawing Overlay Error',
@@ -538,6 +542,21 @@ export class SaveDrawingOverlayError implements Action {
   constructor(public error) {}
 }
 
+export class RealignDrawingOverlay implements Action {
+  readonly type = DrawingsActionTypes.RealignDrawingOverlay;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class RealignDrawingOverlaySuccess implements Action {
+  readonly type = DrawingsActionTypes.RealignDrawingOverlaySuccess;
+  constructor(public overlay: DrawingOverlay) {}
+}
+
+export class RealignDrawingOverlayError implements Action {
+  readonly type = DrawingsActionTypes.RealignDrawingOverlayError;
+  constructor(public error) {}
+}
+
 export class ReplaceDrawingOverlay implements Action {
   readonly type = DrawingsActionTypes.ReplaceDrawingOverlay;
   constructor(public overlay: DrawingOverlay) {}
@@ -646,7 +665,7 @@ export type DrawingsAction =
   | EditDrawingNameError
   | EditDrawingVersionText
   | EditDrawingVersionTextSuccess
-  | EditDrawingVersionTextError  
+  | EditDrawingVersionTextError
   | EditDrawingStatus
   | EditDrawingStatusSuccess
   | EditDrawingStatusError
@@ -687,6 +706,9 @@ export type DrawingsAction =
   | SaveDrawingOverlay
   | SaveDrawingOverlaySuccess
   | SaveDrawingOverlayError
+  | RealignDrawingOverlay
+  | RealignDrawingOverlaySuccess
+  | RealignDrawingOverlayError
   | ReplaceDrawingOverlay
   | ReplaceDrawingOverlaySuccess
   | ReplaceDrawingOverlayError

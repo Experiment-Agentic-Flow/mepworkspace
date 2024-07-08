@@ -33,6 +33,7 @@ export abstract class StateService {
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract isDrawingsLoaded$: Observable<boolean>;
+  abstract drawingsRealigned$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
   abstract selectedDrawing$: Observable<Drawing>;
@@ -55,6 +56,7 @@ export abstract class StateService {
   abstract updateDrawingOverlay(overlay: DrawingOverlay);
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
+  abstract realignDrawingOverlay(overlay: DrawingOverlay);
   abstract selectDrawing(drawingId: any): any;
   abstract selectNextDrawing(): void;
   abstract selectNextSelectedDrawing(): void;

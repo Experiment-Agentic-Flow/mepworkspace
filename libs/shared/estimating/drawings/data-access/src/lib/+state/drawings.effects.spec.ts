@@ -9,6 +9,7 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
   Legend,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -74,6 +75,8 @@ import {
   OrchestrateCopyAnnotationsToNewDrawingSuccess,
   PreviousDrawing,
   PreviousDrawingSuccess,
+  RealignDrawingOverlay,
+  RealignDrawingOverlayError,
   RefreshDrawings,
   RefreshDrawingsSuccess,
   ReplaceDrawingOverlay,
@@ -1422,6 +1425,33 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: new SaveDrawingOverlay(mockOverlay) });
 
       expect(subject.saveDrawingOverlay$).toBeObservable(hot('a', { a: new SaveDrawingOverlayError(expected) }));
+    });
+  });
+
+  describe('realignDrawingOverlay$', () => {
+    it('should call realignDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockPatch = <any>{ initialDrawingMatrix: {}, revisedDrawingMatrix: {}, id: 'abc123'};
+      const realignSpy = spyOn(drawingService, 'realignDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: new RealignDrawingOverlay(mockPatch) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.realignDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(realignSpy).toHaveBeenCalledWith({} as TransformMatrix, {} as TransformMatrix, 'abc123');
+      expect(subject.realignDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a RealignDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockPatch = <any>{ initialDrawingMatrix: {}, revisedDrawingMatrix: {}, id: 'abc123'};
+      const err = 'error saving drawing realign overlay';
+      drawingService.realignDrawingOverlay = () => throwError(() => err);
+
+      actions$ = hot('a', { a: new RealignDrawingOverlay(mockPatch) });
+
+      expect(subject.realignDrawingOverlay$).toBeObservable(hot('a', { a: new RealignDrawingOverlayError(err) }));
     });
   });
 

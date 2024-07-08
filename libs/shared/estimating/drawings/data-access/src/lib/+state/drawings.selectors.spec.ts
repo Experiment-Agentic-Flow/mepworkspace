@@ -34,7 +34,7 @@ describe('Drawings Selectors', () => {
       scaleId: scaleId,
       connectFileId: connectFileId,
     } as any);
-  
+
   const createScales = (id: string, length: number = 0, scaleType = 0, drawingId = null): Scale =>
     ({
       id: id,
@@ -74,6 +74,7 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
+        drawingsRealigned: true,
       } as DrawingsState,
       [PROJECTS_FEATURE_KEY]: {
         projects: [
@@ -345,6 +346,12 @@ describe('Drawings Selectors', () => {
 
   it("getDrawingsLoaded() should return the current 'loaded' status", () => {
     const result = drawingsQuery.getDrawingsLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getDrawingsRealigned() should return the current 'drawingsRealigned' status", () => {
+    const result = drawingsQuery.getDrawingsRealigned(storeState);
 
     expect(result).toBe(true);
   });

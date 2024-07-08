@@ -70,10 +70,10 @@ export class DrawingsService {
     revisedDrawingId: string,
     revisedDrawingMatrix: TransformMatrix
   ) {
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, 
-      { 
-      originalDrawingId: originalDrawingId, 
-      revisedDrawingId: revisedDrawingId, 
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`,
+      {
+      originalDrawingId: originalDrawingId,
+      revisedDrawingId: revisedDrawingId,
       revisedDrawingTransformMatrix: revisedDrawingMatrix
       }
     );
@@ -86,10 +86,10 @@ export class DrawingsService {
   orchestrateCopyAnnotationsToNewDrawing(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
     var matrixAsString = `${matrix.a},${matrix.b},${matrix.c},${matrix.d},${matrix.tx},${matrix.ty}`;
 
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/drawingcompare/orchestrate`, 
-        { 
-          originalDrawingId: originalDrawingId, 
-          revisedDrawingId: revisedDrawingId, 
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/drawingcompare/orchestrate`,
+        {
+          originalDrawingId: originalDrawingId,
+          revisedDrawingId: revisedDrawingId,
           transformMatrix: matrixAsString
         }
     );
@@ -177,5 +177,12 @@ export class DrawingsService {
 
   deleteAllAssociatedOverlaysForDrawing(drawingId: string) {
     return this.httpClient.delete(`${this.drawingsBaseUri}/overlay/drawing/${drawingId}`);
+  }
+
+  realignDrawingOverlay(initialDrawingMatrix: TransformMatrix, revisedDrawingMatrix: TransformMatrix, overlayId: string) {
+    return this.httpClient.patch<DrawingOverlay>(`${this.drawingsBaseUri}/overlay/${overlayId}`, [
+      { op: 'replace', path: '/initialDrawingMatrix', value: initialDrawingMatrix },
+      { op: 'replace', path: '/revisedDrawingMatrix', value: revisedDrawingMatrix },
+    ]);
   }
 }

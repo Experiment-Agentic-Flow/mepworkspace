@@ -613,6 +613,19 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
+  describe('realignDrawingOverlay', () => {
+    it('should call realignDrawingOverlay from DrawingsFacade', () => {
+      const overlayMock = { name: 'Test Overlay' } as DrawingOverlay;
+
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+
+      subject.realignDrawingOverlay(overlayMock);
+
+      expect(drawingsFacade.realignDrawingOverlay).toHaveBeenCalledOnceWith(overlayMock);
+    });
+  });
+
   describe('replaceDrawingOverlay', () => {
     it('should call replaceDrawingOverlay from DrawingsFacade', () => {
       const overlayMock = { name: 'Test Overlay', estimateId: 'estimateId' } as DrawingOverlay;
