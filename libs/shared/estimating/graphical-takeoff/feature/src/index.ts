@@ -12,3 +12,9 @@ export * from './lib/components/canvas-navigation-toolbar/canvas-navigation-tool
 export * from './lib/components/canvas/canvas.component';
 export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 export * from './lib/services/canvas-callback.handler';
+export * from './lib/components/rename-drawing-menu/rename-drawing-menu.component';
+export * from './lib/components/canvas/layout/canvas-layout.component';
+export * from './lib/components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
+export * from './lib/components/hover-panel/hover-panel.component';
+export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
+export * from './lib/components/add-image/add-image.component';
