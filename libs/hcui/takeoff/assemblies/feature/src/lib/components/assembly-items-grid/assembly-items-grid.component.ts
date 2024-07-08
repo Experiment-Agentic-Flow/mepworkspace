@@ -338,10 +338,10 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
     //Required to enable or disable the HowMany column when calculation base is changed from/to Absolute
     if (this.featureAssemblyItemsEnhancements) {
-      this.gridOptions.onCellPrepared = this.onCellPrepared.bind(this); //this.onCellPrepared; 
-      this.gridOptions.onEditingStart = this.onEditingStart.bind(this); //this.onEditingStart;
+      this.gridOptions.onCellPrepared = this.onCellPrepared.bind(this);
+      this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
 
-      this.columnDefinitions.registerBaseValueCallback(this.onLookupBaseValues.bind(this));
+      this.columnDefinitions.registerBaseValuesCallback(this.onLookupBaseValues.bind(this));
     }
   }
 
