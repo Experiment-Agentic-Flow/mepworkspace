@@ -188,7 +188,7 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('Uploading File Area', () => {
-    [undefined, ImportItemsStatus.awaitingFileUpload].forEach((importStatus) => {
+    [undefined, ImportItemsStatus.awaitingFileUpload, ImportItemsStatus.fileUploadCompleted].forEach((importStatus) => {
       it(`should show message for uploading the file step for import status: ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
         importItemsFacade.selectedFile$ = of({
@@ -211,9 +211,9 @@ describe('ImportItemsComponent', () => {
     });
 
     [
-      ImportItemsStatus.fileUploadCompleted,
       ImportItemsStatus.fileExtractionInProgress,
-      ImportItemsStatus.fileExtractionCompleted,
+      ImportItemsStatus.collectionExtracted,
+      ImportItemsStatus.fileExtractionFailed,
     ].forEach((importStatus) => {
       it(`should show message for processing the file step for import status: ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);
@@ -223,10 +223,10 @@ describe('ImportItemsComponent', () => {
           progressValue: 0,
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
-          importStatus: ImportItemsStatus.fileUploadCompleted,
+          importStatus: importStatus,
           hasError: false,
         });
-        importItemsFacade.importStatus$ = of(ImportItemsStatus.fileUploadCompleted);
+        importItemsFacade.importStatus$ = of(importStatus);
 
         initComponent();
 

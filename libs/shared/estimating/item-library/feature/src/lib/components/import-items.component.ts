@@ -23,7 +23,7 @@ export class ImportItemsComponent {
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.isFileProcessing = toSignal(
-      this.importItemFacade.importStatus$.pipe(map((status) => status >= ImportItemsStatus.fileUploadCompleted))
+      this.importItemFacade.importStatus$.pipe(map((status) => status > ImportItemsStatus.fileUploadCompleted))
     );
 
     this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
