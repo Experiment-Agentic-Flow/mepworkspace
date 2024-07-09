@@ -73,17 +73,17 @@ describe('ManageEstimateComponent', () => {
       get allUserProjects$() {
         return of(allUserProjects);
       },
-      setProjectId(id: string) {},
+      setProjectId(id: string) { },
       trimbleConnectLicenseId$: EMPTY,
       userId$: EMPTY,
       customerForest$: EMPTY,
     };
 
     const estimatesFacadeStub = {
-      createEstimate() {},
-      editEstimate() {},
-      manageEstimateWithNewProject() {},
-      createEstimateJob() {},
+      createEstimate() { },
+      editEstimate() { },
+      manageEstimateWithNewProject() { },
+      createEstimateJob() { },
       isActionResultSuccessfull$: of(true),
     };
 
@@ -1294,7 +1294,7 @@ describe('ManageEstimateComponent', () => {
 
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => {}
+          () => { }
         );
 
         initComponent();
@@ -1316,7 +1316,7 @@ describe('ManageEstimateComponent', () => {
       it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
         const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => {}
+          () => { }
         );
         initComponent();
         component.estimateViewModel = {} as HcuiEstimateViewModel;
@@ -2257,6 +2257,23 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits.length).toBe(1);
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
+
+    it('should show Trimble Labor/ Labour 1,Labour 2 and Labour 3 as options in Labor Units if TruEst_DEV_MultipleLaborColumns is true', () => {
+      const expected = DiscriminatorIndustry.Mechanical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
+
+      stateServiceStub.isUkLicense$ = of(false);
+      licenseApi.getFeatureFlagStatus = () => of(true);
+      initComponent();
+
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, true);
+
+      expect(component.allowedLaborUnits.length).toBe(4);
+      expect(component.allowedLaborUnits).toContain('Trimble Labor');
+      expect(component.allowedLaborUnits).toContain('Labor 2');
+      expect(component.allowedLaborUnits).toContain('Labor 3');
+    })
   });
 
   describe('MCAA', () => {
@@ -2460,32 +2477,31 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-
     [
-      { expectedTranslation: 'Trimble Labour/Labour 1', translateKey: "trimbleLaborLabor1",  laborUnit: LaborUnits.TrimbleLabor },
-      { expectedTranslation: 'Labour 2', translateKey: "labor2",  laborUnit: LaborUnits.Labor2 },
-      { expectedTranslation: 'Labour 3', translateKey: "labor3",  laborUnit: LaborUnits.Labor3 },
+      { expectedTranslation: 'Trimble Labour/Labour 1', translateKey: "trimbleLaborLabor1", laborUnit: LaborUnits.TrimbleLabor },
+      { expectedTranslation: 'Labour 2', translateKey: "labor2", laborUnit: LaborUnits.Labor2 },
+      { expectedTranslation: 'Labour 3', translateKey: "labor3", laborUnit: LaborUnits.Labor3 },
     ].forEach((testData) => {
-    it(`should translate ${testData.expectedTranslation}`, () => {
-      licenseApi.getFeatureFlagStatus = () => of(true);
-      const testLaborUnit = testData.laborUnit;
-      const translateService = TestBed.inject(TranslocoService);
-      spyOn(translateService, 'translateObject')
-        .withArgs('mepEstimates.createNewProject' as any)
-        .and.returnValue({ createProject: 'CreateProject' } as any)
-        .withArgs('mepEstimates.estimates.doNotCopy' as any)
-        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
-      const translateSpy = spyOn(translateService, 'translate')
-        .withArgs(`mepEstimates.estimates.laborUnitNames.${testData.translateKey}`)
-        .and.returnValue(testData.expectedTranslation);
-      const fixture = TestBed.createComponent(ManageEstimateComponent);
-      const component = fixture.componentInstance;
+      it(`should translate ${testData.expectedTranslation}`, () => {
+        licenseApi.getFeatureFlagStatus = () => of(true);
+        const testLaborUnit = testData.laborUnit;
+        const translateService = TestBed.inject(TranslocoService);
+        spyOn(translateService, 'translateObject')
+          .withArgs('mepEstimates.createNewProject' as any)
+          .and.returnValue({ createProject: 'CreateProject' } as any)
+          .withArgs('mepEstimates.estimates.doNotCopy' as any)
+          .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+        const translateSpy = spyOn(translateService, 'translate')
+          .withArgs(`mepEstimates.estimates.laborUnitNames.${testData.translateKey}`)
+          .and.returnValue(testData.expectedTranslation);
+        const fixture = TestBed.createComponent(ManageEstimateComponent);
+        const component = fixture.componentInstance;
 
-      const result = component.getTranslatedLabor(testLaborUnit);
+        const result = component.getTranslatedLabor(testLaborUnit);
 
-      expect(translateSpy).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(testData.expectedTranslation);
-    });
+        expect(translateSpy).toHaveBeenCalledTimes(1);
+        expect(result).toEqual(testData.expectedTranslation);
+      });
     });
   });
 

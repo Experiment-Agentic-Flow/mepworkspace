@@ -475,8 +475,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
-
-
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
 
       if (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3) {
@@ -507,13 +505,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     switch (laborItem) {
       case LaborUnits.MCAALabor:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.mcaaLabor');
-      case LaborUnits.TrimbleLabor:{
-        if(this.featutreFlagMultipleLaborColumns){
-        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1');
+      case LaborUnits.TrimbleLabor: {
+        if (this.featutreFlagMultipleLaborColumns) {
+          return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1');
         }
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLabor');
       }
-        case LaborUnits.Labor2:
+      case LaborUnits.Labor2:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.labor2');
       case LaborUnits.Labor3:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.labor3');
