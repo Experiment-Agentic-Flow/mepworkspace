@@ -51,7 +51,7 @@
     },
     "gridColumns": {
       "discountMultiplier": "Discount Multiplier",
-      "netPrice": "Net Price ($)",
+      "netPrice": "Net Price",
       "customLabor": "Custom Labor (Hrs)",
       "laborUnit": "Labor Unit"
     }
