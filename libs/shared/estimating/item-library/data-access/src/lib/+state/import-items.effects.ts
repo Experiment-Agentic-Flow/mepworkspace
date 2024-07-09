@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, of, filter, map, merge, withLatestFrom, tap } from 'rxjs';
+import { switchMap, of, filter, map, merge, withLatestFrom, tap, catchError, timeout } from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
   HubAction,
@@ -39,7 +39,7 @@ export class ImportItemsEffects {
     private importItemsService: ImportItemsService
   ) {}
 
-  createImportSignalRHub$ = createEffect(() =>
+  createSignalRHubOnImportStarted$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.startImport),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
@@ -94,24 +94,29 @@ export class ImportItemsEffects {
     )
   );
 
-  importStarted$ = createEffect(() =>
+  startImport$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.importSignalRHubConnected), // Need to revisit this coupling on hub connected and starting the import
+      ofType(ImportItemsActions.importSignalRHubConnected, ImportItemsActions.retryImport), // Need to revisit this coupling on hub connected and starting the import
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       switchMap(([_, selectedFile]) => {
+        const timeoutInMillis = 30000;
         return this.importItemsService.startImport(selectedFile.id).pipe(
+          timeout(timeoutInMillis),
           map((url) => {
-            return ImportItemsActions.uploadFile({ url });
+            return ImportItemsActions.startImportSuccess({ url });
+          }),
+          catchError(() => {
+            return of(ImportItemsActions.startImportFailed());
           })
         );
       })
     )
   );
 
-  fileUploading$ = createEffect(
+  uploadFile$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(ImportItemsActions.uploadFile),
+        ofType(ImportItemsActions.startImportSuccess),
         withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
         tap(([action, selectedFile]) => {
           const blobClient = new BlockBlobClient(action.url);
@@ -132,7 +137,7 @@ export class ImportItemsEffects {
     { dispatch: false }
   );
 
-  fileUploadCancelled$ = createEffect(() =>
+  stopSignalRHubOnFileUploadCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.fileUploadCancelled),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
@@ -146,7 +151,7 @@ export class ImportItemsEffects {
     )
   );
 
-  fileImportCancelled$ = createEffect(() =>
+  stopSignalRHubOnFileImportCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.fileImportCancelled),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),

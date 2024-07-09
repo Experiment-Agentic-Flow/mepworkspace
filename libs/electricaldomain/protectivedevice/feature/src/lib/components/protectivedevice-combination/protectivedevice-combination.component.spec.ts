@@ -39,34 +39,39 @@ describe('ProtectivedeviceCombinationComponent', () => {
   });
 
   it('should showPdc', () => {
-    let showPdc = component.showPdc(undefined);
+    let showPdc = component.showPdc(undefined, undefined);
     expect(showPdc).toBe(false);
 
-    showPdc = component.showPdc(null);
+    showPdc = component.showPdc(null, undefined);
     expect(showPdc).toBe(false);
 
     let ocpd = {} as Ocpd;
     // ocpd.isMandatory is undefined;
-    showPdc = component.showPdc(ocpd);
+    showPdc = component.showPdc(ocpd, undefined);
     expect(showPdc).toBe(false);
 
     ocpd.isMandatory = true;
     // ocpd.protectiveDevice is undefined;
-    showPdc = component.showPdc(ocpd);
+    showPdc = component.showPdc(ocpd, undefined);
     expect(showPdc).toBe(false);
 
     ocpd.protectiveDevice = {} as ProtectiveDevice;
+    showPdc = component.showPdc(ocpd, undefined);
+    expect(showPdc).toBe(false);
+    
+    ocpd.protectiveDevice = {} as ProtectiveDevice;
+    let rcd = {} as ProtectiveDevice;
     navigationService.action = NavigationServiceAction.Cancel;
-    showPdc = component.showPdc(ocpd);
+    showPdc = component.showPdc(ocpd, rcd);
     expect(showPdc).toBe(true);
 
     navigationService.action = NavigationServiceAction.Select;
     navigationService.selectionDetailsRetrieved = false;
-    showPdc = component.showPdc(ocpd);
+    showPdc = component.showPdc(ocpd, rcd);
     expect(showPdc).toBe(false);
 
     navigationService.selectionDetailsRetrieved = true;
-    showPdc = component.showPdc(ocpd);
+    showPdc = component.showPdc(ocpd, rcd);
     expect(showPdc).toBe(true);
   });
 });

@@ -16,7 +16,7 @@ describe('CableTraySystemFacade', () => {
     let backendServiceMock = <BackendService><unknown>{
         applyPanelDataLogic: jest.fn().mockReturnValue(true),
         messageHandler: {
-            sendRequest: jest.fn(),
+            sendRequestAsync: jest.fn(),
         },
     }
 
@@ -43,11 +43,11 @@ describe('CableTraySystemFacade', () => {
             selectedWireFillSpec: 'wirefillspec'
           };
 
-        jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
+        jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
 
         facade.applyPanelDataLogic(panelData,true);
 
-        expect(backendServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
+        expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
             GlobalConstants.ApplyPanelDataLogic,[panelData, true]
         );
     });

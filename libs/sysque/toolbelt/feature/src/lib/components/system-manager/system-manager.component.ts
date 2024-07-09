@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
 import {
   ISystemManagerFacade,
   SYSTEM_MANAGER_FACADE_TOKEN,
@@ -17,7 +17,7 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subject, Subscription, skip, take, takeUntil } from 'rxjs';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
 import { DxoItemDraggingProperties } from './system-manager-types';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
@@ -28,9 +28,10 @@ import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/s
   templateUrl: './system-manager.component.html',
   styleUrls: ['./system-manager.component.scss'],
 })
-export class SystemManagerComponent implements OnInit {
+export class SystemManagerComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   @ViewChildren(SystemManagerRowTemplateComponent) rowTemplates: QueryList<SystemManagerRowTemplateComponent>;
+  private isShapeInfoNeeded = true;
 
   //#region Public members
   public data: SystemManagerInfo = {
@@ -70,6 +71,7 @@ export class SystemManagerComponent implements OnInit {
   private selectedFileNameSub: Subscription;
   private validFileName: string;
   private filePath: string;
+  private readonly closed$ = new Subject<void>();
 
   //#endregion
 
@@ -88,9 +90,12 @@ export class SystemManagerComponent implements OnInit {
 
     // Get the visible and invisible systems
     this.getVisibleInvisibleSystems();
+  }
 
-    // Get the menu items for the left panel
-    this.getShapes();
+  public ngOnDestroy(): void {
+    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
+    this.closed$.next();
+    this.closed$.complete();
   }
 
   //#region Buttons values
@@ -300,7 +305,6 @@ export class SystemManagerComponent implements OnInit {
     state.selectedSystem = system;
     state.selectedCategory = this.duplicateSystemShape = systemRow?.shape;
     this.systemManagerFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
-    this.systemManagerFacade.updateLocalStorage(GlobalConstants.SCOPE, GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     let sysquePopupConfig = new SysquePopupConfig();
 
     // Create a new popup dialog configuration
@@ -467,9 +471,9 @@ export class SystemManagerComponent implements OnInit {
    * If the file is valid, update the local storage with the file path and open the import systems dialog
    */
   public onImportClick(): void {
+
     // Browse the file and get the file path
-    this.selectedFilePath$ = this.systemManagerFacade.browseFile();
-    this.selectedFileNameSub = this.selectedFilePath$.subscribe((response) => {
+    this.systemManagerFacade.browseFile().pipe(skip(1)).subscribe((response) => {
       // Check if the file path is invalid
       if (response === SystemManagerExportReturnCodes[SystemManagerExportReturnCodes.InvalidFileSelection]) {
         return;
@@ -490,23 +494,20 @@ export class SystemManagerComponent implements OnInit {
       } else {
         this.validFileName = this.selectedFileName;
       }
+      if (this.validFileName) {
+        // Update the local storage with the file path
+        this.systemManagerFacade.updateLocalStorage(GlobalConstants.IMPORT_SYSTEMS_FILE, this.filePath);
+  
+        // Create a new popup dialog configuration
+        let sysquePopupConfig = new SysquePopupConfig();
+        createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
+        this.systemManagerFacade.onSystemManagerItemClick(
+          this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
+          sysquePopupConfig.width,
+          sysquePopupConfig.height
+        );
+      }
     });
-    if (this.validFileName) {
-      // Update the local storage with the file path
-      this.systemManagerFacade.updateLocalStorage(GlobalConstants.IMPORT_SYSTEMS_FILE, this.filePath);
-
-      // Create a new popup dialog configuration
-      let sysquePopupConfig = new SysquePopupConfig();
-      createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
-      this.systemManagerFacade.onSystemManagerItemClick(
-        this.getDialogRoute(GlobalConstants.IMPORT_SYSTEMS_DIALOG),
-        sysquePopupConfig.width,
-        sysquePopupConfig.height
-      );
-
-      // Clear the selected file name
-      this.selectedFileNameSub.unsubscribe();
-    }
   }
 
   /**
@@ -524,17 +525,20 @@ export class SystemManagerComponent implements OnInit {
     }
 
     // If the export button was not clicked for the first time it will call the facade to apply the logic for export button clicked
-    this.systemManagerFacade.onExportClick(this.systemsChecked).subscribe((response) => {
-      if (response === SystemManagerExportReturnCodes.Success) {
-        this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);
+    this.systemManagerFacade
+      .onExportClick(this.systemsChecked)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        if (response === SystemManagerExportReturnCodes.Success) {
+          this.showAlert(GlobalConstants.SystemExportSuccess, AlertType.Success);
 
-        // All the systems will be unselected and unchecked
-        this.resetSelectedSystems();
-        this.systemsChecked = [];
-      } else if (response === SystemManagerExportReturnCodes.NotSysQueSystem) {
-        this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
-      }
-    });
+          // All the systems will be unselected and unchecked
+          this.resetSelectedSystems();
+          this.systemsChecked = [];
+        } else if (response === SystemManagerExportReturnCodes.NotSysQueSystem) {
+          this.showAlert(GlobalConstants.NoSysQueSystem, AlertType.Warning);
+        }
+      });
   }
 
   /**
@@ -645,6 +649,7 @@ export class SystemManagerComponent implements OnInit {
   public onDiscardChangesClick(): void {
     // If the discard changes button is clicked,
     // The visible and invisible systems will be updated to the original state
+    this.isShapeInfoNeeded = false;
     this.getVisibleInvisibleSystems();
     this.resetSelectedSystems();
   }
@@ -658,17 +663,21 @@ export class SystemManagerComponent implements OnInit {
     const systems: SystemInfo[] = this.getListOfSystemInfo();
 
     // Call the facade to save the reordered systems
-    const result = this.systemManagerFacade.saveReorderedSystems(systems);
-    if (result === SystemOptionsReturnCodes.Success) {
-      this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
-      // If the reorder was successful, the local storage will be updated
-      localStorage.removeItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS);
-      localStorage.setItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS, 'true');
-      // All the systems will be unselected
-      this.resetSelectedSystems();
-    } else {
-      this.showAlert(GlobalConstants.ReorderingSystemsFailed, AlertType.Warning);
-    }
+    this.systemManagerFacade
+      .saveReorderedSystems(systems)
+      .pipe(take(1))
+      .subscribe((result) => {
+        if (result === SystemOptionsReturnCodes.Success) {
+            this.showAlert(GlobalConstants.ChangesSaveSuccessfully, AlertType.Success);
+            // If the reorder was successful, the local storage will be updated
+            localStorage.removeItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS);
+            localStorage.setItem(GlobalConstants.REORDERED_SYSTEMS_SUCCESS, 'true');
+          // All the systems will be unselected
+          this.resetSelectedSystems();
+        } else {
+          this.showAlert(GlobalConstants.ReorderingFailed, AlertType.Warning);
+        }
+      });
   }
 
   /**
@@ -677,6 +686,7 @@ export class SystemManagerComponent implements OnInit {
    */
   public storageEventListener(event: StorageEvent): void {
     if (!event) return;
+    this.isShapeInfoNeeded = false;
 
     switch (event.key) {
       case GlobalConstants.IMPORT_SYSTEMS_SUCCESS:
@@ -807,10 +817,10 @@ export class SystemManagerComponent implements OnInit {
    */
   private getVisibleInvisibleSystems() {
     // Call the facade to make a request to backend to take the information needed for visible&invisible systems from XML file
-    this.systemManagerFacade.getVisibleInvisibleSystems().subscribe((response) => {
+    this.systemManagerFacade.getVisibleInvisibleSystems().pipe(takeUntil(this.closed$)).subscribe(systems => {
       let dataSource: SystemManagerRowVm[] = [];
       let countRow = 0;
-      response.forEach((system) => {
+      systems.forEach((system) => {
         dataSource.push({
           index: countRow.toString(),
           label: system.name,
@@ -821,6 +831,10 @@ export class SystemManagerComponent implements OnInit {
         countRow += 1;
       });
       this.visibleInvisibleSystems = dataSource;
+      if(this.visibleInvisibleSystems.length !== 0 && this.isShapeInfoNeeded){
+        this.getShapes();
+      }
+      
     });
   }
 
