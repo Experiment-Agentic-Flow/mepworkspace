@@ -16,7 +16,7 @@ import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AnnotationCommandsEffects } from './annotation-commands.effects';
-import * as AnnotationActions from './annotations.actions';
+import * as AnnotationActions from '../annotations.actions';
 
 describe('AnnotationCommandsEffects', () => {
   let actions$: Observable<Action>;

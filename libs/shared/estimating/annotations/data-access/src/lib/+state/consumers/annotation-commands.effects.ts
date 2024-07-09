@@ -4,7 +4,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import * as AnnotationActions from './annotations.actions';
+import * as AnnotationActions from '../annotations.actions';
 
 @Injectable()
 export class AnnotationCommandsEffects {

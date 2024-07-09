@@ -3,7 +3,7 @@ import { ModuleWithProviders, NgModule } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
-import { AnnotationCommandsEffects } from './+state/annotation-commands.effects';
+import { AnnotationCommandsEffects } from './+state/consumers/annotation-commands.effects';
 import { AnnotationsEffects } from './+state/annotations.effects';
 import { AnnotationsFacade } from './+state/annotations.facade';
 import * as fromAnnotations from './+state/annotations.reducer';
