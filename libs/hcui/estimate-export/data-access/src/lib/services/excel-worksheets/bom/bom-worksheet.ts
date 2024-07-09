@@ -38,21 +38,21 @@ export class BomWorksheet {
     worksheet.getColumn('C').values = quantityValues;
     worksheet.getColumn('C').width = bomData.quantity.translatedHeader.length + additionalWidth;
     worksheet.getColumn('C').eachCell((cell) => {
-      cell.style = { numFmt: bomData.quantity.cellFormat };
+      cell.style = { ...cell.style, numFmt: bomData.quantity.cellFormat };
     });
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
     const totalPriceColumnIndex = 'D';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
     worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
     worksheet.getColumn(totalPriceColumnIndex).eachCell((cell) => {
-      cell.style = { numFmt: bomData.totalPrice.cellFormat };
+      cell.style = { ...cell.style, numFmt: bomData.totalPrice.cellFormat };
     });
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalFactoredLabor.values];
     const totalLaborColumnIndex = 'E';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
     worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
     worksheet.getColumn(totalLaborColumnIndex).eachCell((cell) => {
-      cell.style = { numFmt: bomData.totalLabor.cellFormat };
+      cell.style = { ...cell.style, numFmt: bomData.totalLabor.cellFormat };
     });
     columnsToDelete.forEach((columnNumber, index) => {
       worksheet.spliceColumns(columnNumber - index, 1);

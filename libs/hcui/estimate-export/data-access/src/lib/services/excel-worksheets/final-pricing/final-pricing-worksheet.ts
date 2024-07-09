@@ -58,7 +58,7 @@ export class FinalPricingWorksheet {
             headerCell.value = dataCell.translatedHeader;
             valueCell.value = dataCell.cellValue;
             if(dataCell.cellFormat){
-              valueCell.style = { numFmt: dataCell.cellFormat };
+              valueCell.style = { ...valueCell.style, numFmt: dataCell.cellFormat };
             }
 
             //calculate the width for each column
