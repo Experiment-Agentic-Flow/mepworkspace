@@ -1192,11 +1192,12 @@ describe('SummaryGridComponent', () => {
 
       describe('- equals to type of data -', () => {
         describe('- on colum dataField -', () => {
-          it('should set the  number format on 0.00', () => {
+        ['unitPrice', 'netPrice', 'priceTotal'].forEach((dataField) => {
+          it(`should set the  number format on 0.00 when datafield is ${dataField}`, () => {
             const fixture = TestBed.createComponent(SummaryGridComponent);
             const component = fixture.componentInstance;
             const exportArgs = {
-              gridCell: { rowType: 'data', column: { dataField: 'abcd' }, data: { unitPrice: 0 }, value: 5 },
+              gridCell: { rowType: 'data', column: { dataField }, data: { unitPrice: 0 }, value: 5 },
               excelCell: {
                 value: 5,
                 numFmt: '0.0',
@@ -1207,21 +1208,24 @@ describe('SummaryGridComponent', () => {
 
             expect(exportArgs.excelCell.numFmt).toEqual('0.00');
           });
+        });
 
-          it('should set the  number format on 0.000 when dataField is labor', () => {
-            const fixture = TestBed.createComponent(SummaryGridComponent);
-            const component = fixture.componentInstance;
-            const exportArgs = {
-              gridCell: { rowType: 'data', column: { dataField: 'labor' }, data: { unitPrice: 0 }, value: 5 },
-              excelCell: {
-                value: 5,
-                numFmt: '0.0',
-              },
-            };
-
-            component.customizeExcelCell(exportArgs);
-
-            expect(exportArgs.excelCell.numFmt).toEqual('0.000');
+          ['labor', 'laborTotal', 'discountMultiplier'].forEach((dataField) => {
+            it(`should set the  number format on 0.000 when datafield is ${dataField}`, () => {
+              const fixture = TestBed.createComponent(SummaryGridComponent);
+              const component = fixture.componentInstance;
+              const exportArgs = {
+                gridCell: { rowType: 'data', column: { dataField }, data: { unitPrice: 0 }, value: 5 },
+                excelCell: {
+                  value: 5,
+                  numFmt: '0.0',
+                },
+              };
+              
+              component.customizeExcelCell(exportArgs);
+              
+              expect(exportArgs.excelCell.numFmt).toEqual('0.000');
+            });
           });
 
           it('should set the excel value to grid value', () => {
