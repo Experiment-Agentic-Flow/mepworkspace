@@ -66,6 +66,7 @@ import {
   SharedUserInterfaceMepNavigationBreadcrumbsModule
 } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
+import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
 
 @NgModule({
   declarations: [AppComponent],
@@ -105,7 +106,8 @@ import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedPlatformGainsightUtilModule
+    SharedPlatformGainsightUtilModule,
+    SxmobileProjectsDataAccessModule
   ],
   providers: [
     {
