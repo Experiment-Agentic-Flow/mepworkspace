@@ -6,7 +6,6 @@ import {
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
-import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -21,6 +20,7 @@ import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Observable, Observer, Subject, filter, first, map, raceWith, take, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -67,7 +67,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   constructor(
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
-    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
+    private listManagementApi: ListManagementApi
   ) { }
 
   ngOnInit(): void {
@@ -99,15 +99,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         },
         onLoaded: () => {
           this.isPageLoading = false;
-        },
-        update: (key, values) => {
-          console.log('key: ' + key)
-          console.log('values: ' + values)
-          this.trimbleContentExplorerFacade.saveCustomData(values);
-          const success$ = this.trimbleContentExplorerFacade.customDataUpdatedSuccess$.pipe(take(1));
-          const failure$ = this.trimbleContentExplorerFacade.customDataUpdatedFailure$.pipe(take(1));
-          return this.convertToPromise(success$, failure$);
-        },
+        }
       }),
 
     );
@@ -255,14 +247,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   setCustomProperties(topazData: any[]): Promise<any> {
     const ids = topazData.map((item) => item.id);
 
-    this.trimbleContentExplorerFacade.loadCustomData(ids);
-
-    this.trimbleContentExplorerFacade.customDataFailure$.pipe(take(1)).subscribe((_) => {
-      return topazData;
-    });
+    this.listManagementApi.loadCustomData(ids);
 
     return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerFacade.customData$.pipe(takeUntil(this.unsubscribe)).subscribe((customData) => {
+      this.listManagementApi.customData$.pipe(takeUntil(this.unsubscribe), filter((customData) => customData!= null)).subscribe((customData) => {
 
         const contentListItemsMap = this.createMapOfCustomItems(customData);
 
@@ -290,27 +278,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return map;
   }
 
-  private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
-    return new Promise((resolve, reject) => {
-      const observer: Observer<any> = {
-        next: (item: T) => resolve(item),
-        error: (e) => reject(e),
-        complete: () => { },
-      };
-      const failureWithError$ = failure$.pipe(
-        map(() => {
-          throw new Error('Failure');
-        })
-      );
-      success$.pipe(raceWith(failureWithError$), take(1)).subscribe(observer);
-    });
-  }
-
   ngOnDestroy(): void {
     this.unsubscribe.next();
-  }
-
-  private refreshGrid() {
-    this.resultsGrid?.dxGrid?.instance.refresh();
   }
 }
