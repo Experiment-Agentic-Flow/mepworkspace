@@ -7,7 +7,7 @@ import { map } from 'rxjs/operators';
 import * as AnnotationActions from '../annotations.actions';
 
 @Injectable()
-export class AnnotationCommandsEffects {
+export class ConsumeAnnotationCommandsEffects {
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
     private translocoService: TranslocoService,
