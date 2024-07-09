@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import * as ListItemActions from './content-list-item.actions';
 import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import { getIsAddItemSpinnerVisible } from './content-list-item.selectors';
+import { getCustomData, getIsAddItemSpinnerVisible } from './content-list-item.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListItemFacade {
@@ -13,6 +13,7 @@ export class ContentListItemFacade {
   isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
   itemDeletedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedSuccess));
   itemDeletedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedFailure));
+  customData$ = this.store.select(getCustomData);
 
   itemsLoadedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.loadItemsSuccess),

@@ -8,6 +8,7 @@ import * as ContentListSelectors from '../../+state/list/content-list.selectors'
 import * as ListItemActions from './content-list-item.actions';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
 import { fil } from 'date-fns/locale';
+import { ListManagementCommand } from '@hcworkspace/shared/list-management/api';
 
 @Injectable()
 export class ContentListItemEffects {
@@ -114,6 +115,22 @@ export class ContentListItemEffects {
           })
         )
       )
+    )
+  );
+
+  loadCustomData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ListManagementCommand.loadCustomData),
+      switchMap((action) => {
+        return this.contentListManagementService.loadCustomData(action.topazIds).pipe(
+          map((customData: any[]) => {
+            return ListItemActions.loadCustomDataSuccess({ customData });
+          }),
+          catchError((error) => {
+            return of(ListItemActions.loadCustomDataFailure({ error }));
+          })
+        );
+      })
     )
   );
 }

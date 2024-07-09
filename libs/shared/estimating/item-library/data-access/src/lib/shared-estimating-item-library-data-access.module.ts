@@ -7,8 +7,6 @@ import { SignalREffects } from 'ngrx-signalr-core';
 import { ImportItemsEffects } from './+state/import-items.effects';
 import { ImportItemsFacade } from './+state/import-items.facade';
 import * as fromImportItems from './+state/import-items.reducer';
-import { TrimbleContentExplorerEffects } from './+state/trimble-content-explorer/trimble-content-explorer.effects';
-import * as fromContentExplorer from './+state/trimble-content-explorer/trimble-content-explorer.reducer';
 
 @NgModule({
   imports: [
@@ -16,8 +14,6 @@ import * as fromContentExplorer from './+state/trimble-content-explorer/trimble-
     StoreModule.forFeature(fromImportItems.IMPORT_ITEMS_FEATURE_KEY, fromImportItems.importItemsReducer),
     EffectsModule.forFeature([ImportItemsEffects, SignalREffects]),
     SharedEstimatingItemLibraryUtilModule,
-    StoreModule.forFeature(fromContentExplorer.TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY, fromContentExplorer.trimbleContentExplorerReducer),
-    EffectsModule.forFeature([TrimbleContentExplorerEffects]),
   ],
   providers: [ImportItemsFacade],
 })
