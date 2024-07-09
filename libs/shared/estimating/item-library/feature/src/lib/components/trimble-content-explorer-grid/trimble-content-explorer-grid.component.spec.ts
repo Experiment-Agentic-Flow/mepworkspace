@@ -11,11 +11,16 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerGridComponent>;
   let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
+  let applicationSettingsApi: ApplicationSettingsApi;
   let listManagementApi: ListManagementApi;
 
   beforeEach(async () => {
@@ -28,6 +33,8 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
+    applicationSettingsApi = MockService(ApplicationSettingsApi);
+    applicationSettingsApi.region = signal('US' as Region);
 
     listManagementApi = MockService(ListManagementApi, {
       loadCustomData: () => EMPTY
@@ -64,6 +71,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: ListManagementApi, useValue: listManagementApi },
       ],
     })
@@ -508,16 +516,9 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
-      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance;
-      component.showBeginYourSearchImage = false;
-      component.pageSize = 1;
-      component.config = {
-        gridOptions: createGridOptions({
-          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-        }),
-      };
-      fixture.detectChanges();
+
+      applicationSettingsApi.region = signal('US' as Region);
+
       component.resultsGrid = {
         dxGrid: {
           pager: {
@@ -542,7 +543,30 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, fakeAsync(() => {
 
+        applicationSettingsApi.region = signal(testCase.region as Region);
+
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+
+        fixture.detectChanges();
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+
+      }))
+    });
+    
     it('should return no data when there are no topaz items from the result', fakeAsync(() => {
       const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
       const component = fixture.componentInstance; component.config = {

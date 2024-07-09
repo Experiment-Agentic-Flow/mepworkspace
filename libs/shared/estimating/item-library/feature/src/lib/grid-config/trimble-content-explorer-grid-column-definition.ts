@@ -24,6 +24,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     dataField: 'netPrice',
     alignment: 'right',
     cellTemplate: 'precisionTwoCell',
+    headerCellTemplate: 'currencyHeaderCell',
     allowEditing: true,
     dataType: 'number',
     calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
