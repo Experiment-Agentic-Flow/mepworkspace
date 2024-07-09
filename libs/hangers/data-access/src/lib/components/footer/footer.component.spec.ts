@@ -124,9 +124,9 @@ describe('FooterComponent', () => {
   it('should send place command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
-      new Promise<any>(() => {result : {
-        item1: 'dummy-access-token';
-        item2: 'dummy-sessionId';
+      Promise.resolve({result : {
+        item1: 'dummy-access-token',
+        item2: 'dummy-sessionId',
       }})
     );
 
@@ -181,10 +181,10 @@ describe('FooterComponent', () => {
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should send place command - failed', () => {
+  it('should send place command - failed', async () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
     const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
-      new Promise<any>(() => {result: null}
+      Promise.resolve({result: null}
     ));
 
     const consoleSpy = spyOn(window.console, 'log');
@@ -192,17 +192,19 @@ describe('FooterComponent', () => {
     component.sendPlaceRequest();
 
     jasmine.clock().tick(51);
+    await requestHandlerSpy.calls.mostRecent().returnValue;
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should send cancel command - failed', () => {
+  it('should send cancel command - failed', async () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(null);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(null));
     const consoleSpy = spyOn(window.console, 'log');
 
     component.sendCancelRequest();
 
+    await requestHandlerSpy.calls.mostRecent().returnValue;
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
