@@ -23,6 +23,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlags } from '../../app.constants';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -42,6 +44,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
+  featutreFlagMultipleLaborColumns: boolean = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -79,7 +82,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private formBuilder: FormBuilder,
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
-    private estimateFacade: HcuiEstimatesFacade
+    private estimateFacade: HcuiEstimatesFacade,
+    private licenseApi: LicenseApi
   ) {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -99,6 +103,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.featureFlagData$.pipe(takeWhile(() => this.isAlive)).subscribe((featureFlagData) => {
       this.featureFlags = featureFlagData;
     });
+
+    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).subscribe(featureFlagMultipleLabor => {
+      this.featutreFlagMultipleLaborColumns = featureFlagMultipleLabor;
+    })
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -467,7 +475,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
+
+
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
+
+      if (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3) {
+        return this.featutreFlagMultipleLaborColumns;
+      }
+
       if (laborUnit === LaborUnits.MCAALabor) {
         if (isCreate) {
           return this.isMechanicalNA;
@@ -492,8 +507,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     switch (laborItem) {
       case LaborUnits.MCAALabor:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.mcaaLabor');
-      case LaborUnits.TrimbleLabor:
+      case LaborUnits.TrimbleLabor:{
+        if(this.featutreFlagMultipleLaborColumns){
+        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1');
+        }
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLabor');
+      }
+        case LaborUnits.Labor2:
+        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.labor2');
+      case LaborUnits.Labor3:
+        return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.labor3');
       case LaborUnits.NECANormal:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.necaNormal');
       case LaborUnits.NECADifficult:
