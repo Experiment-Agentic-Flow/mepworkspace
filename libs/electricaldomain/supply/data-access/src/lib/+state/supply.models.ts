@@ -2,7 +2,7 @@
  * Interface for the 'Supply' data
  */
 
-import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings,
+import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings,
   PhaseConductorSizingMode, VoltageDropSettings, VoltageDropSettingsOptions,
   ElectricalConnectionType,
   SpecificPhase} from "../../../../../common/data-access/src/lib/common.models"
