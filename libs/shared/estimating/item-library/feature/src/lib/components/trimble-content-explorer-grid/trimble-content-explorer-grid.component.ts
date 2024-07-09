@@ -1,11 +1,13 @@
 import { CommonModule, getCurrencySymbol } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
 import {
   ISearchResultsPanelComponent,
   PageChangeParams,
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 import {
   MEPColumnOptions,
@@ -21,8 +23,6 @@ import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, filter, first, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api"
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
