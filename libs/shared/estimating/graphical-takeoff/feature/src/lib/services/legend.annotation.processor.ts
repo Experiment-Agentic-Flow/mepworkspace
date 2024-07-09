@@ -29,7 +29,7 @@ export class LegendAnnotationProcessor {
         obj.groupType === AnnotationGroupType.manualCountTakeoff ||
         obj.groupType === AnnotationGroupType.autoCountTakeoff;
 
-      return isGroupTypeOk && obj.takeoffId && obj.groupId && !obj.hidden;
+      return isGroupTypeOk && obj.groupId && !obj.hidden;
     });
 
     if (validAnnotations.length <= 0) {

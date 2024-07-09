@@ -61,6 +61,8 @@ const estimatesReducer = createReducer(
       }
     });
 
+    state.isSpinnerVisible = false;
+
     return state;
   }),
   on(EstimateActions.loadAllEstimatesInfo, (state) => ({ ...state, loaded: false })),
