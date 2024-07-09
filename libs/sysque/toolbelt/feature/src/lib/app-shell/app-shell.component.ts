@@ -32,6 +32,7 @@ import { PastedItemsInfo } from '../models/pasted-items-info';
 import { Item } from '../../../../data-access/src/lib/domain/item';
 import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
+import { ProcessingService } from '../../../../../toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -84,18 +85,36 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isWorksharingSyncNecessary = false;
   public isDuplicateTypeNotFound = false;
   public isWorksharingSyncInProgress = false;
-  public syncInProgressTitle = GlobalConstants.WorksharingProgressTitle;
-  public syncInProgressBody = GlobalConstants.WorksharingProgressBody;
-  public worksharingDialogTitle = '';
-  public worksharingDialogBody = '';
   private readonly closed$ = new Subject<void>();
-  
+
+  //#endregion
+
+  //#region Processing members
+
+  public isProcessingInProgress = false;
+  public isProcessingNoAccess = false;
+  public processingNoAccessTitle = '';
+  public processingNoAccessBody = '';
+  public isProcessingNoActiveDocument = false;
+  public processingNoActiveDocumentTitle = '';
+  public processingNoActiveDocumentBody = '';
+
+  //#endregion
+
+  //#region popup dialog and progress bar members
+
+  public progressBarTitle = '';
+  public progressBarBody = '';
+  public popupDialogTitle = '';
+  public popupDialogBody = '';
+
   //#endregion
 
   constructor(
     @Inject(APP_SHELL_FACADE_TOKEN) public facade: IAppShellFacade,
     public copyPasteService: SysQueCopyPasteService,
     private worksharingService: WorksharingService,
+    private processingService: ProcessingService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
@@ -116,19 +135,34 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.facade.updateStorage(GlobalConstants.MSG_TITLE, '');
     this.facade.updateStorage(GlobalConstants.MSG_CONTENT, '');
 
-    this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      this.isWorksharingSyncInProgress = value;
-      this.cd.detectChanges();
-    });
-    this.worksharingService.worksharingSyncNecessary$.pipe(takeUntil(this.closed$)).subscribe((value) => this.setWorksharingSyncNecessary(value));
-    this.worksharingService.defaultTypeNotFoundForDuplicate$.pipe(takeUntil(this.closed$)).subscribe((value) =>
-      this.setDefaultTypeNotFoundForDuplicate(value)
-    );
+    this.initializeSubscriptions();
   }
 
   public ngAfterViewInit(): void {
     this.checkIfMissingFamilies();
     this.cd.detectChanges();
+  }
+
+  public shouldDisplayPopup(): boolean {
+    return (
+      this.isProcessingNoAccess || this.isProcessingNoActiveDocument ||
+      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound
+    );
+  }
+
+  public getPopupMessageType(): string {
+    if (this.isProcessingNoAccess) {
+      return 'ProcessingNoAccess';
+    } 
+    if (this.isProcessingNoActiveDocument) {
+      return 'ProcessingNoActiveDocument';
+    } 
+    if (this.isWorksharingSyncNecessary) {
+      return 'SyncNecessary';
+    } 
+    if (this.isDuplicateTypeNotFound) {
+      return 'NoDuplicateType';
+    }
   }
 
   public checkInvalidShortcuts(): void {
@@ -312,12 +346,21 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.alertMessage = '';
   }
 
-  public okClickDuplicate(): void {
-    this.worksharingService.setDefaultTypeNotFoundForDuplicate(false);
-  }
-
-  public okClickWorksharingSync(): void {
-    this.worksharingService.setWorksharingSyncNecessary(false);
+  public okClickPopupMessage(messageType: string): void {
+    switch (messageType) {
+      case 'Duplicate':
+        this.worksharingService.setDefaultTypeNotFoundForDuplicate(false);
+        break;
+      case 'WorksharingSync':
+        this.worksharingService.setWorksharingSyncNecessary(false);
+        break;
+      case 'ProcessingNoAccess':
+        this.processingService.setProcessingWorksharingNoAccess(false);
+        break;
+      case 'ProcessingNoActiveDocument':
+        this.processingService.setProcessingNoActiveDocument(false);
+        break;
+    }
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -436,29 +479,115 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#endregion
 
-  private setWorksharingSyncNecessary(value: boolean): void {
-    if (value === true) {
-      this.worksharingDialogTitle = GlobalConstants.WorksharingSyncNecessaryTitle;
-      this.worksharingDialogBody = GlobalConstants.WorksharingSyncNecessaryBody;
-    } else if (value === false){
-      this.worksharingDialogTitle = '';
-      this.worksharingDialogBody = '';
-    }
+  private initializeSubscriptions(): void {
+    this.worksharingService.worksharingSyncNecessary$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SyncNecessary'));
 
-    this.isWorksharingSyncNecessary = value;
-    this.cd.detectChanges();
+    this.worksharingService.defaultTypeNotFoundForDuplicate$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoDuplicateType'));
+
+    this.processingService.processingWorksharingNoAccess$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoAccess'));
+
+    this.processingService.processingNoActiveDocument$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoActiveDocument'));
+
+    this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.isWorksharingSyncInProgress = value;
+      if (value) {
+        this.progressBarBody = GlobalConstants.WorksharingProgressBody;
+        this.progressBarTitle = GlobalConstants.WorksharingProgressTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+
+      this.cd.detectChanges();
+    });
+
+    this.processingService.initializeProcessing$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.isProcessingInProgress = value;
+      if (value) {
+        this.progressBarBody = GlobalConstants.ProcessingStartBody;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+
+      this.cd.detectChanges();
+    });
+
+    this.processingService.processingCableTrayFittings$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrayFittings;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+
+      this.cd.detectChanges();
+    });
+
+    this.processingService.processingCableTrays$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrays;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+
+      this.cd.detectChanges();
+    });
   }
 
-  private setDefaultTypeNotFoundForDuplicate(value: boolean): void {
-    if (value === true) {
-      this.worksharingDialogTitle = GlobalConstants.DuplicationDefaultTypeNotFoundTitle;
-      this.worksharingDialogBody = GlobalConstants.DuplicationDefaultTypeNotFoundBody;
-    } else if (value === false){
-      this.worksharingDialogTitle = '';
-      this.worksharingDialogBody = '';
+  private setPopupDialogTitleAndBody(
+    value: boolean,
+    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary'
+  ): void {
+    let titleKey = '';
+    let bodyKey = '';
+
+    if (value) {
+      switch (type) {
+        case 'NoAccess':
+          titleKey = 'ProcessingWorksharingNoAccessTitle';
+          bodyKey = 'ProcessingWorksharingNoAccessBody';
+          this.isProcessingNoAccess = true;
+          break;
+        case 'NoActiveDocument':
+          titleKey = 'ProcessingNoActiveDocumentTitle';
+          bodyKey = 'ProcessingNoActiveDocumentBody';
+          this.isProcessingNoActiveDocument = true;
+          break;
+        case 'NoDuplicateType':
+          titleKey = 'DuplicationDefaultTypeNotFoundTitle';
+          bodyKey = 'DuplicationDefaultTypeNotFoundBody';
+          this.isDuplicateTypeNotFound = true;
+          break;
+        case 'SyncNecessary':
+          titleKey = 'WorksharingSyncNecessaryTitle';
+          bodyKey = 'WorksharingSyncNecessaryBody';
+          this.isWorksharingSyncNecessary = true;
+          break;
+      }
+    } else {
+      this.isProcessingNoAccess = false;
+      this.isProcessingNoActiveDocument = false;
+      this.isDuplicateTypeNotFound = false;
+      this.isWorksharingSyncNecessary = false;
     }
 
-    this.isDuplicateTypeNotFound = value;
+    this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';
+    this.popupDialogBody = value ? GlobalConstants[bodyKey] : '';
     this.cd.detectChanges();
   }
 }

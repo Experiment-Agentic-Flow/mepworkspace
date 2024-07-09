@@ -11,7 +11,7 @@
                 [class.active]="activeToolbarItem === toolbarOptions.TrimbleLibrary"
                 (click)="onItemLibraryToolbarItemClick(toolbarOptions.TrimbleLibrary)">
                 <svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/estimation/images/trimble-library.svg"></svg-icon>
-                <span class="toolbar-tab-text">{{ t('trimbleLibrary') }}</span></a>
+                <span class="toolbar-tab-text">{{ isUkLicense ? 'Luckins' :'Trade Service' }}</span></a>
         </div>
 
         <div *dxTemplate="let data of 'customLibraryTemplate'">

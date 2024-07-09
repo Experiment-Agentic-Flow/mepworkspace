@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EstimatesApiService } from './estimates-api.service';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { estimatesQuery } from '../+state/estimates.selectors';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('EstimatesApiService', () => {
   beforeEach(() => {
@@ -24,6 +25,26 @@ describe('EstimatesApiService', () => {
       subject.selectedEstimateId$.subscribe((estimateId) => (selectedEstimateId = estimateId));
 
       expect(selectedEstimateId).toEqual('estimate-id');
+    });
+  });
+
+  describe('selectedEstimate$', () => {
+    it('should provide the currently selected estimate', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const selectedEstimateExpected =
+        {
+          id: 'PRODUCT-AAA',
+          name: 'name',
+        } as Estimate;
+
+      storeMock.overrideSelector(estimatesQuery.getSelectedEstimate,
+        selectedEstimateExpected);
+
+      const subject = TestBed.inject(EstimatesApiService);
+      let selectedEstimate;
+      subject.selectedEstimate$.subscribe((estimate) => (selectedEstimate = estimate));
+
+      expect(selectedEstimate).toEqual(selectedEstimateExpected);
     });
   });
 });

@@ -576,7 +576,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     [
       { value: 't', expectedQuery: [['drawingId', '=', '2'], 'or', ['drawingId', '=', '3']] },
       {
-        value: 'rawing',
+        value: 'drawing',
         expectedQuery: [
           [
             ['!', ['drawingId', '=', '1']],

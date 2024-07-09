@@ -64,7 +64,7 @@
     "drawingName": "Tekeningnaam",
     "versionText": "Versie",
     "uploaded": "Geüpload",
-    "drawingsSelected": "geselecteerde tekeningen",
+    "drawingsSelected": "<strong>{{ count }}</strong> tekeningen geselecteerd",
     "drawingsOfLinked": "<strong>{{ count }} van {{ of }}</strong> tekeningen gelinkt",
     "currentVersionsColumnLabel": "Huidige versies",
     "searchPlaceholder": "Zoeken",
@@ -74,7 +74,8 @@
     "selectNewVersions": "Selecteer nieuwe versies",
     "linkedDrawingsHeader": "Gelinkte tekeningen",
     "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
-    "link": "Linken"
+    "link": "Linken",
+    "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
@@ -183,12 +184,13 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "AI uitvoeren",
+    "runAI": "AI uitvoeren (bèta)",
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
     "receptacleRecognition": "Wandcontactdozen herkenning",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
-    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid"
+    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
+    "beta": "Bèta"
   }
 }

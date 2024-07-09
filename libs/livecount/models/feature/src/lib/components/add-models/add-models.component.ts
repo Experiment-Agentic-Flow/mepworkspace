@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -14,8 +14,8 @@ export class AddModelsComponent {
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
   isSelectPropertiesModalVisible: boolean = false;
-  mapQuantitiesModalVisible: boolean = false;
-  selectToiBuilderPropertiesModalVisible: boolean = false;
+  isMapQuantitiesModalVisible: boolean = false;
+  isSelectToiBuilderPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -27,8 +27,10 @@ export class AddModelsComponent {
     selectedCustomerId: string;
   };
   selectedItemTypes: string[] = [];
-  selectedProperties: string[] = [];
-  constructor(private modelsFacade: ModelsFacade) {}
+  selectedProperties: PropertyInfo[] = [];
+  selectedToiBuilderProperties: string[] = [];
+  mappedQuantities: QuantityMappingDetail[] = [];
+  constructor(private modelsFacade: ModelsFacade) { }
 
   toggleAddModelModal() {
     this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
@@ -46,12 +48,12 @@ export class AddModelsComponent {
   }
 
   toggleSelectToiBuilderPropertiesModal() {
-    this.selectToiBuilderPropertiesModalVisible = !this.selectToiBuilderPropertiesModalVisible;
+    this.isSelectToiBuilderPropertiesModalVisible = !this.isSelectToiBuilderPropertiesModalVisible;
     this.close.emit();
   }
 
   toggleMapQuantitiesModal() {
-    this.mapQuantitiesModalVisible = !this.mapQuantitiesModalVisible;
+    this.isMapQuantitiesModalVisible = !this.isMapQuantitiesModalVisible;
     this.close.emit();
   }
 
@@ -76,19 +78,21 @@ export class AddModelsComponent {
     this.selectedItemTypes = selectedItemTypes;
   }
 
-  continueToMapQuantities(selectedProperties: string[]) {
+  continueToMapQuantities(selectedProperties: PropertyInfo[]) {
     this.selectedProperties = selectedProperties;
     this.toggleSelectPropertiesModal();
     this.toggleMapQuantitiesModal();
   }
 
-  continueToAddToiBuilderProperties() {
+  continueToAddToiBuilderProperties(mappedQuantities: QuantityMappingDetail[]) {
+    this.mappedQuantities = mappedQuantities;
     this.toggleMapQuantitiesModal();
     this.toggleSelectToiBuilderPropertiesModal();
   }
 
   addModel(selectedToiBuilderProperties: string[]) {
-    this.toggleSelectItemTypesModal();
+    this.selectedToiBuilderProperties = selectedToiBuilderProperties;
+    this.toggleSelectToiBuilderPropertiesModal();
     Promise.all(this.selectedModelDetails.allFilesPromises)
       .then((files) => {
         if (files.length > 0) {
@@ -108,8 +112,10 @@ export class AddModelsComponent {
                 estimateId: this.selectedModelDetails.selectedEstimateId,
                 projectId: this.selectedModelDetails.selectedProjectId,
                 customerId: this.selectedModelDetails.selectedCustomerId,
+                groupProperties: this.selectedToiBuilderProperties,
                 itemTypes: this.selectedItemTypes,
-                modelProperties: this.selectedProperties,
+                modelProperties: this.selectedProperties.map((property) => property.id),
+                quantityMappings: this.mappedQuantities,
               };
               this.modelsFacade.addModel(model);
             };

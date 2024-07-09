@@ -1,4 +1,3 @@
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {

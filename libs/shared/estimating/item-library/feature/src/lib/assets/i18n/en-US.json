@@ -9,9 +9,12 @@
     "cancel": "Cancel",
     "import": "Import",
     "uploadingFile": {
-      "message": "Step 1 of 2, Uploading the file",
+      "messageUploading": "Step 1 of 2, Uploading the file",
+      "messageProcessing": "Step 2 of 2, Processing the file",
       "delete": "Delete"
-    }
+    },
+    "percentComplete": "{{percent}}% complete",
+    "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes"
   },
   "columns": {
     "description": {
@@ -39,5 +42,16 @@
   "itemLibraryToolbar": {
     "trimbleLibrary": "Trimble Library",
     "customLibrary": "Custom Library"
+  },
+  "trimbleContentExplorer": {
+    "searchResults": {
+      "noResultsText": "No results found"
+    },
+    "gridColumns": {
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "customLabor": "Custom Labor (Hrs)",
+      "laborUnit": "Labor Unit"
+    }
   }
 }

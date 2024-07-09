@@ -10,7 +10,10 @@
             <input class="add-models-checkbox-shared" type="checkbox" [checked]="selectedProperties.includes(property.id)"
               (change)="propertyChanged(property.id,$event)"
               [disabled]="(disableProperty && !selectedProperties.includes(property.id))" />
-            <span class="propertyName">{{ property.name }}</span>
+            <div class="propertyListItems-shared">
+              <span>{{ property.name }}</span>
+              <span class="tooltipText-shared">{{ property.setName }}</span>
+            </div>
           </label>
         </div>
         <dxo-search-editor-options placeholder="{{ t('newModelList.selectProperties.search') }}">
@@ -26,7 +29,7 @@
         {{ t('newModelList.cancel') }}
       </button>
       <button id="continue-confirm" class="theme-button-primary btn-primary" [disabled]="selectedProperties.length < 1"
-        (click)="onContinueToAddProperties()" *ngIf="activeTabId === addFromFileTabId">
+        (click)="onContinueToMapQuantities()" *ngIf="activeTabId === addFromFileTabId">
         {{ t('newModelList.continue') }}
       </button>
     </div>

@@ -82,7 +82,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [Then(@"the estimator validates the annotation is locked via the context menu")]
     public void ThenTheEstimatorValidatesTheAnnotationIsLockedViaTheContextMenu()
     {
-      _canvasContextMenuHelper.LaunchContextMenu(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord);
+      _canvasContextMenuHelper.LaunchContextMenu(85, 85);
       Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
     }
 
@@ -120,7 +120,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawArrowAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     [When(@"the estimator selects the arrow annotation")]

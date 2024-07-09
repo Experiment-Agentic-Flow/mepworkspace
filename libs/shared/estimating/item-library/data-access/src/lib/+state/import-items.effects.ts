@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, of, filter, map, merge, withLatestFrom, takeUntil } from 'rxjs';
+import { switchMap, of, filter, map, merge, withLatestFrom, tap } from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
   HubAction,
@@ -18,6 +18,7 @@ import * as ImportItemsActions from './import-items.actions';
 import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 import { ImportItemsService } from '../service/import-items.service';
+import { BlockBlobClient } from '@azure/storage-blob';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -38,64 +39,97 @@ export class ImportItemsEffects {
     private importItemsService: ImportItemsService
   ) {}
 
-  uploadFile$ = createEffect(() =>
+  createImportSignalRHub$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.uploadFile),
+      ofType(ImportItemsActions.startImport),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-      switchMap(([_, selectedFile]) => {
+      map(([_, selectedFile]) => {
         const hub = {
-          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+          url: `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`, // scope updates for the selected file
           hubName: this.importItemsSignalrBaseConfig.hubName,
           automaticReconnect: true,
         };
-        return of(ngrxSignalr.createSignalRHub(hub));
+        return ngrxSignalr.createSignalRHub(hub);
       })
     )
   );
 
-  listenToImportItemsEvents$ = createEffect(() =>
+  listenToImportEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(ngrxSignalr.signalrHubUnstarted),
       filter((action) => action.hubName === this.importItemsSignalrBaseConfig.hubName),
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
-        const onUploadFileInProgress$ = hub.on(ImportItemsStatus.fileUploadInProgress).pipe(
-          map((progressValue: string) => {
-            return ImportItemsActions.fileUploadInProgress({ progressValue });
+        const onStatusUpdated$ = hub.on('statusUpdated').pipe(
+          map((status) => {
+            switch (status) {
+              case ImportItemsStatus.awaitingFileUpload:
+                return ImportItemsActions.awaitingFileUpload();
+              case ImportItemsStatus.fileUploadCompleted:
+                return ImportItemsActions.fileUploadCompleted();
+              case ImportItemsStatus.fileExtractionInProgress:
+                return ImportItemsActions.fileExtractionInProgress();
+              case ImportItemsStatus.collectionExtracted:
+                return ImportItemsActions.collectionExtracted();
+              case ImportItemsStatus.fileExtractionCompleted:
+                return ImportItemsActions.fileExtractionCompleted();
+              default:
+                return { type: 'NO_ACTION' };
+            }
           })
         );
 
-        const onUploadFileCompleted$ = hub.on(ImportItemsStatus.fileUploadCompleted).pipe(
-          map(() => {
-            return ImportItemsActions.fileUploadCompleted();
-          })
-        );
-
-        return merge(onUploadFileInProgress$, onUploadFileCompleted$, of(ngrxSignalr.startSignalRHub(hub)));
+        return merge(onStatusUpdated$, of(ngrxSignalr.startSignalRHub(hub)));
       })
     )
   );
 
-  importItemsSignalRHubStarted$ = createEffect(() =>
+  importSignalRHubConnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(ngrxSignalr.signalrConnected),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       filter(([action, selectedFile]) => {
         return !!selectedFile && action.url === `${this.importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`;
       }),
-      map(() => ImportItemsActions.fileUploadStarted())
+      map(() => ImportItemsActions.importSignalRHubConnected())
     )
   );
 
-  fileUploadStarted$ = createEffect(() =>
+  importStarted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.fileUploadStarted),
+      ofType(ImportItemsActions.importSignalRHubConnected), // Need to revisit this coupling on hub connected and starting the import
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       switchMap(([_, selectedFile]) => {
-        return this.importItemsService
-          .uploadFile(selectedFile.id, selectedFile.file)
-          .pipe(map(() => ({ type: 'NO_ACTION' })));
+        return this.importItemsService.startImport(selectedFile.id).pipe(
+          map((url) => {
+            return ImportItemsActions.uploadFile({ url });
+          })
+        );
       })
     )
+  );
+
+  fileUploading$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ImportItemsActions.uploadFile),
+        withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+        tap(([action, selectedFile]) => {
+          const blobClient = new BlockBlobClient(action.url);
+          blobClient.uploadData(selectedFile.file, {
+            maxSingleShotSize: 10 * 1024 * 1024, // 10MB
+            blockSize: 4 * 1024 * 1024, // 4MB
+            onProgress: (progress) => {
+              this.store.dispatch(
+                ImportItemsActions.fileUploadProgressChanged({
+                  loadedBytes: progress.loadedBytes,
+                  bytesTotal: selectedFile.file.size,
+                })
+              );
+            },
+          });
+        })
+      ),
+    { dispatch: false }
   );
 
   fileUploadCancelled$ = createEffect(() =>

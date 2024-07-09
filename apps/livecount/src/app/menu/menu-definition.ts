@@ -86,6 +86,16 @@ export class MenuDefinition {
     };
   }
 
+  allJobs(): Menu {
+    return {
+      id: 'menuAllJobs',
+      text: this.translocoService.translate('leftNavigation.allJobs'),
+      link: '/all-jobs',
+      icon: 'icon-all-estimates.svg',
+      items: [],
+    };
+  }
+
   separator(): Menu {
     return <any>{
       isSeparator: true,

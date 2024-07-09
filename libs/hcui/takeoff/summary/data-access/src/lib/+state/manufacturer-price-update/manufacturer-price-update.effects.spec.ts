@@ -95,6 +95,10 @@ describe('ManufacturerPriceUpdateEffects', () => {
         action: ManufacturerPriceUpdateActions.checkingPrices(),
       },
       {
+        eventName: ManufacturerPriceUpdateStatus.RetrievingEstimateLineItems,
+        action: ManufacturerPriceUpdateActions.checkingPrices(),
+      },
+      {
         eventName: ManufacturerPriceUpdateStatus.ApplyingPrices,
         action: ManufacturerPriceUpdateActions.applyingPrices(),
       },

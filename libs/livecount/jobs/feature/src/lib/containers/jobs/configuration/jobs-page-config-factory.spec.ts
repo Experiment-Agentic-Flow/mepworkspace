@@ -1,0 +1,37 @@
+import { JobsPageConfigFactory } from './jobs-page-config-factory';
+import { ActivatedRoute } from '@angular/router';
+import { Injector } from '@angular/core';
+import { AllJobsPageConfig } from './all-jobs-page-config';
+import { ProjectJobsPageConfig } from './project-jobs-page-config';
+import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
+import { MockService } from 'ng-mocks';
+
+describe('JobsPageConfigFactory', () => {
+  let route: ActivatedRoute;
+  let injector: jasmine.SpyObj<Injector>;
+  let estimateGridColumnDefinitions: EstimateGridColumnDefinition;
+
+  beforeEach(() => {
+    route = jasmine.createSpyObj('ActivatedRoute', ['snapshot']);
+    injector = jasmine.createSpyObj<Injector>('Injector', ['get']);
+    estimateGridColumnDefinitions = MockService(EstimateGridColumnDefinition);
+  });
+
+  it('should return AllJobsPageConfig when showAllJobs is true', () => {
+    route.snapshot.data = { showAllJobs: true };
+    injector.get.and.returnValue(new AllJobsPageConfig(estimateGridColumnDefinitions));
+
+    const result = JobsPageConfigFactory(route, injector);
+
+    expect(result instanceof AllJobsPageConfig).toBe(true);
+  });
+
+  it('should return ProjectJobsPageConfig when showAllJobs is false', () => {
+    route.snapshot.data = { showAllJobs: false };
+    injector.get.and.returnValue(new ProjectJobsPageConfig(estimateGridColumnDefinitions));
+
+    const result = JobsPageConfigFactory(route, injector);
+
+    expect(result instanceof ProjectJobsPageConfig).toBe(true);
+  });
+});
