@@ -190,7 +190,7 @@ describe('CustomStoreProviderService', () => {
       it('should unsubscribe all streams', async () => {
         const listItemFacade = TestBed.inject(ContentListItemFacade);
 
-        const itemsLoadedSuccessSubject = new BehaviorSubject({} as any);
+        const itemsLoadedSuccessSubject = new BehaviorSubject([] as any);
         listItemFacade.itemsLoadedSuccess$ = itemsLoadedSuccessSubject.asObservable();
 
         const itemsLoadedFailureSubject = new BehaviorSubject(null);
