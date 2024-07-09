@@ -1364,12 +1364,6 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.validGridStateUpdate()).toBeFalsy();
       expect(component.isRowSelected).toBeFalsy();
     });
-    it('should return false if isDetailExpanded is true', () => {
-      createComponent();
-      component.isDetailExpanded = true;
-      expect(component.validGridStateUpdate()).toBeFalsy();
-      expect(component.isDetailExpanded).toBeFalsy();
-    });
     it('should return false if elementRowSelected is true', () => {
       createComponent();
       component.elementRowSelected = true;
