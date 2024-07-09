@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 
@@ -12,7 +12,7 @@ export class TypicalsService {
     private httpClient: HttpClient
   ) {}
 
-  saveTypical(): Observable<boolean> {
-    return this.httpClient.get<boolean>(this.estimateLineItemURI + '/saveTypical');
+  createTypical(): Observable<boolean> {
+    return this.httpClient.post<boolean>(this.estimateLineItemURI + '/typicals/createTypical', null);
   }
 }

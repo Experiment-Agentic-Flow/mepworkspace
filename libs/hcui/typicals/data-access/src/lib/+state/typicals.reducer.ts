@@ -4,7 +4,7 @@ import * as TypicalsActions from './typicals.actions';
 export const TYPICALS_FEATURE_KEY = 'typicals';
 
 export interface TypicalsState {
-  saveTypical: boolean;
+  createTypical: boolean;
 }
 
 export interface TypicalsPartialState {
@@ -12,14 +12,14 @@ export interface TypicalsPartialState {
 }
 
 export const initialState: TypicalsState = {
-  saveTypical: false,
+  createTypical: false,
 };
 
 export const reducer = createReducer(
   initialState,
-  on(TypicalsActions.saveTypicalSuccess, (state) => ({
+  on(TypicalsActions.typicalCreateSuccess, (state) => ({
     ...state,
-    saveTypical: true,
+    createTypical: true,
   }))
 );
 

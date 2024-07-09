@@ -8,11 +8,11 @@ import { TypicalsPartialState } from './typicals.reducer';
   providedIn: 'root',
 })
 export class TypicalsFacade {
-  typicalSaveSuccess$ = this.actions$.pipe(ofType(TypicalsActions.saveTypicalSuccess));
+  typicalCreateSuccess$ = this.actions$.pipe(ofType(TypicalsActions.typicalCreateSuccess));
 
   constructor(private actions$: Actions, private store: Store<TypicalsPartialState>) {}
 
-  saveTypical(request: boolean) {
-    this.store.dispatch(TypicalsActions.saveTypical({ request }));
+  createTypical(request: boolean) {
+    this.store.dispatch(TypicalsActions.createTypical({ request }));
   }
 }
