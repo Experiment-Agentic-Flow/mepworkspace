@@ -5,7 +5,7 @@ import { featureScopeName } from '../transloco.scope';
 
 @Injectable()
 export class TrimbleContentExplorerGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  constructor(private translocoService: TranslocoService) { }
 
   discountMultiplier = createColumnOptions({
     caption: this.translocoService.translate(
@@ -16,7 +16,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     allowEditing: true,
     dataType: 'number',
-    //calculateCellValue: (rowData) => this.calculateDiscountMultiplier(rowData),
+    calculateCellValue: (rowData) => this.calculateDiscountMultiplier(rowData),
   });
 
   netPrice = createColumnOptions({
@@ -26,7 +26,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     allowEditing: true,
     dataType: 'number',
-    //calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
+    calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
   });
 
   customLabor = createColumnOptions({
@@ -35,6 +35,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     alignment: 'right',
     allowEditing: true,
+    calculateCellValue: (rowData) => rowData.customLabor ? rowData.customLabor : rowData.laborHours,
   });
 
   laborUnit = createColumnOptions({
@@ -51,7 +52,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
   }
 
   private calculateNetPrice(rowData): number {
-    return rowData.unitPrice * this.calculateDiscountMultiplier(rowData);
+    return rowData.netPrice ? rowData.netPrice : rowData.unitPrice;
   }
 
   private calculateDiscountMultiplier(rowData): number {
