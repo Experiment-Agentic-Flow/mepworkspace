@@ -194,8 +194,4 @@ export class ContentListManagementService {
     ]
     return of(mockData);
   }
-
-  saveCustomData(item) {
-    return of(item);
-  }
 }

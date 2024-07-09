@@ -113,7 +113,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     };
     this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.mode = 'cell';
-    this.gridOptions.editing.allowUpdating = true;
     this.gridOptions.dataSource = this.gridDataSource;
     this.gridOptions.loadPanel = { enabled: false };
     this.gridOptions.remoteOperations = this.paginationMode === 'server' ? { paging: true } : false;
@@ -239,7 +238,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  setCustomProperties(topazData: any[]): Promise<any> {
+  private setCustomProperties(topazData: any[]): Promise<any> {
     const ids = topazData.map((item) => item.id);
 
     this.listManagementApi.loadCustomData(ids);
