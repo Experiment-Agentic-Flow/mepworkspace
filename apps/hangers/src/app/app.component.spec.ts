@@ -38,18 +38,19 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('hangers');
   });
 
-  it('should set transloco active language', () => {
+  it('should set transloco active language', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     const translocoService = TestBed.inject(TranslocoService);
     const translocoServiceeSpy = spyOn(translocoService, 'setActiveLang');
     fixture.detectChanges();
+    await fixture.whenStable();
     expect(translocoServiceeSpy).toHaveBeenCalled();
   });
 
   it('should send GetUILanguage request and return en if null', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
-    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(new Promise<any>(null));
+    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(null));
     const res = await fixture.componentInstance.getUILanguage();
     expect(messageHandlerSpy).toHaveBeenCalled();
     expect(res).toEqual('en');
@@ -58,7 +59,7 @@ describe('AppComponent', () => {
   it('should send GetUILanguage request and return en if en-en', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
-    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(new Promise<any>(() => 'en-en'));
+    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('en-en'));
     const res = await fixture.componentInstance.getUILanguage();
     expect(messageHandlerSpy).toHaveBeenCalled();
     expect(res).toEqual('en');
@@ -67,7 +68,7 @@ describe('AppComponent', () => {
   it('should send GetUILanguage request and return nl if nl-nl', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
-    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(new Promise<any>(() => 'nl-nl'));
+    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('nl-nl'));
     const res = await fixture.componentInstance.getUILanguage();
     expect(messageHandlerSpy).toHaveBeenCalled();
     expect(res).toEqual('nl');
@@ -76,7 +77,7 @@ describe('AppComponent', () => {
   it('should send GetUILanguage request and return de if de-de', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
-    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(new Promise<any>(() => 'de-de'));
+    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('de-de'));
     const res = await fixture.componentInstance.getUILanguage();
     expect(messageHandlerSpy).toHaveBeenCalled();
     expect(res).toEqual('de');
@@ -85,7 +86,7 @@ describe('AppComponent', () => {
   it('should send GetUILanguage request and return de if fr-fr', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
-    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(new Promise<any>(() => 'fr-fr'));
+    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('fr-fr'));
     const res = await fixture.componentInstance.getUILanguage();
     expect(messageHandlerSpy).toHaveBeenCalled();
     expect(res).toEqual('fr');
@@ -94,7 +95,7 @@ describe('AppComponent', () => {
   it('should send GetUILanguage request and return ro if ro-ro', async () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
-    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(new Promise<any>(() => 'ro-ro'));
+    const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('ro-ro'));
     const res = await fixture.componentInstance.getUILanguage();
     expect(messageHandlerSpy).toHaveBeenCalled();
     expect(res).toEqual('ro');
