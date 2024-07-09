@@ -711,18 +711,26 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     if (options.gridCell.rowType === 'data') {
       if(options.excelCell.value && options.gridCell.value) {
         options.excelCell.value = options.gridCell.value;
-        options.excelCell.numFmt = '0.00';
       }
 
       switch (options.gridCell.column.dataField) {
         case 'discountMultiplier':
+          options.excelCell.numFmt = '0.000';
           if (options.gridCell.data.unitPrice === 0) {
             options.excelCell.value = null;
           }
           break;
 
+        case 'unitPrice':
+        case 'netPrice':
+        case 'priceTotal':
+          options.excelCell.numFmt = '0.00';
+          break;
+        
+        case 'laborTotal':
         case 'labor':
           options.excelCell.numFmt = '0.000';
+          break;
         }
     } else if (options.gridCell.rowType === 'totalFooter' && options.excelCell.value && options.gridCell.value) {
         options.excelCell.value = options.gridCell.value;

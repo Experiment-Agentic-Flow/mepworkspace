@@ -23,6 +23,7 @@ import { FinalMarkupSection } from './sections/final-markup-section';
 import { LabourSection } from './sections/labour-section';
 import { MaterialSection } from './sections/material-section';
 import { SubContractorsSection } from './sections/sub-contractors-section';
+import { CellFormat } from '../../../models/cell-format.enum';
 
 describe('FinalPricingWorksheet', () => {
   beforeEach(() => {
@@ -156,7 +157,7 @@ describe('FinalPricingWorksheet', () => {
             subContractors: <any>{
               cellValue: null,
               translatedHeader: 'Subcontractors',
-              childRows: [{translatedHeader: "Flooring", cellValue: "2,000.00"}]
+              childRows: [{translatedHeader: "Flooring", cellValue: "2,000.00", cellFormat: CellFormat.TwoDecimalsWithComma}]
             },
             subContractors_subtotal: <any>{
               cellValue: null,
@@ -226,6 +227,7 @@ describe('FinalPricingWorksheet', () => {
             if (! didchildrow && i == 1 && finalPricingData[keys[0]]?.childRows?.length) {
               expect(headerCell.value).toEqual(finalPricingData[keys[0]].childRows[0].translatedHeader);
               expect(valueCell.value).toEqual(finalPricingData[keys[0]].childRows[0].cellValue);
+              expect(valueCell.style.numFmt).toEqual(CellFormat.TwoDecimalsWithComma);
               didchildrow = true;
             }
             else {
