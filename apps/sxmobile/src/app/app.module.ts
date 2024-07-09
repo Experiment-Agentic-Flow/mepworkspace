@@ -20,6 +20,7 @@ import { StoreModule } from "@ngrx/store";
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
 import { metaReducers, reducers } from './+state/app.reducer';
+import { ServiceWorkerModule } from '@angular/service-worker';
 
 @NgModule({
   declarations: [AppComponent],
@@ -38,6 +39,10 @@ import { metaReducers, reducers } from './+state/app.reducer';
         strictStateSerializability: false,
         strictActionSerializability: false,
       },
+    }),
+    ServiceWorkerModule.register('ngsw-worker.js', {
+      enabled: env.environment.production,
+      registrationStrategy: 'registerWhenStable:30000'
     }),
     EffectsModule.forRoot([MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
