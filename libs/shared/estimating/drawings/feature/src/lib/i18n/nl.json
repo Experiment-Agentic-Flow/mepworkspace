@@ -184,12 +184,13 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "AI uitvoeren",
+    "runAI": "AI uitvoeren (bèta)",
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
     "receptacleRecognition": "Wandcontactdozen herkenning",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
-    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid"
+    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
+    "beta": "Bèta"
   }
 }

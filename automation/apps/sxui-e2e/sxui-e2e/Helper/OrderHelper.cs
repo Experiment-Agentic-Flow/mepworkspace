@@ -93,7 +93,7 @@ namespace sxui_e2e.Helper
       {
         DeleteAnItem();
       }
-      _bOMDetailPage.WaitUntilColumnGroupingVisible();
+      _toast.WaitForToastSuccessToBeVisible();
     }
 
     public void DeleteAllOrders()
