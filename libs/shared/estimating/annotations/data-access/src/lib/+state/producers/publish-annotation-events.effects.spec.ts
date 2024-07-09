@@ -4,18 +4,18 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
 import * as AnnotationsActions from '../annotations.actions';
-import { PublishAnnotationEventEffects } from './publish-annotation-event.effects';
+import { PublishAnnotationEventsEffects } from './publish-annotation-events.effects';
 
-describe('PublishAnnotationEventEffects', () => {
+describe('PublishAnnotationEventsEffects', () => {
   let actions$: Observable<any>;
-  let effects: PublishAnnotationEventEffects;
+  let effects: PublishAnnotationEventsEffects;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PublishAnnotationEventEffects, provideMockActions(() => actions$)],
+      providers: [PublishAnnotationEventsEffects, provideMockActions(() => actions$)],
     });
 
-    effects = TestBed.inject(PublishAnnotationEventEffects);
+    effects = TestBed.inject(PublishAnnotationEventsEffects);
   });
 
   it('should be created', () => {
@@ -28,7 +28,7 @@ describe('PublishAnnotationEventEffects', () => {
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationClonedAndUnlinked() });
 
-      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventEffects);
+      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventsEffects);
       expect(publishAnnotationEventEffects.annotationClonedAndUnlinked$).toBeObservable(expectedAction);
     });
   });
@@ -50,7 +50,7 @@ describe('PublishAnnotationEventEffects', () => {
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupLinked() });
 
-      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventEffects);
+      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventsEffects);
       expect(publishAnnotationEventEffects.syncAnnotationGroupLinked$).toBeObservable(expectedAction);
     });
   });
@@ -61,7 +61,7 @@ describe('PublishAnnotationEventEffects', () => {
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupDeleted() });
 
-      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventEffects);
+      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventsEffects);
       expect(publishAnnotationEventEffects.syncDeletedAnnotationGroup$).toBeObservable(expectedAction);
     });
   });

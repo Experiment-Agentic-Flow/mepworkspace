@@ -6,7 +6,7 @@ import * as AnnotationActions from '../annotations.actions';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
-export class PublishAnnotationEventEffects {
+export class PublishAnnotationEventsEffects {
   constructor(private actions$: Actions) {}
 
   annotationClonedAndUnlinked$ = createEffect(() =>

@@ -15,12 +15,12 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { AnnotationCommandsEffects } from './annotation-commands.effects';
+import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
 import * as AnnotationActions from '../annotations.actions';
 
-describe('AnnotationCommandsEffects', () => {
+describe('ConsumeAnnotationCommandsEffects', () => {
   let actions$: Observable<Action>;
-  let effects: AnnotationCommandsEffects;
+  let effects: ConsumeAnnotationCommandsEffects;
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
@@ -49,7 +49,7 @@ describe('AnnotationCommandsEffects', () => {
         }),
       ],
       providers: [
-        AnnotationCommandsEffects,
+        ConsumeAnnotationCommandsEffects,
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
@@ -58,7 +58,7 @@ describe('AnnotationCommandsEffects', () => {
         provideMockActions(() => actions$),
       ],
     });
-    effects = TestBed.inject(AnnotationCommandsEffects);
+    effects = TestBed.inject(ConsumeAnnotationCommandsEffects);
   });
 
   it('should be created', () => {
