@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { ListManagementApi, ListManagementCommand } from '@hcworkspace/shared/list-management/api';
 import { Store } from "@ngrx/store";
-import { getCustomData } from "./list-item/content-list-item.selectors";
+import { getCustomData } from "../+state/list-item/content-list-item.selectors";
 
 @Injectable({
   providedIn: 'root',
