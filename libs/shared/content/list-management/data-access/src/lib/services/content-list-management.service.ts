@@ -1,13 +1,13 @@
-import { Inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
-import { ContentList, ContentListItem, ContentListItemsByIdsResponse, CustomTopazData, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import { Inject, Injectable } from '@angular/core';
+import { ContentList, ContentListItem, ContentListItemsByIdsResponse, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
+import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListManagementService {
-  constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
+  constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) { }
 
   checkListExists(description: string, categories: string[], parentId: string = undefined): Observable<boolean> {
     let queryParams = new HttpParams().set('description', description);
@@ -132,8 +132,9 @@ export class ContentListManagementService {
     return patchOperations;
   }
 
+  //Mocked data used to test the merge functionality will be removed as part of HON-26924
   loadCustomData(topazIds: string[]): Observable<any[]> {
-    const mockData: CustomTopazData[] = [
+    const mockData: any[] = [
       {
         id: '1847526',
         topazId: '02df984d-8682-49b8-9843-39a74e42ece9',//cable 1

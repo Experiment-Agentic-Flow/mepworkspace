@@ -6,6 +6,7 @@ import {
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
+import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -18,9 +19,8 @@ import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, Observable, Observer, Subject, filter, first, map, raceWith, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, filter, first, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -99,9 +99,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         },
         onLoaded: () => {
           this.isPageLoading = false;
-        }
-      }),
-
+        },
+      })
     );
 
     this.gridOptions.noDataText = this.translocoService.translateObject(
@@ -124,10 +123,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
-
-    // this.trimbleContentExplorerFacade.customDataUpdatedSuccess$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-    //   this.refreshGrid();
-    // });
   }
 
   setSearchResults(results: any[]) {
@@ -250,7 +245,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.listManagementApi.loadCustomData(ids);
 
     return new Promise((resolve, reject) => {
-      this.listManagementApi.customData$.pipe(takeUntil(this.unsubscribe), filter((customData) => customData!= null)).subscribe((customData) => {
+      this.listManagementApi.customData$.pipe(takeUntil(this.unsubscribe), filter((customData) => customData != null)).subscribe((customData) => {
 
         const contentListItemsMap = this.createMapOfCustomItems(customData);
 

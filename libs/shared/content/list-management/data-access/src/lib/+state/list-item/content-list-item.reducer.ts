@@ -1,5 +1,5 @@
 import { createReducer, on } from '@ngrx/store';
-import * as  ContentListItemActions  from './content-list-item.actions';
+import * as ContentListItemActions from './content-list-item.actions';
 
 export interface ContentListItemState {
   isAddItemSpinnerVisible: boolean;

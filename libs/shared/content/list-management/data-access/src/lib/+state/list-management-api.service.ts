@@ -13,5 +13,5 @@ export class ListManagementApiService implements ListManagementApi {
     this.store.dispatch(ListManagementCommand.loadCustomData({ topazIds }));
   }
 
-  constructor(private store: Store) {  }
+  constructor(private store: Store) { }
 }
