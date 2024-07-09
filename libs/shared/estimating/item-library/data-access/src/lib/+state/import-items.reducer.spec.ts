@@ -5,6 +5,7 @@ import { ImportItemsState, initialImportItemsState, importItemsReducer } from '.
 
 import cloneDeep from 'lodash/cloneDeep';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
+import { UploadFile } from '../models/upload-file.model';
 
 describe('Import Item Reduced', () => {
   let state: ImportItemsState;
@@ -12,6 +13,19 @@ describe('Import Item Reduced', () => {
   beforeEach(() => {
     state = cloneDeep(initialImportItemsState);
   });
+
+  const createSelectedFile = (partialFile: Partial<UploadFile> = {}) => {
+    return {
+      file: new File([''], 'filename'),
+      id: 'id-1',
+      progressValue: 0,
+      estimatedTimeRemaining: undefined,
+      uploadStartTime: new Date().getTime(),
+      importStatus: undefined,
+      hasError: false,
+      ...partialFile,
+    };
+  };
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
@@ -82,6 +96,7 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
@@ -92,17 +107,13 @@ describe('Import Item Reduced', () => {
 
     it('should set file estimated time remaining value when file upload in progress', () => {
       const event = { loadedBytes: 50 };
+      const selectedFile = createSelectedFile({
+        uploadStartTime: new Date().getTime() - 100000, // 100 seconds
+      });
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile: {
-            file: new File([''], 'filename'),
-            id: 'id-1',
-            progressValue: 0,
-            estimatedTimeRemaining: undefined,
-            uploadStartTime: new Date().getTime() - 100000, // 100 seconds
-            importStatus: undefined,
-          },
+          selectedFile,
         },
         ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
       );
@@ -113,17 +124,12 @@ describe('Import Item Reduced', () => {
 
   describe('fileUploadCompleted', () => {
     it('should set file progress value to 100 when file upload is completed', () => {
+      const selectedFile = createSelectedFile();
+
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile: {
-            file: new File([''], 'filename'),
-            id: 'id-1',
-            progressValue: 0,
-            estimatedTimeRemaining: undefined,
-            uploadStartTime: new Date().getTime(),
-            importStatus: undefined,
-          },
+          selectedFile,
         },
         ImportItemsActions.fileUploadCompleted()
       );
@@ -146,6 +152,7 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.fileExtractionInProgress()
@@ -168,6 +175,7 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.collectionExtracted()
@@ -189,6 +197,7 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.fileExtractionCompleted()
@@ -211,12 +220,55 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.clearSelectedFile()
       );
 
       expect(result.selectedFile).toBeUndefined();
+    });
+  });
+
+  describe('retryImport', () => {
+    it('should reinitialize the selected file for import', () => {
+      const selectedFile = createSelectedFile({
+        hasError: true,
+        progressValue: 3,
+        uploadStartTime: 1720044815772,
+      });
+
+      const existingState = {
+        ...state,
+        selectedFile,
+      };
+
+      const result = importItemsReducer(existingState, ImportItemsActions.retryImport());
+
+      expect(result.selectedFile).toEqual(
+        expect.objectContaining({
+          hasError: false,
+          progressValue: 1,
+          estimatedTimeRemaining: undefined,
+        })
+      );
+
+      expect(result.selectedFile.uploadStartTime).toBeGreaterThan(selectedFile.uploadStartTime);
+    });
+  });
+
+  describe('startImportFailed', () => {
+    it('should mark the selected file as having an error', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile,
+        },
+        ImportItemsActions.startImportFailed()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
     });
   });
 });
