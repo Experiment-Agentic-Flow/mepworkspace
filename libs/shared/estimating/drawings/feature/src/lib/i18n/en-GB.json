@@ -64,7 +64,7 @@
     "drawingName": "Drawing Name",
     "versionText": "Version",
     "uploaded": "Uploaded",
-    "drawingsSelected": "{{ count }} drawings selected",
+    "drawingsSelected": "<strong>{{ count }}</strong> drawings selected",
     "drawingsOfLinked": "<strong>{{ count }} of {{ of }}</strong> drawings linked",
     "searchPlaceholder": "Search",
     "currentVersionsColumnLabel": "Current versions",
@@ -74,7 +74,8 @@
     "selectNewVersions": "Select new versions",
     "linkedDrawingsHeader": "Linked Drawings",
     "linkedDrawingsEmptyText": "Linked drawings will show here.",
-    "link": "Link"
+    "linkButton": "Link",
+    "linkButtonTooltip": "Link the selected current drawing version to the selected new drawing version"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
@@ -183,12 +184,13 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "Run AI",
+    "runAI": "Run AI (Beta)",
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
     "runAIProcesses": "Run AI Processes",
     "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
     "receptacleRecognition": "Receptacle recognition",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
-    "automateTakeoffProcessCompleted": "Automate Takeoff process completed"
+    "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
+    "beta": "Beta"
   }
 }

@@ -11,4 +11,7 @@
       <mep-import-items (popupClosed)="closePopup()"></mep-import-items>
     </dx-popup>
   </div>
+  <div class="h-100" *ngIf="activeToolbarItem === toolbarOptions.TrimbleLibrary">
+    <mep-trimble-content-explorer-container></mep-trimble-content-explorer-container>
+  </div>
 </div>

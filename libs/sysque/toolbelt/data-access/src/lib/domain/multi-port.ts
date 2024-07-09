@@ -26,6 +26,6 @@ export interface MultiPort {
     leadLength?: string
     leadOutLength?: string
     takeUp?: string
-    offSetType?: string
+    offsetType?: string
     guid?: string
   }

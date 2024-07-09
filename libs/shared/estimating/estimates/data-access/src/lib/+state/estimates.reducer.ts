@@ -61,6 +61,8 @@ const estimatesReducer = createReducer(
       }
     });
 
+    state.isSpinnerVisible = false;
+
     return state;
   }),
   on(EstimateActions.loadAllEstimatesInfo, (state) => ({ ...state, loaded: false })),
@@ -205,19 +207,6 @@ const estimatesReducer = createReducer(
     ...state,
     nextEstimate: action.estimate,
   })),
-  on(EstimateActions.updateMeasurementAndIndustry, (state, action) => {
-    const { estimateId, systemOfMeasurement, industry } = action;
-
-    const pendingUpdate: EstimatesState['pendingUpdate'] =
-      state.pendingUpdate?.estimateId == estimateId ? { ...state.pendingUpdate } : { estimateId };
-    pendingUpdate.systemOfMeasurement = systemOfMeasurement;
-    pendingUpdate.industry = industry;
-
-    return {
-      ...state,
-      pendingUpdate,
-    };
-  })
 );
 
 export function reducer(state: EstimatesState | undefined, action: Action) {

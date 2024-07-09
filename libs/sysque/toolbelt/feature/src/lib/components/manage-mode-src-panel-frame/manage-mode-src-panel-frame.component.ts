@@ -354,6 +354,10 @@ export class ManageModeSrcPanelFrameComponent implements OnInit {
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
         }
+        break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        this.onCategoryChanged({ value: this.state.selectedCategory });
+        break;
     }
   }
 

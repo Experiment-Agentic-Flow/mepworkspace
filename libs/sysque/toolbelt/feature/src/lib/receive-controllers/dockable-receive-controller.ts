@@ -9,9 +9,12 @@ import { FamilyInformationItem } from '../models/family-information-model';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
+import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 
 export class DockableReceiveController {
-  constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService) {}
+  constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
+    private processingService: ProcessingService
+  ) {}
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
@@ -41,6 +44,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
+  public HandAndMachineBendFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
   public ShowNonStandardResult(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SHOW_NON_STANDARD_RESPONSE, response);
   }
@@ -67,5 +74,29 @@ export class DockableReceiveController {
 
   public DuplicationDefaultTypeNotFound(): void {
     this.worksharingService.setDefaultTypeNotFoundForDuplicate(true);
+  }
+
+  public InitializeProcessing(): void {
+    this.processingService.setInitializeProcessing(true);
+  }
+
+  public StopProcessing(): void {
+    this.processingService.setInitializeProcessing(false);
+  }
+
+  public ProcessingWorksharingNoAccess(): void {
+    this.processingService.setProcessingWorksharingNoAccess(true);
+  }
+
+  public ProcessingNoActiveDocument(): void {
+    this.processingService.setProcessingNoActiveDocument(true);
+  }
+
+  public ProcessingCableTrayFittings(numberOfFittings: number): void {
+    this.processingService.setProcessingCableTrayFittings(numberOfFittings);
+  }
+
+  public ProcessingCableTrays(numberOfCableTrays: number): void {
+    this.processingService.setProcessingCableTrays(numberOfCableTrays);
   }
 }

@@ -10,6 +10,7 @@ import { FamilyInformationItem } from '../models/family-information-model';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
+import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -23,8 +24,16 @@ describe('DockableReceiveController', () => {
     setDefaultTypeNotFoundForDuplicate: jest.fn(),
   });
 
+  let processingService: ProcessingService = <ProcessingService>(<unknown>{
+    setInitializeProcessing: jest.fn(),
+    setProcessingWorksharingNoAccess: jest.fn(),
+    setProcessingNoActiveDocument: jest.fn(),
+    setProcessingCableTrayFittings: jest.fn(),
+    setProcessingCableTrays: jest.fn(),
+  });
+
   beforeEach(() => {
-    controller = new DockableReceiveController(localStorageService, worksharingService);
+    controller = new DockableReceiveController(localStorageService, worksharingService, processingService);
   });
 
   it('should update the element selection status in local storage', () => {
@@ -86,6 +95,15 @@ describe('DockableReceiveController', () => {
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
 
+  it('should update the family information response in local storage', () => {
+    const response = {} as FamilyInformationItem;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.HandAndMachineBendFamilyInformationResult(response);
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  });
+
   it('should update local storage with SHOW_NON_STANDARD_RESPONSE', () => {
     const spy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     controller.ShowNonStandardResult(true);
@@ -128,5 +146,41 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(worksharingService, 'setDefaultTypeNotFoundForDuplicate');
     controller.DuplicationDefaultTypeNotFound();
     expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setInitializeProcessing with true when InitializeProcessing is called', () => {
+    const spy = jest.spyOn(processingService, 'setInitializeProcessing');
+    controller.InitializeProcessing();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setInitializeProcessing with false when StopProcessing is called', () => {
+    const spy = jest.spyOn(processingService, 'setInitializeProcessing');
+    controller.StopProcessing();
+    expect(spy).toHaveBeenCalledWith(false);
+  });
+
+  it('should call setProcessingWorksharingNoAccess when ProcessingWorksharingNoAccess is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingWorksharingNoAccess');
+    controller.ProcessingWorksharingNoAccess();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setProcessingNoActiveDocument when ProcessingNoActiveDocument is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingNoActiveDocument');
+    controller.ProcessingNoActiveDocument();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setProcessingCableTrayFittings with the value of ProcessingCableTrayFittings when it is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingCableTrayFittings');
+    controller.ProcessingCableTrayFittings(5);
+    expect(spy).toHaveBeenCalledWith(5);
+  });
+
+  it('should call setProcessingCableTrays with the value of ProcessingCableTrays when it is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingCableTrays');
+    controller.ProcessingCableTrays(3);
+    expect(spy).toHaveBeenCalledWith(3);
   });
 });

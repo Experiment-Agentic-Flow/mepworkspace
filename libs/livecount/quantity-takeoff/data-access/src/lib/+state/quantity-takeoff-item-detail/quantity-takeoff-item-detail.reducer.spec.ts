@@ -54,16 +54,28 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   });
 
   describe('quantityTakeoffItemFileIdsUpdate', () => {
-    it('should update referenceId and instanceId', () => {
+    it('should update referenceId and jobModelId', () => {
       const referenceId = 'referenceId';
-      const instanceId = 'instanceId';
+      const jobModelId = 'jobModelId';
       const result = quantityTakeoffItemDetailReducer(
         state,
-        quantityTakeoffItemDetailAction.updateQuantityTakeoffItemFileIds({ referenceId, instanceId })
+        quantityTakeoffItemDetailAction.updateQuantityTakeoffItemFileIds({ referenceId, jobModelId })
       );
 
       expect(result.referenceId).toEqual(referenceId);
-      expect(result.instanceId).toEqual(instanceId);
+      expect(result.jobModelId).toEqual(jobModelId);
+    });
+  });
+
+  describe('existingTakeoffParentId', () => {
+    it('should update parentId', () => {
+      const parentId = 'parentId';
+      const result = quantityTakeoffItemDetailReducer(
+        state,
+        quantityTakeoffItemDetailAction.updateParentId({ parentId })
+      );
+
+      expect(result.parentId).toEqual(parentId);
     });
   });
 });

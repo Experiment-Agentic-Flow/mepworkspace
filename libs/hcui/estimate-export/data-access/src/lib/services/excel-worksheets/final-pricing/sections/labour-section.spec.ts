@@ -9,7 +9,7 @@ import { CellFormat } from '../../../../models/cell-format.enum';
 describe('LabourSection', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule, 
+      imports: [HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -135,7 +135,7 @@ describe('LabourSection', () => {
 
     it('should return all labour related data with calculated crew rate', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const spy = spyOn(translocoService, "translate").and.callThrough()
+      const spy = jest.spyOn(translocoService, "translate");
       const labourSection = TestBed.inject(LabourSection);
       const closeOutState = <any>{
         labor: {
@@ -192,8 +192,8 @@ describe('LabourSection', () => {
 
       const labourData = labourSection.getData(closeOutState, estimate);
 
-      expect(spy.calls.argsFor(0)).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Journeyman', crewItemQuantity: 1 } ]);
-      expect(spy.calls.argsFor(1)).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Apprentice', crewItemQuantity: 1 } ]);
+      expect(spy.mock.calls[0]).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Journeyman', crewItemQuantity: 1 } ]);
+      expect(spy.mock.calls[1]).toEqual([ 'estimateExport.finalPricing.quantityEqualsCrewItemQuantity', { crewItemDescription: 'Apprentice', crewItemQuantity: 1 } ]);
       expect(labourData).toEqual(<any>{
         directLabour: { translatedHeader: 'estimateExport.finalPricing.directLabour' },
         laborPricing_subtotal: {

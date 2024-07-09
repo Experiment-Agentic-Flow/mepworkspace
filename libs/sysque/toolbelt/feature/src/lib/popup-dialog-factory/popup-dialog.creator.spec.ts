@@ -30,6 +30,9 @@ import {
   DuplicateSystemCategoryDialogCreator,
   JunctionBoxFamilyInformationDialogCreator,
   FittingPrioritizationDialogCreator,
+  FieldFabFamilyInformationDialogCreator,
+  HandAndMachineBendFamilyInformationDialogCreator,
+  SysQueGaugeDialogCreator,
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -39,6 +42,9 @@ import { CableTrayFamilyInformation } from '../components/add-family-information
 import { ConduitFamilyInformation } from '../components/add-family-information/conduit-family-information/conduit-family-information.component';
 import { JunctionBoxFamilyInformation } from '../components/add-family-information/junction-box-family-information/junction-box-family-information.component';
 import { FittingPrioritizationComponent } from '../components/fitting-prioritization/fitting-prioritization.component';
+import { FieldFabFamilyInformation } from '../components/add-family-information/field-fab-family-information/field-fab-family-information.component';
+import { HandAndMachineBendFamilyInformation } from '../components/add-family-information/hand-and-machine-bend-family-information/hand-and-machine-bend-family-information.component';
+import { SysqueGaugeComponent } from '../components/workspace/sysque-gauge/sysque-gauge-component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -59,10 +65,13 @@ describe('PopupDialogCreator', () => {
   let cableTrayFamilyInformationDialogCreator: CableTrayFamilyInformationDialogCreator;
   let conduitFamilyInformationDialogCreator: ConduitFamilyInformationDialogCreator;
   let junctionBoxFamilyInformationDialogCreator: ConduitFamilyInformationDialogCreator;
+  let fieldFabFamilyInformationDialogCreator: FieldFabFamilyInformationDialogCreator;
+  let handAndMachineBendFamilyInformationDialogCreator: HandAndMachineBendFamilyInformationDialogCreator;
   let projectDataDialogCreator: ProjectDataDialogCreator;
   let importSystemsDialogCreator: ImportSystemsDialogCreator;
   let duplicateSystemDialogCreator: PopupDialogCreator;
   let fittingPrioritizationDialogCreator: FittingPrioritizationDialogCreator;
+  let sysQueGaugeDialogCreator: SysQueGaugeDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -83,10 +92,13 @@ describe('PopupDialogCreator', () => {
     cableTrayFamilyInformationDialogCreator = new CableTrayFamilyInformationDialogCreator();
     conduitFamilyInformationDialogCreator = new ConduitFamilyInformationDialogCreator();
     junctionBoxFamilyInformationDialogCreator = new JunctionBoxFamilyInformationDialogCreator();
+    fieldFabFamilyInformationDialogCreator = new FieldFabFamilyInformationDialogCreator();
+    handAndMachineBendFamilyInformationDialogCreator = new HandAndMachineBendFamilyInformationDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
     fittingPrioritizationDialogCreator = new FittingPrioritizationDialogCreator();
+    sysQueGaugeDialogCreator = new SysQueGaugeDialogCreator();
   });
 
   it('should create an instance of AboutDialog', () => {
@@ -184,6 +196,16 @@ describe('PopupDialogCreator', () => {
     expect(sysquePopupConfig.component).toEqual(JunctionBoxFamilyInformation);
   });
 
+  it('should create an instance of Field Fab Family Information Dialog', () => {
+    fieldFabFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(FieldFabFamilyInformation);
+  });
+
+  it('should create an instance of Hand And Machine Bend Family Information Dialog', () => {
+    handAndMachineBendFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(HandAndMachineBendFamilyInformation);
+  });
+
   it('should set the correct properties for SysquePopupConfig', () => {
     aboutDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.width).toEqual(700);
@@ -206,5 +228,10 @@ describe('PopupDialogCreator', () => {
     fittingPrioritizationDialogCreator.createDialog(sysquePopupConfig);
 
     expect(sysquePopupConfig.component).toEqual(FittingPrioritizationComponent);
+  });
+
+  it('should create an instance of SysQueGaugeDialog', () => {
+    sysQueGaugeDialogCreator.createDialog(sysquePopupConfig);    
+    expect(sysquePopupConfig.component).toEqual(SysqueGaugeComponent);
   });
 });

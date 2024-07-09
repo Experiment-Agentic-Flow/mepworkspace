@@ -22,10 +22,7 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     const itemsFacadeStub = MockService(AssemblyItemsFacade);
 
     const takeoffAssembliesFeatureStateServiceInterfaceStub = MockService(
-      TakeoffAssembliesFeatureStateServiceInterface,
-      {
-        isFavoritesNewUXEnabled$: of(false),
-      }
+      TakeoffAssembliesFeatureStateServiceInterface
     );
     takeoffAssembliesFeatureStateServiceInterfaceStub.favoritesSearchProviderConfigs$ = of(<any>[
       { provideName: 'library' },
@@ -35,8 +32,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
     takeoffAssembliesFeatureStateServiceInterfaceStub.librarySearchProviderConfigs$ = of(<any>[
       { provideName: 'library' },
     ]);
-
-    takeoffAssembliesFeatureStateServiceInterfaceStub.featureSaveEditedAssembly$ = of(true);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -103,15 +98,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
       fixture.detectChanges();
 
       expect(component.libraryContentSearchOptions.providers).toEqual(<any>[{ provideName: 'library' }]);
-    });
-
-    it('should set the state of isSaveEditedAssembliesEnabled', () => {
-      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
-      const component = fixture.componentInstance;
-
-      fixture.detectChanges();
-
-      expect(component.isSaveEditedAssembliesEnabled).toEqual(true);
     });
 
     it('should set the providers for libraryContentSearchOptions', () => {
@@ -332,70 +318,6 @@ describe('AssemblyTakeoffItemSearchComponent', () => {
 
   describe('onFavoritesContentSearchReady', () => {
     it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result', () => {
-      const toastService = TestBed.inject(MepToastService);
-      const successSpy = spyOn(toastService, 'success');
-      const translocoService = TestBed.inject(TranslocoService);
-
-      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
-      const component = fixture.componentInstance;
-      const itemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(itemsFacade, 'favoriteItemAdded');
-
-      const contentSearchOptions = <any>{
-        api: <any>{
-          events: <any>{
-            searchItemsAdded$: of({ data: [{ sourceId: 'abc456', source: 'cat' }] }),
-          },
-          clearSelectedResults() {},
-        },
-      };
-      spyOn(contentSearchOptions.api, 'clearSelectedResults');
-      spyOn(translocoService, 'translate')
-        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
-
-      component.onFavoritesContentSearchReady(contentSearchOptions);
-
-      expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
-      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
-    });
-
-    it('should add favorite item to the assembly', () => {
-      const toastService = TestBed.inject(MepToastService);
-      const successSpy = spyOn(toastService, 'success');
-      const translocoService = TestBed.inject(TranslocoService);
-
-      const fixture = TestBed.createComponent(AssemblyItemSearchComponent);
-      const component = fixture.componentInstance;
-      const itemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(itemsFacade, 'favoriteItemAdded');
-
-      const contentSearchOptions = <any>{
-        api: <any>{
-          events: <any>{
-            searchItemsAdded$: of({ data: [{ sourceId: 'abc456', source: 'cat' }] }),
-          },
-          clearSelectedResults() {},
-        },
-      };
-      spyOn(contentSearchOptions.api, 'clearSelectedResults');
-      spyOn(translocoService, 'translate')
-        .withArgs('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')
-        .and.returnValue('Successfully added item to the assembly');
-
-      component.onFavoritesContentSearchReady(contentSearchOptions);
-
-      expect(contentSearchOptions.api.clearSelectedResults).toHaveBeenCalled();
-      expect(successSpy).toHaveBeenCalledWith('Successfully added item to the assembly');
-      expect(itemsFacade.favoriteItemAdded).toHaveBeenCalledWith('abc456', 'cat');
-    });
-
-    it('should add favorite item to the assembly, show a succesful toast message and clear the current selected result when new UX favorites enabled', () => {
-      const takeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
-        TakeoffAssembliesFeatureStateServiceInterface
-      );
-      takeoffAssembliesFeatureStateServiceInterface.isFavoritesNewUXEnabled$ = of(true);
       const toastService = TestBed.inject(MepToastService);
       const successSpy = spyOn(toastService, 'success');
       const translocoService = TestBed.inject(TranslocoService);

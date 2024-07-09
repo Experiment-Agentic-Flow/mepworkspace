@@ -1,5 +1,6 @@
 {
     "general":{
+        "cancel": "Cancel",
         "select": "Select",
         "showMore": "Show more",
         "countShow": "Showing {{current}} of {{total}}",
@@ -13,7 +14,8 @@
         "type": "Type",
         "protection": "Protection",
         "rating" : "Rating (A)",
-        "filters" : "Filters"
+        "filters" : "Filters",
+        "clearFilters": "Clear all filters"
     },
     "combination":{
         "title": "Protective Device Combination"
