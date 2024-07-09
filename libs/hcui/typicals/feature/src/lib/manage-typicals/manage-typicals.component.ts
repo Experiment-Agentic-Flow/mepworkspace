@@ -22,7 +22,6 @@ import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'manage-typicals',
@@ -67,12 +66,9 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   constructor(
     private router: Router,
     private typicalsFacade: TypicalsFacade,
-    private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
     private toastService: MepToastService
-  ) {
-    this.handleSuccessEvents();
-  }
+  ) {}
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
@@ -103,15 +99,13 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.errorKey = null;
   }
 
-  onSavedTypicals() {
-    this.typicalsFacade.saveTypical(true);
+  createTypicals() {
+    this.typicalsFacade.createTypical(true);
 
-    this.closePopUp();
-  }
-
-  private handleSuccessEvents() {
-    this.typicalsFacade.typicalSaveSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
-      this.toastService.success(this.translocoService.translate('typicals.workBreakdown.addTypicalSucces'));
+    this.typicalsFacade.typicalCreateSuccess$.subscribe((response) => {
+      if (response) {
+        this.closePopUp();
+      }
     });
   }
 }

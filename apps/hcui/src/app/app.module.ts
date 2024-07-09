@@ -73,6 +73,7 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -321,9 +322,7 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import {
-  TypicalsStateService as TypicalsStateServiceInterface
-} from '@hcworkspace/hcui/typicals/feature';
+import { TypicalsStateService as TypicalsStateServiceInterface } from '@hcworkspace/hcui/typicals/feature';
 import { TypicalsStateApiService } from './module-services/typicals-state.service';
 
 @NgModule({
@@ -558,6 +557,7 @@ import { TypicalsStateApiService } from './module-services/typicals-state.servic
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,
     HcuiMcaaFeatureModule,
+    HcuiTypicalsDataAccessModule,
     HcuiWbsDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
@@ -609,5 +609,5 @@ import { TypicalsStateApiService } from './module-services/typicals-state.servic
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }
