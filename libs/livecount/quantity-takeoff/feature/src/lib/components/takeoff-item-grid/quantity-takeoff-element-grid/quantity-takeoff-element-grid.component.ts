@@ -29,13 +29,15 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   @Input() id: any;
   @Input() selectedEstimateId: string;
+  parentGridScrollValue: any;
   @Input() set gridState(state: any) {
     this._gridState = state;
     this.setGridState();
   }
 
   @Input() set scrollLeft(value: number) {
-    this.elementGrid.dxGrid?.instance.getScrollable().scrollTo({ left: value });
+    this.parentGridScrollValue = value;
+    this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
 
@@ -96,6 +98,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
   }
 
   private buildStore() {
@@ -106,6 +109,10 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private onSelectionChanged(e) {
     this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
     this.selectedRows.next(e.selectedRowsData || []);
+  }
+
+  private onContentReady(e) {
+    this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: this.parentGridScrollValue });
   }
 
   onCellClick = (event: CellClickEvent) => {

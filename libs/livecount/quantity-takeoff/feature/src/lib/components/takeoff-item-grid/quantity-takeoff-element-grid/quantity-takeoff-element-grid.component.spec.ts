@@ -292,11 +292,33 @@ describe('TakeoffElementGridComponent', () => {
 
   describe('scrollLeft', () => {
     it('grid should scroll according to the master grid scroll', () => {
+      const grid = document.createElement('div');
       createComponent();
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+          totalCount() {
+            return 0;
+          },
+          getScrollable() {
+            return {
+              on() {
+                return;
+              },
+            };
+          },
+        },
+      };
       fixture.detectChanges();
       component.scrollLeft = 10;
 
-      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({left: 10});
+      component.elementGrid.gridOptions.onContentReady(contentReadyEventArgs);
+      
+      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({ left: 10 });
+      expect(component.elementGrid.dxGrid.instance.getScrollable().scrollTo).toHaveBeenCalledWith({ left: component.parentGridScrollValue });
     });
   });
+
 });
