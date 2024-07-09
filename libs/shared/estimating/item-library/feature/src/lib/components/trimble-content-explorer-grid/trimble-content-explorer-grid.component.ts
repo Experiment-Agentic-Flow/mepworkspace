@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, getCurrencySymbol } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import {
   ISearchResultsPanelComponent,
@@ -21,6 +21,8 @@ import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, filter, first, takeUntil } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api"
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -58,20 +60,28 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private readonly UNIT_PRICE_COLUMN = 'unitPrice';
   private readonly LABOR_HOURS_COLUMN = 'laborHours';
   private readonly PRICE_QUANTITY_COLUMN = 'priceQuantity';
+  private currencySymbol: string;
   private unsubscribe = new Subject<void>();
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
   selectedItems = [];
 
+
   constructor(
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
+    private applicationSettingsApi: ApplicationSettingsApi,
     private listManagementApi: ListManagementApi
-  ) { }
+  ) {
+    let region = this.applicationSettingsApi.region();
+    let currency = this.getCurrencyBasedOnRegion(region);
+    this.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
+  }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
+    this.gridOptions.currencySymbol = this.currencySymbol;
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
@@ -209,6 +219,15 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     const index = columns.findIndex((column) => column.dataField === dataField);
     if (index !== -1 && column) {
       columns.splice(index + 1, 0, column);
+    }
+  }
+
+  private getCurrencyBasedOnRegion(region): Currency {
+    switch (region) {
+      case 'UK':
+        return Currency.GBP;
+      default:
+        return Currency.USD;
     }
   }
 

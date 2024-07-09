@@ -96,6 +96,12 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const rowData = { unitPrice: 25 };
       expect(column.calculateCellValue(rowData)).toBe(25);
     });
+    it('should have set headerCellTemplate to currencyHeaderCell', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.headerCellTemplate).toEqual('currencyHeaderCell');
+
+    });
+
   });
 
   describe('CustomLabor', () => {
