@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ListManagementCommand } from '@hcworkspace/shared/list-management/api';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { getCustomData } from './list-item/content-list-item.selectors';
 import { ListManagementApiService } from './list-management-api.service';
+import { getCustomData } from '../+state/list-item/content-list-item.selectors';
 
 describe('ListManagementApiService', () => {
   beforeEach(() => {
