@@ -26,6 +26,17 @@ const reducer = createReducer(
     ...state,
     selectedFile: undefined,
   })),
+  on(ImportItemsActions.retryImport, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: 1,
+      estimatedTimeRemaining: undefined,
+      uploadStartTime: new Date().getTime(),
+      importStatus: undefined,
+      hasError: false
+    },
+  })),
   on(ImportItemsActions.startImport, (state, { file }) => ({
     ...state,
     selectedFile: {
@@ -35,6 +46,14 @@ const reducer = createReducer(
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
       importStatus: undefined,
+      hasError: false
+    },
+  })),
+  on(ImportItemsActions.startImportFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      hasError: true
     },
   })),
   on(ImportItemsActions.awaitingFileUpload, (state, _) => {
