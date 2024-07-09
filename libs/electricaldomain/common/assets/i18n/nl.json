@@ -4,7 +4,7 @@
         "on": "Aan",
         "changeDevice": "Toestel wijzigen",
         "auto": "Automatisch",
-        "rcdCannotBeSelected": "Stroomkringbeveiliging uitgerust met aardlekbeveiligingsfunctie.\nAanvullende aardlekbeveiliging kan niet worden geselecteerd."        
+        "rcdCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een aardlekbeveiligingsfunctie."        
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel",
