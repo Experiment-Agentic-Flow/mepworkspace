@@ -18,6 +18,5 @@ export class ApplicationSettingsDataAccessStateService extends StateService {
     super();
     this.customerName$ = this.customerFacade.customer$.pipe(map((customer) => customer.accountName));
     this.applicationId$ = of(environment.applicationId);
-    this.hvacIndustryEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
   }
 }
