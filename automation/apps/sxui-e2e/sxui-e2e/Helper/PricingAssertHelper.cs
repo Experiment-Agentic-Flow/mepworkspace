@@ -32,17 +32,19 @@ namespace sxui_e2e.Helper
 
     public void VerifyExpectedStockStatus(PricingResultsFields pricingResultsFields)
     {
-      // Verify In Stock images
-      Assert.Equal(pricingResultsFields.ItemDescriptionInStock, _pricingResultsPage.ReturnItemDescription(4));
-      Assert.Contains(pricingResultsFields.InStockImage, _pricingResultsPage.ReturnInStockImage());
+      // Verify In Stock images.   NOTE:  In-stock image no longer displayed
+      Assert.Equal(pricingResultsFields.ItemDescriptionInStock, _pricingResultsPage.ReturnItemDescription(6));
 
-      // Verify Not In Stock images
-      Assert.Equal(pricingResultsFields.ItemDescriptionNotInStock, _pricingResultsPage.ReturnItemDescription(5));
-      Assert.Contains(pricingResultsFields.NotInStockImage, _pricingResultsPage.ReturnNotInStockImage());
+      // Verify Not In Stock images    NOTE:  Not-in-stock image no longer displayed
+      Assert.Equal(pricingResultsFields.ItemDescriptionNotInStock, _pricingResultsPage.ReturnItemDescription(0));
 
       // Verify Distributor Not Participating images
-      Assert.Equal(pricingResultsFields.ItemDescriptionDistributorNotParticipating, _pricingResultsPage.ReturnItemDescription(3));
+      Assert.Equal(pricingResultsFields.ItemDescriptionDistributorNotParticipating, _pricingResultsPage.ReturnItemDescription(5));
       Assert.Contains(pricingResultsFields.DistributorNotParticipatingImage, _pricingResultsPage.ReturnDistributorNotParticipatingImage());
+
+      // Verify AlternateItem and LowestPrice images
+      Assert.Contains(pricingResultsFields.AlternateItemImage, _pricingResultsPage.ReturnAlternateItemImage());
+      Assert.Contains(pricingResultsFields.LowestPriceImage, _pricingResultsPage.ReturnLowestPriceImage());
     }
   }
 }
