@@ -14,17 +14,21 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { using } from 'jasmine-test-cases';
-import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
   let fixture: ComponentFixture<ManageEstimateComponent>;
+  let licenseApi: LicenseApi;
 
   beforeEach(async () => {
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(false);
     const allUserProjects = [
       {
         name: 'Westminster Building',
@@ -99,6 +103,7 @@ describe('ManageEstimateComponent', () => {
         MockModule(NgSelectModule),
       ],
       providers: [
+        { provide: LicenseApi, useValue: licenseApi },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
@@ -2453,6 +2458,34 @@ describe('ManageEstimateComponent', () => {
         expect(translateSpy).toHaveBeenCalledTimes(1);
         expect(result).toEqual(expectedTranslation);
       });
+    });
+
+
+    [
+      { expectedTranslation: 'Trimble Labour/Labour 1', translateKey: "trimbleLaborLabor1",  laborUnit: LaborUnits.TrimbleLabor },
+      { expectedTranslation: 'Labour 2', translateKey: "labor2",  laborUnit: LaborUnits.Labor2 },
+      { expectedTranslation: 'Labour 3', translateKey: "labor3",  laborUnit: LaborUnits.Labor3 },
+    ].forEach((testData) => {
+    it(`should translate ${testData.expectedTranslation}`, () => {
+      licenseApi.getFeatureFlagStatus = () => of(true);
+      const testLaborUnit = testData.laborUnit;
+      const translateService = TestBed.inject(TranslocoService);
+      spyOn(translateService, 'translateObject')
+        .withArgs('mepEstimates.createNewProject' as any)
+        .and.returnValue({ createProject: 'CreateProject' } as any)
+        .withArgs('mepEstimates.estimates.doNotCopy' as any)
+        .and.returnValue({ doNotCopy: 'Do not copy from Estimate' } as any);
+      const translateSpy = spyOn(translateService, 'translate')
+        .withArgs(`mepEstimates.estimates.laborUnitNames.${testData.translateKey}`)
+        .and.returnValue(testData.expectedTranslation);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      const result = component.getTranslatedLabor(testLaborUnit);
+
+      expect(translateSpy).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(testData.expectedTranslation);
+    });
     });
   });
 
