@@ -3,17 +3,20 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
+import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerGridComponent>;
   let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
+  let listManagementApi: ListManagementApi;
 
   beforeEach(async () => {
     trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
@@ -25,6 +28,26 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
+
+    listManagementApi = MockService(ListManagementApi, {
+      loadCustomData: () => EMPTY
+    });
+    listManagementApi.customData$ = of([
+      {
+        id: '21757',
+        topazId: '32742',
+        discountMultiplier: 20,
+        netPrice: 75,
+        customLabor: 6
+      },
+      {
+        id: '242756',
+        topazId: '04757',
+        discountMultiplier: 2,
+        netPrice: 36,
+        customLabor: 1
+      }
+    ]);
 
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
@@ -39,7 +62,10 @@ describe('TrimbleContentExplorerGridComponent', () => {
         }),
         FormsModule,
       ],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' }],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
+        { provide: ListManagementApi, useValue: listManagementApi },
+      ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {
         useValue: trimbleContentExplorerGridColumnDefinition,
@@ -516,5 +542,113 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
+
+    it('should return no data when there are no topaz items from the result', fakeAsync(() => {
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance; component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      component.setSearchResults([]);
+
+      const expectedResult = [];
+      let resultData;
+      gridDataSource.load().then((data) => resultData = data);
+      tick(100);
+
+      expect(resultData).toEqual(expectedResult);
+    }));
+
+    it('should return mapped data correctly', fakeAsync(() => {
+      const listManagementApi = TestBed.inject(ListManagementApi);
+      listManagementApi.customData$ = of([
+        {
+          id: '21757',
+          topazId: '587',
+          discountMultiplier: 20,
+          netPrice: 75,
+          customLabor: 6
+        },
+        {
+          id: '242756',
+          topazId: '04757',
+          discountMultiplier: 2,
+          netPrice: 36,
+          customLabor: 1
+        }
+      ]);
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance; component.config = {
+        gridOptions: createGridOptions({
+          columns: [
+            { dataField: 'id' },
+            { dataField: 'unitPrice' },
+            { dataField: 'discountMultiplier' },
+            { dataField: 'netPrice' },
+            { dataField: 'laborHours' },
+            { dataField: 'customLabor' },
+          ],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      const mockSearchResults = [
+        {
+          'id': '587',
+          'unitPrice': 458,
+          'laborHours': 85,
+        },
+        {
+          'id': '7458',
+          'unitPrice': 758,
+          'laborHours': 62,
+        }
+      ]
+      component.setSearchResults(mockSearchResults);
+
+      const expectedResult = [
+        {
+          id: '587',
+          unitPrice: 458,
+          discountMultiplier: 20,
+          netPrice: 75,
+          laborHours: 85,
+          customLabor: 6
+        },
+        {
+          id: '7458',
+          unitPrice: 758,
+          discountMultiplier: 1,
+          netPrice: 758,
+          laborHours: 62,
+          customLabor: 62
+        }
+      ];
+      let resultData;
+      gridDataSource.load().then((data) => resultData = data);
+      tick(100);
+
+      expect(resultData).toEqual(expectedResult);
+    }))
   });
 });
