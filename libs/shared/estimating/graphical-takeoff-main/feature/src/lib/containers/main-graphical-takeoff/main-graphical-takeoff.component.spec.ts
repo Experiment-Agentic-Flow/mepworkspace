@@ -100,6 +100,8 @@ import { AddImageComponent, CanvasCallbackHandler, CanvasComponent, CanvasLayout
   LinkedViewService, MainGraphicalTakeoffToolbarComponent, NotifyHandlerOptions, QuantityEventData, RenameDrawingComponent, 
   RenameDrawingMenuComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { StateService } from '../../application-services/state.service';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -132,8 +134,17 @@ describe('MainGraphicalTakeoffComponent', () => {
   let symbolPointsFacade: SymbolPointsFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let licenseApi: LicenseApi;
 
   beforeEach(async () => {
+    licenseApi = MockService(LicenseApi, {
+      getFeatureFlagStatus: () => of(false),
+    });
+    
+    toolsProvider = MockService(ToolsProvider);
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
+
     annotationSerializer = MockService(AnnotationSerializer);
    // spyOnAllFunctions(annotationSerializer);
     annotationSerializer.ungroup = jest.fn().mockImplementation((group: AnnotationGroup) => group.annotations || []);
@@ -416,10 +427,11 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: LicenseApi, useValue: licenseApi },
       ],
     }).compileComponents();
-
-    toolsProvider = TestBed.inject(ToolsProvider);
   });
 
   let component: MainGraphicalTakeoffComponent;
