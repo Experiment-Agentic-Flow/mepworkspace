@@ -160,6 +160,7 @@
         "libs/hcui/content-providers/topaz-component/data-access/src/index.ts"
       ],
       "@hcworkspace/hcui/estimate-export/data-access": ["libs/hcui/estimate-export/data-access/src/index.ts"],
+      "@hcworkspace/hcui/estimates/api": ["libs/hcui/estimates/api/src/index.ts"],
       "@hcworkspace/hcui/estimates/data-access": ["libs/hcui/estimates/data-access/src/index.ts"],
       "@hcworkspace/hcui/estimates/feature": ["libs/hcui/estimates/feature/src/index.ts"],
       "@hcworkspace/hcui/estimates/model": ["libs/hcui/estimates/model/src/index.ts"],
@@ -254,6 +255,7 @@
       "@hcworkspace/shared-platform-mep-contacts-ui": ["libs/shared/platform/mep-contacts/ui/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-data-access": ["libs/shared/platform/mep-email/data-access/src/index.ts"],
       "@hcworkspace/shared-platform-mep-email-model": ["libs/shared/platform/mep-email/model/src/index.ts"],
+      "@hcworkspace/shared/application-settings/api": ["libs/shared/application-settings/api/src/index.ts"],
       "@hcworkspace/shared/application-settings/data-access": [
         "libs/shared/application-settings/data-access/src/index.ts"
       ],

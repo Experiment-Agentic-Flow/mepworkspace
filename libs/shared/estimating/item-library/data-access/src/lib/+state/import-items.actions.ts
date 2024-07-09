@@ -18,8 +18,12 @@ export const fileUploadProgressChanged = createAction('[ImportItems] File Upload
 
 export const fileUploadCompleted = createAction('[ImportItems] Upload File Completed');
 
-export const uploadFile = createAction('[ImportItems] Upload File', props<{ url: string }>());
+export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ url: string }>());
 
 export const startImport = createAction('[ImportItems] Start Import', props<{ file: File }>());
 
+export const startImportFailed = createAction('[ImportItems] Start Import Failed');
+
 export const importSignalRHubConnected = createAction('[ImportItems] Import SignalR Hub Connected');
+
+export const retryImport = createAction('[ImportItems] Retry Import');

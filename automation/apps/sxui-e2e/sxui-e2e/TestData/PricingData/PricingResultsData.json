@@ -53,6 +53,8 @@
     "ItemDescriptionDistributorNotParticipating": "Flex / AC-90 / MC Connector Saddle Type",
     "InStockImage": "assets/shared/images/tick.svg",
     "NotInStockImage": "assets/shared/images/close.svg",
-    "DistributorNotParticipatingImage": "assets/shared/images/not-allowed.svg"
+    "DistributorNotParticipatingImage": "assets/shared/images/not-allowed.svg",
+    "AlternateItemImage": "assets/shared/images/alternate-item.svg",
+    "LowestPriceImage": "assets/shared/images/lowest-price.svg"
   }
 ]
