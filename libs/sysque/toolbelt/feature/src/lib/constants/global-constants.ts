@@ -76,8 +76,8 @@ export class GlobalConstants {
   public static SYSTEM_DUPLICATED_SUCCESS = 'systemDuplicatedSuccess';
   public static CATEGORY_RENAMED_SUCCESS = 'categoryRenamedSuccess';
   public static CATEGORY_DELETED_SUCCESS = 'categoryDeletedSuccess';
-  public static PLACECOUPLING_RESPONSE = 'PlaceCouplingResponse';
-  public static CONVERTSYSTEM_RESPONSE = 'ConvertSystemResponse';
+  public static PLACE_COUPLING_RESPONSE = 'PlaceCouplingResponse';
+  public static CONVERT_SYSTEM_RESPONSE = 'ConvertSystemResponse';
   public static CONVERT_OPTION_TITLE = 'convertOptionTitle';
   public static PANEL_LIST = 'panelList';
   public static PROJECT_LIST = 'projectList';
@@ -238,6 +238,7 @@ export class GlobalConstants {
   public static YES = 'Yes';
   public static NO = 'No';
 
+  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
@@ -399,6 +400,8 @@ export class GlobalConstants {
   public static rootPath = 'rootPath';
   public static SelectionExists = 'SelectionExists';
   public static DownloadFitting = 'DownloadFitting';
+  public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
+  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
   public static SetRemoveDefaultFitting = 'SetRemoveDefaultFitting';
   public static EnableDisableFitting = 'EnableDisableFitting';
   public static DeleteItem = 'DeleteItem';
@@ -681,6 +684,7 @@ export class GlobalConstants {
   public static SystemError = 'System option error';
   public static CustomContentDelete = "Can't delete ";
   public static CustomContentTabRequired = 'At least one CustomContent tab is required.;'
+  public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for System Manager
   public static ContainmentKey = 'Containment';
@@ -692,6 +696,32 @@ export class GlobalConstants {
 
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
+
+  //#region Convert Options Dialog
+
+  public static ConvertSystemBody = 'The object data will migrate to:';
+  public static RetainTheExistingObjectData = 'Retain the following existing object data';
+  public static AlertNameConvertSystem = 'Caution1'
+  public static IgnoreMessageForSysQueSession = 'Ignore this message for this SysQue session';
+  public static ServiceTypeNameAndColor = 'Service Type Name and Color';
+  public static ConduitIdNumberAndFilter = 'Conduit ID, Conduit Number, and Conduit Filter';
+  public static ValuesOfSharedProjectParameters = 'Values of shared project parameters';
+  public static FittingsDoNotSupportConvertSystem = 'Some Fittings do not support Convert System functionality.';
+  public static SelectAtLeastOneFabConduit = 'Please Select at least one FabConduit.';
+  public static FabConduitTypeRequired = 'FabConduit Type Required.';
+  public static FabConduitTypeNotAvailable = 'This Fab Conduit Type is not Available.';
+  public static SelectAtLeastOneCableTray = 'Please select at least one CableTray.';
+  public static CableTrayTypeRequired = 'CableTray Type Required.';
+  public static CableTrayTypeNotAvailable = 'This CableTray Type is not Available.';
+  public static CableTraySizeNotFound = 'CableTray Size not found for the Selected System.';
+  public static WarningToAvoidLossOfCustomData = 'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
+  public static PleaseSelectAtLeastOneSystem = 'Please Select at least one System.';
+  public static SelectedStructureDoesNotSupport = 'Selected structure does not support.';
+  public static AlignedCouplingButton = 'Aligned';
+  public static OptimizedCouplingButton = 'Optimized';
+  public static SelectCouplingAlignment = 'Select Coupling Alignment'
+
+  //#endregion
 
   //#region Import System(s) Dialog
 

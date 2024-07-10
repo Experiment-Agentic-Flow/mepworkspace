@@ -108,7 +108,7 @@ export const UpdateRootPathSuccess = createAction(
 
 export const getFittingsListActionSuccess = createAction(
   ToolbeltActionsNames.getFittingsListActionSuccess(),
-  props<{ fittingsList: Item[] }>()
+  props<{ fittingList: Item[] }>()
 );
 
 export const InitializeRootPath = createAction(ToolbeltActionsNames.InitializeRootPath());
@@ -186,16 +186,6 @@ export const updateIsClearance = createAction(
 export const updateIsClearanceSuccess = createAction(
   ToolbeltActionsNames.updateIsClearanceSuccess(),
   props<{ isClearanceUpdated: BooleanObject }>()
-);
-
-export const updateOnlyFitting = createAction(
-  ToolbeltActionsNames.updateOnlyFitting(),
-  props<{ categoryName: string; isChecked: boolean }>()
-);
-
-export const updateOnlyFittingSuccess = createAction(
-  ToolbeltActionsNames.updateOnlyFittingSuccess(),
-  props<{ isOnlyFittingUpdated: string }>()
 );
 
 export const CheckInvalidShortcuts = createAction(
