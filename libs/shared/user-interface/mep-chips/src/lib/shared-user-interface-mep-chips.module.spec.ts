@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SharedUserInterfaceMepChipsModule } from './shared-user-interface-mep-chips.module';
 
 describe('SharedUserInterfaceMepChipsModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SharedUserInterfaceMepChipsModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //
