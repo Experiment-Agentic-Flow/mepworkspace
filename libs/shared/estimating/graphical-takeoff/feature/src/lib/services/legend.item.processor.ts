@@ -6,7 +6,11 @@ import {
   ManualCountTakeoffAnnotation,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor, AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  AnnotationObjectInfo,
+  AnnotationQuantityProcessor,
+  AnnotationsConstants,
+} from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import sortBy from 'lodash/sortBy';
@@ -39,7 +43,11 @@ export class LegendItemProcessor {
   private readonly maxStrokeWidth = 12;
   private readonly styleLineLength = 75;
 
-  constructor(private translocoService: TranslocoService, private annotationQuantity: AnnotationQuantityProcessor) {}
+  constructor(
+    private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationQuantity: AnnotationQuantityProcessor,
+    private translocoService: TranslocoService
+  ) {}
 
   /**
    * Creates an array of legend items based on an array of grouped annotations.
@@ -155,11 +163,13 @@ export class LegendItemProcessor {
    * Takes the annotation's description and attaches it to the legend item.
    */
   private setDescription(currentAnnotation: UngroupedAnnotation, legendItem: LegendItem) {
-    if (!currentAnnotation.description) {
+    const description = this.annotationObjectInfo.isLinked(currentAnnotation)
+      ? currentAnnotation.description
+      : currentAnnotation.customDescription;
+    if (!description) {
       return;
     }
 
-    const description = currentAnnotation.description;
     let maxRowLength = this.lowerCaseRowMax;
     let textChunks = [];
 
@@ -269,7 +279,7 @@ export class LegendItemProcessor {
    */
   private readStyle(annotations: Annotation[]) {
     const styleVoteMap = this.extractStyleVoteMap(annotations);
-    const styleMap: { type: string; style: string }[] = [];
+    const styleMap: { type: string; style: any }[] = [];
 
     styleVoteMap.forEach((voteMapItem) => {
       const sortedStyles = sortBy(voteMapItem.styles, (x) => x.votes);
@@ -352,6 +362,9 @@ export class LegendItemProcessor {
 
         style[propertyName] = annotation[annotationPropertyName];
       });
+
+      // unlinked annotations are transparent
+      style['opacity'] = this.annotationObjectInfo.isLinked(annotation) ? 1 : 0.4;
 
       this.updateVoteMap(voteMap, styleModel.type, style);
     });

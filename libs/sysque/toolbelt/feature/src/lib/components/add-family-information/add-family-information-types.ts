@@ -14,7 +14,6 @@ export interface IFamilyInformationItem extends Item {
   partType: string
   isWall: boolean
   connectorCount: number
-  serviceTypeColor: string
   lineWeight: string
   linePattern: string
   length: string;
@@ -32,7 +31,7 @@ export interface IFamilyInformationItem extends Item {
   pdfLocation: string;
   isUpgradeFieldFabBend: string;
   takeUp: string;
-  extraField: string
+  extraField: string;
   familyCategoryName : string;
   leadOutLength: string;
 }

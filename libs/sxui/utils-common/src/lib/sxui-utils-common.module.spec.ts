@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SxuiUtilsCommonModule } from './sxui-utils-common.module';
 
 describe('SxuiUtilsCommonModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SxuiUtilsCommonModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //

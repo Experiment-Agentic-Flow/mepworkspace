@@ -5,7 +5,7 @@
 import { IManageModePanelFrameFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, from, of } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
@@ -16,7 +16,7 @@ import { SystemStateManager } from '../../../../../utils/src/lib/system-state-ma
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { selectSystemInfo } from '../tool-belt.selector';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
+import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { GlobalConstants } from '../../constants/global-constants';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 
@@ -30,13 +30,15 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   ) {}
 
   public logicToExecuteForCopyCategory(isReplace: boolean): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForCopyCategory, [isReplace]);
   }
 
-  public checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [
-      items,
-    ]);
+  public checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): Observable<boolean> {
+    return from<Promise<boolean>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItemsInDestForCopyCategory, [
+        items,
+      ])
+    );
   }
 
   public getLocalStorageForDuplicateKeyStatus(): boolean {
@@ -48,11 +50,13 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
   }
 
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
+  public checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {
+    return from<Promise<PastedItemsInfo[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items])
+    );
   }
 
   public selectSystemsForDestination(): Observable<SystemInfo[]> {
@@ -95,20 +99,22 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     return this.stateManager.getAddFittingModeState();
   }
 
-  public notifyGetFittingsListAction(systemName: string, categoryName: string): Item[] {
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-      systemName,
-      categoryName,
-    ]);
-    return result as Item[];
+  public notifyGetFittingsListAction(systemName: string, categoryName: string): Observable<Item[]> {
+    return from<Promise<Item[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+        systemName,
+        categoryName,
+      ])
+    );
   }
 
-  public notifyGetCategoryListAction(systemName: string) {
+  public notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]> {
     if (!systemName) {
       return;
     }
-    const result = this.backendService.messageHandler.sendRequest(GlobalConstants.GetCategories, [systemName]);
-    return of(result as TabDescription[]);
+    return from<Promise<TabDescription[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetCategories, [systemName])
+    );
   }
 
   public updateLocalStorage(key: string, value: any) {
@@ -148,11 +154,13 @@ export class ManageModePanelFrameFacade implements IManageModePanelFrameFacade {
     this.stateManager.setManageModeDestinationState(manageModeDestinationState);
   }
 
-  public getFittings(systemName: string, categoryName: string): Item[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-      systemName,
-      categoryName,
-    ]);
+  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
+    return from<Promise<Item[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+        systemName,
+        categoryName,
+      ])
+    );
   }
 
   public selectSystems(): Observable<SystemInfo[]> {

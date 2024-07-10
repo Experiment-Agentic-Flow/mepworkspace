@@ -9,7 +9,7 @@
       </div>
       <div class="mat-row" *ngFor="let circuit of dbcircuit.list">
         <div class="mat-cell">{{ circuit.ways }}</div>
-        <div class="mat-cell">{{ convertPhaseToString(circuit.phase) }}</div>
+        <div class="mat-cell">{{ circuit.isThreePhase ? "Three" : SpecificPhase[circuit.specificPhase] }}</div>
         <div class="mat-cell">{{ circuit.circuitId }}</div>
         <div class="mat-cell">{{ circuit.componentTypeDisplayName }}</div>
       </div>

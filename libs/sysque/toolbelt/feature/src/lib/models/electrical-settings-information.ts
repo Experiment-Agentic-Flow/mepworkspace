@@ -2,16 +2,20 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ElectricalSettingsShortcutInformation } from "./electrical-settings-menu-info";
+import { ElectricalSettingsShortcutInformation } from './electrical-settings-menu-info';
+
+export class ElectricalSettingsObjectInformation {
+  result: ElectricalSettingsInformation;
+}
 
 export class ElectricalSettingsInformation {
-    editDeleteAddFitting: boolean;
-    rotationAngle: string;
-    imageDescription: string;
-    alternateDescription: string;
-    tooltips: boolean;
-    worksharingNotification: boolean;
-    connectSize: string;
-    nominalSize: boolean;
-    menuInfo : ElectricalSettingsShortcutInformation[];
+  editDeleteAddFitting: boolean;
+  rotationAngle: string;
+  imageDescription: string;
+  alternateDescription: string;
+  tooltips: boolean;
+  worksharingNotification: boolean;
+  connectSize: string;
+  nominalSize: boolean;
+  menuInfo: ElectricalSettingsShortcutInformation[];
 }

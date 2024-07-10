@@ -2,8 +2,12 @@
  * Interface for the 'Distributionboard' data
  */
 
-import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority, 
-  SelectionOptions, CorePhase } from "../../../../../common/data-access/src/lib/common.models";
+import {
+  BooleanOptions, NumberOptions,
+  SelectionOptions,
+  ElectricalConnectionType,
+  SpecificPhase
+} from "../../../../../common/data-access/src/lib/common.models";
 
 export interface DistributionBoardEntity {
   currentState?: ViewDistributionBoard | null;
@@ -15,7 +19,7 @@ export interface ViewDistributionBoard {
   name?: string;
   discriminator?: string;
   description?: string;
-  phase?: Phase;
+  connectionType?: ElectricalConnectionType;
   hasNeutral?: boolean;
   function?: string;
   modelNo?: string;
@@ -25,7 +29,7 @@ export interface ViewDistributionBoard {
 }
 
 export interface DistributionBoardOptions {
-  phase?: SelectionOptions<Phase>;
+  connectionType?: SelectionOptions<ElectricalConnectionType>;
   noOfWays?: NumberOptions;
   diversity?: DiversityOptions;
   circuits?: Circuit[];
@@ -35,22 +39,23 @@ export interface Diversity {
   diversityMode?: DiversityMode;
   lockManualDiversity?: boolean;
   lockDefinedLoads?: boolean;
-  boardDiversities?: DiversityDictionary;
+  diversityBreakdownByPhase?: DiversityBreakdownByPhase;
   demandThreshold?: DemandThreshold;
   voltageDropReserveInPercent?: number;
 }
 
 export interface Circuit {
   ways?: number;
-  phase?: CorePhase;
+  specificPhase?: SpecificPhase;
   circuitId?: string;
   id?: string;
   componentTypeDisplayName?: string;
+  isThreePhase?: boolean;
 }
 
 export interface DiversityOptions {
   diversityMode?: SelectionOptions<DiversityMode>;
-  boardDiversities?: DiversityOptionsDictionary;
+  diversityBreakdownByPhase?: DiversityBreakdownByPhaseOptions;
   demandThreshold?: DemandThresholdOptions;
   voltageDropReserveInPercent?: NumberOptions;
   supplySecondaryV1Actual?: number;
@@ -75,22 +80,26 @@ export interface BoardDiversityOptions {
   thirdHarmonic?: NumberOptions;
 }
 
-export interface DemandThreshold{
+export interface DemandThreshold {
   localDemandThreshold?: number;
   globalDemandThreshold?: number;
   useGlobalWarningThreshold?: boolean;
 }
 
-export interface DemandThresholdOptions{
+export interface DemandThresholdOptions {
   localDemandThreshold?: NumberOptions;
   globalDemandThreshold?: NumberOptions;
   useGlobalWarningThreshold?: BooleanOptions;
 }
 
-type DiversityDictionary = {
-  [key: string]: BoardDiversity;
+export interface DiversityBreakdownByPhase {
+  threePhaseOrSinglePhaseA?: BoardDiversity;
+  singlePhaseB?: BoardDiversity;
+  singlePhaseC?: BoardDiversity;
 }
 
-type DiversityOptionsDictionary = {
-  [key: string]: BoardDiversityOptions;
+export interface DiversityBreakdownByPhaseOptions {
+  threePhaseOrSinglePhaseA?: BoardDiversityOptions;
+  singlePhaseB?: BoardDiversityOptions;
+  singlePhaseC?: BoardDiversityOptions;
 }

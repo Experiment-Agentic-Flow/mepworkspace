@@ -133,12 +133,9 @@ describe('ProjectDataFacade', () => {
 
   it('should change dialog dimensions', () => {
     const height = 500;
-    const mockResponse = 'mock response';
-    jest.spyOn(projectDataServiceMock, 'changeDialogDimensions').mockReturnValue(of(mockResponse));
+    jest.spyOn(projectDataServiceMock, 'changeDialogDimensions');
 
-    facade.changeDialogDimensions(height).subscribe((response) => {
-      expect(response).toEqual(mockResponse);
-    });
+    facade.changeDialogDimensions(height);
 
     expect(projectDataServiceMock.changeDialogDimensions).toHaveBeenCalledWith(height);
   });
@@ -304,7 +301,6 @@ describe('ProjectDataFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
