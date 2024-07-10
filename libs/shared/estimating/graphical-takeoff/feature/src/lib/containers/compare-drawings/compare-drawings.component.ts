@@ -17,6 +17,7 @@ import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -57,7 +58,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     public snackbarService: DrawingCompareSnackbarService,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private drawingsApi: DrawingsApi
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
@@ -306,7 +308,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   }
 
   onRealignDrawingOverlay() {
-    this.stateService.drawingOverlays$.pipe(take(1),).subscribe(async (drawingOverlays) => {
+    this.stateService.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
       const existingOverlay = drawingOverlays.find((overlay) => {
         return (
           overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
@@ -321,8 +323,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           revisedDrawingMatrix: this.currentMatrix,
         };
 
-        this.stateService.realignDrawingOverlay(realignedOverlay);
-        this.stateService.drawingsRealigned$.pipe(take(2),).subscribe((drawingsRealigned) => {
+        this.drawingsApi.realignDrawingOverlay(realignedOverlay);
+        this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {
           if(drawingsRealigned) {
             this.deactivateDrawingCompareMode(null);
           }

@@ -63,7 +63,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
   isDrawingsLoaded$ = this.drawingsFacade.loaded$;
-  drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
@@ -112,7 +111,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  realignDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.realignDrawingOverlay(overlay);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);

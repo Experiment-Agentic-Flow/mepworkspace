@@ -20,6 +20,7 @@ import { DrawingsService } from '../services/drawings.service';
 export class DrawingsApiService implements DrawingsApi {
   readonly allActiveDrawings$: Observable<Drawing[]>;
   readonly drawingOverlays$: Observable<DrawingOverlay[]>;
+  readonly drawingsRealigned$: Observable<boolean>;
   readonly selectedDrawing$: Observable<Drawing>;
   readonly selectedEstimateId$: Observable<string>;
 
@@ -30,6 +31,7 @@ export class DrawingsApiService implements DrawingsApi {
   ) {
     this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+    this.drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.selectedEstimateId$ = this.estimatesApi.selectedEstimateId$;
   }
@@ -44,13 +46,17 @@ export class DrawingsApiService implements DrawingsApi {
 
   getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
-  }  
+  }
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
-  }  
+  }
+
+  realignDrawingOverlay(drawingOverlay: DrawingOverlay) {
+    this.drawingsFacade.realignDrawingOverlay(drawingOverlay);
+  }
 
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
-  }  
+  }
 }

@@ -6,7 +6,7 @@ import { MockService } from 'ng-mocks';
 import { DrawingsService } from '../services/drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsFacade } from '../+state/drawings.facade';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingsApiService', () => {
   let actions$: ReplaySubject<any>;
@@ -65,6 +65,30 @@ describe('DrawingsApiService', () => {
 
       expect(drawingExists).toBeTruthy();
       expect(drawingService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');
+    });
+  });
+
+  describe('drawingsRealigned$', () => {
+    it('should return whether the drawings overlay have been realigned', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.drawingsRealigned$ = of(true);
+      const subject = TestBed.inject(DrawingsApiService);
+      let resultDrawingsRealigned = false;
+      subject.drawingsRealigned$.subscribe((drawingsRealigned) => (resultDrawingsRealigned = drawingsRealigned));
+
+      expect(resultDrawingsRealigned).toEqual(true);
+    });
+  });
+
+  describe('realignDrawingOverlay', () => {
+    it('should call drawingsFacade with drawing overlay', () => {
+      const drawingOverlay = { id: '1' } as DrawingOverlay;
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const realignDrawingOverlaySpy = spyOn(drawingsFacade, 'realignDrawingOverlay');
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.realignDrawingOverlay(drawingOverlay);
+
+      expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(drawingOverlay);
     });
   });
 });

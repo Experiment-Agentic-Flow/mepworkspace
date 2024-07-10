@@ -578,7 +578,11 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType<RealignDrawingOverlay>(DrawingsActionTypes.RealignDrawingOverlay),
       switchMap((action) => {
-        return this.drawingService.realignDrawingOverlay(action.overlay.initialDrawingMatrix, action.overlay.revisedDrawingMatrix, action.overlay.id).pipe(
+        return this.drawingService.realignDrawingOverlay(
+          action.overlay.initialDrawingMatrix,
+          action.overlay.revisedDrawingMatrix,
+          action.overlay.id
+        ).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
             return new RealignDrawingOverlaySuccess(data);
