@@ -22,6 +22,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TakeoffAssembliesFeatureStateServiceInterface as StateService} from '../../application-services/state.service';
 import { cloneDeep } from 'lodash';
 
+enum AssemblyItemDeleteDisableReason {
+  NoItemSelected,
+  NotEnoughItems,
+  LastNonAbsoluteItem,
+  LastItemOfItsType,  
+};
+
 @Component({
   selector: 'mep-assembly-items',
   templateUrl: './assembly-items-grid.component.html',
@@ -58,11 +65,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   };
 
   defaultAllowedBaseValues: CalculationBaseTypeCombination = CalculationBaseTypeCombination.All;
-
-  callCount = 0;
-  callCount_onCellPrepared = 0;
-  callCount_onEditingStart = 0;
-  callCount_disableCellEditor = 0;
 
   constructor(
     private stateService: StateService,
@@ -115,8 +117,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         items, 
         assemblyType,
       ]) => {
-        console.log('assemblyItems$', 'callCount', this.callCount++,'assemblyType', assemblyType);
-
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items, assemblyType);
 
@@ -133,8 +133,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
         assemblyType, 
         items,
       ]) => {
-        console.log('isMeasureLinked$', 'callCount', this.callCount++, 'isMeasureLinked', isMeasureLinked, 'assemblyType', assemblyType);
-
         this.isLinked = isMeasureLinked;
         this.initFromAssemblyType(assemblyType);
         this.initFromAssemblyItems(items, assemblyType);
@@ -235,12 +233,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   disableCellEditor(dataField: string, rowIndex: number, rowData: any): boolean {
-    console.log('disableCellEditor', 'callCount_disableCellEditor', this.callCount_disableCellEditor++, 'rowIndex', rowIndex);
-
     if (dataField === 'calculationBase') {
       return rowData['isCalculationBaseDisabled'] === true;
     }
-
     return false;
   }
 
@@ -283,28 +278,20 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
-    console.log('onSelectionChanged', 'e', e);
-
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 
   onLookupBaseValues(options: { data?: any; key?: any }) : CalculationBaseTypeCombination {
-    console.log('onLookupBaseValues', 'data', options.data);
-    console.log('onLookupBaseValues', 'data', options.key);
-
     if (options.key && (options.key.assemblyItemId === this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem)) {
       // If this is the last remaining length or count item,
       // we need to disallow the user from changing the calculation base to Absolute 
       return CalculationBaseTypeCombination.CountAndLength;
     }
-
     return this.defaultAllowedBaseValues;
   }
 
   //Set the styling of the frequency cell when the assembly is changed/opened
   onCellPrepared(event) {
-    console.log('onCellPrepared', 'callCount_onCellPrepared', this.callCount_onCellPrepared++, 'event', event);
-
     if (event.rowType === 'data' && event.column.dataField === 'calculationBase') {
       if (event.data.isCalculationBaseDisabled === true) {
         event.cellElement.classList.add('read-only-cell');
@@ -324,8 +311,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   //Prevent the user from editing the frequency cell when the calculation base is Absolute
   onEditingStart(event) {
-    console.log('onEditingStart', 'callCount_onEditingStart', this.callCount_onEditingStart++);
-
     if (event.data.calculationBase === CalculationBaseType.Absolute && event.column.dataField === 'frequency') {
       event.cancel = true;
     }
@@ -335,17 +320,26 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     return (this.mepGrid?.dxGrid?.dataSource ?? []) as AssemblyItem[];
   }
 
-  private cannotDeleteLastAssemblyItemOfType(assemblyItem: AssemblyItem): boolean {
-    if (this.measureIsNotEditable()) {
-      // We should not allow the user to remove the last Count or the last Length item
-      return assemblyItem['isCalculationBaseDisabled'];
-    } else {
-      // We should not allow the user to remove the last Count or Length item
-      if (assemblyItem.assemblyItemId === this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem) {
-        return true;
-      }
+  private canDeleteLastAssemblyItemOfType(assemblyItem: AssemblyItem, numberOfItems: number): {itemCanBeDeleted: boolean, reason?: AssemblyItemDeleteDisableReason} {
+    if (!assemblyItem) {
+      return {itemCanBeDeleted: false, reason: AssemblyItemDeleteDisableReason.NoItemSelected};
     }
-    return false;
+
+    if (numberOfItems < 2) {
+      return {itemCanBeDeleted: false, reason: AssemblyItemDeleteDisableReason.NotEnoughItems};
+    }
+
+    if (assemblyItem.assemblyItemId === this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem) {
+      // We should not allow the user to remove the last Count or Length item
+      return {itemCanBeDeleted: false, reason: AssemblyItemDeleteDisableReason.LastNonAbsoluteItem};
+    }
+
+    if (this.measureIsNotEditable() && assemblyItem['isCalculationBaseDisabled'] === true) {
+      // We should not allow the user to remove the last Count or the last Length item
+      return {itemCanBeDeleted: false, reason: AssemblyItemDeleteDisableReason.LastItemOfItsType};
+    }
+
+    return {itemCanBeDeleted: true};
   }
 
   configureDeleteTooltipText() {
@@ -353,8 +347,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       takeUntil(this.unsubscribe$),
       distinctUntilChanged(),
       map((row) => {
-        console.log('this.deleteTooltipText$ = this.selectedRow$', 'row', row);
-
         const allItems = this.getAllAssemblyItems();
         const key = this.getItemDeleteTooltipKey(row, allItems);
         return this.translocoService.translate(key);
@@ -364,16 +356,24 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   getItemDeleteTooltipKey(row: AssemblyItem, allItems: AssemblyItem[]): string {
     let tooltipTextKey: string;
-    if (row) {
-      if (allItems.length < 2) {
-        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty';
-      } else if (this.cannotDeleteLastAssemblyItemOfType(row)) {
-        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems'; // TODOSS incorrect message
-      } else {
-        tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip';
+    const canDelete = this.canDeleteLastAssemblyItemOfType(row, allItems.length);
+    if (canDelete.itemCanBeDeleted === false) {
+      switch (canDelete.reason) {
+        case AssemblyItemDeleteDisableReason.NoItemSelected:
+          tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.selectRowToDelete';
+          break;
+        case AssemblyItemDeleteDisableReason.NotEnoughItems:
+          tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyItemListCannotBeEmpty';
+          break;
+        case AssemblyItemDeleteDisableReason.LastNonAbsoluteItem:
+          tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyMustNotContainOnlyAbsoluteItems';
+          break;
+        case AssemblyItemDeleteDisableReason.LastItemOfItsType:
+          tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.assemblyMustContainCountAndLengthItems';
+          break;
       }
     } else {
-      tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.selectRowToDelete';
+      tooltipTextKey = 'assembliesTakeoffFeature.assemblyItems.deleteButtonTooltip';
     }
 
     return tooltipTextKey;
@@ -383,9 +383,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.deleteIsDisabled$ = this.selectedRow$.pipe(
       takeUntil(this.unsubscribe$),
       distinctUntilChanged(),
-      map((row) => {
-        console.log('this.deleteIsDisabled$ = this.selectedRow$', 'row', row);
-        
+      map((row) => {        
         const allItems = this.getAllAssemblyItems();
         return this.getItemDeleteIsDisabled(row, allItems);
       })
@@ -393,16 +391,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   getItemDeleteIsDisabled(row: AssemblyItem, allItems: AssemblyItem[]): boolean {
-    let isDisabled = false;
-    if (row) {
-      if (allItems.length < 2) {
-        isDisabled = true;
-      } else if (this.cannotDeleteLastAssemblyItemOfType(row)) {
-        isDisabled = true;
-      }
-    } else {
-      isDisabled = true;
-    }
+    const isDisabled = this.canDeleteLastAssemblyItemOfType(row, allItems.length).itemCanBeDeleted === false;
 
     return isDisabled;
   }

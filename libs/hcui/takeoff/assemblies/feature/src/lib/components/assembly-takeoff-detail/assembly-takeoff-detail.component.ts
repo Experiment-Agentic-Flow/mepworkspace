@@ -132,7 +132,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((activeTakeoff) => {
-        console.log('takeoffMeasureFacade.activeTakeoff$ - count', activeTakeoff.count);
         this.assemblyFacade.countChanged(activeTakeoff.count);
       });
 
@@ -143,7 +142,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((activeTakeoff) => {
-        console.log('takeoffMeasureFacade.activeTakeoff$ - length', activeTakeoff.length);
         this.assemblyFacade.lengthChanged(activeTakeoff.length);
       });
 
