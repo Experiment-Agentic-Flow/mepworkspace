@@ -207,20 +207,20 @@ describe('WbsEffects', () => {
       };
       const serviceSpy = spyOn(wbsServiceStub, 'createForest').and.returnValue(of(treeResponse));
       spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
-  
+
       const workBreakdownTree = { treeId: 'WorkBreakdownId', treeName: 'Work Breakdown' };
       const secondTree = { treeId: 'testTree2', treeName: 'Tree 2' };
       const thirdTree = { treeId: 'testTree3', treeName: 'Tree 3' };
-      
+
       actions$ = hot('a', {
         a: WbsActions.createCustomerWbsForest({
           customerId: 'testForestId',
           referenceTreeIdNameList: [workBreakdownTree, secondTree, thirdTree],
         }),
       });
-  
+
       const effects = TestBed.inject(WbsEffects);
-  
+
       expect(effects.createCustomerForest$).toBeObservable(
         hot('(a)', {
           a: WbsActions.createCustomerForestWbsSuccess({
@@ -229,7 +229,7 @@ describe('WbsEffects', () => {
           }),
         })
       );
-  
+
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
   });
@@ -655,43 +655,80 @@ describe('WbsEffects', () => {
 
   describe('createNode$', () => {
     using
-      .cases([false], [undefined])
+      .cases([false], [undefined], [null])
       .it('should return createNodeSuccess action with the node payload when result response is OK', (isDeleted) => {
+        const customerForestId = 'Mep_customer_forest';
+        const treeId = 'treeId1';
         const wbsNode: WbsNode = <WbsNode>{
-          forestId: 'forestId',
-          treeId: 'treeId',
+          forestId: customerForestId,
+          treeId: treeId,
           id: null,
           nodeName: 'nodeName',
-          deleted: false,
+          deleted: isDeleted,
         };
         const nodeId = '1235-5467';
-        const serviceResponse: TC.ServiceResponse<NodeResponse> = <any>{
-          data: {
-            forestId: wbsNode.forestId,
-            treeId: wbsNode.treeId,
-            name: wbsNode.nodeName,
-            id: nodeId,
-            deleted: isDeleted,
-          },
-          response: <any>{ ok: true, status: 200, statusText: 'OK' },
-        };
+        const expectedServiceNode = wbsNode;
+        expectedServiceNode.id = nodeId;
 
-        const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-        const createNodeSpy = spyOn(wbsOrganizerService, 'createNode').and.returnValue(of(serviceResponse));
+        const serviceResponse: WbsNode[] = [wbsNode];
+
+        const wbsService = TestBed.inject(WbsService);
+        const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(serviceResponse));
 
         actions$ = hot('a', { a: WbsActions.createNode({ node: wbsNode }) });
 
         effects = TestBed.inject(WbsEffects);
-
-        const expectedNode = wbsNode;
-        expectedNode.id = nodeId;
+        const expectedNode: WbsNode = <WbsNode>{
+          forestId: customerForestId,
+          treeId: treeId,
+          id: nodeId,
+          nodeName: 'nodeName',
+          deleted: false,
+        };
 
         expect(effects.createNode$).toBeObservable(
           hot('a', { a: WbsActions.createNodeSuccess({ node: expectedNode }) })
         );
 
-        expect(createNodeSpy).toHaveBeenCalledTimes(1);
+        const expectedWbsTagsForUpdate: WbsNode[] = [expectedServiceNode];
+        expect(updateWbsTagsSpy).toHaveBeenCalledWith(expectedWbsTagsForUpdate, customerForestId, treeId);
       });
+
+    it('should show a toaster and log it to console when service response is OK and no nodes', () => {
+      const customerForestId = 'Mep_customer_forest';
+      const treeId = 'treeId1';
+      const wbsNode: WbsNode = <WbsNode>{
+        forestId: customerForestId,
+        treeId: treeId,
+        id: null,
+        nodeName: 'nodeName',
+        deleted: false,
+      };
+      const nodeId = '1235-5467';
+      const expectedNode = wbsNode;
+      expectedNode.id = nodeId;
+
+      const serviceResponse: WbsNode[] = [];
+
+      const wbsService = TestBed.inject(WbsService);
+      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(of(serviceResponse));
+
+      const toasterService = TestBed.inject(ToastService);
+      const toasterServiceSpy = spyOn(toasterService, 'error');
+
+      actions$ = hot('a', { a: WbsActions.createNode({ node: wbsNode }) });
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const fakeError = 'Failed to add tag';
+      spyOn(translocoService, 'translate').and.returnValue(fakeError);
+
+      effects = TestBed.inject(WbsEffects);
+
+      expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
+
+      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+    });
 
     it('should show a toaster and log it to console when service response is not OK', () => {
       const serviceResponse: TC.ServiceResponse<NodeResponse> = <any>{
@@ -699,8 +736,9 @@ describe('WbsEffects', () => {
         response: <any>{ ok: false, status: 500, statusText: 'error' },
       };
 
-      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-      const createNodeSpy = spyOn(wbsOrganizerService, 'createNode').and.returnValue(of(serviceResponse));
+      const wbsService = TestBed.inject(WbsService);
+      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(throwError(serviceResponse));
+
       const toasterService = TestBed.inject(ToastService);
       const toasterServiceSpy = spyOn(toasterService, 'error');
 
@@ -714,13 +752,13 @@ describe('WbsEffects', () => {
 
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
-      expect(createNodeSpy).toHaveBeenCalledTimes(1);
+      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
 
     it('should show a toaster and log it to console when service throws an Error', () => {
-      const wbsOrganizerService = TestBed.inject(WbsOrganizerService);
-      const createNodeSpy = spyOn(wbsOrganizerService, 'createNode').and.returnValue(throwError({ error: 400 }));
+      const wbsService = TestBed.inject(WbsService);
+      const updateWbsTagsSpy = spyOn(wbsService, 'updateWbsTags').and.returnValue(throwError({ error: 400 }));
       const toasterService = TestBed.inject(ToastService);
       const toasterServiceSpy = spyOn(toasterService, 'error');
 
@@ -734,7 +772,7 @@ describe('WbsEffects', () => {
 
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
-      expect(createNodeSpy).toHaveBeenCalledTimes(1);
+      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
   });
