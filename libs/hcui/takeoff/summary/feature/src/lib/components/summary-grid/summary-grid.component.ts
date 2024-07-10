@@ -734,7 +734,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         }
     } else if (options.gridCell.rowType === 'totalFooter' && options.excelCell.value && options.gridCell.value) {
         options.excelCell.value = options.gridCell.value;
-        options.excelCell.numFmt = '0.00';
+        options.excelCell.numFmt = options.gridCell.column.dataField === 'laborTotal' ? '0.000' : '0.00';
     } else if (options.gridCell.rowType === 'group') {
       switch (options.gridCell.column.dataField) {
         case 'drawingId':
