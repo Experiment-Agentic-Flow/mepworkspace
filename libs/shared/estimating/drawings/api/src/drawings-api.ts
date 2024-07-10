@@ -16,6 +16,11 @@ export abstract class DrawingsApi {
   drawingOverlays$: Observable<DrawingOverlay[]>;
 
   /**
+   * Represents if drawings have been realigned
+   */
+  drawingsRealigned$: Observable<boolean>;
+
+  /**
    * Current active drawing for the currently selected estimate
    */
   selectedDrawing$: Observable<Drawing | undefined>;
@@ -41,7 +46,12 @@ export abstract class DrawingsApi {
   abstract deleteDrawingOverlay(drawingOverlayId: string);
 
   /**
+   * Realign the drawing overlay
+   */
+    abstract realignDrawingOverlay(drawingOverlay: DrawingOverlay);
+
+  /**
    * Update the specified overlay
    */
-  abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay);  
+  abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay);
 }
