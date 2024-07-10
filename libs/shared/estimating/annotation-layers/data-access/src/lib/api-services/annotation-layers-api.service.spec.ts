@@ -23,8 +23,8 @@ describe('AutoRenameApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('allActiveDrawings$', () => {
-    it('should provide all drawings for the current estimate', () => {
+  describe('layers$', () => {
+    it('should provide all layers', () => {
       const layers = [{ id: '1' }, { id: '2' }] as LayerNode[];
       const layersFacade = TestBed.inject(LayersFacade);
       layersFacade.layers$ = of(layers);

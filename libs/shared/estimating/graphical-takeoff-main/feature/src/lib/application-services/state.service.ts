@@ -9,13 +9,11 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>;
-  abstract selectedEstimateId$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract userId$: Observable<string>;
   abstract currentDrawingScale$: Observable<any>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentAdderOrElevationValue$: Observable<number>;
-  abstract selectedEstimate$: Observable<Estimate>;
   abstract activeDrawingScale$: Observable<Scale>;
 
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
