@@ -382,8 +382,11 @@ export interface Ocpd {
     // The details of the protective device.
     protectiveDevice: ProtectiveDevice | null;
 
-    // Specifies whether or not the OCPD is mandatory.
-    isOcpdMandatory: boolean;
+    // Specifies whether the OCPD is mandatory.
+    isMandatory: boolean;
+
+    // Specifies whether the OCPD has RCD.
+    hasRcd: boolean;
 }
 
 // Data about a device.
@@ -419,7 +422,7 @@ export interface ProtectiveDeviceType {
     pdKey: PDKey | null;
 
     // The circuit protection device type.
-    CircuitProtectionDeviceType: CircuitProtectionDeviceType | null;
+    circuitProtectionDeviceType: CircuitProtectionDeviceType | null;
 }
 
 // The protective device key.
@@ -449,3 +452,60 @@ export enum CircuitProtectionDeviceType {
     AddOnAfdd,
 }
 export const externalAuthenticationConstant = 'externalAuthentication';
+
+// Id for the device data.
+export interface DeviceDataId {
+    // Manufacturer.
+    manufacturer: string | null;
+
+    // Family.
+    family: string | null;
+
+    // Type.
+    type: string | null;
+
+    // Protection.
+    protection: string | null;
+}
+
+// Navigation service actions.
+export enum NavigationServiceAction {
+    // No action.
+    NoAction,
+
+    // The cancel action.
+    Cancel,
+
+    // The select action.
+    Select
+}
+
+// A use case for the device being selected, this is used to pre-restrict the devices.
+export interface DeviceUseCase {
+    // The voltage level.
+    voltageLevel: VoltageLevel | null;
+
+    // The type of device.
+    deviceType: DeviceType | null;
+}
+
+// The type of device
+export enum DeviceType {
+    // An overcurrent protective device.
+    Ocpd,
+
+    // A residual current device.
+    Rcd,
+
+    // An arc fault detection device.
+    Afdd
+}
+
+// The voltage level.
+export enum VoltageLevel {
+    // The device is for low voltage
+    LowVoltage,
+
+    // The device is for high voltage
+    HighVoltage
+}

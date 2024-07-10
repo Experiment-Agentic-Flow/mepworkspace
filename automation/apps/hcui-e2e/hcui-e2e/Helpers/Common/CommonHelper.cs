@@ -285,8 +285,10 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
     {
       _auditTrailPage.ClickAuditTrailLink();
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void CommonStepsToContextMenuCommit()

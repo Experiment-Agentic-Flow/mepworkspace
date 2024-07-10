@@ -8,7 +8,6 @@
         mepClearButton
         formControlName="assemblyName"
         class="theme-input input-with-clear"
-        (keyup)="onChangeAssemblyName(assemblyName.value)"
         [placeholder]="t('namePlaceholder')"
         [maxlength]="maxDescriptionLenght"
         (clearButtonClicked)="onChangeAssemblyName('')"
@@ -17,13 +16,16 @@
   </div>
 
   <div class="assembly-grid-container fx-flex">
-    @if(assemblyItemsEnhancements) {
-    <mep-assembly-details-grid-new #assemblyGrid
-      (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details-grid-new>
-    }
-    @else {
-    <mep-assembly-details-grid #assemblyGrid
-      (validateAssembly)="onValidateAssembly($event)"></mep-assembly-details-grid>
+    @if (assemblyItemsEnhancements) {
+      <mep-assembly-details-grid-new
+        #assemblyGrid
+        (validateAssembly)="onValidateAssembly($event)"
+      ></mep-assembly-details-grid-new>
+    } @else {
+      <mep-assembly-details-grid
+        #assemblyGrid
+        (validateAssembly)="onValidateAssembly($event)"
+      ></mep-assembly-details-grid>
     }
   </div>
   <mep-assembly-price-labor></mep-assembly-price-labor>

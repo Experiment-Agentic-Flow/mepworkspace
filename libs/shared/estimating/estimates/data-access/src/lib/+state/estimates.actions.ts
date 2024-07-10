@@ -1,12 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import {
-  Estimate,
-  EstimateInfo,
-  EstimateWithCustomerId,
-  LaborUnits,
-  MeasurementSystem,
-  SubJob,
-} from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateInfo, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -83,8 +75,3 @@ export const setNextSubJob = createAction(
 export const selectSubJob = createAction('[Estimates] Select Sub Job', props<{ subJob: SubJob }>());
 
 export const clearSelectedSubJob = createAction('[Estimates] Clear Selected Sub Job');
-
-export const updateMeasurementAndIndustry = createAction(
-  '[Estimates] Update Measurement And Industry',
-  props<{ estimateId: string; systemOfMeasurement: MeasurementSystem; industry: DiscriminatorIndustry }>()
-);

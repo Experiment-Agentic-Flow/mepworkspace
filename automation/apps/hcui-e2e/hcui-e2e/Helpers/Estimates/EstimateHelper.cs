@@ -269,6 +269,8 @@ namespace hcui_e2e.Helpers.Estimates
       _waitHelper.PowerNap("large");
       _estimatesPage.IsEstimatesPageVisible();
       _estimatesPage.IsCreateEstimateButtonDisplayed();
+      _estimatesPage.WaitUntilEstimateNameVisible();
+      _estimatesPage.WaitUntilEstimateIdVisible();
       _assertHelper.AssertEstimateGrid(estimateData, 0);
     }
 

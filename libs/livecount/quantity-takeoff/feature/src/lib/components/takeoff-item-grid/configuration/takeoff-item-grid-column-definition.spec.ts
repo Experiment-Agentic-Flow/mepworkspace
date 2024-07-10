@@ -71,7 +71,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
       {
         propertyName: 'documentName',
         expected: {
-          dataField: 'instanceId',
+          dataField: 'jobModelId',
           name: 'documentName',
           dataType: 'string',
           filterOperations: ['contains'],
@@ -145,7 +145,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
         ];
       };
       const result = columnDefinition.documentNameFilterExpression('Document 1');
-      expect(result).toEqual([['instanceId', '=', '1-1'], 'or', ['instanceId', '=', '1-2']]);
+      expect(result).toEqual([['jobModelId', '=', '1-1'], 'or', ['jobModelId', '=', '1-2']]);
     });
   });
 });

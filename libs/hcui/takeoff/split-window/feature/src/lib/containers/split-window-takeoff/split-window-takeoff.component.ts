@@ -9,6 +9,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -33,13 +34,14 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     private router: Router,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateTakeoffApi: EstimateTakeoffApi,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
   ngOnInit(): void {
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
+    combineLatest([this.stateService.selectedEstimateId$, this.authenticateApi.userId$])
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
         this.selectedEstimateId = selectedEstimateId;
@@ -122,7 +124,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
-    this.unsubscribe$.next(); //should be before combinePrimaryDrawing to avoid isPrimaryDrawingDetached$ to emit and navigate again to graphical-takeoff
+    this.unsubscribe$.next(); //should be before combineWindowDrawing to avoid isPrimaryDrawingDetached$ to emit and navigate again to graphical-takeoff
     this.splitWindowDrawingFacade.combineWindowDrawing();
   }
 }

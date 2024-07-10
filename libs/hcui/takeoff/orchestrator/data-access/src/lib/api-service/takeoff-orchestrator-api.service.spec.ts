@@ -10,7 +10,6 @@ describe('TakeoffOrchestratorApiService', () => {
       createTakeoffHubConnection: () => {},
       disconnectTakeoffHub: () => {},
     });
-    spyOnAllFunctions(takeoffOrchestratorFacade);
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
@@ -22,16 +21,22 @@ describe('TakeoffOrchestratorApiService', () => {
   describe('createTakeoffHubConnection', () => {
     it('should create a takeoff hub connection', () => {
       const api = TestBed.inject(TakeoffOrchestratorApiService);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      const takeoffOrchestratorFacadeSpy = jest.spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
       api.createTakeoffHubConnection('1', '1');
-      expect(takeoffOrchestratorFacade.createTakeoffHubConnection).toHaveBeenCalled();
+
+      expect(takeoffOrchestratorFacadeSpy).toHaveBeenCalled();
     });
   });
 
   describe('disconnectTakeoffHub', () => {
     it('should disconnect a takeoff hub connection', () => {
       const api = TestBed.inject(TakeoffOrchestratorApiService);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      const takeoffOrchestratorFacadeSpy = jest.spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
       api.disconnectTakeoffHub('1', '1');
-      expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalled();
+
+      expect(takeoffOrchestratorFacadeSpy).toHaveBeenCalled();
     });
   });
 });

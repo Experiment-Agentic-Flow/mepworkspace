@@ -204,22 +204,23 @@ describe('AppShellFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeRootPath());
   });
 
-  it('should call backendService.downloadMissingFamilies and return the result', () => {
-    const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(true);
-
-    const result = facade.downloadMissingFamilies();
-
-    expect(spy).toHaveBeenCalled();
-    expect(result).toBe(true);
+  it('should call backendService.downloadMissingFamilies and return the result', (done) => {
+    const spy = jest.spyOn(facade, 'downloadMissingFamilies').mockReturnValue(of(true));
+    facade.downloadMissingFamilies().subscribe(result => {
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(true);
+      done();
+    });
   });
 
-  it('should call backendService.checkIfMissingFamilies and return the result', () => {
-    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(DownloadFamiliesReturnCodes.Download);
-
-    const result = facade.checkIfMissingFamilies();
-
-    expect(spy).toHaveBeenCalled();
-    expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+  it('should call backendService.checkIfMissingFamilies and return the result', (done) => {
+    const spy = jest.spyOn(facade, 'checkIfMissingFamilies').mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+  
+    facade.checkIfMissingFamilies().subscribe(result => {
+      expect(spy).toHaveBeenCalled();
+      expect(result).toBe(DownloadFamiliesReturnCodes.Download);
+      done();
+    });
   });
 
   it('should update storage on updateStorage call', () => {

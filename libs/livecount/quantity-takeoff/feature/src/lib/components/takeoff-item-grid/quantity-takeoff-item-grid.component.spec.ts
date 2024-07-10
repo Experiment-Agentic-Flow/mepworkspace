@@ -7,7 +7,11 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -180,7 +184,7 @@ describe('TakeoffItemGridComponent', () => {
     });
 
     takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
-      dataField: 'instanceId',
+      dataField: 'jobModelId',
       name: 'documentName',
       dataType: 'string',
       filterOperations: ['contains'],
@@ -197,6 +201,7 @@ describe('TakeoffItemGridComponent', () => {
           beginCustomLoading: jasmine.createSpy('beginCustomLoading'),
           endCustomLoading: jasmine.createSpy('endCustomLoading'),
         }),
+        deselectAll: jasmine.createSpy('deselectAll'),
         columnOption: jasmine.createSpy('columnOption').and.returnValue({
           columns: [
             {
@@ -301,7 +306,7 @@ describe('TakeoffItemGridComponent', () => {
       );
       expect(component.gridOptions.columns[3]).toEqual(
         jasmine.objectContaining({
-          dataField: 'instanceId',
+          dataField: 'jobModelId',
           name: 'documentName',
           dataType: 'string',
           filterOperations: ['contains'],
@@ -314,6 +319,7 @@ describe('TakeoffItemGridComponent', () => {
   describe('onGridRowSelectionChange', () => {
     it('should updated the selected row data on change', () => {
       createComponent();
+      component.isRowSelected = true;
       fixture.detectChanges();
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -325,7 +331,7 @@ describe('TakeoffItemGridComponent', () => {
         origin: OriginType.manual,
         estimateId: '1',
       };
-      component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
+      component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys:[] ,selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
     });
@@ -370,7 +376,7 @@ describe('TakeoffItemGridComponent', () => {
       itemDescription: 'item',
       itemType: 'window',
       origin: OriginType.manual,
-      instanceId: '1',
+      jobModelId: '1',
       estimateId: '1',
     };
     dataSource = new DataSource({
@@ -535,6 +541,11 @@ describe('TakeoffItemGridComponent', () => {
           totalCount() {
             return 0;
           },
+          getScrollable() {
+            return {
+              on() {return;},
+            };
+          }
         },
       };
 
@@ -580,7 +591,7 @@ describe('TakeoffItemGridComponent', () => {
           columnOption: jasmine.createSpy('columnOption'),
         },
       };
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{currentDeselectedRowKeys:[], selectedRowsData: [{ id: '123456' }] });
       let row1 = {
         id: '123456',
         itemDescription: 'desc',
@@ -612,11 +623,11 @@ describe('TakeoffItemGridComponent', () => {
   describe('deleteButton', () => {
     it('should be disabled if no rows are selected', () => {
       createComponent();
-
+      component.isRowSelected = true;
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ currentDeselectedRowKeys:[], selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
@@ -646,7 +657,7 @@ describe('TakeoffItemGridComponent', () => {
       let buttonIsDisabled = true;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ currentDeselectedRowKeys:[], selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeFalsy();
@@ -1118,7 +1129,7 @@ describe('TakeoffItemGridComponent', () => {
       ]);
       expect(component.isColumnOptionsChangesPending).toBeTruthy();
     });
-    
+
     it('should apply the hidden columns settings for 3D Model properties on Apply changes', () => {
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
@@ -1238,7 +1249,6 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  
   it('On selecting Takeoff Item Row, the selected row must be emitted', () => {
     createComponent();
     const selectedTakeoffRowSpy = spyOn(component.selectedTakeoffRow, 'emit');
@@ -1300,14 +1310,115 @@ describe('TakeoffItemGridComponent', () => {
 
     it('should be disabled if no rows are selected', () => {
       createComponent();
-
+      component.isRowSelected = true;
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{currentDeselectedRowKeys:[], selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
     });
+  });
+
+  describe('deSelecting the rows', () => {
+    it('should not clear the Takeoff Item selection if the user has clicked Takeoff Item itself', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: null,
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
+    });
+
+    it('should clear the Takeoff Item selection if the user has clicked Takeoff Element', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: '2',
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('validGridStateUpdate', () => {
+    it('should return false if isRowSelected is true', () => {
+      createComponent();
+      component.isRowSelected = true;
+      expect(component.validGridStateUpdate()).toBeFalsy();
+      expect(component.isRowSelected).toBeFalsy();
+    });
+    it('should return false if elementRowSelected is true', () => {
+      createComponent();
+      component.elementRowSelected = true;
+      expect(component.validGridStateUpdate()).toBeFalsy();
+      expect(component.elementRowSelected).toBeFalsy();
+    });
+  });
+
+  describe('on grid horizontal Scroll', () => {
+    it('should update scrollLeft on scroll', fakeAsync(() => {
+      createComponent();
+      fixture.detectChanges();
+      
+      const mockScrollable = {
+        scrollLeft: jasmine.createSpy().and.returnValue(100), 
+        on: (eventName: string, callback: () => void) => {
+          if (eventName === 'scroll') {
+            callback();
+          }
+        }
+      };
+      const mockEvent = {
+        component: {
+          element() {
+            return {};
+          },
+          totalCount() {
+            return 0;
+          },
+          getScrollable: () => mockScrollable
+        },
+      };
+
+      component.currentGridStateInfo = {
+        columns: [
+          {
+            visibleIndex: 2,
+            dataField: 'itemType',
+            name: 'itemType',
+            dataType: 'string',
+            visible: true,
+            fixed: true,
+            visibleWidth: '16',
+          },
+        ],
+        filterValue: null,
+        pageIndex: 0,
+        pageSize: 50,
+        searchText: '',
+      } as any;
+      
+      component.mepGrid.gridOptions.onContentReady(mockEvent as any);
+      tick();
+  
+      expect(component.scrollLeft).toBe(100);
+    }));
   });
 });
