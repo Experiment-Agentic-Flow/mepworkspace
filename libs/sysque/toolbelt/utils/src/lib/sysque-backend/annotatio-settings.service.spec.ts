@@ -159,50 +159,50 @@ describe('SysqueBackendAnnotationSettingsService', () => {
     });
 
     it('should send request to get annotation settings', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         annotationSettingsService.getAnnotationSettings();
         expect(spy).toHaveBeenCalledWith(GlobalConstants.GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME);
     });
 
     it('should send request to save annotation settings', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         annotationSettingsService.saveAnnotationSettings(new AnnotationSettings);
         expect(spy).toHaveBeenCalledWith(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [new AnnotationSettings]);
     });
 
     it('should send request to get display units', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         annotationSettingsService.getDisplayUnits();
         expect(spy).toHaveBeenCalledWith(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME);
     });
 
     it('should send request to get tag location path', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         annotationSettingsService.getTagLocationPath();
         expect(spy).toHaveBeenCalledWith(GlobalConstants.GET_TAG_LOCATION_PATH_METHOD_NAME);
     });
 
     it('should send request to check if the current selection is valid', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         annotationSettingsService.isCurrentSelectionValid();
         expect(spy).toHaveBeenCalledWith(GlobalConstants.IS_CURRENT_SELECTION_VALID_METHOD_NAME);
     });
 
     it('should send request to apply data', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         annotationSettingsService.applyData(AnnotationSettingsTabType.CableTray);
         expect(spy).toHaveBeenCalledWith(GlobalConstants.APPLY_DATA_METHOD_NAME, [AnnotationSettingsTabType.CableTray]);
     });
 
     it('should send request to get cable tray data', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(dataFromXml);
         const result = annotationSettingsService.getCableTrayDataFromXml();
         expect(result).toEqual(dataFromXml.cableTrayAnnotation);
     });
 
     it('should send request to get conduit data', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
         jest.spyOn(localStorageService, 'getStorage').mockReturnValue(dataFromXml);
         const result = annotationSettingsService.getConduitSettingsDataFromXml();
         expect(result).toEqual(dataFromXml.conduitAnnotation);
