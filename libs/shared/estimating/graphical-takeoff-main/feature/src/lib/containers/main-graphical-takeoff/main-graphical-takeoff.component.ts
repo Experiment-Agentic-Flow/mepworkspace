@@ -79,6 +79,7 @@ import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '@hcworkspace/shared/estimating/graphical-takeoff-main/flags';
 import { StateService } from '../../application-services/state.service';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -351,7 +352,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    private licenseApi: LicenseApi
+    private licenseApi: LicenseApi,
+    private annotationLayersApi: AnnotationLayersApi
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -458,7 +460,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
-    this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
+    this.annotationLayersApi.layers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
       this.layers = layers;
     });
 
@@ -668,7 +670,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private updateAnnotationFilterCategories() {
     let lastDrawingId: string;
-    combineLatest([this.annotationGroups$, this.stateService.allLayers$])
+    combineLatest([this.annotationGroups$, this.annotationLayersApi.layers$])
       .pipe(takeUntilDestroyed())
       .subscribe(([annotationGroups, layers]) => {
         const currentDrawingId = annotationGroups?.[0]?.drawingId;
@@ -684,7 +686,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
         take(1),
-        withLatestFrom(this.annotationGroups$, this.stateService.allLayers$)
+        withLatestFrom(this.annotationGroups$, this.annotationLayersApi.layers$)
       )
       .subscribe(([_, annotationGroups, layers]) => {
         this.annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, true);

@@ -333,6 +333,7 @@
       ],
       "@hcworkspace/shared/content/unified-search/feature": ["libs/shared/content/unified-search/feature/src/index.ts"],
       "@hcworkspace/shared/content/unified-search/ui": ["libs/shared/content/unified-search/ui/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotation-layers/api": ["libs/shared/estimating/annotation-layers/api/src/index.ts"],
       "@hcworkspace/shared/estimating/annotation-layers/data-access": [
         "libs/shared/estimating/annotation-layers/data-access/src/index.ts"
       ],

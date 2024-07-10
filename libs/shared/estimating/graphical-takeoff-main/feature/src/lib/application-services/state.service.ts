@@ -9,7 +9,6 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>;
-  abstract allLayers$: Observable<LayerNode[]>;
   abstract selectedEstimateId$: Observable<string>;
   abstract userName$: Observable<string>;
   abstract userId$: Observable<string>;
