@@ -127,6 +127,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
+        filter((takeoff) => !!takeoff),
         distinctUntilChanged((previous, current) => previous.count == current.count), // Loose comparison to avoid triggering on both undefined and null
         takeUntil(this.isDestroyed$)
       )
@@ -137,6 +138,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.coreTakeoffFacade.activeTakeoff$
       .pipe(
+        filter((takeoff) => !!takeoff),
         distinctUntilChanged((previous, current) => previous.length == current.length), // Loose comparison to avoid triggering on both undefined and null
         takeUntil(this.isDestroyed$)
       )
