@@ -1078,7 +1078,7 @@ describe('AssemblyItemsGridComponent', () => {
       { testNumber: 6, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: true, assemblyItemId: '1',  idOfLastRemainingCorLItem: null,
         expectedTooltip: 'deleteButtonTooltip' },
       { testNumber: 7, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: '1',
-        expectedTooltip: 'assemblyMustContainCountAndLengthItems' },
+        expectedTooltip: 'assemblyMustNotContainOnlyAbsoluteItems' },
       { testNumber: 8, totalNumberOfItems: 2, measureIsNotEditable: false, isCalculationBaseDisabled: false, assemblyItemId: '1',  idOfLastRemainingCorLItem: '2',
         expectedTooltip: 'deleteButtonTooltip' },
     ].forEach((testCase) => {
