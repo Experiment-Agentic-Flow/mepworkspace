@@ -39,7 +39,7 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
     if (this.isManageMode) {
       this.facade.setManageModeAction(false);
     } else {
-      this.facade.sendClosePopupAction(false);
+      this.facade.sendClosePopupAction();
     }
   }
 

@@ -21,7 +21,7 @@ describe('FamilyInformationService', () => {
 
   it('should call sendRequest of DotNetRequestMessageService when getAddFamilyInformationDialogType is called', () => {
     // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
     const service = TestBed.inject(FamilyInformationService);
 
     // Act
@@ -44,7 +44,7 @@ describe('FamilyInformationService', () => {
 
   it('should call sendRequest of DotNetRequestMessageService when saveFamilyInformationInXml is called', () => {
     // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
     const service = TestBed.inject(FamilyInformationService);
 
     // Act
@@ -67,7 +67,7 @@ describe('FamilyInformationService', () => {
 
   it('should call sendRequest of DotNetRequestMessageService when changeDialogDimensions is called', () => {
     // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
     const service = TestBed.inject(FamilyInformationService);
 
     // Act
@@ -112,7 +112,7 @@ describe('FamilyInformationService', () => {
 
   it('should call sendRequest of DotNetRequestMessageService when closeWindow is called', () => {
     // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue('OK');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve('OK'));
     const service = TestBed.inject(FamilyInformationService);
 
     // Act
@@ -124,7 +124,7 @@ describe('FamilyInformationService', () => {
 
   it('should call saveServiceType of DotNetRequestMessageService when saveServiceType is called', () => {
     // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
     const service = TestBed.inject(FamilyInformationService);
 
     // Act
@@ -136,7 +136,7 @@ describe('FamilyInformationService', () => {
 
   it('should call deleteServiceType of DotNetRequestMessageService when deleteServiceType is called', () => {
     // Arrange
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
     const service = TestBed.inject(FamilyInformationService);
 
     // Act
@@ -145,6 +145,5 @@ describe('FamilyInformationService', () => {
     // Assert
     expect(spy).toHaveBeenCalled();
   });
-
 });
 

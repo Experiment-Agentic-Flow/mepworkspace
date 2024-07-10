@@ -16,7 +16,6 @@ export const fetchedInGroundPropertiesOptions = createSelector(getCableState, (s
 export const fetchedCalculatedCd = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCd);
 export const fetchedCalculatedCs = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCs);
 export const fetchedConfigurationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.configuration);
-export const fetchedPhaseOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.phase);
 export const fetchedthermalInsulationOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.thermalInsulation);
 export const fetchedCalculatedCi = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCi);
 export const fetchedCalculatedCa = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCa);
@@ -35,7 +34,6 @@ export const groupedCablesSettingsOptions = createSelector(getCableState, (state
 export const instMethod = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.installationMethod);
 export const cableConfig = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.configuration);
 export const thermalSettings = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableThermalSettings);
-export const phase = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.phase);
 export const length = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.cableLength);
 export const size = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.size);
 export const complianceRules = createSelector(getCableState, (state: CableState) => state.cableEntity?.currentState?.complianceRules);

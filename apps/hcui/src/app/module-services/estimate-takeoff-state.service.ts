@@ -82,7 +82,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   }>;
   unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
-  isFavoritesNewUXEnabled$: Observable<boolean>;
   featureAutomaticFittings$: Observable<boolean>;
   isAnnotationGroupUpdated$: Observable<boolean>;
   updateScaleInformation$: Observable<{ success: boolean }>;
@@ -91,6 +90,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
+  featureAssemblyItemsEnhancements$ = this.licenseFacade.featureAssemblyItemsEnhancements$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
@@ -132,25 +132,14 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       })
     );
     this.favoritesContentProviders$ = this.contentProviderFactory.favoritesContentProviders$;
-    this.assemblyFavoritesContentProviderConfigs$ = combineLatest([
-      this.licenseFacade.featureDevFavouritesNewUX$,
-      this.estimatesFacade.selectedEstimate$,
-    ]).pipe(
-      switchMap(([isFavouritesNewUX, selectedEstimate]) => {
-        const searchConfigs = isFavouritesNewUX
-          ? this.favoriteListsSearchConfigFactory
-              .getSearchConfig(
-                selectedEstimate.region,
-                Object.values(Catalog).filter(
-                  (value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary
-                )
-              )
-              .pipe(map((searchConfig) => [searchConfig]))
-          : this.contentProviderFactory.takeoffAssemblyFavoritesContentProviders$.pipe(
-              map((providers) => providers.map((provider) => provider.contentSearchConfig))
-            );
-
-        return searchConfigs;
+    this.assemblyFavoritesContentProviderConfigs$ = this.estimatesFacade.selectedEstimate$.pipe(
+      switchMap((selectedEstimate) => {
+        return this.favoriteListsSearchConfigFactory
+          .getSearchConfig(
+            selectedEstimate.region,
+            Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+          )
+          .pipe(map((searchConfig) => [searchConfig]));
       })
     );
     this.libraryContentProviders$ = this.contentProviderFactory.libraryContentProviders$;
@@ -217,8 +206,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
         );
       })
     );
-
-    this.isFavoritesNewUXEnabled$ = this.licenseFacade.featureDevFavouritesNewUX$;
 
     this.userName$ = this.mepAuthenticateFacade.userName$;
 

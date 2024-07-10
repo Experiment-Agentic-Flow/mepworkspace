@@ -21,8 +21,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byAddMissedSymbolsToggle = By.Id("toggle");
+    private By _byAutoCountLayerComboBox = By.CssSelector("[class=\"ng-option-label\"]");
+    private By _byAutoCountLayerDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
+    private By _byCanvasAnnotationToolBarDisabled = By.CssSelector("[class=\"canvas-toolbar-controls toolbar-disabled\"]");
     private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
     private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
     private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
@@ -69,6 +72,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public void ClickAddMissedSymbolsToggle() => ActionsHelper.Click(_byAddMissedSymbolsToggle);
+
+    public void ClickAutoCountLayerDropdown() => ActionsHelper.Click(_byAutoCountLayerDropdown, index: 7);
 
     public void ClickCloseAutoCountModalReviewOnDrawing() => ActionsHelper.Click(_byClickCloseAutoCountModalReviewOnDrawing, index: 1);
 
@@ -166,10 +171,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickSecondarySearchIcon() => ActionsHelper.Click(_bySecondarySearchIcon);
 
+    public void ClickSpecificRecordAutoCountLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byAutoCountLayerComboBox, layerName);
+
     public void ClickToExpandPrimarySearchResultPanel()
     {
       ActionsHelper.SafeClickWithOffset(_byDeleteAutoCountButton, 25, 0);
     }
+
+    public bool IsDisabledCanvasToolBarDisplayed() => ActionsHelper.IsElementDisplayed(_byCanvasAnnotationToolBarDisabled);
 
     public bool IsSearchAreaImageDisplayed() => ActionsHelper.IsElementDisplayed(_bySearchAreaImage);
 
@@ -199,6 +208,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     }
 
     public void MoveToPrimarySearchResultPanel() => ActionsHelper.MoveToElement(_byPrimarySearchResultRow);
+
+    public void MoveToSecondarySearchResultCount() => ActionsHelper.MoveToElement(_bySecondarySearchFirstResultCount);
 
     public int ReturnCountOfDeselectedSearchResults() => ActionsHelper.ReturnCount(_byDeselectedResultCheckbox);
 

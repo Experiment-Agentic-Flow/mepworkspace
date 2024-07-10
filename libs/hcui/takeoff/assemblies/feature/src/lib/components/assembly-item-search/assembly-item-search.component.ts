@@ -29,7 +29,6 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   shouldDeselectRow = new BehaviorSubject(false);
   libraryContentSearchOptions = new ContentSearchOptions();
   favoritesContentSearchOptions = new ContentSearchOptions();
-  isFavoritesNewUXEnabled: boolean;
 
   get toolbarOptions() {
     return ToolbarOptions;
@@ -55,10 +54,6 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
-
-    this.stateService.isFavoritesNewUXEnabled$
-      .pipe(take(1))
-      .subscribe((isEnabled) => (this.isFavoritesNewUXEnabled = isEnabled));
   }
 
   onCloseAssemblyItemSearch() {
@@ -95,8 +90,8 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
     options?.api?.events.searchItemsAdded$.pipe(takeUntil(this.unsubscribe$)).subscribe((e) => {
       this.isSpinnerVisible = true;
       const content = e.data[0] as any;
-      const itemId = this.isFavoritesNewUXEnabled ? content?.sourceIdentifier : content?.sourceId; // Not source.id, source.sourceId is the id of the item the favorite references
-      const catalog = content?.source; // The catalog of the favorite item
+      const itemId =  content?.sourceIdentifier;
+      const catalog = content?.source;
       this.assemblyItemsFacade.favoriteItemAdded(itemId, catalog);
       this.toastService.success(
         this.translocoService.translate('assembliesTakeoffFeature.assemblyItemSearch.assemblyAddItemSuccess')

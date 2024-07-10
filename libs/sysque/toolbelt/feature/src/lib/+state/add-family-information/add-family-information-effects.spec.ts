@@ -12,30 +12,30 @@ import { InputData } from "../../models/family-information-model";
 import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 
 describe('FamilyInformationEffects', () => {
-  let actions$: Observable<any>;
-  let effects: FamilyInformationEffects;
-  const familyInformationService = <FamilyInformationService>{};
-  familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
-  familyInformationService.saveFamilyInformationInXml = jest.fn(() => of());
-  familyInformationService.changeDialogDimensions = jest.fn(() => of('OK'));
-  familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
-  familyInformationService.openPdfFile = jest.fn(() => of(7));
-  familyInformationService.sendClosePopupAction = jest.fn(() => of('OK'));
-  familyInformationService.saveServiceType = jest.fn(() => of('OK'));
-  familyInformationService.deleteServiceType = jest.fn(() => of('OK'));
-
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        FamilyInformationEffects,
-        provideMockActions(() => actions$),
-        {
-          provide: FamilyInformationService, useValue: familyInformationService
-        }
-      ]
+    let actions$: Observable<any>;
+    let effects: FamilyInformationEffects;
+    const familyInformationService = <FamilyInformationService>{};
+    familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
+    familyInformationService.saveFamilyInformationInXml = jest.fn(() => of());
+    familyInformationService.changeDialogDimensions = jest.fn(() => of(undefined));
+    familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
+    familyInformationService.openPdfFile = jest.fn(() => of(7));
+    familyInformationService.sendClosePopupAction = jest.fn(() => of(undefined));
+    familyInformationService.saveServiceType = jest.fn(() => of('OK'));
+    familyInformationService.deleteServiceType = jest.fn(() => of('OK'));
+    
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                FamilyInformationEffects,
+                provideMockActions(() => actions$),
+                {
+                    provide: FamilyInformationService, useValue: familyInformationService
+                }
+            ]
+        });
+        effects = TestBed.inject(FamilyInformationEffects);
     });
-    effects = TestBed.inject(FamilyInformationEffects);
-  });
 
   it('should be created', () => {
     expect(effects).toBeTruthy();

@@ -10,7 +10,6 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../aplication-services/state.service';
-import { Bom } from '../models/bom.model';
 import { MockService } from 'ng-mocks';
 
 describe('ExportEstimateEffects', () => {
@@ -37,7 +36,7 @@ describe('ExportEstimateEffects', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [TranslocoLocaleModule, 
+      imports: [TranslocoLocaleModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -60,7 +59,7 @@ describe('ExportEstimateEffects', () => {
       const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
       const resource = <any>{};
       const selectedEstimate = <any>{ version: 2 };
-      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(of(resource));
+      jest.spyOn(estimateExportService, 'getExcelTemplate').mockReturnValue(of(resource));
 
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
 
@@ -77,8 +76,8 @@ describe('ExportEstimateEffects', () => {
 
     it('should create and download estimate export and return ExportEstimateSuccess action', () => {
       const estimateExportService: EstimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'exportEstimate').and.returnValue(of(<any>{}));
-      const downloadSpy = spyOn(estimateExportService, 'downloadEstimateReport');
+      jest.spyOn(estimateExportService, 'exportEstimate').mockReturnValue(of(<any>{}));
+      const downloadSpy = jest.spyOn(estimateExportService, 'downloadEstimateReport');
 
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
 
@@ -88,7 +87,7 @@ describe('ExportEstimateEffects', () => {
 
       expect(subject.exportEstimate$).toBeObservable(hot('a', { a: EstimateExportActions.ExportEstimateSuccess() }));
       expect(downloadSpy).toHaveBeenCalledTimes(1);
-      expect(downloadSpy).toHaveBeenCalledWith(jasmine.any(Object), 'type', 'test project', 'selected estimate');
+      expect(downloadSpy).toHaveBeenCalledWith(expect.any(Object), 'type', 'test project', 'selected estimate');
     });
 
     it('should emit an ExportEstimateError action when there was an error on estimate export', () => {
@@ -96,7 +95,7 @@ describe('ExportEstimateEffects', () => {
       const estimate: Estimate = <any>{
         id: 'estimateId',
       };
-      spyOn(estimateExportService, 'exportEstimate').and.returnValue(cold('#', {}, 'error!'));
+      jest.spyOn(estimateExportService, 'exportEstimate').mockReturnValue(cold('#', {}, 'error!'));
 
       actions$ = hot('a', {
         a: EstimateExportActions.ExportEstimate({
@@ -114,7 +113,7 @@ describe('ExportEstimateEffects', () => {
 
     it('should emit a ReadExportEstimateTemplateError when there was an error on excel template reading', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
-      spyOn(estimateExportService, 'getExcelTemplate').and.returnValue(cold('#', {}, 'error!'));
+      jest.spyOn(estimateExportService, 'getExcelTemplate').mockReturnValue(cold('#', {}, 'error!'));
 
       const estimate: Estimate = <any>{
         id: 'estimateId',
@@ -132,7 +131,7 @@ describe('ExportEstimateEffects', () => {
       const selectedEstimate = <Estimate>{ id: 'id' };
 
       const stateService: StateService = TestBed.inject(StateService);
-      spyOn(stateService, 'getSummary').and.returnValue(cold('#', {}, 'error!'));
+      jest.spyOn(stateService, 'getSummary').mockReturnValue(cold('#', {}, 'error!'));
 
       const subject: ExportEstimateEffects = TestBed.inject(ExportEstimateEffects);
       actions$ = hot('a', {
