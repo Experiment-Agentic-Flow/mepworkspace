@@ -311,17 +311,21 @@ export class WbsEffects {
     this.actions$.pipe(
       ofType(WbsActions.createNode),
       exhaustMap((action) => {
-        return this.organizerService.createNode(action.node).pipe(
+        return this.wbsService.updateWbsTags([action.node], action.node.forestId, action.node.treeId).pipe(
           map((result) => {
-            if (result.response.ok) {
-              const resultNode: WbsNode = <WbsNode>{
-                forestId: result.data.forestId,
-                treeId: result.data.treeId,
-                id: result.data.id,
-                nodeName: result.data.name,
-              };
-              resultNode.deleted = result.data.deleted !== undefined ? result.data.deleted : false;
-              return WbsActions.createNodeSuccess({ node: resultNode });
+            if (result.length > 0) {
+              const resultNodes: WbsNode[] = result.map((node) => {
+                const nodeResult = <WbsNode>{
+                  id: node.id,
+                  forestId: node.forestId,
+                  treeId: node.treeId,
+                  nodeName: node.nodeName,
+                  deleted: node.deleted != null ? node.deleted : false,
+                };
+                return nodeResult;
+              });
+
+              return WbsActions.createNodeSuccess({ node: resultNodes[0] });
             } else {
               const errorMessage = this.translocoService.translate(
                 'workBreakdownStructure.workBreakdownData.addTagFail'
