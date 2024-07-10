@@ -237,31 +237,32 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public checkIfMissingFamilies(): void {
-    const result: DownloadFamiliesReturnCodes = this.facade.checkIfMissingFamilies();
-    switch (result) {
-      case DownloadFamiliesReturnCodes.Download:
-        this.areMissing = true;
-        this.isError = false;
-        this.confirmationButton = GlobalConstants.Yes;
-        this.isDisapprovalButtonDisabled = false;
-        this.disapprovalButton = GlobalConstants.No;
-        this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
-        this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
-        break;
-      case DownloadFamiliesReturnCodes.NotDownload:
-        this.areMissing = false;
-        this.isError = false;
-        this.checkInvalidShortcuts();
-        break;
-      case DownloadFamiliesReturnCodes.Error:
-        this.areMissing = false;
-        this.isError = true;
-        this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
-        this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
-        this.confirmationButton = GlobalConstants.Dismiss;
-        this.isDisapprovalButtonDisabled = true;
-        break;
-    }
+    this.facade.checkIfMissingFamilies().pipe(takeUntil(this.closed$)).subscribe((downloadResponse) => {
+      switch (downloadResponse) {
+        case DownloadFamiliesReturnCodes.Download:
+          this.areMissing = true;
+          this.isError = false;
+          this.confirmationButton = GlobalConstants.Yes;
+          this.isDisapprovalButtonDisabled = false;
+          this.disapprovalButton = GlobalConstants.No;
+          this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
+          this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
+          break;
+        case DownloadFamiliesReturnCodes.NotDownload:
+          this.areMissing = false;
+          this.isError = false;
+          this.checkInvalidShortcuts();
+          break;
+        case DownloadFamiliesReturnCodes.Error:
+          this.areMissing = false;
+          this.isError = true;
+          this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
+          this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
+          this.confirmationButton = GlobalConstants.Dismiss;
+          this.isDisapprovalButtonDisabled = true;
+          break;
+      }
+    })
   }
 
   public onConfirmationClick(): void {
@@ -278,7 +279,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
           this.downloadProgress = (this.downloadProgress || 0) + 20;
           if (this.downloadProgress >= 100) {
             clearInterval(intervalId);
-            this.isError = this.facade.downloadMissingFamilies();
+            this.facade.downloadMissingFamilies().pipe(takeUntil(this.closed$)).subscribe((response) => {
+              this.isError = response;
+            })
             if (!this.isError) {
               this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
               this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;

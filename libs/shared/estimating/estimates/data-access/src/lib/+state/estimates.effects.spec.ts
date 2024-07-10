@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 
@@ -31,7 +31,7 @@ describe('EstimatesEffects', () => {
   let estimateDataService: EstimateDataService;
 
   const aptrinsicStub = <any>{
-    aptrinsicTrack(e, o) {},
+    aptrinsicTrack(e, o) { },
   };
 
   beforeEach(() => {
@@ -39,17 +39,16 @@ describe('EstimatesEffects', () => {
       selectedEstimateProjectId$: of(),
       selectedEstimate$: of(),
     });
-    spyOnAllFunctions(estimatesFacade);
 
     estimateDataService = MockService(EstimateDataService);
 
-    const toastServiceStub = <any>{
-      success() {},
-      error() {},
+    const toastServiceStub = <ToastService>{
+      success(message: string) { },
+      error(message: string) { },
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() {},
+      translate() { },
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -59,7 +58,6 @@ describe('EstimatesEffects', () => {
     };
 
     projectsFacade = MockService(ProjectsFacade);
-    spyOnAllFunctions(projectsFacade);
     projectsFacade.allUserProjects$ = of([] as ProjectResponse[]);
 
     projectsApi = MockService(ProjectsApi, {
@@ -91,7 +89,11 @@ describe('EstimatesEffects', () => {
       ],
     });
 
-    spyOn(console, 'error');
+    jest.spyOn(console, 'error');
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -113,6 +115,8 @@ describe('EstimatesEffects', () => {
         estimatesFacade.selectedEstimateProjectId$ = of('selected-project-id');
         effects = TestBed.inject(EstimatesEffects);
 
+        jest.spyOn(projectsFacade, "getProject");
+
         const result = effects.ngrxOnInitEffects();
 
         expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
@@ -122,6 +126,8 @@ describe('EstimatesEffects', () => {
       it('should select NO_PROJECT if selected estimate project id is NO_PROJECT', () => {
         estimatesFacade.selectedEstimateProjectId$ = of(NO_PROJECT);
         effects = TestBed.inject(EstimatesEffects);
+
+        jest.spyOn(projectsFacade, "selectProject");
 
         const result = effects.ngrxOnInitEffects();
 
@@ -138,6 +144,9 @@ describe('EstimatesEffects', () => {
         estimatesFacade.selectedEstimateProjectId$ = of(undefined);
         effects = TestBed.inject(EstimatesEffects);
 
+        jest.spyOn(projectsFacade, "getProject");
+        jest.spyOn(projectsFacade, "selectProject");
+
         const result = effects.ngrxOnInitEffects();
 
         expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
@@ -150,6 +159,8 @@ describe('EstimatesEffects', () => {
         projectsApi.deletedProjectsIds$ = of(['id']);
         effects = TestBed.inject(EstimatesEffects);
 
+        jest.spyOn(projectsFacade, "getProject");
+
         const result = effects.ngrxOnInitEffects();
 
         expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
@@ -161,7 +172,7 @@ describe('EstimatesEffects', () => {
   describe('loadAllEstimatesInfo$', () => {
     it('should call EstimateDataService', () => {
       actions$ = of(EstimateActions.loadAllEstimatesInfo({ userProjects: [] as ProjectResponse[] }));
-      spyOn(estimateDataService, 'loadCustomerEstimates').and.returnValue(of([]));
+      jest.spyOn(estimateDataService, 'loadCustomerEstimates').mockReturnValue(of([]));
       effects = TestBed.inject(EstimatesEffects);
 
       effects.loadAllEstimatesInfo$.subscribe();
@@ -225,7 +236,7 @@ describe('EstimatesEffects', () => {
           hasAccessToProject: true,
         },
       ] as EstimateInfo[];
-      const serviceSpy = spyOn(estimateDataService, 'loadCustomerEstimates').and.returnValue(of(estimates));
+      const serviceSpy = jest.spyOn(estimateDataService, 'loadCustomerEstimates').mockReturnValue(of(estimates));
       actions$ = hot('a', {
         a: EstimateActions.loadAllEstimatesInfo({ userProjects: allUserProjects }),
       });
@@ -233,10 +244,12 @@ describe('EstimatesEffects', () => {
 
       effects.loadAllEstimatesInfo$.subscribe();
 
-      expect(effects.loadAllEstimatesInfo$).toBeObservable(
-        hot('a', { a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      const expectedObservable = hot('a', { a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }) });
+      expect(effects.loadAllEstimatesInfo$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     it('should call loadAllEstimatesInfoSuccess and set projectName as notInvitedToProject and hasAccessToProject on false for all estimates whose project does not belongs to the user', () => {
@@ -295,11 +308,13 @@ describe('EstimatesEffects', () => {
           hasAccessToProject: false,
         },
       ] as EstimateInfo[];
-      const serviceSpy = spyOn(estimateDataService, 'loadCustomerEstimates').and.returnValue(of(estimates));
+      const serviceSpy = jest.spyOn(estimateDataService, 'loadCustomerEstimates').mockReturnValue(of(estimates));
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.notInvitedToProject')
-        .and.returnValue('Not Invited to Project');
+
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'mepEstimates.notInvitedToProject')
+          return 'Not Invited to Project';
+      });
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('a', {
@@ -308,30 +323,34 @@ describe('EstimatesEffects', () => {
 
       effects.loadAllEstimatesInfo$.subscribe();
 
-      expect(effects.loadAllEstimatesInfo$).toBeObservable(
-        hot('a', { a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
+      const expectedObservable = hot('a', { a: EstimateActions.loadAllEstimatesInfoSuccess({ estimates: estimatesExpected }) });
+      expect(effects.loadAllEstimatesInfo$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(serviceSpy).toHaveBeenCalled();
+      });
     });
 
     it('should emit an error action when there has been error retrieving estimates', () => {
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'loadCustomerEstimates').and.returnValue(createEstimateResponse);
+      jest.spyOn(estimateDataService, 'loadCustomerEstimates').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', { a: EstimateActions.loadAllEstimatesInfo({ userProjects: [] as ProjectResponse[] }) });
 
-      expect(effects.loadAllEstimatesInfo$).toBeObservable(
-        hot('-a', { a: EstimateActions.loadAllEstimatesInfoFailure({ error: 'error' }) })
-      );
-      expect(console.error).toHaveBeenCalledTimes(2);
+      const expectedObservable = hot('-a', { a: EstimateActions.loadAllEstimatesInfoFailure({ error: 'error' }) });
+      expect(effects.loadAllEstimatesInfo$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(console.error).toHaveBeenCalledTimes(2);
+      });
     });
   });
 
   describe('selectEstimate$', () => {
     it('should emit selectEstimateSuccess action with the payload of the retrieved estimate', () => {
       const createEstimateResponse = cold('-a|', { a: { id: 'estimate-1' } as Estimate }, null);
-      spyOn(estimateDataService, 'getEstimate').and.returnValue(createEstimateResponse);
+      jest.spyOn(estimateDataService, 'getEstimate').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', { a: EstimateActions.selectEstimate({ id: 'estimate-1' }) });
@@ -353,23 +372,25 @@ describe('EstimatesEffects', () => {
         statusText: 'Not Found',
       });
       const createEstimateResponse = cold('#', null, errorResponse);
-      spyOn(estimateDataService, 'getEstimate').and.returnValue(createEstimateResponse);
+      jest.spyOn(estimateDataService, 'getEstimate').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', { a: EstimateActions.selectEstimate({ id: 'estimate-1' }) });
 
-      expect(effects.selectEstimate$).toBeObservable(
-        hot('-a', { a: EstimateActions.selectEstimateFailure({ error: errorResponse }) })
-      );
-      expect(console.error).toHaveBeenCalledTimes(3);
+      const expectedObservable = hot('-a', { a: EstimateActions.selectEstimateFailure({ error: errorResponse }) });
+      expect(effects.selectEstimate$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(console.error).toHaveBeenCalledTimes(3);
+      });
     });
   });
 
   describe('createEstimate$', () => {
     it('should call aptrinsicTrack()', () => {
-      const aptrinsicSpy = spyOn(aptrinsicStub, 'aptrinsicTrack');
+      const aptrinsicSpy = jest.spyOn(aptrinsicStub, 'aptrinsicTrack');
       const createdEstimateResponse = cold('a', { a: { id: 'estimate-id' } as Estimate });
-      spyOn(estimateDataService, 'createEstimate').and.returnValue(createdEstimateResponse);
+      jest.spyOn(estimateDataService, 'createEstimate').mockReturnValue(createdEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = of(EstimateActions.createEstimate({ estimate: { id: 'estimate-id' } as Estimate }));
@@ -380,7 +401,7 @@ describe('EstimatesEffects', () => {
 
     it('should call EstimateDataService', () => {
       const createdEstimateResponse = cold('a', { a: { id: 'estimate-id' } as Estimate });
-      const serviceSpy = spyOn(estimateDataService, 'createEstimate').and.returnValue(createdEstimateResponse);
+      const serviceSpy = jest.spyOn(estimateDataService, 'createEstimate').mockReturnValue(createdEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = of(EstimateActions.createEstimate({ estimate: { id: 'estimate-id' } as Estimate }));
@@ -391,7 +412,7 @@ describe('EstimatesEffects', () => {
 
     it('should emit actions for estimate created, with the payload of the created estimate', () => {
       const createdEstimateResponse = cold('a', { a: { id: 'estimate-id' } as Estimate });
-      spyOn(estimateDataService, 'createEstimate').and.returnValue(createdEstimateResponse);
+      jest.spyOn(estimateDataService, 'createEstimate').mockReturnValue(createdEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
       actions$ = hot('-a', {
         a: EstimateActions.createEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
@@ -404,45 +425,52 @@ describe('EstimatesEffects', () => {
 
     it('should emit an error action when there has been error creating an estimate', () => {
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'createEstimate').and.returnValue(createEstimateResponse);
+      jest.spyOn(estimateDataService, 'createEstimate').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
 
       actions$ = hot('-a', {
         a: EstimateActions.createEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
       });
 
-      expect(effects.createEstimate$).toBeObservable(
-        hot('-a', { a: EstimateActions.createEstimateFailure({ error: 'error' }) })
-      );
-      expect(console.error).toHaveBeenCalledTimes(1);
+      const expectedObservable = hot('-a', { a: EstimateActions.createEstimateFailure({ error: 'error' }) });
+      expect(effects.createEstimate$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(console.error).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('should display a red toaster when there has been error creating an estimate', () => {
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'createEstimate').and.returnValue(createEstimateResponse);
+      jest.spyOn(estimateDataService, 'createEstimate').mockReturnValue(createEstimateResponse);
       effects = TestBed.inject(EstimatesEffects);
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.estimates.saveEstimateError')
-        .and.returnValue('Failed to save estimate');
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'mepEstimates.estimates.saveEstimateError')
+          return 'Failed to save estimate';
+      });
 
       actions$ = hot('-a', {
         a: EstimateActions.createEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
       });
 
+      const expectedObservable = hot('-a', { a: EstimateActions.createEstimateFailure({ error: 'error' }) });
       expect(effects.createEstimate$).toBeObservable(
-        hot('-a', { a: EstimateActions.createEstimateFailure({ error: 'error' }) })
+        expectedObservable
       );
-      expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
+      });
     });
   });
 
   describe('editEstimate$', () => {
     it('should emit an action labor units changed when edit na mechanical v2 estimate success and labor units is changed', () => {
       const serviceStub = TestBed.inject(EstimateDataService);
-      spyOn(serviceStub, 'updateEstimate').and.returnValue(
+      jest.spyOn(serviceStub, 'updateEstimate').mockReturnValue(
         cold('-b|', { b: { id: 'estimate-id-1', laborUnits: LaborUnits.MCAALabor } as Estimate })
       );
       estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id-1', laborUnits: LaborUnits.TrimbleLabor } as Estimate);
@@ -480,7 +508,7 @@ describe('EstimatesEffects', () => {
         projectName: 'project1',
         hasAccessToProject: false,
       } as Estimate);
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(editedEstimateResponse);
       projectsFacade.allUserProjects$ = of([
         {
           id: 'project-id-1',
@@ -523,7 +551,7 @@ describe('EstimatesEffects', () => {
         projectName: 'project-name-11',
         hasAccessToProject: false,
       } as Estimate);
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(editedEstimateResponse);
       projectsFacade.allUserProjects$ = of([
         {
           id: 'project-id-1',
@@ -568,7 +596,7 @@ describe('EstimatesEffects', () => {
         projectId: 'project-id-1',
         hasAccessToProject: false,
       } as Estimate);
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(editedEstimateResponse);
       projectsFacade.allUserProjects$ = of([
         {
           id: 'project-id-2',
@@ -578,9 +606,10 @@ describe('EstimatesEffects', () => {
       estimatesFacade.selectedEstimate$ = of({ projectId: 'selected-project-id' } as Estimate);
       effects = TestBed.inject(EstimatesEffects);
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.notInvitedToProject')
-        .and.returnValue('Not Invited to Project');
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'mepEstimates.notInvitedToProject')
+          return 'Not Invited to Project';
+      });
 
       actions$ = of(
         EstimateActions.editEstimate({
@@ -610,7 +639,7 @@ describe('EstimatesEffects', () => {
 
     it('should emit an error action when there has been error editing an estimate', () => {
       const createEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(createEstimateResponse);
+      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(createEstimateResponse);
 
       estimatesFacade.selectedEstimate$ = of({} as Estimate);
 
@@ -620,15 +649,17 @@ describe('EstimatesEffects', () => {
         a: EstimateActions.editEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
       });
 
-      expect(effects.editEstimate$).toBeObservable(
-        hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
-      );
-      expect(console.error).toHaveBeenCalledTimes(1);
+      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) });
+      expect(effects.editEstimate$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(console.error).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('should call EstimateDataService', () => {
       const editedEstimateResponse = of({ id: 'estimate-id' } as Estimate);
-      const serviceSpy = spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      const serviceSpy = jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(editedEstimateResponse);
 
       estimatesFacade.selectedEstimate$ = of({} as Estimate);
 
@@ -654,24 +685,27 @@ describe('EstimatesEffects', () => {
 
     it('should display a red toaster when there has been error when editing an estimate', () => {
       const editedEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(editedEstimateResponse);
+      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(editedEstimateResponse);
       estimatesFacade.selectedEstimate$ = of({} as Estimate);
       effects = TestBed.inject(EstimatesEffects);
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.estimates.saveEstimateError')
-        .and.returnValue('Failed to save estimate');
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'mepEstimates.estimates.saveEstimateError')
+          return 'Failed to save estimate';
+      });
 
       actions$ = hot('-a', {
         a: EstimateActions.editEstimate({ estimate: { id: 'estimate-id' } as Estimate }),
       });
 
-      expect(effects.editEstimate$).toBeObservable(
-        hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
-      );
-      expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
+      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) });
+      expect(effects.editEstimate$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(toastService.error).toHaveBeenCalledWith('Failed to save estimate');
+      });
     });
   });
 
@@ -681,7 +715,7 @@ describe('EstimatesEffects', () => {
         id: 'estimate-id',
         name: 'Updated Estimate',
       } as Estimate;
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(cold('a', { a: updatedEstimate }));
+      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(cold('a', { a: updatedEstimate }));
 
       estimatesFacade.selectedEstimate$ = of({
         id: 'estimate-id',
@@ -694,18 +728,20 @@ describe('EstimatesEffects', () => {
         a: EstimateActions.selectNextEstimate(),
       });
 
-      expect(effects.selectNextEstimate$).toBeObservable(
-        hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) })
-      );
-      expect(estimateDataService.updateEstimate).toHaveBeenCalledWith({
-        id: 'estimate-id',
-        name: 'Selected Estimate',
-      } as Estimate);
+      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateSuccess({ estimate: updatedEstimate }) });
+      expect(effects.selectNextEstimate$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(estimateDataService.updateEstimate).toHaveBeenCalledWith({
+          id: 'estimate-id',
+          name: 'Selected Estimate',
+        } as Estimate);
+      });
     });
 
     it('should emit an error action when there has been error updating the selected estimate', () => {
       const updateEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'updateEstimate').and.returnValue(updateEstimateResponse);
+      jest.spyOn(estimateDataService, 'updateEstimate').mockReturnValue(updateEstimateResponse);
 
       estimatesFacade.selectedEstimate$ = of({ id: 'estimate-id' } as Estimate);
 
@@ -715,16 +751,18 @@ describe('EstimatesEffects', () => {
         a: EstimateActions.selectNextEstimate(),
       });
 
-      expect(effects.selectNextEstimate$).toBeObservable(
-        hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) })
-      );
-      expect(console.error).toHaveBeenCalledTimes(1);
+      const expectedObservable = hot('-a', { a: EstimateActions.editEstimateFailure({ error: 'error' }) });
+      expect(effects.selectNextEstimate$).toBeObservable(expectedObservable);
+
+      expect(expectedObservable).toSatisfyOnFlush(() => {
+        expect(console.error).toHaveBeenCalledTimes(1);
+      })
     });
   });
 
   describe('deleteEstimate$', () => {
     it('should return deleteEstimateSuccess action when estimate is successfully deleted', () => {
-      spyOn(estimateDataService, 'deleteEstimate').and.returnValue(
+      jest.spyOn(estimateDataService, 'deleteEstimate').mockReturnValue(
         cold('-b|', { b: { id: 'estimate-id' } as Estimate })
       );
 
@@ -743,7 +781,7 @@ describe('EstimatesEffects', () => {
       effects = TestBed.inject(EstimatesEffects);
 
       const deleteEstimateResponse = cold('#', null, 'error');
-      spyOn(estimateDataService, 'deleteEstimate').and.returnValue(deleteEstimateResponse);
+      jest.spyOn(estimateDataService, 'deleteEstimate').mockReturnValue(deleteEstimateResponse);
 
       actions$ = hot('-a', { a: EstimateActions.deleteEstimate({ id: 'estimate-id' }) });
 
@@ -755,7 +793,7 @@ describe('EstimatesEffects', () => {
     it('should call EstimateDataService', () => {
       effects = TestBed.inject(EstimatesEffects);
       const deleteEstimateResponse = cold('a', { a: { id: 'estimate-id' } as Estimate });
-      const serviceSpy = spyOn(estimateDataService, 'deleteEstimate').and.returnValue(deleteEstimateResponse);
+      const serviceSpy = jest.spyOn(estimateDataService, 'deleteEstimate').mockReturnValue(deleteEstimateResponse);
       actions$ = of(EstimateActions.deleteEstimate({ id: 'estimate-id' }));
 
       effects.deleteEstimate$.subscribe();

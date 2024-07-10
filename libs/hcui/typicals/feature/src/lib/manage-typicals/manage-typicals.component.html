@@ -36,9 +36,24 @@
     </dxi-toolbar-item>
 
     <div *dxTemplate="let data of 'content'">
-      <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
+      <form [formGroup]="manageTypicalsForm" id="manageTypicalsForm">
+        <div class="typicals-name form-group">
+          <label class="theme-input-label theme-input-required-asterisk">
+            {{ t('typicals.manageTypicals.typicalsNameLabel') }}
+          </label>
+          <input
+            id="typicalsName"
+            class="theme-input input-with-clearinput-with-clear"
+            name="typicalsName"
+            formControlName="typicalsName"
+            [(ngModel)]="typicalsName"
+            mepClearButton
+          />
+        </div>
+        <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
 
-      <mep-typical-items></mep-typical-items>
+        <mep-typical-items></mep-typical-items>
+      </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
       <button class="theme-button-secondary" id="btnCancelNewTypicals" (click)="closePopUp()">
@@ -50,6 +65,7 @@
       <button
         class="theme-button-primary"
         id="btnCreateTypicals"
+        form="manageTypicalsForm"
         type="submit"
         [disabled]="isDisabledSaveButton"
         (click)="closePopUp()"

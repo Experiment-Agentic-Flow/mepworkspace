@@ -17,10 +17,10 @@ describe('FamilyInformationEffects', () => {
     const familyInformationService = <FamilyInformationService>{};
     familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of('OK'));
     familyInformationService.saveFamilyInformationInXml = jest.fn(() => of());
-    familyInformationService.changeDialogDimensions = jest.fn(() => of('OK'));
+    familyInformationService.changeDialogDimensions = jest.fn(() => of(undefined));
     familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
     familyInformationService.openPdfFile = jest.fn(() => of(7));
-    familyInformationService.sendClosePopupAction = jest.fn(() => of('OK'));
+    familyInformationService.sendClosePopupAction = jest.fn(() => of(undefined));
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
