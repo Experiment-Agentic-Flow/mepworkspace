@@ -9,7 +9,6 @@ import { Observable, of, zip } from 'rxjs';
 import { catchError, exhaustMap, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { WbsService } from '../services/wbs.service';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
@@ -24,7 +23,6 @@ export class WbsEffects {
 
   constructor(
     private actions$: Actions<WbsActions.WbsActionsUnion>,
-    private organizerService: WbsOrganizerService,
     private wbsService: WbsService,
     private logsFacade: LogsFacade,
     private router: Router,
@@ -261,7 +259,8 @@ export class WbsEffects {
   );
 
   //On the first login, an user is not authorized to list nodes for a specific tree which has policy claim set with accountId (customerId)
-  //The retry mechanism after refreshing the user activations and claims in Connect Organizer (refresh done in wbs.organizer.service) is handled here by returning listNodes action (currently on catchError when 'retry' boolean is true)
+  //The retry mechanism after refreshing the user activations and claims in Connect Organizer (refresh done in wbsService)
+  //is handled here by returning listNodes action (currently on catchError when 'retry' boolean is true)
   loadNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadNodes),
@@ -425,7 +424,7 @@ export class WbsEffects {
   //The customer forest contains trees set with customer id (account id) as claim policy so only users with the specified customer id can access the trees
   //Before creating additional trees for a customer, a request to list all existing trees is done in order to not create the same tree again
   //When no tree is returned it means the user has not access to it because it is on the first login and the cache from Connect Organizer is not cleared
-  //Based on the above descriptions, the retry mechanism after refreshing the user activations and claims in Connect Organizer (refresh done in wbs.organizer.service) is handled here by returning checkExistingCustomerTrees action(currently on catchError when 'retry' boolean is true)
+  //Based on the above descriptions, the retry mechanism after refreshing the user activations and claims in Connect Organizer (refresh done in wbsService) is handled here by returning checkExistingCustomerTrees action(currently on catchError when 'retry' boolean is true)
   createAdditionalTreesForForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createAdditionalTreesForForest),

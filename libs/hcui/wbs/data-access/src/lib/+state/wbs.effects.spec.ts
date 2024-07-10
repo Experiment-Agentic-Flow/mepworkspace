@@ -14,7 +14,6 @@ import { NodeResponse } from 'trimble-connect-sdk';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { WbsOrganizerService } from '../services/wbs.organizer.service';
 import { WbsService } from '../services/wbs.service';
 import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
@@ -25,9 +24,6 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 describe('WbsEffects', () => {
   let actions$;
   let effects: WbsEffects;
-  let organizerServiceStub: WbsOrganizerService = <any>{
-    createNode() { },
-  };
 
   const logsFacadeStub = <any>{
     saveLog() { },
@@ -104,7 +100,6 @@ describe('WbsEffects', () => {
         WbsEffects,
         { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: ToastService, useFactory: () => toasterServiceStub },
-        { provide: WbsOrganizerService, useFactory: () => organizerServiceStub },
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         { provide: WbsService, useFactory: () => wbsServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacade },
