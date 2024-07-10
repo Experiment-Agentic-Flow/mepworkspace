@@ -594,7 +594,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
     }));
 
     it('should return mapped data correctly', fakeAsync(() => {
-      const listManagementApi = TestBed.inject(ListManagementApi);
       listManagementApi.customData$ = of([
         {
           id: '21757',

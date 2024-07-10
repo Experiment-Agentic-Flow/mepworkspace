@@ -13,7 +13,6 @@ export class ContentListItemFacade {
   isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
   itemDeletedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedSuccess));
   itemDeletedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemDeletedFailure));
-  customData$ = this.store.select(getCustomData);
 
   itemsLoadedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.loadItemsSuccess),
