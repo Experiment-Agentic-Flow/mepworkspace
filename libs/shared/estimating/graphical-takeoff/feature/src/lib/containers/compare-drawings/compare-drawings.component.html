@@ -4,7 +4,6 @@
     [revisedDrawingName]="drawingCompareConfig.revisedDrawing.name"
     [drawingCompareMode]="drawingCompareMode"
     [isInManualAlignMode]="isInManualAlignMode"
-    [isInRealignMode]="this.drawingCompareConfig?.realignMode"
     [isNextBtnDisabled]="isNextBtnDisabled"
     [manualAlignStep]="manualAlignStep"
     [canCopyAllAnnotations]="canCopyAllAnnotations"
@@ -52,18 +51,13 @@
   ></mep-snackbar>
 
   <mep-snackbar
-  *ngIf="snackbarService.manualAlignStepOneConfig"
-  [config]="snackbarService.manualAlignStepOneConfig"
+    *ngIf="snackbarService.manualAlignStepOneConfig"
+    [config]="snackbarService.manualAlignStepOneConfig"
   ></mep-snackbar>
 
   <mep-snackbar
-  *ngIf="snackbarService.manualAlignStepTwoConfig"
-  [config]="snackbarService.manualAlignStepTwoConfig"
-  ></mep-snackbar>
-
-  <mep-snackbar
-  *ngIf="snackbarService.realignSuccessConfig"
-  [config]="snackbarService.realignSuccessConfig"
+    *ngIf="snackbarService.manualAlignStepTwoConfig"
+    [config]="snackbarService.manualAlignStepTwoConfig"
   ></mep-snackbar>
 
   <dx-popup

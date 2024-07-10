@@ -118,7 +118,7 @@
         </div>
       </dx-dialog>
     </div>
-  
+
   <div *ngIf="msgPopupVisible" class="loading-overlay">
     <dx-dialog>
       <div class="dialog-content">
@@ -131,27 +131,40 @@
     </dx-dialog>
   </div>
 
-  <div *ngIf="isWorksharingSyncInProgress || isProcessingInProgress" class="loading-overlay">
-    <div style="z-index: 2; width: 70%">
+  <div *ngIf="isWorksharingSyncNecessary" class="loading-overlay">
+    <dx-dialog>
+      <div class="dialog-content">
+        <p class="dialog-title">{{ worksharingDialogTitle }}</p>
+        <p class="dialog-body">{{ worksharingDialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="okClickWorksharingSync()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
+
+  <div *ngIf="isDuplicateTypeNotFound" class="loading-overlay">
+    <dx-dialog>
+      <div class="dialog-content">
+        <p class="dialog-title">{{ worksharingDialogTitle }}</p>
+        <p class="dialog-body">{{ worksharingDialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" (click)="okClickDuplicate()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
+
+  <div *ngIf="isWorksharingSyncInProgress" class="loading-overlay">
+    <div style="z-index: 2; position: center; width: 70%"
+    >
       <sysque-progress-bar
         #sysqueProgress
-        [actionName]="progressBarTitle"
-        [actionText]="progressBarBody"
+        [actionName]="syncInProgressTitle"
+        [actionText]="syncInProgressBody"
         [value]="false"
       ></sysque-progress-bar>
     </div>
-  </div>
-  <div *ngIf="shouldDisplayPopup()" class="loading-overlay">
-    <dx-dialog>
-      <div class="dialog-content">
-        <p class="dialog-title">{{ popupDialogTitle }}</p>
-        <p class="dialog-body">{{ popupDialogBody }}</p>
-      </div>
-      <div class="button-grid">
-        <button class="button-yes-no" 
-          (click)="okClickPopupMessage(getPopupMessageType())">OK</button>
-      </div>
-    </dx-dialog>
   </div>
 </div>
 <div adPopupDirective></div>

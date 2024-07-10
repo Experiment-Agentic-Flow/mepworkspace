@@ -3,7 +3,6 @@ using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
-using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections;
@@ -22,7 +21,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AuditTrailPage _auditTrailPage;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
-    private Spinners _spinner;
     private string _scenarioRegionIndustry;
 
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
@@ -30,8 +28,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
     public Assembly_Edit_After_Takeoff_Steps(
         ProjectHelper projectHelper, ScenarioContext scenarioContext,
-      AssertHelper assertHelper, AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper,
-      Spinners spinner
+      AssertHelper assertHelper, AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper
       )
 
     {
@@ -41,14 +38,12 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
-      _spinner = spinner;
     }
 
     [Then(@"the edited count only assembly is displayed in the audit trail")]
     public void ThenTheEditedCountOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[27], 0);
       _projectHelper.DeleteAllProjects();
@@ -58,7 +53,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedLenghtOnlyAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[28], 0);
       _projectHelper.DeleteAllProjects();
@@ -68,7 +62,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheEditedLnCAssemblyIsDisplayedInTheAuditTrail()
     {
       _auditTrailPage.VerifyGreenToastMessage(toastMessageDataList[7].Message);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[29], 0);
       _projectHelper.DeleteAllProjects();

@@ -7,6 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, of, zip } from 'rxjs';
 import { catchError, exhaustMap, map, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { ListNodesResponse, ServiceResponse } from 'trimble-connect-sdk';
 import { WbsStateService } from '../application-services/wbs-state.service';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsOrganizerService } from '../services/wbs.organizer.service';
@@ -58,70 +59,100 @@ export class WbsEffects {
   checkAndCreateCustomerWbsForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkAndCreateCustomerWbsForest),
-      withLatestFrom(this.wbsStateService.featureEstimateLevelWBS$),
-      switchMap(([action, featureEstimateLevelWBS]) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {
         const customerForestId = `${this.WBS_CUSTOMER_KEY}_${action.customerId}_${this.environmentType}`;
         let categoriesToCreate: { treeId: string; treeName: string }[] = [];
-        const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
+        if (!featureNewCompanyWBSPage) {
+          return this.organizerService.listTrees(customerForestId).pipe(
+            map((result) => {
+              if (result.data.items.length > 0) {
+                action.referenceTreeIdNameList.forEach((referenceTree) => {
+                  if (result.data.items.find((tree) => tree.id === referenceTree.treeId) == null) {
+                    categoriesToCreate.push(referenceTree);
+                  }
+                });
+                const existingTrees = result.data.items.map((tree) => {
+                  const wbsTree = <WbsTreeResponse>tree;
+                  wbsTree.forestId = customerForestId;
+                  return wbsTree;
+                });
 
-        action.referenceTreeIdNameList.forEach((treeInformation) => {
-          let getCategoryRequest = this.wbsService.getCategory(
-            treeInformation.treeId,
-            customerForestId);
+                return WbsActions.updateWbsForestAndTrees({
+                  forestId: customerForestId,
+                  additionalTreeIdNameList: categoriesToCreate,
+                  existingTrees: existingTrees,
+                });
+              }
 
-          //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
-          if (featureEstimateLevelWBS) {
-            if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
+              return WbsActions.createCustomerWbsForest({
+                customerId: action.customerId,
+                referenceTreeIdNameList: action.referenceTreeIdNameList,
+              });
+            })
+          );
+        } else {
+          const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
+
+          action.referenceTreeIdNameList.forEach((treeInformation) => {
+            let getCategoryRequest = this.wbsService.getCategory(
+              treeInformation.treeId,
+              customerForestId);
+
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+            }
+            else {
               categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
             }
+
+            loadCategoriesRequests.push(getCategoryRequest);
           }
-          else {
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
-          }
+          );
 
-          loadCategoriesRequests.push(getCategoryRequest);
-        }
-        );
+          return zip(...loadCategoriesRequests).pipe(
+            map((result) => {
+              let existingCategories = result.filter((category) => category != null);
 
-        return zip(...loadCategoriesRequests).pipe(
-          map((result) => {
-            let existingCategories = result.filter((category) => category != null);
+              if (existingCategories != null && existingCategories.length > 0) {
+                categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
+                  existingCategories.find((category) => category.id === referenceTree.treeId) == null);
+              }
 
-            if (existingCategories != null && existingCategories.length > 0) {
-              categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                referenceTree.treeName !== this.WORK_BREAKDOWN &&
-                existingCategories.find((category) => category.id === referenceTree.treeId) == null);
-            }
+              existingCategories = existingCategories.map(tree => ({
+                ...tree,
+                forestId: customerForestId
+              }));
 
-            existingCategories = existingCategories.map(tree => ({
-              ...tree,
-              forestId: customerForestId
-            }));
+              if (categoriesToCreate.length > 0) {
+                return WbsActions.updateWbsForestAndTrees({
+                  forestId: customerForestId,
+                  additionalTreeIdNameList: categoriesToCreate,
+                  existingTrees: existingCategories,
+                });
+              }
 
-            if (categoriesToCreate.length > 0) {
-              return WbsActions.updateWbsForestAndTrees({
-                forestId: customerForestId,
-                additionalTreeIdNameList: categoriesToCreate,
-                existingTrees: existingCategories,
+              return WbsActions.createCustomerWbsForest({
+                customerId: action.customerId,
+                referenceTreeIdNameList: action.referenceTreeIdNameList,
               });
-            }
-
-            return WbsActions.createCustomerWbsForest({
-              customerId: action.customerId,
-              referenceTreeIdNameList: action.referenceTreeIdNameList,
-            });
-          }),
-          catchError((error) =>
-            of(
-              WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
-                ),
-                error,
-              })
+            }),
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              )
             )
-          )
-        );
+          );
+        }
       })
     )
   );
@@ -129,10 +160,10 @@ export class WbsEffects {
   createCustomerForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createCustomerWbsForest),
-      withLatestFrom(this.wbsStateService.featureEstimateLevelWBS$),
-      switchMap(([action, featureEstimateLevelWBS]) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {    
         //exclude the "Work Breakdown" tree from the list of trees to be created if the featureEstimateLevelWBS is enabled
-        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== this.WORK_BREAKDOWN) : action.referenceTreeIdNameList;
+        const referenceTrees = featureEstimateLevelWBS ? action.referenceTreeIdNameList.filter((tree) => tree.treeName !== this.WORK_BREAKDOWN): action.referenceTreeIdNameList ;
         //in order to create a forest, a tree is needed
         //the first tree found in referenceTreeIdList is selected to help forest creation -> both forest and tree in forest will be created
         //the additional trees which have to be created for the new forest will be created in a different action
@@ -148,33 +179,73 @@ export class WbsEffects {
           name: firstTreeInForest.treeName,
           accountPolicyClaim: action.customerId,
         };
-        treeToCreate.forestId = `${customerForest}_${this.environmentType}`;
-        return this.wbsService.createForest(treeToCreate).pipe(
-          map((result) => {
-            return WbsActions.createCustomerForestWbsSuccess({
-              wbsTreeResponse: result,
-              additionalTreesToCreate: additionalTreesForForest,
-            });
-          }),
-          catchError((error) => {
-            if (error.retry === true) {
+        if (!featureNewCompanyWBSPage) {
+          return this.organizerService.createCustomerForest(customerForest, treeToCreate).pipe(
+            map((result) => {
+              if (result.response.ok) {
+                return WbsActions.createCustomerForestWbsSuccess({
+                  wbsTreeResponse: result.data,
+                  additionalTreesToCreate: additionalTreesForForest,
+                });
+              } else {
+                const resultStatus = result.response.status;
+                return WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailedStatus',
+                    { resultStatus: resultStatus }
+                  ),
+                  error: result.response.statusText,
+                });
+              }
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkAndCreateCustomerWbsForest({
+                    customerId: action.customerId,
+                    referenceTreeIdNameList: referenceTrees,
+                  })
+                );
+              }
               return of(
-                WbsActions.checkAndCreateCustomerWbsForest({
-                  customerId: action.customerId,
-                  referenceTreeIdNameList: referenceTrees,
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
+                  ),
+                  error,
                 })
               );
-            }
-            return of(
-              WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
-                ),
-                error,
-              })
-            );
-          })
-        );
+            })
+          );
+        } else {
+          treeToCreate.forestId = `${customerForest}_${this.environmentType}`;
+          return this.wbsService.createForest(treeToCreate).pipe(
+            map((result) => {
+              return WbsActions.createCustomerForestWbsSuccess({
+                wbsTreeResponse: result,
+                additionalTreesToCreate: additionalTreesForForest,
+              });
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkAndCreateCustomerWbsForest({
+                    customerId: action.customerId,
+                    referenceTreeIdNameList: referenceTrees,
+                  })
+                );
+              }
+              return of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestCustomerWBSForestFailed'
+                  ),
+                  error,
+                })
+              );
+            })
+          );
+        }
       })
     )
   );
@@ -207,12 +278,12 @@ export class WbsEffects {
       ofType(WbsActions.loadWbsReferenceDataSuccess),
       withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureProFixedWBS$, this.wbsStateService.featureEstimateLevelWBS$),
       switchMap(([_, companySettings, featureProFixedWBS, featureEstimateLevelWBS]) => {
-        if (!featureEstimateLevelWBS) {
+        if(!featureEstimateLevelWBS) {
           let tier = Tier.Base;
           if (featureProFixedWBS) {
             tier = Tier.Pro;
           }
-
+  
           return this.wbsFacade.getRegionalWbsReferenceDataByTier(companySettings.region, tier).pipe(
             take(1),
             map((data: WbsReferenceData[]) => {
@@ -265,44 +336,88 @@ export class WbsEffects {
   loadNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.loadNodes),
-      switchMap((action) => {
-        const loadTagsRequests: Observable<WbsNode[]>[] = [];
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
+        if (!featureNewCompanyWBSPage) {
+          const loadNodesRequests: Observable<ServiceResponse<ListNodesResponse>>[] = [];
+          action.treesInformation.forEach((treeInformation) => {
+            loadNodesRequests.push(
+              this.organizerService.listNodesWithRetry(
+                treeInformation.forestId,
+                treeInformation.treeId,
+                treeInformation.deletedNodes
+              )
+            );
+          });
 
-        action.treesInformation.forEach((treeInformation) => {
-          loadTagsRequests.push(this.wbsService.loadTags(
-            treeInformation.forestId,
-            treeInformation.treeId,
-            treeInformation.deletedNodes));
-        });
-
-        return zip(...loadTagsRequests).pipe(
-          map((result) => {
-            let tags: WbsNode[] = [];
-            result.forEach((tagsList) => {
-              tags = tags.concat(
-                tagsList.map(
-                  (tag) =>
-                    <WbsNode>{
-                      forestId: tag.forestId,
-                      id: tag.id,
-                      nodeName: tag.nodeName,
-                      treeId: tag.treeId,
-                      deleted: tag.deleted,
-                      isDefaultNodeCopy: tag.isDefaultNodeCopy != null ? tag.isDefaultNodeCopy : false,
-                    }
-                )
-              );
-            });
-            return WbsActions.loadNodesSuccess({ tags: tags });
-          }),
-          catchError((error) => {
-            if (error.retry === true) {
-              return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
-            }
-            this.logsFacade.saveLog(`${error.message}`, 'error');
-            return of(WbsActions.loadNodesError());
-          })
-        )
+          return zip(...loadNodesRequests).pipe(
+            map((result) => {
+              let nodes: WbsNode[] = [];
+              result.forEach((nodeList) => {
+                nodes = nodes.concat(
+                  nodeList.data.items.map(
+                    (item) =>
+                      <WbsNode>{
+                        forestId: item.forestId,
+                        id: item.id,
+                        nodeName: item.name,
+                        treeId: item.treeId,
+                        deleted: item.deleted,
+                        isDefaultNodeCopy:
+                          item.metadata != null && item.metadata['isDefaultNodeCopy'] != null
+                            ? item.metadata['isDefaultNodeCopy']
+                            : false,
+                      }
+                  )
+                );
+              });
+              return WbsActions.loadNodesSuccess({ tags: nodes });
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
+              }
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.loadNodesError());
+            })
+          );
+        } else {
+          const loadTagsRequests: Observable<WbsNode[]>[] = [];
+          action.treesInformation.forEach((treeInformation) => {
+            loadTagsRequests.push(this.wbsService.loadTags(
+              treeInformation.forestId,
+              treeInformation.treeId,
+              treeInformation.deletedNodes));
+          });
+          return zip(...loadTagsRequests).pipe(
+            map((result) => {
+              let tags: WbsNode[] = [];
+              result.forEach((tagsList) => {
+                tags = tags.concat(
+                  tagsList.map(
+                    (tag) =>
+                      <WbsNode>{
+                        forestId: tag.forestId,
+                        id: tag.id,
+                        nodeName: tag.nodeName,
+                        treeId: tag.treeId,
+                        deleted: tag.deleted,
+                        isDefaultNodeCopy: tag.isDefaultNodeCopy != null ? tag.isDefaultNodeCopy : false,
+                      }
+                  )
+                );
+              });
+              return WbsActions.loadNodesSuccess({ tags: tags });
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
+              }
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.loadNodesError());
+            })
+          )
+        }
       })
     )
   );
@@ -357,62 +472,96 @@ export class WbsEffects {
   setOrCreateCustomerTrees$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.checkExistingCustomerTrees),
-      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureEstimateLevelWBS$),
-      switchMap(([action, companySettings, featureEstimateLevelWBS]) => {
+      withLatestFrom(this.wbsStateService.companySettings$, this.wbsStateService.featureNewCompanyWBSPage$, this.wbsStateService.featureEstimateLevelWBS$),
+      switchMap(([action, companySettings, featureNewCompanyWBSPage, featureEstimateLevelWBS]) => {
         let categoriesToCreate: { treeId: string; treeName: string }[] = [];
-        const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
+        if (!featureNewCompanyWBSPage) {
+          return this.organizerService.listTrees(action.forestId).pipe(
+            map((result) => {
+              action.referenceTreeIdNameList.forEach((referenceTree) => {
+                if (result.data.items.find((tree) => tree.id === referenceTree.treeId) == null) {
+                  categoriesToCreate.push(referenceTree);
+                }
+              });
 
-        action.referenceTreeIdNameList.forEach((treeInformation) => {
-          let getCategoryRequest = this.wbsService.getCategory(
-            treeInformation.treeId,
-            action.forestId);
+              if (categoriesToCreate.length > 0) {
+                return WbsActions.createAdditionalTreesForForest({
+                  forestId: action.forestId,
+                  referenceTreeIdNameList: categoriesToCreate,
+                  customerId: companySettings.tenant,
+                  existingTrees: result.data.items
+                });
+              }
+              return WbsActions.setCustomerTrees({
+                customerTrees: result.data.items,
+              });
+            }),
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              )
+            )
+          );
+        } else {
+          const loadCategoriesRequests: Observable<WbsTreeResponse>[] = [];
 
-          //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
-          if (featureEstimateLevelWBS) {
-            if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
+          action.referenceTreeIdNameList.forEach((treeInformation) => {
+            let getCategoryRequest = this.wbsService.getCategory(
+              treeInformation.treeId,
+              action.forestId);
+
+            //we don't need to create the workBreakdown base category when the featureEstimateLevelWBS is enabled
+            if (featureEstimateLevelWBS) {
+              if (treeInformation.treeName !== this.WORK_BREAKDOWN) {
+                categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
+              }
+            }
+            else {
               categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
             }
-          }
-          else {
-            categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
-          }
-          loadCategoriesRequests.push(getCategoryRequest);
-        });
+            loadCategoriesRequests.push(getCategoryRequest);
+          });
 
-        return zip(...loadCategoriesRequests).pipe(
-          map((result) => {
-            let existingCategories = result.filter((category) => category != null);
+          return zip(...loadCategoriesRequests).pipe(
+            map((result) => {
+              let existingCategories = result.filter((category) => category != null);
 
-            if (existingCategories != null && existingCategories.length > 0) {
-              categoriesToCreate = action.referenceTreeIdNameList.filter(referenceTree =>
-                referenceTree.treeName !== this.WORK_BREAKDOWN &&
-                existingCategories.find((category) => category.id === referenceTree.treeId) == null);
-            }
+              if (existingCategories != null && existingCategories.length > 0) {
+                categoriesToCreate =  action.referenceTreeIdNameList.filter(referenceTree =>
+                  referenceTree.treeName !== this.WORK_BREAKDOWN &&
+                  existingCategories.find((category) => category.id === referenceTree.treeId) == null );
+              }
 
-            if (categoriesToCreate.length > 0) {
-              return WbsActions.createAdditionalTreesForForest({
-                forestId: action.forestId,
-                referenceTreeIdNameList: categoriesToCreate,
-                customerId: companySettings.tenant,
-                existingTrees: existingCategories
+              if (categoriesToCreate.length > 0) {
+                return WbsActions.createAdditionalTreesForForest({
+                  forestId: action.forestId,
+                  referenceTreeIdNameList: categoriesToCreate,
+                  customerId: companySettings.tenant,
+                  existingTrees: existingCategories
+                });
+              }
+
+              return WbsActions.setCustomerTrees({
+                customerTrees: existingCategories,
               });
-            }
-
-            return WbsActions.setCustomerTrees({
-              customerTrees: existingCategories,
-            });
-          }),
-          catchError((error) =>
-            of(
-              WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
-                ),
-                error,
-              })
+            }),
+            catchError((error) =>
+              of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestListWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              )
             )
           )
-        )
+        }
       })
     )
   );
@@ -425,40 +574,77 @@ export class WbsEffects {
   createAdditionalTreesForForest$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.createAdditionalTreesForForest),
-      switchMap((action) => {
-        let treesToCreate: WbsTreeToCreate[] = [];
-        action.referenceTreeIdNameList.forEach((referenceTree) => {
-          const treeToCreate: WbsTreeToCreate = {
-            forestId: action.forestId,
-            id: referenceTree.treeId,
-            name: referenceTree.treeName,
-            accountPolicyClaim: action.customerId
-          };
-          treesToCreate.push(treeToCreate);
-        });
-        return this.wbsService.createCategories(treesToCreate).pipe(
-          map((result) => {
-            return WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result });
-          }),
-          catchError((error) => {
-            if (error.retry === true) {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
+        if (!featureNewCompanyWBSPage) {
+          const additionalTrees: Observable<ServiceResponse<WbsTreeResponse>>[] = [];
+          action.referenceTreeIdNameList.forEach((referenceTree) => {
+            const treeToCreate: WbsTreeToCreate = {
+              forestId: action.forestId,
+              id: referenceTree.treeId,
+              name: referenceTree.treeName,
+              accountPolicyClaim: action.customerId,
+            };
+            additionalTrees.push(this.organizerService.createTreeWithRetry(treeToCreate));
+          });
+          return zip(...additionalTrees).pipe(
+            map((result) =>
+              WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result.map((item) => item.data) })
+            ),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkExistingCustomerTrees({
+                    forestId: action.forestId,
+                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                  })
+                );
+              }
               return of(
-                WbsActions.checkExistingCustomerTrees({
-                  forestId: action.forestId,
-                  referenceTreeIdNameList: action.referenceTreeIdNameList,
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestAdditionalWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
                 })
               );
-            }
-            return of(
-              WbsActions.wbsSetupError({
-                message: this.translocoService.translate(
-                  'workBreakdownStructure.workBreakdownData.requestAdditionalWorkBreakdownCategoriesFailed'
-                ),
-                error,
-              })
-            );
-          })
-        )
+            })
+          );
+        } else {
+          let treesToCreate: WbsTreeToCreate[] = [];
+          action.referenceTreeIdNameList.forEach((referenceTree) => {
+            const treeToCreate: WbsTreeToCreate = {
+              forestId: action.forestId,
+              id: referenceTree.treeId,
+              name: referenceTree.treeName,
+              accountPolicyClaim: action.customerId
+            };
+            treesToCreate.push(treeToCreate);
+          });
+          return this.wbsService.createCategories(treesToCreate).pipe(
+            map((result) => {
+              return WbsActions.createAdditionalTreesForForestSuccess({ customerTrees: result });
+            }),
+            catchError((error) => {
+              if (error.retry === true) {
+                return of(
+                  WbsActions.checkExistingCustomerTrees({
+                    forestId: action.forestId,
+                    referenceTreeIdNameList: action.referenceTreeIdNameList,
+                  })
+                );
+              }
+              return of(
+                WbsActions.wbsSetupError({
+                  message: this.translocoService.translate(
+                    'workBreakdownStructure.workBreakdownData.requestAdditionalWorkBreakdownCategoriesFailed'
+                  ),
+                  error,
+                })
+              );
+            })
+          )
+        }
       })
     )
   );
@@ -488,8 +674,8 @@ export class WbsEffects {
   bulkUpdateNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.bulkUpdateNodes),
-      withLatestFrom(this.wbsFacade.defaultNodeCopies$),
-      exhaustMap(([action, defaultNodeCopies]) => {
+      withLatestFrom(this.wbsFacade.defaultNodeCopies$, this.wbsStateService.featureNewCompanyWBSPage$),
+      exhaustMap(([action, defaultNodeCopies, featureNewCompanyWBSPage]) => {
         const defaultNodesToCreate = action.nodes.filter(
           (node) =>
             node.isDefaultNodeCopy === true &&
@@ -497,40 +683,86 @@ export class WbsEffects {
             !defaultNodeCopies.some((copyNode) => copyNode.id === node.id)
         );
         const defaultNodesToDelete: WbsNode[] = [];
-        return this.wbsService.updateWbsTags(action.nodes, action.forestId, action.treeId).pipe(
-          map((result) => {
-            const resultNodes: WbsNode[] = result.map((node) => {
-              const nodeResult = <WbsNode>{
-                id: node.id,
-                forestId: node.forestId,
-                treeId: node.treeId,
-                nodeName: node.nodeName,
-                isDefaultNodeCopy: node.isDefaultNodeCopy != null ? node.isDefaultNodeCopy : false,
-                deleted: node.deleted != null ? node.deleted : false
-              };
+        if (featureNewCompanyWBSPage) {
+          return this.wbsService.updateWbsTags(action.nodes, action.forestId, action.treeId).pipe(
+            map((result) => {
+              const resultNodes: WbsNode[] = result.map((node) => {
+                const nodeResult = <WbsNode>{
+                  id: node.id,
+                  forestId: node.forestId,
+                  treeId: node.treeId,
+                  nodeName: node.nodeName,
+                  isDefaultNodeCopy: node.isDefaultNodeCopy != null ? node.isDefaultNodeCopy : false,
+                  deleted: node.deleted != null ? node.deleted : false
+                };
 
-              if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
-                //a default node copy is created only when the user deletes a default node
-                //when a default node copy is created for the first time, it is considered that the node copy should be marked as deleted
-                //a new node can not be created as deleted in trimble organizer so it has to be updated as deleted after it was created
-                nodeResult.deleted = true;
-                defaultNodesToDelete.push(nodeResult);
+                if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
+                  //a default node copy is created only when the user deletes a default node
+                  //when a default node copy is created for the first time, it is considered that the node copy should be marked as deleted
+                  //a new node can not be created as deleted in trimble organizer so it has to be updated as deleted after it was created
+                  nodeResult.deleted = true;
+                  defaultNodesToDelete.push(nodeResult);
+                }
+                return nodeResult;
+              });
+              return WbsActions.bulkUpdateNodesSuccess({
+                nodes: resultNodes,
+                defaultDeletedNodes: defaultNodesToDelete,
+                forestId: action.forestId,
+                treeId: action.treeId,
+              });
+            }),
+            catchError((error) => {
+              this.showToasterMessage(action.nodes);
+              console.error(error.message);
+              return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes }));
+            })
+          );
+        } else {
+          return this.organizerService.bulkUpdateNodes(action.nodes, action.forestId, action.treeId).pipe(
+            map((result) => {
+              if (result.response.ok) {
+                const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
+                  const nodeResult = <WbsNode>{
+                    id: node.id,
+                    forestId: node.forestId,
+                    treeId: node.treeId,
+                    nodeName: node.name,
+                    isDefaultNodeCopy:
+                      node.metadata != null && node.metadata['isDefaultNodeCopy'] != null
+                        ? node.metadata['isDefaultNodeCopy']
+                        : false,
+                  };
+                  nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
+
+                  if (defaultNodesToCreate.some((defaultNode) => nodeResult.id === defaultNode.id)) {
+                    //a default node copy is created only when the user deletes a default node
+                    //when a default node copy is created for the first time, it is considered that the node copy should be marked as deleted
+                    //a new node can not be created as deleted in trimble organizer so it has to be updated as deleted after it was created
+                    nodeResult.deleted = true;
+                    defaultNodesToDelete.push(nodeResult);
+                  }
+                  return nodeResult;
+                });
+                return WbsActions.bulkUpdateNodesSuccess({
+                  nodes: resultNodes,
+                  defaultDeletedNodes: defaultNodesToDelete,
+                  forestId: action.forestId,
+                  treeId: action.treeId,
+                });
+              } else {
+                this.showToasterMessage(action.nodes);
+                console.error(result);
+                return WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes });
               }
-              return nodeResult;
-            });
-            return WbsActions.bulkUpdateNodesSuccess({
-              nodes: resultNodes,
-              defaultDeletedNodes: defaultNodesToDelete,
-              forestId: action.forestId,
-              treeId: action.treeId,
-            });
-          }),
-          catchError((error) => {
-            this.showToasterMessage(action.nodes);
-            console.error(error.message);
-            return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes }));
-          })
-        );
+            }),
+            catchError((error) => {
+              this.showToasterMessage(action.nodes);
+              console.error(error.message);
+              return of(WbsActions.bulkUpdateNodesFailure({ nodes: action.nodes }));
+            })
+          );
+        }
       })
     )
   );
@@ -551,44 +783,85 @@ export class WbsEffects {
   bulkUpdateDefaultNodes$ = createEffect(() =>
     this.actions$.pipe(
       ofType(WbsActions.bulkUpdateDefaultNodes),
-      switchMap((action) => {
+      withLatestFrom(this.wbsStateService.featureNewCompanyWBSPage$),
+      switchMap(([action, featureNewCompanyWBSPage]) => {
         if (action.defaultDeletedNodes == null || action.defaultDeletedNodes.length === 0) {
           return of(WbsActions.noDefaultNodeToUpdate());
         }
+        if (featureNewCompanyWBSPage) {
+          return this.wbsService.updateWbsTags(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(
+            map((result) => {
+              const resultNodes: WbsNode[] = result.map((node) => {
+                const nodeResult = <WbsNode>{
+                  id: node.id,
+                  forestId: node.forestId,
+                  treeId: node.treeId,
+                  nodeName: node.nodeName,
+                  isDefaultNodeCopy:
+                    node.isDefaultNodeCopy != null
+                      ? node.isDefaultNodeCopy
+                      : false,
+                };
+                nodeResult.deleted = node.deleted != null ? node.deleted : false;
 
-        return this.wbsService.updateWbsTags(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(
-          map((result) => {
-            const resultNodes: WbsNode[] = result.map((node) => {
-              const nodeResult = <WbsNode>{
-                id: node.id,
-                forestId: node.forestId,
-                treeId: node.treeId,
-                nodeName: node.nodeName,
-                isDefaultNodeCopy:
-                  node.isDefaultNodeCopy != null
-                    ? node.isDefaultNodeCopy
-                    : false,
-              };
-              nodeResult.deleted = node.deleted != null ? node.deleted : false;
+                return nodeResult;
+              });
+              return WbsActions.bulkUpdateDefaultNodesSuccess({
+                nodes: resultNodes,
+              });
+            }),
+            catchError((error) => {
+              const resultStatus = error.status;
+              const resultStatusText = error.statusText;
+              this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                resultStatus: resultStatus,
+                resultStatusText: resultStatusText
+              });
 
-              return nodeResult;
-            });
-            return WbsActions.bulkUpdateDefaultNodesSuccess({
-              nodes: resultNodes,
-            });
-          }),
-          catchError((error) => {
-            const resultStatus = error.status;
-            const resultStatusText = error.statusText;
-            this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
-              resultStatus: resultStatus,
-              resultStatusText: resultStatusText
-            });
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.wbsError());
+            })
+          );
+        } else {
+          return this.organizerService.bulkUpdateNodes(action.defaultDeletedNodes, action.forestId, action.treeId).pipe(
+            map((result) => {
+              if (result.response.ok) {
+                const resultNodes: WbsNode[] = result.data.nodes.map((node) => {
+                  const nodeResult = <WbsNode>{
+                    id: node.id,
+                    forestId: node.forestId,
+                    treeId: node.treeId,
+                    nodeName: node.name,
+                    isDefaultNodeCopy:
+                      node.metadata != null && node.metadata['isDefaultNodeCopy'] != null
+                        ? node.metadata['isDefaultNodeCopy']
+                        : false,
+                  };
+                  nodeResult.deleted = node.deleted !== undefined ? node.deleted : false;
 
-            this.logsFacade.saveLog(`${error.message}`, 'error');
-            return of(WbsActions.wbsError());
-          })
-        );
+                  return nodeResult;
+                });
+                return WbsActions.bulkUpdateDefaultNodesSuccess({
+                  nodes: resultNodes,
+                });
+              } else {
+                const resultStatus = result.response.status;
+                const resultStatusText = result.response.statusText;
+
+                throw new Error(
+                  this.translocoService.translate('workBreakdownStructure.workBreakdownData.bulkUpdateNodesFailed', {
+                    resultStatus: resultStatus,
+                    resultStatusText: resultStatusText,
+                  })
+                );
+              }
+            }),
+            catchError((error) => {
+              this.logsFacade.saveLog(`${error.message}`, 'error');
+              return of(WbsActions.wbsError());
+            })
+          );
+        }
       })
     )
   );

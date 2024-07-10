@@ -66,17 +66,27 @@ export class DrawingsService {
   }
 
   swapDrawings(
+    featureDrawingVersioningEnabled: boolean,
     originalDrawingId: string,
     revisedDrawingId: string,
+    originalDrawingNewName: string,
     revisedDrawingMatrix: TransformMatrix
   ) {
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, 
-      { 
-      originalDrawingId: originalDrawingId, 
-      revisedDrawingId: revisedDrawingId, 
-      revisedDrawingTransformMatrix: revisedDrawingMatrix
-      }
-    );
+    if (!featureDrawingVersioningEnabled) {
+      return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/drawingcompare/${revisedDrawingId}`, [
+        { op: 'replace', path: '/name', value: originalDrawingNewName },
+        { op: 'replace', path: '/id', value: originalDrawingId },
+        { op: 'replace', path: '/transformMatrix', value: revisedDrawingMatrix },
+      ]);
+    } else {
+      return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, 
+        { 
+        originalDrawingId: originalDrawingId, 
+        revisedDrawingId: revisedDrawingId, 
+        revisedDrawingTransformMatrix: revisedDrawingMatrix
+        }
+      );
+    }
   }
 
   getDrawingsWithAnnotations(estimateId: string) {

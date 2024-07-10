@@ -520,21 +520,5 @@ namespace MEP.automation.core.Helpers
         return el;
       }, maxWaitMs);
     }
-
-    public void SafeClickWithOffset(By locator, int offsetXFromCenter, int offsetYFromCenter, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntil(driver =>
-      {
-        var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-        _actions.Reset();
-        _actions
-          .MoveToElement(element)
-          .MoveByOffset(offsetXFromCenter, offsetYFromCenter)
-          .Click()
-          .Build()
-          .Perform();
-        return element;
-      }, maxWaitMs);
-    }
   }
 }

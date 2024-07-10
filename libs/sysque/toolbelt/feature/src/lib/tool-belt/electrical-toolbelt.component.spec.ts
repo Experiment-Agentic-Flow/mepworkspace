@@ -42,6 +42,7 @@ describe('ElectricalToolbeltComponent', () => {
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
   facade.sendPopupRoutingWpfDialogs = jest.fn();
+  facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
   facade.selectProcessFitting = jest.fn().mockReturnValue(of({ value: false }));
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
@@ -110,13 +111,13 @@ describe('ElectricalToolbeltComponent', () => {
   it('should call rotateElement with Left when direction is Left', () => {
     const value = 90;
     const direction = RotateElementDirection.Left;
-    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(of(RotateElementReturnCodes.Success));
+    const spy = jest.spyOn(facade, 'rotateElement').mockReturnValue(RotateElementReturnCodes.Success);
     component.emitRotationValue(value, direction);
     expect(spy).toHaveBeenCalledWith(value, direction);
   });
 
   it('should call shiftElement with the provided direction', () => {
-    const spy = jest.spyOn(facade, 'shiftElement').mockReturnValue(of(ShiftSegmentReturnCodes.Success));
+    const spy = jest.spyOn(facade, 'shiftElement').mockReturnValue(ShiftSegmentReturnCodes.Success);
     component.emitShiftValue(ShiftElementDirections.MoveLeft);
     expect(spy).toHaveBeenCalledWith(ShiftElementDirections.MoveLeft);
   });
@@ -231,6 +232,7 @@ describe('ElectricalToolbeltComponent', () => {
   });
 
   it('should disable item if selection does not exist', () => {
+    jest.spyOn(facade, 'sendRequest').mockReturnValue(false);
     const item: MenuItem = {
       itemName: 'Convert System',
       itemIcon: '',
@@ -240,6 +242,7 @@ describe('ElectricalToolbeltComponent', () => {
 
   it('should disable item if selected system does not exist', () => {
     const dockedState = new SysqueElectricalState();
+    jest.spyOn(facade, 'sendRequest').mockReturnValue(true);
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(dockedState);
     const item: MenuItem = {
       itemName: 'Convert System',

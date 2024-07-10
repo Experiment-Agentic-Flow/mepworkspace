@@ -10,8 +10,6 @@ import { ScaleChangeOrchestratorEffects } from './+state/scale-change/scale-chan
 import { TakeoffOrchestratorEffects } from './+state/takeoff-orchestrator.effects';
 import { TAKEOFFORCHESTRATOR_KEY, takeoffOrchestratorReducer } from './+state/takeoff-orchestrator.reducer';
 import { featureScopeFactory } from './transloco.scope';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { TakeoffOrchestratorApiService } from './api-service/takeoff-orchestrator-api.service';
 
 @NgModule({
   imports: [
@@ -31,7 +29,6 @@ import { TakeoffOrchestratorApiService } from './api-service/takeoff-orchestrato
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: TakeoffOrchestratorApi, useExisting: TakeoffOrchestratorApiService }
   ],
 })
 export class HcuiTakeoffOrchestratorDataAccessModule {

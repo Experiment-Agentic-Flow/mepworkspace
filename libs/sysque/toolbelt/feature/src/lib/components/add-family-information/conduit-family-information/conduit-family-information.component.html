@@ -39,17 +39,8 @@
                   [serviceTypeName]="serviceTypeName"
                   [placeholder]="serviceTypePlaceholder"
                   (valueChanged)="onServiceTypeValueChanges($event)"
-                  (openContextMenu)="contextMenu.contextMenuVisibility($event)">
+                >
                 </sysque-dropdown-service-type>
-                <sysque-context-menu
-                  #contextMenu
-                  target="#modus-button"
-                  (contextMenuItemSelected)="handleContextMenuItem($event)"
-                  [menuItems]="menuItems"
-                ></sysque-context-menu>
-                <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
-                <sysque-create-service-type *ngIf="isCreateServiceTypeDialogOpen" [config]="createServiceTypeDialogConfig"></sysque-create-service-type>
-                <sysque-delete-service-type *ngIf="isDeleteServiceTypeDialogOpen" [config]="deleteServiceTypeDialogConfig"></sysque-delete-service-type>
               </div>
             </div>
             <div class="angle-container">
@@ -61,6 +52,8 @@
                 >
                 </sysque-number-box-options-line>
               </div>
+              <modus-button *ngIf="isLineGraphicsButtonVisible" class="position-relative" (click)="openLineGraphicsDialog()">Open Line Graphics</modus-button>
+              <sysque-line-graphics *ngIf="isLineGraphicsDialogOpen" [config]="lineGraphicsDialogConfig"></sysque-line-graphics>
             </div>
             <div class="connectors-container">
               <div *ngIf="areConnectorsVisible">

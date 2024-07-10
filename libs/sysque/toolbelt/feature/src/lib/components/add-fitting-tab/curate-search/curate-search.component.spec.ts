@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CurateSearchComponent } from './curate-search.component';
 import { SelectionVm } from '../../../models/selection-vm';
-import { DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
+import {  DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -20,12 +20,15 @@ describe('CurateSearchComponent', () => {
   let component: CurateSearchComponent;
   let fixture: ComponentFixture<CurateSearchComponent>;
   let store: Store<ToolBeltState>;
-  let facade = <CurateSearchFacade>{};
+  let facade= <CurateSearchFacade> { };
   facade.getCreateSearchOptions = jest.fn().mockReturnValue(of([]));
   facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
   facade.getCreateSearchOptions = jest.fn().mockReturnValue(of([]));
   facade.updateSelectorForResult = jest.fn().mockReturnValue(of([]));
+  facade.searchForCurateSearch = jest.fn().mockReturnValue(of([]));
   facade.notifySearchFor = jest.fn();
+  
+
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -37,7 +40,8 @@ describe('CurateSearchComponent', () => {
           initialState,
         }),
         { provide: CURATE_SEARCH_FACADE_TOKEN, useValue: facade },
-      ],
+      ]
+
     }).compileComponents();
   });
 
@@ -63,9 +67,10 @@ describe('CurateSearchComponent', () => {
 
   it('should update curateSearchVm onValueChanged', () => {
     component.curateSearchVm = new CurateSearchVm();
-    component.onValueChanged({ value: 'test' }, [{ name: 'test', id: 'id' }], 'manufacturerID');
+    component.onValueChanged({ value: 'test' },[{name:'test',id:"id"}], 'manufacturerID');
     expect(component.curateSearchVm.manufacturerID).toBe('id');
   });
+
 
   it('should update value onUpdateSearchValue', () => {
     component.onUpdateSearchValue('test');
@@ -88,4 +93,5 @@ describe('CurateSearchComponent', () => {
     component.onSearchClick();
     expect(spy).toHaveBeenCalled();
   });
+  
 });

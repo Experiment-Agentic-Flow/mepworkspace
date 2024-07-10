@@ -89,10 +89,6 @@
         "treadSurfaceArea": "Tread Surface Area",
         "sideSurfaceArea": "Side Surface Area"
       }
-    },
-    "addTakeoffElement":{
-      "addTakeoffElementToolTipText": "Add New Takeoff Element to Selected Takeoff Item",
-      "addTakeoffElement": "Add Takeoff Element"
     }
   },
   "deleteTakeoff":{

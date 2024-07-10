@@ -68,9 +68,9 @@ export class FooterComponent implements OnInit {
     // set to true. Without this timeout there will be no time for the UI to update before Revit is called
     // Should be changed to a better solution when refactoring.
     setTimeout(
-      async() =>
+      () =>
         {
-          const requestResponse = await this.messageHandler.sendRequestAsync<any>('OnPlaceCommand', [
+          const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [
             this.userPreferences.equalDistances,
             this.userPreferences.distanceFromFitting,
             this.userPreferences.tableId,
@@ -97,8 +97,8 @@ export class FooterComponent implements OnInit {
     );
   }
 
-  async sendCancelRequest() {
-    const requestResponse = await this.messageHandler.sendRequestAsync('OnCancelCommand');
+  sendCancelRequest() {
+    const requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
     if (requestResponse === null) {
       console.log('Window cancellation failed');
       return;

@@ -15,11 +15,11 @@ describe('AnnotationSettingsEffects', () => {
     let effects: AnnotationSettingsEffects;
     const annotationSettingsService = <AnnotationSettingsService>{};
     annotationSettingsService.getAnnotationSettings = jest.fn(() => of(new AnnotationSettings())),
-    annotationSettingsService.saveAnnotationSettings = jest.fn(() => of(undefined)),
+    annotationSettingsService.saveAnnotationSettings = jest.fn(() => of("ok")),
     annotationSettingsService.getDisplayUnits = jest.fn(() => of(DisplayUnit.Metric));
     annotationSettingsService.getTagLocationPath = jest.fn(() => of('C:\\ProgramData\\Building Data\\Support'));
     annotationSettingsService.isCurrentSelectionValid = jest.fn(() => of(new CurrentSelectionResult()));
-    annotationSettingsService.applyData = jest.fn(() => of(undefined));
+    annotationSettingsService.applyData = jest.fn(() => of('OK'));
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [

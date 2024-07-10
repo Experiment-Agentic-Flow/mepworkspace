@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { DeviceData, GetCombinationRequest, GetCombinationResponse, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
+import { GetCombinationRequest, GetCombinationResponse, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
 import { ProtectivedeviceDataAccessConfig } from "../config/protectivedevice.config";
 
 const DEVICES_ENDPOINT = 'Devices';
@@ -25,12 +25,5 @@ export class ProtectivedeviceService {
         let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/combination`;
         console.log(url);
         return this.httpClient.post<GetCombinationResponse>(url, getCombinationRequest);
-    }
-
-    getDevice(getDeviceRequest: GetDeviceRequest): Observable<DeviceData> {
-        console.log('%cGetDevice URL:', 'background: black; color: Orange');
-        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/device`;
-        console.log(url);
-        return this.httpClient.post<DeviceData>(url, getDeviceRequest);
     }
 }

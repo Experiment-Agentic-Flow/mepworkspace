@@ -15,19 +15,17 @@
       }
     },
     "test": {
-      "executor": "@nx/jest:jest",
+      "executor": "@angular-devkit/build-angular:karma",
       "options": {
+        "main": "libs/hcui/estimate-export/data-access/src/test.ts",
         "tsConfig": "libs/hcui/estimate-export/data-access/tsconfig.spec.json",
-        "jestConfig": "libs/hcui/estimate-export/data-access/jest.config.ts",
-        "passWithNoTests": true
-      },
-      "outputs": ["{workspaceRoot}/testreports/hcui-estimate-export-data-access"],
-      "configurations": {
-        "ci": {
-          "ci": true,
-          "codeCoverage": true
+        "karmaConfig": "libs/hcui/estimate-export/data-access/karma.conf.js",
+        "styles": ["apps/hcui/src/styles.scss"],
+        "stylePreprocessorOptions": {
+          "includePaths": ["apps/hcui/src/styles"]
         }
-      }
+      },
+      "outputs": ["{workspaceRoot}/testreports/hcui-estimate-export-data-access"]
     }
   },
   "generators": {

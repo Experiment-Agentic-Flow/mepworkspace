@@ -65,19 +65,15 @@ describe('ModelGridComponent', () => {
     modelsFacade = MockService(ModelsFacade, {
       models$: of([
         {
-          id: 'modelID',
-          estimateId: '',
-          connectFileId: '',
-          name: '3D Model File Name',
-          thumbnailPath: '',
-          createdDate: '',
-          status: '',
-          groupProperties: [],
-          itemTypes: [],
-          modelProperties: [],
-          customerId: 'CustomerId',
-          projectId: 'ProjectId',
-          versionId: '1',
+          id: 'id2',
+          name: '3DModel2',
+          thumbnailPath: 'model.png',
+          status: '2',
+          createdDate: '21/06/23',
+          estimateId: 'estimateId',
+          projectId: 'projectId',
+          customerId: 'customerId',
+          connectFileId: 'connectFileId',
         },
       ]),
       modelsLoaded$: of(true),
@@ -292,10 +288,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
       };
       const mockEvent = <any>{ newData: { name: 'Edited Name' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -310,10 +302,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
       };
       expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
@@ -334,10 +322,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
       };
       const mockEvent = <any>{ newData: { status: '2' }, oldData: model };
       mepGrid.gridOptions.onRowUpdating(mockEvent);
@@ -352,10 +336,6 @@ describe('ModelGridComponent', () => {
         customerId: '1',
         projectId: '1',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
       };
       expect(modelsFacade.updateModel).toHaveBeenCalledWith(updatedModel);
     });
@@ -480,14 +460,10 @@ describe('ModelGridComponent', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateId',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        versionId: '1',
       },
     ];
 
-    spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+    spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
 
     createComponent();
 
@@ -501,7 +477,7 @@ describe('ModelGridComponent', () => {
     const deleteModelsButton = component.gridOptions.toolbarOptions.items.find((i) => i.id === 'delete-models-button');
     deleteModelsButton.itemClicked(undefined);
 
-    expect(mepDialogService.customDialog).toHaveBeenCalled();
+    expect(mepDialogService.deleteConfirmation).toHaveBeenCalled();
     expect(modelsFacade.deleteModel).toHaveBeenCalledWith(models[0]);
   });
 
@@ -538,5 +514,6 @@ describe('ModelGridComponent', () => {
     component.isAddModelsModalVisible = true;
     component.toggleAddModelModal();
     component.isAddModelsModalVisible = false;
-  });
+  })
+
 });

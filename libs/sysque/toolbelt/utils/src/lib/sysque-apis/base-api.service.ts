@@ -1,59 +1,37 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
+/*
+ * Copyright © 2023 Trimble Inc. All rights reserved.
  */
 
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Injectable, OnDestroy, inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { Observable, Subject, from, takeUntil } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
-export class BaseApiService implements OnDestroy {
+export class BaseApiService {
   accessToken!: string;
   apiKey!: string;
   userKey!: string;
   headers: any;
   imagesFolder: string = 'sysque';
-  messageHandler: DotNetRequestMessageService;
-  private readonly closed$ = new Subject<void>();
-
+  messageHandler: DotNetRequestMessageService
   constructor(
     private httpClient: HttpClient = inject(HttpClient),
-    messageHandler: DotNetRequestMessageService = inject(DotNetRequestMessageService)
+     messageHandler: DotNetRequestMessageService = inject(DotNetRequestMessageService)
   ) {
-    this.messageHandler = messageHandler;
-    this.initHeaders();
+   this.messageHandler = messageHandler;
+   this.initHeaders();
   }
 
-  public ngOnDestroy(): void {
-    this.closed$.next();
-    this.closed$.complete();
-  }
-
-  public getAccessToken(): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetValideAccessToken'));
+  public getAccessToken() {
+    return this.messageHandler.sendRequest('GetValideAccessToken');
   }
 
   public initHeaders() {
-    this.getAccessToken()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.accessToken = response;
-      });
-
-    from<Promise<string>>(this.messageHandler.sendRequestAsync('GetSysqueUserKey'))
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.userKey = response;
-      });
-
-    from<Promise<string>>(this.messageHandler.sendRequestAsync('GetBuildingDataApiKey'))
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.apiKey = response;
-      });
+    this.accessToken = this.getAccessToken();
+    this.userKey = this.messageHandler.sendRequest('GetSysqueUserKey');
+    this.apiKey = this.messageHandler.sendRequest('GetBuildingDataApiKey');
     this.headers = this.createBasicHeaders();
   }
 
@@ -102,7 +80,7 @@ export class BaseApiService implements OnDestroy {
    */
   public async post<TBody, TResult>(href: string, body: TBody): Promise<TResult | undefined> {
     const url = href;
-    const result = await this.httpClient.post<TResult>(url, body, { headers: this.headers });
+    const result = await this.httpClient.post<TResult>(url, body,{ headers: this.headers});
     const promise = result.toPromise();
     promise.catch((reason) => this.handleHttpError(reason, 'POST', href));
     return promise;

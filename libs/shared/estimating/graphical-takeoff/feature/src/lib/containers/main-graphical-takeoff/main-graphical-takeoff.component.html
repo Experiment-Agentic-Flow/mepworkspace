@@ -7,7 +7,7 @@
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
     >
     </mep-drawing-tab>
-    <router-outlet name="mep-split-window-drawing"></router-outlet>
+    <router-outlet name="mep-split-primary-drawing"></router-outlet>
   </div>
 
   <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
@@ -270,7 +270,6 @@
     (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
     (compareDrawingClicked)="onCompareDrawingClicked()"
     (currentOverlayChange)="currentOverlayChanged($event)"
-    (realignClicked)="realignDrawings($event)"
   >
   </mep-drawing-compare-side-panel>
 

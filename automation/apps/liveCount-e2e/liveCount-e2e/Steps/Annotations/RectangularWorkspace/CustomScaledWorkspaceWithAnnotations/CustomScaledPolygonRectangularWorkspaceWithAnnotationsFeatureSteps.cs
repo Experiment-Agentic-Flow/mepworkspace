@@ -240,12 +240,9 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     [When(@"the draws a linked length annotation in the calibrated polygon workspace")]
     public void WhenTheDrawsALinkedLengthAnnotationInTheCalibratedRectangularWorkspace()
     {
-      PointCoords[] xyPointCoords = {
-        new(700, 450),
-        new(900, 450)
-      };
+      int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
 
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
@@ -253,12 +250,9 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     [When(@"the draws a linked length annotation in the custom scaled polygon workspace")]
     public void WhenTheDrawsALinkedLengthAnnotationInTheCustomScaledRectangularWorkspace()
     {
-      PointCoords[] xyPointCoords = {
-        new(100, 200),
-        new(250, 200)
-      };
+      int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
@@ -292,12 +286,8 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.CustomScaledWorks
     [When(@"the estimator draws a linked length annotation within the placed rectangular workspace")]
     public void WhenTheEstimatorDrawsALinkedLengthAnnotationWithinThePlacedPolygonWorkspace()
     {
-      PointCoords[] xyPointCoords = {
-        new(100, 200),
-        new(250, 200)
-      };
-
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      int[] xyCoords = { xy100CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, xy250CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 

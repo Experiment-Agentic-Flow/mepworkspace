@@ -4,7 +4,7 @@ import { select, Store } from '@ngrx/store';
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
-import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class CableFacade {
@@ -26,6 +26,7 @@ export class CableFacade {
   fetchedCalculatedCd$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCd));
   fetchedCalculatedCs$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCs));
   fetchedConfigurationOptions$ = this.store.pipe(select(CableSelectors.fetchedConfigurationOptions));
+  fetchedPhaseOptions$ = this.store.pipe(select(CableSelectors.fetchedPhaseOptions));
   fetchedthermalInsulationOptions$ = this.store.pipe(select(CableSelectors.fetchedthermalInsulationOptions));
   fetchedCalculatedCi$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCi));
   fetchedCalculatedCa$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCa));
@@ -51,7 +52,8 @@ export class CableFacade {
   cableConfig$ = this.store.pipe(select(CableSelectors.cableConfig));
 
   thermalSettings$ = this.store.pipe(select(CableSelectors.thermalSettings));
-  
+  phase$ = this.store.pipe(select(CableSelectors.phase));
+
   length$ = this.store.pipe(select(CableSelectors.length));
   size$ = this.store.pipe(select(CableSelectors.size));
 
@@ -99,8 +101,6 @@ export class CableFacade {
   metallicConduitCpcOpts$ = this.store.pipe(select(CableSelectors.metallicConduitCpcOptions));
   metallicTrunkingCpc$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpc));
   metallicTrunkingCpcOpts$ = this.store.pipe(select(CableSelectors.metallicTrunkingCpcOptions));
-  connectionType$ = this.store.pipe(select(CableSelectors.connectionType));
-  connectionTypeOptions$ = this.store.pipe(select(CableSelectors.connectionTypeOptions));
 
   //Dispatch Actions
   typeIdChanged(typeId: number): void {
@@ -156,8 +156,8 @@ export class CableFacade {
     this.store.dispatch(CableActions.setShouldOverrideCa({ shouldOverrideCa }));
   }
 
-  updateConnectionType(connectionType: ElectricalConnectionType): void {
-    this.store.dispatch(CableActions.setConnectionType({ connectionType }));
+  updatePhase(phase: Phase): void {
+    this.store.dispatch(CableActions.setPhase({ phase }));
   }
 
   updateCableLength(cableLength: CableLength): void {

@@ -1,55 +1,63 @@
 <div id="files-table" *transloco="let t; read: 'projectFilesFeature'">
   <label id="all-files-label">
-    @if (multiSelectionEnabled) {
-      <input
-        id="all-files-checkbox"
-        type="checkbox"
-        [checked]="allActiveFilesSelected"
-        (change)="toggleAllActiveFilesSelection()"
-      />
+    @if(multiSelectionEnabled){
+
+    <input
+      id="all-files-checkbox"
+      type="checkbox"
+      [checked]="allActiveFilesSelected"
+      (change)="toggleAllActiveFilesSelection()"
+    />
     }
     {{ fileName }}
   </label>
   <div id="file-view-container">
-    @if (projectIsEmpty) {
-      <mep-infographic-compact
-        imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
-        title="{{ t('newFileList.projectIsEmpty.title') }}"
-      >
-        {{ t('newFileList.projectIsEmpty.messageBeforeLink')
-        }}<a [routerLink]="documentManagerRouteLink">{{ t('newFileList.projectIsEmpty.messageLink') }}</a
-        >{{ t('newFileList.projectIsEmpty.messageAfterLink') }}
-      </mep-infographic-compact>
-    } @else {
-      <dx-scroll-view>
-        <div class="active-file" *ngFor="let file of activeFiles">
-          <label class="file-item-label">
-            @if (multiSelectionEnabled) {
-              <input
-                class="file-item-selector"
-                type="checkbox"
-                [checked]="file.selected"
-                (change)="fileSelectionChanged(file)"
-              />
-            } @else {
-              <input
-                class="file-item-selector"
-                type="radio"
-                name="fileSelectionRadioGroup"
-                [id]="file.id"
-                [value]="file.id"
-                [checked]="file.selected"
-                (change)="fileSelectionChanged(file)"
-              />
-            }
-            <span class="activeFileName">{{ file.name }}</span>
-          </label>
+    @if(projectIsEmpty){
 
-          @if (file.isAdded) {
-            <div class="addedLabel">{{ t('newFileList.added') }}</div>
+    <mep-infographic-compact
+      imgSrc="assets/estimation/images/icon-document-manager_blue.svg"
+      title="{{ t('newFileList.projectIsEmpty.title') }}"
+    >
+      {{ t('newFileList.projectIsEmpty.messageBeforeLink')
+      }}<a [routerLink]="documentManagerRouteLink">{{ t('newFileList.projectIsEmpty.messageLink') }}</a
+      >{{ t('newFileList.projectIsEmpty.messageAfterLink') }}
+    </mep-infographic-compact>
+
+    } @else {
+
+    <dx-scroll-view>
+      <div class="active-file" *ngFor="let file of activeFiles">
+        <label class="file-item-label">
+          @if(multiSelectionEnabled){
+
+          <input
+            class="file-item-selector"
+            type="checkbox"
+            [checked]="file.selected"
+            (change)="fileSelectionChanged(file)"
+          />
+
+          } @else {
+
+          <input
+            class="file-item-selector"
+            type="radio"
+            name="fileSelectionRadioGroup"
+            [id]="file.id"
+            [value]="file.id"
+            [checked]="file.selected"
+            (change)="fileSelectionChanged(file)"
+          />
           }
-        </div>
-      </dx-scroll-view>
+          <span class="activeFileName">{{ file.name }}</span>
+        </label>
+
+        @if(file.isAdded){
+
+        <div class="addedLabel">{{ t('newFileList.added') }}</div>
+        }
+      </div>
+    </dx-scroll-view>
     }
   </div>
 </div>

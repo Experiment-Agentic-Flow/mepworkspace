@@ -2,7 +2,6 @@ export const ROUTE_PATHS = {
   CUSTOMERS: 'customers',
   PROJECTS: 'projects',
   JOBS: 'jobs',
-  ALL_JOBS: 'all-jobs',
   CHANGE_ASSOCIATED_PROJECT: 'change-associated-project',
   SET_JOB: 'job',
   DRAWINGS: 'drawings',
@@ -23,7 +22,3 @@ export const ROUTE_PATHS = {
   QUANTITY_TAKEOFF: 'quantity-takeoff',
   QUANTITY_TAKEOFF_3D_MODEL: 'quantity-takeoff/:modelId',
 };
-
-export const FeatureFlags = {
-  LC_AllJobsPage: "LC_AllJobsPage",
-}

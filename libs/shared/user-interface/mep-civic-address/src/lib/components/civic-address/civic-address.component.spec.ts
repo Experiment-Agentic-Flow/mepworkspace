@@ -616,7 +616,7 @@ describe('CivicAddress', () => {
 
       fixture.detectChanges();
 
-      mockAddress.country = Countries[0].abbreviation;
+      mockAddress.country = Countries[0].name;
       component.civicAddress = mockAddress;
 
       component['loadInformations']();
@@ -630,7 +630,7 @@ describe('CivicAddress', () => {
 
       fixture.detectChanges();
 
-      mockAddress.country = Countries[1].abbreviation;
+      mockAddress.country = Countries[1].name;
       component.civicAddress = mockAddress;
 
       component['loadInformations']();

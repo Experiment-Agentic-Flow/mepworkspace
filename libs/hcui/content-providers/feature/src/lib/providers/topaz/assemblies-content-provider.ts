@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs/operators';
 import {
   Assembly,
@@ -23,15 +24,13 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
   providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
   private laborUnits: LaborUnits;
-  private isAssemblyItemsEnhancementsEnabled: boolean;
 
   constructor(private assemblySearchService: AssemblySearchService, private stateService: StateService) {
     this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
-    this.stateService.featureAssemblyItemsEnhancements$.subscribe((isAssemblyItemsEnhancementsEnabled) => (this.isAssemblyItemsEnhancementsEnabled = isAssemblyItemsEnhancementsEnabled));
   }
 
   getContentDetails(assemblyId: string) {
-    return this.assemblySearchService.getAssemblyDetails(assemblyId, this.isAssemblyItemsEnhancementsEnabled).pipe(
+    return this.assemblySearchService.getAssemblyDetails(assemblyId).pipe(
       map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,
@@ -106,7 +105,6 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
           laborValues: component.labor?.laborValues,
           catalog: Catalog.Assemblies,
           assemblyItemFrequency: component.frequency,
-          assemblyItemCalculationBase: component.calculationType,
         }
     );
     return mappedItems;

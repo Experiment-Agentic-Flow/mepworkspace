@@ -10,7 +10,6 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { Item } from '../../../../../data-access/src/lib/domain/item';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
-import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 
 describe('FittingPrioritizationFacade', () => {
   let facade: FittingPrioritizationFacade;
@@ -106,16 +105,18 @@ describe('FittingPrioritizationFacade', () => {
 
   it('should get shapes', () => {
     // Arrange
-    const shape: string = 'shape1';
+    const shapes: string[] = ['shape1', 'shape2'];
     const systemName = 'systemName';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(shape);
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(shapes));
 
     // Act
-    const result = facade.getMainShape(systemName);
+    const result = facade.getShapes(systemName);
 
     // Assert
-    expect(result).toEqual(shape);
+    result.subscribe(x => {
+      expect(x).toEqual(shapes);
+    });
   });
 
   it('should get fitting types', () => {
@@ -135,16 +136,16 @@ describe('FittingPrioritizationFacade', () => {
     });
   });
 
-  it('should get all items by system and fitting type', () => {
+  it('should get all items by system and shape', () => {
     // Arrange
-    const items: FittingPrioritization[] = [];
+    const items: Item[] = [];
     const systemName = 'systemName';
-    const fittingType = 'fittingType';
+    const shape = 'shape';
 
-    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of([]));
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(items));
 
     // Act
-    const result = facade.getItemsBySystemAndFittingType(systemName, fittingType);
+    const result = facade.getItems(systemName, shape);
 
     // Assert
     

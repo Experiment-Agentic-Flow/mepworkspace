@@ -70,7 +70,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
-      Assert.Contains(_cancelContent.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Equal(_cancelContent.NoData, _auditTrailPage.ReturnTextForNoData());
       _graphicalTakeOffHelper.CombineWindows();
       _projectHelper.DeleteAllProjects();
     }

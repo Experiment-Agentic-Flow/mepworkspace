@@ -1,14 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { CustomItemsTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { CreateCustomItemPanelComponent } from '../../create-custom-item-panel/create-custom-item-panel.component';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../../application-services/state.service';
 import { CustomItemGridComponent } from '../../custom-item-grid/custom-item-grid.component';
 import { CustomItemsTakeoffPanelComponent } from '../../custom-items-takeoff-panel/custom-items-takeoff-panel.component';
 import { CustomItemsTakeoffSearchComponent } from './custom-items-takeoff-search.component';
+import { CreateCustomItemPanelComponent } from '../../create-custom-item-panel/create-custom-item-panel.component';
+import { By } from '@angular/platform-browser';
 
 describe('CustomItemsTakeoffSearchComponent', () => {
   let component: CustomItemsTakeoffSearchComponent;
@@ -16,8 +17,13 @@ describe('CustomItemsTakeoffSearchComponent', () => {
   let customItemsTakeoffSearchFacade: CustomItemsTakeoffSearchFacade;
 
   let mockLineItem: EstimateLineItem;
-
-  beforeEach(async () => {
+  
+  beforeEach(waitForAsync(() => {
+    const initialState = {
+      isDisplayTakeoffCustomItemPanel: false,
+      isDisplayCreateCustomItemPanel: false,
+    };
+    
     mockLineItem = {
       id: '345667',
       catalog: Catalog.Luckins,
@@ -51,7 +57,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
     customItemsTakeoffSearchFacade.isDisplayCreateCustomItemPanel$ = of(false);
     customItemsTakeoffSearchFacade.isDisplayTakeoffCustomItemPanel$ = of(false);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [
         CustomItemsTakeoffSearchComponent,
         MockComponent(CustomItemGridComponent),
@@ -66,7 +72,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
     fixture = TestBed.createComponent(CustomItemsTakeoffSearchComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }));
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -83,7 +89,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
   describe('onCreateCustomItem', () => {
     it('should call createCustomItem from customItemsTakeoffFacade', () => {
       component.onCreateCustomItem();
-
+      
       expect(customItemsTakeoffSearchFacade.createCustomItem).toHaveBeenCalled();
     });
   });
@@ -93,7 +99,7 @@ describe('CustomItemsTakeoffSearchComponent', () => {
       const item = mockLineItem;
 
       component.onReplaceSelectedItem(item);
-
+      
       expect(customItemsTakeoffSearchFacade.initiateReplaceItem).toHaveBeenCalledOnceWith(item);
     });
 

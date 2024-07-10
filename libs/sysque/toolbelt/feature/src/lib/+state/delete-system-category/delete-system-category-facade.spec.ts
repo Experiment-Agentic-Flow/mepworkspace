@@ -4,7 +4,7 @@
 
 import { DeleteSystemCategoryFacade } from './delete-system-category-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { firstValueFrom, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -43,8 +43,8 @@ describe('DeleteSystemFacade', () => {
   });
 
   it('should resize window', () => {
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
     const height = 500;
     facade.windowResize(height);
     expect(sendRequestSpy).toHaveBeenCalledWith('ChangeHeight', [height]);
@@ -89,8 +89,8 @@ describe('DeleteSystemFacade', () => {
   });
 
   it('should close window', () => {
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
     facade.closeWindow();
     expect(sendRequestSpy).toHaveBeenCalledWith('OnCloseWindow');
   });
@@ -98,24 +98,24 @@ describe('DeleteSystemFacade', () => {
   it('should delete system', (done) => {
     const nameOfRequest = 'DeleteSystem';
     const systemName = 'testSystem';
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(of(true));
 
-    facade.removeSystem(nameOfRequest, systemName).subscribe((result) => {
+    facade.deleteSystem(nameOfRequest, systemName).subscribe((result) => {
       expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [systemName]);
       expect(result).toBe(true);
       done();
     });
   });
 
-  it('should delete category', async () => {
+  it('should delete category', () => {
     const nameOfRequest = 'DeleteCategory';
     const categoryName = 'testCategory';
     const systemName = 'testSystem';
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(CategoryOptionsReturnCodes.Success);
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(CategoryOptionsReturnCodes.Success));
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(CategoryOptionsReturnCodes.Success);
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(CategoryOptionsReturnCodes.Success);
 
-    const result = await firstValueFrom(facade.deleteCategory(nameOfRequest, categoryName, systemName));
+    const result = facade.deleteCategory(nameOfRequest, categoryName, systemName);
     
     expect(sendRequestSpy).toHaveBeenCalledWith(nameOfRequest, [categoryName, systemName]);
     expect(result).toBe(CategoryOptionsReturnCodes.Success);

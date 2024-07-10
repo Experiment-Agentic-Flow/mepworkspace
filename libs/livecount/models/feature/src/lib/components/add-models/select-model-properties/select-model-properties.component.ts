@@ -3,8 +3,6 @@ import { StateService } from '../../../application-services/state.service';
 import { takeUntil, filter, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
-import { is } from 'date-fns/locale';
 
 
 @Component({
@@ -14,10 +12,10 @@ import { is } from 'date-fns/locale';
 })
 export class SelectModelPropertiesComponent {
   @Output() close = new EventEmitter();
-  @Output() continue = new EventEmitter<PropertyInfo[]>();
+  @Output() continue = new EventEmitter<string[]>();
   description: string;
 
-  properties: PropertyInfo[];
+  properties: { id: string; name: string; setName: string }[];
   private unsubscribe$ = new Subject<void>();
   selectedProperties: string[] = [];
   disableProperty: boolean;
@@ -34,7 +32,9 @@ export class SelectModelPropertiesComponent {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((properties) => {
-        this.properties = [...properties].sort((a, b) => a.id.localeCompare(b.id));
+        this.properties = [...properties].sort().map((property) => {
+          return { id: property, name: property.split(',')[0], setName: property.split(',')[1] };
+        });
       });
   }
 
@@ -42,11 +42,8 @@ export class SelectModelPropertiesComponent {
     this.close.emit();
   }
 
-  onContinueToMapQuantities() {
-    const selectedModelProperties: PropertyInfo[] = this.selectedProperties.map(propertyId =>
-      this.properties.find(property => property.id === propertyId)
-    )
-    this.continue.emit(selectedModelProperties);
+  onContinueToAddProperties() {
+    this.continue.emit(this.selectedProperties);
   }
 
   propertyChanged(propertyId: string, event) {

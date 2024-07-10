@@ -1,38 +1,19 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { ReportService } from '../../services/report.service';
 import { ReportsComponent } from './reports.component';
 import { MockService } from 'ng-mocks';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { of } from 'rxjs';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportService: ReportService;
-  let authenticateApi: AuthenticateApi;
-  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     reportService = MockService(ReportService);
-    authenticateApi = MockService(AuthenticateApi);
-    authenticateApi.accessToken$ = of("accessToken");
-
-
-    estimatesApi = MockService(EstimatesApi);
-    estimatesApi.selectedEstimate$ = of({
-      id: '1111',
-      name: 'test',
-      physicalDrawings: [],
-      version: 2,
-    } as Estimate);
-
     TestBed.configureTestingModule({
       providers: [
         ReportsComponent,
         { provide: ReportService, useValue: reportService },
-        { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     });
     component = TestBed.inject(ReportsComponent);
@@ -41,17 +22,7 @@ describe('ReportsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
   it('should have correct report configuration', () => {
-    authenticateApi.accessToken$ = of('accessToken');
-    estimatesApi.selectedEstimate$ = of({
-      id: '1111',
-      name: 'test',
-      physicalDrawings: [],
-      version: 2,
-    } as Estimate);
-
-    component = TestBed.inject(ReportsComponent);
     const expectedConfig = {
       type: 'report',
       embedUrl: '',
@@ -64,17 +35,17 @@ describe('ReportsComponent', () => {
     expect(component.reportConfig).toEqual(expectedConfig);
   });
 
-  it('should update reportConfig when ngOnInit is called and selectedEstimate, accessToken are set', () => {
+  it('should call getEmbedConfig when ngOnInit is called', () => {
     const response = {
       EmbedToken: { Token: 'token' },
       Id: 'id',
       EmbedUrl: 'url',
     };
-    jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
+    jest.spyOn(reportService, 'getEmbedConfig').mockReturnValue(of(response));
 
     component.ngOnInit();
 
-    expect(reportService.getQuotationEmbedConfig).toHaveBeenCalled();
+    expect(reportService.getEmbedConfig).toHaveBeenCalledWith('https://playgroundbe-bck-1.azurewebsites.net/Reports/InsightToActionReport');
     expect(component.reportConfig).toEqual({
       accessToken: 'token',
       id: 'id',
@@ -82,42 +53,28 @@ describe('ReportsComponent', () => {
       tokenType: 1,
       settings: undefined,
       type: 'report',
-      parameterValues: [
-        { name: 'EstimateId', value: '1111' },
-        { name: 'AccessToken', value: 'accessToken' },
-        { name: 'EstimateName', value: 'test' },
-      ]
     });
   });
 
-  it('should not update reportConfig when selectedEstimate, accessToken are not set', () => {
+  it('should update reportConfig when ngOnInit is called', () => {
     const response = {
       EmbedToken: { Token: 'token' },
       Id: 'id',
-      EmbedUrl: 'testUrl',
+      EmbedUrl: 'url',
     };
-    jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
-    authenticateApi = TestBed.inject(AuthenticateApi);
-
-    authenticateApi.accessToken$ = of(undefined);
-    estimatesApi = TestBed.inject(EstimatesApi);
-    estimatesApi.selectedEstimate$ = of(null);
-    component = TestBed.inject(ReportsComponent);
+    jest.spyOn(reportService, 'getEmbedConfig').mockReturnValue(of(response));
 
     component.ngOnInit();
 
-    expect(reportService.getQuotationEmbedConfig).not.toHaveBeenCalled();
+    expect(reportService.getEmbedConfig).toHaveBeenCalledWith('https://playgroundbe-bck-1.azurewebsites.net/Reports/InsightToActionReport');
     expect(component.reportConfig).toEqual({
-      accessToken: '',
-      settings: undefined,
-      id: '',
-      embedUrl: "",
+      type: 'report',
+      embedUrl: 'url',
       tokenType: 1,
-      type: "report",
-
+      accessToken: 'token',
+      settings: undefined,
+      id: 'id'
     });
-
   });
 
 });
-

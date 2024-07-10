@@ -52,7 +52,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() manageMode: boolean;
   @Input() selectedCategory: string;
-  @Input() fittingList: Item[];
+  @Input() fittingsList: Item[];
   @Input() selectedSystem: any;
   @Input() key: string;
   @Output() copiedItemListChanged: EventEmitter<any> = new EventEmitter<any>();
@@ -97,12 +97,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     private zone: NgZone,
     public cdr: ChangeDetectorRef
   ) {}
-
-  public ngOnDestroy(): void {
-    this.dialogTypeSubscription?.unsubscribe();
-    this.closed$.next();
-    this.closed$.complete();
-  }
 
   public ngOnInit(): void {
     if (this.categoryList$) {
@@ -150,7 +144,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     });
     this.showTooltip = true;
 
-    this.fittingList?.forEach((fitting) => {
+    this.fittingsList?.forEach((fitting) => {
       fitting.tooltipVisible = false;
     });
 
@@ -363,17 +357,12 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public updateTootltip(itemName: string, i: number): void {
-    this.categoryFacade
-      .getFittings(this.selectedSystem, this.selectedCategory)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.fittings = response;
-      });
+    this.fittings = this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittings.length; index++) {
       if (this.fittings[index].name === itemName) {
-        this.fittingList[i] = this.fittings[index];
-        this.fittingList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(
-          this.fittingList[i],
+        this.fittingsList[i] = this.fittings[index];
+        this.fittingsList[i].tooltipItems = this.categoryFacade.getTooltipItemInfo(
+          this.fittingsList[i],
           this.defaultCategory
         );
       }
@@ -402,13 +391,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       itemName: item.name,
     };
     const isDefault = $event.itemData.text.toLowerCase() === GlobalConstants.SetAsDefault;
-    let result: FittingDefaultReturnCodes;
-    this.categoryFacade
-      .setRemoveDefaultFitting(menuItemProperties, isDefault)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        result = response;
-      });
+    const result: FittingDefaultReturnCodes = this.categoryFacade.setRemoveDefaultFitting(
+      menuItemProperties,
+      isDefault
+    );
     switch (result) {
       case FittingDefaultReturnCodes.SetAsDefault:
       case FittingDefaultReturnCodes.RemoveAsDefault: {
@@ -436,15 +422,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public updateItemsList(): void {
-    this.categoryFacade
-      .getFittings(this.selectedSystem, this.selectedCategory)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.fittingList = response;
-      });
-    for (let index = 0; index < this.fittingList.length; index++) {
-      this.fittingList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
-        this.fittingList[index],
+    this.fittingsList = this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
+    for (let index = 0; index < this.fittingsList.length; index++) {
+      this.fittingsList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(
+        this.fittingsList[index],
         this.defaultCategory
       );
     }
@@ -488,13 +469,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       systemName: this.selectedSystem,
       itemName: item.name,
     };
-    let result: FittingEnableDisableReturnCodes;
-    this.categoryFacade
-      .enableDisableFitting(menuItemProperties)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        result = response;
-      });
+    const result: FittingEnableDisableReturnCodes = this.categoryFacade.enableDisableFitting(menuItemProperties);
     switch (result) {
       case FittingEnableDisableReturnCodes.Enable:
       case FittingEnableDisableReturnCodes.Disable: {
@@ -564,7 +539,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   public replaceItems(itemIdList: string[]): void {
     itemIdList.forEach((element) => {
       const displayPosition = element.split('_')[1];
-      this.fittingList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
+      this.fittingsList.find((item) => item.displayPosition === displayPosition).isCopyState = false;
     });
     this.copyPasteService.setCopiedItemsName([]);
   }
@@ -634,12 +609,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       systemName: this.selectedSystem,
       itemName: this.itemName,
     };
-    this.categoryFacade
-      .deleteItem(menuItemProperties)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.responsesOfDelete(response);
-      });
+    this.responsesOfDelete(this.categoryFacade.deleteItem(menuItemProperties));
     this.updateManageDest();
     this.rightClickOption = '';
   }
@@ -673,9 +643,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public tooltipMouseEnter(i: number): void {
     this.categoryFacade.getLocalStorageUpdate().next('tooltipenter');
-    for (let index = 0; index < this.fittingList.length; index++) {
+    for (let index = 0; index < this.fittingsList.length; index++) {
       if (index !== i) {
-        this.fittingList[index].tooltipVisible = false;
+        this.fittingsList[index].tooltipVisible = false;
       } else {
         // Cancel any existing timeout to prevent
         // multiple tooltips from being scheduled
@@ -683,7 +653,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
           clearTimeout(this.tooltipTimeout);
         }
         this.tooltipTimeout = setTimeout(() => {
-          this.fittingList[i].tooltipVisible = true;
+          this.fittingsList[i].tooltipVisible = true;
           this.cdr.detectChanges();
         }, 3000);
       }
@@ -691,7 +661,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
   }
 
   public tooltipMouseLeave(e: any, i: number): void {
-    for (let index = 0; index < this.fittingList.length; index++) {
+    for (let index = 0; index < this.fittingsList.length; index++) {
       if (
         (e?.relatedTarget?.classList?.contains('dx-overlay-content') ||
           e?.relatedTarget?.classList?.contains('dx-popover-arrow')) &&
@@ -701,7 +671,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         return;
       } else {
         clearTimeout(this.tooltipTimeout);
-        this.fittingList[index].tooltipVisible = false;
+        this.fittingsList[index].tooltipVisible = false;
         this.cdr.detectChanges();
       }
     }
@@ -728,9 +698,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       const response = JSON.parse(event.newValue) as FamilyInformationItem;
       this.categoryFacade.createAddFamilyInformationBasedOnItemType(response.DialogType);
     }
-    if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
+    if(event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY){
       const fittings = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY).fittingList;
-      this.fittingList = fittings;
+      this.fittingsList = fittings;
     }
+  }
+
+  public ngOnDestroy(): void {
+    this.dialogTypeSubscription?.unsubscribe();
   }
 }

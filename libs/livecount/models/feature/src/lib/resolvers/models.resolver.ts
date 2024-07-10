@@ -6,11 +6,12 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { switchMapTo, take, mapTo, filter, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
 import { merge, of, throwError } from 'rxjs';
+import { PsetParams } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ModelsResolver {
+export class ModelsResolver  {
   constructor(
     private actions$: Actions,
     private modelsFacade: ModelsFacade,
@@ -19,9 +20,12 @@ export class ModelsResolver {
   ) {}
 
   resolve(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((estimate) => {
-      this.modelsFacade.loadModels(estimate.id);
-    });
+    this.stateService.selectedEstimate$
+      .pipe(withLatestFrom(this.stateService.selectedProject$, this.stateService.customerId$), take(1))
+      .subscribe(([estimate, project, customerId]) => {
+        let psetParams: PsetParams = { estimateId: estimate.id, projectId: project.id, customerId };
+        this.modelsFacade.loadModels(psetParams);
+      });
     const { extras: { state: { waitForResolver } = { waitForResolver: false } } = {} } =
       this.router.getCurrentNavigation();
     if (!waitForResolver) return of(true);

@@ -3,26 +3,14 @@
         "currentDevice": "Huidige toestel",
         "on": "Aan",
         "changeDevice": "Toestel wijzigen",
-        "auto": "Automatisch",
-        "rcdCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een aardlekbeveiligingsfunctie."        
+        "auto": "Automatisch"
     },
     "protection": {
-        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel",
-        "residualCurrentDevice": "Aardlekschakelaar"
+        "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel"
     },
     "pageNotFound": {
         "title": "Pagina niet gevonden",
         "message": "Helaas, de pagina die u wilt bezoeken kan niet gevonden worden.",
         "messageContact": "Wilt u aub contact opnemen met Trimble beheerder."
-    },
-    "filter": {
-        "clearFilter": "Filter Wissen",
-        "selected": "geselecteerd"
-    },
-    "connectionType": {
-        "headerText": "Type Aansluiting"
-    },
-    "specificPhase": {
-        "headerText": "Specifieke Fase"
     }
 }

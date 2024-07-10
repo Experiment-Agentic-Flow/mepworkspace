@@ -22,13 +22,9 @@ describe('AssemblyTakeoffDetailComponent', () => {
     const assemblyFacade = MockService(AssemblyFacade, {
       assemblyType$: assemblyTypeSubject,
       assemblyCatalog$: assemblyCatalogSubject,
-      isAllAbsoluteAssembly$: of(false),
     });
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
-      get featureAssemblyItemsEnhancements$() {
-        return of(false);
-      },
     };
     const assemblyTakeoffServiceSpy = {
       assemblyItemExists() {
@@ -85,10 +81,7 @@ describe('AssemblyTakeoffDetailComponent', () => {
   });
 
   describe('Description', () => {
-    it('should only load description once for each new takeoff', () => {      
-      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
-
+    it('should only load description once for each new takeoff', () => {
       const takeoffSubject = new Subject<ActiveTakeoff>();
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
@@ -337,30 +330,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
           const errorElement = fixture.debugElement.query(By.css(`[data-test-error='notUniqueDescription']`));
           expect(errorElement).toBeNull();
         });
-      });
-    });
-  });
-
-  describe('isAllAbsoluteAssembly$', () => {
-    [
-      { isAllAbsoluteAssembly: true },
-      { isAllAbsoluteAssembly: false },
-    ].forEach((testCase) => {
-      it('should set the value from the isAllAbsoluteAssembly$ observable', () => {
-        const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
-
-        const isAllAbsoluteAssemblySubject = new BehaviorSubject(testCase.isAllAbsoluteAssembly);    
-        const assemblyFacade = TestBed.inject(AssemblyFacade);
-        assemblyFacade.isAllAbsoluteAssembly$ = isAllAbsoluteAssemblySubject.asObservable();
-
-        const fixture = setupFixture();
-        const setValueSpy = spyOn(fixture.componentInstance.takeoffForm.controls.allAbsolute, 'setValue');
-
-        isAllAbsoluteAssemblySubject.next(testCase.isAllAbsoluteAssembly);
-
-        expect(setValueSpy).toHaveBeenCalledTimes(1);
-        expect(setValueSpy.calls.argsFor(0)).toEqual([testCase.isAllAbsoluteAssembly, { emitEvent: true }]);
       });
     });
   });

@@ -7,9 +7,10 @@
       <div id="map-quantities-header-container">
         <div class="header-dropdown">
           <h2>{{ t('newModelList.mapQuantities.header') }}</h2>
-          <mep-add-takeoff-quantity [selectedQuantityFields]="selectedQuantityFields"
-            (applyFields)="addQuantityFields($event)">
-          </mep-add-takeoff-quantity>
+          <mep-add-takeoff-quantity
+            [selectedQuantityFields]="selectedQuantityFields"
+            (applyFields)="addQuantityFields($event)"
+          ></mep-add-takeoff-quantity>
         </div>
         <div *ngIf="showMessage" class="message">
           <p>{{ t('newModelList.mapQuantities.message') }}</p>
@@ -18,24 +19,9 @@
           <div class="quantity-fields-header" *ngFor="let field of selectedQuantityFields">
             <div class="quantity-fields">
               <label class="add-models-label-shared">{{ field.name }}</label>
-              <modus-icon name="delete" color="black" (iconClick)="deleteField(field.id)"></modus-icon>
+              <modus-icon name="delete" color="black" (iconClick)="deleteField(field, $event)"></modus-icon>
             </div>
-            <div class="add-models-tag-box">
-              <dx-tag-box [dataSource]="quantityProperties" valueExpr="id" displayExpr="name" [searchEnabled]="true"
-                [(value)]="mappedQuantities[field.id]" itemTemplate="propertyListDropdown" tagTemplate="tag">
-                <div *dxTemplate="let quantityProperty of 'tag'">
-                  <mep-chip [id]="quantityProperty.id" [text]="quantityProperty.name" [backgroundColor]="'transparent'"
-                    [borderColor]="'#90939F'" (clearButtonClicked)="onTagRemoval($event, field.id)">
-                  </mep-chip>
-                </div>
-                <div class="addModelDropdown" *dxTemplate="let item of 'propertyListDropdown'">
-                  <div class="propertyListItems-shared">
-                    <span>{{item.name}}</span>
-                    <span class="tooltipText-shared"> {{ item.setName }}</span>
-                  </div>
-                </div>
-              </dx-tag-box>
-            </div>
+            <dx-tag-box displayExpr="name" valueExpr="id" placeholder="" [showDropDownButton]="false"> </dx-tag-box>
           </div>
         </dx-scroll-view>
       </div>

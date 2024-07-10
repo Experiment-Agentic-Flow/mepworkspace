@@ -147,6 +147,7 @@ export class DrawingsFacade {
         estimateId,
         connectFileId: resolvedConnectFileId,
         documentId,
+        runAutoDetection: false,
         scaleId: NOT_SET_SCALE_ID,
       });
     });
@@ -237,9 +238,9 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 
-  swapDrawings(orginalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
+  swapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) {
     this.store.dispatch(
-      new SwapDrawings(orginalDrawingId, revisedDrawingId, revisedDrawingMatrix)
+      new SwapDrawings(orginalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix)
     );
   }
 

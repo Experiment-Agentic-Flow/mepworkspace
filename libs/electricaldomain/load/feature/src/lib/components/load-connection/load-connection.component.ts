@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LoadConnectionTypeComponent } from '../load-connection-type/load-connection-type.component';
+import { LoadPhaseComponent } from '../load-phase/load-phase.component';
 
 @Component({
   selector: 'mep-load-connection',
   standalone: true,
   imports: [CommonModule,
-    LoadConnectionTypeComponent],
+    LoadPhaseComponent],
   templateUrl: './load-connection.component.html',
   styleUrls: ['./load-connection.component.scss', '../../../../../../common/styles/common.styles.scss'],
 })
-export class LoadConnectionComponent { }
+export class LoadConnectionComponent {}

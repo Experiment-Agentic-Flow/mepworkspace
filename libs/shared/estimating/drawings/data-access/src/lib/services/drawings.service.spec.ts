@@ -44,9 +44,7 @@ describe('DrawingService', () => {
 
       subject.getDrawingsForEstimate('estimate-id').subscribe((drawings) => {});
 
-      const req = httpTestingController.expectOne(
-        `${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`
-      );
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       expect(req.request.method).toEqual('GET');
 
       req.flush({ data: [] });
@@ -60,9 +58,7 @@ describe('DrawingService', () => {
         expect(drawings).toEqual(<any>[{ name: 'drawing' }]);
       });
 
-      const req = httpTestingController.expectOne(
-        `${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`
-      );
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/list/estimate-id?includePreviousVersions=true`);
       req.flush([{ name: 'drawing' }]);
     });
 
@@ -96,24 +92,23 @@ describe('DrawingService', () => {
       });
     });
 
+
     describe('swapDrawings', () => {
       it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .swapDrawings('drawing-1', 'drawing-2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+          .swapDrawings(false, 'drawing-1', 'drawing-2', 'drawing-1_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
           .subscribe();
 
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/versions`);
-        expect(req.request.method).toEqual('POST');
-        expect(req.request.body).toEqual(  
-          { 
-            originalDrawingId: 'drawing-1', 
-            revisedDrawingId: 'drawing-2', 
-            revisedDrawingTransformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
-          }
-        );
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/drawing-2`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([
+          { op: 'replace', path: '/name', value: 'drawing-1_OLD' },
+          { op: 'replace', path: '/id', value: 'drawing-1' },
+          { op: 'replace', path: '/transformMatrix', value: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+        ]);
 
         req.flush([]);
       });
@@ -228,16 +223,14 @@ describe('DrawingService', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject
-          .orchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
-          .subscribe((drawings) => {});
+        subject.orchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }).subscribe((drawings) => {});
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/orchestrate`);
         expect(req.request.method).toEqual('POST');
-        expect(req.request.body).toEqual({
-          originalDrawingId: 'drawing1',
-          revisedDrawingId: 'drawing2',
-          transformMatrix: '1,2,3,4,5,6',
+        expect(req.request.body).toEqual({ 
+          originalDrawingId: 'drawing1', 
+          revisedDrawingId: "drawing2", 
+          transformMatrix: "1,2,3,4,5,6"
         });
 
         req.flush([]);
@@ -326,6 +319,7 @@ describe('DrawingService', () => {
         estimateId: 'test-estimateId',
         scaleId: NOT_SET_SCALE_ID,
         connectFileId: 'connect-file-id',
+        runAutoDetection: false,
       };
 
       const subject = TestBed.inject(DrawingsService);

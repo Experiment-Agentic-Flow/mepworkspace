@@ -34,18 +34,25 @@ export class FavoriteListsFeatureStateService extends StateService {
   constructor(
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private licenseFacade: LicenseFacade,
+    private itemLibrarySearchConfigFactoryOld: ItemLibrarySearchConfigFactoryOld,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private topazAssembliesSearchConfigFactory: TopazAssembliesSearchConfigFactory,
     private workbenchAssembliesSearchConfigFactory: WorkbenchAssembliesSearchConfigFactory,
     private topazComponentContentProvider: TopazComponentContentProvider,
+    private itemLibraryProviderOld: ItemLibraryContentProviderOld,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
   ) {
     super();
     this.assemblyProviders$ = of([this.assembliesContentProvider, this.workbenchAssembliesContentProvider]);
-    this.componentProviders$ = of([this.topazComponentContentProvider, this.itemLibraryProvider]);
+    this.componentProviders$ = this.licenseFacade.featureDevFavouritesNewUX$.pipe(
+      map((devFavouritesNewUXEnabled) => [
+        this.topazComponentContentProvider,
+        devFavouritesNewUXEnabled ? this.itemLibraryProvider : this.itemLibraryProviderOld,
+      ])
+    );
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
   }
@@ -53,46 +60,59 @@ export class FavoriteListsFeatureStateService extends StateService {
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
     return combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.featureHvacIndustry$,
+      this.licenseFacade.featureDevFavouritesNewUX$,
       this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
       this.applicationSettingsFacade.applicationSettings$,
     ]).pipe(
-      switchMap(([isUKLicense, isWorkbenchAssembliesEnabled, settings]) => {
-        const configs: Observable<ContentSearchProviderConfig>[] = [];
+      switchMap(
+        ([isUKLicense, hvacFeatureEnabled, devFavouritesNewUXEnabled, isWorkbenchAssembliesEnabled, settings]) => {
+          const configs: Observable<ContentSearchProviderConfig>[] = [];
+          const industries = hvacFeatureEnabled
+            ? settings.selectedIndustries
+            : settings.selectedIndustries.filter((industry) => industry !== DiscriminatorIndustry.HVAC);
 
-        if (isUKLicense) {
-          configs.push(
-            ...[
-              this.topazComponentSearchConfigFactory.getSearchConfig(
-                TopazComponentProvider.UK,
-                LaborUnits.TrimbleLabor
-              ),
-              this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.UK),
-            ]
-          );
-        } else {
-          configs.push(
-            ...[
-              this.topazComponentSearchConfigFactory.getSearchConfig(
-                TopazComponentProvider.NA,
-                LaborUnits.TrimbleLabor
-              ),
-              this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.NA),
-            ]
-          );
-        }
-
-        if (isWorkbenchAssembliesEnabled) {
-          const region = environment.workbenchRegionsIndustries.find((region) => region.region === settings.region);
-
-          if (region != null) {
-            configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
+          if (isUKLicense) {
+            configs.push(
+              ...[
+                this.topazComponentSearchConfigFactory.getSearchConfig(
+                  TopazComponentProvider.UK,
+                  LaborUnits.TrimbleLabor
+                ),
+                this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.UK),
+              ]
+            );
+          } else {
+            configs.push(
+              ...[
+                this.topazComponentSearchConfigFactory.getSearchConfig(
+                  TopazComponentProvider.NA,
+                  LaborUnits.TrimbleLabor
+                ),
+                this.topazAssembliesSearchConfigFactory.getSearchConfig(TopazAssembliesProvider.NA),
+              ]
+            );
           }
+
+          if (isWorkbenchAssembliesEnabled) {
+            const region = environment.workbenchRegionsIndustries.find((region) => region.region === settings.region);
+
+            if (region != null) {
+              configs.push(this.workbenchAssembliesSearchConfigFactory.getSearchConfig());
+            }
+          }
+
+          if (devFavouritesNewUXEnabled) {
+            configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
+          } else {
+            industries.forEach((industry) => {
+              configs.push(this.itemLibrarySearchConfigFactoryOld.getSearchConfig(isUKLicense, industry));
+            });
+          }
+
+          return forkJoin(configs);
         }
-
-        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
-
-        return forkJoin(configs);
-      })
+      )
     );
   }
 }

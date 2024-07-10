@@ -150,7 +150,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
         _assembliesPage.ClickDeleteButton();
         _assembliesPage.ClickDeleteFolder();
         _assembliesPage.WaitUntilCreateAssemblyButtonIsInvisible();
-        _waitHelper.PowerNap("large");
       }
     }
 
@@ -172,7 +171,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _assembliesPage.ClickDuplicateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _waitHelper.PowerNap("large");
     }
 
     public void EditFolder(string folderNameEdited)

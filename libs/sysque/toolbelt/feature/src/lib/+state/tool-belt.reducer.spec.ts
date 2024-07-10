@@ -14,6 +14,7 @@ import {
   getFittingsListActionSuccess,
   UpdateRootPathSuccess,
   InitializeRootPathSuccess,
+  updateOnlyFittingSuccess,
   initializeProjectListSuccess,
   initializeWireFillListSuccess,
   getProcessFittingStatusSuccess,
@@ -172,7 +173,7 @@ describe('ToolBelt Reducer', () => {
   });
 
   it('should show fittings list', () => {
-    const fittingList: Item[] = [
+    const fittingsList: Item[] = [
       {
         name: '',
         fittingType: '',
@@ -191,7 +192,7 @@ describe('ToolBelt Reducer', () => {
         manufacturer: '',
         sizeRange: '',
         serviceType: '',
-        serviceTypeColor: '',
+        serviceColor: '',
         bendRadius: '',
         leadLength: '',
         angle: '',
@@ -222,10 +223,10 @@ describe('ToolBelt Reducer', () => {
         height: ''
       }
     ];
-    const action = getFittingsListActionSuccess({ fittingList: fittingList });
+    const action = getFittingsListActionSuccess({ fittingsList: fittingsList });
     const result = toolbeltReducer(state, action);
 
-    expect(result.fittingList).toEqual(fittingList);
+    expect(result.fittingsList).toEqual(fittingsList);
   });
 
   it('should get configuration location', () => {
@@ -303,6 +304,12 @@ describe('ToolBelt Reducer', () => {
     const action = updateIsClearanceSuccess({ isClearanceUpdated });
     const result = toolbeltReducer(initialState, action);
     expect(result.isClearanceUpdated).toEqual(isClearanceUpdated);
+  });
+
+  it('should handle updateOnlyFittingSuccess', () => {
+    const action = updateOnlyFittingSuccess({ isOnlyFittingUpdated: 'true' });
+    const result = toolbeltReducer(initialState, action);
+    expect(result.isProcessFittingsOnly).toEqual("true");
   });
 
   it('should handle checkInvalidShortcutsSuccess', () => {

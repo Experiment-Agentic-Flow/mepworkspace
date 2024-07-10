@@ -1,11 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  CompanySymbolPointsIds,
-  DefaultSymbolPointIds,
-  SymbolPoint,
-  SymbolPointResponse,
-  SymbolPoints,
-} from '@hcworkspace/shared/estimating/symbol-points/model';
+import { CompanySymbolPointsIds, SymbolPointResponse } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -72,14 +66,10 @@ describe('SymbolPointsEffects', () => {
   describe('loadSymbolPointIDs$', () => {
     it('should call getDefaultIds() and getByIds() dispatch the action loadSymbolPointsSuccess()', () => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
-      const mockSymbolIDs = { status: 'status', message: 'message', data: ['1', '2'] } as DefaultSymbolPointIds;
-      const mockSymbolPoints = [
-        { id: '1', name: 'Point 1', fileType: 'type', tags: [], url: 'url', isDefault: false } as SymbolPoint,
-      ];
-      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValue(of(mockSymbolIDs));
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValue(
-        of({ status: 'status', message: 'message', data: mockSymbolPoints } as SymbolPoints)
-      );
+      const mockSymbolIDs = { data: ['1', '2'] };
+      const mockSymbolPoints = [<any>{ id: '1' }];
+      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValues(<any>of({ data: mockSymbolIDs }));
+      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>of({ data: mockSymbolPoints }));
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
 
@@ -106,45 +96,16 @@ describe('SymbolPointsEffects', () => {
       expect(subject.loadSymbolPoints$).toBeObservable(hot('a', { a: SymbolPointsActions.loadSymbolPointsFailure() }));
     });
 
-    it('should call getAllIds() and dispatch loadSymbolPointsFailure() when getByIds() fails', () => {
+    it('should call getAllIds() and success dispatch and getByIds() dispatch the action loadSymbolPointsFailure()', () => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
-      const mockSymbolIDs = { status: 'status', message: 'message', data: ['1', '2'] } as DefaultSymbolPointIds;
-      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValue(of(mockSymbolIDs));
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValue(throwError(() => EMPTY));
-
+      const mockSymbolIDs = { data: ['1', '2'] };
+      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValues(<any>of({ data: mockSymbolIDs }));
+      spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
+      const subject = TestBed.inject<SymbolPointsEffects>(SymbolPointsEffects);
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
-
       effects = TestBed.inject(SymbolPointsEffects);
-
-      expect(effects.loadSymbolPoints$).toBeObservable(hot('a', { a: SymbolPointsActions.loadSymbolPointsFailure() }));
-
+      expect(subject.loadSymbolPoints$).toBeObservable(hot('a', { a: SymbolPointsActions.loadSymbolPointsFailure() }));
       expect(getAllIdsSpy).toHaveBeenCalled();
-      expect(getByIdsSpy).toHaveBeenCalled();
-    });
-
-    it('should not call getByIds() when IdsResponse.data is empty or null', () => {
-      const symbolPointsService = TestBed.inject(SymbolPointsService);
-      const mockSymbolIDsEmpty = { status: 'status', message: 'message', data: [] } as DefaultSymbolPointIds;
-      const mockSymbolIDsNull = { status: 'status', message: 'message', data: null } as DefaultSymbolPointIds;
-
-      spyOn(symbolPointsService, 'getAllIds').and.returnValues(
-        of(mockSymbolIDsEmpty),
-        of(mockSymbolIDsNull)
-      );
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.stub();
-
-      actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
-
-      effects = TestBed.inject(SymbolPointsEffects);
-
-      // First case: data is empty
-      expect(getByIdsSpy).not.toHaveBeenCalled();
-
-      // Reset actions$ for the second case
-      actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
-
-      // Second case: data is nul
-      expect(getByIdsSpy).not.toHaveBeenCalled();
     });
   });
 

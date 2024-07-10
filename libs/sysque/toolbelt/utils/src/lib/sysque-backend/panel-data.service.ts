@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, from, of, take } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { CircuitList } from '../../../../feature/src/lib/models/paneldata-info';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { PanelCircuitDataReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-circuit-data-return-codes';
@@ -19,38 +19,38 @@ export class PanelDataService {
   constructor(private messageHandler: DotNetRequestMessageService) {}
 
   ApplyPanelData(item: SelectedPanelDataItem): Observable<PanelCircuitDataReturnCodes> {
-    return from<Promise<PanelCircuitDataReturnCodes>>(this.messageHandler.sendRequestAsync('ApplyPanelData', [item]));
+    const result = this.messageHandler.sendRequest('ApplyPanelData', [item]);
+    return of(result as PanelCircuitDataReturnCodes);
   }
 
   OnCloseWindow(): Observable<boolean> {
-    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync('OnCloseWindow'));
+    const result = this.messageHandler.sendRequest('OnCloseWindow');
+    return of(result as boolean);
   }
 
   changeDialogDimensions(height: number) {
-    this.messageHandler.sendRequestAsync('ChangeDialogDimensions', [height]);
+    this.messageHandler.sendRequest('ChangeDialogDimensions', [height]);
     return of('OK');
   }
 
   validatePanelCircuitData(): Observable<PanelCircuitDataReturnCodes> {
-    return from<Promise<PanelCircuitDataReturnCodes>>(this.messageHandler.sendRequestAsync('ValidateSelection'));
+    const result = this.messageHandler.sendRequest('ValidateSelection');
+    return of(result as PanelCircuitDataReturnCodes);
   }
 
   result: string[] = [];
   getProjectData(): Observable<string[]> {
-    from<Promise<string[]>>(this.messageHandler.sendRequestAsync('InitializePanelCircuitData', [true])).pipe(take(1)).subscribe((response) => {
-      response.forEach((value) => {
-        this.projectList.push(value);
-      })
-    })
+    this.result = this.messageHandler.sendRequest('InitializePanelCircuitData', [true]);
+    this.result.forEach((i) => {
+      this.projectList.push(i);
+    });
     return of(this.projectList);
   }
 
   getPanelData(projectName: string, initialize: boolean): Observable<string[]> {
     let panelResult: string[] = [];
     this.panelList = [];
-    from<Promise<string[]>>(this.messageHandler.sendRequestAsync('GetPanelData', [projectName, initialize])).pipe(take(1)).subscribe((response) => {
-      panelResult = response;
-    })
+    panelResult = this.messageHandler.sendRequest('GetPanelData', [projectName, initialize]);
     if (panelResult != null && panelResult != undefined && panelResult.length > 0) {
       panelResult.forEach((i) => {
         this.panelList.push(i);
@@ -62,10 +62,7 @@ export class PanelDataService {
   getCircuitData(projectName: string, panelName: string): Observable<CircuitList[]> {
     let circuitResult: CircuitList[] = [];
     let circuitList: CircuitList[] = [];
-    
-    from<Promise<CircuitList[]>>(this.messageHandler.sendRequestAsync('GetCircuitData', [projectName, panelName])).pipe(take(1)).subscribe((response) => {
-      circuitResult = response;
-    })
+    circuitResult = this.messageHandler.sendRequest('GetCircuitData', [projectName, panelName]);
     if (
       Array.isArray(circuitResult) &&
       circuitResult != null &&

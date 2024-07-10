@@ -331,7 +331,7 @@ export class ProjectsEffects implements OnInitEffects {
       switchMap((action) => {
         return this.profilesService.updateAddress(action.uuid, action.updateAddressRequest, action.projectId).pipe(
           map((response) => {
-            if (response.status === 200) {
+            if (response.status === 202) {
               return ProjectsActions.updateAddressSuccess({ addressId: action.uuid });
             } else {
               return ProjectsActions.updateAddressFailure({ errorMessage: response.body });

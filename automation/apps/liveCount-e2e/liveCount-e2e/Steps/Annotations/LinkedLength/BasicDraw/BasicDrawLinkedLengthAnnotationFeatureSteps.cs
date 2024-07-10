@@ -22,6 +22,9 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     #region Canvas Coordinates Data
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Canvas Coordinates Data
@@ -170,31 +173,28 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [When(@"the estimator locks the linked length annotation via the context menu")]
     public void WhenTheEstimatorLocksTheLinkedLengthAnnotationViaTheContextMenu()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 200)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
-
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawBasicLinkedLengthAnnotation(xyPointCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      DrawBasicLinkedLengthAnnotation(xyCoords);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     [When(@"the estimator selects the annotation drawn with polar mode")]
     public void WhenTheEstimatorSelectsTheAnnotationDrawnWithPolarMode()
     {
-      PointCoords[] xyPointCoords = { new(245, 85) };
-
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      int[] xyCoords = { 245, 85 };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
     }
 
     private void Draw1SegmentLinkedLengthCustomStylelayer()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 200)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
-    
       _expected1SegmentLengthData = _oneSegmentImperial;
       _expectedStyleData = _customStyleData;
 
@@ -205,16 +205,15 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       }
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyPointCoords);
+      DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
     private void Draw1SegmentLinkedLengthDefaultStylelayer()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 200)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
-     
       _expected1SegmentLengthData = _oneSegmentImperial;
       _expectedStyleData = _defaultStyleData;
 
@@ -224,16 +223,16 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         _expectedStyleData = _defaultStyleData;
       }
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyPointCoords);
+      DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
     private void Draw3SegmentLinkedLengthCustomStylelayer()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(200, 85),
-        new(250, 85)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
@@ -247,17 +246,16 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      DrawBasicLinkedLengthAnnotation(xyPointCoords);
+      DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
     private void Draw3SegmentLinkedLengthDefaultStylelayer()
     {
-
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(200, 85),
-        new(250, 85)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
@@ -270,12 +268,12 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       }
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      DrawBasicLinkedLengthAnnotation(xyPointCoords);
+      DrawBasicLinkedLengthAnnotation(xyCoords);
     }
 
-    private void DrawBasicLinkedLengthAnnotation(PointCoords[] xyPointCoords)
+    private void DrawBasicLinkedLengthAnnotation(int[] xyCoords)
     {
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 

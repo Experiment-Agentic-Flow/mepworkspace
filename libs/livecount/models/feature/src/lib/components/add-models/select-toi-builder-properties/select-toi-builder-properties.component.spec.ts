@@ -31,7 +31,7 @@ describe('SelectGroupPropertiesComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(SelectToiBuilderPropertiesComponent);
     component = fixture.componentInstance;
-    component.selectedProperties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
+    component.selectedProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
     fixture.detectChanges();
 
     spyOn(component.close, 'emit');
@@ -41,7 +41,7 @@ describe('SelectGroupPropertiesComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.properties).toEqual([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}]);
+    expect(component.properties).toEqual([{ id: 'Class,Tekla Common', value: 'Class' }, { id: 'Weight,Tekla Quantity', value: 'Weight' }]);
   });
 
   it('should emit close event', () => {

@@ -13,7 +13,6 @@ export class DrawingCompareSnackbarService {
   manualAlignSuccessConfig: SnackbarConfig = null;
   manualAlignStepOneConfig: SnackbarConfig = null;
   manualAlignStepTwoConfig: SnackbarConfig = null;
-  realignSuccessConfig: SnackbarConfig = null;
 
   toggleManualAlignStepOne(isShown) {
     if (isShown) {
@@ -67,24 +66,10 @@ export class DrawingCompareSnackbarService {
     }
   }
 
-  toggleRealignSuccess(isShown) {
-    if (isShown) {
-      this.realignSuccessConfig = {
-        id: SnackbarNames.RealignSuccess,
-        content: this.translocoService.translate('sharedAnnotations.drawingCompare.realignSuccessToastMsg'),
-        type: 'snack-success',
-        icon: 'fa fa-check-circle',
-      };
-    } else {
-      this.realignSuccessConfig = null;
-    }
-  }
-
   hideAllSnackbars() {
     this.toggleManualAlignStepOne(false);
     this.toggleManualAlignStepTwo(false);
     this.toggleAutoAlignSuccess(false);
     this.toggleManualAlignSuccess(false);
-    this.toggleRealignSuccess(false);
   }
 }

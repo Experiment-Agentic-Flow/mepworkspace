@@ -9,6 +9,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
 {
@@ -29,6 +30,14 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     private NoteData _text = data[0];
 
     #endregion Note Data
+
+    #region Canvas Coordinates Data
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates Data
 
     #region Private Variables
 
@@ -99,38 +108,40 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     [When(@"the estimator locks the note annotation via the context menu")]
     public void WhenTheEstimatorLocksTheNoteAnnotationViaTheContextMenu()
     {
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
       DrawNoteDefaultLayerStyle();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawNoteCustomLayerStyle()
     {
-      PointCoords[] xyPointCoords = { new(85, 85) };
-      PointCoords[] xyPointCoords1 = { new(200, 200) };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Note", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(_text.noteText);
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
 
     private void DrawNoteDefaultLayerStyle()
     {
-      PointCoords[] xyPointCoords = { new(85, 85) };
-      PointCoords[] xyPointCoords1 = { new(200, 200) };
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords1 = { xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Note", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Note", "Click", xyCoords);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EnterNoteTextCanvasAnnotation(_text.noteText);
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }
   }
 }

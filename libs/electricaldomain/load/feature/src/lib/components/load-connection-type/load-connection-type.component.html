@@ -1,6 +1,0 @@
-<ng-container *ngIf="{val: connectionType$ | async, opts:connectionTypeOptions$ | async } as connType">
-    <mep-electricaldomain-connection-type *ngIf="connType.val !== undefined && connType.opts !== undefined && connType.opts.available" 
-        [connectionType]="connType.val"
-        [connectionTypeOptions]="connType.opts.availableOptions" (outConnectionType)="onClickConnectionType($event)">
-    </mep-electricaldomain-connection-type>
-</ng-container>

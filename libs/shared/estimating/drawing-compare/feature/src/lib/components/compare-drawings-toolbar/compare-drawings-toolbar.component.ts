@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs';
 
 @Component({
@@ -14,7 +15,6 @@ export class CompareDrawingsToolbarComponent {
   @Input() revisedDrawingName: string;
   @Input() drawingCompareMode: DrawingCompareMode;
   @Input() isInManualAlignMode: boolean;
-  @Input() isInRealignMode: boolean;
   @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() canCopyAllAnnotations: boolean;
@@ -25,20 +25,23 @@ export class CompareDrawingsToolbarComponent {
   @Output() manualAlignNext = new EventEmitter<void>();
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
-
+  
   constructor(
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private licenseFacade: LicenseFacade // this will go away very soon, since TruEst_LC_DrawingVersioning Feature Flag will go away very soon
   ) {}
 
   DrawingCompareMode: any = DrawingCompareMode;
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
+  featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioning));
+
 
   get showCopyAllAnnotationsButton() {
-    return !this.isInManualAlignMode && !this.isInRealignMode && this.canCopyAllAnnotations
+    return ! this.isInManualAlignMode && this.canCopyAllAnnotations
   }
 
   get showSaveOverlayButton() {
-    return !this.isInManualAlignMode && !this.isInRealignMode;
+    return ! this.isInManualAlignMode
   }
 
   get saveOverlayButtonIsPrimary() {

@@ -33,6 +33,7 @@ export class TakeoffContainerComponent implements OnInit {
   showAssembliesTakeoff$: Observable<boolean>;
   showEstimateAssembliesTakeoff$: Observable<boolean>;
   showRecommendedTakeoff$: Observable<boolean>;
+  isSaveEditedAssembliesEnabled: boolean;
 
   constructor(private stateService: StateService, coreTakeoffFacade: CoreTakeoffFacade) {
     const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
@@ -77,10 +78,11 @@ export class TakeoffContainerComponent implements OnInit {
     this.showEstimateAssembliesTakeoff$ = combineLatest([
       this.stateService.isAssembliesTakeoffEnabled$,
       this.stateService.selectedEstimate$,
+      this.stateService.featureSaveEditedAssembly$,
     ]).pipe(
-      filter(([_, selectedEstimate]) => Boolean(selectedEstimate)),
-      map(([isAssembliesTakeoffEnabled, _]) => {
-        return isAssembliesTakeoffEnabled;
+      filter(([_, selectedEstimate, __]) => Boolean(selectedEstimate)),
+      map(([isAssembliesTakeoffEnabled, _, featureSaveEditedAssembly]) => {
+        return isAssembliesTakeoffEnabled && featureSaveEditedAssembly;
       })
     );
 
@@ -93,6 +95,10 @@ export class TakeoffContainerComponent implements OnInit {
         return selectedEstimate.industry === DiscriminatorIndustry.Electrical && featureRecommendedTakeoff;
       })
     );
+
+    this.stateService.featureSaveEditedAssembly$
+      .pipe(take(1))
+      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
   }
 
   setInitialActiveToolbarItem() {

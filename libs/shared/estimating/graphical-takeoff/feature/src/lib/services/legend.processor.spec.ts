@@ -1,21 +1,24 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { Annotation, LegacyAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsConstants } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, Legend, SORT_DIRECTION } from '@hcworkspace/shared/estimating/drawings/model';
-import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  FABRIC_LEGEND_GROUP_ID,
-  FABRIC_LEGEND_ID,
-  FabricLegend,
-  MiscFabricGroupType,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
-import { LEGEND_CONSTANTS, LegendProcessor } from './legend.processor';
+import { LegendProcessor, LEGEND_CONSTANTS } from './legend.processor';
+import {
+  FabricLegend,
+  FABRIC_LEGEND_GROUP_ID,
+  FABRIC_LEGEND_ID,
+  MiscFabricGroupType,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('LegendProcessor', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -24,6 +27,7 @@ describe('LegendProcessor', () => {
   let legendAnnotationProcessor: LegendAnnotationProcessor;
   let legendItemProcessor: LegendItemProcessor;
   let legendProcessor: LegendProcessor;
+  let stateService: StateService;
 
   let isInitializedCanvasManagerSpy: jasmine.Spy;
 
@@ -60,8 +64,8 @@ describe('LegendProcessor', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en',
-          },
+             defaultLang: 'en',
+          }
         }),
       ],
       providers: [
@@ -70,6 +74,7 @@ describe('LegendProcessor', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: LegendAnnotationProcessor, useValue: legendAnnotationProcessor },
         { provide: LegendItemProcessor, useValue: legendItemProcessor },
+        { provide: StateService, useValue: stateService },
       ],
     });
 

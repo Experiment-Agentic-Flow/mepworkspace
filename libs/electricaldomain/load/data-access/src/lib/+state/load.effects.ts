@@ -99,7 +99,7 @@ export class LoadEffects {
 
   callLoadActionsUpdateLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadActions.setLoadTypeId, LoadActions.setConnectionType, LoadActions.setUseGlobalLimit),
+      ofType(LoadActions.setLoadTypeId, LoadActions.setLoadPhase, LoadActions.setUseGlobalLimit),
       withLatestFrom(this.loadFacade$.fetchedProjectId$),
       withLatestFrom(this.loadFacade$.fetchedLoadId$),
       withLatestFrom(this.loadFacade$.fetchedLoad$),
@@ -173,7 +173,7 @@ export class LoadEffects {
         calculateTruePowerRequest = {
           current: load?.loading?.current!,
           powerFactor: load?.loading?.powerFactor!,
-          connectionType: load?.connectionType!,
+          phase: load?.phase!,
           nominalVoltage: truePowerOptions?.voltage!,
         };
 
@@ -229,7 +229,7 @@ export class LoadEffects {
         calculateCurrentRequest = {
           truePower: truePowerOpts?.calculatedTruePower!,
           powerFactor: load?.loading?.powerFactor!,
-          connectionType: load?.connectionType!,
+          phase: load?.phase!,
           nominalVoltage: truePowerOpts?.voltage!,
         };
 

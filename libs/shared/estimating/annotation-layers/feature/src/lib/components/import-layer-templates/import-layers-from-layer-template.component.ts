@@ -78,7 +78,7 @@ export class ImportLayersFromLayerTemplateComponent implements OnDestroy {
         const layersNotOnJob = this.selectedLayerTemplate.layers.filter(
           (newLayer) =>
             !existingUndeletedLayers.some(
-              (existingLayer) => existingLayer?.nodeName?.toLocaleLowerCase() === newLayer.nodeName.toLocaleLowerCase()
+              (existingLayer) => existingLayer.nodeName.toLocaleLowerCase() === newLayer.nodeName.toLocaleLowerCase()
             )
         );
 

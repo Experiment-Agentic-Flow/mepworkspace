@@ -13,32 +13,59 @@ import { PastedItemsInfo } from 'libs/sysque/toolbelt/feature/src/lib/models/pas
 
 export interface IManageModePanelFrameFacade {
   selectSystemsForDestination(): Observable<SystemInfo[]>;
+
   selectSystemsForSource(): Observable<SystemInfo[]>;
+
   selectFittingForDestination(): Observable<Item[]>;
+
   selectFittingForSource(): Observable<Item[]>;
+
   getDockedState(): SysqueElectricalState;
+
   selectSystems(): Observable<SystemInfo[]>;
+
   updateSystemList(): void;
+
   getAddFittingState(): SysqueElectricalState;
+
   getManageModeSourceState(): SysqueElectricalState;
+
   getManageModeDestinationState(): SysqueElectricalState;
+
   selectCategoriesForSourceSystem(): Observable<TabDescription[]>;
+
   selectCategoriesForDestinationSystem(): Observable<TabDescription[]>;
-  notifyGetFittingsListAction(system: string, value: string): Observable<Item[]>;
+
+  notifyGetFittingsListAction(system: string, value: string): Item[];
+
   notifyGetCategoryListAction(systemName: string): Observable<TabDescription[]>;
+
   updateLocalStorage(key: string, value: any): any;
+
   sendPopupRoutingAction(route: string, width: number, height: number): any;
+
   saveChanges(Fitting2Manage: string): void;
+
   resetFittingModeState(): void;
+
   resetManageState(): void;
+
   resetDockedState(): void;
+
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
-  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
+
+  getFittings(systemName: string, categoryName: string): Item[];
+
   getLocalStorageUpdate(): Observable<string>;
+
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
-  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
-  checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): Observable<boolean>;
+
+  checkForDuplicateItemsInDestination(items: PastedItemsInfo[]): PastedItemsInfo[];
+
+  checkForDuplicateItemsInDestForCopyCategory(items: PastedItemsInfo[]): boolean;
+
   logicToExecuteForCopyCategory(isReplace: boolean): void;
+
   getLocalStorageForDuplicateKeyStatus(): boolean;
 }
 

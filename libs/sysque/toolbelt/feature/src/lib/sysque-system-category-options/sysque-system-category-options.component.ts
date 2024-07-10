@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnInit, Output } from '@angular/core';
 import { SystemOptions } from '../models/system-options';
 import { SystemCategories } from '../models/system-categories';
 import { AlertType } from '../../../../../shared/ui/src/lib/enums/alert-types';
@@ -11,7 +11,7 @@ import {
   ISystemCategoryOptionsFacade,
 } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Observable } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
@@ -22,7 +22,7 @@ import { ActivatedRoute } from '@angular/router';
   templateUrl: './sysque-system-category-options.component.html',
   styleUrls: ['./sysque-system-category-options.component.scss'],
 })
-export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
+export class SysqueSystemCategoryOptionsComponent implements OnInit {
   @Output() close = new EventEmitter();
   public data: SystemOptions = {
     buttonLabel: '',
@@ -53,8 +53,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public windowType = '';
   public textboxPlaceHolder = '';
 
-    private cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
-    private readonly closed$ = new Subject<void>();
+  private cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
@@ -62,7 +61,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   ) {}
 
   public ngOnInit(): void {
-    this.route.data.pipe(takeUntil(this.closed$)).subscribe((data) => {
+    this.route.data.subscribe((data) => {
       this.data.buttonLabel = data.isCreateDialog ? GlobalConstants.CreateButton : GlobalConstants.ApplyButton;
 
       if (data.isCreateDialog && data.isSystemOperation) {
@@ -91,11 +90,6 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       this.contentHeight = 117;
     }
     this.validateApply();
-  }
-
-  public ngOnDestroy(): void {
-    this.closed$.next();
-    this.closed$.complete();
   }
 
   public validateApply(): void {
@@ -220,24 +214,22 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   }
 
   public createSystem(): void {
-    this.requestSystemOptions()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((result) => {
-        switch (result) {
-          case SystemOptionsReturnCodes.SystemExists:
-            this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
-            break;
-          case SystemOptionsReturnCodes.Success:
-            this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
-            this.notifyForUpdateSystemList();
+    this.requestSystemOptions().subscribe((result) => {
+      switch (result) {
+        case SystemOptionsReturnCodes.SystemExists:
+          this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
+          break;
+        case SystemOptionsReturnCodes.Success:
+          this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
+          this.notifyForUpdateSystemList();
 
-            this.closeWindow();
-            break;
-          case SystemOptionsReturnCodes.Failed:
-            this.showAlertMessage(GlobalConstants.SystemError);
-            break;
-        }
-      });
+          this.closeWindow();
+          break;
+        case SystemOptionsReturnCodes.Failed:
+          this.showAlertMessage(GlobalConstants.SystemError);
+          break;
+      }
+    });
   }
 
   public createCategory(): void {
@@ -311,7 +303,6 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   }
 
   public requestCategoryOptions(): CategoryOptionsReturnCodes {
-    let result: CategoryOptionsReturnCodes;
     if (this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())) {
       return CategoryOptionsReturnCodes.GenericTab;
     }
@@ -321,13 +312,12 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
         ? GlobalConstants.CreateCategoryRequestName
         : GlobalConstants.RenameCategoryRequestName;
 
-    this.systemCategoryOptionsFacade
-      .requestCategoryOptions(requestName, this.systemOrCategoryName, this.systemName, this.selectedCategory)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        result = response;
-      });
-    return result;
+    return this.systemCategoryOptionsFacade.requestCategoryOptions(
+      requestName,
+      this.systemOrCategoryName,
+      this.systemName,
+      this.selectedCategory
+    );
   }
 
   public closeWindow(): void {

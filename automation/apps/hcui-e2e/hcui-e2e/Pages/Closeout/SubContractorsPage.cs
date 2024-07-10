@@ -46,6 +46,8 @@ namespace hcui_e2e.Pages.Closeout
       }
     }
 
+    public void ClickDeleteSubContractorGroupIcon1() => ActionsHelper.Click(_byDeleteSubContractorGroupIcon);
+
     public void ClickDeleteSubContractorQuoteIcon()
     {
       ActionsHelper.MoveToElement(_byDeleteSubContractorQuoteIcon);

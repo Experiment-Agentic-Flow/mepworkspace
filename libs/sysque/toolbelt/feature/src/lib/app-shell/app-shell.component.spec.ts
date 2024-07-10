@@ -31,7 +31,6 @@ import { Item } from '../../../../data-access/src/lib/domain/item';
 import { PastedItemsInfo } from '../models/pasted-items-info';
 import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
-import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -40,6 +39,7 @@ describe('AppShellComponent', () => {
   let copyPasteService = new SysQueCopyPasteService();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
+  facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
   facade.selectProcessFitting = jest.fn().mockReturnValue(of({ value: false }));
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
@@ -57,7 +57,7 @@ describe('AppShellComponent', () => {
     getStorage: jest.fn().mockReturnValue('Please select at least one CableTray.'),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
-    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
+    checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
@@ -72,7 +72,7 @@ describe('AppShellComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceTypeColor: 'Test Service Color',
+    serviceColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -129,29 +129,6 @@ describe('AppShellComponent', () => {
     },
   });
 
-  let mockProcessingService = <ProcessingService>(<unknown>{
-    get initializeProcessing$() {
-      return EMPTY;
-    },
-    setInitializeProcessing: jest.fn(),
-    get processingWorksharingNoAccess$() {
-      return EMPTY;
-    },
-    setProcessingWorksharingNoAccess: jest.fn(),
-    get processingNoActiveDocument$() {
-      return EMPTY;
-    },
-    setProcessingNoActiveDocument: jest.fn(),
-    get processingCableTrayFittings$() {
-      return EMPTY;
-    },
-    setProcessingCableTrayFittings: jest.fn(),
-    get processingCableTrays$() {
-      return EMPTY;
-    },
-    setProcessingCableTrays: jest.fn(),
-  });
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
@@ -172,7 +149,6 @@ describe('AppShellComponent', () => {
         { provide: APP_SHELL_FACADE_TOKEN, useValue: appShellFacade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
         { provide: WorksharingService, useValue: mockWorksharingService },
-        { provide: ProcessingService, useValue: mockProcessingService },
       ],
     }).compileComponents();
   });
@@ -188,14 +164,12 @@ describe('AppShellComponent', () => {
   });
 
   it('should create', () => {
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies')
     expect(component).toBeTruthy();
   });
 
   it('should call ngAfterViewInit', () => {
     const spy1 = jest.spyOn(component, 'ngAfterViewInit');
     const spy2 = jest.spyOn(component, 'checkIfMissingFamilies');
-    jest.spyOn(appShellFacade, 'checkIfMissingFamilies')
 
     component.ngAfterViewInit();
 
@@ -246,8 +220,6 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isWorksharingSyncInProgress).toBe(true);
-    expect(component.progressBarBody).toBe(GlobalConstants.WorksharingProgressBody);
-    expect(component.progressBarTitle).toBe(GlobalConstants.WorksharingProgressTitle);
   });
 
   it('should not update isWorksharingSyncInProgress when worksharingInProgress$ emits false', () => {
@@ -264,8 +236,6 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isWorksharingSyncInProgress).toBe(false);
-    expect(component.progressBarBody).toBe('');
-    expect(component.progressBarTitle).toBe('');
   });
 
   it('should update isWorksharingSyncNecessary to true when worksharingSyncNecessary$ emits true', () => {
@@ -282,8 +252,8 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isWorksharingSyncNecessary).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.WorksharingSyncNecessaryTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.WorksharingSyncNecessaryBody);
+    expect(component.worksharingDialogTitle).toBe(GlobalConstants.WorksharingSyncNecessaryTitle);
+    expect(component.worksharingDialogBody).toBe(GlobalConstants.WorksharingSyncNecessaryBody);
   });
 
   it('should not update isWorksharingSyncNecessary when worksharingSyncNecessary$ emits false', () => {
@@ -300,8 +270,9 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isWorksharingSyncNecessary).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
+    //expect(mockChangeDetectorRef.detectChanges).not.toHaveBeenCalled();
   });
 
   it('should update isDuplicateTypeNotFound to true when defaultTypeNotFoundForDuplicate$ emits true', () => {
@@ -318,8 +289,8 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isDuplicateTypeNotFound).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundBody);
+    expect(component.worksharingDialogTitle).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundTitle);
+    expect(component.worksharingDialogBody).toBe(GlobalConstants.DuplicationDefaultTypeNotFoundBody);
   });
 
   it('should not update isDuplicateTypeNotFound when defaultTypeNotFoundForDuplicate$ emits false', () => {
@@ -336,184 +307,8 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isDuplicateTypeNotFound).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
-  it('should update isProcessingInProgress to true when initializeProcessing$ emits true', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'initializeProcessing$', {
-      get: jest.fn(() => of(true)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isProcessingInProgress).toBe(true);
-    expect(component.progressBarBody).toBe(GlobalConstants.ProcessingStartBody);
-    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
-  });
-
-  it('should not update isProcessingInProgress when initializeProcessing$ emits false', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'initializeProcessing$', {
-      get: jest.fn(() => of(false)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isProcessingInProgress).toBe(false);
-    expect(component.progressBarBody).toBe('');
-    expect(component.progressBarTitle).toBe('');
-  });
-
-  it('should update isProcessingNoAccess to true when processingWorksharingNoAccess$ emits true', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingWorksharingNoAccess$', {
-      get: jest.fn(() => of(true)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isProcessingNoAccess).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.ProcessingWorksharingNoAccessTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingWorksharingNoAccessBody);
-  });
-
-  it('should not update isProcessingNoAccess when processingWorksharingNoAccess$ emits false', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingWorksharingNoAccess$', {
-      get: jest.fn(() => of(false)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isProcessingNoAccess).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
-  it('should update isProcessingNoActiveDocument to true when processingNoActiveDocument$ emits true', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingNoActiveDocument$', {
-      get: jest.fn(() => of(true)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isProcessingNoActiveDocument).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.ProcessingNoActiveDocumentTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingNoActiveDocumentBody);
-  });
-
-  it('should not update isProcessingNoActiveDocument when processingNoActiveDocument$ emits false', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingNoActiveDocument$', {
-      get: jest.fn(() => of(false)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isProcessingNoActiveDocument).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
-  it('should update processingBody when processingCableTrayFittings$ emits a value bigger than 0', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingCableTrayFittings$', {
-      get: jest.fn(() => of(2)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.progressBarBody).toBe(GlobalConstants.ProcessingTitle + ' ' + 2 + ' ' + GlobalConstants.ProcessingCableTrayFittings);
-    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
-  });
-
-  it('should reset processingBody when processingCableTrayFittings$ emits a 0 value', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingCableTrayFittings$', {
-      get: jest.fn(() => of(0)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.progressBarBody).toBe('');
-    expect(component.progressBarTitle).toBe('');
-  });
-
-  it('should update processingBody when processingCableTrays$ emits a value bigger than 0', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingCableTrays$', {
-      get: jest.fn(() => of(3)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.progressBarBody).toBe(GlobalConstants.ProcessingTitle + ' ' + 3 + ' ' + GlobalConstants.ProcessingCableTrays);
-    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
-  });
-
-  it('should reset processingBody when processingCableTrays$ emits a 0 value', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingCableTrays$', {
-      get: jest.fn(() => of(0)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.progressBarBody).toBe('');
-    expect(component.progressBarTitle).toBe('');
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
   });
 
   it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
@@ -565,7 +360,7 @@ describe('AppShellComponent', () => {
   it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     component.checkIfMissingFamilies();
 
@@ -579,7 +374,7 @@ describe('AppShellComponent', () => {
   it('should call checkIfMissingFamilies return error', () => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
+      .mockReturnValue(DownloadFamiliesReturnCodes.Error);
 
     component.checkIfMissingFamilies();
 
@@ -593,7 +388,7 @@ describe('AppShellComponent', () => {
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
+      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
     component.checkIfMissingFamilies();
     component.onConfirmationClick();
@@ -1059,91 +854,47 @@ describe('AppShellComponent', () => {
     expect(component.replaceAll).toBeFalsy();
   });
 
-  it('should hide the message popup and clear the dialog properties on okClickPopupMessage(Duplicate)', () => {
+  it('should hide the message popup and clear the dialog properties on okClickDuplicate', () => {
     // Act
     const mockWorksharingService = TestBed.inject(WorksharingService);
     Object.defineProperty(mockWorksharingService, 'defaultTypeNotFoundForDuplicate$', {
       get: jest.fn(() => of(false)),
     });
     component.isDuplicateTypeNotFound = true;
-    component.popupDialogTitle = 'Title';
-    component.popupDialogBody = 'Body';
+    component.worksharingDialogTitle = 'Title';
+    component.worksharingDialogBody = 'Body';
 
     // Act
     fixture = TestBed.createComponent(AppShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    component.okClickPopupMessage('Duplicate');
+    component.okClickDuplicate();
 
     // Assert
     expect(component.isDuplicateTypeNotFound).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
   });
 
-  it('should hide the message popup and clear the dialog properties on okClickPopupMessage(WorksharingSync)', () => {
+  it('should hide the message popup and clear the dialog properties on okClickWorksharingSync', () => {
     // Arrange
     const mockWorksharingService = TestBed.inject(WorksharingService);
     Object.defineProperty(mockWorksharingService, 'worksharingSyncNecessary$', {
       get: jest.fn(() => of(false)),
     });
     component.isWorksharingSyncNecessary = true;
-    component.popupDialogTitle = 'Title';
-    component.popupDialogBody = 'Body';
+    component.worksharingDialogTitle = 'Title';
+    component.worksharingDialogBody = 'Body';
 
     // Act
     fixture = TestBed.createComponent(AppShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    component.okClickPopupMessage('WorksharingSync');
+    component.okClickWorksharingSync();
 
     // Assert
     expect(component.isWorksharingSyncNecessary).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
-  it('should hide the message popup and clear the dialog properties on okClickPopupMessage(ProcessingNoAccess)', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingWorksharingNoAccess$', {
-      get: jest.fn(() => of(false)),
-    });
-    component.isProcessingNoAccess = true;
-    component.popupDialogTitle = 'Title';
-    component.popupDialogBody = 'Body';
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.okClickPopupMessage('ProcessingNoAccess');
-
-    // Assert
-    expect(component.isProcessingNoAccess).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
-  it('should hide the message popup and clear the dialog properties on okClickPopupMessage(ProcessingNoActiveDocument)', () => {
-    // Arrange
-    const mockProcessingService = TestBed.inject(ProcessingService);
-    Object.defineProperty(mockProcessingService, 'processingNoActiveDocument$', {
-      get: jest.fn(() => of(false)),
-    });
-    component.isProcessingNoActiveDocument = true;
-    component.popupDialogTitle = 'Title';
-    component.popupDialogBody = 'Body';
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    component.okClickPopupMessage('ProcessingNoActiveDocument');
-
-    // Assert
-    expect(component.isProcessingNoActiveDocument).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
+    expect(component.worksharingDialogTitle).toBe('');
+    expect(component.worksharingDialogBody).toBe('');
   });
 });

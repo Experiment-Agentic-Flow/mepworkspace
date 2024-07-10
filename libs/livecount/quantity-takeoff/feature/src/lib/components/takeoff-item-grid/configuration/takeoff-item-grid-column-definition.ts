@@ -70,7 +70,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   documentName = createColumnOptions({
-    dataField: 'jobModelId',
+    dataField: 'instanceId',
     name: 'documentName',
     dataType: 'string',
     filterOperations: ['contains'],
@@ -112,10 +112,10 @@ export class TakeoffItemGridColumnDefinition {
       .map((document) => document.id);
     const query = [];
     for (let index = 0; index < matchingFileIds.length - 1; index++) {
-      query.push(['jobModelId', '=', matchingFileIds[index]]);
+      query.push(['instanceId', '=', matchingFileIds[index]]);
       query.push('or');
     }
-    query.push(['jobModelId', '=', matchingFileIds[matchingFileIds.length - 1]]);
+    query.push(['instanceId', '=', matchingFileIds[matchingFileIds.length - 1]]);
     return query;
   }
 }

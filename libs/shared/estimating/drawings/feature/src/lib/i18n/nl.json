@@ -74,8 +74,7 @@
     "selectNewVersions": "Selecteer nieuwe versies",
     "linkedDrawingsHeader": "Gelinkte tekeningen",
     "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
-    "link": "Linken",
-    "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie"
+    "link": "Linken"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
@@ -184,13 +183,12 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "AI uitvoeren (bèta)",
+    "runAI": "AI uitvoeren",
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
     "receptacleRecognition": "Wandcontactdozen herkenning",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
-    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
-    "beta": "Bèta"
+    "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid"
   }
 }

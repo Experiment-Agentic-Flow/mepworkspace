@@ -45,6 +45,7 @@ export const environment: IEnvironment = {
   authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
   authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
+  assetsURI: 'https://euservices.trimbleplatform.com/asset',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',

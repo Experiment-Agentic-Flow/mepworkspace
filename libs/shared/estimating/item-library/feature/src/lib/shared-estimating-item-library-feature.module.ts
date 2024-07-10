@@ -14,8 +14,6 @@ import { ItemLibraryContainerComponent } from './containers/item-library-contain
 import { TrimbleContentExplorerContainerComponent } from './containers/trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { ItemLibraryListItemResolver } from './services/item-library-list-item.resolver';
 import { featureScopeFactory } from './transloco.scope';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 export const itemLibraryRoutes: Route[] = [
   {
@@ -27,8 +25,6 @@ export const itemLibraryRoutes: Route[] = [
 
 @NgModule({
   imports: [
-    SharedUserInterfaceMepToolbarModule,
-    AngularSvgIconModule,
     CommonModule,
     RouterModule.forChild(itemLibraryRoutes),
     TranslocoModule,

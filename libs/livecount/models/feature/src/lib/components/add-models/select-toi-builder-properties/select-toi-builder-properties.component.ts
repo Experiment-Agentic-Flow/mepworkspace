@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 
 @Component({
@@ -12,21 +11,21 @@ import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 export class SelectToiBuilderPropertiesComponent {
   @Output() close = new EventEmitter();
   @Output() continue = new EventEmitter<string[]>();
-  @Input() selectedProperties: PropertyInfo[];
+  @Input() selectedProperties: string[];
   description: string;
   warningMessage: string;
-  properties: PropertyInfo[];
+  properties: { id: string; value: string}[];
   selectedToiBuilderProperties: string[] = [];
 
   constructor(private translocoService: TranslocoService) {
     this.description = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.description`);
     this.warningMessage = this.translocoService.translate(`${featureScopeName}.newModelList.toiBuilder.warningMessage`);
   }
-  
   ngOnInit() {
-    this.properties = this.selectedProperties;
+    this.properties = this.selectedProperties.map((property) => {
+      return { id: property, value: property.split(',')[0]};
+    });
   }
-
   cancel() {
     this.close.emit();
   }

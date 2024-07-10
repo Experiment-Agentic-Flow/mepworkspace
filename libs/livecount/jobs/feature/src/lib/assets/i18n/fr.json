@@ -75,7 +75,7 @@
       "estimateNamePlaceholder": "Entrer un nom",
       "estimateIdPlaceholder": "Saisir l'identifiant de l'emploi",
       "grid": {
-        "noDataText": "Il n'y a pas de travail ! Cliquez sur \"Créer un travail\" pour créer un travail.",
+        "noDataText": "Il n'y a pas d'emploi ! Cliquez sur \"Créer un emploi\" pour créer un emploi.",
         "name": "Nom",
         "estimateId": "ID du travail",
         "status": "Statut",
@@ -91,8 +91,7 @@
       "deleteEstimateError": "Échec de la suppression de l'emploi",
       "save": "Enregistrer",
       "create": "Créer",
-      "industry": "Secteur",
-      "invalidCharactersInEstimateName":"Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
+      "industry": "Secteur"
     },
     "industry": {
       "mechanical": "CVS",
@@ -103,4 +102,4 @@
     "selectProject": "Sélectionnez le projet",
     "createNewProject": "Créer un nouveau projet",
     "changeAssociatedProject": "Modifier le projet associé"
-  }
+  }  

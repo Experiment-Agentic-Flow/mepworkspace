@@ -11,19 +11,19 @@ module.exports = function (config) {
     junitReporter: {
       ...baseConfig.junitReporter,
       outputDir: '../../../../testreports/shared-application-settings-data-access',
-      outputFile: 'shared-application-settings-data-access.xml',
+      outputFile: 'shared-application-settings-data-access.xml'
     },
     coverageReporter: {
       ...baseConfig.coverageReporter,
       dir: join(__dirname, '../../../../testreports/shared-application-settings-data-access/coverage'),
       check: {
         global: {
-          statements: 97,
-          branches: 89,
-          functions: 100,
-          lines: 97,
-        },
-      },
+          functions: 97,
+          statements: 96,
+          branches: 86,
+          lines: 96
+        }
+      }
     },
   });
 };

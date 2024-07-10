@@ -8,7 +8,6 @@ import {
   ABOUT_DIALOG_FACADE_TOKEN,
   IAboutDialogFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
-import { take } from 'rxjs';
 
 @Component({
   selector: 'sysque-about-dialog',
@@ -35,7 +34,8 @@ export class AboutDialogComponent implements OnInit {
     this.getInitialData();
   }
 
-  constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade) {}
+  constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade) {
+  }
 
   closeWindow() {
     this.aboutDialogFacade.closeWindow();
@@ -43,14 +43,10 @@ export class AboutDialogComponent implements OnInit {
   }
 
   getInitialData() {
-    this.aboutDialogFacade
-      .getUserData('OnAboutDialogClick')
-      .pipe(take(1))
-      .subscribe((response) => {
-        if (response !== null) {
-          this.userEmail = response.item1;
-          this.version = response.item2;
-        }
-      });
+    const response = this.aboutDialogFacade.getUserData('OnAboutDialogClick');
+    if (response != null) {
+      this.userEmail = response.item1;
+      this.version = response.item2;
+    }
   }
 }

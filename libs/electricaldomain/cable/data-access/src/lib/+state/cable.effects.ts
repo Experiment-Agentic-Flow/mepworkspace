@@ -167,7 +167,7 @@ this.actions$.pipe(
         regulatoryAuthority: RegulatoryAuthority.UKAMD2,
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
-        connectionType: cable?.connectionType!,
+        cablePhase: cable?.phase!,
         cableSizeId: cable?.size?.id!,
         isCableSizeAuto: cable?.size?.isAuto!,
       };
@@ -223,7 +223,7 @@ this.actions$.pipe(
         regulatoryAuthority: RegulatoryAuthority.UKAMD2,
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
-        connectionType: cable?.connectionType!,
+        cablePhase: cable?.phase!,
         cableSizeId: cable?.size?.id!,
         isCableSizeAuto: cable?.size?.isAuto!,
       };
@@ -327,7 +327,7 @@ getCalculatedCa$ = createEffect(() =>
           //TODO add real RegulatoryAuthority
           regulatoryAuthority: RegulatoryAuthority.UKAMD2,
           cableTypeId: cable?.cableType?.id as number,
-          connectionType: cable?.connectionType,
+          cablePhase: cable?.phase,
           installationMethodId: cable?.installationMethod?.id,
           temperature: cable?.cableThermalSettings?.temperature as number,
         }

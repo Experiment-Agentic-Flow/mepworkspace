@@ -65,56 +65,6 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     fixture.detectChanges();
   });
 
-  const item1: Item = {
-    descriptionInstance: 'Test Description',
-    descriptionType: 'Test Description Type',
-    angle: '45',
-    connectors: '2',
-    displayPosition: 'Test Position',
-    manufacturer: 'Test Manufacturer',
-    sizeRange: 'Test Size Range',
-    serviceTypeColor: 'Test Service Color',
-    shape: 'Test Shape',
-    serviceType: 'Test Service Type',
-    leadLength: '5',
-    bendRadius: '2',
-    id: '123',
-    isDefault: false,
-    image: '',
-    isDisabled: false,
-    tooltipItems: [],
-    lengthTooltip: '10',
-    name: 'Test Name',
-    fittingType: 'Elbow',
-    category: 'Test Category',
-    unit: '',
-    spacing: '',
-    distFromFittings: '',
-    distFromCouplings: '',
-    distFromBeam: '',
-    diameter: '',
-    depth: '',
-    width: '',
-    errorRodLength: '',
-    errorHangerColor: '',
-    rodDiameter: '',
-    noOverride: false,
-    tooltipVisible: true,
-    itemType: '',
-    isEditViewSettings: false,
-    isHanger: '',
-    isSysQueConnectOn: false,
-    offsetType: '',
-    bendType: '',
-    specId: '',
-    defaultFor: '',
-    position: '',
-    imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: '',
-    centerRadius: '',
-    height: '',
-  };
-
   it('should initialize state on ngOnInit', () => {
     const spy = jest.spyOn(component, 'clearFittingsAndCategories');
 
@@ -166,25 +116,24 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     const mockCategories = [{ tabName: 'test', tabType: 'test', isCustomContent: 'true' }];
     const mockFittings = [];
     component.categoryList$ = of(mockCategories);
-    facade.getFittings = jest.fn().mockReturnValue(of(mockFittings));
-  
+    facade.getFittings = jest.fn().mockReturnValue(mockFittings);
+
     component.setDefaultCategoryAndFittingList();
-  
+
     setTimeout(() => {
       expect(component.defaultCategory).toEqual(mockCategories[0].tabName);
       expect(component.state.selectedCategory).toEqual(mockCategories[0].tabName);
       expect(facade.getFittings).toHaveBeenCalledWith(component.state.selectedSystem, component.state.selectedCategory);
-      component.fittingList$.subscribe(fittingList => {
-        expect(fittingList).toEqual(mockFittings);
-        done();
-      });
+      expect(component.state.fittingList).toEqual(mockFittings);
+      done();
     });
   });
 
   it('should handle category change', () => {
     const testValue = 'testValue';
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of({item1}));
+
     component.onCategoryChanged({ value: testValue, event: { key: 'test' } });
+
     expect(facade.notifyGetFittingsListAction).toHaveBeenCalledWith(component.state.selectedSystem, testValue);
   });
 
@@ -222,7 +171,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
 
   it('should initialize categoryList$ onInit', () => {
     const testCategoryList = [];
-    jest.spyOn(component.facade, 'getFittings').mockReturnValue(of([]));
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue([]);
     component.state.categoryList = testCategoryList;
 
     component.ngOnInit();
@@ -232,24 +181,24 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     });
   });
 
-  it('should initialize fittingList on ngOnInit', () => {
+  it('should initialize fittingsList on ngOnInit', () => {
     const testFittingList = [];
-    jest.spyOn(component.facade, 'getFittings').mockReturnValue(of(testFittingList));
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
 
     component.ngOnInit();
 
-    expect(component.fittingList).toEqual(testFittingList);
+    expect(component.fittingsList).toEqual(testFittingList);
   });
 
-  it('should initialize fittingList$ on ngOnInit', () => {
+  it('should initialize fittingsList$ on ngOnInit', () => {
     const testFittingList = [];
-    jest.spyOn(component.facade, 'getFittings').mockReturnValue(of(testFittingList));
+    jest.spyOn(component.facade, 'getFittings').mockReturnValue(testFittingList);
     component.state.fittingList = testFittingList;
 
     component.ngOnInit();
 
-    component.fittingList$.subscribe((value) => {
+    component.fittingsList$.subscribe((value) => {
       expect(value).toEqual(testFittingList);
     });
   });
@@ -556,7 +505,7 @@ describe('ManageModeSrcPanelFrameComponent', () => {
       shape: 'Round',
       lengthTooltip: '5',
       serviceType: 'Type2',
-      serviceTypeColor: 'Red',
+      serviceColor: 'Red',
       leadLength: '3',
       bendRadius: '1',
       descriptionInstance: 'testDescription',
@@ -682,9 +631,9 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     component.state.categoryList = [mockCategories[0]];
     component.categoryList$ = of([mockCategories[0]]);
     jest.spyOn(facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories));
-    component.fittingList$ = of([item1]);
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
+
     component.storageEventListener(mockEvent);
+
     expect(component.state.categoryList.length).toBe(2);
   });
 
@@ -700,9 +649,9 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     component.state.selectedSystem = 'system1';
     component.categoryList$ = of(mockCategories1);
     jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of(mockCategories2));
-    component.fittingList$ = of([item1]);
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
+
     component.storageEventListener(mockEvent);
+
     expect(component.state.selectedCategory).toBe('test2');
   });
 
@@ -732,25 +681,9 @@ describe('ManageModeSrcPanelFrameComponent', () => {
     component.state.selectedSystem = 'system1';
     component.categoryList$ = of(mockCategories);
     jest.spyOn(component.facade, 'notifyGetCategoryListAction').mockReturnValue(of([mockCategories[0]]));
-    component.fittingList$ = of([item1]);
-    jest.spyOn(facade, 'notifyGetFittingsListAction').mockReturnValue(of([item1]));
 
     component.storageEventListener(mockEvent);
 
     expect(component.state.selectedCategory).toBe('test1');
-  });
-
-  it('should handle LINE_GRAPHICS_SUCCESS event', () => {
-    const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
-      newValue: 'true',
-    });
-    component.state.selectedCategory = 'Category1';
-
-    jest.spyOn(component, 'onCategoryChanged');
-
-    component.storageEventListener(testEvent);
-
-    expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

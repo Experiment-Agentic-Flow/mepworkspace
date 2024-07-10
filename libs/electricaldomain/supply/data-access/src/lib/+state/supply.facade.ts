@@ -4,7 +4,7 @@ import { select, Store, Action } from '@ngrx/store';
 import * as SupplyActions from './supply.actions';
 import * as SupplyFeature from './supply.reducer';
 import * as SupplySelectors from './supply.selectors';
-import { ElectricalConnectionType, Phase, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class SupplyFacade {
@@ -15,7 +15,7 @@ export class SupplyFacade {
   fetchedProjectId$ = this.store.pipe(select(SupplySelectors.fetchedProjectId));
   fetchedSupplyId$ = this.store.pipe(select(SupplySelectors.fetchedSupplyId));
   fetchedSupply$ = this.store.pipe(select(SupplySelectors.fetchedSupply));
-  
+  fetchedPhaseOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseOptions));
   fetchedFrequencyOptions$ = this.store.pipe(select(SupplySelectors.fetchedFrequencyOptions));
   isLoaded$ = this.store.pipe(select(SupplySelectors.isLoaded));
   fetchedNominalThreePhaseVoltageOptions$ = this.store.pipe(select(SupplySelectors.fetchedNominalThreePhaseVoltageOptions));
@@ -28,10 +28,7 @@ export class SupplyFacade {
   fetchedPhaseFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.fetchedPhaseFaultLevelsOptions));
   fetchedEarthFaultLevelsOptions$ = this.store.pipe(select(SupplySelectors.fetchedEarthFaultLevelsOptions));
 
-  connectionType$ = this.store.pipe(select(SupplySelectors.connectionType));
-  connectionTypeOptions$ = this.store.pipe(select(SupplySelectors.connectionTypeOptions));
-  specificPhase$ = this.store.pipe(select(SupplySelectors.specificPhase));
-  specificPhaseOptions$ = this.store.pipe(select(SupplySelectors.specificPhaseOptions));
+  phase$ = this.store.pipe(select(SupplySelectors.phase));
 
   // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
   // fetchedTnEarthingSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedTnEarthingSettingOptions));
@@ -48,12 +45,10 @@ export class SupplyFacade {
     this.store.dispatch(SupplyActions.initPage());
   }
 
-  updateConnectionType(connectionType: ElectricalConnectionType) : void {
-    this.store.dispatch(SupplyActions.setConnectionType({connectionType}));
-  }
-
-  updateSpecificPhase(specificPhase: SpecificPhase): void {
-    this.store.dispatch(SupplyActions.setSpecificPhase({specificPhase}));
+  /** Dispatch the SetPhase action */
+  updatePhase(phase: Phase) : void {
+    console.log("Dispatch setPhase: ", phase);
+    this.store.dispatch(SupplyActions.setPhase({phase}));
   }
 
 }

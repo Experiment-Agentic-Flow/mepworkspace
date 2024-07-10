@@ -61,8 +61,7 @@ namespace MEP.automation.pricing.Pages
     public string ReturnItemDescription(int index) => ActionsHelper.ReturnText(_byItemDescription, index: index);
 
     public string ReturnLowestPriceDist1() => ActionsHelper.ReturnText(_byLowestPriceDist1);
-    public string ReturnAlternateItemImage() => ActionsHelper.ReturnAttributeValue(_byAlternateItemIcon, "src");
-    public string ReturnLowestPriceImage() => ActionsHelper.ReturnAttributeValue(_byLowestPriceIcon, "src");
+
     public string ReturnNotInStockImage() => ActionsHelper.ReturnAttributeValue(_byNotInStock, "src");
 
     public string ReturnPageHeader() => ActionsHelper.ReturnText(_byPageHeader);

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
-import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { ProcurementProject } from '@hcworkspace/sxui/procurement-projects/model';
 
 @Injectable({
@@ -17,14 +16,14 @@ export class ManageProcurementProjectService {
       projectName: ['', [this.whitespaceValidator, this.projectNameValidator]],
       projectDescription: [],
       startDate: [],
-      endDate: [null, [this.endDateAfterStartDateValidator.bind(this)]],
+      endDate: [null , [this.endDateAfterStartDateValidator.bind(this)]],
       projectUsers: [],
       projectAddress: [],
       estimator: [],
       projectManager: [],
       internalProjectId: [],
       accountProjectId: [],
-      erpJobCode: [],
+      erpJobCode: []
     });
 
     return this.projectForm;
@@ -49,7 +48,7 @@ export class ManageProcurementProjectService {
         internalProjectId: projectForm.value.internalProjectId ?? '',
         accountProjectId: projectForm.value.accountProjectId ?? '',
         suppliers: [],
-        erpJobCode: projectForm.value.erpJobCode ?? '',
+        erpJobCode: projectForm.value.erpJobCode ?? ''
       },
     };
   }
@@ -68,7 +67,7 @@ export class ManageProcurementProjectService {
       internalProjectId: projectData?.procurement?.internalProjectId ?? null,
       accountProjectId: projectData?.procurement?.accountProjectId ?? null,
       suppliers: projectData?.procurement?.suppliers ?? [],
-      erpJobCode: projectData?.procurement?.erpJobCode ?? null,
+      erpJobCode: projectData?.procurement?.erpJobCode ?? null
     });
   }
 
@@ -97,6 +96,14 @@ export class ManageProcurementProjectService {
   }
 
   private projectNameValidator(control: AbstractControl) {
-    return hasInvalidCharactersInName(control?.value?.toString() || '') ? { invalidProjectName: true } : null;
+    const controlValue = (control?.value?.toString() || '').trim();
+    const isWhitespace = controlValue.length === 0;
+    const hasInvalidCharacters = /[/:*?"<>|]/.test(controlValue);
+
+    if (!isWhitespace && hasInvalidCharacters) {
+      return { invalidProjectName: true };
+    }
+
+    return null;
   }
 }

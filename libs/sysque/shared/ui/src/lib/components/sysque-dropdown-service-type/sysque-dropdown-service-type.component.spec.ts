@@ -24,17 +24,10 @@ describe('SysqueDropdownServiceTypeComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit openContextMenu event when the button is clicked', () => {
-    // Arrange
-    const item = 'test';
-
-    jest.spyOn(component.openContextMenu, 'emit');
-
-    // Act
-    component.handleContextMenu(item);
-
-    // Assert
-    expect(component.openContextMenu.emit).toHaveBeenCalled();
+  it('should emit onclick event when the button is clicked', () => {
+    jest.spyOn(component.getService, 'emit');
+    component.onClick();
+    expect(component.getService.emit).toHaveBeenCalled();
   });
 
   it('should emit onValueChanged event when the value is changed', () => {

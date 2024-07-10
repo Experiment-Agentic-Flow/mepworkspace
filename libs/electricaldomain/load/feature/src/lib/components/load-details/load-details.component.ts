@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { LoadDiversityComponent } from '../load-diversity/load-diversity.component';
 import { LoadEarthFaultDisconnectionLimitComponent } from '../load-earth-fault-disconnection-limit/load-earth-fault-disconnection-limit.component';
 import { LoadLoadingComponent } from '../load-loading/load-loading.component';
+import { LoadPhaseComponent } from "../load-phase/load-phase.component";
 import { LoadTypeComponent } from "../load-type/load-type.component";
 
 @Component({
@@ -15,6 +16,7 @@ import { LoadTypeComponent } from "../load-type/load-type.component";
         LoadDiversityComponent,
         LoadEarthFaultDisconnectionLimitComponent,
         LoadLoadingComponent,
+        LoadPhaseComponent,
         LoadTypeComponent,
     ]
 })

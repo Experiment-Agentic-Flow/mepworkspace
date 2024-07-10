@@ -36,7 +36,7 @@ describe('EstimateExportService', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
+        HttpClientTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -65,13 +65,13 @@ describe('EstimateExportService', () => {
       const estimate = <any>{ id: '9101112' };
       const allActiveDrawings = <any>{ id: '13141516' };
       const bomList = <any>{ id: '171819' };
-      jest.spyOn(stateService, "loadSubcontractors");
-      jest.spyOn(stateService, "loadEquipment");
-      jest.spyOn(stateService, "loadGeneralExpense");
-      jest.spyOn(FinalPricingWorksheet.prototype, 'export');
-      jest.spyOn(DrawingsWorksheet.prototype, 'export');
-      jest.spyOn(BomWorksheet.prototype, 'export');
-      jest.spyOn(Workbook.prototype.xlsx, 'load');
+      spyOn(stateService, "loadSubcontractors");
+      spyOn(stateService, "loadEquipment");
+      spyOn(stateService, "loadGeneralExpense");
+      spyOn(FinalPricingWorksheet.prototype, 'export');
+      spyOn(DrawingsWorksheet.prototype, 'export');
+      spyOn(BomWorksheet.prototype, 'export');
+      spyOn(Workbook.prototype.xlsx, 'load');
 
       const estimateExportService = TestBed.inject(EstimateExportService);
       let resource;
@@ -85,12 +85,12 @@ describe('EstimateExportService', () => {
         expect(stateService.loadSubcontractors).toHaveBeenCalled();
         expect(stateService.loadEquipment).toHaveBeenCalled();
         expect(stateService.loadGeneralExpense).toHaveBeenCalled();
-
+        
       });
     });
   });
   describe('getExcelTemplate()', () => {
-
+    
     it('should get the new Excel template from the assets folder', () => {
       const stateService = TestBed.inject(StateService);
       const estimateExportService = TestBed.inject(EstimateExportService);
@@ -187,16 +187,15 @@ describe('EstimateExportService', () => {
 
   describe('downloadEstimateReport', () => {
 
-    it('should combine projectName and estimateName and strip bad characters before saving', () => {
+    it('should combine projectName and estimateName and strip bad characters before saving', () => {      
       const estimateExportService = TestBed.inject(EstimateExportService);
-      estimateExportService.fileSaver.saveAs = jest.fn(() => 'saveAs');
+      spyOn(estimateExportService.fileSaver, 'saveAs');
       const buffer = new ArrayBuffer(0);
       const expectedBlob = new Blob([buffer], { type: 'type' });
 
       estimateExportService.downloadEstimateReport(buffer, 'type', 'project name', 'estimate name');
 
-      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledTimes(1);
-      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledWith(expectedBlob, 'project name - estimate name');
+      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledOnceWith(expectedBlob, 'project name - estimate name');
     });
   })
 });

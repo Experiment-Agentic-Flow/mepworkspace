@@ -248,7 +248,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
       _waitHelper.PowerNap("medium");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoordsDrawing1);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsDrawing2);
@@ -271,7 +271,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.MultiPage
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoordsDrawing1);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "multiPage");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsDrawing2);

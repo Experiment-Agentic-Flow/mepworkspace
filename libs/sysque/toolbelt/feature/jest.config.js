@@ -11,9 +11,6 @@ module.exports = {
     globals: {
       'ts-jest': {
         tsconfig: '<rootDir>/tsconfig.spec.json',
-        transform: {
-          '^.+\\.(t|j)s$': ['ts-jest', { isolatedModules:true }]
-      },
         stringifyContentPathRegex: '\\.html$',
         astTransformers: [
           "jest-preset-angular/build/InlineFilesTransformer",

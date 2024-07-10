@@ -127,14 +127,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
 
     private void DrawBasicUnlinkedIsometricLength()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(200, 85),
-        new(250, 85)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
       };
 
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("UnlinkedLength", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffIsometricHelper.SetIsometricLengthAnnotationQuantity("500");
     }

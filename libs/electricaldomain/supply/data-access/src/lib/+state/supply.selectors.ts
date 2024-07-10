@@ -7,6 +7,7 @@ export const getSupplyState = createFeatureSelector<SupplyState>(SUPPLY_FEATURE_
 export const fetchedProjectId = createSelector(getSupplyState, (state: SupplyState) => state.projectId);
 export const fetchedSupplyId= createSelector(getSupplyState, (state: SupplyState) => state.supplyId);
 export const fetchedSupply = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState);
+export const fetchedPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phase);
 export const fetchedFrequencyOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.frequency);
 export const isLoaded = createSelector(getSupplyState, (state: SupplyState) => state.loaded);
 export const fetchedNominalThreePhaseVoltageOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.nominalThreePhaseVoltage);
@@ -18,10 +19,7 @@ export const fetchedNumberInParallel = createSelector(getSupplyState, (state: Su
 export const fetchedSystemEarthingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.systemEarthing);
 export const fetchedPhaseFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.phaseFaultLevels);
 export const fetchedEarthFaultLevelsOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.earthFaultLevels);
+export const phase = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.phase);
 
-export const connectionType = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.connectionType);
-export const connectionTypeOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.connectionType);
-export const specificPhase = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.currentState?.specificPhase);
-export const specificPhaseOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.specificPhase);
 // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
 // export const fetchedTnEarthingSettingOptions = createSelector(getSupplyState, (state: SupplyState) => state.supplyEntity?.options?.tnEarthingSettings);

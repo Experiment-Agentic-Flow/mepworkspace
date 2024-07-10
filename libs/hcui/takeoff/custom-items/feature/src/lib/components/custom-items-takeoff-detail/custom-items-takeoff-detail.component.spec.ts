@@ -1,9 +1,9 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { MEPFormTemplateDirective, TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { TakeoffMeasureComponent, MEPFormTemplateDirective } from '@hcworkspace/hcui/takeoff/core/feature';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffDetailFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import {
@@ -21,7 +21,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
   let customItemsTakeoffDetailFacade: CustomItemsTakeoffDetailFacade;
   let coreTakeoffFacade: CoreTakeoffFacade;
 
-  beforeEach(async () => {
+  beforeEach(waitForAsync(() => {
     customItemsTakeoffDetailFacade = MockService(CustomItemsTakeoffDetailFacade);
     spyOnAllFunctions(customItemsTakeoffDetailFacade);
     customItemsTakeoffDetailFacade.contentSize$ = EMPTY;
@@ -30,7 +30,7 @@ describe('CustomItemsTakeoffDetailComponent', () => {
     spyOnAllFunctions(coreTakeoffFacade);
     coreTakeoffFacade.activeTakeoff$ = EMPTY;
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
       declarations: [
         CustomItemsTakeoffDetailComponent,
@@ -40,11 +40,13 @@ describe('CustomItemsTakeoffDetailComponent', () => {
         MockComponent(ItemSizeComponent),
         MockDirective(MEPFormTemplateDirective),
       ],
-      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade }],
+      providers: [
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+      ],
     }).compileComponents();
-
+    
     TestBed.overrideProvider(CustomItemsTakeoffDetailFacade, { useFactory: () => customItemsTakeoffDetailFacade });
-  });
+  }));
 
   function initComponent() {
     fixture = TestBed.createComponent(CustomItemsTakeoffDetailComponent);

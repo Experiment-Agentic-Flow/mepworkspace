@@ -20,7 +20,7 @@
 .device-header-text {
     color: var(--Neutral-Gray-8, #464B52);
     /* Standard/H3 */
-    font-family: "Open Sans", sans-serif;
+    font-family: "Open Sans";
     font-size: 18px;
     font-style: normal;
     font-weight: 600;
@@ -83,22 +83,4 @@
 
 .device-button {
     width: 144px;
-}
-
-.device-warning-container {
-    display: flex;
-    justify-content: center;
-    width: 100%; // Ensure it takes the full width of its parent
-}
-
-.device-warning-text {
-    color: var(--Neutral-Gray-8, #464B52);
-    /* Standard/Small Body */
-    font-family: "Open Sans", sans-serif;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 18px; /* 150% */
-    letter-spacing: 0.018px;
-    text-align: center;
 }

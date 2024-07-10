@@ -182,7 +182,6 @@
   },
   "leftNavigation": {
     "jobs": "Emplois",
-    "allJobs": "Tous les travaux",
     "drawings": "Dessins",
     "models": "Des modèles",
     "quantityTakeoff": "Coldage de quantité",
@@ -247,6 +246,5 @@
   },
   "calendar": {
     "today": "Aujourd'hui"
-  },
-  "allJobsTitle": "Tous les travaux"  
+  }
 }

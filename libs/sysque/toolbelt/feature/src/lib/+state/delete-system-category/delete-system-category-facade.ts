@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, from } from 'rxjs';
+import { Observable } from 'rxjs';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { UpdateSystemInfoSuccess } from '../toolbelt.actions';
@@ -26,22 +26,20 @@ export class DeleteSystemCategoryFacade implements IDeleteSystemCategoryFacade {
     public backendService: BackendService
   ) {}
 
-  public removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
-    return from<Promise<SystemOptionsReturnCodes>>(
-      this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName])
-    );
+  public deleteSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes> {
+    return this.backendService.messageHandler.sendRequest(nameOfRequest, [systemName]);
   }
 
-  public deleteCategory(requestName: string, categoryName: string, systemName: string): Observable<CategoryOptionsReturnCodes> {
-    return from<Promise<CategoryOptionsReturnCodes>>(this.backendService.messageHandler.sendRequestAsync(requestName, [categoryName, systemName]));
+  public deleteCategory(requestName: string, categoryName: string, systemName: string): CategoryOptionsReturnCodes {
+    return this.backendService.messageHandler.sendRequest(requestName, [categoryName, systemName]);
   }
 
-  public closeWindow(): Observable<void> {
-    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('OnCloseWindow'));
+  public closeWindow(): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
   }
 
-  public windowResize(height: number): Observable<void> {
-    return from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ChangeHeight', [height]));
+  public windowResize(height: number): void {
+    this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
   }
 
   public updateSystemInfo(sytemName: string): void {

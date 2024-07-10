@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportSystemsComponent } from './import-systems.component';
 import {
   IMPORT_SYSTEMS_FACADE_TOKEN,
-  IImportSystemsFacade
+  IImportSystemsFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/import-systems-facade-interface';
 import { of } from 'rxjs';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
@@ -28,7 +28,7 @@ describe('ImportSystemsComponent', () => {
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
   facade.windowResize = jest.fn();
   facade.getLocalStorageForImportSystemsFile = jest.fn().mockReturnValue(of(''));
-  facade.getAllImportSystems = jest.fn().mockReturnValue(of(systemsList1));
+  facade.getAllImportSystems = jest.fn().mockReturnValue(systemsList1);
   facade.getSystemsFromConfiguration = jest.fn().mockReturnValue(systemsList2);
   facade.importSystemsLogic = jest.fn().mockReturnValue(SystemManagerExportReturnCodes.Success);
 
@@ -131,7 +131,6 @@ describe('ImportSystemsComponent', () => {
   it('should set errorMessage to GlobalConstants.SystemNameExistsInConfiguration if newName exists in configurationSystems', () => {
     component.systemsDictionary = { [system]: 'System 101' };
     component.systemsErrors = {};
-    component.setConfigurationSystems(['System 101']);
 
     component.import();
 
@@ -141,8 +140,6 @@ describe('ImportSystemsComponent', () => {
   it('should set inputCompleted to true if all newNames are valid on import', () => {
     component.systemsDictionary = { [system]: 'Valid system' };
     component.systemsErrors = { [system]: '' };
-    component.setConfigurationSystems(['test']);
-    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(of(SystemManagerExportReturnCodes.Success));
 
     component.import();
 
@@ -153,8 +150,7 @@ describe('ImportSystemsComponent', () => {
     component.systemsDictionary = { [system]: 'New Name' };
     component.systemsErrors = { [system]: '' };
     component.inputCompleted = true;
-    component.setConfigurationSystems(['test1']);
-    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(of(SystemManagerExportReturnCodes.ImportSuccess));
+    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(SystemManagerExportReturnCodes.ImportSuccess);
     jest.spyOn(component, 'closeWindow');
 
     component.import();
@@ -170,8 +166,7 @@ describe('ImportSystemsComponent', () => {
     component.systemsDictionary = { [system]: 'New Name' };
     component.systemsErrors = { [system]: '' };
     component.inputCompleted = true;
-    component.setConfigurationSystems(['test3']);
-    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(of(SystemManagerExportReturnCodes.FailImport));
+    jest.spyOn(facade, 'importSystemsLogic').mockReturnValue(SystemManagerExportReturnCodes.FailImport);
 
     component.import();
 
@@ -186,7 +181,6 @@ describe('ImportSystemsComponent', () => {
     component.systemsDictionary = { [system]: 'Valid name' };
     component.systemsErrors = { [system]: 'Error message' };
     component.inputCompleted = false;
-    component.setConfigurationSystems(['Valid name']);
 
     component.import();
 

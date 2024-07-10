@@ -33,7 +33,7 @@ describe('EstimateCloseoutComponent', () => {
     updateTotals() {},
     loadBreakdownUsingLineItemData() {},
     updateTotalsUsingLineItemData() {},
-
+    
     get lineItemTotalLaborAndTotalPrice$() {
       return of();
     },

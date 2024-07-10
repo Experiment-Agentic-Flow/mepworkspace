@@ -82,7 +82,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Delete
     [When(@"the estimator deletes a single point in length run by context menu")]
     public void WhenTheEstimatorDeletesASinglePointInLengthRunByContextMenu()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "delete");
     }
 
     [When(@"the estimator deletes a single point in length run by shortcut key")]

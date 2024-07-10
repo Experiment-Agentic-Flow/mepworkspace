@@ -1,39 +1,29 @@
-import { Component, Injector } from '@angular/core';
+import { Component } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { JobsPageConfig } from './configuration/jobs-page-config';
-import { ActivatedRoute } from '@angular/router';
-import { JobsPageConfigFactory } from './configuration/jobs-page-config-factory';
+import { JobsGridConfig } from './configuration/jobs-grid-config';
+
 @Component({
   selector: 'mep-jobs',
   templateUrl: './jobs.component.html',
   styleUrls: ['./jobs.component.scss'],
-  providers: [
-    {
-      provide: JobsPageConfig,
-      useFactory: JobsPageConfigFactory,
-      deps: [ActivatedRoute, Injector],
-    },
-  ],
 })
 export class JobsComponent {
   projectId: string;
   selectedEstimate: Estimate;
   isCopyJobPopUpVisible = false;
   isCreateJobPopUpVisible = false;
-  showAllJobs = false;
 
   gridOptions: MEPGridOptions;
   allEstimates: EstimateInfo[] = [];
   hideCopyEstimateButton = true;
 
-  constructor(private jobsPageConfig: JobsPageConfig, private stateService: StateService) {
-    this.gridOptions = this.jobsPageConfig.gridOptions;
-    this.showAllJobs = this.jobsPageConfig.showAllJobs;
+  constructor(private jobsGridConfig: JobsGridConfig, private stateService: StateService) {
+    this.gridOptions = this.jobsGridConfig.options;
 
     this.stateService.allEstimates$
       .pipe(
@@ -46,10 +36,10 @@ export class JobsComponent {
       )
       .subscribe(([estimates, selectedProjectId, hasProjectsFeatureOnLC, ffData]) => {
         this.projectId = selectedProjectId;
+
         this.allEstimates = estimates;
 
-        //TODO: remove showAllJobs condition and use configurePage from jobsPageConfig HON-27206
-        if (hasProjectsFeatureOnLC && !this.showAllJobs) {
+        if (hasProjectsFeatureOnLC) {
           if (this.projectId === NO_PROJECT) {
             this.allEstimates = estimates.filter((e: EstimateInfo) => !e.projectId);
           } else {

@@ -1,5 +1,4 @@
 @import '../../../../../../common/styles/common.styles.scss';
-
 div.validationError {
     color: red;
     font-weight: bold;
@@ -79,7 +78,7 @@ input[type='number'] {
 }
 
 .common-header {
-    width: 100%;
+    width:100%; 
     position: fixed;
     top: 0%;
     overflow-y: hidden;
@@ -87,7 +86,7 @@ input[type='number'] {
 
 .common-contentarea {
     display: flex;
-    width: 100%;
+    width:100%; 
     // padding: 20px; //Uncommenting this brings up the the horizontal and vertical scroll bars; do not remove this line yet.
     align-items: flex-start;
     gap: 1px;
@@ -168,7 +167,7 @@ input[type='number'] {
 
     --mdc-list-list-item-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
     --mdc-list-list-item-hover-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
-    --mdc-list-list-item-focus-label-text-color: var(--primary-palette-trimble-gray, #252A2E);
+    --mdc-list-list-item-focus-label-text-color : var(--primary-palette-trimble-gray, #252A2E);
     --mdc-list-list-item-label-text-font: Open Sans !important;
     --mdc-list-list-item-label-text-size: 14px !important;
     --mdc-list-list-item-label-text-weight: 700 !important;
@@ -178,10 +177,10 @@ input[type='number'] {
     --mdc-list-list-item-letter-spacing: 0.15px !important;
 }
 
-.is-active {
+.is-active{
     --mdc-list-list-item-label-text-color: #0063A3 !important;
     --mdc-list-list-item-hover-label-text-color: #0063A3 !important;
-    --mdc-list-list-item-focus-label-text-color: #0063A3 !important;
+    --mdc-list-list-item-focus-label-text-color : #0063A3 !important;
 }
 
 .common-nav-list-item-header {
@@ -231,7 +230,7 @@ input[type='number'] {
     gap: 8px;
     border-radius: 2px;
     background-color: #E0E1E9;
-    position: fixed;
+    position: fixed; 
     bottom: 0%;
     overflow-y: hidden;
 }
@@ -259,13 +258,13 @@ input[type='number'] {
 }
 
 
-.apply-button {
+.apply-button{
     background-color: #0063a3;
     color: #FFF;
     border-color: #0063A3;
     height: 40px;
     width: 165px;
-
+   
     //Copied from modus-button.css
     cursor: default;
     display: inline-flex;
@@ -283,12 +282,12 @@ input[type='number'] {
     white-space: nowrap;
 }
 
-.apply-button:hover {
-    background-color: #217cbb;
+.apply-button:hover{
+    background-color:  #217cbb;
     cursor: pointer;
 }
 
 .apply-button:disabled {
     cursor: default;
     opacity: 0.3;
-}
+  }

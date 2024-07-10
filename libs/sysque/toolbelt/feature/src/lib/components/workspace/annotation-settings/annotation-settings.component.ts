@@ -2,39 +2,49 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output, QueryList, ViewChildren } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Inject,
+  OnDestroy,
+  OnInit,
+  Output,
+  QueryList,
+  ViewChildren,
+} from '@angular/core';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   AnnotationSettings,
   AnnotationSettingsInfo,
   AnnotationSettingsTabType,
   CurrentSelectionResult,
-  DisplayUnit
+  DisplayUnit,
 } from '../../../models/annotation-settings';
 import {
   IAnnotationSettingsFacade,
-  ANNOTATION_SETTINGS_FACADE_TOKEN
+  ANNOTATION_SETTINGS_FACADE_TOKEN,
 } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { Observable, Subscription, switchMap, take } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { IAnnotationSettingsInterface } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
 
 @Component({
   selector: 'sysque-annotation-settings',
   templateUrl: './annotation-settings.component.html',
-  styleUrls: ['./annotation-settings.component.scss']
+  styleUrls: ['./annotation-settings.component.scss'],
 })
 export class AnnotationSettingsComponent implements OnInit, OnDestroy {
-  @Output() close = new EventEmitter();
-  @ViewChildren('child') childComponents!: QueryList<IAnnotationSettingsInterface>;
   public data: AnnotationSettingsInfo = {
     textId: '',
-    discardButtonName: 'Discard',
-    saveButtonName: 'Save',
-    applyToSelectionButtonName: 'Apply to Selection'
+    discardButtonName: '',
+    saveButtonName: '',
+    applyToSelectionButtonName: '',
   };
-  public componentTitle = 'Annotation Settings';
+  public componentTitle = '';
+
+  @Output() close = new EventEmitter();
+  @ViewChildren('child') childComponents!: QueryList<IAnnotationSettingsInterface>;
   alertType: string;
   warningMessage: string = '';
   isDiscardButtonDisabled: boolean = false;
@@ -49,32 +59,33 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {}
 
   ngOnInit(): void {
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
-  
+    this.data.discardButtonName = "Discard";
+    this.data.saveButtonName = "Save";
+    this.data.applyToSelectionButtonName = "Apply to Selection";
+    this.componentTitle = "Annotation Settings";
+    
     // get data from xml file
-    this.annotationSettingsFacade
-      .getAnnotationSettings()
-      .pipe(
-        switchMap(data => {
-          this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-          //get the units
-          this.annotationSettingsFacade.getDisplayUnits();
-          return this.annotationSettingsFacade.isCurrentSelectionValid();
-        })
-      )
-      .subscribe(data => {
-        this.currentSelectionResult = data;
-        this.buttonName = this.currentSelectionResult.validForCableTray
-          ? this.data.applyToSelectionButtonName
-          : this.data.saveButtonName;
-        this.removeSelectionsFromStorage();
-      });
-  }
+    this.dataFromXml$ = this.annotationSettingsFacade.getAnnotationSettings();
+    this.dataFromXmlSubscription = this.dataFromXml$.subscribe((data) => {
+      this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
+    });
 
-  ngOnDestroy() {
-    this.dataFromXmlSubscription.unsubscribe();
-    this.currentSelectionValidSubscription.unsubscribe();
-    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    //get the units
+    this.annotationSettingsFacade.getDisplayUnits();
+
+    this.currentSelectionValidSubscription = this.annotationSettingsFacade
+      .isCurrentSelectionValid()
+      .subscribe((data) => {
+        this.currentSelectionResult = data;
+      });
+
+    this.buttonName = this.currentSelectionResult.validForCableTray
+      ? this.data.applyToSelectionButtonName
+      : this.data.saveButtonName;
+
+    this.RemoveSelectionsFromStorage();
+
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
   handleValidationResult(isSelectionValid: boolean) {
@@ -93,7 +104,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   apply() {
     let selectedTab = AnnotationSettingsTabType.CableTray;
     selectedTab = this.childComponents.first.selectedTab;
-    this.annotationSettingsFacade.saveAnnotationSettings(this.collectDataToSaveInXmlFile());
+    this.annotationSettingsFacade.saveAnnotationSettings(this.CollectDataToSaveInXmlFile());
 
     //apply to selection if the current selection is valid based on the selected tab
     if (
@@ -105,7 +116,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     }
 
     // get data from xml file and resave in local storage
-    this.refreshLocalStorageWithXmlData();
+    this.RefreshLocalStorageWithXmlData();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -129,8 +140,8 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   // clean the selections from the local storage!!!
   // reload the first child which is reloading the all children hierarchically
   discard() {
-    this.removeSelectionsFromStorage();
-    this.childComponents.forEach(child => {
+    this.RemoveSelectionsFromStorage();
+    this.childComponents.forEach((child) => {
       child.reload();
     });
     this.hideAlert();
@@ -140,10 +151,15 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     this.close.emit();
   }
 
+  ngOnDestroy() {
+    this.dataFromXmlSubscription.unsubscribe();
+    this.currentSelectionValidSubscription.unsubscribe();
+  }
+
   //#region private methods
 
   //remove all the selections from storage
-  private removeSelectionsFromStorage() {
+  private RemoveSelectionsFromStorage() {
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME, null);
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_ITEM_NUMBER_DATA_SELECTION_NAME, null);
     this.annotationSettingsFacade.updateStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, null);
@@ -156,7 +172,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   }
 
   // collect data from local storage in order to save data in xml file
-  private collectDataToSaveInXmlFile(): AnnotationSettings {
+  private CollectDataToSaveInXmlFile(): AnnotationSettings {
     const data: AnnotationSettings = new AnnotationSettings();
     const ctSelection = [
       this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
@@ -170,10 +186,10 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       ),
       this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
         GlobalConstants.CABLE_TRAY_SPOOL_DATA_SELECTION_NAME
-      )
-    ].filter(x => x !== null);
+      ),
+    ].filter((x) => x !== null);
 
-    ctSelection.forEach(x => data.cableTrayAnnotation.push(x));
+    ctSelection.forEach((x) => data.cableTrayAnnotation.push(x));
 
     const csSelection = [
       this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
@@ -187,21 +203,19 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       ),
       this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
         GlobalConstants.CONDUIT_SETTINGS_SPOOL_DATA_SELECTION_NAME
-      )
-    ].filter(x => x !== null);
-    csSelection.forEach(x => data.conduitAnnotation.push(x));
+      ),
+    ].filter((x) => x !== null);
+    csSelection.forEach((x) => data.conduitAnnotation.push(x));
 
     return data;
   }
 
   // get data from xml file and resave in local storage
-  private refreshLocalStorageWithXmlData(): void {
-    this.annotationSettingsFacade
-      .getAnnotationSettings()
-      .pipe(take(1))
-      .subscribe(data => {
-        this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-      });
+  private RefreshLocalStorageWithXmlData(): void {
+    this.dataFromXml$ = this.annotationSettingsFacade.getAnnotationSettings();
+    this.dataFromXmlSubscription = this.dataFromXml$.subscribe((data) => {
+      this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
+    });
   }
 
   //#endregion

@@ -5,7 +5,6 @@
 import { convertFileForlderItemsToTreeViewItems, convertFileOrFolderItemToTreeView, convertTreeViewItemsToFileForlderItems, convertTreeViewItemToFileOrFolder, getTreeViewItem } from './file-folder.utils';
 import { FileOrFolder } from '../../../feature/src/lib/models/fileOrFolder';
 import { FittingTreeView } from '../../../feature/src/lib/models/fitting-tree-view-vm';
-import { of, take } from 'rxjs';
 
 describe('FileFolder Utils', () => {
     it('should convert file or folder items to tree view items', () => {
@@ -32,10 +31,9 @@ describe('FileFolder Utils', () => {
               },
             ],
           }] as FileOrFolder[];
-        const items = convertFileForlderItemsToTreeViewItems(of(fileOrFolderItems));
-        items.pipe(take(1)).subscribe(items => {
-          expect(items).toHaveLength(fileOrFolderItems.length);
-        });
+        const items = convertFileForlderItemsToTreeViewItems(fileOrFolderItems);
+        expect(items).toHaveLength(fileOrFolderItems.length);
+        expect(items[0]).toBeInstanceOf(FittingTreeView);
       });
 
       it('should convert a file or folder item to a tree view item', () => {

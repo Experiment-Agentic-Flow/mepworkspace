@@ -16,7 +16,6 @@ import { CheckBoxConfig } from '@hcworkspace/sysque/shared/ui';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { ConvertOptionState } from '../../../models/convert-option-state';
 import { ActivatedRoute } from '@angular/router';
-import { from } from 'rxjs';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -209,18 +208,16 @@ export class ConvertOptionsComponent implements OnInit {
   }
 
   initializeData() {
-    from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.InitializeData)).subscribe((response) => {
-      if (response != null) {
-        this.convertSystemInfo.SystemName = response.systemName;
-        this.convertSystemInfo.IsIgnoreChecked = response.isIgnoreChecked;
-        this.convertSystemInfo.IsRetainChecked = response.isRetainChecked;
-        this.convertSystemInfo.ShowLabel = response.showLabel;
-      }
-    });
-    
+    const response = this.messageHandler.sendRequest(GlobalConstants.InitializeData);
+    if (response != null) {
+      this.convertSystemInfo.SystemName = response.systemName;
+      this.convertSystemInfo.IsIgnoreChecked = response.isIgnoreChecked;
+      this.convertSystemInfo.IsRetainChecked = response.isRetainChecked;
+      this.convertSystemInfo.ShowLabel = response.showLabel;
+    }
     if (!this.convertSystemInfo.ShowLabel) {
       this.itemList = this.itemList.filter((x) => x != 'Conduit ID, Conduit Number, and Conduit Filter');
-      this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [this.height + 10]);
+      this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [this.height + 10]);
       this.height = this.height - 45;
     }
   }

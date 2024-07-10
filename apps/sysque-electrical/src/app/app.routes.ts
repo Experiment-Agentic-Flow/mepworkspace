@@ -29,12 +29,7 @@ import { AssignProjectParameterValuesComponent } from 'libs/sysque/toolbelt/feat
 import { AddProjectParameterComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-project-parameter/add-project-parameter.component';
 import { FittingPrioritizationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization/fitting-prioritization.component';
 import { HandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information';
-import { LineGraphicsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics';
-import { SysqueGaugeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge';
-import { CreateServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type';
-import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type';
 import { KickHandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information';
-
 
 export const appRoutes: Route[] = [
   {
@@ -283,33 +278,6 @@ export const appRoutes: Route[] = [
     canActivate: [AuthGuard],
   },
   {
-    path: 'dialog/create-service-type-dialog',
-    component: CreateServiceTypeComponent,
-    loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type'
-      ).then((m) => m.CreateServiceTypeModule),
-    canActivate: [AuthGuard],
-  },
-  {
-    path: 'dialog/delete-service-type-dialog',
-    component: DeleteServiceTypeComponent,
-    loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type'
-      ).then((m) => m.DeleteServiceTypeModule),
-    canActivate: [AuthGuard],
-  },
-  {
-    path: 'dialog/line-graphics-dialog',
-    component: LineGraphicsComponent,
-    loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics'
-      ).then((m) => m.LineGraphicsModule),
-    canActivate: [AuthGuard],
-  },
-  {
     path: 'dialog/project-data-dialog',
     component: ProjectDataComponent,
     loadChildren: () =>
@@ -352,15 +320,6 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization'
       ).then((m) => m.FittingPrioritizationModule),
-    canActivate: [AuthGuard],
-  },
-  {
-    path: 'dialog/sysque-gauge-dialog',
-    component: SysqueGaugeComponent,
-    loadChildren: () =>
-      import(
-        '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge'
-      ).then((m) => m.SysqueGaugeModule),
     canActivate: [AuthGuard],
   },
   {

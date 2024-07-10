@@ -1,4 +1,5 @@
 import 'jest-preset-angular/setup-jest';
+import { calculateTimeRemaining } from '../../util/src';
 
 jest.mock('lodash/cloneDeep', () => {
   return {

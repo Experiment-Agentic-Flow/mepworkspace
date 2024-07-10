@@ -137,20 +137,4 @@ describe('Service: MenuDefinition', () => {
     expect(data.items.length).toEqual(0);
     expect(data.id).toEqual('menuQuantityTakeoff');
   });
-
-  it(`should provide the allJobs menu item`, () => {
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <T>'caption';
-    };
-    const definitions = TestBed.inject(MenuDefinition);
-
-    const data = definitions.allJobs();
-    
-    expect(data.link).toEqual('/all-jobs');
-    expect(data.icon).toEqual('icon-all-estimates.svg');
-    expect(data.items.length).toEqual(0);
-    expect(data.id).toEqual('menuAllJobs');
-  });
-
 });

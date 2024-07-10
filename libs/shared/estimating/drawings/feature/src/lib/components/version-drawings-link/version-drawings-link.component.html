@@ -14,15 +14,15 @@
       <div id="newVersionsContainer">
         <mep-new-version-drawings-grid
           [drawings]="availableNewDrawings"
-          [allowLinking]="!!selectedCurrentDrawing"
-          (drawingLinkClicked)="onNewDrawingLinkClicked($event)"
+          (drawingSelected)="onNewDrawingSelected($event)"
+          (onRowHover)="onNewVersionRowHover($event)"
         ></mep-new-version-drawings-grid>
       </div>
       
       <div id="linkedDrawingsContainer">
-        <mep-version-drawings-linked-grid
-          [linkedDrawings]="selectedLinkedDrawings"
-        ></mep-version-drawings-linked-grid>        
+        <mep-version-drawings-linked-drawings
+          [selectedLinkedDrawings]="selectedLinkedDrawings"
+        ></mep-version-drawings-linked-drawings>
       </div>
       
 

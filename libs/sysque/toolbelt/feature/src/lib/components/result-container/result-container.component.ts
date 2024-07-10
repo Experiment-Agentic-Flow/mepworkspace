@@ -3,7 +3,7 @@
  */
 
 import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
-import { Subject, Subscription, takeUntil } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { CurateSearchVm } from '../../models/curate-search-vm';
 import { ResultInformation } from '../../models/result-information';
 import {
@@ -49,7 +49,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceTypeColor: '',
+    serviceColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -78,7 +78,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: ''
+    height: '',
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -167,7 +167,6 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     oldMaterial: string;
     csvName: string;
   };
-  private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(RESULT_CONTAINER_FACADE_TOKEN) public resultContainerFacade: IResultContainerFacade,
@@ -201,24 +200,19 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       this.treeViewResultInformationSub$.unsubscribe();
     }
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
-    this.closed$.next();
-    this.closed$.complete();
   }
 
   subscribeToLocalStorageUpdates() {
-    this.resultContainerFacade
-      .getLocalStorageUpdate()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((key) => {
-        switch (key) {
-          case 'resultLength':
-            this.handleResultLengthUpdate();
-            break;
-          case 'resultState':
-            this.handleResultStateUpdate();
-            break;
-        }
-      });
+    this.resultContainerFacade.getLocalStorageUpdate().subscribe((key) => {
+      switch (key) {
+        case 'resultLength':
+          this.handleResultLengthUpdate();
+          break;
+        case 'resultState':
+          this.handleResultStateUpdate();
+          break;
+      }
+    });
   }
 
   handleResultLengthUpdate() {
@@ -233,17 +227,12 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
   }
 
   subscribeToLastCurateSearchQuery() {
-    this.resultContainerFacade
-      .selectLastCurateSearchQuery()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((data) => (this.lastCurateSearchQuery = data));
+    this.resultContainerFacade.selectLastCurateSearchQuery().subscribe((data) => (this.lastCurateSearchQuery = data));
   }
 
   subscribeToSelectorChanges() {
-    this.resultContainerFacade.notifySelectorChange$.pipe(takeUntil(this.closed$)).subscribe(() => {
-      this.resultContainerFacade.result$
-        .pipe(takeUntil(this.closed$))
-        .subscribe((data) => (this.resultInformation = data ?? []));
+    this.resultContainerFacade.notifySelectorChange$.subscribe(() => {
+      this.resultContainerFacade.result$.subscribe((data) => (this.resultInformation = data ?? []));
     });
   }
 
@@ -327,7 +316,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',

@@ -1,0 +1,5 @@
+<div *ngIf="{val: phase$ | async, opts:phaseOptions$ | async } as phase" style="padding: 16px;">
+    <mep-electricaldomain-phase *ngIf="phase.val !== undefined && phase.val !== null && phase.opts !== undefined && phase.opts !== null" [phase]="phase.val"
+        [phaseOptions]="phase.opts.availableOptions" (outPhase)="onClickPhase($event)">
+    </mep-electricaldomain-phase>
+</div>

@@ -14,8 +14,6 @@ export interface StateService {
 
   logout(): void;
   getHeaderIcon(): string;
-  getNavSettingsIcons?(): { path: string; name: string }[];
-  iconClick?(iconName: string): void;
 }
 
 export const NAVIGATION_STATE_SERVICE = new InjectionToken<StateService>('NavigationStateService');

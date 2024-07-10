@@ -1,4 +1,4 @@
-.mep-reports-container {
+.container {
   display: flex;
   flex-direction: column;
   height: 93vh;
@@ -13,7 +13,7 @@
 ::ng-deep .report-container {
   height: 95% !important;
   margin: 8px auto;
-  width: 98%;
+  width: 90%;
 
   iframe {
     border: none !important;

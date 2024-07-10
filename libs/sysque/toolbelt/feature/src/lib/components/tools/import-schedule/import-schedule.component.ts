@@ -19,12 +19,12 @@ import { GlobalConstants } from '../../../constants/global-constants';
   styleUrls: ['./import-schedule.component.scss'],
 })
 export class ImportScheduleComponent implements OnInit, OnDestroy {
-  @Output() close = new EventEmitter();
   public data: ImportScheduleInfo = {
     scheduleName: '',
     buttonName: ''
   }
   public componentTitle = '';
+  @Output() close = new EventEmitter();
   validFileName: string;
   scheduleName: string = '';
   isImportButtonDisabled: boolean = true;

@@ -197,42 +197,42 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawBasicPolygonWorkspaceOnCustomLayerStyle(string name = null, string scale = null)
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(300, 85),
-        new(450, 150),
-        new(300, 500),
-        new(85, 500)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy450CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
       };
 
       _expectedStyleData = _customStyleData;
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }
 
     private void DrawBasicPolygonWorkspaceOnDefaultLayerStyle(string name = null, string scale = null)
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(300, 85),
-        new(450, 150),
-        new(300, 500),
-        new(85, 500)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy450CanvasCoordinates.xCoord, xy150CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord,
       };
 
       _expectedStyleData = _defaultStyleData;
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }

@@ -35,7 +35,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
     private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
     private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
-    private By _byNoData = By.CssSelector(".dx-datagrid-nodata > .nodatatext-content");
+    private By _byNoData = By.Id("noDataSpan");
     private By _byOrigin = By.CssSelector("[data-test-field='origin']");
     private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
     private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");

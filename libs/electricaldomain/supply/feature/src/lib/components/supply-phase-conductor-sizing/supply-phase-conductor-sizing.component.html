@@ -1,13 +1,11 @@
-<div style="display: flex;align-items: flex-start;gap: 8px;">
-
-    <mat-chip-listbox *ngIf="phaseConductorSizingModeOptions !== null">
-        <mat-chip id="phaseConductorSizing" class="common-chip" *ngFor="let opt of phaseConductorSizingModeOptions!.availableOptions!"
-                      disableRipple="true"
-                      [highlighted]="opt.value === phaseConductorSizingMode"
-                      (click)="onUpdatePhaseConductorSizingMode(opt!.value!)"
-                      >
-          {{opt.displayValue}}
-        </mat-chip>
-      </mat-chip-listbox>
-
+<div *ngIf="phaseConductorSizingModeOptions !== undefined && phaseConductorSizingModeOptions.available">
+    <label>Phase Conductor Sizing</label>
+    <mat-radio-group [(ngModel)]="phaseConductorSizingMode" name="PhaseConductorSizingMode">
+        <mat-radio-button *ngFor="let phaseConductorSizingModeOption of phaseConductorSizingModeOptions.availableOptions" [value]="phaseConductorSizingModeOption.value" [checked]="phaseConductorSizingModeOption.value == phaseConductorSizingMode"
+        (change)="onUpdatePhaseConductorSizingMode($event)">
+            <label>{{phaseConductorSizingModeOption.displayValue}}</label>
+        </mat-radio-button>
+    </mat-radio-group>
+    <!-- Validation for Phase Conductor Sizing Mode -->
+    <div *ngIf="!isValidPhaseConductorSizingMode" class="validationError">{{phaseConductorSizingModeValidationError()}}</div>
 </div>

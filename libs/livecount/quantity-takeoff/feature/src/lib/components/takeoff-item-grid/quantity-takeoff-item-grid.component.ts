@@ -14,7 +14,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
-  defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -69,12 +68,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
   selectedEstimateId: string;
   loaderEnabled: boolean;
-  scrollLeft: number;
 
-  @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
+  @Output() addTakeoff = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
-  @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -140,7 +137,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       if (row && row[0]) {
         this.selectedRow = row[0];
         this.selectedRows.next([row[0]]);
-        this.fetchTakeoffItemDetails();
       }
     });
 
@@ -268,16 +264,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.unsubscribe$.next();
   }
 
-  private fetchTakeoffItemDetails() {
-    let itemRowDetails: QuantityTakeoffItem;
-    if (this.selectedRow.parentId === null) {
-      itemRowDetails = this.selectedRow;
-    } else {
-      itemRowDetails = this.takeoffItems.items().find((item) => item.id === this.selectedRow.parentId);
-    }
-    this.selectedTakeoffRow.emit(itemRowDetails);
-  }
-
   private setUpGridOptions() {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.masterDetail = {
@@ -318,12 +304,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private onContentReady = (event) => {
-    setTimeout(() => {
-      let scroll = event.component.getScrollable();
-      scroll.on("scroll", () => {
-        this.scrollLeft = scroll.scrollLeft();
-      })  
-     })
     this.updatedCurrentGridStateInfo();
     if (this.isColumnFilterActive) {
       this.addNoDataText(event);
@@ -371,19 +351,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         htmlTemplateRef: this.columnOptionsButtonTemplate,
       },
       {
-        ...defaultCustomButtonToolbarItem,
-        id: 'addTakeoffElementButton',
-        imageSrc: 'assets/images/add_Takeoff_element_button.svg',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
-        tooltipText: this.translocoService.translate(
-          'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
-        ),
-        itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
-      },
-      {
         ...defaultDeleteToolbarItem,
         id: 'deleteItemButton',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => !(rows.length > 0))),
         tooltipText: this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteItem'),
         itemClicked: () => {
           this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
@@ -393,19 +363,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         ...defaultCreateToolbarItem,
         id: 'addTakeoffButton',
         text: this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffButtonText'),
-        itemClicked: (_) => this.onAddTakeoffItemOrElementClick(),
+        itemClicked: (_) => this.onAddTakeoffItemClick(),
       },
     ];
   }
 
-  onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
+  onAddTakeoffItemClick() {
     //on Add Item Click, deselect the annotation selected
     this.selectedTakeoffId.emit('');
-    if (isTakeoffElementButtonClick) {
-      this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
-    } else {
-      this.addTakeoff.emit();
-    }
+    this.addTakeoff.emit();
   }
 
   onCellClick = (event: CellClickEvent) => {
@@ -489,7 +455,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     const columnVisibilityMap = new Map();
 
     // Populate columnVisibilityMap with index information
-    (this.selectedView?.gridConfig?.columns || []).forEach((col: any, index: any) => {
+    (this.selectedView.gridConfig?.columns || []).forEach((col: any, index: any) => {
       columnVisibilityMap.set(col, index);
     });
 

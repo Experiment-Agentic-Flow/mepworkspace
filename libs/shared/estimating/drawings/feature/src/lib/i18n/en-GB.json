@@ -74,8 +74,7 @@
     "selectNewVersions": "Select new versions",
     "linkedDrawingsHeader": "Linked Drawings",
     "linkedDrawingsEmptyText": "Linked drawings will show here.",
-    "linkButton": "Link",
-    "linkButtonTooltip": "Link the selected current drawing version to the selected new drawing version"
+    "link": "Link"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",
@@ -184,13 +183,12 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "Run AI (Beta)",
+    "runAI": "Run AI",
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
     "runAIProcesses": "Run AI Processes",
     "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
     "receptacleRecognition": "Receptacle recognition",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
-    "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
-    "beta": "Beta"
+    "automateTakeoffProcessCompleted": "Automate Takeoff process completed"
   }
 }

@@ -30,7 +30,7 @@ describe('EstimateExportFacade', () => {
   });
 
   it('exportEstimate() should dispatch ReadExportEstimateTemplate', () => {
-    const spy = jest.spyOn(store, 'dispatch');
+    const spy = spyOn(store, 'dispatch');
     facade.exportEstimate(<any>{});
     expect(spy).toHaveBeenCalledWith(ReadExportEstimateTemplate({selectedEstimate:<any>{}}));
   });

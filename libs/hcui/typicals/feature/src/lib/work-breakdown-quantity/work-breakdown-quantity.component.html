@@ -1,32 +1,11 @@
-<div id="workBreakdownSection" *transloco="let t; read: 'typicals'">
+<div id="workBreakdownSection">
   <mep-accordion
     id="workBreakdownAccordion"
-    [heading]="t('workBreakdown.workBreakdownQuantity')"
+    [heading]="'typicals.workBreakdown.workBreakdownQuantity' | transloco"
     [storageKey]="workBreakdownStorageKey"
   >
     <ng-template #sectionContents>
       <div class="typicals-wbs-quantity-container">
-        <label class="theme-input-label">{{ t('workBreakdown.workBreakdown') }}</label>
-        <ng-select
-        #workBreakdownSelector
-        id="workBreakdown"
-        class="work-breakdown"
-        [items]="wbsList"
-        [placeholder]="t('workBreakdown.placeholder')"
-        bindLabel="name"
-        bindValue="id"
-        [closeOnSelect]="true"
-        [clearable]="false"
-        [searchable]="false"
-        >
-        </ng-select>
-        <div>
-          <img 
-          id="info-outlined"
-          src="assets/estimation/images/info-outlined.svg"
-          />
-          <span class="info-text">{{ t('workBreakdown.infoText') }}</span>
-        </div>
       </div>
     </ng-template>
   </mep-accordion>

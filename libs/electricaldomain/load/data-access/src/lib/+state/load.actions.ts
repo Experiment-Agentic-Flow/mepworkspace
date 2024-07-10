@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, MaxDisconnectionTimeMode, Phase } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadEntity, Loading, ViewLoad } from './load.models';
 
 // export const initLoad = createAction('[Load Page] Init');
@@ -33,7 +33,8 @@ export const setPowerFactor = createAction('[Set Load Power Factor]', props<{ po
 export const setThirdHarmonic = createAction('[Set Load Third Harmonic]', props<{ thirdHarmonic: number }>());
 export const setLoading = createAction('[Set Loading settings]', props<{ loading: Loading }>());
 export const setLoadName = createAction('[Set Load name]', props<{ loadName: string }>());
-export const setConnectionType = createAction('[Set Load Connection Type]', props<{connectionType: ElectricalConnectionType}>());
+export const setLoadPhase = createAction('[Set Load phase]', props<{ phase: Phase }>());
+
 export const getIs30mARcdRequired = createAction('[Get Is 30 mA Rcd Required]');
 export const getIs30mARcdRequiredSuccess = createAction('Get Is 30 mA Rcd Required Success', props<{ is30mARcdRequired: boolean | null | undefined }>());
 export const getIs30mARcdRequiredFailure = createAction('Get Is 30 mA Rcd Required Failure', props<{ error: any }>());

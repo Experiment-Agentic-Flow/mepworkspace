@@ -14,12 +14,11 @@ describe('Projects Selectors', () => {
   ];
 
   const address = {
-    address: {
-      address1: 'address',
-      city: 'city',
-      country: 'country',
-      postalCode: 'postalCode',
-    },
+    address1: 'address',
+    city: 'city',
+    country: 'country',
+    postalCode: 'postalCode',
+
   } as AddressResponse;
 
   beforeEach(() => {

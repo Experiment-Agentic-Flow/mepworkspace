@@ -266,6 +266,7 @@
   list-style-type: none;
   display: grid;
   cursor: pointer;
+  gap: 10px;
   width: 230px;
   height: 40px;
 }
@@ -341,12 +342,8 @@
   background-repeat: no-repeat;
 }
 
-::ng-deep .dx-item.dx-menu-item.dx-state-hover {
-  background-color: transparent !important;
-}
-
-::ng-deep .dx-item.dx-list-item.dx-state-hover {
-  background-color: transparent !important;
+::ng-deep .dx-state-hover {
+  background-color: none !important;
 }
 
 ::ng-deep .info-container[_ngcontent-ng-c3948021397] .dx-list-item-selected {
@@ -385,27 +382,6 @@
   width: 246px;
   margin-left: 280px;
   height: 32px;
-}
-
-::ng-deep .dx-show-clear-button .dx-clear-button-area {
-  visibility: hidden;
-}
-
-::ng-deep .dx-list .dx-list-item.dx-state-focused,
-::ng-deep .dx-list .dx-list-item.dx-state-focused .dx-item-content,
-::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused,
-::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-focused .dx-item-content {
-  background-color: transparent !important;
-}
-
-::ng-deep .dx-menu-vertical{
-  display: flex;
-  justify-content: center;
-  height: 40px;
-}
-
-::ng-deep .dx-menu-vertical .dx-menu-item-wrapper{
-  height: 40px;
 }
 
 .bottom-container {

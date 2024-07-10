@@ -27,8 +27,8 @@ describe('ConfigurationLocationFacade', () => {
   };
 
   beforeEach(() => {
-    backendCallsService.onCloseWindow = jest.fn(() => of(true));
-    backendCallsService.onWindowResize = jest.fn(() => of(true));
+    backendCallsService.OnCloseWindow = jest.fn(() => of(true));
+    backendCallsService.OnWindowResize = jest.fn(() => of(true));
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     localStorage.updateStorage = jest.fn();
 
@@ -58,16 +58,16 @@ describe('ConfigurationLocationFacade', () => {
   });
 
   it('should close window', () => {
-    jest.spyOn(backendCallsService, 'onCloseWindow');
+    jest.spyOn(backendCallsService, 'OnCloseWindow');
     facade.closeWindow().subscribe((result) => {
       expect(result).toBe(true);
     });
-    expect(backendCallsService.onCloseWindow).toHaveBeenCalledWith('OnCloseWindow');
+    expect(backendCallsService.OnCloseWindow).toHaveBeenCalledWith('OnCloseWindow');
   });
 
   it('should resize window', () => {
     facade.windowResize(500);
-    expect(backendCallsService.onWindowResize).toHaveBeenCalledWith('ChangeDimensions', 500);
+    expect(backendCallsService.OnWindowResize).toHaveBeenCalledWith('ChangeDimensions', 500);
   });
 
   it('should select folder path', () => {

@@ -3,6 +3,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { ReportService } from './report.service';
 import { HttpClient } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 
 describe('ReportService', () => {
   let service: ReportService;
@@ -11,7 +12,7 @@ describe('ReportService', () => {
 
   beforeEach(() => {
     httpClient = MockService(HttpClient);
-
+    
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -27,20 +28,14 @@ describe('ReportService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should return the report config when getQuotationEmbedConfig is called', () => {
-    const responseExpected = {
-      Id: 'a3d45870-7df3-45f8-8e18-1c93f9773c27',
-      EmbedUrl:
-        'https://app.powerbi.com/rdlEmbed?reportId=a3d45870-7df3-45f8-8e18-1c93f9773c27&config=eyJjbHVzdGVyVXJsIjoiaHR0cHM6Ly9XQUJJLVVTLUVBU1QyLUItUFJJTUFSWS1yZWRpcmVjdC5hbmFseXNpcy53aW5kb3dzLm5ldCIsImVtYmVkRmVhdHVyZXMiOnsidXNhZ2VNZXRyaWNzVk5leHQiOnRydWV9fQ%3d%3d',
-      EmbedToken: {
-        Token: 'H4s...',
-      },
-    }
-    let response;
-    service.getQuotationEmbedConfig().subscribe(config => {
-      response = config;
-    });
-    expect(response).toEqual(responseExpected);
+  it('should call get with correct URL when getEmbedConfig is called', () => {
+    const response = { Embed: { Token: 'token' }, Id: 'id', EmbedUrl: 'url' };
+    jest.spyOn(httpClient, 'get').mockReturnValue(of(response));
 
+    service.getEmbedConfig('https://example.com').subscribe(config => {
+      expect(config).toEqual(response);
+    });
+
+    expect(httpClient.get).toHaveBeenCalledWith('https://example.com');
   });
 });

@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
-import { ColumnOptions, Model3D, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, Model3D } from '@hcworkspace/livecount/models/model';
 
 export const MODELS_FEATURE_KEY = 'models';
 
@@ -8,16 +8,20 @@ export interface ModelsState {
   modelsList: Model3D[];
   modelsLoaded: boolean;
   modelsLoadError?: any;
+  psetLibraryCreated: boolean;
+  psetDefinitionCreated: boolean;
   selectedConnectFileId?: string;
   model3DTakeoffItemsAdding?: boolean;
   model3DTakeoffItemsAdded?: boolean;
-  properties: PropertyInfo[];
+  properties: string[];
   columnOptions: ColumnOptions;
 }
 export const initialState: ModelsState = {
   modelsList: [],
   modelsLoaded: false,
   modelsLoadError: undefined,
+  psetLibraryCreated: false,
+  psetDefinitionCreated: false,
   selectedConnectFileId: undefined,
   model3DTakeoffItemsAdding: false,
   model3DTakeoffItemsAdded: undefined,
@@ -28,6 +32,8 @@ export const initialState: ModelsState = {
 export const modelsReducer = createReducer<ModelsState>(
   initialState,
   on(ModelsActions.loadModels, (state, action) => {
+    const previousEstimateId = state.modelsList[0]?.estimateId;
+
     return {
       ...state,
       modelsList: [],
@@ -35,7 +41,8 @@ export const modelsReducer = createReducer<ModelsState>(
       modelsLoadError: undefined,
       model3DTakeoffItemsAdded: undefined,
       model3DTakeoffItemsAdding: false,
-      selectedConnectFileId: state.selectedConnectFileId,
+      selectedConnectFileId:
+        action.psetParams.estimateId !== previousEstimateId ? undefined : state.selectedConnectFileId,
     };
   }),
   on(ModelsActions.modelsLoaded, (state, action) => ({
@@ -49,21 +56,27 @@ export const modelsReducer = createReducer<ModelsState>(
     modelsLoaded: false,
     modelsLoadError: action.error,
   })),
-  on(ModelsActions.addModel, (state, action) => ({
+  on(ModelsActions.createLibrary, (state, action) => ({
+    ...state,
+    psetLibraryCreated: false,
+  })),
+  on(ModelsActions.createLibrarySuccess, (state, action) => ({
+    ...state,
+    psetLibraryCreated: true,
+  })),
+  on(ModelsActions.createDefinition, (state, action) => ({
+    ...state,
+    psetDefinitionCreated: false,
+  })),
+  on(ModelsActions.createDefinitionSuccess, (state, action) => ({
+    ...state,
+    psetDefinitionCreated: true,
+  })),
+  on(ModelsActions.addModelSuccess, (state, action) => ({
     ...state,
     model3DTakeoffItemsAdded: undefined,
     model3DTakeoffItemsAdding: true,
     modelsList: [...state.modelsList, action.model],
-  })),
-  on(ModelsActions.addModelSuccess, (state, action) => ({
-    ...state,
-    model3DTakeoffItemsAdded: action.isSuccess,
-    model3DTakeoffItemsAdding: false,
-  })),
-  on(ModelsActions.addModelError, (state, action) => ({
-    ...state,
-    model3DTakeoffItemsAdded: false,
-    model3DTakeoffItemsAdding: false,
   })),
   on(ModelsActions.selectedModel, (state, action) => ({
     ...state,
@@ -76,6 +89,16 @@ export const modelsReducer = createReducer<ModelsState>(
   on(ModelsActions.deleteModelSuccess, (state, action) => ({
     ...state,
     modelsList: state.modelsList.filter((model) => model.id !== action.modelId),
+  })),
+  on(ModelsActions.add3DModelTakeoffItemsSuccess, (state, action) => ({
+    ...state,
+    model3DTakeoffItemsAdded: action.isSuccess,
+    model3DTakeoffItemsAdding: false,
+  })),
+  on(ModelsActions.add3DModelTakeoffItemsError, (state, action) => ({
+    ...state,
+    model3DTakeoffItemsAdded: false,
+    model3DTakeoffItemsAdding: false,
   })),
   on(ModelsActions.updateModelSuccess, (state, action) => {
     const updatedModelsList = state.modelsList.filter((model) => model.id !== action.model.id);

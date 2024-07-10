@@ -1,9 +1,0 @@
-<ng-container *ngIf="{val: specificPhase$ | async, opts:specificPhaseOptions$ | async } as specificPhase">
-    <ng-container
-        *ngIf="specificPhase.val !== undefined && specificPhase.opts !== undefined && specificPhase.opts.available">
-        <mep-electricaldomain-specific-phase [specificPhase]="specificPhase.val"
-            [specificPhaseOptions]="specificPhase.opts.availableOptions"
-            (outSpecificPhase)="onClickSpecificPhase($event)">
-        </mep-electricaldomain-specific-phase>
-    </ng-container>
-</ng-container>

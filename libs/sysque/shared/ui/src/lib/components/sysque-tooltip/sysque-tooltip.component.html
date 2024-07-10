@@ -1,13 +1,8 @@
-<dx-tooltip
-  target="{{ tooltipData.target }}"
-  position="bottom"
-  [visible]="tooltipData.isHidden"
-  [hideOnOutsideClick]="false"
->
+<dx-tooltip target="{{ tooltipData.target }}" position="bottom" [visible]="tooltipData.isHidden" [hideOnOutsideClick]="false">
   <div class="tooltipLayout">
     <div class="frameLayout">
       <div class="subtitle">{{ tooltipData.fittingName }}</div>
-      <div class="content-container">
+      <div style="height: 110px; width: 435px; overflow-y: auto;">
         <div class="contentLayout">
           <div class="itemLayout" *ngFor="let item of tooltipData.tooltipItems">
             <div class="fitItemheader">{{ item.header }}</div>
@@ -16,19 +11,17 @@
                 {{ getHtmlContent(item).data[0] }}
               </div>
               <div *ngIf="getHtmlContent(item).templateName === 'size'">
-                <div class="size-content">
-                  <ng-container *ngFor="let d of item.valueAsArray; let isLast = last; let isFirst = first">
-                    <span
-                      class="size-line"
-                      [ngClass]="isFirst ? 'firstLine' : endsWith(d) ? 'darkGraySpace' : 'preSpace'"
-                    >
-                      {{ slice(d, isLast) }}
+                <div style="display: flex; flex-wrap: wrap; ">
+                  <ng-container *ngFor="let d of item.valueAsArray; let isLast=last; let isFirst=first">
+                    <span [ngClass]="isFirst ? 'firstLine' : (endsWith(d) ? 'darkGraySpace' : 'preSpace')"
+                          style="margin-right: 10px;">
+                        {{ slice(d, isLast) }}
                     </span>
-                  </ng-container>
+                </ng-container>
                 </div>
               </div>
               <div *ngIf="getHtmlContent(item).templateName === 'color'">
-                <div class="service-color-content" [style.background-color]="'rgb(' + item.value + ')'"></div>
+                <div [style.background-color]="item.value" style="height: 15px; width: 15px; border-radius: 50%;"></div>
               </div>
             </div>
           </div>

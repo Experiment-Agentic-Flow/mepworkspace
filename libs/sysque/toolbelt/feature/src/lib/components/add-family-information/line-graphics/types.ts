@@ -8,5 +8,6 @@ export interface LineGraphicsDialogConfig {
   currentPattern: string;
   lineWeight: number;
   apply: () => void;
+  discard: () => void;
   close: () => void;
 }

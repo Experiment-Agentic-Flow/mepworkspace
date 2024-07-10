@@ -11,16 +11,16 @@ import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 export class ClientController {
   constructor(private messageHandler: DotNetRequestMessageService) {}
 
-  public async getTransferStatus(): Promise<TransferStatus> {
-    return await this.messageHandler.sendRequestAsync('GetTransferStatus');
+  public getTransferStatus(): TransferStatus {
+    return this.messageHandler.sendRequest('GetTransferStatus');
   }
 
-  public async getSessionId(): Promise<string> {
-    return await this.messageHandler.sendRequestAsync('GetSessionId');
+  public getSessionId(): string {
+    return this.messageHandler.sendRequest('GetSessionId');
   }
 
-  public async applyModel(): Promise<void> {
-    await this.messageHandler.sendRequestAsync('OnApplyResultCommand');
+  public applyModel(): void {
+    this.messageHandler.sendRequest('OnApplyResultCommand');
   }
 
   public isAvailable(): boolean {

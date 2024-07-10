@@ -265,7 +265,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
     [When(@"the estimator launches split mode and cancels split mode")]
     public void WhenTheEstimatorLaunchesSplitModeAndCancelsSplitMode()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "split");
       _canvasSnackbarPage.IsSnackbarCancelButtonVisible();
       _canvasSnackbarPage.ClickSnackbarCancelButton();
     }
@@ -275,7 +275,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Split
       int[] xyCoords1 = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       int[] xyCoords2 = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xCoord, yCoord, "split");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);

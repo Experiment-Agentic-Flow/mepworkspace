@@ -1,10 +1,8 @@
-import { forwardRef, signal } from '@angular/core';
+import { forwardRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -16,12 +14,12 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageJobComponent } from './manage-job.component';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { version } from 'os';
 
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
   let fixture: ComponentFixture<ManageJobComponent>;
-
-  let applicationSettingsApi: ApplicationSettingsApi;
   let stateService: StateService;
   let livecountJobsFacade: LivecountJobsFacade;
 
@@ -48,12 +46,6 @@ describe('ManageJobComponent', () => {
     });
     spyOnAllFunctions(livecountJobsFacade);
 
-    applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      get region() {
-        return signal('US' as const);
-      },
-    });
-
     await TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
@@ -75,7 +67,6 @@ describe('ManageJobComponent', () => {
         MockComponent(DxiToolbarItemComponent),
       ],
       providers: [
-        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: StateService, useValue: stateService },
         { provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade },
         {
@@ -121,21 +112,10 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.name.value).toEqual('');
     });
 
-    [
-      { region: 'US' as const, measurementSystem: MeasurementSystem.UsScale, canSelectMeasurementUnits: true },
-      { region: 'CA' as const, measurementSystem: MeasurementSystem.UsScale, canSelectMeasurementUnits: true },
-      { region: 'UK' as const, measurementSystem: MeasurementSystem.MetricScale, canSelectMeasurementUnits: false },
-      { region: 'NL' as const, measurementSystem: MeasurementSystem.MetricScale, canSelectMeasurementUnits: false },
-      { region: 'BE' as const, measurementSystem: MeasurementSystem.MetricScale, canSelectMeasurementUnits: false },
-    ].forEach((testData) => {
-      it(`should set measurementSystem to "${testData.measurementSystem}" when region is ${testData.region}`, () => {
-        spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal(testData.region));
+    it('should set measurementSystem control to first measurement system key', () => {
+      const component = createComponent();
 
-        const component = createComponent();
-
-        expect(component.jobForm.controls.measurementSystem.value).toEqual(testData.measurementSystem);
-        expect(component.canSelectMeasurementUnits()).toBe(testData.canSelectMeasurementUnits);
-      });
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
     });
   });
 
@@ -198,7 +178,7 @@ describe('ManageJobComponent', () => {
 
       expect(component.selectedProjectId).toEqual(NO_PROJECT);
       expect(component.selectedProject).toEqual(component.createNewProjectOption);
-      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
     });
 
     it('should set the selected project from the projects list when project id is different from NO_PROJECT', () => {
@@ -213,7 +193,7 @@ describe('ManageJobComponent', () => {
 
       expect(component.selectedProjectId).toEqual('project-id');
       expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
-      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
     });
   });
 
@@ -230,7 +210,7 @@ describe('ManageJobComponent', () => {
     it('should call createEstimate on state service', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.isNoProjectSelected = true;
 
@@ -246,7 +226,7 @@ describe('ManageJobComponent', () => {
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
 
       component.onSubmit();
 
@@ -259,7 +239,7 @@ describe('ManageJobComponent', () => {
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
 
       component.onSubmit();
 
@@ -278,7 +258,7 @@ describe('ManageJobComponent', () => {
     it('should manage job creation after creating a new project', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
+      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.selectedProject = component.createNewProjectOption;
 
@@ -286,51 +266,30 @@ describe('ManageJobComponent', () => {
 
       const estimate = {
         name: 'test',
-        measurementSystem: MeasurementSystem.UsScale,
+        measurementSystem: 'UsScale',
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
         version: 2,
-      } as Estimate;
+      };
 
-      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
+      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate as Estimate);
     });
   });
 
   describe('onSelectionChanged', () => {
-    it(`should set selected projects and Id and don't call 'setErrors' on jobName when name is valid against special characters`, () => {
+    it('should set selected projects and Id', () => {
       const component = createComponent();
-      component.jobForm.controls.name.setValue('job name');
-      component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
 
       component.onSelectionChanged({ id: 'test' });
 
       expect(component.selectedProject).toEqual({ id: 'test' } as ProjectResponse);
       expect(component.selectedProjectId).toEqual('test');
-      expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
-    });
-
-    it(`should set selected projects and Id and call 'setErrors' with 'invalidCharactersInName' on jobName when name is invalid against special characters`, () => {
-      const component = createComponent();
-      const projectResponse = (<any>{ id: 'test', isCreateNewProjectOption: true }) as ProjectResponse;
-      component.createNewProjectOption = projectResponse;
-      component.jobForm.controls.name.setValue('invalid| name');
-      component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
-
-      component.onSelectionChanged(projectResponse);
-
-      expect(component.selectedProjectId).toEqual('test');
-      expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith({ invalidCharactersInName: true });
     });
   });
 
   describe('onCreateNewProjectOptionClicked', () => {
-    it(`should set selected projects and Id and don't call 'setErrors' on jobName when name is valid against special characters`, () => {
+    it('should set selected projects and Id', () => {
       const component = createComponent();
-      component.jobForm.controls.name.setValue('job name');
-      component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
 
       component.onCreateNewProjectOptionClicked();
 
@@ -339,25 +298,6 @@ describe('ManageJobComponent', () => {
         isCreateNewProjectOption: true,
       } as any);
       expect(component.selectedProjectId).toBeUndefined();
-      expect(estimateNameControlErrorsSpy).not.toHaveBeenCalled();
-    });
-
-    it(`should set selected projects and Id and call 'setErrors' with 'invalidCharactersInName' on jobName when name is invalid against special characters`, () => {
-      const component = createComponent();
-      const projectResponse = (<any>{ id: 'test', isCreateNewProjectOption: true }) as ProjectResponse;
-      component.createNewProjectOption = projectResponse;
-      component.jobForm.controls.name.setValue('invalid >job name');
-      component.jobForm.controls.name.setErrors(null);
-      const estimateNameControlErrorsSpy = spyOn(component.jobForm.controls.name, 'setErrors');
-
-      component.onCreateNewProjectOptionClicked();
-
-      expect(component.selectedProject).toEqual({
-        id: 'test',
-        isCreateNewProjectOption: true,
-      } as any);
-      expect(component.selectedProjectId).toBeUndefined();
-      expect(estimateNameControlErrorsSpy).toHaveBeenCalledWith({ invalidCharactersInName: true });
     });
   });
 
@@ -378,136 +318,6 @@ describe('ManageJobComponent', () => {
       const result = component.whitespaceValidator(control as AbstractControl);
 
       expect(result).toEqual(null);
-    });
-  });
-
-  describe('onNameChanged', () => {
-    describe('- validateInvalidCharactersInEstimateName', () => {
-      [null, undefined, { someError: true }].forEach((previousError) => {
-        [
-          { selectedProject: { isCreateNewProjectOption: true }, name: 'valid name' },
-          { selectedProject: { isCreateNewProjectOption: false }, name: 'valid name' },
-          { selectedProject: null, name: 'valid name' },
-          { selectedProject: undefined, name: 'valid name' },
-        ].forEach((testData) => {
-          it(`should not call 'setErrors' on name control when:
-            "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
-            "jobName" = ${testData.name}
-            and doesn't exist previous error with key 'invalidCharactersInName'`, () => {
-            const component = createComponent();
-
-            component.createNewProjectOption = (<any>testData.selectedProject) as ProjectResponse;
-            component.selectedProject = component.createNewProjectOption;
-            component.jobForm.controls.name.setValue(testData.name);
-            component.jobForm.controls.name.setErrors(previousError);
-            const jobNameControlErrorSpy = spyOn(component.jobForm.controls.name, 'setErrors');
-
-            component.onNameChanged();
-
-            expect(jobNameControlErrorSpy).not.toHaveBeenCalled();
-          });
-        });
-      });
-
-      [
-        { selectedProject: { isCreateNewProjectOption: true }, name: 'valid name' },
-        { selectedProject: { isCreateNewProjectOption: false }, name: 'valid name' },
-        { selectedProject: null, name: 'invalid/ name' },
-        { selectedProject: undefined, name: 'invalid name/' },
-      ].forEach((testData) => {
-        it(`should call 'setErrors' on name control when:
-        "selectedProject.isCreateNewProjectOption" = ${testData.selectedProject?.isCreateNewProjectOption},
-        "jobName" = ${testData.name}
-        and exists previous error with key 'invalidCharactersInName'`, () => {
-          const component = createComponent();
-
-          component.createNewProjectOption = (<any>testData.selectedProject) as ProjectResponse;
-          component.selectedProject = component.createNewProjectOption;
-          component.jobForm.controls.name.setValue(testData.name);
-          component.jobForm.controls.name.setErrors({ invalidCharactersInName: true });
-          const jobNameControlErrorSpy = spyOn(component.jobForm.controls.name, 'setErrors');
-
-          component.onNameChanged();
-
-          expect(jobNameControlErrorSpy).toHaveBeenCalledWith(null);
-        });
-      });
-
-      it(`should set 'invalidCharactersInName' error on name when new project must be created and name is invalid against special characters`, () => {
-        const component = createComponent();
-        component.createNewProjectOption = (<any>{ isCreateNewProjectOption: true }) as ProjectResponse;
-
-        component.selectedProject = component.createNewProjectOption;
-        component.jobForm.controls.name.setValue('job n<ame');
-        component.jobForm.controls.name.setErrors({ invalidCharactersInName: true });
-        const jobNameControlErrorSpy = spyOn(component.jobForm.controls.name, 'setErrors');
-
-        component.onNameChanged();
-
-        expect(jobNameControlErrorSpy).toHaveBeenCalledWith({ invalidCharactersInName: true });
-      });
-    });
-  });
-
-  describe('get() showErrorForWhitespaceInvalidJobName', () => {
-    [{ required: true }, { whitespace: true }].forEach((error) => {
-      it('should show error when name has whitespace or is null or empty and submit was pressed', () => {
-        const component = createComponent();
-
-        component.isSubmitted = true;
-        component.jobForm.controls.name.setErrors(error);
-
-        expect(component.showErrorForWhitespaceInvalidJobName).toBe(true);
-      });
-    });
-
-    [{ required: true }, { whitespace: true }].forEach((error) => {
-      it('should not show error when name in invalid and submit was not pressed', () => {
-        const component = createComponent();
-
-        component.jobForm.controls.name.setErrors(error);
-        component.isSubmitted = false;
-
-        expect(component.showErrorForWhitespaceInvalidJobName).toBeFalsy();
-      });
-    });
-
-    it(`should not show error when name error type is different than required or whitespace`, () => {
-      const component = createComponent();
-
-      component.isSubmitted = true;
-      component.jobForm.controls.name.setErrors({ otherE: true });
-
-      expect(component.showErrorForWhitespaceInvalidJobName).toBeFalsy();
-    });
-  });
-
-  describe('get() showErrorForInvalidCharactersInJobName', () => {
-    it('name should show error when name has invalidCharactersInName and submit was pressed', () => {
-      const component = createComponent();
-
-      component.isSubmitted = true;
-      component.jobForm.controls.name.setErrors({ invalidCharactersInName: true });
-
-      expect(component.showErrorForInvalidCharactersInJobName).toBe(true);
-    });
-
-    it('nam should not show error when name in invalid and submit was not pressed', () => {
-      const component = createComponent();
-
-      component.jobForm.controls.name.setErrors({ invalidCharactersInName: true });
-      component.isSubmitted = false;
-
-      expect(component.showErrorForInvalidCharactersInJobName).toBeFalsy();
-    });
-
-    it(`name should not show error when name error type is different than 'invalidCharactersInName'`, () => {
-      const component = createComponent();
-
-      component.isSubmitted = true;
-      component.jobForm.controls.name.setErrors({ whitespace: true });
-
-      expect(component.showErrorForInvalidCharactersInJobName).toBeFalsy();
     });
   });
 });

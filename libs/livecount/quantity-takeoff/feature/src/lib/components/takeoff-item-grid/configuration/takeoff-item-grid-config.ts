@@ -31,7 +31,7 @@ export class TakeoffItemGridConfig {
   detailExpand: string = 'detailExpand';
   private unsubscribe$ = new Subject<void>();
   jobModelProperties: string[];
-  columnsToShow: string[] = [];
+  columnsToShow: string[];
 
   validEditOperations = [
     ValidEditOperations.filtering,
@@ -152,7 +152,7 @@ export class TakeoffItemGridConfig {
         return this.translocoService.translate(`quantityTakeoffFeature.itemTypes.${cell.value}`);
       case this.takeoffItemGridColumnDefinition.documentName.dataField:
         const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
-        return documentNames.find((details) => details.id === cell.data.jobModelId)?.name;
+        return documentNames.find((details) => details.id === cell.data.instanceId)?.name;
     }
     return cell.value;
   };

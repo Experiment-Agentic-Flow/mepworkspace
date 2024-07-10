@@ -23,12 +23,6 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
       },
       {
         id: 'id2',
@@ -38,12 +32,6 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
       },
       {
         id: 'id3',
@@ -53,12 +41,6 @@ describe('models selectors', () => {
         createdDate: '21/06/23',
         estimateId: 'estimateid',
         connectFileId: 'connectFileId',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
       },
     ];
     const results = ModelsQuery.getAllModels(storeState);
@@ -91,7 +73,7 @@ describe('models selectors', () => {
     expect(results).toBe(true);
   });
   it('getModel3DProperties() should return the model3DProperties', () => {
-    modelsState.properties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
+    modelsState.properties = ['property1', 'property2', 'property3'];
     const results = ModelsQuery.getModel3DProperties(storeState);
     expect(results).toEqual(modelsState.properties);
   });

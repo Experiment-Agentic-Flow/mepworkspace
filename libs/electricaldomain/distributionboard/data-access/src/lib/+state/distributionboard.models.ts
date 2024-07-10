@@ -2,12 +2,8 @@
  * Interface for the 'Distributionboard' data
  */
 
-import {
-  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority,
-  SelectionOptions,
-  ElectricalConnectionType,
-  SpecificPhase
-} from "../../../../../common/data-access/src/lib/common.models";
+import { BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, NumberOptions, Phase, RegulatoryAuthority, 
+  SelectionOptions, CorePhase } from "../../../../../common/data-access/src/lib/common.models";
 
 export interface DistributionBoardEntity {
   currentState?: ViewDistributionBoard | null;
@@ -20,7 +16,6 @@ export interface ViewDistributionBoard {
   discriminator?: string;
   description?: string;
   phase?: Phase;
-  connectionType?: ElectricalConnectionType;
   hasNeutral?: boolean;
   function?: string;
   modelNo?: string;
@@ -31,7 +26,6 @@ export interface ViewDistributionBoard {
 
 export interface DistributionBoardOptions {
   phase?: SelectionOptions<Phase>;
-  connectionType?: SelectionOptions<ElectricalConnectionType>;
   noOfWays?: NumberOptions;
   diversity?: DiversityOptions;
   circuits?: Circuit[];
@@ -48,11 +42,10 @@ export interface Diversity {
 
 export interface Circuit {
   ways?: number;
-  specificPhase?: SpecificPhase;
+  phase?: CorePhase;
   circuitId?: string;
   id?: string;
   componentTypeDisplayName?: string;
-  isThreePhase?: boolean;
 }
 
 export interface DiversityOptions {
@@ -82,13 +75,13 @@ export interface BoardDiversityOptions {
   thirdHarmonic?: NumberOptions;
 }
 
-export interface DemandThreshold {
+export interface DemandThreshold{
   localDemandThreshold?: number;
   globalDemandThreshold?: number;
   useGlobalWarningThreshold?: boolean;
 }
 
-export interface DemandThresholdOptions {
+export interface DemandThresholdOptions{
   localDemandThreshold?: NumberOptions;
   globalDemandThreshold?: NumberOptions;
   useGlobalWarningThreshold?: BooleanOptions;

@@ -315,31 +315,14 @@ on(CableActions.setConfiguration, (state, {configuration}) => ({...state,
     }
   })),
 
-
-  on(CableActions.setConnectionType, (state, { connectionType }) => ({
-    ...state,
-    cableEntity:
-    {
-      ...state.cableEntity,
+on(CableActions.setPhase, (state, { phase }) => ({...state,
+  cableEntity:
+    {...state.cableEntity,
       currentState:
-      {
-        ...state.cableEntity?.currentState, connectionType: connectionType
+      {...state.cableEntity?.currentState, phase: phase
       }
     }
   })),
-
-  on(CableActions.setConnectionType, (state, { connectionType }) => (
-    {
-      ...state,
-      cableEntity: {
-        ...state.cableEntity,
-        currentState: {
-          ...state.cableEntity?.currentState,
-          connectionType: connectionType,
-        }
-      }
-    }
-  )),
 
 on(CableActions.setDistance, (state, {distance}) => ({...state, 
   cableEntity: 

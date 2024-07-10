@@ -108,16 +108,16 @@ namespace liveCount_e2e.Steps.DrawingCompare
     [Then(@"the estimator validates the linked length annotation is present on resulting compare to drawing")]
     public void ThenTheEstimatorValidatesTheLinkedLengthAnnotationIsPresentOnResultingCompareToDrawing()
     {
-      PointCoords[] xyPointCoordsSelect = { new(85, 85) };
-      PointCoords[] xyPointCoordsDeselect = { new(250, 250) };
+      int[] xyCoordsSelect = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoordsDeselect = { xy250CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord };
 
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelect);
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
       _assertHelper.LengthAnnotationAssertHelper(_expected3SegmentLengthData);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsDeselect);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsDeselect);
     }
 
     [Then(@"the estimator validates the saved overlay is created")]
@@ -125,7 +125,6 @@ namespace liveCount_e2e.Steps.DrawingCompare
     {
       _waitHelper.PowerNap("medium");
       _drawingComparePage.ClickCanvasDrawingCompareButton();
-      _waitHelper.PowerNap("large");
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _waitHelper.PowerNap("large");
       Assert.Equal("Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay", _drawingComparePage.ReturnTextSavedOverlayWarningText());
@@ -146,12 +145,12 @@ namespace liveCount_e2e.Steps.DrawingCompare
 
     private void PerformDrawingCompareWithAlignmentLinkedAnnotation(string alignmentOption)
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(200, 85),
-        new(250, 85)
-      };
+      int[] xyCoords = {
+          xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+          xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+          xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+          xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
       _expectedStyleData = _defaultStyleData;
@@ -163,7 +162,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
       }
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _drawingCompareHelper.PerformBasicDrawingCompareAutoManualAlignment("autoAlignment");
     }

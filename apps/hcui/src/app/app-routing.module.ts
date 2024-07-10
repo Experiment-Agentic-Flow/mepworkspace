@@ -1,3 +1,4 @@
+
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
@@ -264,11 +265,12 @@ const appRoutes: Routes = [
     path: 'mycontent/favorite-lists',
     component: FavoriteListsContainerComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
+      featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuFavorites', 'menuMycontent'],
+      menuItemIds: ['menuNewFavorites', 'menuMycontent'],
     },
   },
   {
@@ -391,7 +393,7 @@ const appRoutes: Routes = [
   {
     path: 'split-window-takeoff',
     loadChildren: () =>
-      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
+      import('@hcworkspace/takeoff/estimate/feature').then((m) => m.HcuiTakeoffSplitWindowFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: {
@@ -422,7 +424,7 @@ const appRoutes: Routes = [
   {
     path: 'primary-drawing',
     loadChildren: () =>
-      import('@hcworkspace/hcui/takeoff/split-window/feature').then((m) => m.HcuiTakeoffSplitDrawingFeatureModule),
+      import('@hcworkspace/hcui/split-primary-drawing/feature').then((m) => m.HcuiSplitPrimaryDrawingFeatureModule),
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
     data: {
       breadcrumb: { skip: true },
@@ -603,4 +605,4 @@ const appRoutes: Routes = [
   imports: [RouterModule.forRoot(appRoutes, { scrollPositionRestoration: 'enabled' })],
   exports: [RouterModule],
 })
-export class AppRoutingModule {}
+export class AppRoutingModule { }

@@ -3,7 +3,6 @@ using liveCount_e2e.TestData.AutoCount;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -113,11 +112,11 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     [When(@"the estimator repeats a primary and secondary search to a new drawing")]
     public void WhenTheEstimatorRepeatsAPrimaryAndSecondarySearchToANewDrawing()
     {
-      RectangleCoords xyRecCoords = new(510, 459, 558, 543);
+      int[] primarySearchxyCoords = { 510, 459, 558, 543, };
       int[] secondarySearchxyCoords = { -26, -163, 11, -98 };
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
       _waitHelper.PowerNap("large");
@@ -133,15 +132,14 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     [When(@"the estimator repeats a primary search to multiple drawings and workspaces")]
     public void WhenTheEstimatorRepeatsAPrimarySearchToMultipleDrawingsAndWorkspaces()
     {
-
-      RectangleCoords xyRecCoords = new(510, 459, 558, 543);
+      int[] primarySearchxyCoords = { 510, 459, 558, 543, };
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
       DrawWorkspaceOnDrawingForRepeatSearch(1, "RectangularWorkspace");
       DrawWorkspaceOnDrawingForRepeatSearch(2, "PolygonWorkspace");
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(0);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotationOption.ninetyDegreeRotation);
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(primarySearchxyCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, _sliderConfidence.seventyPercent, _rotationOption.ninetyDegreeRotation);
       _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(0);

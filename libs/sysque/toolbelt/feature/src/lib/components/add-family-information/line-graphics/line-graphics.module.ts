@@ -9,9 +9,7 @@ import { ColorPickerModule } from 'ngx-color-picker';
 import { FormsModule } from '@angular/forms';
 import { SysqueSelectBoxModule } from '../../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { AngularDraggableModule } from 'angular2-draggable';
-import { RouterModule, Routes } from '@angular/router';
 
-const routes: Routes = [{ path: 'dialog/line-graphics-dialog', component: LineGraphicsComponent }];
 
 @NgModule({
   declarations: [LineGraphicsComponent],
@@ -20,8 +18,7 @@ const routes: Routes = [{ path: 'dialog/line-graphics-dialog', component: LineGr
     FormsModule,
     ColorPickerModule,
     SysqueSelectBoxModule,
-    AngularDraggableModule,
-    RouterModule.forChild(routes)
+    AngularDraggableModule
   ],
   exports: [LineGraphicsComponent]
 })

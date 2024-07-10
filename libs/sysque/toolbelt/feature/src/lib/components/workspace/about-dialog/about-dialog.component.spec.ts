@@ -1,27 +1,38 @@
-import { TestBed } from '@angular/core/testing';
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
-import { of } from 'rxjs';
-import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
+import { DxButtonModule, DxPopupComponent } from 'devextreme-angular';
+import { AboutInfo } from '../../../models/about-info';
+import { ABOUT_DIALOG_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
+
 
 describe('AboutDialogComponent', () => {
   let component: AboutDialogComponent;
-  let mockAboutDialogFacade: jest.Mocked<IAboutDialogFacade>;
+  let fixture: ComponentFixture<AboutDialogComponent>;
+  const mockAboutDialogFacade = {
+    closeWindow: jest.fn(),
+    getUserData: jest.fn()
+  };
 
   beforeEach(async () => {
-    mockAboutDialogFacade = {
-      closeWindow: jest.fn(),
-      getUserData: jest.fn().mockReturnValue(of({ item1: 'testuser@trimble.com', item2: '2.0.0' })),
-    };
-  
     await TestBed.configureTestingModule({
-      declarations: [AboutDialogComponent],
+      declarations: [AboutDialogComponent, DxPopupComponent],
+      imports: [DxButtonModule],
       providers: [
-        { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
+        { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade }
       ],
     }).compileComponents();
-  
-    const fixture = TestBed.createComponent(AboutDialogComponent);
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(AboutDialogComponent);
     component = fixture.componentInstance;
+    component.data = new AboutInfo();
+    component.data.companyName = "test"
+    component.data.copyrights = "test"
     fixture.detectChanges();
   });
 
@@ -29,38 +40,27 @@ describe('AboutDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should initialize with default values', () => {
-    expect(component.data.companyName).toEqual('Trimble Inc');
-    expect(component.data.copyrights).toEqual('© Copyright 2024, Trimble Inc.');
-    expect(component.data.productName).toEqual('SysQue Electrical');
-    expect(component.version).toEqual('2.0.0');
-  });
-
-  it('should close window and emit close event', () => {
-    const closeSpy = jest.spyOn(component.close, 'emit');
+  it('should close window', () => {
+    const spy = jest.spyOn(mockAboutDialogFacade, 'closeWindow');
     component.closeWindow();
-    expect(mockAboutDialogFacade.closeWindow).toHaveBeenCalled();
-    expect(closeSpy).toHaveBeenCalled();
+    expect(spy).toHaveBeenCalled();
   });
 
-  it('should get initial data and update userEmail and version', (done) => {
-    const mockResponse = { item1: 'testuser@trimble.com', item2: '2.0.0' };
-    mockAboutDialogFacade.getUserData.mockReturnValue(of(mockResponse));
-    component.getInitialData();
-    setTimeout(() => {
-      expect(component.userEmail).toEqual('testuser@trimble.com');
-      expect(component.version).toEqual('2.0.0');
-      done();
-    });
-  });
 
-  it('should not update userEmail and version if response is null', (done) => {
-    mockAboutDialogFacade.getUserData.mockReturnValue(of(null));
+  it('should set userEmail and version on getInitialData', () => {
+    // Arrange
+    const expectedUserEmail = 'test@test.com';
+    const expectedVersion = '1.0.0';
+    component.userEmail = "";
+    component.version = "";
+    const messageHandlerSpy = jest.spyOn(mockAboutDialogFacade, 'getUserData').mockReturnValue({ item1: expectedUserEmail, item2: expectedVersion });
+
+    // Act
     component.getInitialData();
-    setTimeout(() => {
-      expect(component.userEmail).toEqual('testuser@trimble.com');
-      expect(component.version).toEqual('2.0.0');
-      done();
-    });
+
+    // Assert
+    expect(messageHandlerSpy).toHaveBeenCalled();
+    expect(component.userEmail).toEqual(expectedUserEmail);
+    expect(component.version).toEqual(expectedVersion);
   });
 });

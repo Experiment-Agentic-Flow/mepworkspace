@@ -19,7 +19,7 @@ import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fi
 import { AddProjectReturnCodes } from '../../../../feature/src/lib/models/add-project-return-codes';
 import { FittingEnableDisableReturnCodes } from '../../../../feature/src/lib/models/fitting-enable-disable-return-codes';
 import { ProjectRecords } from 'libs/sysque/toolbelt/feature/src/lib/models/project-records';
-import { firstValueFrom, of } from 'rxjs';
+import { of } from 'rxjs';
 import { AddProjectInfo } from '../../../../feature/src/lib/models/add-project-info';
 import { DeleteItemReturnCodes } from '../../../../feature/src/lib/models/delete-item-return-codes';
 
@@ -46,79 +46,79 @@ describe('BackendService', () => {
   });
 
   it('should send close popup notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.sendClosePopupAction();
     expect(spy).toHaveBeenCalledWith('OnClosePopupAction');
   });
 
   it('should send selection exists notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.selectionExists();
     expect(spy).toHaveBeenCalledWith('SelectionExists');
   });
 
   it('should send change dialog dimensions notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.changeDialogDimensions(10, 10);
     expect(spy).toHaveBeenCalledWith('ChangeDialogDimensions', [10, 10]);
   });
 
   it('should send validate selection notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.validateSelection();
     expect(spy).toHaveBeenCalledWith('ValidateSelection');
   });
 
   it('should send apply button click notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.applyButtonClick('id');
     expect(spy).toHaveBeenCalledWith('OnApplyButtonClick', ['id']);
   });
 
   it('should send GetCurateGroups notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getCurateGroups();
     expect(spy).toHaveBeenCalledWith('GetCurateGroups');
   });
 
   it('should send GetInstallTypes notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getInstallTypes();
     expect(spy).toHaveBeenCalledWith('GetInstallTypes');
   });
 
   it('should send GetCurateGroups notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getCurateGroups();
     expect(spy).toHaveBeenCalledWith('GetCurateGroups');
   });
 
   it('should send GetManufacturers notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getManufacturers();
     expect(spy).toHaveBeenCalledWith('GetManufacturers');
   });
 
   it('should send GetProductTypes notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getProductTypes();
     expect(spy).toHaveBeenCalledWith('GetProductTypes');
   });
 
   it('should send getConfigurationLocation notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getConfigurationLocation();
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetConfigurationLocation);
   });
 
   it('should send GetSubProductTypes notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getSubProductTypes();
     expect(spy).toHaveBeenCalledWith('GetSubProductTypes');
   });
 
   it('should send GetMaterialTypes notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getMaterialTypes();
     expect(spy).toHaveBeenCalledWith('GetMaterialTypes');
   });
@@ -126,7 +126,7 @@ describe('BackendService', () => {
   it('should call messageHandler.sendRequest with the correct arguments when downloadFitting is called', () => {
     const itemId: string = '';
 
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
 
     service.downloadFitting(itemId);
 
@@ -134,32 +134,39 @@ describe('BackendService', () => {
   });
 
   it('should send ChangeHeight notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.changeDialogHeight(0);
     expect(spy).toHaveBeenCalledWith('ChangeHeight', [0]);
   });
 
+  it('should send ChangeHeight notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+
+    service.changeHeightAndWidth(10, 10);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ChangeHeightAndWidth, [10, 10]);
+  });
+
   it('should send OnBrowseClick notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.browseClick();
     expect(spy).toHaveBeenCalledWith('OnBrowseClick');
   });
 
   it('should send OnImportClick notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.importScheduleClick('name');
     expect(spy).toHaveBeenCalledWith('OnImportClick', ['name']);
   });
 
   it('should send GetTreeViewRootDirectory notification', () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.getTreeViewRootDirectory();
     expect(spy).toHaveBeenCalledWith('GetTreeViewRootDirectory');
   });
 
   it('should send UpdateNodeOnExpansionChanged notification', () => {
-    const responseExpected: FileOrFolder = 
-    {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue({
       fullPath: '1',
       label: 'label1',
       isFolder: true,
@@ -181,8 +188,7 @@ describe('BackendService', () => {
           fileOrDirectory: [],
         },
       ],
-    };
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(responseExpected));
+    } as FileOrFolder);
     const fileFolderItem = {
       fullPath: '1',
       label: 'label1',
@@ -210,108 +216,108 @@ describe('BackendService', () => {
     expect(spy).toHaveBeenCalledWith('UpdateNodeOnExpansionChanged', [fileFolderItem]);
   });
 
-  it('should send DownloadMissingFamilies notification', async () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+  it('should send DownloadMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(true);
 
-    const result = await firstValueFrom(service.downloadMissingFamilies());
+    const result = service.downloadMissingFamilies();
 
     expect(spy).toHaveBeenCalledWith('DownloadMissingFamilies');
     expect(result).toEqual(true);
   });
 
-  it('should send DownloadMissingFamilies notification', async () => {
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(false));
+  it('should send DownloadMissingFamilies notification', () => {
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(false);
 
-    const result = await firstValueFrom(service.downloadMissingFamilies());
+    const result = service.downloadMissingFamilies();
 
     expect(spy).toHaveBeenCalledWith('DownloadMissingFamilies');
     expect(result).toEqual(false);
   });
 
-  it('should send CheckIfMissingFamilies notification', async () => {
+  it('should send CheckIfMissingFamilies notification', () => {
     const spy = jest
-      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+      .spyOn(dotNetRequestMessageService, 'sendRequest')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
-    const result = await firstValueFrom(service.checkIfMissingFamilies());
+    const result = service.checkIfMissingFamilies();
 
     expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
     expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
   });
 
-  it('should send CheckIfMissingFamilies notification', async () => {
+  it('should send CheckIfMissingFamilies notification', () => {
     const spy = jest
-      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NotDownload));
+      .spyOn(dotNetRequestMessageService, 'sendRequest')
+      .mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
 
-    const result = await firstValueFrom(service.checkIfMissingFamilies());
+    const result = service.checkIfMissingFamilies();
 
     expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
     expect(result).toEqual(DownloadFamiliesReturnCodes.NotDownload);
   });
 
-  it('should send CheckIfMissingFamilies notification', async () => {
+  it('should send CheckIfMissingFamilies notification', () => {
     const spy = jest
-      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
+      .spyOn(dotNetRequestMessageService, 'sendRequest')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Error);
 
-    const result = await firstValueFrom(service.checkIfMissingFamilies());
+    const result = service.checkIfMissingFamilies();
 
     expect(spy).toHaveBeenCalledWith('CheckIfMissingFamilies');
     expect(result).toEqual(DownloadFamiliesReturnCodes.Error);
   });
 
-  it('should send CheckIfUnreferencedFamilies notification with the correct system', async () => {
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
     const system = 'TestSystem';
     const spy = jest
-      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Download));
+      .spyOn(dotNetRequestMessageService, 'sendRequest')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
 
-    const result = await firstValueFrom(service.checkIfUnreferencedFamilies(system));
+    const result = service.checkIfUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
     expect(result).toEqual(DownloadFamiliesReturnCodes.Download);
   });
 
-  it('should send CheckIfUnreferencedFamilies notification with the correct system', async () => {
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
     const system = 'TestSystem';
     const spy = jest
-      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.NotDownload));
+      .spyOn(dotNetRequestMessageService, 'sendRequest')
+      .mockReturnValue(DownloadFamiliesReturnCodes.NotDownload);
 
-    const result = await firstValueFrom(service.checkIfUnreferencedFamilies(system));
+    const result = service.checkIfUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
     expect(result).toEqual(DownloadFamiliesReturnCodes.NotDownload);
   });
 
-  it('should send CheckIfUnreferencedFamilies notification with the correct system', async () => {
+  it('should send CheckIfUnreferencedFamilies notification with the correct system', () => {
     const system = 'TestSystem';
     const spy = jest
-      .spyOn(dotNetRequestMessageService, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(DownloadFamiliesReturnCodes.Error));
+      .spyOn(dotNetRequestMessageService, 'sendRequest')
+      .mockReturnValue(DownloadFamiliesReturnCodes.Error);
 
-    const result = await firstValueFrom(service.checkIfUnreferencedFamilies(system));
+    const result = service.checkIfUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('CheckIfUnreferencedFamilies', [system]);
     expect(result).toEqual(DownloadFamiliesReturnCodes.Error);
   });
 
-  it('should send DownloadUnreferencedFamilies notification with the correct system', async () => {
+  it('should send DownloadUnreferencedFamilies notification with the correct system', () => {
     const system = 'TestSystem';
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(true);
 
-    const result = await firstValueFrom(service.downloadUnreferencedFamilies(system));
+    const result = service.downloadUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('DownloadUnreferencedFamilies', [system]);
     expect(result).toEqual(true);
   });
 
-  it('should send DownloadUnreferencedFamilies notification with the correct system', async () => {
+  it('should send DownloadUnreferencedFamilies notification with the correct system', () => {
     const system = 'TestSystem';
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(false));
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(false);
 
-    const result = await firstValueFrom(service.downloadUnreferencedFamilies(system));
+    const result = service.downloadUnreferencedFamilies(system);
 
     expect(spy).toHaveBeenCalledWith('DownloadUnreferencedFamilies', [system]);
     expect(result).toEqual(false);
@@ -329,14 +335,14 @@ describe('BackendService', () => {
       nominalSize: false,
       menuInfo: [],
     };
-    const mockResult = result;
-    jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
+    const mockResult = { result };
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
 
     service.getElectricalSystemsInformation().subscribe((info) => {
-      expect(info).toEqual(mockResult);
+      expect(info).toEqual(mockResult.result);
       done();
     });
-  }, 20000);
+  });
 
   it('should return an Observable of ElectricalSettingsShortcuts when getElectricalShortcutsModifiersInformation is called', (done) => {
     const result: ElectricalSettingsShortcuts = {
@@ -344,14 +350,14 @@ describe('BackendService', () => {
       shortcutsKeyTwo: [],
       shortcutsKeyThree: [],
     };
-    const mockResult = result;
-    jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
+    const mockResult = { result };
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
 
     service.getElectricalShortcutsModifiersInformation().subscribe((info) => {
-      expect(info).toEqual(mockResult);
+      expect(info).toEqual(mockResult.result);
       done();
     });
-  }, 20000);
+  });
 
   it('should return an Observable of ElectricalSettingsStatusChanges array when onApplyClick is called', (done) => {
     const mockElectricalSettings: ElectricalSettingsInformation = {
@@ -371,14 +377,14 @@ describe('BackendService', () => {
       applicationName: '',
       settingNameDuplicate: '',
     };
-    const mockResult = result;
-    jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
+    const mockResult = { result };
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
 
     service.onApplyClick(mockElectricalSettings).subscribe((statusChanges) => {
-      expect(statusChanges).toEqual(mockResult);
+      expect(statusChanges).toEqual(mockResult.result);
       done();
     });
-  }, 20000);
+  });
 
   it('should call sendRequest with correct parameters when onApplyPreferencesClick is called', () => {
     const mockElectricalSettings: ElectricalSettingsInformation = {
@@ -392,7 +398,7 @@ describe('BackendService', () => {
       nominalSize: false,
       menuInfo: [],
     };
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
     service.onApplyPreferencesClick(mockElectricalSettings);
 
     expect(spy).toHaveBeenCalled();
@@ -400,7 +406,7 @@ describe('BackendService', () => {
 
   it('should return an Observable of ElectricalSettingsReturnCodes when checkInvalidShortcutsOnOpening is called', (done) => {
     const mockResult = ElectricalSettingsReturnCodes.InvalidShortcutsOpening;
-    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockResult));
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(mockResult);
 
     service.checkInvalidShortcutsOnOpening().subscribe((code) => {
       expect(code).toEqual(mockResult);
@@ -412,27 +418,27 @@ describe('BackendService', () => {
 
   it('should return an array of ProjectRecords when getProjectsList is called', () => {
     const projectsMock: ProjectRecords[] = [{ id: '1', project_Name: 'test' }];
-    jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(projectsMock));
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(of(projectsMock));
 
     service.getProjectsList().subscribe((projects) => {
       expect(projects).toEqual(projectsMock);
     });
   });
 
-  it('should return a return code when addProject is called', async () => {
-    jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve(AddProjectReturnCodes.Success));
+  it('should return a return code when addProject is called', () => {
+    jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue(AddProjectReturnCodes.Success);
     const addProjectInfo: AddProjectInfo = {
       isRename: false,
       newProjectName: 'newProjectName',
       oldProjectName: '',
     };
 
-    const result = await firstValueFrom(service.addProject(addProjectInfo));
+    const result = service.addProject(addProjectInfo);
 
     expect(result).toEqual(AddProjectReturnCodes.Success);
   });
 
-  it('should send setRemoveDefaultFitting notification with the correct parameters', async () => {
+  it('should send setRemoveDefaultFitting notification with the correct parameters', () => {
     const menuItemProperties: MenuItemProperties = {
       systemName: 'system',
       categoryName: 'category',
@@ -440,47 +446,47 @@ describe('BackendService', () => {
     };
     const isDefault: boolean = true;
     const spy = jest
-      .spyOn(service.messageHandler, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(FittingDefaultReturnCodes.SetAsDefault));
+      .spyOn(service.messageHandler, 'sendRequest')
+      .mockReturnValue(FittingDefaultReturnCodes.SetAsDefault);
 
-    const result = await firstValueFrom(service.setRemoveDefaultFitting(menuItemProperties, isDefault));
+    const result = service.setRemoveDefaultFitting(menuItemProperties, isDefault);
 
     expect(spy).toHaveBeenCalledWith('SetRemoveDefaultFitting', [menuItemProperties, isDefault]);
     expect(result).toBe(FittingDefaultReturnCodes.SetAsDefault);
   });
 
-  it('should send enableDisableFitting notification with the correct parameters', async () => {
+  it('should send enableDisableFitting notification with the correct parameters', () => {
     const menuItemProperties: MenuItemProperties = {
       systemName: 'system',
       categoryName: 'category',
       itemName: 'item',
     };
     const spy = jest
-      .spyOn(service.messageHandler, 'sendRequestAsync')
-      .mockReturnValue(Promise.resolve(FittingEnableDisableReturnCodes.Enable));
+      .spyOn(service.messageHandler, 'sendRequest')
+      .mockReturnValue(FittingEnableDisableReturnCodes.Enable);
 
-    const result = await firstValueFrom(service.enableDisableFitting(menuItemProperties));
+    const result = service.enableDisableFitting(menuItemProperties);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.EnableDisableFitting, [menuItemProperties]);
     expect(result).toBe(FittingEnableDisableReturnCodes.Enable);
   });
 
-  it('should send deleteFitting notification with the correct parameters', async () => {
+  it('should send deleteFitting notification with the correct parameters', () => {
     const menuItemProperties: MenuItemProperties = {
       systemName: 'system',
       categoryName: 'category',
       itemName: 'item',
     };
-    const spy = jest.spyOn(service.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(DeleteItemReturnCodes.Success));
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest').mockReturnValue(DeleteItemReturnCodes.Success);
 
-    const result = await firstValueFrom(service.deleteItem(menuItemProperties));
+    const result = service.deleteItem(menuItemProperties);
 
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DeleteItem, [menuItemProperties]);
     expect(result).toBe(DeleteItemReturnCodes.Success);
   });
 
   it('should send request for onAddProjectClick', () => {
-    const spy = jest.spyOn(service.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
     const width: number = 123;
     const height: number = 123;
 
@@ -490,7 +496,7 @@ describe('BackendService', () => {
   });
 
   it('should send request for getVisibleInvisibleSystems', () => {
-    const spy = jest.spyOn(service.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
 
     service.getVisibleInvisibleSystems();
 
@@ -499,7 +505,7 @@ describe('BackendService', () => {
 
   it('should send request for onExportButtonClicked', () => {
     const selectedSystems = ['test', 'test1', 'test2'];
-    const spy = jest.spyOn(service.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(service.messageHandler, 'sendRequest');
 
     service.onExportButtonClicked(selectedSystems);
 

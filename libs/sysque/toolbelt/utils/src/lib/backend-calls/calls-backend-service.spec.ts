@@ -21,20 +21,20 @@ describe('CallsService', () => {
     });
 
     it('should send a request to close the window', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
-        service.onCloseWindow("testMethod");
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        service.OnCloseWindow("testMethod");
         expect(spy).toHaveBeenCalledWith('testMethod');
     });
 
     it('should send a request to resize window with new width and height', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
-        service.onWindowResize("testMethod", 100, 200);
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        service.OnWindowResize("testMethod", 100, 200);
         expect(spy).toHaveBeenCalledWith('testMethod', [200, 100]);
     });
 
     it('should send a request to resize window with new height', () => {
-        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
-        service.onWindowResize("testMethod", 100);
+        const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+        service.OnWindowResize("testMethod", 100);
         expect(spy).toHaveBeenCalledWith('testMethod', [100]);
     });
 });

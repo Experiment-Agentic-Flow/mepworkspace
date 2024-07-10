@@ -15,12 +15,12 @@
   "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
   "assemblyQuantityMessage": "La quantité ne peut pas être 0",
   "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
-  "duplicateButtonTooltip": "Dupliquer le article",
-  "DisabledDuplicateButtonTooltip": "Pour dupliquer un article, sélectionnez une ligne",
+  "duplicateButtonTooltip": "Dupliquer la sélection",
+  "DisabledDuplicateButtonTooltip": "Pour dupliquer la sélection, sélectionnez une ligne",
   "attachmentsButtonTooltip": "Pièces jointes",
   "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
-  "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
+  "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez d'abord une ligne",
   "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
@@ -28,7 +28,7 @@
   "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
   "editAssemblyButtonTooltip": "Modifier le assemblage",
-  "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez une ligne",
+  "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez d'abord une ligne",
   "typicalsButtonTooltip": "Ajouter de(s) article(s) à un type",
   "disabledTypicalsButtonTooltip": "Pour ajouter des articles à un nouveau type ou à un type existant, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
@@ -62,8 +62,6 @@
     "laborQuantity": "Unité de travail",
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher.",
-     "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
-    "noItemsDescription": "Allez dans l'onglet <b>Favoris</b>, <b>Assemblages</b>, <b>Bibliothèque</b> ou <b>Articles d'estimation</b> pour ajouter des articles.",
     "count": "Compte",
     "length": "Longueur",
     "workBreakdown": "Subdivision",
@@ -118,7 +116,7 @@
     "failedReplace": "Erreur lors du remplacement du ou des article(s)",
     "replaceCheckboxText": "Remplacer {{numberOfLineItems}} autre(s) article(s) identique(s) dans la liste d'articles",
     "replaceCustomItemsText": "{{numberOfLineItems}} élément(s) identique(s) dans la liste d'articles seront remplacés.",
-    "replaceFavoritesLuckinsError": "Échec du remplacement de l'élément par le favori sélectionné"
+    "replaceFavoritesLuckinsError":"Échec du remplacement de l'élément par le favori sélectionné"
   },
   "footer": {
     "nextSummary": "Suivant: Aperçu"

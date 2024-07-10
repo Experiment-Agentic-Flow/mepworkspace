@@ -1,32 +1,21 @@
-@import 'trimbleThemes/theme.scss';
-
-::ng-deep {
-  .job-hidden-overflow {
-    .dx-popup-content-scrollable {
-      overflow: unset;
-    }
-  }
-
-  #estimateProjects .ng-dropdown-panel .ng-dropdown-panel-items {
-    max-height: 100px;
-  }
-
-  .ng-dropdown-panel.ng-dropdown-panel {
-    z-index: 1501;
-  }
-
-  .dx-overlay-content {
+::ng-deep .job-hidden-overflow {
+  .dx-popup-content-scrollable {
     overflow: unset;
-  }
-
-  #estimatePopupContent .clear-button {
-    right: 25px;
-    top: 109px !important;
   }
 }
 
-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: $spacing-02;
+::ng-deep #estimateProjects .ng-dropdown-panel .ng-dropdown-panel-items {
+  max-height: 100px;
+}
+::ng-deep .ng-dropdown-panel.ng-dropdown-panel {
+  z-index: 1501;
+}
+
+::ng-deep .dx-overlay-content{
+  overflow: unset;
+}
+
+::ng-deep #estimatePopupContent .clear-button {
+  right: 25px;
+  top: 109px !important;
 }

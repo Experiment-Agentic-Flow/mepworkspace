@@ -11,7 +11,7 @@ import { DrawingsSheetTemplate } from '../../../models/estimate-export-sheet.mod
 describe('DrawingsWorksheet', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [HttpClientTestingModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -69,14 +69,14 @@ describe('DrawingsWorksheet', () => {
           return worksheet;
         },
       };
-      jest.spyOn(fakeWorkBook,"getWorksheet").mockReturnValue(worksheet);
+      spyOn(fakeWorkBook,"getWorksheet").and.returnValue(worksheet);
       const drawingList: Drawing[] = <any>[];
       const drawingsWorksheet = TestBed.inject(DrawingsWorksheet);
-      jest.spyOn(drawingsWorksheet, 'getDrawingData').mockReturnValue(drawingData);
+      spyOn(drawingsWorksheet, 'getDrawingData').and.returnValue(drawingData);
 
       drawingsWorksheet.export(fakeWorkBook, drawingList, null);
 
-      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('Drawings');
+      expect(fakeWorkBook.getWorksheet).toHaveBeenCalledWith('Drawings')
       expect(worksheet).toBeTruthy();
       expect(worksheet.getCell('A1').value).toEqual(drawingData.drawingName.translatedHeader);
       expect(worksheet.getCell('B1').value).toEqual(drawingData.uploadedDate.translatedHeader);

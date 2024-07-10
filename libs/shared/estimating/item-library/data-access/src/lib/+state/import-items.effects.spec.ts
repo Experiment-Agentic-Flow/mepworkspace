@@ -1,10 +1,10 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, ReplaySubject, of, throwError } from 'rxjs';
+import { EMPTY, ReplaySubject, of } from 'rxjs';
 import * as ImportItemsActions from './import-items.actions';
-import { signalrConnected, signalrError, signalrReconnecting } from 'ngrx-signalr-core';
+import { signalrConnected } from 'ngrx-signalr-core';
 import { ImportItemsService } from '../service/import-items.service';
 import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/item-library/tokens';
 import { ImportItemsEffects, ngrxSignalr } from './import-items.effects';
@@ -12,8 +12,6 @@ import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 import { BlockBlobClient } from '@azure/storage-blob';
 import { cold } from 'jest-marbles';
-import { UploadFile } from '../models/upload-file.model';
-import { delay } from 'rxjs/operators';
 
 describe('ImportItemsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -39,78 +37,49 @@ describe('ImportItemsEffects', () => {
     });
   });
 
-  const createSelectedFile = (partialFile: Partial<UploadFile> = {}) => {
-    return {
-      file: new File([''], 'filename'),
-      id: 'id-1',
-      progressValue: 0,
-      estimatedTimeRemaining: undefined,
-      uploadStartTime: new Date().getTime(),
-      importStatus: undefined,
-      hasError: false,
-      ...partialFile,
-    };
-  };
-
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('createSignalRHubOnImportStarted$', () => {
-    const selectedFile = createSelectedFile();
-    [ImportItemsActions.startImport({ file: selectedFile.file }), ImportItemsActions.retryImport].forEach((testAction) => {
-      it('should dispatch a createSignalRHub action when startImport action is recieved', () => {
-        jest.spyOn(ngrxSignalr, 'createSignalRHub');
-        const subject = TestBed.inject(ImportItemsEffects);
-        const emits = [];
-        const store = TestBed.inject(MockStore);
-        
-        store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-        subject.createSignalRHubOnImportStarted$.subscribe((result) => emits.push(result));
-
-        const expectedHubConnection = {
-          url: `${importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
-          hubName: importItemsSignalrBaseConfig.hubName,
-          automaticReconnect: true,
-        };
-
-        // Act
-        actions$.next(testAction);
-
-        // Assert
-        expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
+  describe('startImport$', () => {
+    it('startImport should dispatch a createSignalRHub action', () => {
+      jest.spyOn(ngrxSignalr, 'createSignalRHub');
+      const subject = TestBed.inject(ImportItemsEffects);
+      const emits = [];
+      const id = 'id';
+      const file = new File([''], 'filename');
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
       });
+      subject.startImport$.subscribe((result) => emits.push(result));
+
+      const expectedHubConnection = {
+        url: `${importItemsSignalrBaseConfig.url}?groupId=${id}`,
+        hubName: importItemsSignalrBaseConfig.hubName,
+        automaticReconnect: true,
+      };
+
+      // Act
+      actions$.next(ImportItemsActions.startImport({ file }));
+
+      // Assert
+      expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
     });
   });
 
-  describe('listenToImportEvents$', () => {
+  describe('listenToPricingUpdateEvents$', () => {
     [
       {
-        importStatus: undefined,
-        action: { type: 'NO_ACTION' },
-      },
-      {
-        importStatus: ImportItemsStatus.awaitingFileUpload,
-        action: ImportItemsActions.awaitingFileUpload(),
-      },
-      {
-        importStatus: ImportItemsStatus.fileUploadCompleted,
+        eventName: ImportItemsStatus.fileUploadCompleted,
         action: ImportItemsActions.fileUploadCompleted(),
       },
-      {
-        importStatus: ImportItemsStatus.fileExtractionInProgress,
-        action: ImportItemsActions.fileExtractionInProgress(),
-      },
-      {
-        importStatus: ImportItemsStatus.collectionExtracted,
-        action: ImportItemsActions.collectionExtracted(),
-      },
-      {
-        importStatus: ImportItemsStatus.fileExtractionCompleted,
-        action: ImportItemsActions.fileExtractionCompleted(),
-      },
     ].forEach((input) => {
-      it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
+      it(`should start hub, handle ${input.eventName} event`, () => {
         const hub = {
           hubName: importItemsSignalrBaseConfig.hubName,
           url: importItemsSignalrBaseConfig.url,
@@ -119,14 +88,14 @@ describe('ImportItemsEffects', () => {
           on: jest.fn(),
         };
         signalRHub.on.mockImplementation((eventName) => {
-          if (eventName === 'statusUpdated') {
-            return of(input.importStatus);
+          if (eventName === input.eventName) {
+            return of(input.action);
           }
           return EMPTY;
         });
         const switchMapHubToActionSpyOn = jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
         const subject = TestBed.inject(ImportItemsEffects);
-        subject.listenToImportEvents$.subscribe();
+        subject.listenToImportItemsEvents$.subscribe();
 
         actions$.next(ngrxSignalr.signalrHubUnstarted(hub));
         const emits = [];
@@ -139,145 +108,75 @@ describe('ImportItemsEffects', () => {
     });
   });
 
-  describe('importSignalRHubConnected$', () => {
-    it('should dispatch a hub connected action when a connection to the import signalr hub is made', () => {
+  describe('importItemsSignalRHubStarted$', () => {
+    it('should start importing file when import item signalr hub started', () => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id: 'id',
+        file: new File([''], 'filename'),
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
 
       const emits = [];
-      subject.importSignalRHubConnected$.subscribe((result) => emits.push(result));
+      subject.importItemsSignalRHubStarted$.subscribe((result) => emits.push(result));
 
       // Act
       actions$.next(
         signalrConnected({
-          url: `${importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+          url: `${importItemsSignalrBaseConfig.url}?groupId=id`,
         } as any)
       );
 
       // Assert
-      expect(emits[0]).toEqual(ImportItemsActions.importSignalRHubConnected());
+      expect(emits[0]).toEqual(ImportItemsActions.fileImportStarted());
     });
   });
 
-  describe('hubConnectionLost$', () => {
-    [signalrReconnecting, signalrError].forEach(testAction => {
-      it('should dispatch a hub connection lost action when connection to the import signalr hub is lost', () => {
-        const subject = TestBed.inject(ImportItemsEffects);
-        const store = TestBed.inject(MockStore);
-        const selectedFile = createSelectedFile();
-        store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-  
-        const emits = [];
-        subject.hubConnectionLost$.subscribe((result) => emits.push(result));
-        
-        const props = { hubName: importItemsSignalrBaseConfig.hubName } as any;
-        // Act
-        actions$.next(testAction(props));
-  
-        // Assert
-        expect(emits[0]).toEqual(ImportItemsActions.importHubConnectionLost());
-      });
-    });
-    
+  describe('fileImportStarted$', () => {
+    it('should start file import and return no action', () => {
+      const importItemsService = TestBed.inject(ImportItemsService);
+      jest.spyOn(importItemsService, 'startImport').mockReturnValue(of('url'));
 
-    it('should NOT dispatch a hub connection lost action when connection to the other signalr hub is lost', () => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const id = 'id';
+      const file = new File([''], 'filename');
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
 
       const emits = [];
-      subject.hubConnectionLost$.subscribe((result) => emits.push(result));
+      subject.fileImportStarted$.subscribe((result) => emits.push(result));
 
       // Act
-      actions$.next(
-        signalrError({
-          hubName: 'other hub'
-        } as any)
-      );
+      actions$.next(ImportItemsActions.fileImportStarted());
 
       // Assert
-      expect(emits.length).toEqual(0);
+      expect(importItemsService.startImport).toHaveBeenCalledWith(id);
+      expect(emits[0]).toEqual(ImportItemsActions.uploadFile({ url: 'url' }));
     });
   });
 
-  describe('startImport$', () => {
-    [ImportItemsActions.importSignalRHubConnected()].forEach((testTriggerAction) => {
-      it('should start file import and return no action', () => {
-        const importItemsService = TestBed.inject(ImportItemsService);
-        jest.spyOn(importItemsService, 'startImport').mockReturnValue(of('url'));
-
-        const subject = TestBed.inject(ImportItemsEffects);
-        const store = TestBed.inject(MockStore);
-        const selectedFile = createSelectedFile();
-        store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-
-        const emits = [];
-        subject.startImport$.subscribe((result) => emits.push(result));
-
-        // Act
-        actions$.next(testTriggerAction);
-
-        // Assert
-        expect(importItemsService.startImport).toHaveBeenCalledWith(selectedFile.id);
-        expect(emits[0]).toEqual(ImportItemsActions.startImportSuccess({ url: 'url' }));
-      });
-
-      it('should return a failure action when an error occurs while starting the import', () => {
-        const importItemsService = TestBed.inject(ImportItemsService);
-        jest.spyOn(importItemsService, 'startImport').mockImplementation(() => {
-          return throwError(() => new Error('error message'));
-        });
-
-        const subject = TestBed.inject(ImportItemsEffects);
-        const store = TestBed.inject(MockStore);
-        const selectedFile = createSelectedFile();
-        store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-
-        const emits = [];
-        subject.startImport$.subscribe((result) => emits.push(result));
-
-        // Act
-        actions$.next(testTriggerAction);
-
-        // Assert
-        expect(emits[0]).toEqual(ImportItemsActions.startImportFailed());
-      });
-
-      it('should return a failure action when starting the import times out', fakeAsync(() => {
-        const timeoutInMillis = 30000;
-
-        const importItemsService = TestBed.inject(ImportItemsService);
-        jest.spyOn(importItemsService, 'startImport').mockImplementation(() => {
-          return of('').pipe(delay(timeoutInMillis + 1));
-        });
-
-        const subject = TestBed.inject(ImportItemsEffects);
-        const store = TestBed.inject(MockStore);
-        const selectedFile = createSelectedFile();
-        store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-
-        const emits = [];
-        subject.startImport$.subscribe((result) => emits.push(result));
-
-        // Act
-        actions$.next(testTriggerAction);
-        tick(timeoutInMillis);
-
-        // Assert
-        expect(emits[0]).toEqual(ImportItemsActions.startImportFailed());
-      }));
-    });
-  });
-
-  describe('uploadFileWithProgress$', () => {
-    it('should start upload file to azure blob storage and emit progress change action', () => {
+  describe('uploadFile$', () => {
+    it('should start upload file to azure blob storage and return no action', () => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const id = 'id';
+      const file = new File([''], 'filename');
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
 
       const blockBlobClient = {
         uploadData: jest.fn().mockImplementation((_, options) => {
@@ -286,68 +185,39 @@ describe('ImportItemsEffects', () => {
       };
       (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
 
-      actions$ = cold('-a', { a: ImportItemsActions.startImportSuccess({ url: 'url' }) }) as any;
+      actions$ = cold('-a', { a: ImportItemsActions.uploadFile({ url: 'url' }) }) as any;
 
-      subject.uploadFileWithProgress$.subscribe(() => {
+      subject.uploadFile$.subscribe(() => {
         expect(blockBlobClient.uploadData).toHaveBeenCalled();
         expect(store.dispatch).toHaveBeenCalledWith(
           ImportItemsActions.fileUploadProgressChanged({
             loadedBytes: 10 * 1024 * 1024,
-            bytesTotal: selectedFile.file.size,
+            bytesTotal: file.size,
           })
         );
       });
     });
-
-    it('should emit a upload success action when the upload completes', () => {
-      const subject = TestBed.inject(ImportItemsEffects);
-      const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-
-      const blockBlobClient = {
-        uploadData: jest.fn().mockReturnValue(Promise.resolve())
-      };
-      (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
-
-      actions$ = cold('-a', { a: ImportItemsActions.startImportSuccess({ url: 'url' }) }) as any;
-
-      subject.uploadFileWithProgress$.subscribe((action) => {
-        expect(action).toEqual(ImportItemsActions.fileUploadSuccess());
-      });
-    });
-
-    it('should emit a upload failure action when the upload errors', () => {
-      const subject = TestBed.inject(ImportItemsEffects);
-      const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-
-      const blockBlobClient = {
-        uploadData: jest.fn().mockReturnValue(Promise.reject())
-      };
-      (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
-
-      actions$ = cold('-a', { a: ImportItemsActions.startImportSuccess({ url: 'url' }) }) as any;
-
-      subject.uploadFileWithProgress$.subscribe((action) => {
-        expect(action).toEqual(ImportItemsActions.fileUploadFailed());
-      });
-    });
   });
 
-  describe('stopSignalRHubOnFileUploadCancelled$', () => {
+  describe('fileUploadCancelled$', () => {
     it('fileUploadCancelled should dispatch a stopSignalRHub action', () => {
       jest.spyOn(ngrxSignalr, 'stopSignalRHub');
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const id = 'id';
+      const file = new File([''], 'filename');
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
       const emits = [];
-      subject.stopSignalRHubOnFileUploadCancelled$.subscribe((result) => emits.push(result));
+      subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
 
       const expectedHubConnection = {
-        url: `${importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+        url: `${importItemsSignalrBaseConfig.url}?groupId=${id}`,
         hubName: importItemsSignalrBaseConfig.hubName,
       };
 
@@ -362,11 +232,17 @@ describe('ImportItemsEffects', () => {
       jest.spyOn(ngrxSignalr, 'stopSignalRHub');
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
-
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const id = 'id';
+      const file = new File([''], 'filename');
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
       const emits = [];
-      subject.stopSignalRHubOnFileUploadCancelled$.subscribe((result) => emits.push(result));
+      subject.fileUploadCancelled$.subscribe((result) => emits.push(result));
 
       // Act
       actions$.next(ImportItemsActions.fileUploadCancelled());
@@ -376,18 +252,25 @@ describe('ImportItemsEffects', () => {
     });
   });
 
-  describe('stopSignalRHubOnFileImportCancelled$', () => {
+  describe('fileImportCancelled$', () => {
     it('fileImportCancelled should dispatch a stopSignalRHub action', () => {
       jest.spyOn(ngrxSignalr, 'stopSignalRHub');
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const id = 'id';
+      const file = new File([''], 'filename');
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
       const emits = [];
-      subject.stopSignalRHubOnFileImportCancelled$.subscribe((result) => emits.push(result));
+      subject.fileImportCancelled$.subscribe((result) => emits.push(result));
 
       const expectedHubConnection = {
-        url: `${importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+        url: `${importItemsSignalrBaseConfig.url}?groupId=${id}`,
         hubName: importItemsSignalrBaseConfig.hubName,
       };
 
@@ -402,10 +285,17 @@ describe('ImportItemsEffects', () => {
       jest.spyOn(ngrxSignalr, 'stopSignalRHub');
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
-      const selectedFile = createSelectedFile();
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+      const id = 'id';
+      const file = new File([''], 'filename');
+      store.overrideSelector(ImportItemsSelectors.getSelectedFile, {
+        id,
+        file,
+        progressValue: 0,
+        estimatedTimeRemaining: undefined,
+        uploadStartTime: new Date().getTime(),
+      });
       const emits = [];
-      subject.stopSignalRHubOnFileImportCancelled$.subscribe((result) => emits.push(result));
+      subject.fileImportCancelled$.subscribe((result) => emits.push(result));
 
       // Act
       actions$.next(ImportItemsActions.fileImportCancelled());

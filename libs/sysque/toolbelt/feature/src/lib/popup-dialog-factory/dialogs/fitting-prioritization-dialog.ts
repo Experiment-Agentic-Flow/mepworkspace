@@ -13,7 +13,7 @@ export class FittingPrioritizationDialog implements PopupDialog {
         sysquePopupConfig.component = FittingPrioritizationComponent;
         sysquePopupConfig.data = null;
         sysquePopupConfig.width = 450;
-        sysquePopupConfig.height = 712;
+        sysquePopupConfig.height = 762;
         sysquePopupConfig.componentTitle = GlobalConstants.FittingPrioritizationTitle;
     }
 }

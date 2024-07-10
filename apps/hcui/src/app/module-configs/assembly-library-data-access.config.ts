@@ -3,4 +3,5 @@ import { AssemblyLibraryDataAccessConfig } from '@hcworkspace/shared/content/pro
 
 export const assemblyLibraryDataAccessConfig: AssemblyLibraryDataAccessConfig = {
   assemblyServiceURI: environment.assembliesURI,
+  assetServiceURI: environment.assetsURI,
 };

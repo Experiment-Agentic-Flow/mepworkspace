@@ -2,29 +2,28 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Injectable } from '@angular/core';
-import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { Observable, from } from 'rxjs';
+import { Injectable } from "@angular/core";
+import { DotNetRequestMessageService } from "@mep/web-browser-bridge";
+import { of } from "rxjs";
 
 @Injectable({
-  providedIn: 'root',
+    providedIn: 'root',
 })
 export class CallsService {
-  constructor(private messageHandler: DotNetRequestMessageService) {}
 
-  public onCloseWindow(nameOfWindowMethod: string): Observable<boolean> {
-    const result = from<Promise<boolean>>(this.messageHandler.sendRequestAsync(nameOfWindowMethod));
-    return result;
-  }
+constructor(private messageHandler: DotNetRequestMessageService) {}
+    
+OnCloseWindow(nameOfWindowMethod: string) {
+    const result = this.messageHandler.sendRequest(nameOfWindowMethod);
+    return of(result as boolean);
+}
 
-  public onWindowResize(nameOfWindowMethod: string, height: number, width?: number): Observable<boolean> {
+OnWindowResize(nameOfWindowMethod: string, height: number, width?: number) {
     let result;
-    if (width === undefined) {
-      result = from<Promise<boolean>>(this.messageHandler.sendRequestAsync(nameOfWindowMethod, [height]));
-    } else {
-      result = from<Promise<boolean>>(this.messageHandler.sendRequestAsync(nameOfWindowMethod, [width, height]));
+    if(width === undefined){
+        result = this.messageHandler.sendRequest(nameOfWindowMethod, [height]);
     }
-
-    return result;
-  }
+    result = this.messageHandler.sendRequest(nameOfWindowMethod, [width, height]);
+    return of(result as boolean);   
+}
 }
