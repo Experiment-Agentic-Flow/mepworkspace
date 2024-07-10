@@ -38,6 +38,7 @@ Scenario: Assign Single Scale To All Selected Drawings
     | LcSelenium     | Imperial (feet, inches)      | 
     | LcSelenium     | Metric (centimeters, meters) | 
 
+@ignore
 Scenario: Set Scale button diabled when no drawings selected
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job

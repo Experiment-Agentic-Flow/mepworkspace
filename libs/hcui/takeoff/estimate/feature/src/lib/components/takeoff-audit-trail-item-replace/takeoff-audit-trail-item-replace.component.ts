@@ -39,8 +39,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
-  isSaveEditedAssembliesEnabled: boolean;
-  isFavoritesNewUXEnabled: boolean;
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
@@ -90,14 +88,6 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
         filter((numberOfLineItems) => numberOfLineItems > 0)
       );
 
-    this.stateService.featureSaveEditedAssembly$
-      .pipe(take(1))
-      .subscribe((feature) => (this.isSaveEditedAssembliesEnabled = feature));
-
-    this.stateService.isFavoritesNewUXEnabled$
-      .pipe(take(1))
-      .subscribe((isEnabled) => (this.isFavoritesNewUXEnabled = isEnabled));
-
     this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
       this.itemToReplace = lineItem;
       this.isReplaceOnCustomItem = true;
@@ -138,15 +128,9 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
       let itemId: string;
       let catalog: Catalog;
       if (selectedItemEvent.providerKey === this.FAVORITES_PROVIDER_KEY) {
-        if (this.isFavoritesNewUXEnabled) {
-          const { source, sourceIdentifier } = selectedItemEvent.data as any;
-          itemId = sourceIdentifier;
-          catalog = source as Catalog;
-        } else {
-          const { source, sourceId } = selectedItemEvent.data as any;
-          itemId = sourceId;
-          catalog = source as Catalog;
-        }
+        const { source, sourceIdentifier } = selectedItemEvent.data as any;
+        itemId = sourceIdentifier;
+        catalog = source as Catalog;
       } else {
         itemId = selectedItemEvent.data.id;
         catalog = selectedItemEvent.providerKey as Catalog;

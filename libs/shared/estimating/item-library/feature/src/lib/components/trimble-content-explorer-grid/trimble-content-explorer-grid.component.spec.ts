@@ -6,14 +6,32 @@ import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerGridComponent>;
+  let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
+  let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(async () => {
+    trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
+      getColumns(): any {
+        return [{ caption: 'caption', dataField: 'dataField' }];
+      },
+    });
+    trimbleContentExplorerGridColumnDefinition.discountMultiplier = { dataField: 'discountMultiplier' };
+    trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
+    trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
+    trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
+    applicationSettingsApi = MockService(ApplicationSettingsApi);
+    applicationSettingsApi.region = signal('US' as Region);
+
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
       imports: [
@@ -23,14 +41,19 @@ describe('TrimbleContentExplorerGridComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        FormsModule
+        FormsModule,
       ],
-      providers: [
-        { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
+      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' }, {
+        provide: ApplicationSettingsApi, useValue: applicationSettingsApi
+      }
       ],
-    }).compileComponents();
+    })
+      .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {
+        useValue: trimbleContentExplorerGridColumnDefinition,
+      })
+      .compileComponents();
 
     fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
     component = fixture.componentInstance;
@@ -97,16 +120,12 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(grid.gridOptions.hoverStateEnabled).toBeTruthy();
     });
 
-    it('should not show column lines', () => {
-      expect(grid.gridOptions.showColumnLines).toBeFalsy();
-    });
-
     it('should not wrap word of grid results', () => {
       expect(grid.gridOptions.wordWrapEnabled).toBeFalsy();
     });
 
-    it('should not allow grid to edit the results', () => {
-      expect(grid.gridOptions.editing.allowUpdating).toBeFalsy();
+    it('should allow to edit grid cell', () => {
+      expect(grid.gridOptions.editing.mode).toEqual('cell');
     });
 
     it('should not show grid load panel', () => {
@@ -277,6 +296,128 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       expect(grid.gridOptions.allowColumnReordering).toBeTruthy();
     });
+
+    it('should add TrimbleContentExplorerGrid columns in the right order', () => {
+      const expectedColumns = [
+        { dataField: 'color' },
+        { dataField: 'unitPrice' },
+        { dataField: 'discountMultiplier' },
+        { dataField: 'netPrice' },
+        { dataField: 'laborHours' },
+        { dataField: 'customLabor' },
+        { dataField: 'priceQuantity' },
+        { dataField: 'laborUnit' },
+      ];
+      const columns = [
+        { dataField: 'color' },
+        { dataField: 'unitPrice' },
+        { dataField: 'laborHours' },
+        { dataField: 'priceQuantity' },
+      ];
+      const trimbleContentExplorerGridColumns = [
+        { dataField: 'discountMultiplier' },
+        { dataField: 'netPrice' },
+        { dataField: 'customLabor' },
+        { dataField: 'laborUnit' },
+      ];
+      const spy = jest
+        .spyOn(trimbleContentExplorerGridColumnDefinition, 'getColumns')
+        .mockReturnValue(trimbleContentExplorerGridColumns);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: columns,
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.columns.forEach((column, index) => {
+        expect(column.dataField).toEqual(expectedColumns[index].dataField);
+      });
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should not add a TrimbleContentExplorerGrid column if the index of the previous column is not found', () => {
+      const expectedColumns = [
+        { dataField: 'color' },
+        { dataField: 'laborHours' },
+        { dataField: 'customLabor' },
+        { dataField: 'priceQuantity' },
+        { dataField: 'laborUnit' },
+      ];
+      const columns = [{ dataField: 'color' }, { dataField: 'laborHours' }, { dataField: 'priceQuantity' }];
+      const trimbleContentExplorerGridColumns = [
+        { dataField: 'discountMultiplier' },
+        { dataField: 'netPrice' },
+        { dataField: 'customLabor' },
+        { dataField: 'laborUnit' },
+      ];
+      const spy = jest
+        .spyOn(trimbleContentExplorerGridColumnDefinition, 'getColumns')
+        .mockReturnValue(trimbleContentExplorerGridColumns);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: columns,
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.columns.forEach((column, index) => {
+        expect(column.dataField).toEqual(expectedColumns[index].dataField);
+      });
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should not add anything if no TrimbleContentExplorerGrid column to be inserted is found', () => {
+      const expectedColumns = [
+        { dataField: 'color' },
+        { dataField: 'unitPrice' },
+        { dataField: 'discountMultiplier' },
+        { dataField: 'netPrice' },
+        { dataField: 'laborHours' },
+        { dataField: 'priceQuantity' },
+        { dataField: 'laborUnit' },
+      ];
+      const columns = [
+        { dataField: 'color' },
+        { dataField: 'unitPrice' },
+        { dataField: 'laborHours' },
+        { dataField: 'priceQuantity' },
+      ];
+      const trimbleContentExplorerGridColumns = [
+        { dataField: 'discountMultiplier' },
+        { dataField: 'netPrice' },
+        { dataField: 'laborUnit' },
+      ];
+      const spy = jest
+        .spyOn(trimbleContentExplorerGridColumnDefinition, 'getColumns')
+        .mockReturnValue(trimbleContentExplorerGridColumns);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: columns,
+        }),
+      };
+      component.showBeginYourSearchImage = false;
+      fixture.detectChanges();
+
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      grid.gridOptions.columns.forEach((column, index) => {
+        expect(column.dataField).toEqual(expectedColumns[index].dataField);
+      });
+      expect(spy).toHaveBeenCalled();
+    });
   });
 
   describe('onContentReady', () => {
@@ -350,16 +491,9 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
-      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance;
-      component.showBeginYourSearchImage = false;
-      component.pageSize = 1;
-      component.config = {
-        gridOptions: createGridOptions({
-          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-        }),
-      };
-      fixture.detectChanges();
+
+      applicationSettingsApi.region = signal('US' as Region);
+
       component.resultsGrid = {
         dxGrid: {
           pager: {
@@ -384,6 +518,28 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, fakeAsync(() => {
+
+        applicationSettingsApi.region = signal(testCase.region as Region);
+
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+
+        fixture.detectChanges();
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+
+      }))
+    });
   });
 });
-

@@ -17,7 +17,7 @@ import {
   selectSystemType,
   selectDockableWireSpecList,
 } from '../tool-belt.selector';
-import { Observable } from 'rxjs';
+import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
@@ -39,7 +39,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
-import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info';
+import { TooltipItemInfo } from '../../../../../utils/src/lib/common-helper/tooltip-item-info/tooltip-item-info';
 import { PanelDetails } from '../../models/panel-detail';
 import { BooleanObject } from '../../models/boolean-object';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
@@ -89,11 +89,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     this.store.dispatch(InitializePanelList());
   }
 
-  public checkPanelType(systemName: string): void {
+  public selectPanelType(systemName: string): Observable<BooleanObject> {
     this.store.dispatch(checkPanelSystem({ systemName: systemName }));
-  }
-
-  public selectPanelType(): Observable<BooleanObject> {
     return this.store.select(selectSystemType);
   }
 
@@ -166,18 +163,20 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public getFittings(systemName: string, categoryName: string): Item[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
-      systemName,
-      categoryName,
-    ]);
+  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
+    return from<Promise<Item[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+        systemName,
+        categoryName,
+      ])
+    );
   }
 
-  public downloadUnreferencedFamilies(systemName: string): boolean {
+  public downloadUnreferencedFamilies(systemName: string): Observable<boolean> {
     return this.backendService.downloadUnreferencedFamilies(systemName);
   }
 
-  public checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes {
+  public checkIfUnreferencedFamilies(systemName: string): Observable<DownloadFamiliesReturnCodes> {
     return this.backendService.checkIfUnreferencedFamilies(systemName);
   }
 
@@ -186,17 +185,19 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.ApplyPanelDataLogic, [
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ApplyPanelDataLogic, [
       panelData,
       isWireFillSpec,
     ]);
   }
 
   public executePasteItemsAction(replaceItems: PastedItemsInfo[]): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.LogicToExecuteForPasteItems, [replaceItems]);
   }
 
-  public checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[] {
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.CheckForDuplicateItems, [items]);
+  public checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]> {
+    return from<Promise<PastedItemsInfo[]>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.CheckForDuplicateItems, [items])
+    );
   }
 }

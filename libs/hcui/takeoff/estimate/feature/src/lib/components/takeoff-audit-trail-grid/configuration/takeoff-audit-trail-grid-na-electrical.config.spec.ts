@@ -18,7 +18,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
       isAutomaticFittingsEnabled$: of(true),
-      featureDevEditAssemblyAfterTO$: of(true),
     };
 
     const columnDefinitionsStub = {
@@ -112,7 +111,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     });
   });
 
-  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical when Edit after assembly is enabled', () => {
+  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical', () => {
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
         key: Catalog.Assemblies,
@@ -153,54 +152,6 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
     ];
 
     const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
-    config.isEditAssemblyAfterTOEnabled = true;
-    const result = config.getSourceFilterValues();
-
-    expect(result).toEqual(expectedSourceFilterValues);
-  });
-
-  it('should provide the right source filter values to TakeoffAuditTrail grid for NA Electrical  when Edit after assembly is not enabled', () => {
-    const expectedSourceFilterValues: CatalogTranslated[] = [
-      {
-        key: Catalog.Assemblies,
-        translation: 'source.Assemblies'
-      },
-      {
-        key: Catalog.Custom,
-        translation: 'source.Custom',
-      },
-      {
-        key: Catalog.ItemLibrary,
-        translation: 'source.ItemLibrary',
-      },
-      {
-        key: Catalog.TopazNaElectrical,
-        translation: 'source.TopazNaElectrical',
-      },
-      {
-        key: Catalog.CustomAssembly,
-        translation: 'source.CustomAssembly',
-      },
-      {
-        key: Catalog.AssemblyLibrary,
-        translation: 'source.AssemblyLibrary',
-      },
-      {
-        key: Catalog.UpcCode,
-        translation: 'source.UPCCODE',
-      },
-      {
-        key: Catalog.EstimateAssembly,
-        translation: 'source.EstimateAssembly',
-      },
-      {
-        key: Catalog.TopazComponent,
-        translation: 'source.TopazComponent',
-      },
-    ];
-
-    const config = TestBed.inject(TakeoffAuditTrailGridNaElectricalConfig);
-    config.isEditAssemblyAfterTOEnabled = false;
     const result = config.getSourceFilterValues();
 
     expect(result).toEqual(expectedSourceFilterValues);

@@ -1,14 +1,32 @@
 import { Observable, throwError } from "rxjs";
-import { NumberOptions, Phase, SelectionOption, SystemEarthing, CorePhase } from './common.models';
+import { ElectricalConnectionType, NumberOptions, SelectionOption, SystemEarthing } from './common.models';
+
+
+  /**
+ * Determines the Phase count of the ConnectionType
+ * @param connectionType
+ * @returns 1 for AcSinglePhaseNeutral and 3 for others.
+ */
+export const phaseCountFromConnectionType = (connectionType: ElectricalConnectionType): number => {
+  switch (connectionType) {
+    case ElectricalConnectionType.AcThreePhase:
+    case ElectricalConnectionType.AcThreePhaseNeutral:
+      return 3;
+    case ElectricalConnectionType.AcSinglePhaseNeutral:
+      return 1;
+
+  }
+};
 
 /**
- * Determines if the phase is of type three phase.
- * @param phase
+ * Determines if the ConnectionType is of type three phase.
+ * @param connectionType
  * @returns true if phase is of type three phase.
  */
-export const isThreePhase = (phase: Phase): boolean => {
-    return Phase[phase] === "Three";
-  };
+export const isConnectionType3Phase = (connectionType: ElectricalConnectionType): boolean => {
+  return phaseCountFromConnectionType(connectionType) == 3;
+};
+
 
 /**
  * Determines if the system earthing is of type TN.
@@ -228,24 +246,3 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
   //console.log("getSelectionOptionValue-> value: " + value);
   return value;
 }
-
-/**
- * Converts a CorePhase enum value to its corresponding string representation.
- * @param phase The CorePhase enum value.
- * @returns The string representation of the CorePhase.
- */
-export const phaseToString = (phase: CorePhase): string => {
-  switch (phase) {
-    case CorePhase.L1:
-        return "L1";
-    case CorePhase.L2:
-        return "L2";
-    case CorePhase.L3:
-        return "L3";
-    case CorePhase.L123:
-        return "L123";
-    default:
-        return "L123";
-  }
-}
-

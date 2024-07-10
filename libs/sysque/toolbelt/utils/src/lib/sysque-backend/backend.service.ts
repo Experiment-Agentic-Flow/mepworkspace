@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { GlobalConstants, dialogMap } from '../../../../feature/src/lib/constants/global-constants';
-import { Observable, of } from 'rxjs';
+import { Observable, from, of, take } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
 import {
@@ -14,9 +14,9 @@ import {
 } from '../file-folder.utils';
 import { FittingTreeView } from 'libs/sysque/toolbelt/feature/src/lib/models/fitting-tree-view-vm';
 import { DownloadFamiliesReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/download-families-return-codes';
-import { ElectricalSettingsInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
-import { ElectricalSettingsStatusChanges } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
-import { ElectricalSettingsShortcuts } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
+import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-information';
+import { ElectricalSettingsStatusResult } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return';
+import { ElectricalSettingsObject } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-shortcuts';
 import { ElectricalSettingsReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/electrical-settings-return-codes';
 import { MenuItemProperties } from '../../../../feature/src/lib/models/menu-item-properties';
 import { FittingDefaultReturnCodes } from '../../../../feature/src/lib/models/fitting-default-return-codes';
@@ -39,221 +39,188 @@ export class BackendService {
 
   constructor(public messageHandler: DotNetRequestMessageService) {}
 
-  public sendPopupRouting(route: string, width: number, height: number) {
+  public sendPopupRouting(route: string, width: number, height: number): void {
     const values = Array.from(dialogMap.values());
     const keys = Array.from(dialogMap.keys());
     if (values.filter((v) => v === route).length > 0) {
       const routingKey = keys.find((key) => dialogMap.get(key) === route);
       this.popupRoutingValue = `dialog/${routingKey}`;
-      this.messageHandler.sendRequest(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]);
+      from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnToolBeltItemClick, [this.popupRoutingValue, width, height]));
     }
-    return of('OK');
   }
 
-  public onAddProjectClick(width: number, height: number): void {
-    this.messageHandler.sendRequest(GlobalConstants.OnAddProjectClick, [width, height]);
+  public onAddProjectClick(width: number, height: number): Observable<void> {
+   return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnAddProjectClick, [width, height]));
   }
 
-  public onSystemManagerItemClick(route: string, width: number, height: number): void {
-    this.messageHandler.sendRequest(GlobalConstants.OnSystemManagerItemClick, [route, width, height]);
+  public onSystemManagerItemClick(route: string, width: number, height: number): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height]));
   }
 
   public getDisplayUnits(): Observable<DisplayUnit> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME) as DisplayUnit;
-    return of(result);
+    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME));
   }
 
-  public onCloseWindow() {
-    this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
+  public changeDialogHeight(height: number): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height]));
   }
 
-  public sendClosePopupAction() {
-    this.messageHandler.sendRequest(GlobalConstants.OnClosePopupAction);
-    return of('OK');
+  public onCloseWindow(): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
+  }
+
+  public sendClosePopupAction(): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnClosePopupAction));
   }
 
   public getCurateGroups() {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetCurateGroups);
-    return of(result);
+    return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCurateGroups));
   }
 
   public getInstallTypes() {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetInstallTypes);
-    return of(result);
+    return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetInstallTypes));
   }
 
   public getManufacturers() {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetManufacturers);
-    return of(result);
+    return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetManufacturers));
   }
 
   public getProductTypes() {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetProductTypes);
-    return of(result);
+    return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProductTypes));
   }
 
   public getSubProductTypes() {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetSubProductTypes);
-    return of(result);
+    return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetSubProductTypes));
   }
 
   public getMaterialTypes() {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetMaterialTypes);
-    return of(result);
+    return from<Promise<unknown>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetMaterialTypes));
   }
 
   public selectionExists(): Observable<boolean> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.SelectionExists);
-    return of(result as boolean);
+    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.SelectionExists));
   }
 
   public getConfigurationLocation(): Observable<string> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetConfigurationLocation);
-    return of(result as string);
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetConfigurationLocation));
   }
 
   public getTreeViewRootDirectory(): Observable<FittingTreeView[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetTreeViewRootDirectory);
-    return of(convertFileForlderItemsToTreeViewItems(result as FileOrFolder[]));
+    const result = from<Promise<FileOrFolder[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetTreeViewRootDirectory));
+    return convertFileForlderItemsToTreeViewItems(result);
   }
 
   public updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateNodeOnExpansionChanged, [
+    let response: FileOrFolder = new FileOrFolder;
+    const result = from<Promise<FileOrFolder>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
       convertTreeViewItemToFileOrFolder(treeViewItem),
-    ]);
-    return of(convertFileOrFolderItemToTreeView(result as FileOrFolder));
+    ]));
+    result.pipe(take(1)).subscribe((value) => {
+      response = value;
+    })
+    return of(convertFileOrFolderItemToTreeView(response));
   }
 
-  public checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.CheckMissingFamilies);
-    return result as DownloadFamiliesReturnCodes;
+  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
+    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckMissingFamilies));
   }
 
-  public downloadMissingFamilies(): boolean {
-    const result = this.messageHandler.sendRequest(GlobalConstants.DownloadMissingFamilies);
-    return result as boolean;
+  public downloadMissingFamilies(): Observable<boolean> {
+    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadMissingFamilies));
   }
 
-  public checkIfUnreferencedFamilies(system: string): DownloadFamiliesReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.CheckUnreferencedFamilies, [system]);
-    return result as DownloadFamiliesReturnCodes;
+  public checkIfUnreferencedFamilies(system: string): Observable<DownloadFamiliesReturnCodes> {
+    return from<Promise<DownloadFamiliesReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckUnreferencedFamilies, [system]));
   }
 
-  public downloadUnreferencedFamilies(system: string): boolean {
-    const result = this.messageHandler.sendRequest(GlobalConstants.DownloadUnreferencedFamilies, [system]);
-    return result as boolean;
+  public downloadUnreferencedFamilies(system: string): Observable<boolean> {
+    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadUnreferencedFamilies, [system]));
   }
 
   // Apply ID
-  public changeDialogDimensions(width: number, height: number) {
-    this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [width, height]);
-    return of('OK');
+  public changeDialogDimensions(width: number, height: number): void {
+    this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [width, height]);
   }
 
   public validateSelection(): Observable<any> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.ValidateSelection);
-    return of(result as any);
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.ValidateSelection));
   }
 
-  public applyButtonClick(id: string): Observable<any> {
-    this.messageHandler.sendRequest(GlobalConstants.OnApplyButtonClick, [id]);
-    return of('OK');
+  public applyButtonClick(id: string): void {
+    this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyButtonClick, [id]);
   }
 
   // Import schedule
-  public changeDialogHeight(height: number) {
-    this.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
-    return of('OK');
+  public browseClick(): Observable<string> {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnBrowseClick));
   }
 
-  public changeHeightAndWidth(height: number, width: number): void {
-    this.messageHandler.sendRequest(GlobalConstants.ChangeHeightAndWidth, [height, width]);
-  }
-
-  public browseClick(): Observable<any> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.OnBrowseClick);
-    return of(result as string);
-  }
-
-  public importScheduleClick(scheduleName: string): Observable<any> {
-    this.messageHandler.sendRequest(GlobalConstants.OnImportClick, [scheduleName]);
-    return of('OK');
+  public importScheduleClick(scheduleName: string): void {
+    this.messageHandler.sendRequestAsync(GlobalConstants.OnImportClick, [scheduleName]);
   }
 
   // Electrical settings
-  public getElectricalSystemsInformation(): Observable<ElectricalSettingsInformation> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.LoadSystem);
-    return of(result.result as ElectricalSettingsInformation);
+  public getElectricalSystemsInformation(): Observable<ElectricalSettingsObjectInformation> {
+    const result = from<Promise<ElectricalSettingsObjectInformation>>(this.messageHandler.sendRequestAsync(GlobalConstants.LoadSystem));
+    return result;
   }
 
-  public getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsShortcuts> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.LoadSystemModifiersKeys);
-    return of(result.result as ElectricalSettingsShortcuts);
+  public getElectricalShortcutsModifiersInformation(): Observable<ElectricalSettingsObject> {
+    return from<Promise<ElectricalSettingsObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.LoadSystemModifiersKeys));
   }
 
   public onApplyClick(
     electricalSettings: ElectricalSettingsInformation
-  ): Observable<ElectricalSettingsStatusChanges[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.OnApplyShortcutsClick, [electricalSettings]);
-    return of(result.result as ElectricalSettingsStatusChanges[]);
+  ): Observable<ElectricalSettingsStatusResult> {
+    return from<Promise<ElectricalSettingsStatusResult>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyShortcutsClick, [electricalSettings]));
   }
 
   public onApplyPreferencesClick(electricalSettings: ElectricalSettingsInformation): void {
-    this.messageHandler.sendRequest(GlobalConstants.OnApplyPreferencesClick, [electricalSettings]);
+    this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyPreferencesClick, [electricalSettings]);
   }
 
   public checkInvalidShortcutsOnOpening(): Observable<ElectricalSettingsReturnCodes> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.CheckInvalidShortcuts);
-    return of(result as ElectricalSettingsReturnCodes);
+    return from<Promise<ElectricalSettingsReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckInvalidShortcuts));
   }
 
   public getProjectsList(): Observable<ProjectRecords[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectsList);
-    return of(result as ProjectRecords[]);
+    return from<Promise<ProjectRecords[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProjectsList));
   }
 
-  public addProject(addProjectInfo: AddProjectInfo): AddProjectReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.AddProject, [addProjectInfo]);
-    return result as AddProjectReturnCodes;
+  public addProject(addProjectInfo: AddProjectInfo): Observable<AddProjectReturnCodes> {
+    return from<Promise<AddProjectReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.AddProject, [addProjectInfo]));
   }
 
   // Right click menu logic
-  public downloadFitting(itemId: string): boolean {
-    const result = this.messageHandler.sendRequest(GlobalConstants.DownloadFitting, [itemId]);
-    return result as boolean;
+  public downloadFitting(itemId: string): Observable<boolean> {
+    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync(GlobalConstants.DownloadFitting, [itemId]));
   }
 
-  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.SetRemoveDefaultFitting, [
+  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Observable<FittingDefaultReturnCodes> {
+    return from<Promise<FittingDefaultReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.SetRemoveDefaultFitting, [
       menuItemFitting,
       isDefault,
-    ]);
-    return result as FittingDefaultReturnCodes;
+    ]));
   }
 
-  public enableDisableFitting(menuItemFitting: MenuItemProperties): FittingEnableDisableReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.EnableDisableFitting, [menuItemFitting]);
-    return result as FittingEnableDisableReturnCodes;
+  public enableDisableFitting(menuItemFitting: MenuItemProperties): Observable<FittingEnableDisableReturnCodes> {
+    return from<Promise<FittingEnableDisableReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.EnableDisableFitting, [menuItemFitting]));
   }
 
-  public deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes {
-    const result = this.messageHandler.sendRequest(GlobalConstants.DeleteItem, [menuItemProperties]);
-    return result as DeleteItemReturnCodes;
+  public deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes> {
+    return from<Promise<DeleteItemReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.DeleteItem, [menuItemProperties]));
   }
 
   // System Manager
   public getVisibleInvisibleSystems(): Observable<SystemInfo[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetVisibleInvisibleSystems);
-    return of(result as SystemInfo[]);
+    return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetVisibleInvisibleSystems));
   }
 
   public onExportButtonClicked(selectedSystems: string[]): Observable<SystemManagerExportReturnCodes> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.OnExportButtonClicked, [selectedSystems]);
-    return of(result as SystemManagerExportReturnCodes);
+    return from<Promise<SystemManagerExportReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnExportButtonClicked, [selectedSystems]));
   }
 
   public readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.ReadParametersFromDocument, [selectedCategory]);
-    return of(result);
+    return from<Promise<Param[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.ReadParametersFromDocument, [selectedCategory]));
   }
 }

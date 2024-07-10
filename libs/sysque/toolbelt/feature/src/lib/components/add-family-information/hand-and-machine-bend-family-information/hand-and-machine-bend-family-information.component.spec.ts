@@ -5,7 +5,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { IFamilyInformationItem } from '../add-family-information-types';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { HandAndMachineBendFamilyInformation } from './hand-and-machine-bend-family-information.component';
@@ -76,7 +75,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     length: '',
     serviceTypes: [],
     supportDiscipline: ''
-  } as IFamilyInformationItem;
+  };
 
   const response = {
     Data: {
@@ -140,6 +139,7 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
+    // Arrange
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
       Data: {
         ServiceTypes: [],
@@ -159,82 +159,131 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
       ReturnCode: 1,
       DialogType: 0
     });
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value1', label: GlobalConstants.CONDUIT_NAME_LABEL });
+
+    // Assert
     expect(component.item.name).toEqual('value1');
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value2', label: GlobalConstants.ITEM_TYPE_LABEL });
+
+    // Assert
     expect(component.item.partType).toEqual('value2');
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value3', label: GlobalConstants.MANUFACTURER_LABEL });
+
+    // Assert
     expect(component.item.manufacturer).toEqual('value3');
   });
 
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value4', label: GlobalConstants.ID_LABEL });
+
+    // Assert
     expect(component.item.id).toEqual('value4');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
+    // Act
     component.item.connectors = 'test x test'
     component.onConnectorValueChanged({ value: 'value', label: 'C2' });
+
+    // Assert
     expect(component.item.connectors).toEqual('test x value');
   });
 
   it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+    // Act
     component.onAlertCloseButtonClick();
+
+    // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
+    // Act
     component.onTypeDescriptionValueChanged('value');
+
+    // Assert
     expect(component.item.descriptionType).toEqual('value');
   });
 
   it('should call onInstanceDescriptionValueChanged when onInstanceValueChanged is called', () => {
+    // Act
     component.onInstanceDescriptionValueChanged('value');
+
+    // Assert
     expect(component.item.descriptionInstance).toEqual('value');
   });
 
   it('should update sizeRange on onSizeRangeSelectedItems', () => {
+    // Arrange
     const sizeRangeItems = [{ id: 1, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }];
     component.dataGrid.sizeRangeItems = sizeRangeItems;
+
     jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeVMToHandAndMachineBendString').mockReturnValue({ sizeRange: '1,1', bendRadius: '2,2', leadLength: '3,3', leadOutLength: '4,4', takeUp: '4,4' });
+    
+    // Act
     component.onSizeRangeSelectedItems([{ id: 1 }]);
+
+    // Assert
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }]);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
+
+    // Act
     component.doneClick();
+
+    // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent('storage', {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
     expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
   });
 
   it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent('storage', {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);

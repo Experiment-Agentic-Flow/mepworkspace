@@ -3,7 +3,6 @@
  */
 
 import {
-  AfterViewInit,
   Component,
   EventEmitter,
   Inject,
@@ -14,9 +13,10 @@ import {
   ViewChild,
   ViewChildren,
   ChangeDetectorRef,
+  OnDestroy,
 } from '@angular/core';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, of, take, takeUntil } from 'rxjs';
+import { Observable, Subject, of, switchMap, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -40,7 +40,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   templateUrl: './manage-mode-dest-panel-frame.component.html',
   styleUrls: ['./manage-mode-dest-panel-frame.component.scss'],
 })
-export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit {
+export class ManageModeDestPanelFrameComponent implements OnInit, OnDestroy {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
   @Input() key: string;
@@ -49,7 +49,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   @Output() showDuplicateError: EventEmitter<PastedItemsInfo[]> = new EventEmitter<PastedItemsInfo[]>();
   public sourceState: SysqueElectricalState = new SysqueElectricalState();
   public categoryList$: Observable<TabDescription[]>;
-  public fittingsList$: Observable<Item[]>;
+  public fittingList$: Observable<Item[]>;
   public systemInfo$: Observable<SystemInfo[]>;
   public state: SysqueElectricalState = new SysqueElectricalState();
   public system: string = '';
@@ -60,7 +60,7 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   ];
   public isContextMenuVisible: boolean = this.system != '';
   public destinationMenuItems: any[] = [{ text: 'Paste' }];
-  public fittingsList: Item[];
+  public fittingList: Item[];
   public tooltipItems: TooltipItem[] = [];
   public defaultCategory: string;
   public stateSystemInfo$: Observable<SystemInfo[]>;
@@ -83,46 +83,36 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     public copyPasteService: SysQueCopyPasteService
   ) {}
 
-  public ngAfterViewInit(): void {
-    this.state = this.facade.getManageModeDestinationState();
-    this.system = this.state.selectedSystem;
-    this.state.selectedSystem = undefined;
-    this.systemInfo$ = of(this.state.systemList);
-    this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList$ = of(this.state.fittingList);
-    this.defaultCategory = this.state.selectedCategory;
-    this.state.selectedSystem = this.system;
-    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
-    this.fittingsList$ = of(this.fittingsList);
-    this.cd.detectChanges();
-  }
-
   public ngOnInit(): void {
     window.addEventListener('storage', this.storageEventListener.bind(this));
     this.sysqueStateService.manageDest$.pipe(takeUntil(this.closed$)).subscribe((state) => {
-      console.log(state);
+      this.state = state;
+      this.updateData();
     });
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
       { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
       { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
     ];
-    this.clearFittingsAndCategories();
-    this.categoryList$ = of([]);
-    this.systemInfo$ = of(this.state.systemList);
-    this.fittingsList$ = undefined;
-    this.categoryList$ = undefined;
-    this.fittingsList = undefined;
-    this.defaultCategory = undefined;
-    this.system = undefined;
-    this.state = undefined;
     this.IsCopyCategory = false;
-    this.facade.getLocalStorageUpdate().subscribe((data) => {
-      if (data === GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE) {
-        this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
-        this.fittingsList$ = of(this.fittingsList);
-      }
-    });
+    this.updateData();
+  }
+
+  private updateData(): void {
+    this.systemInfo$ = of(this.state.systemList);
+    this.system = this.state.selectedSystem;
+    this.categoryList$ = of(this.state.categoryList);
+    this.fittingList$ = of(this.state.fittingList);
+    this.fittingList = this.state.fittingList;
+    this.defaultCategory = this.state.selectedCategory;
+    this.state.selectedSystem = this.system;
+    this.cd.detectChanges();
+  }
+
+  public ngOnDestroy(): void {
+    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
+    this.closed$.next();
+    this.closed$.complete();
   }
 
   @ViewChildren(DxContextMenuComponent) contextMenus: QueryList<DxContextMenuComponent>;
@@ -177,8 +167,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   public updateStatus(): void {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
-    this.fittingsList = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
-    this.fittingsList$ = of(this.fittingsList);
+    this.fittingList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.fittingList = response;
+    });
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
@@ -266,7 +258,13 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public checkForDuplicateItems(): void {
-    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItemsInDestination(this.copiedItemList);
+    let duplicateItemLists: PastedItemsInfo[];
+    this.facade
+      .checkForDuplicateItemsInDestination(this.copiedItemList)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((response) => {
+        duplicateItemLists = response;
+      });
     let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
     if (duplicateItemLists.length > 0 && filteredList.length > 0) {
       this.warningMsg = "'" + this.sourceState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
@@ -289,6 +287,10 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
     this.categoryList$ = of([]);
+    this.state.selectedSystem = e.value;
+    this.sysqueStateService.updateDestProperty('selectedSystem', e.value);
+    this.menuItems[1].disabled = this.system === '';
+    this.menuItems[2].disabled = this.system === '';
 
     this.initializeSystem(e.value);
     this.systemInfo$ = of(this.state.systemList);
@@ -301,8 +303,8 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public clearFittingsAndCategories(): void {
-    this.fittingsList$ = of([]);
-    this.fittingsList = [];
+    this.fittingList$ = of([]);
+    this.fittingList = [];
   }
 
   private initializeSystem(selectedSystem: any): void {
@@ -326,34 +328,40 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public setDefaultCategoryAndFittingList(): void {
-    this.categoryList$.subscribe((categories) => {
-      if (categories && categories.length > 0) {
-        this.defaultCategory = categories[0].tabName;
-        this.state.selectedCategory = this.defaultCategory;
-      }
-    });
-    this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
-    this.state.fittingList = [];
-    this.fittingsList$.subscribe((data) => {
+    this.categoryList$.pipe(
+      take(1),
+      switchMap((categories) => {
+        if (categories && categories.length > 0) {
+          this.defaultCategory = categories[0].tabName;
+          this.sysqueStateService.updateDestProperty('selectedCategory', this.defaultCategory);
+        }
+
+        return this.facade.getFittings(this.state.selectedSystem, this.defaultCategory);
+      }),
+      take(1)
+    ).subscribe((data) => {
+      const fittingList = [];
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
-        this.state.fittingList.push(item);
+        fittingList.push(item);
       });
-      this.fittingsList = this.state.fittingList;
+      this.sysqueStateService.updateDestProperty('fittingList', fittingList);
+      this.fittingList = fittingList;
+      this.updateState();
     });
-    this.updateState();
   }
 
   public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
 
-    this.fittingsList$ = of([]);
-    this.fittingsList = [];
-    const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.state.fittingList = { ...result };
-    this.fittingsList = result;
-    this.fittingsList$ = of(result);
+    this.fittingList$ = of([]);
+    this.fittingList = [];
+    this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
+    this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+      this.state.fittingList = { ...response };
+      this.fittingList = response;
+    });
     this.state.selectedCategory = e.value;
     this.defaultCategory = e.value;
     this.updateState();
@@ -458,9 +466,12 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
           this.checkForDuplicateItemsForCopyCategory();
         }
         break;
+      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
+        this.onCategoryChanged({ value: this.state.selectedCategory });
+        break;
     }
   }
-
+  
   //#region Category operations
 
   /**
@@ -683,14 +694,18 @@ export class ManageModeDestPanelFrameComponent implements OnInit, AfterViewInit 
   }
 
   public checkForDuplicateItemsForCopyCategory(): void {
-    const result = this.facade.checkForDuplicateItemsInDestForCopyCategory(this.copiedItemList);
-    if (result) {
-      this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
-        status: 'true',
-        destSystem: this.state.selectedSystem,
+    this.facade
+      .checkForDuplicateItemsInDestForCopyCategory(this.copiedItemList)
+      .pipe(takeUntil(this.closed$))
+      .subscribe((result) => {
+        if (result) {
+          this.facade.updateLocalStorage(GlobalConstants.CopyCategory, {
+            status: 'true',
+            destSystem: this.state.selectedSystem,
+          });
+        } else {
+          this.executeCopyCategoryLogic(result);
+        }
       });
-    } else {
-      this.executeCopyCategoryLogic(result);
-    }
   }
 }

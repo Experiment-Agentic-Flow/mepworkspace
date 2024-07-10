@@ -8,12 +8,16 @@
     "uploadAreaErrorMessage": "Only .json files are supported",
     "cancel": "Cancel",
     "import": "Import",
+    "retryImport": "Retry import",
     "uploadingFile": {
-      "message": "Step 1 of 2, Uploading the file",
+      "messageUploading": "Step 1 of 2, Uploading the file",
+      "messageProcessing": "Step 2 of 2, Processing the file",
       "delete": "Delete"
     },
     "percentComplete": "{{percent}}% complete",
-    "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes"
+    "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
+    "errorUploading": "Error uploading. Please try again",
+    "errorProcessing": "Error processing the file"
   },
   "columns": {
     "description": {
@@ -45,6 +49,12 @@
   "trimbleContentExplorer": {
     "searchResults": {
       "noResultsText": "No results found"
+    },
+    "gridColumns": {
+      "discountMultiplier": "Discount Multiplier",
+      "netPrice": "Net Price",
+      "customLabor": "Custom Labor (Hrs)",
+      "laborUnit": "Labor Unit"
     }
   }
 }

@@ -17,7 +17,6 @@ export class DrawingsDataAccessStateService extends StateService {
   sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
-  featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_DrawingVersioning));
   enableAutomateTakeoff$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
   );

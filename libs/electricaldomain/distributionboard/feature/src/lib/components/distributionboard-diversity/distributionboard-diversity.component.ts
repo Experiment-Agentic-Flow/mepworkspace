@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
-import { Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
+import { BoardDiversityOptions, Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { MatChipsModule } from '@angular/material/chips';
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { Observable } from 'rxjs';
@@ -17,17 +17,16 @@ import { NumberOptions, Phase } from 'libs/electricaldomain/common/data-access/s
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class DistributionboardDiversityComponent {
-  diversity: Observable<Diversity | undefined>;
-  diversityOptions: Observable<DiversityOptions | undefined>;
-  Phase = Phase;
+  diversity$: Observable<Diversity | undefined>;
+  diversityOptions$: Observable<DiversityOptions | undefined>;
   manualdiversityL1: number | undefined;
   loadCurrentL1: number | undefined;
   powerFactorL1: number | undefined;
   thirdHarmonicL1: number | undefined;
   
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
-    this.diversity = distributionBoardFacade.diversity$;
-    this.diversityOptions = distributionBoardFacade.diversityOptions$;
+    this.diversity$ = distributionBoardFacade.diversity$;
+    this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
   }
 
   getDiversityError(propertyName: string, numberOptions: NumberOptions): string {
@@ -41,9 +40,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.manualdiversityL1,
-      diversityOptions.boardDiversities![Phase[1]].manualDiversity!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!.decimalPlaces);
 
-    let isValidManualDiversity = this.checkIfValid(this.manualdiversityL1!, diversityOptions!.boardDiversities![Phase[1]].manualDiversity!);
+    let isValidManualDiversity = this.checkIfValid(this.manualdiversityL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!);
 
     if (isValidManualDiversity) {
       if (diversity.lockManualDiversity) {
@@ -64,9 +63,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL2,
-      diversityOptions.boardDiversities![Phase[2]].manualDiversity!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!.decimalPlaces);
 
-    let isValidManualDiversity = this.checkIfValid(manualdiversityL2, diversityOptions!.boardDiversities![Phase[2]].manualDiversity!);
+    let isValidManualDiversity = this.checkIfValid(manualdiversityL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!);
 
     if (isValidManualDiversity) {
       if(diversity.lockManualDiversity){
@@ -86,9 +85,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL3, 
-      diversityOptions.boardDiversities![Phase[3]].manualDiversity!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!.decimalPlaces);
 
-    let isValidManualDiversity = this.checkIfValid(manualdiversityL3, diversityOptions!.boardDiversities![Phase[3]].manualDiversity!);
+    let isValidManualDiversity = this.checkIfValid(manualdiversityL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!);
 
     if (isValidManualDiversity) {
       if(diversity.lockManualDiversity){
@@ -109,13 +108,13 @@ export class DistributionboardDiversityComponent {
     return isNumberValid(value, numberOptions);
   }
 
-  showL1L2L3(diversityMode: DiversityMode, phase: string, diversityOptions: DiversityOptions){
-    if (diversityMode === DiversityMode.Manual && diversityOptions.boardDiversities![phase].manualDiversity!.available) {
+  showL1L2L3(diversityMode: DiversityMode, boardDiversityOptions: BoardDiversityOptions){
+    if (diversityMode === DiversityMode.Manual && boardDiversityOptions.manualDiversity!.available) {
       return true;
     }
-    else if (diversityMode === DiversityMode.DefineLoad && (diversityOptions.boardDiversities![phase].loadCurrent!.available && 
-                  diversityOptions.boardDiversities![phase].powerFactor!.available &&
-                  diversityOptions.boardDiversities![phase].thirdHarmonic!.available)) {
+    else if (diversityMode === DiversityMode.DefineLoad && (boardDiversityOptions.loadCurrent!.available && 
+                  boardDiversityOptions.powerFactor!.available &&
+                  boardDiversityOptions.thirdHarmonic!.available)) {
       return true;
     }
     return false;
@@ -171,11 +170,11 @@ export class DistributionboardDiversityComponent {
 
     let value = this.manualdiversityL1;
     if(value === undefined || value === null){
-      value = diversity.boardDiversities![Phase[1]].manualDiversity;
+      value = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity;
     }
 
-    if (lockManualDiversity && this.checkIfValid(value!, diversityOptions.boardDiversities![Phase[1]].manualDiversity!)) {
-      this.setManualDiversity(diversity.boardDiversities![Phase[1]].manualDiversity!);
+    if (lockManualDiversity && this.checkIfValid(value!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!)) {
+      this.setManualDiversity(diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!);
       this.distributionBoardFacade.updateApplyEnable(true);
     }
   }
@@ -194,10 +193,10 @@ export class DistributionboardDiversityComponent {
     let loadCurrentValue = this.loadCurrentL1;
 
     if(loadCurrentValue === undefined || loadCurrentValue === null){
-      loadCurrentValue = diversity.boardDiversities![Phase[1]].loadCurrent;
+      loadCurrentValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent;
     }
 
-    if(this.checkIfValid(loadCurrentValue!, diversityOptions.boardDiversities![Phase[1]].loadCurrent!)){
+    if(this.checkIfValid(loadCurrentValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)){
       this.setLoadCurrent(loadCurrentValue!);
       return true;
     }
@@ -209,10 +208,10 @@ export class DistributionboardDiversityComponent {
     let powerFactorValue = this.powerFactorL1;
     
     if(powerFactorValue === undefined || powerFactorValue === null){
-      powerFactorValue = diversity.boardDiversities![Phase[1]].powerFactor;
+      powerFactorValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor;
     }
     
-    if(this.checkIfValid(powerFactorValue!, diversityOptions.boardDiversities![Phase[1]].powerFactor!)){
+    if(this.checkIfValid(powerFactorValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)){
       this.setPowerFactor(powerFactorValue!);
       return true;
     }
@@ -224,10 +223,10 @@ export class DistributionboardDiversityComponent {
     let thirdHarmonicValue = this.thirdHarmonicL1;
     
     if(thirdHarmonicValue === undefined || thirdHarmonicValue === null){
-      thirdHarmonicValue = diversity.boardDiversities![Phase[1]].thirdHarmonic;
+      thirdHarmonicValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic;
     }
     
-    if(this.checkIfValid(thirdHarmonicValue!, diversityOptions.boardDiversities![Phase[1]].thirdHarmonic!)){
+    if(this.checkIfValid(thirdHarmonicValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)){
       this.setThirdHarmonic(thirdHarmonicValue!);
       return true;
     }
@@ -238,24 +237,24 @@ export class DistributionboardDiversityComponent {
   checkDiversityAvailableForAll(diversityMode: DiversityMode, diversityOptions: DiversityOptions): boolean {
     if(diversityMode === DiversityMode.Manual){
       return (
-        diversityOptions.boardDiversities![Phase[1]].manualDiversity?.available! &&
-        diversityOptions.boardDiversities![Phase[2]].manualDiversity?.available! &&
-        diversityOptions.boardDiversities![Phase[3]].manualDiversity?.available!
+        diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity?.available!
       );
     }
     else if(diversityMode === DiversityMode.DefineLoad){
       return (
-        diversityOptions.boardDiversities![Phase[1]].loadCurrent?.available! &&
-        diversityOptions.boardDiversities![Phase[2]].loadCurrent?.available! &&
-        diversityOptions.boardDiversities![Phase[3]].loadCurrent?.available!
+        diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent?.available!
       ) && (
-        diversityOptions.boardDiversities![Phase[1]].powerFactor?.available! &&
-        diversityOptions.boardDiversities![Phase[2]].powerFactor?.available! &&
-        diversityOptions.boardDiversities![Phase[3]].powerFactor?.available!
+        diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.powerFactor?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.powerFactor?.available!
       ) && (
-        diversityOptions.boardDiversities![Phase[1]].thirdHarmonic?.available! &&
-        diversityOptions.boardDiversities![Phase[2]].thirdHarmonic?.available! &&
-        diversityOptions.boardDiversities![Phase[3]].thirdHarmonic?.available!
+        diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic?.available! &&
+        diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic?.available!
       );
     }
     return false;
@@ -295,9 +294,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.loadCurrentL1,
-      diversityOptions.boardDiversities![Phase[1]].loadCurrent!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!.decimalPlaces);
 
-    let isValidloadCurrent = this.checkIfValid(this.loadCurrentL1!, diversityOptions!.boardDiversities![Phase[1]].loadCurrent!);
+    let isValidloadCurrent = this.checkIfValid(this.loadCurrentL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!);
 
     if (isValidloadCurrent) {
       if (diversity.lockDefinedLoads) {
@@ -318,9 +317,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL2,
-      diversityOptions.boardDiversities![Phase[2]].loadCurrent!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!.decimalPlaces);
 
-    let isValidloadCurrent = this.checkIfValid(loadCurrentL2, diversityOptions!.boardDiversities![Phase[2]].loadCurrent!);
+    let isValidloadCurrent = this.checkIfValid(loadCurrentL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!);
 
     if (isValidloadCurrent) {
       if(diversity.lockDefinedLoads){
@@ -340,9 +339,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL3, 
-      diversityOptions.boardDiversities![Phase[3]].loadCurrent!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!.decimalPlaces);
 
-    let isValidloadCurrent = this.checkIfValid(loadCurrentL3, diversityOptions!.boardDiversities![Phase[3]].loadCurrent!);
+    let isValidloadCurrent = this.checkIfValid(loadCurrentL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!);
 
     if (isValidloadCurrent) {
       if(diversity.lockDefinedLoads){
@@ -362,9 +361,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.powerFactorL1,
-      diversityOptions.boardDiversities![Phase[1]].powerFactor!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!.decimalPlaces);
 
-    let isValidPowerFactor = this.checkIfValid(this.powerFactorL1!, diversityOptions!.boardDiversities![Phase[1]].powerFactor!);
+    let isValidPowerFactor = this.checkIfValid(this.powerFactorL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!);
 
     if (isValidPowerFactor) {
       if (diversity.lockDefinedLoads) {
@@ -385,9 +384,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(powerFactorL2,
-      diversityOptions.boardDiversities![Phase[2]].powerFactor!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!.decimalPlaces);
 
-    let isValidPowerFactor = this.checkIfValid(powerFactorL2, diversityOptions!.boardDiversities![Phase[2]].powerFactor!);
+    let isValidPowerFactor = this.checkIfValid(powerFactorL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!);
 
     if (isValidPowerFactor) {
       if (diversity.lockDefinedLoads) {
@@ -407,9 +406,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(powerFactorL3, 
-      diversityOptions.boardDiversities![Phase[3]].powerFactor!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!.decimalPlaces);
 
-    let isValidPowerFactor = this.checkIfValid(powerFactorL3, diversityOptions!.boardDiversities![Phase[3]].powerFactor!);
+    let isValidPowerFactor = this.checkIfValid(powerFactorL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!);
 
     if (isValidPowerFactor) {
       if (diversity.lockDefinedLoads) {
@@ -430,9 +429,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.thirdHarmonicL1,
-      diversityOptions.boardDiversities![Phase[1]].thirdHarmonic!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!.decimalPlaces);
 
-    let isValidThirdHarmonic = this.checkIfValid(this.thirdHarmonicL1!, diversityOptions!.boardDiversities![Phase[1]].thirdHarmonic!);
+    let isValidThirdHarmonic = this.checkIfValid(this.thirdHarmonicL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!);
 
     if (isValidThirdHarmonic) {
       if (diversity.lockDefinedLoads) {
@@ -453,9 +452,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL2,
-      diversityOptions.boardDiversities![Phase[2]].thirdHarmonic!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!.decimalPlaces);
 
-    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL2, diversityOptions!.boardDiversities![Phase[2]].thirdHarmonic!);
+    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!);
 
     if (isValidThirdHarmonic) {
       if (diversity.lockDefinedLoads) {
@@ -475,9 +474,9 @@ export class DistributionboardDiversityComponent {
     // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
     // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL3, 
-      diversityOptions.boardDiversities![Phase[3]].thirdHarmonic!.decimalPlaces);
+      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic!.decimalPlaces);
 
-    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL3, diversityOptions!.boardDiversities![Phase[3]].thirdHarmonic!);
+    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic!);
 
     if (isValidThirdHarmonic) {
       if (diversity.lockDefinedLoads) {
