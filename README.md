@@ -14,14 +14,12 @@ Before running it make sure that you have the artifactory API Key. To get the ar
 
 ## DevExtreme license
 
-Starting with [DevExtreme v23.2](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) every developer is required to have a license key and validate it using the `config` function in the application entry point.
+Starting with [DevExtreme v23.2](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/) every developer is required to have a license key and validate it using the `config` function in the application entry point. This can be achieved by calling the `validateDevExtremeLicense` helper function within each corresponding `app.component.ts` file for every application that uses DevExtreme components.
 
-Sample code for validation:
+Sample code for adding validation:
 ```ts
-import config from 'devextreme/core/config'; 
-import { licenseKey } from './devextreme-license'; 
- 
-config({ licenseKey });
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
 ```
 
 The `devextreme-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
