@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { IAboutDialogFacade } from '../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { GlobalConstants } from '../../constants/global-constants';
+import { Observable, from } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -13,11 +14,11 @@ import { GlobalConstants } from '../../constants/global-constants';
 export class AboutDialogFacade implements IAboutDialogFacade {
   constructor(public messageHandler: DotNetRequestMessageService) {}
 
-  closeWindow() {
-    this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
+  closeWindow(): void {
+    this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow);
   }
 
-  getUserData(nameOfRequest: string) {
-    return this.messageHandler.sendRequest(nameOfRequest);
+  getUserData(nameOfRequest: string): Observable<any> {
+    return from<Promise<any>>(this.messageHandler.sendRequestAsync(nameOfRequest));
   }
 }

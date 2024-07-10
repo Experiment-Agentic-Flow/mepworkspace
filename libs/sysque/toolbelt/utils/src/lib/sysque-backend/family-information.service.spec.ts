@@ -23,7 +23,7 @@ describe('FamilyInformationService', () => {
     });
 
     it('should call sendRequest of DotNetRequestMessageService when getAddFamilyInformationDialogType is called', () => {
-      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
       const service = TestBed.inject(FamilyInformationService);
       service.getAddFamilyInformationDialogType({} as any);
       expect(spy).toHaveBeenCalled();
@@ -37,7 +37,7 @@ describe('FamilyInformationService', () => {
     });
 
     it('should call sendRequest of DotNetRequestMessageService when saveFamilyInformationInXml is called', () => {
-      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
       const service = TestBed.inject(FamilyInformationService);
       service.saveFamilyInformationInXml({} as any);
       expect(spy).toHaveBeenCalled();
@@ -51,7 +51,7 @@ describe('FamilyInformationService', () => {
     });
 
     it('should call sendRequest of DotNetRequestMessageService when changeDialogDimensions is called', () => {
-      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest');
+      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
       const service = TestBed.inject(FamilyInformationService);
       service.changeDialogDimensions(10);
       expect(spy).toHaveBeenCalled();
@@ -79,13 +79,11 @@ describe('FamilyInformationService', () => {
     });
 
     it('should call sendRequest of DotNetRequestMessageService when closeWindow is called', () => {
-      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequest').mockReturnValue('OK');
+      const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync').mockReturnValue(Promise.resolve('OK'));
       const service = TestBed.inject(FamilyInformationService);
       service.sendClosePopupAction();
       expect(spy).toHaveBeenCalled();
     });
-
   });
-
 });
 
