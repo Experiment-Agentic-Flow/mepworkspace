@@ -1,7 +1,18 @@
-import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  ViewChild,
+  computed,
+} from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
@@ -23,11 +34,11 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   @ViewChild('name') jobNameInput: ElementRef<HTMLInputElement>;
 
   isSpinnerVisible$ = this.stateService.isSpinnerVisible$;
-  MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
+  readonly MeasurementSystem = MeasurementSystem;
 
   jobForm: FormGroup<{
     name: FormControl<string>;
-    measurementSystem: FormControl<string>;
+    measurementSystem: FormControl<MeasurementSystem>;
   }>;
 
   isSubmitted = false;
@@ -41,7 +52,13 @@ export class ManageJobComponent implements OnInit, OnDestroy {
   isAlive: boolean;
   isNoProjectSelected: boolean;
 
+  canSelectMeasurementUnits = computed(() => {
+    const region = this.applicationSettingsApi.region();
+    return region === 'US' || region === 'CA';
+  });
+
   constructor(
+    private applicationSettingsApi: ApplicationSettingsApi,
     private stateService: StateService,
     private livecountJobsFacade: LivecountJobsFacade,
     private translocoService: TranslocoService
@@ -49,7 +66,7 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     this.isAlive = true;
     this.jobForm = new FormGroup({
       name: new FormControl('', [Validators.required, this.whitespaceValidator]),
-      measurementSystem: new FormControl(this.MeasurementSystemKeys[0], [Validators.required]),
+      measurementSystem: new FormControl(this.getDefaultMeasurementSystem(), [Validators.required]),
     });
 
     this.createNewProjectOption = <any>{
@@ -151,10 +168,16 @@ export class ManageJobComponent implements OnInit, OnDestroy {
     }
   }
 
+  private getDefaultMeasurementSystem() {
+    const region = this.applicationSettingsApi.region();
+    return region === 'US' || region === 'CA' ? MeasurementSystem.UsScale : MeasurementSystem.MetricScale;
+  }
+
   private setDefaultValues() {
     this.setAvailableIndustries();
     this.loadPreviousIndustry();
-    this.jobForm.controls.measurementSystem.setValue(this.MeasurementSystemKeys[0]);
+
+    this.jobForm.controls.measurementSystem.setValue(this.getDefaultMeasurementSystem());
 
     if (this.isNoProjectSelected) {
       this.selectedProject = this.createNewProjectOption;

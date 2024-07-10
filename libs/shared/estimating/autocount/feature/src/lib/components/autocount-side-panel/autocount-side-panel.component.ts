@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Observable, Subject, combineLatest } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -30,6 +31,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
 
   searchResults$: Observable<SearchResult[]>;
+  automatedSearchResults: SearchResult[] = [];
+  customSearchResults: SearchResult[] = [];
   doneAndRepeatableSearches$: Observable<SearchResult[]>;
   targetDrawings$: Observable<Drawing[]>;
   selectedSearches: SearchResult[] = [];
@@ -42,13 +45,25 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     private searchResultService: SearchResultService
   ) {
     this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
+
+    this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {
+      this.automatedSearchResults = Array.isArray(searches)
+        ? searches.filter((search) => Boolean(search?.isAutomated))
+        : [];
+      this.customSearchResults = Array.isArray(searches)
+        ? searches.filter((search) => !Boolean(search?.isAutomated))
+        : [];
+    });
+
     this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
       map((searches) => searches?.filter((search) => search && search.isDone && search.isRepeatable))
     );
 
     this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allActiveDrawings$]).pipe(
       filter(([activeDrawing, _]) => Boolean(activeDrawing)),
-      map(([activeDrawing, allActiveDrawings]) => allActiveDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id))
+      map(([activeDrawing, allActiveDrawings]) =>
+        allActiveDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id)
+      )
     );
   }
 
