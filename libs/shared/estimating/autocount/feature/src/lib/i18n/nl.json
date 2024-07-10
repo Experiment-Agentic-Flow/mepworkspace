@@ -17,7 +17,10 @@
     "autoCount": "Auto Count",
     "newSearch": "Nieuwe zoekopdracht",
     "repeatSearch": "Herhalen",
-    "automateTakeoffCannotBeDeleted": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden verwijderd"
+    "automateTakeoffCannotBeDeleted": "Zoekopdrachten die zijn gevonden met behulp van het Automatisch hoeveelheden bepalen proces kunnen niet worden verwijderd",
+    "AISymbolRecognition": "AI-symboolherkenning",
+    "customAutoCounts": "Andere automatische tellingen",
+    "beta": "Beta"
   },
   "search": {
     "cancelButton": "Annuleren",

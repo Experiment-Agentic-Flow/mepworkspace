@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
@@ -12,6 +12,41 @@ import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/ta
 export class AssemblyItemsGridDefinition {
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
+  private countCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Count,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
+  };
+  private lengthCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Length,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
+  };
+  private absoluteCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Absolute,
+    baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
+  };
+
+  private allowedCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+
+  setAllowedBaseValuesToDefault() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  }
+
+  setAllowedBaseValuesToCountAndAbsolute() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  }
+
+  setAllowedBaseValuesToLengthAndAbsolute() {
+    this.allowedCalculationBaseValues.length = 0;
+    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
+    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  }
+    
   itemDescription = createColumnOptions({
     alignment: 'left',
     allowEditing: false,
@@ -49,6 +84,28 @@ export class AssemblyItemsGridDefinition {
       dataSource: () => {
         return {
           store: this.getBaseValues(),
+        };
+      },
+      valueExpr: 'baseKey',
+      displayExpr: 'baseTranslation',
+    },
+  });
+
+  baseNew = createColumnOptions({
+    alignment: 'left',
+    allowEditing: true,
+    allowResizing: false,
+    allowSorting: false,
+    allowReordering: false,
+    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
+    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
+    dataField: 'calculationBase',
+    calculateDisplayValue: this.baseNewCalculateDisplayValue.bind(this),
+    width: '12%',
+    lookup: {
+      dataSource: () => {
+        return {
+          store: this.getBaseNewValues(),
         };
       },
       valueExpr: 'baseKey',
@@ -126,13 +183,24 @@ export class AssemblyItemsGridDefinition {
       maximumFractionDigits,
     });
 
-  baseCalculateDisplayValue(lineItem) {
+  baseCalculateDisplayValue(lineItem) { // to be removed when CT_AssemblyItemsEnhancements is removed
     return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
       ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
       : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
   }
 
-  getBaseValues = () => {
+  baseNewCalculateDisplayValue(lineItem) {
+    const calculationBase = lineItem.calculationBase;
+    if (calculationBase === CalculationBaseType.Count) {
+      return this.countCalculationBaseEntry.baseTranslation;
+    } else if (calculationBase === CalculationBaseType.Absolute) {
+      return this.absoluteCalculationBaseEntry.baseTranslation;
+    } else {
+      return this.lengthCalculationBaseEntry.baseTranslation;
+    }
+  }
+
+  getBaseValues = () => { // to be removed when CT_AssemblyItemsEnhancements is removed
     return [
       {
         baseKey: ItemMeasureType.Count,
@@ -144,4 +212,9 @@ export class AssemblyItemsGridDefinition {
       },
     ];
   };
+
+  getBaseNewValues = () => {
+    return this.allowedCalculationBaseValues;
+  };
 }
+

@@ -202,7 +202,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
 
   public doneClick(): void {
     new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
-    //dispatch saveJunctionBoxFamilyInformationInXml - call the backend to save the information in the xml file
+    //dispatch saveFamilyInformationInXml - call the backend to save the information in the xml file
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 
@@ -213,8 +213,8 @@ export class JunctionBoxFamilyInformation implements OnInit {
       }
       const response = JSON.parse(event.newValue);
       if (response == AddFamilyInformationReturnCodes.Success) {
-        this.addFamilyInformationFacade.sendClosePopupAction();
         this.addFamilyInformationFacade.updateItem(this.item);
+        this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {

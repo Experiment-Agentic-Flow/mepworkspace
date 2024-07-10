@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Observable, of } from 'rxjs';
+import { Observable, from, of } from 'rxjs';
 import {
   Param,
   ParamSize,
@@ -32,8 +32,8 @@ export class ProjectDataService {
    *
    * @param projectParameterInfo - The information of the project parameter to be added.
    */
-  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): void {
-    this.messageHandler.sendRequest(GlobalConstants.AddProjectParameter, [projectParameterInfo]);
+  public addProjectParameter(projectParameterInfo: ProjectParameterInfo): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.AddProjectParameter, [projectParameterInfo]));
   }
 
   /**
@@ -41,8 +41,7 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ProjectDataParamInfo objects.
    */
   public getDefinitionGroupParameters(): Observable<ProjectDataParamInfo[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetDefinitionGroupParameters);
-    return of(result);
+    return from<Promise<ProjectDataParamInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetDefinitionGroupParameters));
   }
 
   /**
@@ -50,8 +49,7 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ProjectDataParamInfo objects representing the built-in group parameters.
    */
   public getBuiltInGroupParameters(): Observable<ProjectDataParamInfo[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetBuiltInGroupParameters);
-    return of(result);
+    return from<Promise<ProjectDataParamInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetBuiltInGroupParameters));
   }
 
   /**
@@ -69,8 +67,7 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of ParamCategory objects.
    */
   public getParamCategory(currentCategory: string): Observable<ParamCategory[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.GetParamCategories, [currentCategory]);
-    return of(result);
+    return from<Promise<ParamCategory[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetParamCategories, [currentCategory]));
   }
 
   /**
@@ -79,8 +76,7 @@ export class ProjectDataService {
    * @returns An Observable that emits an array of Param objects.
    */
   public readParametersFromDocument(selectedCategory: string): Observable<Param[]> {
-    const result = this.messageHandler.sendRequest(GlobalConstants.ReadParametersFromDocument, [selectedCategory]);
-    return of(result);
+    return from<Promise<Param[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.ReadParametersFromDocument, [selectedCategory]));
   }
 
   /**
@@ -90,7 +86,7 @@ export class ProjectDataService {
    * @param width - The width of the menu item.
    */
   public onModifyMenuItemClick(dialogRoute: string, height: number, width: number): void {
-    this.messageHandler.sendRequest(GlobalConstants.OnModifyMenuItemClick, [dialogRoute, height, width]);
+    this.messageHandler.sendRequestAsync(GlobalConstants.OnModifyMenuItemClick, [dialogRoute, height, width]);
   }
 
   /**
@@ -99,9 +95,8 @@ export class ProjectDataService {
    * @param height - The new height of the dialog.
    * @returns An observable that emits 'OK' when the dimensions are successfully changed.
    */
-  public changeDialogDimensions(height: number): Observable<string> {
-    this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [height]);
-    return of('OK');
+  public changeDialogDimensions(height: number): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [height]));
   }
 
   /**
@@ -109,7 +104,7 @@ export class ProjectDataService {
    * @param parametersSizes - An array of ParamSize objects.
    */
   public importExcelClick(parametersSizes: ParamSize[]): void {
-    this.messageHandler.sendRequest(GlobalConstants.ImportExcelClick, [parametersSizes]);
+    this.messageHandler.sendRequestAsync(GlobalConstants.ImportExcelClick, [parametersSizes]);
   }
 
   /**
@@ -119,13 +114,13 @@ export class ProjectDataService {
    * @param fileName - The name of the Excel file.
    */
   public exportExcelClick(parametersSizes: ParamSize[], fileName: string): void {
-    this.messageHandler.sendRequest(GlobalConstants.ExportExcelClick, [parametersSizes, fileName]);
+    this.messageHandler.sendRequestAsync(GlobalConstants.ExportExcelClick, [parametersSizes, fileName]);
   }
 
   /**
    * Handles the logic when the window is closed.
    */
   public onCloseWindow(): void {
-    this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
+    this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow);
   }
 }

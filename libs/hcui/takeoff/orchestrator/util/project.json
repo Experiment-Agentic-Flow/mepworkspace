@@ -15,11 +15,16 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/orchestrator/util/src/test.ts",
-        "tsConfig": "libs/hcui/takeoff/orchestrator/util/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/orchestrator/util/karma.conf.js"
+        "jestConfig": "libs/hcui/takeoff/orchestrator/util/jest.config.ts",
+        "passWithNoTests": true
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-orchestrator-util"]
     }

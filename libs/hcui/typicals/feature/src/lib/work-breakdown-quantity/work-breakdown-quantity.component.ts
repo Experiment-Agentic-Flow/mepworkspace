@@ -1,7 +1,9 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-work-breakdown-quantity',
@@ -12,6 +14,7 @@ import { featureScopeFactory } from '../transloco.scope';
     TranslocoDirective,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
+    NgSelectModule
   ],
   providers: [
     {
@@ -23,7 +26,21 @@ import { featureScopeFactory } from '../transloco.scope';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class TypicalsWorkBreakdownQuantityComponent {
-
   workBreakdownStorageKey = 'typicals-panel';
+  wbsList: { id: string; name: string; }[];
 
+  constructor(
+    public hcuiEstimatesApi: HcuiEstimatesApi,
+    private translocoService: TranslocoService,
+  ) {
+
+    this.hcuiEstimatesApi.estimateWbsTreeList$
+      .subscribe((estimateWbsTreeList) => {
+        this.wbsList = estimateWbsTreeList.map((category) => ({
+          id: category.id,
+          name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+        }));
+        this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
+      });
+  }
 }

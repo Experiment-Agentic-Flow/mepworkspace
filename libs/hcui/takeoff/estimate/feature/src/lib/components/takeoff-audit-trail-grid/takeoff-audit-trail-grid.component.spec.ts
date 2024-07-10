@@ -113,7 +113,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       updateScaleInformation$: of({ success: false }),
       isAnnotationGroupUpdated$: of(false),
       deleteLineItem() {},
-      isTypicalsEnabled$: of(),
+      isTypicalsEnabled$: of(false),
     };
 
     const assemblyTakeoffFacadeStub = MockService(AssemblyTakeoffFacade);
@@ -204,12 +204,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   it('should set isTypicalsEnabled to true when Typicals feature enabled', () => {
-    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-    const component = fixture.componentInstance;
     const stateService = TestBed.inject(StateService);
     stateService.isTypicalsEnabled$ = of(true);
 
-    component.ngOnInit();
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
 
     expect(component.isTypicalsEnabled).toBeTruthy();
   });
@@ -532,6 +531,60 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.stateStoring.type).toEqual('localStorage');
     });
 
+    it('should allow selection on multiple rows when isTypicalsEnabled is true', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.selection.mode).toEqual('multiple');
+      expect(mepGrid.gridOptions.selection.selectAllMode).toEqual('page');
+      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeTruthy();
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).toEqual('none');
+    });
+
+    it('should not allow selection on multiple rows when isTypicalsEnabled is false', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(false);
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: [
+            <any>{ sizes: '1', quantity: 10 },
+            <any>{ sizes: '1', quantity: 20 },
+            <any>{ sizes: '2', quantity: 10 },
+          ],
+        },
+      });
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.selection.mode).not.toBeDefined();
+      expect(mepGrid.gridOptions.selection.selectAllMode).not.toBeDefined();
+      expect(mepGrid.gridOptions.selection.allowSelectAll).toBeFalsy();
+      expect(mepGrid.gridOptions.selection.showCheckBoxesMode).not.toBeDefined();
+    });
+
     it('should display the PriceQuantity and LaborQuantity columns', () => {
       const columnDefinitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       columnDefinitions.priceUnit = { dataField: 'priceQuantity' };
@@ -556,12 +609,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoffFeature.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.withArgs('estimateTakeoffFeature.grid.auditTrailEmpty').and.returnValue('auditTrailEmpty');
+      translateSpy.withArgs('estimateTakeoffFeature.grid.noItemsDescription').and.returnValue('noItemsDescription');
       translateSpy.and.callThrough();
 
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
-      grid.append(noDataSpan);
+      grid.appendChild(noDataSpan);
       const contentReadyEventArgs = <any>{
         component: {
           element() {
@@ -578,11 +633,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       tick(100);
 
-      expect(noDataSpan.innerText).toEqual('noDataText');
+      expect(noDataSpan.innerText).toEqual('');
     }));
 
     it('should not show the no data text when grid have items', () => {
       const grid = document.createElement('div');
+      const noDataSpan = document.createElement('span');
+      noDataSpan.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataSpan);
       const contentReadyEventArgs = <any>{
         component: {
           element() {
@@ -597,7 +655,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
-      expect(grid.innerHTML).toEqual('');
+      expect(grid.innerHTML).toEqual('<span class="dx-datagrid-nodata"><div _ngcontent-a-c2761038079="" class="nodatatext-content"><span _ngcontent-a-c2761038079=""></span><p _ngcontent-a-c2761038079=""></p></div></span>');
     });
   });
 
@@ -665,12 +723,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const translateSpy = spyOn(translocoService, 'translate');
       translateSpy.withArgs('estimateTakeoffFeature.grid.noDataText').and.returnValue('noDataText');
+      translateSpy.withArgs('estimateTakeoffFeature.grid.auditTrailEmpty').and.returnValue('auditTrailEmpty');
+      translateSpy.withArgs('estimateTakeoffFeature.grid.noItemsDescription').and.returnValue('noItemsDescription');
       translateSpy.and.callThrough();
 
       const grid = document.createElement('div');
       const noDataSpan = document.createElement('span');
       noDataSpan.className = 'dx-datagrid-nodata';
-      grid.append(noDataSpan);
+      grid.appendChild(noDataSpan);
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -687,7 +747,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
       window.dispatchEvent(new Event('resize'));
       tick(100);
 
-      expect(noDataSpan.innerText).toEqual('noDataText');
+      expect(noDataSpan.innerText).toEqual('');
+      expect(noDataSpan.innerHTML).toEqual(
+        '<div _ngcontent-a-c2761038079="" class="nodatatext-content"><span _ngcontent-a-c2761038079=""></span><p _ngcontent-a-c2761038079=""></p></div>'
+      );
     }));
   });
 
@@ -1310,33 +1373,31 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should be visible while isTypicalsEnabled is enabled', () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
-      const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(true);
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-      fixture.detectChanges();
 
       expect(isVisible).toBeTruthy();
     });
 
     it('should NOT be visible while isTypicalsEnabled is false', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
       const stateService = TestBed.inject(StateService);
       stateService.isTypicalsEnabled$ = of(false);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
       fixture.detectChanges();
 
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
       const isVisible = item.visible;
       component.gridOptions.onSelectionChanged(<any>{ selectedRowKeys: [] });
-      fixture.detectChanges();
 
       expect(isVisible).toBeFalsy();
     });
@@ -2649,7 +2710,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');  
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -2664,9 +2725,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
 
-      assemblyProperties.itemFrequency = 1;      
+      assemblyProperties.itemFrequency = 1;
       toolbarItem.itemClicked({});
-      expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();      
+      expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
     });
 
     it('should enable editAssembly if grid row selected and isAssembly', () => {
@@ -2683,7 +2744,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');  
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');
       toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
@@ -2700,6 +2761,38 @@ describe('TakeoffAuditTrailGridComponent', () => {
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{isAssembly: true}] });
       fixture.detectChanges();
       expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    [
+      {
+        tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', isAssembly: false }],
+      },
+      {
+        tooltip: 'estimateTakeoffFeature.editAssemblyButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', isAssembly: true }],
+      },
+      { tooltip: 'estimateTakeoffFeature.disabledEditAssemblyButtonTooltip', state: 'disabled', selectedRowsData: [] },
+    ].forEach((testcase) => {
+      it(`should provide a translated tooltip of edit assembly button if button is ${testcase.state} `, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = spyOn(translateService, 'translate').and.callThrough();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const item = mepGrid.gridOptions.toolbarOptions.items.find((x) => x.id === 'editAssembly');
+        let buttonTooltipText = '';
+        item.tooltipText$.subscribe((tooltipText) => (buttonTooltipText = tooltipText));
+        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+        fixture.detectChanges();
+
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+        expect(buttonTooltipText).toEqual('' + testcase.tooltip);
+      });
     });
   });
 });

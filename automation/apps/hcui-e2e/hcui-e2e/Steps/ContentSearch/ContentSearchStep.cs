@@ -152,7 +152,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForNoDataTextToBeVisible();
 
-      Assert.Equal(_cancelContent.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Contains(_cancelContent.NoData, _auditTrailPage.ReturnTextForNoData());
 
       _projectHelper.DeleteAllProjects();
     }
@@ -181,7 +181,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForNoDataTextToBeVisible();
 
-      Assert.Equal(_lengthAndCountBasedAssembly.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Contains(_lengthAndCountBasedAssembly.NoData, _auditTrailPage.ReturnTextForNoData());
 
       _projectHelper.DeleteAllProjects();
     }
@@ -219,7 +219,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForNoDataTextToBeVisible();
 
-      Assert.Equal(_lengthBasedAssembly.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Contains(_lengthBasedAssembly.NoData, _auditTrailPage.ReturnTextForNoData());
 
       _projectHelper.DeleteAllProjects();
     }
@@ -268,7 +268,7 @@ namespace hcui_e2e.Steps.ContentSearch
     {
       _auditTrailPage.WaitForNoDataTextToBeVisible();
 
-      Assert.Equal(_lengthBasedTradeService.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Contains(_lengthBasedTradeService.NoData, _auditTrailPage.ReturnTextForNoData());
 
       _projectHelper.DeleteAllProjects();
     }
