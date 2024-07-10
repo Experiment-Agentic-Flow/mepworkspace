@@ -2,7 +2,7 @@
  * Interface for the 'Supply' data
  */
 
-import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings,
+import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEarthingSettingsOptions, TnEarthingSettingsOptions, SystemEarthing, FaultLevels, TnEarthingSettings, TtEarthingSettings,
   PhaseConductorSizingMode, VoltageDropSettings, VoltageDropSettingsOptions,
   ElectricalConnectionType,
   SpecificPhase} from "../../../../../common/data-access/src/lib/common.models"
@@ -19,7 +19,6 @@ import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOption
   }
   
   export interface SupplyOptions{
-      phase: SelectionOptions<Phase>;
       connectionType: SelectionOptions<ElectricalConnectionType>;
       specificPhase: SelectionOptions<SpecificPhase>;
       hasNeutral: BooleanOptions;
@@ -43,8 +42,6 @@ import {Phase, SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOption
       name?: string;
       discriminator?: string;
       description?: string;
-      /** @deprecated Use {@link connectionType} and {@link specificPhase} instead. */
-      phase?: Phase;
       connectionType?: ElectricalConnectionType;
       specificPhase?: SpecificPhase;
       hasNeutral?: boolean;

@@ -8,12 +8,15 @@
     "uploadAreaErrorMessage": "Only .json files are supported",
     "cancel": "Cancel",
     "import": "Import",
+    "retryImport": "Retry import",
     "uploadingFile": {
-      "message": "Step 1 of 2, Uploading the file",
+      "messageUploading": "Step 1 of 2, Uploading the file",
+      "messageProcessing": "Step 2 of 2, Processing the file",
       "delete": "Delete"
     },
     "percentComplete": "{{percent}}% complete",
-    "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes"
+    "estimatedTimeRemaining": "Estimated remaining time: {{estimatedTime}} minutes",
+    "errorUploading": "Error uploading. Please try again"
   },
   "columns": {
     "description": {
@@ -48,7 +51,7 @@
     },
     "gridColumns": {
       "discountMultiplier": "Discount Multiplier",
-      "netPrice": "Net Price (£)",
+      "netPrice": "Net Price",
       "customLabor": "Custom Labour (Hrs)",
       "laborUnit": "Labour Unit"
     }

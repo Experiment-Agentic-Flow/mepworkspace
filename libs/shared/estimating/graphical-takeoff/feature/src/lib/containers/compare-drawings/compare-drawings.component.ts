@@ -115,7 +115,9 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           if (this.drawingCompareMode === DrawingCompareMode.auto) {
             this.snackbarService.toggleAutoAlignSuccess(true);
           } else if (this.drawingCompareMode === DrawingCompareMode.manual) {
-            this.snackbarService.toggleManualAlignSuccess(true);
+            this.drawingCompareConfig?.realignMode
+              ? this.snackbarService.toggleRealignSuccess(true)
+              : this.snackbarService.toggleManualAlignSuccess(true);
           }
         }
       });
@@ -397,6 +399,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     this.snackbarService.hideAllSnackbars();
     this.canvasManager.resetDrawingCompare();
     this.resetManualAlignValues();
+
+    if (this.drawingCompareConfig?.realignMode) {
+      this.onCancelDrawingCompareMode();
+      return;
+    }
+
     this.drawingCompareMode = DrawingCompareMode.auto;
     this.automaticallyAlignDrawings();
   }

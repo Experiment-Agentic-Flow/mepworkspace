@@ -1,0 +1,27 @@
+:host ::ng-deep dx-progress-bar {
+  &.mep-progress {
+    .dx-trackbar-container.dx-progressbar-container {
+      height: 16px; // matches modus default variant
+    }
+  }
+  &.mep-progress-small {
+    .dx-trackbar-container.dx-progressbar-container {
+      height: 8px; // matches modus small variant
+    }
+  }
+}
+
+// Overrides for when the progress bar is marked as invalid
+:host ::ng-deep dx-progress-bar.dx-invalid {
+  // Turn the progress bar container white with a red border
+  .dx-trackbar-container.dx-progressbar-container {
+    background-color: $col_neutral_white;
+    border-color: $col_red;
+
+    // Turn the progress bar red
+    .dx-trackbar-range.dx-progressbar-range {
+      background-color: $col_red;
+      border-color: $col_red;
+    }
+  }
+}

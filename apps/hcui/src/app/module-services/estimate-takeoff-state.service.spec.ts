@@ -72,7 +72,6 @@ describe('EstimateTakeoffStateService', () => {
       },
       featureEstimateLevelWBS$: EMPTY,
       featureFlagData$: EMPTY,
-      featureDevFavouritesNewUX$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
     };
     const estimatesFacadeStub = <any>{
@@ -322,32 +321,6 @@ describe('EstimateTakeoffStateService', () => {
   });
 
   it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevFavouritesNewUX$ = of(false);
-    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(
-      of(<any>{ industry: DiscriminatorIndustry.Electrical })
-    );
-    const contentProviderFactory: ContentProviderFactory = TestBed.inject(ContentProviderFactory);
-    spyOnProperty(contentProviderFactory, 'takeoffAssemblyFavoritesContentProviders$').and.returnValue(
-      of(<ContentProvider[]>[
-        {
-          providerKey: 'noAssembliesFavorites',
-          contentSearchConfig: <any>{ providerName: 'favorites' },
-        },
-      ])
-    );
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    const result = [];
-    service.assemblyFavoritesContentProviderConfigs$.subscribe((res) => result.push(res));
-
-    expect(result[0]).toEqual([{ providerName: 'favorites' }]);
-  });
-
-  it('should set assemblyFavoritesContentProviders$ with the assemblyFavoritesContentProviders$ from ContentProviderFactory', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevFavouritesNewUX$ = of(true);
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
     spyOnProperty(estimatesFacade, 'selectedEstimate$').and.returnValue(of(<any>{ region: 'NA' as Region }));
     const favoriteListsSearchConfigFactory = TestBed.inject(FavoriteListsSearchConfigFactory);
@@ -1004,6 +977,18 @@ describe('EstimateTakeoffStateService', () => {
 
     const emit = [];
     subject.featureRecommendedTakeoff$.subscribe((result) => emit.push(result));
+
+    expect(emit[0]).toEqual(true);
+  });
+
+  it('should return featureAssemblyItemsEnhancements$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
+
+    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
+
+    const emit = [];
+    subject.featureAssemblyItemsEnhancements$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });

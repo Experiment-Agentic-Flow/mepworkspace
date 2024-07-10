@@ -30,8 +30,10 @@ import { AddProjectParameterComponent } from 'libs/sysque/toolbelt/feature/src/l
 import { FittingPrioritizationComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization/fitting-prioritization.component';
 import { HandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information';
 import { LineGraphicsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics';
+import { SysqueGaugeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge';
 import { CreateServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type';
 import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type';
+
 
 export const appRoutes: Route[] = [
   {
@@ -340,6 +342,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/fitting-prioritization'
       ).then((m) => m.FittingPrioritizationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/sysque-gauge-dialog',
+    component: SysqueGaugeComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge'
+      ).then((m) => m.SysqueGaugeModule),
     canActivate: [AuthGuard],
   },
   {

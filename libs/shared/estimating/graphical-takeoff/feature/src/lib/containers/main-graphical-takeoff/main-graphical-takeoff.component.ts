@@ -130,6 +130,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
+  allActiveAndInactiveDrawings: Drawing[];
   showDrawingsPanel = false;
   canRotate$ = combineLatest([this.annotationsFacade.annotationGroups$, this.activeDrawing$]).pipe(
     map(([annotationGroups, activeDrawing]) => {
@@ -403,6 +404,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
+
+    this.drawingsFacade.allActiveAndInactiveDrawings$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((allActiveAndInactiveDrawings) => {
+        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings
+      });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
       .pipe(distinctUntilChanged())
@@ -1581,8 +1588,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   realignDrawings(overlay: DrawingOverlay) {
-    const initialDrawing = this.allDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
-    const revisedDrawing = this.allDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
+    const initialDrawing = this.allActiveAndInactiveDrawings
+      .find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings
+      .find((drawing) => drawing.id === overlay.revisedDrawingId);
+
     if (initialDrawing && revisedDrawing) {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: initialDrawing,
