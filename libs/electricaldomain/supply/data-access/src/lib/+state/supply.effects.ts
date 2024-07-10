@@ -1,8 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { createEffect, Actions, ofType, act } from '@ngrx/effects';
-import { fetch } from '@ngrx/router-store/data-persistence';
-import { Observable, of } from 'rxjs';
-import { catchError, map, mapTo, switchMap, withLatestFrom } from 'rxjs/operators';
+import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { of } from 'rxjs';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import * as SupplyActions from './supply.actions';
 import { SupplyEntity, GetFaultLevelsRequest } from './supply.models';
@@ -15,8 +14,7 @@ import {
   TnEarthingSettingsOptions,
   TnFaultLevelRequest,
 } from '../../../../../common/data-access/src/lib/common.models';
-import { isConnectionType3Phase, isThreePhase, isTnSystemEarthing, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
-import * as SupplyFeature from './supply.reducer';
+import { isConnectionType3Phase, phaseCountFromConnectionType } from '../../../../../common/data-access/src/lib/common.functions';
 import { SupplyService } from './supply.services';
 import { SupplyFacade } from './supply.facade';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
