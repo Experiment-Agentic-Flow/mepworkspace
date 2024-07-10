@@ -122,7 +122,7 @@
       >
         <i class="ticons ticons-add toolbar-icon"></i>
         <span class="custom-item-icon-text toolbar-tab-text">
-          {{ t('estimateItemText') }}</span
+          {{ isSaveEditedAssembliesEnabled ? t('estimateItemText') : t('customItemText') }}</span
         >
       </a>
     </div>
@@ -149,7 +149,7 @@
     </div>
 
     <div id="combinePrimaryDrawingBtn" *dxTemplate="let data of 'combinePrimaryDrawingButtonTemplate'">
-      <router-outlet name="mep-split-window-drawing"></router-outlet>
+      <router-outlet name="mep-split-primary-drawing"></router-outlet>
     </div>
   </dx-toolbar>
 </div>

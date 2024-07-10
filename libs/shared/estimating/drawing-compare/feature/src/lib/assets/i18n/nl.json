@@ -42,6 +42,7 @@
   "compareDrawingsToolbar": {
     "searchPlaceholder": "Zoeken",
     "saveOverlayButton": "Overlay bewaren",
+    "copyAllAnnotationsButton": "Kopieer alle annotaties",
     "copyAnnotationsToNewVersionButton": "Kopieer annotaties naar nieuwe versie",
     "cancelButton": "Annuleren",
     "exitButton": "Verlaten",
@@ -50,7 +51,6 @@
     "manualAlignAgainButton": "Opnieuw handmatig uitlijnen",
     "nextButton": "Volgende",
     "finishButton": "Voltooien",
-    "finishRealignButton": "Tekeningen opnieuw uitlijnen",
     "versusAbbreviation": "vs."
   }
 }

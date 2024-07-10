@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import AnnotationsHelper from 'libs/shared/estimating/graphical-takeoff/data-access/test/annotations/annotations-helper.spec';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 
@@ -18,46 +18,23 @@ describe('LegendAnnotationProcessor', () => {
       });
     });
 
-    it('should retain annotations that are visible, counted/uncounted, linked/unlinked and have supported group type', () => {
-      const objWithoutGroupId = {} as UngroupedAnnotation;
-      const objWithoutGroupType = { groupId: 'group1' } as UngroupedAnnotation;
-      const unlinkedObj = { groupId: 'group1', groupType: AnnotationGroupType.lengthTakeoff } as UngroupedAnnotation;
-      const linkedUncountedObj = {
-        groupId: 'group1',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        takeoffId: 'test',
-        counted: false,
-      } as UngroupedAnnotation;
-      const linkedCountedHiddenObj = {
-        groupId: 'group1',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        takeoffId: 'test',
-        counted: true,
-        hidden: true,
-      } as UngroupedAnnotation;
-      const linkedCountedVisibleObj = {
-        groupId: 'group1',
-        groupType: AnnotationGroupType.lengthTakeoff,
-        takeoffId: 'test',
-        counted: true,
-        hidden: false,
-      } as UngroupedAnnotation;
-
+    it('should group both counted and uncounted annotations', () => {
       const annotations = [
-        objWithoutGroupId,
-        objWithoutGroupType,
-        unlinkedObj,
-        linkedUncountedObj,
-        linkedCountedHiddenObj,
-        linkedCountedVisibleObj,
-      ];
-      const groupedAnnotations = legendAnnotationProcessor.groupAnnotations(annotations);
+        {},
+        { groupId: 'group1' },
+        { groupId: 'group1', groupType: 'connectedLine' },
+        { groupId: 'group1', groupType: 'connectedLine', takeoffId: 'test', counted: false },
+        { groupId: 'group1', groupType: 'connectedLine', takeoffId: 'test', counted: true, hidden: true },
+        { groupId: 'group1', groupType: 'connectedLine', takeoffId: 'test', counted: true, hidden: false },
+      ] as UngroupedAnnotation[];
+      const groups = [[annotations[3], annotations[5]]];
 
-      expect(groupedAnnotations).toEqual([[unlinkedObj, linkedUncountedObj, linkedCountedVisibleObj]]);
+      const groupedAnnotations = legendAnnotationProcessor.groupAnnotations(annotations);
+      expect(groupedAnnotations).toEqual(groups);
     });
 
     it('should group annotations by groupType and userName', () => {
-      const annotations = AnnotationsHelper.generateAnnotations(4, 'line', AnnotationGroupType.lengthTakeoff);
+      const annotations = AnnotationsHelper.generateAnnotations(4, 'line', 'connectedLine');
       annotations[0].groupId = 'group2';
       annotations[1].groupId = 'group2';
 

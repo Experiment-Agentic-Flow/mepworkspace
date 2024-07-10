@@ -3,7 +3,7 @@ import { Store, select } from '@ngrx/store';
 
 import * as LoadActions from './load.actions';
 import * as LoadSelectors from './load.selectors';
-import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class LoadFacade {
@@ -20,6 +20,7 @@ export class LoadFacade {
   fetchedRegulation$ = this.store.pipe(select(LoadSelectors.fetchedRegulation));
   fetchedLoadTypeOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadTypeOptions));
   fetchedLoadingOptions$ = this.store.pipe(select(LoadSelectors.fetchedLoadingSettingsOptions));
+  fetchedPhaseOptions$ = this.store.pipe(select(LoadSelectors.fetchedPhaseOptions));
   is30mARcdRequired$ = this.store.pipe(select(LoadSelectors.is30mARcdRequired));
   isAfddRequired$ = this.store.pipe(select(LoadSelectors.isAfddRequired));
   earthFaultDisconnectionTimeOptions$ = this.store.pipe(select(LoadSelectors.earthFaultDisconnectionTimeOptions));
@@ -27,14 +28,14 @@ export class LoadFacade {
   cableSizingOptions$ = this.store.pipe(select(LoadSelectors.cableSizingOptions));
   voltageDropOptions$ = this.store.pipe(select(LoadSelectors.voltageDropOptions));
   truePowerOptions$ = this.store.pipe(select(LoadSelectors.truePowerOptions));
+  phase$ = this.store.pipe(select(LoadSelectors.phase));
   voltageDrop$ = this.store.pipe(select(LoadSelectors.voltageDrop));
   supplySecondaryV1Actual$ = this.store.pipe(select(LoadSelectors.supplySecondaryV1Actual));
   voltageDropLimitPercentage$ = this.store.pipe(select(LoadSelectors.voltageDropLimitPercentage));
-  connectionType$ = this.store.pipe(select(LoadSelectors.connectionType));
-  connectionTypeOptions$ = this.store.pipe(select(LoadSelectors.connectionTypeOpts));
 
-  updateConnectionType(connectionType: ElectricalConnectionType): void {
-    this.store.dispatch(LoadActions.setConnectionType({ connectionType }));
+  updatePhase(phase: Phase) : void {
+    console.log("Dispatching action setLoadPhase with phase:", phase);
+    this.store.dispatch(LoadActions.setLoadPhase({phase}));
   }
 
   updateUseGlobalLimit(useGlobalLimit: boolean): void {

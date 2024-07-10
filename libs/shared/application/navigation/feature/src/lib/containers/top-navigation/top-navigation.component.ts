@@ -1,4 +1,4 @@
-import { Component, Inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
@@ -24,7 +24,6 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
     isUserSettingsHidden: false,
   };
   headerText$: Observable<string>;
-  @Input() navSettingsIconsVisible = false;
 
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,

@@ -8,8 +8,8 @@ import { SystemInfo } from '../../../../data-access/src/lib/domain/system-info';
 import { TabDescription } from '../../../../data-access/src/lib/domain/tab-description';
 import { systemSpecification } from '../../../../data-access/src/lib/domain/data/system-spec';
 import { toolGroupsData } from '../../../../data-access/src/lib/domain/data/tool-items.data';
-import { Observable, from, of } from 'rxjs';
-import { BooleanObject, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
+import { Observable, of } from 'rxjs';
+import { ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
@@ -28,7 +28,8 @@ export class DataInitializerService {
   }
 
   InitializeSystemInfo(): Observable<SystemInfo[]> {
-    return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetSystems));
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetSystems);
+    return of(result as SystemInfo[]);
   }
 
   InitializeHangerSpecificationFromJson(): Observable<HangerSpecification[]> {
@@ -37,61 +38,75 @@ export class DataInitializerService {
   }
 
   InitializeCategoryList(systemName: string): Observable<TabDescription[]> {
-    return from<Promise<TabDescription[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCategories, [systemName]));
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetCategories, [systemName]);
+    return of(result as TabDescription[]);
   }
 
   UpdateSystemInfo(): Observable<SystemInfo[]> {
-    return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyClick));
+    const systemsInfo = this.messageHandler.sendRequest(GlobalConstants.OnApplyClick);
+    return of(systemsInfo as SystemInfo[]);
   }
 
   GetFolderPath(): Observable<[string, ConfigurationLocationReturnCodes]> {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
+    const result = this.messageHandler.sendRequest(GlobalConstants.OnFolderPickerClick);
+    return of([result.result.item1, result.result.item2] as [string, ConfigurationLocationReturnCodes]);
   }
 
   InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
-    return from<Promise<Item[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       category,
-    ]));
+    ]);
+    return of(result as Item[]);
   }
 
   InitializeRootPath(): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetRootPath));
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetRootPath);
+    return of(result);
   }
 
-  getCircuitList(projectName: string, panelName: string): Observable<string[]> {
-    return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCircuitList, [projectName, panelName]));
+  getCircuitList(projectName: string, panelName: string) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetCircuitList, [projectName, panelName]);
+    return of(result as string[]);
   }
 
   InitializeProjectList(): Observable<string[]> {
-    return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProjectList));
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProjectList);
+    return of(result as string[]);
   }
 
-  InitializeWireList(projectName: string, categoryName: string): Observable<string[]> {
-    return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetWireSpecList, [projectName, categoryName]));
+  InitializeWireList(projectName: string, categoryName: string) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetWireSpecList, [projectName, categoryName]);
+    return of(result as string[]);
   }
 
-  getProcessStatus(): Observable<BooleanObject> {
-    return from<Promise<BooleanObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProcessStatus));
+  getProcessStatus() {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetProcessStatus);
+    return of({ value: result });
   }
 
-  CheckPanelSystem(systemName: string): Observable<BooleanObject> {
-    return from<Promise<BooleanObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckPanelSystem, [systemName]));
+  CheckPanelSystem(systemName: string) {
+    const result = this.messageHandler.sendRequest(GlobalConstants.CheckPanelSystem, [systemName]);
+    return of({ value: result });
   }
 
-  getDockPanelList(): Observable<PanelDetails[]> {
-    return from<Promise<PanelDetails[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetPanelList));
+  getDockPanelList() {
+    const result = this.messageHandler.sendRequest(GlobalConstants.GetPanelList);
+    return of(result as PanelDetails[]);
   }
 
   updateHangerNeeded(systemName: string, isChecked: boolean) {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]));
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]);
+    return of({ value: result });
   }
 
   updateClearance(systemName: string, isChecked: boolean) {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsClearance, [systemName, isChecked]));
+    const result = this.messageHandler.sendRequest(GlobalConstants.UpdateIsClearance, [systemName, isChecked]);
+    return of({ value: result });
   }
 
-  public onProcessFittingsOnly(categoryName: string, isChecked: boolean): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ProcessFittingsOnly, [isChecked, categoryName]));
+  public onProcessFittingsOnly(categoryName: string, isChecked: boolean): Observable<string> {
+    this.messageHandler.sendRequest(GlobalConstants.ProcessFittingsOnly, [isChecked, categoryName]);
+    return of('OK');
   }
 }

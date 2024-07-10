@@ -17,31 +17,9 @@
     </ng-template>
 
     <ng-template #panelContent>
-      @if (automatedSearchResults.length > 0) {
-        <div class="search-results-category">
-          <div class="search-results-category-description">
-            {{ t('AISymbolRecognition') }}<span class="beta-title">{{ t('beta') }}</span>
-          </div>
-          <ng-container
-            *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: automatedSearchResults }"
-          ></ng-container>
-        </div>
-      }
-      @if (customSearchResults.length > 0) {
-        <div [ngClass]="{ 'search-results-category': automatedSearchResults.length > 0 }">
-          @if (automatedSearchResults.length > 0) {
-            <div class="search-results-category-description">{{ t('customAutoCounts') }}</div>
-          }
-          <ng-container
-            *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: customSearchResults }"
-          ></ng-container>
-        </div>
-      }
-    </ng-template>
-
-    <ng-template #searchResultsCategoryTemplate let-searchResults="searchResults">
       <dx-accordion
-        [dataSource]="searchResults"
+        #accordionSearchResults
+        [dataSource]="searchResults$ | async"
         [collapsible]="true"
         [multiple]="true"
         [selectedItem]="null"
@@ -83,7 +61,7 @@
                 hideEvent="dxhoverend"
                 [hideOnOutsideClick]="false"
               >
-                <div *dxTemplate="let searchResult of 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
+                <div *dxTemplate="let searchResult of: 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
               </dx-tooltip>
             </div>
           </div>

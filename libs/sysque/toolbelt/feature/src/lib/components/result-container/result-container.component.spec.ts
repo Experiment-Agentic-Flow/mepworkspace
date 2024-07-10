@@ -246,7 +246,7 @@ describe('ResultContainerComponent', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',

@@ -123,12 +123,12 @@ describe('FooterComponent', () => {
 
   it('should send place command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
-      Promise.resolve({result : {
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue({
+      result: {
         item1: 'dummy-access-token',
         item2: 'dummy-sessionId',
-      }})
-    );
+      },
+    });
 
     component.sendPlaceRequest();
 
@@ -174,37 +174,34 @@ describe('FooterComponent', () => {
 
   it('should send cancel command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync');
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest');
 
     component.sendCancelRequest();
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should send place command - failed', async () => {
+  it('should send place command - failed', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(
-      Promise.resolve({result: null}
-    ));
-
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue({
+      result: null
+    });
     const consoleSpy = spyOn(window.console, 'log');
 
     component.sendPlaceRequest();
 
     jasmine.clock().tick(51);
-    await requestHandlerSpy.calls.mostRecent().returnValue;
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });
 
-  it('should send cancel command - failed', async () => {
+  it('should send cancel command - failed', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(null));
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(null);
     const consoleSpy = spyOn(window.console, 'log');
 
     component.sendCancelRequest();
 
-    await requestHandlerSpy.calls.mostRecent().returnValue;
     expect(consoleSpy).toHaveBeenCalled();
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
   });

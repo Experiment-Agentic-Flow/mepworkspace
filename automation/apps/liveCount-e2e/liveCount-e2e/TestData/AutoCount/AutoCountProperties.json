@@ -4,7 +4,7 @@
     // Scenario : Create a new Primary AutoCount search using original rotation with 50% confidence
     "primaryAutoCountSearchName": "A1 Original 50%",
     "primaryAutoCountSearchCount": "199/199",
-    "uncountedSearchesResultsModal": "199 uncounted search results"
+    "uncountedSearchesResultsModal": "199a uncounted search results"
   },
 
   {
@@ -12,7 +12,7 @@
     // Scenario : Create a new Primary AutoCount search using 90° rotation with 70% confidence
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
     "primaryAutoCountSearchCount": "124/124",
-    "uncountedSearchesResultsModal": "124 uncounted search results"
+    "uncountedSearchesResultsModal": "124b uncounted search results"
   },
 
   {
@@ -20,7 +20,7 @@
     // Scenario : Create a new Primary AutoCount search using custom rotation with 80% confidence, start slider 90° and end slider 120°
     "primaryAutoCountSearchName": "A1 Custom Rotation 80%",
     "primaryAutoCountSearchCount": "123/123",
-    "uncountedSearchesResultsModal": "123 uncounted search results"
+    "uncountedSearchesResultsModal": "123c uncounted search results"
   },
 
   {
@@ -177,45 +177,7 @@
     // 28
     // Scenario : Updated Search Area
     "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "10/10"
-  },
-  {
-    // 29
-    // Scenario : Remaining Search Results - Draw and Continue
-    "primaryAutoCountSearchCount": "4 uncounted search results"
-  },
-  {
-    // 30
-    // Scenario : Remaining Search Results - Missing Results Added
-    "primaryAutoCountSearchCount": "7 uncounted search results"
-  },
-  {
-    //31
-    // Scenario : Review on Drawing Result Drawn - Annotation Properties
-    "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "120 of 120"
-  },
-  {
-    //32
-    // Scenario : Delete Placed Point to update returned count
-    "primaryAutoCountSearchName": "A1 90° Rotation 70%",
-    "primaryAutoCountSearchCount": "8/127"
-  },
-  {
-    // 33
-    // Scenario : Remaining Search Results - Missing Results Added
-    "primaryAutoCountSearchCount": "24 uncounted search results"
-  },
-  {
-    // 34
-    // Scenario : Secondary Search Review On Drawing Selected Results Drawn
-    "secondaryAutoCountSearchCount": "547 of 547"
-  },
-  {
-    // 35
-    // Scenario : Secondary Search Review On Drawing Selected Results Drawn
-    "secondaryAutoCountSearchName": "SecondarySearch",
-    "secondaryAutoCountSearchCount": "25/551"
+    "primaryAutoCountSearchCount": "9/9"
   }
 
 ]

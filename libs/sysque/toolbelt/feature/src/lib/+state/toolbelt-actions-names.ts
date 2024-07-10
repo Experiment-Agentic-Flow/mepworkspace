@@ -88,6 +88,10 @@ export class ToolbeltActionsNames {
 
   static updateIsClearanceSuccess = (): string => '[Toolbelt] updateIsClearanceSuccess Success';
 
+  static updateOnlyFitting = (): string => '[Toolbelt] updateOnlyFitting';
+
+  static updateOnlyFittingSuccess = (): string => '[Toolbelt] updateOnlyFittingSuccess Success';
+
   static checkInvalidShortcuts = (): string => '[Toolbelt] Check for invalid shortcuts';
 
   static checkInvalidShortcutsSuccess = (): string => '[Toolbelt] Check for invalid shortcuts success';

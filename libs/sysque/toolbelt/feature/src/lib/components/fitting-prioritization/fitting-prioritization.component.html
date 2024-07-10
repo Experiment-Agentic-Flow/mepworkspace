@@ -9,14 +9,24 @@
     </div>
 
     <div class="shape-fitting-container">
-      <label class="label-shape">{{ selectedShape }}</label>
+      <sysque-select-box
+        [data]="shapes$ | async"
+        [disabled]="true"
+        [key]="shapeKey"
+        [showClearButton]="true"
+        [placeholder]="shapePlaceholder"
+        [width]="150"
+        [height]="30"
+        [value]="selectedShape"
+        (valueChanged)="onShapeChanged($event)"
+      ></sysque-select-box>
 
       <sysque-select-box
         [data]="fittingTypes$ | async"
         [disabled]="false"
         [showClearButton]="true"
         [placeholder]="fittingTypesPlaceholder"
-        [width]="200"
+        [width]="150"
         [height]="30"
         [value]="selectedFittingType"
         (valueChanged)="onFittingTypeChanged($event)"
@@ -49,10 +59,10 @@
           </div>
         </div>
       </dx-list>
-    </div>
-  </div>
 
-  <div class="alert-container">
+      <sysque-text-button [button]="addButtonValues"></sysque-text-button>
+    </div>
+
     <sysque-alert
       [showAlertName]="true"
       [alertType]="alertType"

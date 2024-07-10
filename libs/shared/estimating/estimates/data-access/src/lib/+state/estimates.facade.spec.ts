@@ -427,4 +427,17 @@ describe('EstimatesFacade', () => {
     const action = dispatchSpy.calls.first().args[0];
     expect(action).toEqual(EstimateActions.setNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
   });
+
+  it('updateMeasurementAndIndustry should dispatch updateMeasurementAndIndustry action', () => {
+    facade.updateMeasurementAndIndustry('estimate-id', MeasurementSystem.MetricScale, DiscriminatorIndustry.Electrical);
+
+    const action = dispatchSpy.calls.first().args[0];
+    expect(action).toEqual(
+      EstimateActions.updateMeasurementAndIndustry({
+        estimateId: 'estimate-id',
+        systemOfMeasurement: MeasurementSystem.MetricScale,
+        industry: DiscriminatorIndustry.Electrical,
+      })
+    );
+  });
 });

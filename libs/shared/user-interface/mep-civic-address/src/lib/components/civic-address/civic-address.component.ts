@@ -209,7 +209,7 @@ export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 
   private loadInformations() {
     this.civicAddressForm?.patchValue({
-      country: Countries.find(x => x.abbreviation === this.civicAddress.country).name,
+      country: this.civicAddress.country,
       address1: this.civicAddress.address1,
       address2: this.civicAddress.address2,
       city: this.civicAddress.city,

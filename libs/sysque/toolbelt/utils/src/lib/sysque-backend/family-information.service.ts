@@ -5,8 +5,8 @@
 import { Injectable } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
-import { Observable, from, of } from "rxjs";
-import { AddFamilyInformationReturnCodes, InputData, ServiceType } from "../../../../feature/src/lib/models/family-information-model";
+import { Observable, of } from "rxjs";
+import { AddFamilyInformationReturnCodes, InputData } from "../../../../feature/src/lib/models/family-information-model";
 import { IFamilyInformationItem } from "../../../../feature/src/lib/components/add-family-information/add-family-information-types";
 
 @Injectable({
@@ -16,34 +16,32 @@ export class FamilyInformationService {
   constructor(private messageHandler: DotNetRequestMessageService) { }
 
   public getAddFamilyInformationDialogType(data: InputData): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE, [data]));
+    this.messageHandler.sendRequest(GlobalConstants.GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE, [data]);
+    return of('OK');
   }
 
   public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]));
+    this.messageHandler.sendRequest(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]);
+    return of('OK');
   }
 
-  public changeDialogDimensions(height: number): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.ChangeDialogDimensions, [height]));
+  public changeDialogDimensions(height: number): Observable<string> {
+    this.messageHandler.sendRequest(GlobalConstants.ChangeDialogDimensions, [height]);
+    return of('OK');
   }
 
   public getPdfLocationPath(): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_PDF_LOCATION_PATH_METHOD_NAME));
+    const result = this.messageHandler.sendRequest(GlobalConstants.GET_PDF_LOCATION_PATH_METHOD_NAME) as string;
+    return of(result);
   }
 
   public openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes> {
-    return from<Promise<AddFamilyInformationReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.OPEN_PDF_FILE_METHOD_NAME, [path]));
+    const result = this.messageHandler.sendRequest(GlobalConstants.OPEN_PDF_FILE_METHOD_NAME, [path]);
+    return of(result as AddFamilyInformationReturnCodes);
   }
 
-  public sendClosePopupAction(): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
-  }
-
-  public saveServiceType(serviceType: ServiceType): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_SERVICE_TYPE, [serviceType]));
-  }
-
-  public deleteServiceType(serviceType: ServiceType): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.DELETE_SERVICE_TYPE, [serviceType]));
+  public sendClosePopupAction(): Observable<string> {
+    this.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
+    return of('OK');
   }
 }

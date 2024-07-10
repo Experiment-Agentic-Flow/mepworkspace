@@ -234,7 +234,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Split
       int[] xyCoords1 = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       int[] xyCoords2 = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xCoord, yCoord, "split");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, "split");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords2);

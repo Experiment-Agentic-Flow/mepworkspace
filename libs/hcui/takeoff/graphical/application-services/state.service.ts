@@ -30,6 +30,7 @@ export abstract class StateService {
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isPrimaryDrawingDetached$: Observable<boolean>;
+  abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
   abstract isLineItemReplaced$: Observable<boolean>;
   abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   

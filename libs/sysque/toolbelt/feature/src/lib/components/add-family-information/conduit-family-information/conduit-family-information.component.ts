@@ -25,8 +25,6 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { LineGraphicsDialogConfig } from '../line-graphics';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
-import { CreateServiceTypeDialogConfig } from '../create-service-type';
-import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -34,8 +32,6 @@ import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
   styleUrls: ['./conduit-family-information.component.scss'],
 })
 export class ConduitFamilyInformation implements OnInit {
-  //#region Public members
-
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title: string = '';
@@ -67,29 +63,15 @@ export class ConduitFamilyInformation implements OnInit {
   public isPanelCircuitVisible: boolean = false;
   public panelCircuitButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
+
   public item: IFamilyInformationItem;
   public lineGraphicsDialogConfig: LineGraphicsDialogConfig;
   public isLineGraphicsDialogOpen = false;
-  public menuItems = [
-    { label: GlobalConstants.AddServiceMenuItem, disabled: false, imageSrc: 'assets/img/Add-Black.png' },
-    { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
-    { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
-  ];
-  public createServiceTypeDialogConfig: CreateServiceTypeDialogConfig;
-  public isCreateServiceTypeDialogOpen = false;
-
-  public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
-  public isDeleteServiceTypeDialogOpen = false;
-
-  //#endregion
-
-  //#region Private members
-
+  // When you want to use/test the line graphics dialog, delete this and the ngIf from html
+  public isLineGraphicsButtonVisible = false;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
   public isProjectDataBtnDisabled: boolean = false;
-
-  //#endregion
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
@@ -104,7 +86,7 @@ export class ConduitFamilyInformation implements OnInit {
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
-    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
+    window.addEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
     /**
@@ -200,7 +182,7 @@ export class ConduitFamilyInformation implements OnInit {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes?.map((x) => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -241,8 +223,8 @@ export class ConduitFamilyInformation implements OnInit {
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map(x => x.connector),
-        selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector,
+        data: connectors.map((x) => x.connector),
+        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
       });
     }
   }
@@ -402,10 +384,6 @@ export class ConduitFamilyInformation implements OnInit {
     }
     new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
-
-    // Set the line graphics success flag to true to update items in dockable/add fitting windows
-    localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
-    localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
   }
 
   public handleStorageEvent(event: StorageEvent): void {
@@ -415,8 +393,8 @@ export class ConduitFamilyInformation implements OnInit {
       }
       const response = JSON.parse(event.newValue);
       if (response == AddFamilyInformationReturnCodes.Success) {
-        this.addFamilyInformationFacade.updateItem(this.item);
         this.addFamilyInformationFacade.sendClosePopupAction();
+        this.addFamilyInformationFacade.updateItem(this.item);
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
@@ -441,24 +419,6 @@ export class ConduitFamilyInformation implements OnInit {
       return false;
     }
     return true;
-  }
-
-  /**
-   * Handles the context menu item click
-   * @param item - the item that was clicked
-   */
-  public handleContextMenuItem(item: string): void {
-    switch (item) {
-      case GlobalConstants.AddServiceMenuItem:
-        this.openCreateServiceTypeDialog();
-        break;
-      case GlobalConstants.RemoveServiceMenuItem:
-        this.openDeleteServiceTypeDialog();
-        break;
-      case GlobalConstants.LineGraphicsMenuItem:
-        this.openLineGraphicsDialog();
-        break;
-    }
   }
 
   //#region alert
@@ -509,6 +469,9 @@ export class ConduitFamilyInformation implements OnInit {
     item.isWall = data.IsWall;
     item.bendType = data.BendType;
     item.connectorCount = data.ConnectorCount;
+    item.serviceTypeColor = data.ServiceTypeColor;
+    item.lineWeight = data.LineWeight;
+    item.linePattern = data.LinePattern;
     item.length = data.Length ?? item.length;
     item.csvName = data.CsvName;
     item.centerRadius = data.CenterRadius;
@@ -521,107 +484,29 @@ export class ConduitFamilyInformation implements OnInit {
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 
-  // #region Create Service Type
-
-  //Set the dialog config for create service type
-  public openCreateServiceTypeDialog(): void {
-    this.createServiceTypeDialogConfig = {
-      serviceTypeName: "",
-      serviceTypes: this.item.serviceTypes.map(x => x.ServiceName),
-      apply: () => this.applyCreateServiceTypeChanges(),
-      close: () => this.closeCreateServiceTypeDialog()
-    };
-    // Open dialog
-    this.isCreateServiceTypeDialogOpen = true;
-  }
-
-  //Apply the changes made in the dialog
-  public applyCreateServiceTypeChanges(): void {
-    //apply the changes
-    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
-    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
-     //close the dialog
-     this.closeCreateServiceTypeDialog();
-    //save in the backend the new service type
-    this.addFamilyInformationFacade.saveServiceType(serviceType);
-  }
-
-  //Close the create service type dialog
-  private closeCreateServiceTypeDialog(): void {
-    this.isCreateServiceTypeDialogOpen = false;
-  }
-
-  // #region Remove Service Type
-
-  //Set the dialog config for delete service type
-  public openDeleteServiceTypeDialog(): void {
-    this.deleteServiceTypeDialogConfig = {
-      apply: () => this.applyDeleteServiceTypeChanges(),
-      close: () => this.closeDeleteServiceTypeDialog()
-    };
-    // Open dialog
-    this.isDeleteServiceTypeDialogOpen = true;
-  }
-
-  //Apply the changes made in the dialog
-  public applyDeleteServiceTypeChanges(): void {
-    const selectedServiceType = this.item.serviceTypes.find(x => x.ServiceName === this.item.serviceType);
-    if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
-      return;
-    }
-    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
-    //close the dialog
-    this.closeDeleteServiceTypeDialog();
-    //delete in the backend the service type
-    this.addFamilyInformationFacade.deleteServiceType(selectedServiceType);
-
-  }
-
-  //Close the delete service type dialog
-  private closeDeleteServiceTypeDialog(): void {
-    this.isDeleteServiceTypeDialogOpen = false;
-  }
-
-
   // #region Line Graphics
-
-  /**
-   * Opens the line graphics dialog
-   */
   public openLineGraphicsDialog(): void {
-    // Get patterns from facade
-    let patterns;
-    this.addFamilyInformationFacade.getPatterns().subscribe((data) => (patterns = data));
-
-    // Set dialog config
+    const patterns = ['Solid', 'Dashed', 'Dotted'];
     this.lineGraphicsDialogConfig = {
-      color: this.item.serviceTypeColor ? this.item.serviceTypeColor : '#000000',
-      patterns: patterns,
-      currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
-      lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
+      color: '#ff6600',
+      patterns,
+      currentPattern: patterns[0],
+      lineWeight: 10,
       apply: () => this.applyChanges(),
-      close: () => this.closeLineGraphicsDialog()
+      discard: () => this.discardChanges(),
+      close: () => this.closeLineGraphicsDialog(),
     };
-
-    // Open dialog
     this.isLineGraphicsDialogOpen = true;
   }
 
-  /**
-   * Updates the line graphics info with the changes made in the dialog
-   */
   public applyChanges(): void {
-    // Apply line graphics changes
-    this.item = this.addFamilyInformationFacade.applyChangesForLineGraphics(this.item, this.lineGraphicsDialogConfig);
-
     this.closeLineGraphicsDialog();
   }
 
-  /**
-   * Closes the line graphics dialog
-   */
+  public discardChanges(): void {
+    console.log('Discarded changes');
+  }
+
   public closeLineGraphicsDialog(): void {
     this.isLineGraphicsDialogOpen = false;
   }

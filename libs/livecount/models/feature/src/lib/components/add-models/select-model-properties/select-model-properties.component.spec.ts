@@ -5,7 +5,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { SelectModelPropertiesComponent } from '../select-model-properties/select-model-properties.component';
 import { StateService } from '../../../application-services/state.service'
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 describe('AddModelsComponent', () => {
   let component: SelectModelPropertiesComponent;
@@ -13,7 +12,7 @@ describe('AddModelsComponent', () => {
   let stateService: StateService;
 
   beforeEach(async () => {
-    const property = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
+    const property = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
     stateService = MockService(StateService, {
       model3DProperties$: of(property),
     });
@@ -53,7 +52,7 @@ describe('AddModelsComponent', () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-    expect(component.properties).toEqual([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}]);
+    expect(component.properties).toEqual([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity' }]);
   });
 
   it('should emit close event', () => {
@@ -64,10 +63,9 @@ describe('AddModelsComponent', () => {
 
   it('should emit continue event', () => {
     createComponent();
-    component.properties = [{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }, { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number'}];
-    component.selectedProperties = ['Class,Tekla Common'];
-    component.onContinueToMapQuantities();
-    expect(component.continue.emit).toHaveBeenCalledWith([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' }]);
+    component.selectedProperties = ['Class,Tekla Common', 'Weight,Tekla Quantity'];
+    component.onContinueToAddProperties();
+    expect(component.continue.emit).toHaveBeenCalled();
   })
 
   it('should add property to selected properties when checkbox is checked', () => {

@@ -14,7 +14,6 @@ export interface LengthCountAssemblyComponent {
   labor: LaborData;
   manufacturerName: string;
   material: string;
-  measureType: string;
   pricing: PricingData;
   productClass: string;
   productLine: string;

@@ -8,13 +8,3 @@
   [visible]="showCannotEditAssemblyMessage$ | async"
   (closed)="onUnableToEditPopupClosed()"
 ></mep-unable-to-edit-assembly-pop-up>
-
-<<ng-template #noDataTextTemplate *transloco="let t; read: 'estimateTakeoffFeature.grid'">
-  <div class="nodatatext-content">
-    <span>
-      {{ t('auditTrailEmpty') }}
-    </span>
-    <p [innerHtml]="'estimateTakeoffFeature.grid.noItemsDescription' | transloco">
-    </p>
-  </div>
-</ng-template>

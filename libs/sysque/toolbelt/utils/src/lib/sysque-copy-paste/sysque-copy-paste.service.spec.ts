@@ -32,7 +32,7 @@ describe('SysQueCopyPasteService', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceTypeColor: '',
+    serviceColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',

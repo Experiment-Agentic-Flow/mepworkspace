@@ -118,7 +118,7 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     this.isFormSubmitted = true;
     this.showSpinner = true;
 
-    if (this.isProjectAddressVisible && civicAddressForm?.valid && this.isAddressFormRequired) {
+    if (this.isProjectAddressVisible && (civicAddressForm?.valid && this.isAddressFormRequired)) {
       //the below code from this if block is used on the Supplier Exchange project to create address/project
       this.onCreateWithAddress();
     } else {
@@ -127,11 +127,11 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
     }
   }
 
-  onAddressChange(event: { updatedCivicAddress: CivicAddress }): void {
-    const { updatedCivicAddress } = event;
+  onAddressChange(event: {updatedCivicAddress: CivicAddress}): void {
+    const {updatedCivicAddress} = event
 
-    this.isAddressFormRequired = Object.values(updatedCivicAddress).some((value) => {
-      return value !== null && typeof value === 'string' && value.trim() !== '';
+    this.isAddressFormRequired = Object.values(updatedCivicAddress).some(value => {
+      return value !== null && typeof value === 'string' && value.trim() !== "";
     });
   }
 
@@ -417,18 +417,16 @@ export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
 
   private loadAddressInformation() {
     this.projectsFacade.address$.pipe(takeUntil(this.unsubscribe)).subscribe((response) => {
-      if(response?.address) {
-        const { address } = response;
-        let civicAddress = {
-          address1: address?.address1,
-          address2: address?.address2,
-          city: address?.city,
-          country: address?.country,
-          stateProvince: address?.stateProvince,
-          postalCode: address?.postalCode,
-        } as CivicAddress;
-        this.loadedAddress = civicAddress;
-      }
+      let civicAddress = {
+        address1: response?.address1,
+        address2: response?.address2,
+        city: response?.city,
+        country: response?.country,
+        stateProvince: response?.stateProvince,
+        postalCode: response?.postalCode,
+      } as CivicAddress;
+
+      this.loadedAddress = civicAddress;
     });
   }
 

@@ -170,11 +170,11 @@ export class LayersEffects implements OnInitEffects {
         return this.organizerService.createNode(nodeToCreate).pipe(
           map((result) => {
             if (result.response.ok) {
-              const resultNode: LayerNode = {
+              const resultNode: LayerNode = <LayerNode>{
                 forestId: result.data.forestId,
                 treeId: result.data.treeId,
                 id: result.data.id,
-                nodeName: result.data.name ? result.data.name : result.data.id,
+                nodeName: result.data.name,
                 metadata: nodeToCreate.metadata,
               };
 
@@ -214,11 +214,11 @@ export class LayersEffects implements OnInitEffects {
         return this.organizerService.editNode(nodeToCreate).pipe(
           map((result) => {
             if (result.response.ok) {
-              const resultNode: LayerNode = {
+              const resultNode: LayerNode = <LayerNode>{
                 forestId: result.data.forestId,
                 treeId: result.data.treeId,
                 id: result.data.id,
-                nodeName: result.data.name ? result.data.name : result.data.id,
+                nodeName: result.data.name,
                 metadata: nodeToCreate.metadata,
               };
               return LayersActions.editLayerNodeSuccess({ node: resultNode });
@@ -300,16 +300,17 @@ export class LayersEffects implements OnInitEffects {
           retryRequestWithIncrementalDelay(3, 100),
           map((result) => {
             if (result.response.ok) {
-              const resultNode: LayerNode[] = result.data.items.map((item) => {
-                return {
-                  forestId: item.forestId,
-                  id: item.id,
-                  nodeName: item.name ? item.name : item.id,
-                  treeId: item.treeId,
-                  deleted: item.deleted,
-                  metadata: item.metadata,
-                };
-              });
+              const resultNode = result.data.items.map(
+                (item) =>
+                  <LayerNode>{
+                    forestId: item.forestId,
+                    id: item.id,
+                    nodeName: item.name,
+                    treeId: item.treeId,
+                    deleted: item.deleted,
+                    metadata: item.metadata,
+                  }
+              );
               return LayersActions.loadLayerNodesSuccess({ layerNodes: resultNode });
             } else {
               const statusText = result.response.statusText;
@@ -378,7 +379,7 @@ export class LayersEffects implements OnInitEffects {
         return this.organizerService.editNode(nodeToCreate).pipe(
           map((result) => {
             if (result.response.ok) {
-              const resultNode: LayerNode = {
+              const resultNode: LayerNode = <LayerNode>{
                 forestId: result.data.forestId,
                 treeId: result.data.treeId,
                 id: result.data.id,
@@ -696,7 +697,7 @@ export class LayersEffects implements OnInitEffects {
         id: item.id,
         forestId: item.forestId,
         treeId: item.treeId,
-        nodeName: item.name ? item.name : item.id,
+        nodeName: item.name,
         metadata: item.metadata,
         deleted: item.deleted,
       };

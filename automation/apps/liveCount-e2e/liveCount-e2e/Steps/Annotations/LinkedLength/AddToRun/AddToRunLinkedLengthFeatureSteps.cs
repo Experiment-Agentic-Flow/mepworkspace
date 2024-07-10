@@ -82,8 +82,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
     public void WhenTheEstimatorCancelsTheAddToRunByUndoAndSelectsTheAnnotation()
     {
       int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
@@ -99,7 +99,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
     public void WhenTheEstimatorCancelsTheAddToRunByContextMenuCancelAndSelectsTheAnnotation()
     {
       int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "cancel");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "cancel");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
   }

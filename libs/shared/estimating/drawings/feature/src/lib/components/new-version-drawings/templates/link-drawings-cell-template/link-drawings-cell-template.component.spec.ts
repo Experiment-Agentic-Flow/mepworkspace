@@ -112,9 +112,9 @@ describe('LinkDrawingsCellTemplateComponent', () => {
       const component = fixture.componentInstance;   
       spyOn(<any>component.extensionMethods, 'linkDrawingsClicked');   
 
-      component.linkDrawingsClicked({id: '123', name: '123'});
+      component.linkDrawingsClicked({id: '123'});
 
-      expect(component.extensionMethods.linkDrawingsClicked).toHaveBeenCalledWith({data: {id: '123', name: '123'}});
+      expect(component.extensionMethods.linkDrawingsClicked).toHaveBeenCalledWith({data: {id: '123'}});
     }));
   });
   

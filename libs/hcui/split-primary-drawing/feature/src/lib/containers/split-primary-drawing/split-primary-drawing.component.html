@@ -1,0 +1,34 @@
+<div
+  id="split-primary-drawing-component"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  <ng-container *ngIf="!isDrawingCompareMode">
+    <mep-main-graphical-takeoff
+      [class.disabled]="isPrimaryDrawingDisabled"
+      (scaleChanged)="onScaleChanged($event)"
+      (canvasCallback)="onCanvasCallback($event)"
+      (canvasAnnotationsDeleted)="onCanvasAnnotationsDeleted($event)"
+      (activateDrawingCompareMode)="onActivateDrawingCompareMode($event)"
+      [takeoffIdToSelect]="selectedEstimateLineItemId$"
+      (canvasLineItemAnnotationsUpdated)="updateLineItemAnnotationGroup($event)"
+    >
+    </mep-main-graphical-takeoff>
+  </ng-container>
+  <mep-snackbar
+    *ngIf="drawingSnackbarService.annotationLinkConfig"
+    [config]="drawingSnackbarService.annotationLinkConfig"
+    (snackbarOk)="onAnnotationLinkBtnClicked()"
+    (snackbarCancel)="onAnnotationLinkCancelled()"
+    [isOkBtnDisabled]="(stateService.selectedAnnotationGroup$ | async) == null"
+  ></mep-snackbar>
+
+  <ng-container *ngIf="isDrawingCompareMode">
+    <mep-compare-drawings
+      (deactivateDrawingCompare)="onDeactivateDrawingCompareMode($event)"
+      (toggleSpinner)="onToggleSpinner($event)"
+      [drawingCompareConfig]="drawingCompareConfig"
+    ></mep-compare-drawings>
+  </ng-container>
+</div>

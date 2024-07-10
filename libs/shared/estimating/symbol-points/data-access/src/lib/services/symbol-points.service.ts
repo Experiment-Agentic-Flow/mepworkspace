@@ -15,11 +15,11 @@ import { Observable } from 'rxjs';
 export class SymbolPointsService {
   constructor(@Inject(SYMBOL_POINTS_BASE_URI) private symbolPointsBaseUri, private http: HttpClient) {}
   getAllIds(): Observable<DefaultSymbolPointIds> {
-    return this.http.get<DefaultSymbolPointIds>(this.symbolPointsBaseUri + '/symbolpoint/all/ids');
+    return this.http.get<DefaultSymbolPointIds>(this.symbolPointsBaseUri + '/all/ids');
   }
 
   getByIds(IDs: string[]): Observable<SymbolPoints> {
-    return this.http.post<SymbolPoints>(this.symbolPointsBaseUri + '/symbolpoint/list', { symbolPointIds: IDs });
+    return this.http.post<SymbolPoints>(this.symbolPointsBaseUri + '/list', { symbolPointIds: IDs });
   }
 
   getCompanySelectedSymbolPointsIds(): Observable<CompanySymbolPointsIds> {
@@ -37,7 +37,7 @@ export class SymbolPointsService {
   }
 
   createCompanySymbolPoint(name: string, content: string): Observable<SymbolPointResponse> {
-    return this.http.put<SymbolPointResponse>(this.symbolPointsBaseUri + '/symbolpoint/', {
+    return this.http.put<SymbolPointResponse>(this.symbolPointsBaseUri, {
       name,
       content,
       fileType: 'svg',

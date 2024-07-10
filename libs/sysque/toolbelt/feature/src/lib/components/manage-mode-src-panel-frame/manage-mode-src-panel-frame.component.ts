@@ -8,7 +8,6 @@ import {
   EventEmitter,
   Inject,
   Input,
-  OnDestroy,
   OnInit,
   Output,
   QueryList,
@@ -40,14 +39,14 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   templateUrl: './manage-mode-src-panel-frame.component.html',
   styleUrls: ['./manage-mode-src-panel-frame.component.scss'],
 })
-export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
+export class ManageModeSrcPanelFrameComponent implements OnInit {
   @Input() showAddFittingBtn: boolean;
   @Input() isSystemSource: boolean;
   @Input() key: string;
   @Input() showRootPath: boolean;
   @Output() onCopyCategoryToSystem: EventEmitter<string> = new EventEmitter<string>();
   public categoryList$: Observable<TabDescription[]>;
-  public fittingList$: Observable<Item[]>;
+  public fittingsList$: Observable<Item[]>;
   public systemInfo$: Observable<SystemInfo[]>;
   public state: SysqueElectricalState = new SysqueElectricalState();
   public system: string = '';
@@ -56,7 +55,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public categoryMenuItems: any[];
   public destinationMenuItems: any[] = [{ text: GlobalConstants.Paste }];
   public isContextMenuVisible: boolean = this.system != '';
-  public fittingList: Item[];
+  public fittingsList: Item[];
   public tooltipItems: TooltipItem[] = [];
   public stateSystemInfo$: Observable<SystemInfo[]>;
   public stateCategoryList$: Observable<TabDescription[]>;
@@ -72,12 +71,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     private sysqueStateService: SysQueStateService,
     public copyPasteService: SysQueCopyPasteService
   ) {}
-
-  public ngOnDestroy(): void {
-    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.closed$.next();
-    this.closed$.complete();
-  }
 
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
@@ -97,8 +90,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.systemInfo$ = of(this.state.systemList);
     this.categoryList$ = of(this.state.categoryList);
     this.defaultCategory = this.state.selectedCategory;
-    this.fittingList = this.state.fittingList;
-    this.fittingList$ = of(this.fittingList);
+    this.fittingsList = this.facade.getFittings(this.system, this.defaultCategory);
+    this.fittingsList$ = of(this.fittingsList);
     this.menuItems = [
       { label: GlobalConstants.CreateSystem, disabled: false },
       { label: GlobalConstants.RenameSystem, disabled: this.system === '' },
@@ -161,7 +154,9 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     this.sysqueStateService.setManageSrcState(this.state);
     this.menuItems[1].disabled = this.system === '';
     this.menuItems[2].disabled = this.system === '';
+    this.categoryList$ = of([]);
     this.clearFittingsAndCategories();
+    this.categoryList$ = of([]);
     this.initializeSystem(e.value);
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
@@ -178,9 +173,8 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public clearFittingsAndCategories(): void {
-    this.categoryList$ = of([]);
-    this.fittingList$ = of([]);
-    this.fittingList = [];
+    this.fittingsList$ = of([]);
+    this.fittingsList = [];
     this.copyPasteService.setCopiedItemsName([]);
     this.copyPasteService.setCopiedItemsList([]);
     this.copyPasteService.setDuplicateItemsList([]);
@@ -214,15 +208,15 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         this.sysqueStateService.updateSrcProperty('selectedCategory', this.defaultCategory);
       }
     });
-    this.fittingList$ = this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory);
+    this.fittingsList$ = of(this.facade.getFittings(this.state.selectedSystem, this.state.selectedCategory));
     const fittingList = [];
-    this.fittingList$.subscribe((data) => {
+    this.fittingsList$.subscribe((data) => {
       data.forEach((item) => {
         item.tooltipItems = this.facade.getTooltipItemInfo(item, this.defaultCategory);
         fittingList.push(item);
       });
       this.sysqueStateService.updateSrcProperty('fittingList', fittingList);
-      this.fittingList = fittingList;
+      this.fittingsList = fittingList;
     });
     this.updateState();
   }
@@ -230,20 +224,22 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
   public onCategoryChanged(e: any): void {
     if (e.value === undefined || e.event === undefined) return;
     this.clearFittingsAndCategories();
-    this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
-    this.fittingList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
-      this.sysqueStateService.updateSrcProperty('fittingList', response);
-      this.fittingList = response;
-      this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
-      this.defaultCategory = e.value;
-      this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
-        this.state.selectedCategory.toLocaleLowerCase()
-      );
-      this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
-        this.state.selectedCategory.toLocaleLowerCase()
-      );
-      this.updateState();
-    });
+
+    this.fittingsList$ = of([]);
+    this.fittingsList = [];
+    const result = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value);
+    this.sysqueStateService.updateSrcProperty('fittingList', { ...result });
+    this.fittingsList = result;
+    this.fittingsList$ = of(result);
+    this.sysqueStateService.updateSrcProperty('selectedCategory', e.value);
+    this.defaultCategory = e.value;
+    this.categoryMenuItems[1].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
+    this.categoryMenuItems[2].disabled = this.electricalCategoryNames.includes(
+      this.state.selectedCategory.toLocaleLowerCase()
+    );
+    this.updateState();
   }
 
   public handleContextMenuItem(item: string): void {
@@ -322,7 +318,7 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
     switch (event.key) {
       case GlobalConstants.MANAGE_MODE_SOURCE_SYSTEM_STATE:
         this.state = event.newValue && JSON.parse(event.newValue);
-        this.fittingList$ = of(this.state.fittingList);
+        this.fittingsList$ = of(this.state.fittingList);
         this.cd.detectChanges();
         break;
       case GlobalConstants.SYSTEM_CREATION_SUCCESS:
@@ -358,10 +354,6 @@ export class ManageModeSrcPanelFrameComponent implements OnInit, OnDestroy {
         if (event.newValue === GlobalConstants.TRUE.toLocaleLowerCase()) {
           this.onCategoryChanged({ value: this.state.selectedCategory, event: 'event from storage event listener' });
         }
-        break;
-      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
-        this.onCategoryChanged({ value: this.state.selectedCategory });
-        break;
     }
   }
 

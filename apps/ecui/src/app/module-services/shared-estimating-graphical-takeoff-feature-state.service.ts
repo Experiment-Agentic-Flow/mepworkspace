@@ -91,6 +91,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
+  featureDrawingVersioningEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+    map((data) => data.TruEst_LC_DrawingVersioning)
+  );
   featureDrawingVersioningSagaEnabled$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingVersioningSaga)
   );
@@ -111,8 +114,8 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
-  swapDrawings = (originalDrawingId, revisedDrawingId, revisedDrawingMatrix) =>
-    this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
+  swapDrawings = (originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix) =>
+    this.drawingsFacade.swapDrawings(originalDrawingId, revisedDrawingId, originalDrawingNewName, revisedDrawingMatrix);
   updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
   updateSelectedMatches = (matchSelections: MatchSelection[]) =>

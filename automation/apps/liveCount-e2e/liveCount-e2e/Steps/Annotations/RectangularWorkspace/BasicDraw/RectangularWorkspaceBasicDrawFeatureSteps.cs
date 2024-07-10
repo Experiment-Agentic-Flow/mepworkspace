@@ -219,30 +219,36 @@ namespace liveCount_e2e.Steps.Annotations.RectangularWorkspace.BasicDraw
     [When(@"the estimator locks the rectangular workspace annotation via the context menu")]
     public void WhenTheEstimatorLocksTheRectangularWorkspaceAnnotationViaTheContextMenu()
     {
-      RectangleCoords xyRecCoords = new(85, 85, 300, 300);
-
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
+      };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("RectangularWorkspace", xyRecCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawBasicRectangularWorkspaceOnCustomLayerStyleWithParameters(string name = null, string scale = null)
     {
-      RectangleCoords xyRecCoords = new(85, 85, 300, 300);
-
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
+      };
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("RectangularWorkspace", xyRecCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }
 
     private void DrawBasicRectangularWorkspaceOnDefaultLayerStyleWithParameters(string name = null, string scale = null)
     {
-      RectangleCoords xyRecCoords = new(85, 85, 300, 300);
-
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy300CanvasCoordinates.xCoord, xy300CanvasCoordinates.yCoord,
+      };
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("RectangularWorkspace", xyRecCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoords);
       _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }
   }

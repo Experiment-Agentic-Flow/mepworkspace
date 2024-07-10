@@ -3,7 +3,7 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { Item } from '../item';
 import { TooltipItem } from '../tooltip-item';
 import { MenuItemProperties } from '../../../../../feature/src/lib/models/menu-item-properties';
@@ -21,17 +21,14 @@ export interface ICategoryScopeFacade {
   getLocalStorageUpdate(): BehaviorSubject<string>;
   getLocalStorage(key: string): SysqueElectricalState | any;
   menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any;
-  downloadFitting(itemId: string): Observable<boolean>;
-  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
+  downloadFitting(itemId: string): boolean;
+  getFittings(systemName: string, categoryName: string): Item[];
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
-  setRemoveDefaultFitting(
-    menuItemProperties: MenuItemProperties,
-    isDefault: boolean
-  ): Observable<FittingDefaultReturnCodes>;
+  setRemoveDefaultFitting(menuItemProperties: MenuItemProperties, isDefault: boolean): FittingDefaultReturnCodes;
   getLocalStorageUpdateForManageDest(): void;
-  enableDisableFitting(menuItemProperties: MenuItemProperties): Observable<FittingEnableDisableReturnCodes>;
+  enableDisableFitting(menuItemProperties: MenuItemProperties): FittingEnableDisableReturnCodes;
   updateLocalStorage(key: string, value: any): void;
-  deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes>;
+  deleteItem(menuItemProperties: MenuItemProperties): DeleteItemReturnCodes;
   getAddFamilyInformationDialogType(item: IFamilyInformationItem): void;
   createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
   sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void;

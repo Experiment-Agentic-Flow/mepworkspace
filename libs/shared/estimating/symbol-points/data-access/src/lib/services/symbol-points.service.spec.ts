@@ -36,11 +36,12 @@ describe('SymbolPointsService', () => {
         value: 'mock user data',
       };
 
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/symbolpoint/all/ids`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/all/ids`);
       expect(testRequest.request.method).toEqual('GET');
       testRequest.flush(resultToReturn);
       expect(results.length).toEqual(1);
       expect(results[0]).toEqual(resultToReturn);
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/all/ids`);
     });
 
     it('should catchError when httpClient GET returns error', () => {
@@ -52,12 +53,13 @@ describe('SymbolPointsService', () => {
           errors.push(result);
         },
       });
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/symbolpoint/all/ids`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/all/ids`);
       const message = 'server error';
       const statusCode = 500;
       testRequest.flush(null, { status: statusCode, statusText: `${message}` });
       expect(testRequest.request.method).toEqual('GET');
       expect(errors.length).toEqual(1);
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/all/ids`);
     });
   });
 
@@ -73,11 +75,12 @@ describe('SymbolPointsService', () => {
       const resultToReturn = <any>{
         value: 'mock user data',
       };
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/symbolpoint/list`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/list`);
       expect(testRequest.request.method).toEqual('POST');
       testRequest.flush(resultToReturn);
       expect(results).toBeDefined();
       expect(results[0]).toEqual(resultToReturn);
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/list`);
     });
 
     it('should catchError when httpClient POST returns error', () => {
@@ -94,10 +97,11 @@ describe('SymbolPointsService', () => {
 
       const statusCode = 500;
       const message = 'server error';
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/symbolpoint/list`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/list`);
       expect(testRequest.request.method).toEqual('POST');
       testRequest.flush(null, { status: statusCode, statusText: message });
       expect(errors.length).toEqual(1);
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/list`);
     });
   });
 
@@ -118,6 +122,7 @@ describe('SymbolPointsService', () => {
       testRequest.flush(symbolPointIds);
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/CompanySetting`);
       expect(results[0]).toEqual(symbolPointIds);
     });
 
@@ -139,6 +144,7 @@ describe('SymbolPointsService', () => {
       testRequest.flush(null, { status: code, statusText: `${message}` });
       expect(errors.length).toEqual(1);
       expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/CompanySetting`);
     });
   });
 
@@ -157,6 +163,7 @@ describe('SymbolPointsService', () => {
       testRequest.flush(symbolPointIds);
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/CompanySetting`);
       expect(results[0]).toEqual(symbolPointIds);
     });
 
@@ -180,6 +187,7 @@ describe('SymbolPointsService', () => {
 
       expect(errors.length).toEqual(1);
       expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}/CompanySetting`);
     });
   });
 
@@ -203,12 +211,13 @@ describe('SymbolPointsService', () => {
       service.createCompanySymbolPoint('Custom Test 1', 'content').subscribe((result) => {
         results.push(result);
       });
-      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}/symbolpoint/`);
+      const testRequest = httpTestingController.expectOne(`${symbolPointsBaseUri}`);
 
       testRequest.flush(customSymbolPoint);
 
       expect(results).toBeDefined();
       expect(testRequest.request.method).toEqual('PUT');
+      expect(testRequest.request.url).toEqual(`${symbolPointsBaseUri}`);
       expect(results[0]).toEqual(customSymbolPoint);
     });
   });

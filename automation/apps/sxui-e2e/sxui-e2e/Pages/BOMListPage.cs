@@ -42,7 +42,6 @@ namespace sxui_e2e.Pages
 
     #region Combine BOMs modal locators
 
-    private By _modalCombineBOMs = By.CssSelector("div > .dx-popup-title[role='toolbar']");
     private By _modalButtonCombineBoms = By.Id("combineBomsBtn");
     private By _modalCombinedBomDescription = By.Id("newBomDescription");
     private By _modalCombinedBomName = By.Id("newBomName");
@@ -103,7 +102,6 @@ namespace sxui_e2e.Pages
 
     public void WaitUntilBreadcrumbBOMListIsVisible() => WaitHelper.WaitUntilElementIsVisible(_breadcrumbBOMList);
 
-    public void WaitUntilTextIsPresentCombineBomsModal() => WaitHelper.WaitUntilTextIsPresentInElementLocated(_modalCombineBOMs, "Combine BOMs");
     public void WaitUntilCreateBOMPopUpVisible() => WaitHelper.WaitUntilElementIsVisible(_createBOMPopUp);
 
     #endregion Methods

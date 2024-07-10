@@ -3,7 +3,6 @@ export default {
   //projects: getJestProjects(),
   preset: 'jest-preset-angular',
   automock: false,
-  maxWorkers: 1,
   testMatch: ['**/+(*.)+(spec).+(ts)'],
   collectCoverage: true,
   coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],

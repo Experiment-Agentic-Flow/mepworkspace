@@ -42,10 +42,6 @@ export class GlobalConstants {
   public static APPLY_EQUIPMENT_DEVICE_ID_DIALOG = 'Apply Equipment / Device ID';
   public static ADD_NEW_PROJECT_PARAMETER_DIALOG = 'Add New Project Parameter';
   public static CHANGE_PRIORITY_DIALOG = 'Change Priority';
-  public static CONDUIT_REPORT_DIALOG = 'Conduit Information';
-  public static CABLETRAY_REPORT_DIALOG = 'Cable Tray Information';
-  public static PANELCIRCUIT_REPORT_DIALOG = 'Panel/Circuit Information';
-  public static SYSQUE_GAUGE_DIALOG = 'Direct Take Off';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';
@@ -68,7 +64,6 @@ export class GlobalConstants {
   public static REORDERED_SYSTEMS_SUCCESS = 'reorderedSystemsSuccess';
   public static SYSQUE_ELECTRICAL_STATE_KEY = 'dockedSystemState';
   public static REORDERED_FITTINGS_SUCCESS = 'reorderedFittingsSuccess';
-  public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
 
   public static MANAGE_MODE_SOURCE_SYSTEM_STATE = 'manageModeSourceSystemState';
   public static MANAGE_MODE_DESTINATION_SYSTEM_STATE = 'manageModeDestinationSystemState';
@@ -244,8 +239,6 @@ export class GlobalConstants {
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
   public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
   public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
-  public static SAVE_SERVICE_TYPE = 'SaveServiceType';
-  public static DELETE_SERVICE_TYPE = 'DeleteServiceType';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
@@ -292,7 +285,6 @@ export class GlobalConstants {
   public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
   public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
   public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
-  public static LINE_GRAPHICS_FAILED = "Failed to save line graphics info";
 
   // css classes keys
   public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
@@ -368,7 +360,6 @@ export class GlobalConstants {
 
   //Keys for message handler
   public static HandleWpfDialogs = 'HandleWPpfDialogs';
-  public static HandleCommandsWithNoDialogs = 'HandleCommandsWithNoDialogs';
   public static RightClickDrawingCommand = 'OnRightClickDrawingCommand';
   public static DrawingCommand = 'OnDrawingCommand';
   public static CheckCustomContentFamilies = 'CheckIfMissingCustomFamilies';
@@ -402,8 +393,6 @@ export class GlobalConstants {
   public static rootPath = 'rootPath';
   public static SelectionExists = 'SelectionExists';
   public static DownloadFitting = 'DownloadFitting';
-  public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
   public static SetRemoveDefaultFitting = 'SetRemoveDefaultFitting';
   public static EnableDisableFitting = 'EnableDisableFitting';
   public static DeleteItem = 'DeleteItem';
@@ -467,12 +456,10 @@ export class GlobalConstants {
   public static GetBuiltInGroupParameters = 'GetBuiltInGroupParameters';
   public static AddProjectParameter = 'AddProjectParameter';
   public static GetListOfSystems = 'GetListOfSystems';
-  public static GetMainShape = 'GetMainShape';
+  public static GetShapes = 'GetShapes';
   public static GetFittingTypes = 'GetFittingTypes';
   public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
-  public static GetFittingsBySystemAndFittingType = "GetFittingsBySystemAndFittingType";
   public static ReorderFittings = 'ReorderFittings';
-  public static GetPatterns = 'GetPatterns';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -554,9 +541,6 @@ export class GlobalConstants {
   public static DisableMenu = 'Disable';
   public static BuildingLayoutCategory = 'BuildingLayout';
   public static FieldFabConduitCategory = 'FieldFabConduit';
-  public static AddServiceMenuItem = 'Add Service';
-  public static RemoveServiceMenuItem = 'Remove Service';
-  public static LineGraphicsMenuItem = 'Define Line Graphics';
 
   //keys for copy fittings
   public static CopiedItems = 'copiedItems';
@@ -686,7 +670,6 @@ export class GlobalConstants {
   public static SystemError = 'System option error';
   public static CustomContentDelete = "Can't delete ";
   public static CustomContentTabRequired = 'At least one CustomContent tab is required.;'
-  public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for System Manager
   public static ContainmentKey = 'Containment';
@@ -721,12 +704,6 @@ export class GlobalConstants {
   public static FittingPrioritizationColumns: string[] = ['Order', 'Description'];
   public static ShapeKey = 'shape';
   public static ReorderingFittingsFailed = 'Unable to save fittings order changes';
-  public static Elbow = 'Elbow';
-  public static JunctionBoxElbow = 'JunctionBoxElbow';
-  public static Tee = 'Tee';
-  public static JunctionBoxTee = 'JunctionBoxTee';
-  public static Cross = 'Cross';
-  public static JunctionBoxCross = 'JunctionBoxCross';
 
   //#endregion
 
@@ -790,20 +767,6 @@ export class GlobalConstants {
     'Please create one by drawing a standard Revit Conduit/CableTray and try again.';
 
   //#endregion
-
-  //#region Processing alerts
-
-  public static ProcessingTitle = 'Processing';
-  public static ProcessingStartBody = 'Initializing...';
-  public static ProcessingWorksharingNoAccessTitle = 'Permission checking';
-  public static ProcessingWorksharingNoAccessBody = 'You do not appear to have permission or access to this model.' + 
-  ' Please either try again with a different user name, modify the collaboration settings, or contact your admin.';
-  public static ProcessingNoActiveDocumentTitle = 'No active document';
-  public static ProcessingNoActiveDocumentBody = 'There\'s no active document in Revit';
-  public static ProcessingCableTrayFittings = 'cable tray fitting(s)';
-  public static ProcessingCableTrays = 'cable tray(s)';
-
-  //#endregion
 }
 
 // map between routing and the dialog name
@@ -847,5 +810,4 @@ export const dialogMap = new Map<string, string>([
   ['assign-project-data', GlobalConstants.ASSIGN_PROJECT_DIALOG],
   ['add-new-project-parameter', GlobalConstants.ADD_NEW_PROJECT_PARAMETER_DIALOG],
   ['fitting-prioritization-dialog', GlobalConstants.CHANGE_PRIORITY_DIALOG],
-  ['sysque-gauge-dialog', GlobalConstants.SYSQUE_GAUGE_DIALOG],
 ]);

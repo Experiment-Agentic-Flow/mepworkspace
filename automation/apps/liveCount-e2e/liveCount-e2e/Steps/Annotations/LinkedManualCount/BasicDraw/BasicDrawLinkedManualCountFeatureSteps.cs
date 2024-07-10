@@ -18,6 +18,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     #region Canvas Coordinates
 
     private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Canvas Coordinates
@@ -45,12 +49,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    
+
     #endregion Private Variables
 
     #region Constructor
@@ -59,7 +62,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     (
       CanvasContextMenuHelper canvasContextMenuHelper,
       CanvasSetupHelper canvasSetupHelper,
-      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
@@ -71,10 +73,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
-      _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
-      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _expectedLinkState = common[13];
       _defaultStyleData = common[15];
@@ -105,7 +105,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawBasicLinkedManualCountAnnotation();
     }
 
@@ -121,27 +120,27 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     [When(@"the estimator locks the linked manual count annotation via the context menu")]
     public void WhenTheEstimatorLocksTheLinkedManualCountAnnotationViaTheContextMenu()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
       };
-
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawBasicLinkedManualCountAnnotation()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(150, 85),
-        new(200, 85),
-        new(250, 85)
+      int[] xyCoords =
+      {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
       };
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 

@@ -7,7 +7,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -23,7 +23,6 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-grid-column-definition';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
-import CustomStore from 'devextreme/data/custom_store';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -121,23 +120,13 @@ describe('TakeoffItemGridComponent', () => {
 
   function createComponent() {
     quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    const row = {
-      id: 'parentId',
-      itemDescription: 'Test 1',
-      itemType: 'window',
-      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
-    } as QuantityTakeoffItem;
-
-    dataSource = new DataSource({
-      store: new CustomStore({
-        key: 'id',
-        load: () => Promise.resolve([row]),
-      }),
-    });
-    dataSource.load();
-
     getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration').and.returnValue(
-      dataSource
+      new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [{ id: '1', itemDescription: 'item 1', itemType: 1, origin: OriginType.manual }],
+        }),
+      })
     );
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
@@ -180,7 +169,7 @@ describe('TakeoffItemGridComponent', () => {
     });
 
     takeoffItemGridColumnDefinition['documentName'] = createColumnOptions({
-      dataField: 'jobModelId',
+      dataField: 'instanceId',
       name: 'documentName',
       dataType: 'string',
       filterOperations: ['contains'],
@@ -229,7 +218,12 @@ describe('TakeoffItemGridComponent', () => {
         addColumn: jasmine.createSpy('addColumn'),
       },
       _setOption: jasmine.createSpy('_setOption'),
-      dataSource: dataSource,
+      dataSource: new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [],
+        }),
+      }),
     };
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledTimes(1);
 
@@ -240,6 +234,15 @@ describe('TakeoffItemGridComponent', () => {
     };
 
     expect(getDataSourceConfigurationSpy).toHaveBeenCalledWith(expectedRequestOptions);
+
+    let row = { id: '1', itemDescription: 'item 1', itemType: 1, origin: OriginType.manual };
+    dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [row],
+      }),
+    });
+
     component.takeoffItems = dataSource;
   }
 
@@ -301,7 +304,7 @@ describe('TakeoffItemGridComponent', () => {
       );
       expect(component.gridOptions.columns[3]).toEqual(
         jasmine.objectContaining({
-          dataField: 'jobModelId',
+          dataField: 'instanceId',
           name: 'documentName',
           dataType: 'string',
           filterOperations: ['contains'],
@@ -370,7 +373,7 @@ describe('TakeoffItemGridComponent', () => {
       itemDescription: 'item',
       itemType: 'window',
       origin: OriginType.manual,
-      jobModelId: '1',
+      instanceId: '1',
       estimateId: '1',
     };
     dataSource = new DataSource({
@@ -535,11 +538,6 @@ describe('TakeoffItemGridComponent', () => {
           totalCount() {
             return 0;
           },
-          getScrollable() {
-            return {
-              on() {return;},
-            };
-          }
         },
       };
 
@@ -1241,128 +1239,5 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.instance().endCustomLoading).toHaveBeenCalledTimes(1);
       expect(component.loaderEnabled).toBeFalsy();
     });
-  });
-
-  
-  it('On selecting Takeoff Item Row, the selected row must be emitted', () => {
-    createComponent();
-    const selectedTakeoffRowSpy = spyOn(component.selectedTakeoffRow, 'emit');
-
-    const row = {
-      id: '1',
-      itemDescription: 'Test 1',
-      itemType: 'window',
-      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
-      parentId: null,
-    } as QuantityTakeoffItem;
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
-    component.ngOnInit();
-
-    expect(component.selectedRow).toEqual(row);
-    expect(selectedTakeoffRowSpy).toHaveBeenCalledWith(row);
-  });
-
-  it('if a takeoff Element is selected, its parent must be fetched and emitted', () => {
-    const parentRow = {
-      id: 'parentId',
-      itemDescription: 'Test 1',
-      itemType: 'window',
-      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
-    } as QuantityTakeoffItem;
-
-    createComponent();
-    const selectedTakeoffRowSpy = spyOn(component.selectedTakeoffRow, 'emit');
-
-    const row = {
-      id: '1',
-      itemDescription: 'Test 1',
-      itemType: 'window',
-      count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
-      parentId: 'parentId',
-    } as QuantityTakeoffItem;
-
-    spyOn(component.takeoffItems, 'items').and.returnValue([parentRow]);
-
-    quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
-    component.ngOnInit();
-
-    expect(component.selectedRow).toEqual(row);
-    expect(selectedTakeoffRowSpy).toHaveBeenCalledWith(parentRow);
-  });
-
-  describe('addTakeoffElementButton', () => {
-    it('should emit when add takeoff element button clicked', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      let spy = spyOn(component.addTakeoff, 'emit');
-      let selectedTakeoffIdSpy = spyOn(component.selectedTakeoffId, 'emit');
-
-      component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton').itemClicked({});
-      expect(spy).toHaveBeenCalledWith({ isTakeoffElementButtonClick: true });
-      expect(selectedTakeoffIdSpy).toHaveBeenCalled();
-    });
-
-    it('should be disabled if no rows are selected', () => {
-      createComponent();
-
-      let buttonIsDisabled = false;
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
-      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
-      fixture.detectChanges();
-
-      expect(buttonIsDisabled).toBeTruthy();
-    });
-  });
-
-  describe('on grid horizontal Scroll', () => {
-    it('should update scrollLeft on scroll', fakeAsync(() => {
-      createComponent();
-      fixture.detectChanges();
-      
-      const mockScrollable = {
-        scrollLeft: jasmine.createSpy().and.returnValue(100), 
-        on: (eventName: string, callback: () => void) => {
-          if (eventName === 'scroll') {
-            callback();
-          }
-        }
-      };
-      const mockEvent = {
-        component: {
-          element() {
-            return {};
-          },
-          totalCount() {
-            return 0;
-          },
-          getScrollable: () => mockScrollable
-        },
-      };
-
-      component.currentGridStateInfo = {
-        columns: [
-          {
-            visibleIndex: 2,
-            dataField: 'itemType',
-            name: 'itemType',
-            dataType: 'string',
-            visible: true,
-            fixed: true,
-            visibleWidth: '16',
-          },
-        ],
-        filterValue: null,
-        pageIndex: 0,
-        pageSize: 50,
-        searchText: '',
-      } as any;
-      
-      component.mepGrid.gridOptions.onContentReady(mockEvent as any);
-      tick();
-  
-      expect(component.scrollLeft).toBe(100);
-    }));
   });
 });

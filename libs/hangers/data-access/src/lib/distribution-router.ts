@@ -16,7 +16,7 @@ export class DistributionRouter {
     this.router.navigate([page]);
   }
 
-  public async onSelectionCommand(selection: string) {
-    return await this.messageHandler.sendRequestAsync('OnSelectionCommand', [selection]);
+  public onSelectionCommand(selection: string) {
+    return this.messageHandler.sendRequest('OnSelectionCommand', [selection]);
   }
 }

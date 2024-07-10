@@ -66,14 +66,13 @@ namespace sxui_e2e.Hooks
       }
       else
       {
-        _outputHelper.WriteLine($"Starting webdriver for : {_featureContext.FeatureInfo.Title}, base URL= " + ConfigurationHelper.EnvironmentConfiguration.BaseUrl);
-        _outputHelper.WriteLine(" -- Current time= " + GetTimestamp(DateTime.Now));
+        _outputHelper.WriteLine($"Starting webdriver for : {_featureContext.FeatureInfo.Title} ");
         _webDriverManager.StartWebDriver(scenarioUser);
         _waitHelper = new WaitHelper(_webDriverManager);
         _projectsPage = new ProjectsPage(_webDriverManager);
         if (!_webDriverManager.IsWebDriverLoggedin(scenarioUser))
         {
-          _outputHelper.WriteLine($"Logging in webdriver for : {_featureContext.FeatureInfo.Title} ");
+          _outputHelper.WriteLine($"Logging in webdriver for : {_featureContext.FeatureInfo.Title} ");         
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioUser);
           new LoginHelper(_webDriverManager).LoginToSite(
           login.UserName,
@@ -117,11 +116,6 @@ namespace sxui_e2e.Hooks
     public static void AfterTestRun()
     {
       _webDriverManager.ReleaseWebDrivers();
-    }
-
-    public string GetTimestamp(DateTime value)
-    {
-      return value.ToString("yyyyMMdd HH:mm:ss.ffff");
     }
   }
 }

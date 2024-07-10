@@ -4,36 +4,29 @@ import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { using } from 'jasmine-test-cases';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CopyJobComponent } from '../../components/copy-job/copy-job.component';
 import { ManageJobComponent } from '../../components/manage-job/manage-job.component';
-import { ProjectJobsPageConfig } from './configuration/project-jobs-page-config';
+import { JobsGridConfig } from './configuration/jobs-grid-config';
 import { JobsComponent } from './jobs.component';
-import { JobsPageConfig } from './configuration/jobs-page-config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { By } from '@angular/platform-browser';
 
 describe('JobsComponent', () => {
   let component: JobsComponent;
   let fixture: ComponentFixture<JobsComponent>;
-  let jobsPageConfig: JobsPageConfig;
+  let jobsGridConfig: JobsGridConfig;
   let stateService: StateService;
 
   beforeEach(async () => {
-    jobsPageConfig = MockService(
-      JobsPageConfig,
-      JSON.stringify({
-        options: {
-          columns: [{ name: 'name' } as MEPColumnOptions, { name: 'createdDate' } as MEPColumnOptions],
-          toolbarOptions: {},
-        } as MEPGridOptions,
-        showAllJobs: true,
-      })
-    );
+    jobsGridConfig = MockService(JobsGridConfig, {
+      options: {
+        columns: [],
+        toolbarOptions: {},
+      } as MEPGridOptions,
+    });
 
     stateService = MockService(StateService, {
       allEstimates$: EMPTY,
@@ -46,35 +39,18 @@ describe('JobsComponent', () => {
     spyOnAllFunctions(stateService);
 
     await TestBed.configureTestingModule({
-      imports: [
-        RouterModule.forRoot([]),
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
+      imports: [RouterModule.forRoot([])],
       declarations: [
         JobsComponent,
         MockComponent(EstimateGridComponent),
         MockComponent(ManageJobComponent),
         MockComponent(CopyJobComponent),
       ],
-      providers: [{ provide: StateService, useValue: stateService }],
-    })
-      .overrideComponent(JobsComponent, {
-        set: {
-          providers: [
-            {
-              provide: JobsPageConfig,
-              useValue: jobsPageConfig,
-            },
-          ],
-        },
-      })
-      .compileComponents();
+      providers: [
+        { provide: StateService, useValue: stateService },
+        { provide: JobsGridConfig, useValue: jobsGridConfig },
+      ],
+    }).compileComponents();
   });
 
   function createComponent() {
@@ -90,11 +66,10 @@ describe('JobsComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should set the gridOptions and showAllJobs from JobsPageConfig', () => {
+    it('should set the gridOptions to the options from the jobsGridConfig', () => {
       createComponent();
 
-      expect(component.gridOptions).toEqual(jobsPageConfig.gridOptions);
-      expect(component.showAllJobs).toEqual(jobsPageConfig.showAllJobs);
+      expect(component.gridOptions).toEqual(jobsGridConfig.options);
     });
 
     it('should set the projectId to the selectedProjectId from the stateService', () => {
@@ -236,26 +211,6 @@ describe('JobsComponent', () => {
       component.onRowDblClick(expectedEstimate);
 
       expect(stateService.selectEstimate).toHaveBeenCalledOnceWith(expectedEstimate.id);
-    });
-  });
-
-  describe('showTitle', () => {
-    it('should have title if the showAllJobs is true', () => {
-      createComponent();
-      component.showAllJobs = true;
-      fixture.detectChanges();
-
-      const title = fixture.debugElement.query(By.css('#jobsTitle'));
-      expect(title).toBeTruthy();
-    });
-
-    it('should have title if the showAllJobs is false', () => {
-      createComponent();
-      component.showAllJobs = false;
-      fixture.detectChanges();
-
-      const title = fixture.debugElement.query(By.css('#jobsTitle'));
-      expect(title).toBeFalsy();
     });
   });
 });

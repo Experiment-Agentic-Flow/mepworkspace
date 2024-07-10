@@ -144,7 +144,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Undo
         xy85CanvasCoordinates.xCoord,
         xy85CanvasCoordinates.yCoord,
       };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }

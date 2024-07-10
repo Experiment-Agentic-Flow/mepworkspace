@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -41,7 +41,7 @@ describe('CategoryScopeFacade', () => {
       enableDisableFitting: jest.fn(),
       deleteItem: jest.fn(),
       messageHandler: {
-        sendRequestAsync: jest.fn(),
+        sendRequest: jest.fn(),
       },
     };
 
@@ -100,7 +100,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -163,7 +163,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -226,7 +226,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -288,7 +288,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -349,7 +349,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -407,7 +407,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: 'Manufacturer',
       sizeRange: 'Size range',
       serviceType: 'Service type',
-      serviceTypeColor: 'Service color',
+      serviceColor: 'Service color',
       bendRadius: 'Bend radius',
       leadLength: 'Lead length',
       angle: 'Angle',
@@ -469,7 +469,7 @@ describe('CategoryScopeFacade', () => {
     expect(backendServiceMock.deleteItem).toHaveBeenCalled();
   });
 
-  it('should send request in backend service when getFittings is called', (done) => {
+  it('should send request in backend service when getFittings is called', () => {
     const result: Item = {
       descriptionInstance: '',
       descriptionType: '',
@@ -490,7 +490,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -521,16 +521,12 @@ describe('CategoryScopeFacade', () => {
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
 
-    facade.getFittings(systemName, categoryName).subscribe({
-      next: (result) => {
-        expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-        expect(result).toEqual(mockResult);
-        done();
-      },
-      error: done
-    });
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+    expect(expectedResult).toEqual(mockResult);
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
@@ -540,7 +536,7 @@ describe('CategoryScopeFacade', () => {
       itemName: 'item',
     };
 
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
 
     facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
 
@@ -752,7 +748,7 @@ describe('CategoryScopeFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -787,6 +783,7 @@ describe('CategoryScopeFacade', () => {
       partType: '',
       isWall: false,
       connectorCount: 0,
+      serviceTypeColor: '',
       lineWeight: '',
       linePattern: '',
       length: '',

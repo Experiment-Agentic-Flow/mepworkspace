@@ -9,10 +9,11 @@ import {
 } from '../../../../../data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
 import { DxoItemDraggingProperties } from './fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
+import { ITextButton } from '../../../../../../shared/ui/src/lib/components/sysque-text-button/sysque-text-button-types';
 import { FittingPrioritization } from '../../../../../data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationReturnCodes } from '../../models/fitting-prioritization-return-codes-types';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
@@ -35,12 +36,14 @@ export class FittingPrioritizationComponent implements OnInit {
   public componentTitle = GlobalConstants.FittingPrioritizationTitle;
   public revertChangesButton = GlobalConstants.RevertChangesButton;
   public saveOrderButton = GlobalConstants.SaveOrderButton;
+  public shapePlaceholder = GlobalConstants.ShapePlaceholder;
   public fittingTypesPlaceholder = GlobalConstants.FittingTypePlaceholder;
   public columnsNames = GlobalConstants.FittingPrioritizationColumns;
   public shapeKey = GlobalConstants.ShapeKey;
 
   // The following observables are used to get the data from the backend
   public systems$: Observable<SystemInfo[]>;
+  public shapes$: Observable<{ shape: string; id: string }[]>;
   public fittingTypes$: Observable<string[]>;
 
   // The following variables are used to store the selected values
@@ -52,8 +55,14 @@ export class FittingPrioritizationComponent implements OnInit {
   public alertType: string;
   public warningMessage = '';
   public showWarning = false;
-  public alertHeight = 772;
-  public nonAlertHeight = 712;
+  public alertHeight = 822;
+  public nonAlertHeight = 762;
+
+  //#endregion
+
+  //#region Private members
+
+  private allFittings$: Observable<FittingPrioritization[]>;
 
   //#endregion
 
@@ -77,6 +86,21 @@ export class FittingPrioritizationComponent implements OnInit {
     this.initializeList();
   }
 
+  /**
+   * This method is used to get the values for the add component button
+   */
+  public get addButtonValues(): ITextButton<void> {
+    return {
+      name: GlobalConstants.AddComponentButton,
+      width: '100%',
+      isBordered: true,
+      imageSrc: 'assets/img/slide_add.png',
+      click: () => {
+        console.log('Button clicked');
+      },
+    };
+  }
+
   //#region Event handlers
 
   /**
@@ -91,14 +115,25 @@ export class FittingPrioritizationComponent implements OnInit {
     this.selectedSystem = event.value;
 
     // Get shapes of the selected system
-    this.selectedShape = this.facade.getMainShape(this.selectedSystem);
+    this.createShapeList();
 
     // Get fitting types of the selected system and shape
     this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
+  }
 
-    // Reset the selected fitting type and fitting prioritization rows
-    this.selectedFittingType = '';
-    this.fittingPrioritizationRows = [];
+  /**
+   * Event handler for the shape changed event
+   * @param event - The event emitted by the shape dropdown
+   */
+  public onShapeChanged(event: DropdownItem): void {
+    // If the selected value is undefined, return
+    if (!event.value) return;
+
+    // Set the selected shape
+    this.selectedShape = event.value;
+
+    // Get fitting types of the selected system and shape
+    this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
   }
 
   /**
@@ -106,19 +141,14 @@ export class FittingPrioritizationComponent implements OnInit {
    * @param event - The event emitted by the fitting type dropdown
    */
   public onFittingTypeChanged(event: DropdownItem): void {
-    // If the selected value is undefined, reset values and return
-    if (!event.value) {
-      // Reset the selected fitting type and fitting prioritization rows
-      this.selectedFittingType = '';
-      this.fittingPrioritizationRows = [];
-      return;
-    }
+    // If the selected value is undefined, return
+    if (!event.value) return;
 
     // Set the selected fitting type
     this.selectedFittingType = event.value;
 
-    // Filter the fittings based on the fitting type
-    this.getItemsBasedOnFittyngType();
+    // Get fittings based on system, category and fitting type
+    this.getFittingPrioritizationRows();
   }
 
   //#endregion
@@ -179,14 +209,14 @@ export class FittingPrioritizationComponent implements OnInit {
    * @param fittingVm - The row for which the class is needed
    * @returns - The class for the row
    */
-  public getRowClass(fittingVm: { order: string; selected: boolean }): string {
-    const position = parseInt(fittingVm.order);
+  public getRowClass(fittingVm: { index: string; selected: boolean }): string {
+    const position = this.getPosition(fittingVm.index);
 
-    if (position % 2 === 0 && fittingVm.selected) {
+    if (position % 2 !== 0 && fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_SELECTED;
-    } else if (position % 2 === 0 && !fittingVm.selected) {
+    } else if (position % 2 !== 0 && !fittingVm.selected) {
       return GlobalConstants.UNBANDED_BACKGROUND_UNSELECTED;
-    } else if (position % 2 !== 0 && fittingVm.selected) {
+    } else if (position % 2 === 0 && fittingVm.selected) {
       return GlobalConstants.BANDED_BACKGROUND_SELECTED;
     } else {
       return GlobalConstants.BANDED_BACKGROUND_UNSELECTED;
@@ -197,8 +227,8 @@ export class FittingPrioritizationComponent implements OnInit {
    * Revert the changes made in the order of the fittings
    */
   public revertChanges(): void {
-    // Filter the fittings based on the fitting type
-    this.getItemsBasedOnFittyngType();
+    // If the user wants to revert the changes, the list of fittings will get back to the original order
+    this.getFittingPrioritizationRows();
   }
 
   /**
@@ -238,7 +268,7 @@ export class FittingPrioritizationComponent implements OnInit {
     this.fittingPrioritizationRows.forEach((fitting) => {
       items.push({
         name: fitting.label,
-        position: fitting.index,
+        position: fitting.order,
         shape: fitting.shape,
         fittingType: fitting.fittingType,
       });
@@ -336,6 +366,15 @@ export class FittingPrioritizationComponent implements OnInit {
   }
 
   /**
+   * Get the position of the fitting in the list
+   * @param index - The index of the fitting
+   * @returns - The position of the fitting in the list
+   */
+  private getPosition(index: string): number {
+    return this.fittingPrioritizationRows.findIndex((system) => system.index === index);
+  }
+
+  /**
    * Initialize the list of systems, shapes, fitting types and items
    */
   private initializeList(): void {
@@ -345,13 +384,10 @@ export class FittingPrioritizationComponent implements OnInit {
 
     // If the selected system is undefined, return
     // Selected system is undefined when the user opens the dialog from toolbelt without selecting a system
-    if (!this.selectedSystem) {
-      this.selectedShape = GlobalConstants.ShapePlaceholder;
-      return;
-    }
+    if (!this.selectedSystem) return;
 
     // Get shapes of the selected system
-    this.selectedShape = this.facade.getMainShape(this.selectedSystem);
+    this.createShapeList();
 
     // Get fitting types of the selected system and shape
     this.fittingTypes$ = this.facade.getFittingTypes(this.selectedSystem, this.selectedShape);
@@ -362,23 +398,52 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private getItemsBasedOnFittyngType(): void {
     this.fittingPrioritizationRows = [];
-    let countFittings = 1;
-
+    
     // Get the fittings based on fitting type
-    this.facade.getItemsBySystemAndFittingType(this.selectedSystem, this.selectedFittingType).subscribe((fittings) => {
+    this.allFittings$.subscribe((fittings) => {
       fittings.forEach((item) => {
-        if (this.getFittingTypeName(item.fittingType) === this.selectedFittingType) {
+        if (item.fittingType === this.selectedFittingType) {
           this.fittingPrioritizationRows.push({
-            order: countFittings.toString(),
+            order: item.position,
             label: item.name,
             index: item.position,
             shape: item.shape,
             fittingType: item.fittingType,
           });
-          countFittings += 1;
         }
       });
     });
+  }
+
+  /**
+   * Create the list of shapes
+   */
+  private createShapeList(): void {
+    let otherList: { shape: string; id: string }[] = [];
+    let countShape = 0;
+    
+    this.facade.getShapes(this.selectedSystem).subscribe((shapes) => {
+      shapes.forEach((shape) => {
+        otherList.push({ shape: shape, id: countShape.toString() });
+        countShape += 1;
+      });
+    });
+
+    this.shapes$ = of(otherList);
+    this.shapes$.subscribe((shapes) => {
+      this.selectedShape = shapes[0].shape;
+    });
+  }
+
+  /**
+   * Get the fitting prioritization rows based on the fitting type
+   */
+  private getFittingPrioritizationRows(): void {
+    // Get all fittings
+    this.allFittings$ = this.facade.getItems(this.selectedSystem, this.selectedShape);
+
+    // Filter the fittings based on the fitting type
+    this.getItemsBasedOnFittyngType();
   }
 
   /**
@@ -403,24 +468,6 @@ export class FittingPrioritizationComponent implements OnInit {
    */
   private resetSelectedFittings(): void {
     this.fittingPrioritizationRows = this.fittingPrioritizationRows.map((fitting) => ({ ...fitting, selected: false }));
-  }
-
-  /**
-   * Get the matching fitting type name
-   * @param fittingType - The fitting type
-   * @returns - The matching fitting type name
-   */
-  private getFittingTypeName(fittingType: string): string {
-    switch (fittingType) {
-      case GlobalConstants.JunctionBoxElbow:
-        return GlobalConstants.Elbow;
-      case GlobalConstants.JunctionBoxTee:
-        return GlobalConstants.Tee;
-      case GlobalConstants.JunctionBoxCross:
-        return GlobalConstants.Cross;
-      default:
-        return fittingType;
-    }
   }
 
   //#endregion

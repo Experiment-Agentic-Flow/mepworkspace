@@ -69,14 +69,4 @@ describe('Assembly Takeoff Selectors', () => {
       expect(result).toEqual(84);
     });
   });
-
-  describe('getIsAllAbsoluteAssembly ', () => {
-    it('should return true if it is an all absolute assembly', () => {
-      featureState.isAllAbsoluteAssembly = true;
-
-      const result = AssemblyTakeoffSelectors.getIsAllAbsoluteAssembly(storeState);
-
-      expect(result).toEqual(true);
-    });
-  });
 });

@@ -84,7 +84,7 @@ describe('PdfLoader', () => {
 
       await Promise.all([load1, load2, load3]);
 
-      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.mjs');
+      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.js');
       expect(pdfDocumentLoadingTasks.length).toBe(2);
       expect(pdfDocumentLoadingTasks[0].destroy).toHaveBeenCalled();
       expect(pdfDocumentLoadingTasks[1].destroy).not.toHaveBeenCalled();
@@ -164,7 +164,7 @@ describe('PdfLoader', () => {
 
       await Promise.all([load1, load2, load3]);
 
-      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.mjs');
+      expect(libs.pdfjsLib.GlobalWorkerOptions.workerSrc).toEqual('assets/pdf.worker.js');
       expect(pdfDocumentLoadingTasks.length).toBe(2);
       expect(pdfDocumentLoadingTasks[0].destroy).toHaveBeenCalled();
       expect(pdfDocumentLoadingTasks[1].destroy).not.toHaveBeenCalled();

@@ -1,16 +1,11 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
-
 import { InjectionToken } from '@angular/core';
-import { Observable } from 'rxjs';
 
 export interface IAddFittingPopupFacade {
-  sendClosePopupActionForManageMode(mode: boolean): void;
-  selectManageMode(): Observable<boolean>;
-  InitializeSystemInfo(): void;
-  setManageModeAction(value: boolean): void;
-  sendClosePopupAction(): void;
+  sendClosePopupActionForManageMode(arg0: boolean): unknown;
+  selectManageMode(): import('rxjs').Observable<boolean>;
+  InitializeSystemInfo(): unknown;
+  setManageModeAction(arg0: boolean): unknown;
+  sendClosePopupAction(arg0: boolean): unknown;
 }
 
 export const ADD_FITTING_POPUP_FACADE_TOKEN = new InjectionToken<IAddFittingPopupFacade>(

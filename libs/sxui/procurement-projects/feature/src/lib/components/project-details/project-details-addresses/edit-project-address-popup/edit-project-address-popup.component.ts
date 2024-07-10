@@ -1,25 +1,21 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { Subject } from 'rxjs';
-import {
-  AddressFields,
-  AddressRequest,
-  AddressResponse,
-  ProjectModel,
-} from '@hcworkspace/shared/platform/projects/model';
-import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-interface/mep-civic-address';
-import { takeUntil } from 'rxjs/operators';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from "@angular/core";
+import { FormControl, FormGroup, Validators } from "@angular/forms";
+import { Subject } from "rxjs";
+import { AddressRequest, AddressResponse, ProjectModel } from "@hcworkspace/shared/platform/projects/model";
+import { CivicAddress, CivicAddressComponent } from "@hcworkspace/shared/user-interface/mep-civic-address";
+import { takeUntil } from "rxjs/operators";
+import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-access";
 
 @Component({
   selector: 'mep-edit-project-address-popup',
   templateUrl: './edit-project-address-popup.component.html',
   styleUrls: ['./edit-project-address-popup.component.scss'],
 })
-export class EditProjectAddressPopupComponent implements OnChanges, OnInit {
+export class EditProjectAddressPopupComponent implements OnChanges {
+
   @Output() closePopup = new EventEmitter();
   @Input() popupVisible: boolean;
-  @Input() addressResponse: AddressFields;
+  @Input() addressResponse: AddressResponse;
   @ViewChild('projectAddress') civicAddressComponent: CivicAddressComponent;
   loadedAddress: CivicAddress;
   private readonly unsubscribe$ = new Subject<void>();
@@ -29,7 +25,8 @@ export class EditProjectAddressPopupComponent implements OnChanges, OnInit {
   projectAddressType: string[] = ['Project Address', 'Billing Address', 'Shipping Address'];
   addressTypeFormControl = new FormControl(this.projectAddressType[0], [Validators.required]);
 
-  constructor(private projectsFacade: ProjectsFacade) {}
+  constructor(private projectsFacade: ProjectsFacade) {
+  }
 
   ngOnInit(): void {
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {

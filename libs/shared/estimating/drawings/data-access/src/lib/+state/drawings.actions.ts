@@ -335,6 +335,7 @@ export class SwapDrawings implements Action {
   constructor(
     public originalDrawingId: string,
     public revisedDrawingId: string,
+    public originalDrawingNewName,
     public revisedDrawingMatrix: TransformMatrix,
   ) {}
 }

@@ -13,12 +13,10 @@ import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
-import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-backend-service';
 
 describe('SystemManagerFacade', () => {
   let facade: SystemManagerFacade;
   let backendService: any;
-  let callsService: any;
   let store: MockStore<SystemManagerState>;
   let state: SystemManagerState;
   let localStorageService: LocalStorageService;
@@ -35,25 +33,21 @@ describe('SystemManagerFacade', () => {
     backendService = {
       changeDialogHeight: jest.fn(),
       messageHandler: {
-        sendRequestAsync: jest.fn(),
+        sendRequest: jest.fn(),
       },
     };
-    callsService = {
-      onWindowResize: jest.fn()
-    }
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         SystemManagerFacade,
         { provide: BackendService, useValue: backendService },
-        { provide: CallsService, useValue: callsService },
         { provide: LocalStorageService, useValue: localStorageService },
         provideMockStore({ initialState }),
       ],
     });
 
     store = TestBed.inject(MockStore);
-    facade = new SystemManagerFacade(backendService, callsService, store, localStorageService);
+    facade = new SystemManagerFacade(backendService, store, localStorageService);
     state = {
       visibleInvisibleSystems: [],
       returnCodeExport: SystemManagerExportReturnCodes.Success,
@@ -64,7 +58,7 @@ describe('SystemManagerFacade', () => {
   it('should call backendService.changeDialogHeight when window is resizing', () => {
     const height = 20;
     facade.onWindowResize(height);
-    expect(callsService.onWindowResize).toHaveBeenCalled();
+    expect(backendService.changeDialogHeight).toHaveBeenCalled();
   });
 
   it('should dispatch GetVisibleInvisibleSystems action and select visibleInvisibleSystems from store when getVisibleInvisibleSystems is called', () => {
@@ -123,13 +117,13 @@ describe('SystemManagerFacade', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   });
 
-  it('should call from backendService sendRequestAsync for saveReorderedSystems', () => {
+  it('should call from backendService sendRequest for saveReorderedSystems', () => {
     const systems: SystemInfo[] = [];
-    jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));
+    jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(SystemManagerExportReturnCodes.Success);
 
     facade.saveReorderedSystems(systems);
 
-    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
       GlobalConstants.SaveReorderedSystems,
       [systems]
     );

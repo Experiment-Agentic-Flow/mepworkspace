@@ -15,7 +15,6 @@ export class SavedOverlaysComponent implements OnChanges {
   @Output() selectedItemChanged = new EventEmitter<DrawingOverlay>();
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
-  @Output() realignDrawingsClicked = new EventEmitter<DrawingOverlay>();
 
   selectedItem: DrawingOverlay;
   selectedKeys: DrawingOverlay[] = [];
@@ -139,10 +138,6 @@ export class SavedOverlaysComponent implements OnChanges {
   onToggleClick(e, itemId: string) {
     this.userToggleInProgress = true;
     this.lastItemClicked = itemId;
-  }
-
-  onRealignButtonClick(overlay: DrawingOverlay) {
-    this.realignDrawingsClicked.emit(overlay);
   }
 
   deselectAll(){

@@ -312,7 +312,6 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,
-          allowGrouping: true,
         },
       },
       {
@@ -324,7 +323,6 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,
-          allowGrouping: true,
         },
       },
       {
@@ -336,7 +334,6 @@ describe('SummaryGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
           allowFiltering: true,
-          allowGrouping: true,
         },
       },
       {

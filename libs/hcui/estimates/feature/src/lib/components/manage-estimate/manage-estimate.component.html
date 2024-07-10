@@ -39,18 +39,14 @@
               id="estimateName"
               data-product-input="estimateName"
               class="theme-input input-with-clear"
-              [class.invalid]="showErrorForWhitespaceInvalidEstimateName || showErrorForInvalidCharactersInEstimateName"
+              [class.invalid]="showWarningForInvalidEstimateName"
               name="estimateName"
               formControlName="estimateName"
               [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
               mepClearButton
-              (ngModelChange)="onEstimateNameChanged($event)"
             />
-            <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidEstimateName">
+            <label class="theme-input-error-message" *ngIf="showWarningForInvalidEstimateName">
               {{ t('mepEstimates.estimates.nameRequired') }}
-            </label>
-            <label class="theme-input-error-message" *ngIf="showErrorForInvalidCharactersInEstimateName">
-              {{ t('mepEstimates.estimates.invalidCharactersInEstimateName') }}
             </label>
           </div>
 
@@ -131,7 +127,7 @@
                 </div>
               </dx-tooltip>
               <div>
-                <label *ngIf="showErrorForInvalidMCAAToken" class="theme-input-error-message">
+                <label *ngIf="showWarningForInvalidMCAAToken" class="theme-input-error-message">
                   {{ t('mepEstimates.estimates.mcaaNotSetOrExpiredPart1') }}
                   <a class="theme-input-error-message mcaa-link" routerLink="/mcaaauthentication">{{
                     t('mepEstimates.estimates.mcaaNotSetOrExpiredPart2')
@@ -150,7 +146,7 @@
                   [id]="choice"
                   type="radio"
                   [value]="choice"
-                  [class.invalid]="showErrorForInvalidMeasurementUnits"
+                  [class.invalid]="showWarningForInvalidMeasurementUnits"
                   formControlName="measurementUnits"
                   [checked]="currentMeasuringUnit == choice"
                   [attr.disabled]="isNewEstimate ? null : true"
@@ -160,7 +156,7 @@
                   t('mepEstimates.estimates.measurementUnitTypes.' + choice)
                 }}</label>
               </div>
-              <label class="theme-input-error-message" *ngIf="showErrorForInvalidMeasurementUnits">
+              <label class="theme-input-error-message" *ngIf="showWarningForInvalidMeasurementUnits">
                 {{ t('mepEstimates.estimates.unitsRequired') }}
               </label>
             </div>

@@ -8,10 +8,5 @@ export const getSelectedFile = createSelector(
   (state: ImportItemsState) => state.selectedFile
 );
 
-export const getImportStatus = createSelector(
-  getSelectedFile,
-  (selectedFile) => selectedFile?.importStatus
-);
-
 
 

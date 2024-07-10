@@ -60,15 +60,7 @@
       class="theme-button-primary"
       (click)="onCopyAllAnnotations()"
     >
-      {{ t('copyAnnotationsToNewVersionButton') }}
-    </button>
-
-    <button
-      *ngIf="!isInManualAlignMode && isInRealignMode"
-      id="realignDrawingsButton"
-      class="theme-button-primary"
-    >
-      {{ t('finishRealignButton') }}
+      {{ (featureDrawingVersioningEnabled$ | async) ? t('copyAnnotationsToNewVersionButton') : t('copyAllAnnotationsButton') }}
     </button>
   </div>
 </div>

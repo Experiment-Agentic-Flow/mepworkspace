@@ -1,10 +1,6 @@
 @import 'trimbleThemes/core/colors.scss';
 @import 'trimbleThemes/theme.scss';
 
-.top-navigation{
-  width: 100%;
-}
-
 #centralContainer {
   max-height: calc(100% - 56px);
   .sidebar-collapsed {

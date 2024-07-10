@@ -18,12 +18,16 @@ import { GlobalConstants } from '../../../../../constants/global-constants';
   styleUrls: ['./conduit-settings.component.scss'],
 })
 export class ConduitSettingsComponent implements OnInit {
-  options: SysqueOptionLineVM[] = [];
-  tagsState: TagsState;
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
+  options: SysqueOptionLineVM[] = [];
+  conduitSettingsItems: Annotation[] = [];
+  tagsState: TagsState;
 
   ngOnInit(): void {
+    //retrieve data from xml file
+    this.conduitSettingsItems = this.annotationSettingsFacade.getConduitSettingsDataFromXml();
+
     //load data for each tag
     this.loadData(this.GetAnnotationData());
   }

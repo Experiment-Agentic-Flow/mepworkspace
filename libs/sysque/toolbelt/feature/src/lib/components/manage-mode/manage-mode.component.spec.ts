@@ -28,7 +28,7 @@ describe('ManageModeComponent', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceTypeColor: 'Test Service Color',
+    serviceColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -161,12 +161,6 @@ describe('ManageModeComponent', () => {
 
     // Assert
     expect(executePasteLogicSpy).toHaveBeenCalled();
-  });
-
-  it('should remove event listener on ngOnDestroy', () => {
-    const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
-    component.ngOnDestroy();
-    expect(removeEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
   });
 
   it('should update local storage, set duplicateItemList, pasteItems, and replaceAll when duplicateItemList is null', () => {

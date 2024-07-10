@@ -2,7 +2,9 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
+import {
+  CtuiContentProvidersFeatureModule,
+} from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiApplicationSettingsDataAccessModule } from '@hcworkspace/hcui/application-settings/data-access';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
 import {
@@ -51,10 +53,9 @@ import {
   HcuiSharedUtilBreadcrumbsModule,
 } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 import {
-  HcuiTakeoffSplitDrawingFeatureModule,
-  HcuiTakeoffSplitWindowFeatureModule,
+  HcuiSplitPrimaryDrawingFeatureModule,
   PrimaryDrawingStateService as HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
-} from '@hcworkspace/hcui/takeoff/split-window/feature';
+} from '@hcworkspace/hcui/split-primary-drawing/feature';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAssembliesFeatureStateServiceInterface } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { StateService as AutomaticFittingsDataAccessStateServiceInterface } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
@@ -225,6 +226,15 @@ import { LoginOrchestrationEffects } from './+state/login-orchestration/login-or
 import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
+import { SplitPrimaryDrawingLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-link-unlink.orchestrator.effects';
+import { SplitPrimaryDrawingTakeoffOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-takeoff.orchestrator.effects';
+import { SplitPrimaryDrawingUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-primary-drawing/split-primary-drawing-update.orchestrator.effects';
+import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
+import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
+import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
+import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-link-unlink.orchestrator.effects';
+import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff.orchestrator.effects';
+import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-update.orchestrator.effect';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
 import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
@@ -532,6 +542,15 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
       TakeoffWorkflowsOrchestrationEffects,
       LoginOrchestrationEffects,
       MepAuthenticateEffects,
+      SplitWindowDeleteOrchestratorEffects,
+      SplitWindowTakeoffLinkUnlinkOrchestratorEffects,
+      SplitPrimaryDrawingLinkUnlinkOrchestratorEffects,
+      SplitWindowTakeOffOrchestratorEffects,
+      SplitPrimaryDrawingTakeoffOrchestratorEffects,
+      SplitWindowUpdateOrchestratorEffects,
+      SplitPrimaryDrawingUpdateOrchestratorEffects,
+      SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
+      SplitWindowAuditTrailOrchestratorEffects,
     ]),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
@@ -590,8 +609,7 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
     SharedEstimatingFavoriteListsFeatureModule,
     SharedEstimatingUtilitiesRegionsIndustriesModule,
     HcuiEstimatesDataAccessModule,
-    HcuiTakeoffSplitDrawingFeatureModule,
-    HcuiTakeoffSplitWindowFeatureModule,
+    HcuiSplitPrimaryDrawingFeatureModule,
     SharedEstimatingContentProviderFavoriteListsFeatureModule,
     SharedEstimatingItemLibraryFeatureModule,
     SharedEstimatingContentProviderItemLibraryFeatureModule,

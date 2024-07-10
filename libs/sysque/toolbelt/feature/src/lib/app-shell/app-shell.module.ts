@@ -9,7 +9,6 @@ import { SystemPanelFrameModule } from '../components/system-panel-frame';
 import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysque-alert';
 import { DxPopupModule, DxProgressBarModule } from 'devextreme-angular';
 import { ElectricalToolbeltModule } from '../tool-belt/electrical-toolbelt.module';
-import { SysqueProgressBarModule } from '../../../../../shared/ui/src/lib/components/sysque-progress-bar';
 
 @NgModule({
   declarations: [AppShellComponent],
@@ -19,8 +18,7 @@ import { SysqueProgressBarModule } from '../../../../../shared/ui/src/lib/compon
     SysqueAlertModule,
     DxProgressBarModule,
     DxPopupModule,
-    ElectricalToolbeltModule,
-    SysqueProgressBarModule
+    ElectricalToolbeltModule
   ],
   exports: [AppShellComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

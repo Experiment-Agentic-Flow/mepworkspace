@@ -181,7 +181,6 @@
 	},
 	"leftNavigation": {
 		"jobs": "Jobs",
-		"allJobs": "Alle jobs",
 		"drawings": "Tekeningen",
 		"models": "Modellen",
 		"quantityTakeoff": "Kwantificeren",
@@ -246,6 +245,5 @@
 	},
 	"calendar": {
 		"today": "Vandaag"
-	},
-	"allJobsTitle": "Alle jobs"
+	}
 }

@@ -32,7 +32,7 @@ import { IAnnotationSettingsFacade } from 'libs/sysque/toolbelt/data-access/src/
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AnnotationSettingsReceiveController } from '../../receive-controllers/annotation-settings-receive-controller';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager/annotation-settings-labels-manager';
+import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager';
 
 @Injectable({
   providedIn: 'root',

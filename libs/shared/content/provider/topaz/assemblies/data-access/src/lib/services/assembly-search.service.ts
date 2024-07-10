@@ -59,34 +59,30 @@ export class AssemblySearchService {
     return this.httpClient.get<LengthCountAssemblyDetail>(url);
   }
 
-  getAssemblyDetails(assemblyId, isAssemblyItemsEnhancementsEnabled: boolean): Observable<any> {
+  getAssemblyDetails(assemblyId): Observable<any> {
     return this.searchLengthCountAssembly(assemblyId).pipe(
       switchMap((assembly) => {
-        return this.loadAssemblyComponentDetails(assembly, isAssemblyItemsEnhancementsEnabled);
+        return this.loadAssemblyComponentDetails(assembly);
       })
     );
   }
 
   // given an assembly, reload it components as discoveryItems and remap 
-  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail, isAssemblyItemsEnhancementsEnabled: boolean): Observable<LengthCountAssemblyDetail> {
+  loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
     const componentList = assembly.components.map((component) => component.componentId);
     return this.discoverySearchService.getMultipleItemsDetails(componentList).pipe(
       map((items) => {
-        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components, isAssemblyItemsEnhancementsEnabled);
+        assembly.components = this.mapItemDetailsToAssemblyComponents(items, assembly.components);
         return assembly;
       })
     );
   }
   
-  mapItemDetailsToAssemblyComponents(
-    disoveryItems: DiscoveryItemResponse[],
-    components: LengthCountAssemblyComponent[], 
-    isAssemblyItemsEnhancementsEnabled : boolean) {
+  mapItemDetailsToAssemblyComponents(disoveryItems: DiscoveryItemResponse[], components: LengthCountAssemblyComponent[]) {
     return components.map((component) => {
       return discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.componentId),
-        component,
-        isAssemblyItemsEnhancementsEnabled
+        component
       )
     });    
   }

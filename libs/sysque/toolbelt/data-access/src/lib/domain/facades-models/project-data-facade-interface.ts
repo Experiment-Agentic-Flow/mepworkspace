@@ -21,12 +21,12 @@ export interface IProjectDataFacade {
   getStorage(key: string): SysqueElectricalState | Param[] | string;
   getFamilyInformationResponse(): IFamilyInformationItem;
   readParametersFromDocument(selectedCategory: string): Observable<Param[]>;
-  sendPopupRoutingAction(dialogRoute: string): void;
+  sendPopupRoutingAction(dialogRoute:string): void
   updateLocalStorage(key: string, value: any): void;
   importExcelClick(paramSizes: ParamSize[]): void;
   exportExcelClick(paramSizes: ParamSize[], fileName: string): void;
-  changeDialogDimensions(height: number): void;
-  getProjectParametersFromStorage(): Param[];
+  changeDialogDimensions(height: number): Observable<string>;
+  getProjectParametersFromStorage():  Param[];
   getEditFamilyItem(): Param[];
   getParamCategories(currentCategory : string):  Observable<ParamCategory[]>;
   selectParamCategories(): Observable<ParamCategory[]>;

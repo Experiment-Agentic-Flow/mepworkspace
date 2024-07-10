@@ -27,4 +27,5 @@ export class SysqueElectricalState {
   projectName: string = '';
   projectAndPanelName: string[] = [];
   wirefillSpec: string = '';
+
 }

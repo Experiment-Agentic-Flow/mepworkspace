@@ -13,7 +13,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { ColumnOptions } from '@hcworkspace/livecount/models/model';
+import { ColumnOptions, PsetParams } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class QuantityTakeoffFeatureStateService extends StateService {
@@ -77,10 +77,15 @@ export class QuantityTakeoffFeatureStateService extends StateService {
       }
     );
 
-    this.estimatesFacade.selectedEstimateId$.pipe().subscribe((estimateId) => {
+    combineLatest([
+      this.customerFacade.selectedCustomerId$,
+      this.estimatesFacade.selectedEstimateId$,
+      this.estimatesFacade.selectedEstimateProjectId$,
+    ]).subscribe(([customerId, estimateId, projectId]) => {
       if (this.selectedEstimateId !== estimateId) {
         this.selectedEstimateId = estimateId;
-        this.modelsFacade.loadModels(estimateId);
+        let psetParams: PsetParams = { projectId: projectId, customerId: customerId, estimateId: estimateId };
+        this.modelsFacade.loadModels(psetParams);
       }
     });
   }

@@ -62,15 +62,5 @@ namespace hcui_e2e.Model
     public string ProjectTotal { get; set; }
     public string GeneralExpense { get; set; }
     public string InitialCostInFooter { get; set; }
-
-    //Final Pricing
-    public string MaterialSubTotal { get; set; }
-    public string MaterialTotal { get; set; }
-    public string PricedItemsTotalCost { get; set; }
-    public string LaborSubTotal { get; set; }
-    public string LaborTotal { get; set; }
-    public string DirectLaborTotalCost { get; set; }
-    public string BreakdownFactoringTotalCost { get; set; }
-    public string IndirectLaborTotalCost { get; set; }
   }
 }

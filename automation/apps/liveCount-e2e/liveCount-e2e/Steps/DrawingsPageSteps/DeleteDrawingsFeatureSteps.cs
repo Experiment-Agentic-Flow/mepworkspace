@@ -31,7 +31,10 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
 
     #region Data
 
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
     private Alerts alertMessages = JsonConvert.DeserializeObject<List<Alerts>>(File.ReadAllText(@"TestData/AlertMessages/AlertMessages.json"))[0];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
     #endregion Data
 
@@ -76,14 +79,13 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
     [When(@"the estimator deletes a drawing with annotations")]
     public void WhenTheEstimatorDeletesADrawingWithAnnotations()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 200)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
       };
-      
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _waitHelper.PowerNap("large");
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.PowerNap("large");

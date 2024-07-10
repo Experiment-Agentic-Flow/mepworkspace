@@ -1,5 +1,5 @@
 <header *transloco="let t; read: 'settingsMenu'">
-  <div id="topNavigation">
+  <div id="topNavigation" class="fixed-top">
     <div class="left-side-navigation">
       <div class="navigation-hamburger-wrapper" *ngIf="!currentTopBarElements.isToggleAndTitleHidden">
         <button
@@ -43,7 +43,7 @@
       {{ headerText$ | async }}
     </div>
     <div class="right-side-navigation">
-      <mep-user-settings-menu [navSettingsIconsVisible]="navSettingsIconsVisible"></mep-user-settings-menu>
+      <mep-user-settings-menu></mep-user-settings-menu>
     </div>
   </div>
 </header>

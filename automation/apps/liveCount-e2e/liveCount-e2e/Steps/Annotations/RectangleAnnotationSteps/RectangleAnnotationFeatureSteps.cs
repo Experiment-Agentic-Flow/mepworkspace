@@ -176,14 +176,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator selects the annotation")]
     public void WhenISelectTheAnnotation()
     {
-      PointCoords[] xyPointCoords = { new(85, 87) };
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
     }
 
     [When(@"the estimator deletes the annotation via context menu")]
     public void WhenTheEstimatorDeletesTheAnnotationWithContextMenu()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord, "delete");
     }
 
     [When(@"the estimator deletes the annotation via delete key")]
@@ -214,7 +214,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicRectangleAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     [When(@"the estimator moves the annotation to a new location, leaves and returns to the canvas")]
@@ -250,7 +250,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
     private void DrawBasicRectangleAnnotation()
     {
-      RectangleCoords xyRecCoords = new(85, 85, 200, 200);
+      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+                         xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord };
 
         _expectedRectangleData = _imperialRectangleData;
         _expectedStyleData = _defaultStyleData;
@@ -261,7 +262,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         _expectedStyleData = _customStyleData;
       }
 
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("Rectangle", xyRecCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Rectangle", "ClickAndDrag", xyCoords);
     }
   }
 }

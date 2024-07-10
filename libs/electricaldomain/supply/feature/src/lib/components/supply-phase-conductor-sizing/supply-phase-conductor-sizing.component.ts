@@ -1,53 +1,64 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { SelectionOptions, PhaseConductorSizingMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { SupplyEntity, SupplyFacade, setPhaseConductorSizingMode } from '@hcworkspace/electricaldomain/supply/data-access';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { MatChipsModule } from '@angular/material/chips';
+import { SupplyEntity, setPhaseConductorSizingMode } from '@hcworkspace/electricaldomain/supply/data-access';
+import { MatRadioChange } from '@angular/material/radio';
 
 @Component({
   selector: 'mep-supply-phase-conductor-sizing',
   templateUrl: './supply-phase-conductor-sizing.component.html',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule],
-  styleUrls: ['./supply-phase-conductor-sizing.component.scss', '../../../../../../common/styles/common.styles.scss'],
+  styleUrls: ['./supply-phase-conductor-sizing.component.scss', '../supply/supply.component.scss'],
 })
 export class SupplyPhaseConductorSizingComponent implements OnInit {
-  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
+  constructor(private readonly store: Store<SupplyEntity>) {
     this.isValidPhaseConductorSizingMode = true;
   }
 
-  phaseConductorSizingMode: PhaseConductorSizingMode | undefined
+  @Input() phaseConductorSizingMode: PhaseConductorSizingMode | undefined
 
-  phaseConductorSizingModeOptions: SelectionOptions<PhaseConductorSizingMode> | undefined;
+  @Input() phaseConductorSizingModeOptions: SelectionOptions<PhaseConductorSizingMode> | undefined;
+
+  @Output() isValid = new EventEmitter();
 
   isValidPhaseConductorSizingMode : boolean;
 
   ngOnInit(): void {
+    this.isValidPhaseConductorSizingMode = this.isPhaseConductorSizingModePresentInPhaseConductorSizingModeOptions();
 
-    this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {
-        this.phaseConductorSizingMode = supply?.phaseConductorSizingMode ?? PhaseConductorSizingMode.CurrentCapacity
-      });
-
-      this.supplyFacade.fetchedPhaseConductorSizingModeOptions$.pipe().subscribe(opts => this.phaseConductorSizingModeOptions = opts);
-
-    this.isValidPhaseConductorSizingMode = this.isPhaseCondSizePresentInOptions();
-
+    // Update the isValid output
+    this.isValid.emit(this.isValidPhaseConductorSizingMode);
   }
 
-  isPhaseCondSizePresentInOptions(): boolean {
+  isPhaseConductorSizingModePresentInPhaseConductorSizingModeOptions(): boolean {
     return this.phaseConductorSizingModeOptions?.availableOptions.some(phaseConductorSizingModeOption => phaseConductorSizingModeOption.value === this.phaseConductorSizingMode)!;
   }
 
-  onUpdatePhaseConductorSizingMode(value: PhaseConductorSizingMode ): void {
-    console.log("Entered the onUpdatePhaseConductorSizingMode");
+  phaseConductorSizingModeValidationError(): string {
+    var phaseConductorSizingModeValidationError = "The " + PhaseConductorSizingMode[this.phaseConductorSizingMode!] + " phase conductor sizing mode is not present in the list of available phase conductor sizing mode options (";
 
-    this.phaseConductorSizingMode = value;
+    this.phaseConductorSizingModeOptions?.availableOptions.forEach((phaseConductorSizingModeOption) => {
+      phaseConductorSizingModeValidationError += PhaseConductorSizingMode[phaseConductorSizingModeOption.value!] + ", "
+    });
+
+    // Removes the last 2 characters of the string (in our case a useles comma symbol and space after the last available phase conductor sizing mode option)
+    phaseConductorSizingModeValidationError = phaseConductorSizingModeValidationError.slice(0,-2);
+    phaseConductorSizingModeValidationError += ")."
+
+    return phaseConductorSizingModeValidationError;
+  }
+
+  onUpdatePhaseConductorSizingMode(event: MatRadioChange ): void {
+    console.log("Entered the onUpdatePhaseConductorSizingMode");
+    console.log("event.value: " + event.value);
+
+    this.phaseConductorSizingMode = event.value;
 
     console.log("Called the \"setPhaseConductorSizingMode\" action");
     this.store.dispatch(setPhaseConductorSizingMode({phaseConductorSizingMode: this.phaseConductorSizingMode!}));
 
-    this.isValidPhaseConductorSizingMode = this.isPhaseCondSizePresentInOptions();
+    this.isValidPhaseConductorSizingMode = this.isPhaseConductorSizingModePresentInPhaseConductorSizingModeOptions();
+
+    // Update the isValid output
+    this.isValid.emit(this.isValidPhaseConductorSizingMode);
   }
 }

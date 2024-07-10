@@ -1,18 +1,14 @@
 <div class="selector-container" *ngIf="showSelectorFilter()">
-    <ng-container *transloco="let t">
-        <modus-accordion class="selector-accordion">
-            <modus-accordion-item expanded [headerText]="headerText()"  class="selector-accordion"> 
-                <mat-list [id]="filterId" role="list" class="selector-list">
-                    <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options"
-                        style="display: block;">
-                        <modus-checkbox #cbx size="small" class="selector-cb-item" [checked]="filterOption.isSelected"
-                            [label]="filterOption.displayValue + ' (' + filterOption.count + ')'"
-                            (checkboxClick)="onUpdateFilterOption(filterOption, cbx.checked)"></modus-checkbox>
-                    </mat-list-item>
-                </mat-list>
-                <modus-button [id]="filterId + 'ClearFilter'" class="clear-filter-button" button-style="outline" size="small"
-                    (click)="clearFilter()">{{t('common.filter.clearFilter')}}</modus-button>
-            </modus-accordion-item>
-        </modus-accordion>
-    </ng-container>
+    <modus-accordion class="selector-accordion">
+        <modus-accordion-item expanded [headerText]=header class="selector-accordion">
+            <mat-list [id]="filterId" role="list" class="selector-list">
+                <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options"
+                    style="display: block;">
+                    <modus-checkbox #cbx size="small" class="selector-cb-item" [checked]="filterOption.isSelected"
+                        [label]="filterOption.displayValue + ' (' + filterOption.count + ')'"
+                        (checkboxClick)="onUpdateFilterOption(filterOption, cbx.checked)"></modus-checkbox>
+                </mat-list-item>
+            </mat-list>
+        </modus-accordion-item>
+    </modus-accordion>
 </div>

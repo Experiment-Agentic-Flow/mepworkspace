@@ -3,26 +3,3 @@
 .audit-trail-grid-container {
   height: 100%;
 }
-:host ::ng-deep #auditTrailGrid .dx-datagrid-nodata {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  max-height: 110px;
-  min-height: 70px;
-  font-size: 14px;
-  color: $col_gray_10;
-  .nodatatext-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    width: 600px;
-    height: 100%;
-    background-color: $col_gray_light;
-    border-radius: 25px;
-    padding: 8px;
-    p {
-      margin: 0;
-    }
-  }
-}

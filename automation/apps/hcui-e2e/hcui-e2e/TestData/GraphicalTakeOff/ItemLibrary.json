@@ -19,7 +19,7 @@
     "TotalPrice": "56.10",
     "TotalLabor": "1.000",
     "Origin": "Manual",
-    "Source": "Custom Library",
+    "Source": "Item Library",
     "Measure": "C"
   },
   //length based Item Library item in the Audit Trail grid after graphical take off
@@ -42,7 +42,7 @@
     "TotalPrice": "422.97",
     "TotalLabor": "7.540",
     "Origin": "Manual",
-    "Source": "Custom Library",
+    "Source": "Item Library",
     "Measure": "L"
   }
 ]

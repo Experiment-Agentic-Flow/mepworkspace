@@ -95,8 +95,8 @@ export class ProjectDataFacade implements IProjectDataFacade {
     this.projectDataService.importExcelClick(parameterSizes);
   }
 
-  public changeDialogDimensions(height: number): void {
-    this.projectDataService.changeDialogDimensions(height);
+  public changeDialogDimensions(height: number): Observable<string> {
+    return this.projectDataService.changeDialogDimensions(height);
   }
 
   public updateLocalStorage(key: string, value: any): void {

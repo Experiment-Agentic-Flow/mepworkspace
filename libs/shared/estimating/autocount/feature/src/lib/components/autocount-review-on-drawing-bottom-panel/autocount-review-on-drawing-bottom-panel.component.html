@@ -2,10 +2,10 @@
   <header>
     <section class="title">
       <div id="autoCountSearchResultName">
-        @if (selectedSearch?.isAutomated) {
-          <span class="automated-search-icon">
-            <i class="modus-icons" aria-hidden="true">stars</i>
-          </span>
+        @if(selectedSearch?.isAutomated) {
+        <span class="automated-search-icon">
+          <i class="modus-icons" aria-hidden="true">stars</i>
+        </span>
         }
         {{ getSearchTitle(selectedSearch) }}
       </div>
@@ -13,13 +13,13 @@
     </section>
 
     <section class="inputs">
-      @if (!isSubSearch) {
-        <mep-toggle-button
-          id="addMissedSymbolsToggle"
-          [labelValue]="t('addMissedSymbols')"
-          [value]="addingMissedSymbols$ | async"
-          (valueChanged)="onToggleAddingMissedSymbols($event)"
-        ></mep-toggle-button>
+      @if(!isSubSearch) {
+      <mep-toggle-button
+        id="addMissedSymbolsToggle"
+        [labelValue]="t('addMissedSymbols')"
+        [value]="addingMissedSymbols$ | async"
+        (valueChanged)="onToggleAddingMissedSymbols($event)"
+      ></mep-toggle-button>
       }
 
       <button

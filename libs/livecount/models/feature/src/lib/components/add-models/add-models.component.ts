@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
-import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -14,7 +14,7 @@ export class AddModelsComponent {
   isSelectModelModalVisible: boolean = true;
   isSelectItemTypesModalVisible = false;
   isSelectPropertiesModalVisible: boolean = false;
-  isMapQuantitiesModalVisible: boolean = false;
+  mapQuantitiesModalVisible: boolean = false;
   isSelectToiBuilderPropertiesModalVisible: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
@@ -27,10 +27,9 @@ export class AddModelsComponent {
     selectedCustomerId: string;
   };
   selectedItemTypes: string[] = [];
-  selectedProperties: PropertyInfo[] = [];
+  selectedProperties: string[] = [];
   selectedToiBuilderProperties: string[] = [];
-  mappedQuantities: QuantityMappingDetail[] = [];
-  constructor(private modelsFacade: ModelsFacade) { }
+  constructor(private modelsFacade: ModelsFacade) {}
 
   toggleAddModelModal() {
     this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
@@ -53,7 +52,7 @@ export class AddModelsComponent {
   }
 
   toggleMapQuantitiesModal() {
-    this.isMapQuantitiesModalVisible = !this.isMapQuantitiesModalVisible;
+    this.mapQuantitiesModalVisible = !this.mapQuantitiesModalVisible;
     this.close.emit();
   }
 
@@ -78,14 +77,13 @@ export class AddModelsComponent {
     this.selectedItemTypes = selectedItemTypes;
   }
 
-  continueToMapQuantities(selectedProperties: PropertyInfo[]) {
+  continueToMapQuantities(selectedProperties: string[]) {
     this.selectedProperties = selectedProperties;
     this.toggleSelectPropertiesModal();
     this.toggleMapQuantitiesModal();
   }
 
-  continueToAddToiBuilderProperties(mappedQuantities: QuantityMappingDetail[]) {
-    this.mappedQuantities = mappedQuantities;
+  continueToAddToiBuilderProperties() {
     this.toggleMapQuantitiesModal();
     this.toggleSelectToiBuilderPropertiesModal();
   }
@@ -114,8 +112,7 @@ export class AddModelsComponent {
                 customerId: this.selectedModelDetails.selectedCustomerId,
                 groupProperties: this.selectedToiBuilderProperties,
                 itemTypes: this.selectedItemTypes,
-                modelProperties: this.selectedProperties.map((property) => property.id),
-                quantityMappings: this.mappedQuantities,
+                modelProperties: this.selectedProperties,
               };
               this.modelsFacade.addModel(model);
             };

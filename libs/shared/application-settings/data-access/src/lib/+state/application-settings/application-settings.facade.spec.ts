@@ -39,6 +39,7 @@ describe('ApplicationSettingsFacade', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getApplicationSettings) {
@@ -47,7 +48,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
     facade.applicationSettings$.subscribe((applicationSettings) => {
@@ -65,6 +66,7 @@ describe('ApplicationSettingsFacade', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegionSettings) {
@@ -73,7 +75,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     expect(facade.regionSettings$).toBeDefined();
 
@@ -91,6 +93,7 @@ describe('ApplicationSettingsFacade', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getApplicationSettingsPending) {
@@ -99,7 +102,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
     facade.isApplicationSettingsPending$.subscribe((flag) => {
@@ -140,6 +143,7 @@ describe('ApplicationSettingsFacade', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
@@ -148,7 +152,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
     facade.region$.subscribe((region) => {
@@ -157,13 +161,13 @@ describe('ApplicationSettingsFacade', () => {
 
     expect(emits[0]).not.toBeNull();
     expect(emits[0]).toEqual(settings.region);
-    expect(facade.region()).toEqual(settings.region);
   });
 
   it('isValidRegion$ should return true if the region is not null or undefined', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
@@ -175,7 +179,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
     facade.isValidRegion$.subscribe((result) => {
@@ -190,6 +194,7 @@ describe('ApplicationSettingsFacade', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getRegion) {
@@ -201,7 +206,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
     facade.isValidRegion$.subscribe((result) => {
@@ -216,6 +221,7 @@ describe('ApplicationSettingsFacade', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getIndustry) {
@@ -224,7 +230,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
     facade.industry$.subscribe((industry) => {
@@ -239,6 +245,7 @@ describe('ApplicationSettingsFacade', () => {
     const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
       Store
     ) as MockStore<ApplicationSettingsPartialState>;
+    let facade: ApplicationSettingsFacade;
 
     spyOn(store, 'select').and.callFake((selector) => {
       if (selector === applicationSettingsQuery.getSelectedIndustries) {
@@ -247,7 +254,7 @@ describe('ApplicationSettingsFacade', () => {
       return EMPTY;
     });
 
-    const facade = TestBed.inject(ApplicationSettingsFacade);
+    facade = new ApplicationSettingsFacade(store);
 
     const emits = [];
     facade.selectedIndustries$.subscribe(([industry]) => {

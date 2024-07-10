@@ -12,7 +12,7 @@ import { CableMetallicConduitCpcComponent } from '../cable-metallic-conduit-cpc/
 import { CableMetallicTrunkingCpcComponent } from '../cable-metallic-trunking-cpc/cable-metallic-trunking-cpc.component';
 import { CableIntegralCpcComponent } from '../cable-integral-cpc/cable-integral-cpc.component';
 
-describe('CableCpcComponent', () => {
+fdescribe('CableCpcComponent', () => {
   let component: CableCpcComponent;
   let fixture: ComponentFixture<CableCpcComponent>;
   let sepCpc: SeparateCpcConductor = { isAuto: true, isUsed: true, sizeId: 1 };

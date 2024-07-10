@@ -114,6 +114,11 @@ describe('CableTrayComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should get cable tray data from xml', () => {
+    component.ngOnInit();
+    expect(mockAnnotationSettingsFacade.getCableTrayDataFromXml).toHaveBeenCalled();
+  });
+
   it('should load data for each tag', () => {
     component.ngOnInit();
     expect(mockAnnotationSettingsFacade.getActivePropertyByTagName).toHaveBeenCalled();

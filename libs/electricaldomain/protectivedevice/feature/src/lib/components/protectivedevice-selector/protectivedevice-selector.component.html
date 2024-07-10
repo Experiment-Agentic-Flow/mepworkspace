@@ -14,15 +14,10 @@
                 <div class="row">
                     <!-- 1st column -->
                     <div class="col">
-                        <div class="filter-title-area" style="margin-bottom:20px;">
+                        <div style="margin-bottom:20px;">
                             <label class="common-content-area-section-header-text">{{t('pd.selector.filters')}}</label>
-                            <modus-button class="clear-filters-button" id="clearFilters" color="primary" button-style="outline" size = "small" (click)="clearFilters()">
-                                {{t('pd.selector.clearFilters')}}</modus-button>
                         </div>
-                        <div>
-                        </div>
-                        <mep-electricaldomain-selector-filter
-                            [header]="t('pd.selector.category')"
+                        <mep-electricaldomain-selector-filter [header]="t('pd.selector.category')"
                             filterId="CategoryFilter" [filterOptions]=categoryFilterOpts!
                             (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyCategoryFilter)">
                         </mep-electricaldomain-selector-filter>
@@ -45,18 +40,6 @@
                     </div>
                     <!-- 2nd column -->
                     <div class="col">
-                        <div class="table" style="margin-top:50px;">
-                            <!-- 1st row -->
-                            <div class="row">
-                                <!-- 1st column -->
-                                <div class="col-centre-align">
-                                    <modus-button *ngIf="isCancelButtonVisible()" id="cancel" button-style="outline" color="primary"
-                                        (click)="cancel()">
-                                        {{t('pd.general.cancel')}}
-                                    </modus-button>
-                                </div>
-                            </div>
-                        </div>
                         <div *ngFor="let item of selectionItems" style="margin-left:50px; margin-top:25px;">
                             <modus-card id="selectionItem" height="150px" width="1200px" show-card-border="true"
                                 show-shadow-on-hover="true">

@@ -32,7 +32,7 @@ describe('AssemblyDetailsComponent', () => {
       },
       langChanges$: of(),
     };
-
+    
     stateService = MockService(StateService, {
       assemblyItemsEnhancements$: of(false),
     });
@@ -84,12 +84,5 @@ describe('AssemblyDetailsComponent', () => {
 
       expect(spy).toHaveBeenCalledWith('test');
     });
-  });
-
-  it('should emit changeAssemblyName when the assembly name is changed', () => {
-    const spy = jest.spyOn(component.changeAssemblyName, 'emit');
-    component.assemblyNameForm.controls['assemblyName'].setValue('test value');
-
-    expect(spy).toHaveBeenCalledWith('test value');
   });
 });

@@ -33,7 +33,7 @@ describe('Hanger Distribution Router', () => {
   it('should send request on swiching selection', () => {
     const distributionRouter: DistributionRouter = TestBed.inject(DistributionRouter);
     const dotNetRequest: DotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
-    const dotNetRequestSpy = spyOn(dotNetRequest, 'sendRequestAsync');
+    const dotNetRequestSpy = spyOn(dotNetRequest, 'sendRequest');
     const selection = 'dummy-selection';
 
     distributionRouter.onSelectionCommand(selection);

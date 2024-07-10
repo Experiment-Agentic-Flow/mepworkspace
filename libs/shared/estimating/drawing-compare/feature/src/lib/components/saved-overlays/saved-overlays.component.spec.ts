@@ -329,19 +329,6 @@ describe('SavedOverlaysComponent', () => {
     });
   });
 
-  describe('onRealignButtonClick', () => {
-    it(`should emit realignDrawingsClicked`, () => {
-      const event = {
-        name: 'Test 1'
-      } as DrawingOverlay;
-
-      jest.spyOn(component.realignDrawingsClicked, 'emit');
-      component.onRealignButtonClick(event);
-
-      expect(component.realignDrawingsClicked.emit).toHaveBeenCalledWith({ name: 'Test 1' });
-    });
-  });
-
   describe('saved overlays service', () => {
     it('should update current overlay if notifyOverlayClosed$ emits', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);

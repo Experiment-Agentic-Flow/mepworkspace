@@ -34,7 +34,6 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { WorksharingService } from '../../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
-import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 @Injectable({
   providedIn: 'root',
@@ -46,10 +45,9 @@ export class AppShellFacade implements IAppShellFacade {
     public readonly receiveMessageHandler: ReceiveMessageHandler,
     public backendService: BackendService,
     private worksharingService: WorksharingService,
-    private processingService: ProcessingService,
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService)
     );
   }
 
@@ -120,11 +118,11 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(InitializeRootPath());
   }
 
-  public downloadMissingFamilies(): Observable<boolean> {
+  public downloadMissingFamilies(): boolean {
     return this.backendService.downloadMissingFamilies();
   }
 
-  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
+  public checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
     return this.backendService.checkIfMissingFamilies();
   }
 

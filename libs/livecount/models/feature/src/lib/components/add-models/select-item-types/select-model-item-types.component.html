@@ -27,7 +27,7 @@
           id="continue-confirm"
           class="theme-button-primary btn-primary"
           [disabled]="selectedItemTypes.length < 1"
-          (click)="onContinueToSelectProperties()"
+          (click)="onContinueToAddItemTypes()"
           *ngIf="activeTabId === addFromFileTabId"
         >
           {{ t('newModelList.continue') }}

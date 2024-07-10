@@ -139,7 +139,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       dataField: 'componentProperties.material',
       caption: this.translocoService.translate('summary.grid.material'),
       allowFiltering: true,
-      allowGrouping: true,
     });
   }
 
@@ -148,7 +147,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       dataField: 'componentProperties.color',
       caption: this.translocoService.translate('summary.grid.color'),
       allowFiltering: true,
-      allowGrouping: true,
     });
   }
 
@@ -157,7 +155,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       dataField: 'componentProperties.finish',
       caption: this.translocoService.translate('summary.grid.finish'),
       allowFiltering: true,
-      allowGrouping: true,
     });
   }
 

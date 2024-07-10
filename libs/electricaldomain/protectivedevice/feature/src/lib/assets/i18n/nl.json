@@ -1,6 +1,5 @@
 {
     "general":{
-        "cancel": "Annuleren",
         "select": "Selecteer",
         "showMore": "Meer tonen",
         "countShow": "Tonen {{current}} van {{total}}",
@@ -14,8 +13,7 @@
         "type": "Type",
         "protection": "Beveiliging",
         "rating" : "Nominale stroom (A)",
-        "filters" : "Filters",
-        "clearFilters": "Alle filters wissen"
+        "filters" : "Filters"
     },
     "combination":{
         "title": "Beveiliging toestellen"

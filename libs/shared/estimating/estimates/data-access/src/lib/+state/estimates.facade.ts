@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import {
+  Estimate,
+  EstimateWithCustomerId,
+  MeasurementSystem,
+  SubJob,
+} from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
 import * as EstimateActions from './estimates.actions';
@@ -105,5 +111,13 @@ export class EstimatesFacade {
 
   setNextEstimate(estimate: EstimateWithCustomerId) {
     this.store.dispatch(EstimateActions.setNextEstimate({ estimate }));
+  }
+
+  updateMeasurementAndIndustry(
+    estimateId: string,
+    systemOfMeasurement: MeasurementSystem,
+    industry: DiscriminatorIndustry
+  ) {
+    this.store.dispatch(EstimateActions.updateMeasurementAndIndustry({ estimateId, systemOfMeasurement, industry }));
   }
 }

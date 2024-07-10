@@ -15,10 +15,12 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();
   
   selectedCurrentDrawing: Drawing;
+  newDrawingSelected: Drawing;
   drawingsSelectedQuantity: string;
   drawingsSelectedOfQuantity: string;
   selectedLinkedDrawings: LinkedDrawingItem[] = [];
   availableNewDrawings: ExtendedDrawing[]
+  currentRowHovered: ExtendedDrawing;
 
   constructor( private drawingsFacade: DrawingsFacade,) {
   }
@@ -46,31 +48,43 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
 
   onCurrentDrawingSelected(e: Drawing) {
     this.selectedCurrentDrawing = e;
+    this.addLinkedDrawingItem();
   }
 
-  onNewDrawingLinkClicked(e: ExtendedDrawing) {
+  onNewDrawingSelected(e: Drawing) {
     if (this.selectedCurrentDrawing) {   
-      const selectedNewDrawing = e;
-      this.addLinkedDrawingItem(this.selectedCurrentDrawing, selectedNewDrawing);
+      this.newDrawingSelected = e;
+      this.addLinkedDrawingItem();
     }
   }
 
-  addLinkedDrawingItem(currentDrawing: Drawing, newDrawing: ExtendedDrawing){
-    const arrowRight = '\u2B9E';
+  onNewVersionRowHover(newDrawingRowData: ExtendedDrawing) {
+    if (newDrawingRowData && this.selectedCurrentDrawing){
+      if (this.currentRowHovered)
+      {
+        //Make sure the current row's link is hidden before showing a link button on a different row
+        this.currentRowHovered.showLinkButton = false;
+      }
+      
+      newDrawingRowData.showLinkButton = true;
+      this.currentRowHovered = newDrawingRowData;
+    }
+  }
 
-    this.selectedLinkedDrawings.push({ 
-      currentDrawing: currentDrawing,
-      newDrawing: newDrawing,                
-      drawingNamesTooltip: currentDrawing.name + '  ' + arrowRight + '  ' + newDrawing.name,
-      showUnlinkButton: false
-    });
+  addLinkedDrawingItem(){
+    if (this.selectedCurrentDrawing && this.newDrawingSelected) {
+      this.selectedLinkedDrawings.push({
+        currentDrawing: this.selectedCurrentDrawing,
+        newDrawing: this.newDrawingSelected,
+      });
 
-    this.selectedDrawings.splice(this.selectedDrawings.indexOf(currentDrawing), 1);
-    this.availableNewDrawings.splice(this.availableNewDrawings.findIndex((item) => item.id === newDrawing.id), 1);
-    this.selectedCurrentDrawing = null;
-    this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();    
-    newDrawing.showLinkButton = false;
-   }
+      this.selectedDrawings.splice(this.selectedDrawings.indexOf(this.selectedCurrentDrawing), 1);
+      this.availableNewDrawings.splice(this.availableNewDrawings.findIndex((item) => item.id === this.newDrawingSelected.id), 1);
+      this.selectedCurrentDrawing = null;
+      this.newDrawingSelected = null;
+      this.drawingsSelectedQuantity = this.selectedLinkedDrawings.length.toString();    
+    }    
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();

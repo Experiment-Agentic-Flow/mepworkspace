@@ -176,12 +176,12 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
         xy550CanvasCoordinates.yCoord,
         xy500CanvasCoordinates.yCoord,
       };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _waitHelper.PowerNap("large");
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
@@ -194,9 +194,9 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.CopyPaste
     [When(@"the estimator copy and pastes the circle annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesThePolygonWorkspaceOnSameDrawing()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "copy");
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
       _waitHelper.PowerNap("large");
     }
   }

@@ -29,7 +29,7 @@ describe('PanelDataService', () => {
       { panelName: 'Panel 2', id: 2 },
       { panelName: 'Panel 3', id: 3 },
     ];
-    jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(panelList));
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(panelList);
 
     service.getPanelData(projectName, initialize).subscribe((data) => {
       expect(data).toEqual(panelList);
@@ -44,7 +44,7 @@ describe('PanelDataService', () => {
       { circuitName: 'Circuit 2', isSelected: false },
       { circuitName: 'Circuit 3', isSelected: true },
     ];
-    jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(circuitList));
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(circuitList);
 
     service.getCircuitData(projectName, panelName).subscribe((data) => {
       expect(data).toEqual(circuitList);
@@ -57,7 +57,7 @@ describe('PanelDataService', () => {
       { projectName: 'Project 2', id: 2 },
       { projectName: 'Project 3', id: 3 },
     ];
-    jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(projectList));
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(projectList);
 
     service.getProjectData().subscribe((data) => {
       expect(data).toEqual(projectList);
@@ -66,7 +66,7 @@ describe('PanelDataService', () => {
 
   it('should validate panel circuit data', () => {
     const expectedResult: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
-    jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResult));
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(expectedResult);
 
     service.validatePanelCircuitData().subscribe((result) => {
       expect(result).toEqual(expectedResult);
@@ -75,17 +75,17 @@ describe('PanelDataService', () => {
 
   it('should change dialog dimensions', () => {
     const height = 500;
-    jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve('OK'));
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(of('OK'));
     service.validatePanelCircuitData().subscribe((result) => {
       expect(result).toEqual(of('OK'));
-      expect(service['messageHandler'].sendRequestAsync).toHaveBeenCalledWith('ChangeDialogDimensions', [height]);
+      expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith('ChangeDialogDimensions', [height]);
     });
   });
 
   it('should send request to close window', () => {
-    jest.spyOn(service['messageHandler'], 'sendRequestAsync');
+    jest.spyOn(service['messageHandler'], 'sendRequest');
     const result = service.OnCloseWindow();
-    expect(service['messageHandler'].sendRequestAsync).toHaveBeenCalledWith('OnCloseWindow');
+    expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith('OnCloseWindow');
     expect(result).toBeTruthy();
   });
 
@@ -100,11 +100,11 @@ describe('PanelDataService', () => {
       selectedWireFillSpec: '',
     };
     const expectedResult: PanelCircuitDataReturnCodes = PanelCircuitDataReturnCodes.Success;
-    jest.spyOn(service['messageHandler'], 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResult));
+    jest.spyOn(service['messageHandler'], 'sendRequest').mockReturnValue(expectedResult);
 
     service.ApplyPanelData(item).subscribe((result) => {
       expect(result).toEqual(expectedResult);
-      expect(service['messageHandler'].sendRequestAsync).toHaveBeenCalledWith('ApplyPanelData', [item]);
+      expect(service['messageHandler'].sendRequest).toHaveBeenCalledWith('ApplyPanelData', [item]);
     });
   });
 });

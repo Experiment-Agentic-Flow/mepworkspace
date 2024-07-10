@@ -17,9 +17,8 @@ export const getQuantityTakeoff = createSelector(getQuantityTakeoffState, (state
     id: state.id.value,
     itemDescription: state.quantityTakeoffItemDetails.itemDescription,
     itemType: state.quantityTakeoffItemDetails.itemType,
-    parentId: state.quantityTakeoffItemDetails.parentId,
     referenceId: state.quantityTakeoffItemDetails.referenceId,
-    jobModelId: state.quantityTakeoffItemDetails.jobModelId,
+    instanceId: state.quantityTakeoffItemDetails.instanceId,
     ...state.quantityTakeoffItemQuantities,
     estimateId: undefined,
     origin: undefined

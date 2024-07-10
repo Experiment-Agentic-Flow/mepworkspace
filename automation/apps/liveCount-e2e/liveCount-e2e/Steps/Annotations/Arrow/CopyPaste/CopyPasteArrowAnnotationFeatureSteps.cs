@@ -51,19 +51,19 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.CopyPaste
     [When(@"the estimator copy and pastes the arrow annotation on different drawing")]
     public void WhenTheEstimatorCopyAndPastesTheArrowAnnotationOnDifferentDrawing()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
       _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator copy and pastes the arrow annotation on same drawing")]
     public void WhenTheEstimatorCopyAndPastesTheArrowAnnotationOnSameDrawing()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord, "paste");
       _waitHelper.PowerNap("large");
     }
   }

@@ -1,5 +1,4 @@
-<div id="jobsContainer" *transloco="let t">
-  <h2 id="jobsTitle" class="title" *ngIf ="showAllJobs"> {{t('allJobsTitle') }}</h2>
+<div id="jobsContainer">
   <mep-estimate-grid
     [dataSource]="allEstimates"
     [gridOptions]="gridOptions"

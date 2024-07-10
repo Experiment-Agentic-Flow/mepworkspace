@@ -27,7 +27,7 @@ export class PdfLoader {
   }
 
   private getPdfjsLib() {
-    libs.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.mjs';
+    libs.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/pdf.worker.js';
     return libs.pdfjsLib;
   }
 

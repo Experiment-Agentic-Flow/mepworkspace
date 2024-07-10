@@ -3,7 +3,7 @@
  */
 
 import { Store } from '@ngrx/store';
-import { BehaviorSubject, Observable, from } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { ResultInformation } from '../../models/result-information';
 import { Inject, Injectable } from '@angular/core';
 import {
@@ -35,7 +35,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
     private localStorageService: LocalStorageService,
     private stateManager: SystemStateManager,
     private messageHandler: DotNetRequestMessageService,
-    sysqueStateService: SysQueStateService,
+    private sysqueStateService: SysQueStateService,
     private readonly receiveMessageHandler: ReceiveMessageHandler
   ) {
     this.receiveMessageHandler.registerController(
@@ -50,6 +50,7 @@ export class ResultContainerFacade implements IResultContainerFacade {
       }
       this.notifySelectorChange$.next(data);
     });
+   
   }
 
   selectTreeVewResult(): Observable<ResultInformation[]> {
@@ -91,8 +92,11 @@ export class ResultContainerFacade implements IResultContainerFacade {
     selectedCategory: string,
     isCustomContent: string
   ): void {
-    from<Promise<AddToSystemReturnCodes>>(
-      this.messageHandler.sendRequestAsync('AddToSystem', [itemInfo, selectedSystem, selectedCategory, isCustomContent])
-    );
+    this.messageHandler.sendRequest('AddToSystem', [
+      itemInfo,
+      selectedSystem,
+      selectedCategory,
+      isCustomContent,
+    ]) as AddToSystemReturnCodes;
   }
 }

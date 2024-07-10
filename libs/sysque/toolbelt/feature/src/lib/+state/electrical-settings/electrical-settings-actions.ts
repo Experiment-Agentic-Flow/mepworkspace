@@ -4,9 +4,9 @@
 
 import { createAction, props } from "@ngrx/store";
 import { ElectricalSettingsActionNames } from "./electrical-settings-action-names";
-import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from "../../models/electrical-settings-information";
-import { ElectricalSettingsObject } from "../../models/electrical-settings-shortcuts";
-import { ElectricalSettingsStatusResult } from "../../models/electrical-settings-return";
+import { ElectricalSettingsInformation } from "../../models/electrical-settings-information";
+import { ElectricalSettingsShortcuts } from "../../models/electrical-settings-shortcuts";
+import { ElectricalSettingsStatusChanges } from "../../models/electrical-settings-return";
 
 export const GetElectricalSystemsInformation = createAction(
     ElectricalSettingsActionNames.GetElectricalSystemsInformation()
@@ -14,7 +14,7 @@ export const GetElectricalSystemsInformation = createAction(
 
 export const GetElectricalSystemsInformationSuccess = createAction(
     ElectricalSettingsActionNames.GetElectricalSystemsInformationSuccess(),
-    props<{ electricalInformation: ElectricalSettingsObjectInformation}>()
+    props<{ electricalInformation: ElectricalSettingsInformation}>()
 );
 
 export const GetElectricalShortcutsModifiersInformation = createAction(
@@ -23,7 +23,7 @@ export const GetElectricalShortcutsModifiersInformation = createAction(
 
 export const GetElectricalShortcutsModifiersInformationSuccess = createAction(
     ElectricalSettingsActionNames.GetElectricalShortcutsModifiersInformationSuccess(),
-    props<{ shortcuts: ElectricalSettingsObject}>()
+    props<{ shortcuts: ElectricalSettingsShortcuts}>()
 );
 
 export const GetInvalidShortcuts = createAction(
@@ -33,7 +33,7 @@ export const GetInvalidShortcuts = createAction(
 
 export const GetInvalidShortcutsSuccess = createAction(
     ElectricalSettingsActionNames.GetInvalidShortcutsSuccess(),
-    props<{ invalidShortcuts: ElectricalSettingsStatusResult}>()
+    props<{ invalidShortcuts: ElectricalSettingsStatusChanges[]}>()
 );
 
 export const ApplyPreferences = createAction(

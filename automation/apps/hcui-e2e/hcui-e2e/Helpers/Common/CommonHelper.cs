@@ -1,5 +1,4 @@
 using hcui_e2e.Helpers.AuditTrail;
-using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateItems;
@@ -64,8 +63,6 @@ namespace hcui_e2e.Helpers.Common
     private GeneralExpensesPage _generalExpensesPage;
     private GeneralExpensesHelper _generalExpensesHelper;
     private RentalEquipmentPage _rentalEquipmentPage;
-    private RentalEquipmentHelper _rentalEquipmentHelper;
-    private SubContractorsHelper _subContractorsHelper; 
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private DrawingsHelper _lcuiDrawingHelper;
@@ -102,8 +99,7 @@ namespace hcui_e2e.Helpers.Common
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private int listIndex = 0;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
-    private List<CloseoutLineItemData> rentalEquipmentDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
-    private List<CloseoutLineItemData> subcontractorDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
+
 
     public CommonHelper(
       AuditTrailPage auditTrailPage, MEP.automation.assemblyLibrary.Helpers.Assemblies.AssembliesHelper assemblyLibraryHelper,
@@ -118,15 +114,13 @@ namespace hcui_e2e.Helpers.Common
       GeneralExpensesPage generalExpensesPage,
       GeneralExpensesHelper generalExpensesHelper,
       RentalEquipmentPage rentalEquipmentPage,
-      RentalEquipmentHelper rentalEquipmentHelper,
-      SubContractorsHelper subContractorsHelper,
-    ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
+      ItemLibraryHelper itemLibraryHelper, TradeServiceHelper tradeServiceHelper,
       LinkAndUnlinkAnnotationPage linkAndUnlinkAnnotationPage, NavigationMenuPage navigationMenuPage,
       FavoritesListsPage NewFavoritesListsPage,
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
-      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage, EstimateWBSHelper estimateWbsHelper
+      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage,EstimateWBSHelper estimateWbsHelper
       )
     {
       _assembliesHelper = assembliesHelper;
@@ -155,8 +149,6 @@ namespace hcui_e2e.Helpers.Common
       _newFavoritesListsPage = NewFavoritesListsPage;
       _projectHelper = projectHelper;
       _rentalEquipmentPage = rentalEquipmentPage;
-      _rentalEquipmentHelper = rentalEquipmentHelper;
-      _subContractorsHelper = subContractorsHelper;
       _scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
       _takeoffOptionsPage = takeoffOptionsPage;
@@ -285,10 +277,8 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
     {
       _auditTrailPage.ClickAuditTrailLink();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("large");
       _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void CommonStepsToContextMenuCommit()
@@ -1155,36 +1145,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
-    }
-    public void CommonStepsToTakeoffCustomItemAndAddRentalEquipmentAndNavigateToFinalPricing()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickRentalEquipmentLink();
-      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
-      _rentalEquipmentPage.ClickAddRentalEquipmentButton();
-      _rentalEquipmentHelper.AddANewRentalEquipment(rentalEquipmentDataList[0]);
-      _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickFinalPricingLink();
-      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
-    }
-    public void CommonStepsToTakeoffCustomItemAndAddSubcontractorsAndNavigateToFinalPricing()
-    {
-      CommonStepsTillTakeOffWithoutDrawings();
-      _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _countBasedCustomItem);
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickSubContractorsLink();
-      _subContractorsHelper.AddSubContractorsGroup(subcontractorDataList[0]);
-      _subContractorsHelper.AddQuote(subcontractorDataList[0]);
-      _subContractorsHelper.EnterAndUseQuoteValues(subcontractorDataList[0]);
-      _waitHelper.PowerNap("small");
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickFinalPricingLink();
-      _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
+
     }
     public string GenerateRandomValue()
     {
@@ -1194,7 +1155,6 @@ namespace hcui_e2e.Helpers.Common
       return new string(Enumerable.Repeat(chars, length)
         .Select(s => s[random.Next(s.Length)]).ToArray());
     }
-
     public void CommonStepsToCreateCompanyWBSProjectAndEstimate()
     {
       SelectMenuFromMyContent("Work Breakdown");

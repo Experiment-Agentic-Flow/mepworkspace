@@ -16,12 +16,14 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
   contentViewType$: Observable<ContentViewType>;
   userId$: Observable<string>;
   selectedEstimateId$: Observable<string>;
+  featureDevEditAssemblyAfterTO$: Observable<boolean>;
   private unsubscribe$ = new Subject<void>();
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
   deleteErrorInformation$: Observable<{ errorMessage?: string }>;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
+    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private contentViewTypeService: ContentViewTypeService,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
@@ -39,6 +41,7 @@ export class TakeoffCustomItemsStateService extends StateService implements OnDe
     this.contentViewType$ = this.contentViewTypeService.viewType$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
+    this.featureDevEditAssemblyAfterTO$ = this.licenseFacade.featureDevEditAssemblyAfterTO$;
     this.isDeleteTakeoffSuccessfully$ = this.takeoffOrchestratorFacade.isDeleteTakeoffSuccessfully$;
     this.deleteErrorInformation$ = this.takeoffOrchestratorFacade.deleteErrorInformation$;
   }

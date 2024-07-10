@@ -1,8 +1,0 @@
-{
-  "name": "shared-platform-mep-authenticate-api",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/shared/platform/mep-authenticate/api/src",
-  "prefix": "mep",
-  "tags": ["scope:shared", "type:api"],
-  "projectType": "library"
-}

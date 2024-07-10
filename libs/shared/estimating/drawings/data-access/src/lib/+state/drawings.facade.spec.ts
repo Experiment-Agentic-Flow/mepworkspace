@@ -31,7 +31,6 @@ import {
   GetDrawingsWithAnnotations,
   LoadDrawings,
   NextDrawing,
-  OrchestrateCopyAnnotationsToNewDrawing,
   PreviousDrawing,
   RefreshDrawings,
   ReplaceDrawingOverlay,
@@ -50,6 +49,7 @@ import {
   SortDrawings,
   SwapDrawings,
   UpdateDrawingOverlay,
+  OrchestrateCopyAnnotationsToNewDrawing,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -353,6 +353,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         connectFileId: 'connect-file-id',
         documentId: 'drawing-id',
+        runAutoDetection: false,
         scaleId: NOT_SET_SCALE_ID,
       });
     });
@@ -368,6 +369,7 @@ describe('DrawingsFacade', () => {
         estimateId: 'estimate-id',
         documentId: 'drawing-id',
         connectFileId: 'connect-file-id',
+        runAutoDetection: true,
         scaleId: 'scale-id',
       };
       subject.saveDocumentToConvert('file-name', documentToConvert);
@@ -558,10 +560,10 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      subject.orchestrateCopyAnnotations('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new OrchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+        new OrchestrateCopyAnnotationsToNewDrawing('drawing1', "drawing2", { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
       );
     });
   });
@@ -584,10 +586,10 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.swapDrawings('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      subject.swapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SwapDrawings('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+        new SwapDrawings('orig_1234', 'rev_5647', 'orig_OLD', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
       );
     });
   });

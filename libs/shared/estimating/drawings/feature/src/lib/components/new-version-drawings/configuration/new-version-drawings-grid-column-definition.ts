@@ -47,7 +47,6 @@ export class NewVersionDrawingsGridColumnDefinition {
     return createColumnOptions({
       dataField: 'showLinkButton',
       cssClass: 'read-only-cell',
-      minWidth: 70,
       width: '11%',
       allowEditing: false,
       customCellTemplate: {

@@ -20,9 +20,24 @@ describe('SourceCellTemplateComponent', () => {
   });
 
   describe('getSourceText', () => {
-    it("should return catalog as EstimateAssembly if line item's catalog is custom and line item is assembly", () => {
+    it("should return catalog as custom assembly if line item's catalog is custom and line item is assembly", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.featureDevEditAssemblyAfterTO$ = of(false);
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+
+      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
+        isAssembly: true,
+        catalog: Catalog.Custom,
+      });
+
+      expect(catalog).toEqual(Catalog.CustomAssembly);
+    });
+
+    it("should return catalog as Estimate assembly if line item's catalog is custom and line item is assembly and feature edit assembly is enabled", () => {
+      const stateService = TestBed.inject(StateService);
+      stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -33,22 +48,10 @@ describe('SourceCellTemplateComponent', () => {
       expect(catalog).toEqual(Catalog.EstimateAssembly);
     });
 
-    it("should return catalog as EstimateItems if line item's catalog is custom and line item is not an assembly", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: false,
-        catalog: Catalog.Custom,
-      });
-
-      expect(catalog).toEqual('EstimateItems');
-    });
-
     it("should return catalog as same as line item's catalog if line item is not assembly", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -62,6 +65,7 @@ describe('SourceCellTemplateComponent', () => {
     it("should return catalog as same as line item's catalog if line item's catalog is not custom", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -75,6 +79,7 @@ describe('SourceCellTemplateComponent', () => {
     it("should return catalog as Luckins if line item's catalog is Topaz Component and region is UK", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -87,6 +92,7 @@ describe('SourceCellTemplateComponent', () => {
     it("should return catalog as same as line item's catalog if line item's catalog is not Topaz Component", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.UK);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -99,6 +105,7 @@ describe('SourceCellTemplateComponent', () => {
     it("should return catalog as same as line item's catalog if region is not UK", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
@@ -111,6 +118,7 @@ describe('SourceCellTemplateComponent', () => {
     it("should return CustomLibrary when catalog is ItemLibrary", () => {
       const stateService = TestBed.inject(StateService);
       stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+      stateService.featureDevEditAssemblyAfterTO$ = of(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
       const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{

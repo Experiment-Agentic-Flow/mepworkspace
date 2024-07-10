@@ -6,8 +6,7 @@
   *transloco="let t; read: 'menu'"
 >
   <div class="fx-layout-align-start-center fx-flex-56">
-    <mep-top-navigation class="top-navigation"
-      [navSettingsIconsVisible]="navSettingsIconsVisible"
+    <mep-top-navigation
       (hamburgerButtonIsClicked)="hamburgerClickEventHandler()"
       (homeButtonClicked)="onHomeButtonClicked()"
     ></mep-top-navigation>
@@ -15,10 +14,7 @@
 
   <div class="fx-flex-fill fx-layout-row fx-flex" id="centralContainer">
     <div *ngIf="isSidebarShown" [ngClass]="!isSidebarExpanded ? 'sidebar-collapsed' : 'sidebar-expanded'">
-      <ng-container *ngIf="navSettingsIconsVisible"></ng-container>
-      <ng-container *ngIf="!navSettingsIconsVisible">
-        <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
-      </ng-container>
+      <mep-left-navigation [isSideBarUpWards]="isSideBarUpWards"></mep-left-navigation>
     </div>
     <div class="fx-flex" id="mainContent">
       <xng-breadcrumb separator=">" class="xng-breadcrumb" *ngIf="isActiveDevBreadcrumbs">

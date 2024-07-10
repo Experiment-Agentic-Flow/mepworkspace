@@ -384,7 +384,7 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
 
   drawingFilterExpression(value) {
     const matchingDrawingIds = this.drawings
-      .filter((drawing) => drawing.name.toLowerCase().includes(value.toLowerCase()))
+      .filter((drawing) => drawing.name.includes(value))
       .map((drawing) => drawing.id);
     const noDrawingId = this.drawings.find((drawing) => drawing.id === drawing.estimateId)?.id;
     const query = [];

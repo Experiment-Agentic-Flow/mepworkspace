@@ -10,7 +10,6 @@ import {
   Inject,
   Input,
   NgZone,
-  OnDestroy,
   OnInit,
   Output,
   QueryList,
@@ -51,10 +50,10 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
-export class SystemPanelFrameComponent implements OnInit, OnDestroy {
+export class SystemPanelFrameComponent implements OnInit {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
-  @Input() fittingList$: Observable<Item[]>;
+  @Input() fittingsList$: Observable<Item[]>;
   @Input() showAddFittingBtn: boolean;
   @Input() manageMode: boolean;
   @Input() showRootPath: boolean;
@@ -66,13 +65,14 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     { label: GlobalConstants.DeleteSystem, disabled: this.system === '' },
   ];
   public isContextMenuVisible: boolean = this.system != '';
+  public fittingsList: Item[];
   public tooltipItems: TooltipItem[] = [];
   public selectedCategory: string;
   public dockedState = new SysqueElectricalState();
   public projectList$: Observable<string[]>;
   public panelList$: Observable<PanelDetails[]>;
   public circuitList$: Observable<string[]>;
-  public panelType$: Observable<boolean>;
+  public panelType$: Observable<BooleanObject>;
   public panelsList: PanelDetails[] = [];
   public circuitList: string[] = [];
   public isHangerNeed: boolean = false;
@@ -151,17 +151,21 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
-    
+    this.fittingsList$ = this.facade.selectFitting();
+    this.fittingsList$.subscribe((data) => {
+      data.forEach((item) => {
+        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
+        this.fittingsList.push(item);
+        this.dockedState.fittingList.push(item);
+      });
+      this.dockedState.fittingList = data;
+    });
 
     this.systemInfo$ = this.facade.selectSystems();
     this.stateSystemInfo$ = this.facade.selectSystems();
-    this.facade
-      .selectSystems()
-      .pipe(filter((result) => Object.keys(result).length > 0))
-      .subscribe((data) => {
-        this.dockedState.systemList = data;
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
+    this.systemInfo$.subscribe((data) => {
+      this.dockedState.systemList = data;
+    });
 
     this.selectedItems = [];
     this.updateCopyPasteValues();
@@ -169,16 +173,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public ngOnDestroy(): void {
-    window.removeEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
-    this.closed$.next();
-    this.closed$.complete();
-  }
-
   @ViewChild(RootPathSelectorComponent) roothPath: RootPathSelectorComponent;
   public ngAfterViewInit(): void {
     if (this.roothPath) {
-      this.roothPath.rootPathChanged.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.roothPath.rootPathChanged.subscribe((value) => {
         if (value === true) {
           this.checkIfMissingFamilies();
           this.cd.detectChanges();
@@ -195,19 +193,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.facade.updateLocalStorage(GlobalConstants.SELECTED_SYSTEM_NAME, this.system);
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isPanelSystem = !this.isPanelSystem;
-    this.fittingList$ = this.facade.selectFitting();
-    this.fittingList$.subscribe((data) => {
-      const fittings = [];
-      data.forEach((item) => {
-        item.tooltipItems = this.facade.getTooltipItemInfo(item, this.selectedCategory);
-        fittings.push(item);
-      });
-      // this.fittingList = fittings;
-      this.dockedState.fittingList = fittings;
-
-      // this.dockedState.fittingList = this.filterDuplicates(this.fittingList);
-      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    });
     if (e.value === undefined) {
       return;
     }
@@ -219,6 +204,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
 
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
+    this.setDefaultCategoryAndFittingList();
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -227,7 +213,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.dockedState.isHangerNeeded = event.detail;
     this.facade.updateHangerNeeded(this.system, event.detail as boolean);
     this.isHangerNeed$ = this.facade.selectHangerNeeded();
-    this.isHangerNeed$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+    this.isHangerNeed$.subscribe((data) => {
       this.isHangerNeed = data.value;
     });
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
@@ -238,7 +224,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.dockedState.isCableTrayClearanceNeeded = event;
     this.facade.updateClearance(this.system, event);
     this.isClearanceNeed$ = this.facade.selectClearance();
-    this.isClearanceNeed$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+    this.isClearanceNeed$.subscribe((data) => {
       this.isClearanceNeed = data.value;
     });
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
@@ -251,7 +237,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.facade.getWireFillList(event, this.dockedState.selectedCategory);
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     this.WireSpecList$ = this.facade.selectWireFillList();
-    this.wireSpecSubscription = this.WireSpecList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
+    this.wireSpecSubscription = this.WireSpecList$.subscribe((response) => {
       this.wireSpecList = response;
     });
   }
@@ -271,41 +257,37 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public checkIfMissingFamilies(): void {
-    this.facade
-      .checkIfUnreferencedFamilies(this.system)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((result) => {
-        switch (result) {
-          case DownloadFamiliesReturnCodes.Download:
-            this.areMissing = true;
-            this.isError = false;
-            this.buttonOkOrYes = GlobalConstants.Yes;
-            this.isButtonNoDisabled = false;
-            this.dialogTitle = GlobalConstants.DownloadUnreferencedFamiliesTitle;
-            this.dialogBody = GlobalConstants.DownloadUnreferencedFamiliesBody;
-            break;
-          case DownloadFamiliesReturnCodes.NotDownload:
-            this.areMissing = false;
-            this.isError = false;
-            break;
-          case DownloadFamiliesReturnCodes.NoRootPath:
-            this.areMissing = false;
-            this.isError = true;
-            this.dialogTitle = GlobalConstants.NoRootPath;
-            this.dialogBody = GlobalConstants.SelectRootPath;
-            this.buttonOkOrYes = GlobalConstants.Dismiss;
-            this.isButtonNoDisabled = true;
-            break;
-          case DownloadFamiliesReturnCodes.Error:
-            this.areMissing = false;
-            this.isError = true;
-            this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
-            this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
-            this.buttonOkOrYes = GlobalConstants.Dismiss;
-            this.isButtonNoDisabled = true;
-            break;
-        }
-      });
+    const result: DownloadFamiliesReturnCodes = this.facade.checkIfUnreferencedFamilies(this.system);
+    switch (result) {
+      case DownloadFamiliesReturnCodes.Download:
+        this.areMissing = true;
+        this.isError = false;
+        this.buttonOkOrYes = GlobalConstants.Yes;
+        this.isButtonNoDisabled = false;
+        this.dialogTitle = GlobalConstants.DownloadUnreferencedFamiliesTitle;
+        this.dialogBody = GlobalConstants.DownloadUnreferencedFamiliesBody;
+        break;
+      case DownloadFamiliesReturnCodes.NotDownload:
+        this.areMissing = false;
+        this.isError = false;
+        break;
+      case DownloadFamiliesReturnCodes.NoRootPath:
+        this.areMissing = false;
+        this.isError = true;
+        this.dialogTitle = GlobalConstants.NoRootPath;
+        this.dialogBody = GlobalConstants.SelectRootPath;
+        this.buttonOkOrYes = GlobalConstants.Dismiss;
+        this.isButtonNoDisabled = true;
+        break;
+      case DownloadFamiliesReturnCodes.Error:
+        this.areMissing = false;
+        this.isError = true;
+        this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
+        this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
+        this.buttonOkOrYes = GlobalConstants.Dismiss;
+        this.isButtonNoDisabled = true;
+        break;
+    }
   }
 
   public onYesClick(): void {
@@ -321,12 +303,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
           this.downloadProgress = (this.downloadProgress || 0) + 20;
           if (this.downloadProgress >= 100) {
             clearInterval(intervalId);
-            this.facade
-              .downloadUnreferencedFamilies(this.system)
-              .pipe(takeUntil(this.closed$))
-              .subscribe((response) => {
-                this.isError = !response;
-              });
+            this.isError = !this.facade.downloadUnreferencedFamilies(this.system);
             if (this.isError) {
               this.dialogTitle = GlobalConstants.TitleForUnableToDownloadUnreferencedamilies;
               this.dialogBody = GlobalConstants.BodyForUnableToDownloadUnreferencedFamilies;
@@ -364,8 +341,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public clearFittingsAndCategories(): void {
-    this.fittingList$ = of([]);
-    this.dockedState.fittingList = [];
+    this.fittingsList$ = of([]);
+    this.fittingsList = [];
     this.circuitList$ = of([]);
     this.panelList$ = of([]);
     this.projectList$ = of([]);
@@ -395,10 +372,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.system = selectedSystem;
     this.dockedState.selectedSystem = selectedSystem;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    this.initializeSystemTypeInfo(selectedSystem);
+    this.InitializeSystemTypeInfo(selectedSystem);
   }
 
-  private initializeSystemTypeInfo(selectedSystem: any): void {
+  private InitializeSystemTypeInfo(selectedSystem: any): void {
+    this.facade.checkPanelType(selectedSystem);
     this.getIsHangerAndClearanceValue(selectedSystem);
 
     this.initializeSystemType();
@@ -414,27 +392,22 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public initializeSystemType(): void {
-    this.facade
-      .selectPanelType(this.dockedState.selectedSystem)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((data) => {
-        this.isPanelSystem = data.value;
-      });
+    this.panelType$ = this.facade.selectPanelType();
+    this.panelType$.subscribe((data) => {
+      this.isPanelSystem = data.value;
+    });
     if (this.isPanelSystem) {
       this.facade.notifyGetDockablePanelListAction();
       this.panelList$ = this.facade.selectDockablePanelList();
 
-      this.panelList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+      this.panelList$.subscribe((data) => {
         this.panelsList = data;
-        this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
       });
+      this.facade.updateLocalStorage(GlobalConstants.PANEL_LIST, this.panelsList);
     } else {
       this.facade.getProjectList();
       this.ProjectList$ = this.facade.selectProjectList();
-      this.projectSubscription = this.ProjectList$.pipe(
-        filter((categories) => Object.keys(categories).length > 0),
-        takeUntil(this.closed$)
-      ).subscribe((response) => {
+      this.projectSubscription = this.ProjectList$.subscribe((response) => {
         this.projectList = response;
         this.facade.updateLocalStorage(GlobalConstants.PROJECT_LIST, this.projectList);
       });
@@ -451,30 +424,26 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.categoryList$ = this.facade.selectCategories();
     this.stateCategoryList$ = this.facade.selectCategories();
 
-    this.categoryList$
-      .pipe(
-        filter((categories) => Object.keys(categories).length > 0),
-        takeUntil(this.closed$)
-      )
-      .subscribe((categories) => {
-        this.dockedState.categoryList = categories;
-        if (categories && categories.length > 0) {
-          this.selectedCategory = categories[0].tabName;
-        }
-        if (this.selectedCategory !== undefined) {
-          this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory);
-        }
-        this.dockedState.selectedCategory = this.selectedCategory;
-        if (
-          this.selectedCategory == GlobalConstants.Conduit ||
-          this.selectedCategory == GlobalConstants.FieldFabConduit
-        ) {
-          this.showClearance = false;
-        } else {
-          this.showClearance = true;
-        }
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
+    this.categoryList$.subscribe((categories) => {
+      this.dockedState.categoryList = categories;
+    });
+  }
+
+  public setDefaultCategoryAndFittingList(): void {
+    this.categoryList$.subscribe((categories) => {
+      if (categories && categories.length > 0) {
+        this.selectedCategory = categories[0].tabName;
+      }
+    });
+    if (this.selectedCategory !== undefined) {
+      this.facade.notifyGetFittingsListAction(this.system, this.selectedCategory);
+    }
+    this.dockedState.selectedCategory = this.selectedCategory;
+    if (this.selectedCategory == GlobalConstants.Conduit || this.selectedCategory == GlobalConstants.FieldFabConduit) {
+      this.showClearance = false;
+    } else {
+      this.showClearance = true;
+    }
   }
 
   public getUpdatedCircuit(event: any): void {
@@ -502,7 +471,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.disableApplyBtn = true;
     this.facade.getCircuitList(event.PanelName, event.ProjectName);
     this.circuitList$ = this.facade.selectCircuitList();
-    this.circuitList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+    this.circuitList$.subscribe((data) => {
       this.circuitList = data;
     });
 
@@ -521,9 +490,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
       return;
     }
     this.selectedCategory = e.value;
-    this.fittingList$ = of([]);
+    this.fittingsList$ = of([]);
+    this.fittingsList = [];
     this.facade.notifyGetFittingsListAction(this.dockedState.selectedSystem, e.value);
     this.dockedState.selectedCategory = e.value;
+    this.dockedState.fittingList = this.fittingsList;
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -574,6 +545,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
         this.dockedState = event.newValue && JSON.parse(event.newValue);
+        this.fittingsList = this.dockedState.fittingList;
         break;
       case GlobalConstants.CONFIGURATION_LOCATION:
         this.clearFittingsAndCategories();
@@ -628,9 +600,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
         break;
       case GlobalConstants.REORDERED_FITTINGS_SUCCESS:
         this.storageEventForFittings(event.newValue);
-        break;
-      case GlobalConstants.LINE_GRAPHICS_SUCCESS:
-        this.onCategoryChanged({ value: this.selectedCategory });
         break;
       default:
         console.log('Unhandled storage event key:', event.key);
@@ -1017,19 +986,15 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   public checkForDuplicateItems(): void {
-    this.facade
-      .checkForDuplicateItems(this.copiedItemList)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        let filteredList = response.filter((item) => item.isDuplicate);
-        if (response.length > 0 && filteredList.length > 0) {
-          this.onPasteEventLogic(response.filter((item) => !item.isDuplicate));
-          this.warningMsg = "'" + this.dockedState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
-          this.showDuplicateError.emit(filteredList);
-        } else {
-          this.onPasteEventLogic(this.copiedItemList);
-        }
-      });
+    const duplicateItemLists: PastedItemsInfo[] = this.facade.checkForDuplicateItems(this.copiedItemList);
+    let filteredList = duplicateItemLists.filter((item) => item.isDuplicate);
+    if (duplicateItemLists.length > 0 && filteredList.length > 0) {
+      this.onPasteEventLogic(duplicateItemLists.filter((item) => !item.isDuplicate));
+      this.warningMsg = "'" + this.dockedState.fittingList[0].name + GlobalConstants.DoReplaceExistingItem;
+      this.showDuplicateError.emit(filteredList);
+    } else {
+      this.onPasteEventLogic(this.copiedItemList);
+    }
   }
 
   public onPasteEventLogic(copiedItems: PastedItemsInfo[]): void {

@@ -63,11 +63,11 @@ describe('ProjectDataService', () => {
   it('should read parameters from document', () => {
     const selectedCategory = 'category';
     const expectedResult = paramList;
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(paramList));
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(paramList);
 
     projectServiceMock.readParametersFromDocument(selectedCategory).subscribe((data) => {
       expect(data).toEqual(expectedResult);
-      expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
         GlobalConstants.ReadParametersFromDocument,
         [selectedCategory]
       );
@@ -78,11 +78,11 @@ describe('ProjectDataService', () => {
     const height = 100;
     const width = 200;
     const dialogRoute = 'dialogRoute';
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync');
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 
     projectServiceMock.onModifyMenuItemClick(dialogRoute, height, width);
 
-    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.OnModifyMenuItemClick, [
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.OnModifyMenuItemClick, [
       dialogRoute,
       height,
       width,
@@ -91,11 +91,11 @@ describe('ProjectDataService', () => {
 
   it('should change dialog dimensions', () => {
     const height = 300;
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve('OK'));
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue('OK');
 
     projectServiceMock.changeDialogDimensions(height).subscribe((data) => {
       expect(data).toEqual('OK');
-      expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
         GlobalConstants.ChangeDialogDimensions,
         [height]
       );
@@ -103,31 +103,31 @@ describe('ProjectDataService', () => {
   });
 
   it('should handle import excel click', () => {
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync');
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 
     projectServiceMock.importExcelClick(paramSizes);
 
-    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith('ImportExcelClick', [paramSizes]);
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith('ImportExcelClick', [paramSizes]);
   });
 
   it('should handle export excel click', () => {
     const fileName = 'file.xlsx';
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync');
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 
     projectServiceMock.exportExcelClick(paramSizes, fileName);
 
-    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith('ExportExcelClick', [
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith('ExportExcelClick', [
       paramSizes,
       fileName,
     ]);
   });
 
   it('should close window', () => {
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync');
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 
     projectServiceMock.onCloseWindow();
 
-    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
   });
 
   it('should get definition group parameters', () => {
@@ -141,11 +141,11 @@ describe('ProjectDataService', () => {
         paramValue: 'Type 2',
       },
     ];
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResult));
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(expectedResult);
 
     projectServiceMock.getDefinitionGroupParameters().subscribe((data) => {
       expect(data).toEqual(expectedResult);
-      expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
         GlobalConstants.GetDefinitionGroupParameters
       );
     });
@@ -162,11 +162,11 @@ describe('ProjectDataService', () => {
         paramValue: 'Type 2',
       },
     ];
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResult));
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(expectedResult);
 
     projectServiceMock.getBuiltInGroupParameters().subscribe((data) => {
       expect(data).toEqual(expectedResult);
-      expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(
         GlobalConstants.GetBuiltInGroupParameters
       );
     });
@@ -185,7 +185,7 @@ describe('ProjectDataService', () => {
         infrastructure: ['Stationing'],
       },
     };
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockProjectParametersData));
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockProjectParametersData);
 
     projectServiceMock.initializeAddProjectParametersFromJson().subscribe((data) => {
       expect(data).toEqual(mockProjectParametersData);
@@ -204,11 +204,11 @@ describe('ProjectDataService', () => {
         name: 'Category 2',
       },
     ];
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(expectedResult));
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest').mockReturnValue(expectedResult);
 
     projectServiceMock.getParamCategory(currentCategory).subscribe((data) => {
       expect(data).toEqual(expectedResult);
-      expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.GetParamCategories, [
+      expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.GetParamCategories, [
         currentCategory,
       ]);
     });
@@ -224,11 +224,11 @@ describe('ProjectDataService', () => {
       isShared: false,
     };
 
-    jest.spyOn(projectServiceMock.messageHandler, 'sendRequestAsync');
+    jest.spyOn(projectServiceMock.messageHandler, 'sendRequest');
 
     projectServiceMock.addProjectParameter(projectParameterInfo);
 
-    expect(projectServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.AddProjectParameter, [
+    expect(projectServiceMock.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.AddProjectParameter, [
       projectParameterInfo,
     ]);
   });

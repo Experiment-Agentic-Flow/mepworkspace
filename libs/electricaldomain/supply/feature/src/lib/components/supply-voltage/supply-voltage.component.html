@@ -1,32 +1,26 @@
-<div class="supply-voltage-section"
-  *ngIf="{sup: supply$ | async , op1v: options1pV$ | async, op3v: options3pV$ | async } as supplyOptions">
-  <div class="modus-text-input" style="width: 106px" *ngIf="supplyOptions.op3v!.available">
-    <div class="label-container">
-      <span style="display: flex; align-items: center; gap: 4px;">
-        <label class="label-text-normal">Phase /</label>
-        <label class="label-text-normal" style="font-weight: 700;">Phase</label>
-      </span> 
-    </div>
-    <div class="input-container medium" [ngClass]="{'error' : isVoltageValid(supplyOptions.sup!.nominalThreePhaseVoltage!, supplyOptions.op3v!) === false }">
-      <input id="3pVoltage" name="3pVoltage" inputmode="numeric" maxlength="10" type="number"
-        [(ngModel)]="supplyOptions.sup!.nominalThreePhaseVoltage" (change)="onUpdate3pVoltage(supplyOptions.sup!.nominalThreePhaseVoltage!, supplyOptions.op3v!)" />
-    </div>
-    <label *ngIf="!isVoltageValid(supplyOptions.sup!.nominalThreePhaseVoltage!, supplyOptions.op3v!)" class="sub-text error">Enter a valid integer between
-      {{supplyOptions.op3v!.minValue}}
-      V and {{supplyOptions.op3v!.maxValue}} V</label>
+<div *ngIf="!hideEntireVoltageForm()">
+  <h3>Voltage</h3>
+  <div>
+    <label>Supply (V)</label>
+    <br><br>
+    <span *ngIf="!hide3pVoltageForm()">
+      <label>3p Voltage</label>
+      &nbsp;
+      <!-- (change) occurs when the contents of the element have changed and the element loses the focus or when pressing return (Enter). 
+           (input) occurs when the text content of an element is changed through the user interface.-->
+      <input type="number" [(ngModel)]="nominalThreePhaseVoltage" name="3pVoltage" (change)="onUpdate3pVoltage()" 
+      [ngStyle]="{'background-color': !show3pVoltageValidationError() ? 'white' : 'pink'}" />
+      &nbsp;&nbsp;&nbsp;&nbsp;
+    </span>
+    <label>1p Voltage</label>
+    &nbsp;
+    <input type="number" [(ngModel)]="nominalSinglePhaseVoltage" name="1pVoltage" (change)="onUpdate1pVoltage()"
+    [ngStyle]="{'background-color': !show1pVoltageValidationError() ? 'white' : 'pink'}"/>
   </div>
-  <div class="modus-text-input" style="width: 106px">
-
-    <div class="label-container">
-      <span style="display: flex; align-items: center; gap: 4px;">
-        <label class="label-text-normal">Phase /</label>
-        <label class="label-text-normal" style="font-weight: 700;">Neutral</label>
-      </span>
-    </div>
-    <div class="input-container medium" [ngClass]="{'error' : isVoltageValid(supplyOptions.sup!.nominalSinglePhaseVoltage!, supplyOptions.op1v!) === false }">
-      <input id="1pVoltage" inputmode="numeric" maxlength="10" type="number" name="1pVoltage"
-        [(ngModel)]="supplyOptions.sup!.nominalSinglePhaseVoltage" (change)="onUpdate1pVoltage(supplyOptions.sup!.nominalSinglePhaseVoltage!,supplyOptions.op1v! )" />
-    </div>
-    <label *ngIf="!isVoltageValid(supplyOptions.sup!.nominalSinglePhaseVoltage!, supplyOptions.op1v!)" class="sub-text error">Enter a valid integer between {{supplyOptions.op1v!.minValue}} V and {{supplyOptions.op1v!.maxValue}} V</label>
+  <!--Validations for 3pVoltage and 1pVoltage-->
+  <div *ngIf="show3pVoltageValidationError() || show1pVoltageValidationError()">
+    <br>
+    <div *ngIf="show3pVoltageValidationError()" class="validationError">{{voltageValidationError(true, optionsNominalThreePhaseVoltage!)}}</div>
+    <div *ngIf="show1pVoltageValidationError()" class="validationError">{{voltageValidationError(false, optionsNominalSinglePhaseVoltage!)}}</div>
   </div>
 </div>

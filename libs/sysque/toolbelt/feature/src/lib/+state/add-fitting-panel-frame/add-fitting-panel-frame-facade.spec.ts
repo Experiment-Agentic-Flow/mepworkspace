@@ -5,7 +5,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
 import { InitializeSystemInfo, sendPopupRoutingAction } from '../toolbelt.actions';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { selectCategories, selectFittings, selectSystemInfo } from '../tool-belt.selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { AddFittingPanelFrameFacade } from './add-fitting-panel-frame-facade';
@@ -41,7 +41,7 @@ describe('AddFittingPanelFrameFacade', () => {
     displayPosition: 'Test Position',
     manufacturer: 'Test Manufacturer',
     sizeRange: 'Test Size Range',
-    serviceTypeColor: 'Test Service Color',
+    serviceColor: 'Test Service Color',
     shape: 'Test Shape',
     serviceType: 'Test Service Type',
     leadLength: '5',
@@ -120,9 +120,10 @@ describe('AddFittingPanelFrameFacade', () => {
   it('should send request to get category list when notifyGetCategoryListAction is called', (done) => {
     const systemName = 'testSystem';
     const categories: TabDescription[] = [];
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(categories);
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(categories);
+
     facade.notifyGetCategoryListAction(systemName).subscribe((result) => {
-      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetCategories', [systemName]);
+      expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetCategories', [systemName]);
       expect(result).toEqual(categories);
       done();
     });
@@ -194,28 +195,28 @@ describe('AddFittingPanelFrameFacade', () => {
     expect(result).toEqual(mockState);
   });
 
-  it('should notify get fittings list action', (done) => {
+  it('should notify get fittings list action', () => {
     const systemName = 'testSystem';
     const categoryName = 'testCategory';
     const mockItems: Item[] = [];
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(mockItems);
-    const resultObservable = facade.notifyGetFittingsListAction(systemName, categoryName);
-    resultObservable.subscribe((result) => {
-      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
-        'GetFittingsBySystemNameAndCategory',
-        [systemName, categoryName]
-      );
-      expect(result).toEqual(mockItems);
-      done();
-    });
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(mockItems);
+
+    const result = facade.notifyGetFittingsListAction(systemName, categoryName);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetFittingsBySystemNameAndCategory', [
+      systemName,
+      categoryName,
+    ]);
+    expect(result).toEqual(mockItems);
   });
 
   it('should notify get category list action', (done) => {
     const systemName = 'testSystem';
     const mockCategories: TabDescription[] = [];
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(mockCategories);
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(mockCategories);
+
     facade.notifyGetCategoryListAction(systemName).subscribe((result) => {
-      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith('GetCategories', [systemName]);
+      expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith('GetCategories', [systemName]);
       expect(result).toEqual(mockCategories);
       done();
     });
@@ -296,7 +297,7 @@ describe('AddFittingPanelFrameFacade', () => {
       manufacturer: 'Manufacturer',
       sizeRange: 'Size range',
       serviceType: 'Service type',
-      serviceTypeColor: 'Service color',
+      serviceColor: 'Service color',
       bendRadius: 'Bend radius',
       leadLength: 'Lead length',
       angle: 'Angle',
@@ -354,7 +355,7 @@ describe('AddFittingPanelFrameFacade', () => {
       manufacturer: '',
       sizeRange: '',
       serviceType: '',
-      serviceTypeColor: '',
+      serviceColor: '',
       bendRadius: '',
       leadLength: '',
       angle: '',
@@ -385,28 +386,27 @@ describe('AddFittingPanelFrameFacade', () => {
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(mockResult);
-    const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
-    const expectedResult: Observable<Item[]> = facade.getFittings(systemName, categoryName);
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+
+    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
+
     expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-    expectedResult.subscribe(result => {
-      expect(result).toEqual(mockResult);
-    });
+    expect(expectedResult).toEqual(mockResult);
   });
 
   it('should execute paste fitting action', () => {
     const replaceFitting: PastedItemsInfo[] = [];
-    backendService.messageHandler.sendRequestAsync = jest.fn();
+    backendService.messageHandler.sendRequest = jest.fn();
 
     facade.executePasteItemsAction(replaceFitting);
 
-    expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(
       GlobalConstants.LogicToExecuteForPasteItems,
       [replaceFitting]
     );
   });
 
-  it('should check if fitting already exists in destination', (done) => {
+  it('should check if fitting already exists in destination', () => {
     const pastedItemInfo: PastedItemsInfo[] = [
       {
         srcSystemName: 'sourceSystem',
@@ -422,14 +422,13 @@ describe('AddFittingPanelFrameFacade', () => {
       },
     ];
     const fittingStatus: PastedItemsInfo[] = [];
-    backendService.messageHandler.sendRequestAsync = jest.fn().mockResolvedValue(fittingStatus);  
-    facade.checkForDuplicateItems(pastedItemInfo).subscribe(result => {
-      expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
-        GlobalConstants.CheckForDuplicateItems,
-        [pastedItemInfo]
-      );
-      expect(result).toEqual(fittingStatus);
-      done();
-    });
+    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(fittingStatus);
+
+    const result = facade.checkForDuplicateItems(pastedItemInfo);
+
+    expect(backendService.messageHandler.sendRequest).toHaveBeenCalledWith(GlobalConstants.CheckForDuplicateItems, [
+      pastedItemInfo,
+    ]);
+    expect(result).toEqual(fittingStatus);
   });
 });

@@ -78,7 +78,7 @@ describe('Estimates Reducer', () => {
         new Date()
       );
 
-      const oldState: EstimatesState = {
+      const oldState = {
         ...initialState,
         selectedEstimate: estimate,
       };
@@ -89,17 +89,6 @@ describe('Estimates Reducer', () => {
 
       expect(newState.allEstimatesInfo).toEqual([]);
       expect(newState.selectedEstimate).toEqual(estimate);
-    });
-
-    it('should reset spinner', () => {
-      const oldState: EstimatesState = {
-        ...initialState,
-        isSpinnerVisible: true,
-      };
-
-      const newState = reducer(oldState, EstimateActions.estimatesEffectsInit());
-
-      expect(newState.isSpinnerVisible).toBeFalse();
     });
   });
 
@@ -288,7 +277,7 @@ describe('Estimates Reducer', () => {
 
     describe('selectNextEstimate', () => {
       it('should do nothing if next estimate is not set', () => {
-        const state = {
+        const state = {          
           nextEstimate: null,
           allEstimatesInfo: [],
           loaded: false,
@@ -345,11 +334,11 @@ describe('Estimates Reducer', () => {
           selectedEstimateLoaded: false,
           selectedEstimate: null,
         } as EstimatesState;
-
+  
         const result = reducer(state, EstimateActions.selectNextEstimate());
-
+  
         expect(result.allEstimatesInfo).toEqual([anotherEstimate, nextEstimate]);
-
+  
         expect(result.nextEstimate).toBeFalsy();
         expect(result.loaded).toBe(true);
         expect(result.selectedEstimateLoaded).toBe(true);
@@ -378,7 +367,7 @@ describe('Estimates Reducer', () => {
             industry: null,
           },
         } as EstimatesState;
-
+  
         const expectedNextEstimate = {
           id: 'next-id',
           name: 'Next Name',
@@ -390,7 +379,7 @@ describe('Estimates Reducer', () => {
           ],
         } as Estimate;
         const result = reducer(state, EstimateActions.selectNextEstimate());
-
+  
         expect(result.allEstimatesInfo).toEqual([anotherEstimate, expectedNextEstimate]);
         expect(result.selectedEstimate).toEqual(expectedNextEstimate);
       });
@@ -412,14 +401,14 @@ describe('Estimates Reducer', () => {
             subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
           },
         } as EstimatesState;
-
+  
         const expectedNextEstimate = {
           id: 'next-id',
           name: 'Next Name',
           subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
         } as Estimate;
         const result = reducer(state, EstimateActions.selectNextEstimate());
-
+  
         expect(result.allEstimatesInfo).toEqual([anotherEstimate, expectedNextEstimate]);
       });
     });
@@ -661,6 +650,86 @@ describe('Estimates Reducer', () => {
       const result = reducer(state, EstimateActions.setNextEstimate({ estimate: expectedNextSelectedEstimate }));
 
       expect(result.nextEstimate).toEqual(expectedNextSelectedEstimate);
+    });
+
+    describe('updateMeasurementAndIndustry', () => {
+      it('should update pending with systemOfMeasurement and industry and keep existing subJobs if update is for same estimate', () => {
+        const state = {
+          pendingUpdate: {
+            estimateId: 'id1',
+            subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+          } as EstimatesState['pendingUpdate'],
+        } as EstimatesState;
+
+        const expectedPendingUpdate = {
+          estimateId: 'id1',
+          subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+          systemOfMeasurement: MeasurementSystem.UsScale,
+          industry: DiscriminatorIndustry.Electrical,
+        } as EstimatesState['pendingUpdate'];
+
+        const result = reducer(
+          state,
+          EstimateActions.updateMeasurementAndIndustry({
+            estimateId: 'id1',
+            systemOfMeasurement: MeasurementSystem.UsScale,
+            industry: DiscriminatorIndustry.Electrical,
+          })
+        );
+
+        expect(result.pendingUpdate).toEqual(expectedPendingUpdate);
+      });
+
+      it('should update pending with systemOfMeasurement and industry and discard existing subJobs if update is for an other estimate', () => {
+        const state = {
+          pendingUpdate: {
+            estimateId: 'id1',
+            subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
+            systemOfMeasurement: MeasurementSystem.MetricScale,
+            industry: DiscriminatorIndustry.Mechanical,
+          } as EstimatesState['pendingUpdate'],
+        } as EstimatesState;
+
+        const expectedPendingUpdate = {
+          estimateId: 'other_id1',
+          systemOfMeasurement: MeasurementSystem.UsScale,
+          industry: DiscriminatorIndustry.Electrical,
+        } as EstimatesState['pendingUpdate'];
+
+        const result = reducer(
+          state,
+          EstimateActions.updateMeasurementAndIndustry({
+            estimateId: 'other_id1',
+            systemOfMeasurement: MeasurementSystem.UsScale,
+            industry: DiscriminatorIndustry.Electrical,
+          })
+        );
+
+        expect(result.pendingUpdate).toEqual(expectedPendingUpdate);
+      });
+
+      it('should create pending with systemOfMeasurement and industry', () => {
+        const state = {
+          pendingUpdate: null,
+        } as EstimatesState;
+
+        const expectedPendingUpdate = {
+          estimateId: 'id1',
+          systemOfMeasurement: MeasurementSystem.UsScale,
+          industry: DiscriminatorIndustry.Electrical,
+        } as EstimatesState['pendingUpdate'];
+
+        const result = reducer(
+          state,
+          EstimateActions.updateMeasurementAndIndustry({
+            estimateId: 'id1',
+            systemOfMeasurement: MeasurementSystem.UsScale,
+            industry: DiscriminatorIndustry.Electrical,
+          })
+        );
+
+        expect(result.pendingUpdate).toEqual(expectedPendingUpdate);
+      });
     });
   });
 });

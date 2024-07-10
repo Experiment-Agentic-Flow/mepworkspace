@@ -10,7 +10,7 @@ import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
 
-export const ASSEMBLIES_FEATURE_KEY = 'assemblies'; 
+export const ASSEMBLIES_FEATURE_KEY = 'assemblies_new'; // TODO replace with assemblies after flag removal
 
 export interface AssembliesState {
   lists: ContentList[];

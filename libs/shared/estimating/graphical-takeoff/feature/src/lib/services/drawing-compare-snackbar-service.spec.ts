@@ -153,39 +153,6 @@ describe('DrawingCompareSnackbarService', () => {
     });
   });
 
-  describe('toggleRealignSuccess', () => {
-    it(`should set the realign success config if argument is true`, () => {
-      const expected: SnackbarConfig = {
-        id: SnackbarNames.RealignSuccess,
-        content: 'translatedContent',
-        type: 'snack-success',
-        icon: 'fa fa-check-circle',
-      };
-
-      const service: DrawingCompareSnackbarService = TestBed.inject(DrawingCompareSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate').and.returnValue('translatedContent');
-
-      service.toggleRealignSuccess(true);
-
-      expect(service.realignSuccessConfig).toEqual(expected);
-      expect(translateSpy.calls.all()[0].args[0]).toEqual(
-        'sharedAnnotations.drawingCompare.realignSuccessToastMsg'
-      );
-    });
-
-    it(`should set the realign alignment success config to null if argument is false`, () => {
-      const service: DrawingCompareSnackbarService = TestBed.inject(DrawingCompareSnackbarService);
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translateService, 'translate');
-
-      service.toggleRealignSuccess(false);
-
-      expect(service.realignSuccessConfig).toBeNull();
-      expect(translateSpy).not.toHaveBeenCalled();
-    });
-  });
-
   describe('hideAllSnackbars', () => {
     it(`should hide all the snackbars`, () => {
       const service: DrawingCompareSnackbarService = TestBed.inject(DrawingCompareSnackbarService);
@@ -193,7 +160,6 @@ describe('DrawingCompareSnackbarService', () => {
       spyOn(service, 'toggleManualAlignStepTwo');
       spyOn(service, 'toggleAutoAlignSuccess');
       spyOn(service, 'toggleManualAlignSuccess');
-      spyOn(service, 'toggleRealignSuccess');
 
       service.hideAllSnackbars();
 
@@ -201,7 +167,6 @@ describe('DrawingCompareSnackbarService', () => {
       expect(service.toggleManualAlignStepTwo).toHaveBeenCalledWith(false);
       expect(service.toggleAutoAlignSuccess).toHaveBeenCalledWith(false);
       expect(service.toggleManualAlignSuccess).toHaveBeenCalledWith(false);
-      expect(service.toggleRealignSuccess).toHaveBeenCalledWith(false);
     });
   });
 });

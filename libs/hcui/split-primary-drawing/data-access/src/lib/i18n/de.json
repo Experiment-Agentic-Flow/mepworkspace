@@ -1,0 +1,21 @@
+{
+    "linkAnnotation": {
+      "failedLink": "Failed to link item to annotation"
+    },
+    "unlinkAnnotation": {
+      "failedUnlink": "Failed to unlink item from annotation"
+    },
+    "deleteLineItemsByAnnotations": {
+      "success": "Takeoff successfully updated",
+      "failed": "Failed to update the Audit Trail"
+    },
+    "updateLineItemByChangingAnnotationGroup": {
+      "updateSuccess": "Takeoff successfully updated",
+      "updateFailure": "Failed to update the Audit Trail"
+    },
+    "takeoff": {
+      "takeoffSuccess": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
+      "takeoffFailure": "Fehler beim Hinzufügen zur Stückliste",
+      "takeoffWithAutomaticFittingsSuccess": "{{itemDescription}} und {{numberOfFittings}} Formteil(e) erfolgreich zur Stückliste hinzugefügt"
+    }
+  }

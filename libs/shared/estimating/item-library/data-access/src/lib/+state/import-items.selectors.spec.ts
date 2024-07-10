@@ -6,8 +6,7 @@ import {
 } from './import-items.reducer';
 
 import cloneDeep from 'lodash/cloneDeep';
-import { getImportItemsState, getImportStatus, getSelectedFile } from './import-items.selectors';
-import { ImportItemsStatus } from '../models/import-items-status.enum';
+import { getImportItemsState, getSelectedFile } from './import-items.selectors';
 
 describe('Import Item Selectors', () => {
   let storeState: ImportItemsPartialState;
@@ -33,31 +32,11 @@ describe('Import Item Selectors', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
-        importStatus: undefined,
-        hasError: false
       };
       featureState.selectedFile = selectedFile;
       const result = getSelectedFile(storeState);
 
       expect(result).toEqual(selectedFile);
-    });
-  });
-
-  describe('getImportStatus', () => {
-    it('should return the import status for the selected file', () => {
-      const selectedFile = {
-        id: 'id-1',
-        file: new File([''], 'filename'),
-        progressValue: 0,
-        estimatedTimeRemaining: undefined,
-        uploadStartTime: new Date().getTime(),
-        importStatus: ImportItemsStatus.fileUploadCompleted,
-        hasError: false
-      };
-      featureState.selectedFile = selectedFile;
-      const result = getImportStatus(storeState);
-
-      expect(result).toEqual(ImportItemsStatus.fileUploadCompleted);
     });
   });
 });

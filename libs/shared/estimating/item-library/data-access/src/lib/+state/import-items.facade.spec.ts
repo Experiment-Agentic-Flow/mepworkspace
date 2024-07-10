@@ -4,7 +4,6 @@ import * as ImportItemsActions from './import-items.actions';
 import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsFacade } from './import-items.facade';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ImportItemsStatus } from '../models/import-items-status.enum';
 
 describe('ImportItemsFacade', () => {
   beforeEach(() => {
@@ -26,8 +25,6 @@ describe('ImportItemsFacade', () => {
         progressValue: 0,
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
-        importStatus: undefined,
-        hasError: false
       };
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
@@ -36,28 +33,6 @@ describe('ImportItemsFacade', () => {
       subject.selectedFile$.subscribe((response) => emits.push(response));
 
       expect(emits[0]).toEqual(selectedFile);
-    });
-  });
-
-  describe('importStatus$', () => {
-    it('should provide import status from state', () => {
-      const store = TestBed.inject(MockStore);
-      const selectedFile = {
-        id: 'id-1',
-        file: new File([''], 'filename'),
-        progressValue: 0,
-        estimatedTimeRemaining: undefined,
-        uploadStartTime: new Date().getTime(),
-        importStatus: ImportItemsStatus.fileUploadCompleted,
-        hasError: false
-      };
-      store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-
-      const subject = TestBed.inject(ImportItemsFacade);
-      const emits = [];
-      subject.importStatus$.subscribe((response) => emits.push(response));
-
-      expect(emits[0]).toEqual(selectedFile.importStatus);
     });
   });
 
@@ -95,18 +70,6 @@ describe('ImportItemsFacade', () => {
       subject.fileImportCancelled();
 
       expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.fileImportCancelled());
-    });
-  });
-
-  describe('retryImport', () => {
-    it('should dispatch the retry import action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(ImportItemsFacade);
-      subject.retryImport();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.retryImport());
     });
   });
 });

@@ -38,10 +38,8 @@ export const SystemManagerReducer = createReducer(
     };
   }),
 
-  on(BrowseClickSuccess, (state, action) => {
-    return {
-      ...state,
-      fileName: action.response,
-    };
-  })
+  on(BrowseClickSuccess, (state, action) => ({
+    ...state,
+    fileName: action.response,
+  })),
 );

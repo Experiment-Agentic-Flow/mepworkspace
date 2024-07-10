@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as AssemblyItemsAction from './assembly-items.actions';
 import { AssemblyItemsFacade } from './assembly-items.facade';
-import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyFacade', () => {
   beforeEach(() => {
@@ -107,34 +107,6 @@ describe('AssemblyFacade', () => {
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         AssemblyItemsAction.assemblyItemMeasureTypeChanged({ assemblyItemId: '123', measureType: ItemMeasureType.Count })
-      );
-    });
-  });
-
-  describe('itemCalculationBaseChanged', () => {
-    it('should dispatch the assemblyItemCalculationBaseChanged action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(AssemblyItemsFacade);
-      subject.itemCalculationBaseChanged('111', CalculationBaseType.Count);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemCalculationBaseChanged({ assemblyItemId: '111', calculationBase: CalculationBaseType.Count })
-      );
-    });
-  });
-
-  describe('assemblyItemsEnhancementsLoaded', () => {
-    it('should dispatch the assemblyItemsEnhancementsLoaded action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(AssemblyItemsFacade);
-      subject.assemblyItemsEnhancementsLoaded(true);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemsEnhancementsLoaded({ assemblyItemsEnhancementsEnabled: true })
       );
     });
   });

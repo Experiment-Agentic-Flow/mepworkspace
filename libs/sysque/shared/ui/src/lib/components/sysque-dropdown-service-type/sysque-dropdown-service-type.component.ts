@@ -16,11 +16,11 @@ export class SysqueDropdownServiceTypeComponent {
   @Input() width: string;
   @Input() height: string = '30px';
   @Input() serviceTypeName: string;
-  @Output() openContextMenu = new EventEmitter<string>();
+  @Output() getService = new EventEmitter<string>();
   @Output() valueChanged: EventEmitter<string> = new EventEmitter<string>();
 
-  public handleContextMenu(item: string){
-    this.openContextMenu.emit(item);
+  public onClick(): void {
+    this.getService.emit();
   }
 
   public onValueChanged($event: string): void {

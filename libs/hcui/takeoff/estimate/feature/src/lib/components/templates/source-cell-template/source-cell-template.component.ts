@@ -23,17 +23,22 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   private contentViewType: ContentViewType;
+  isEditAssemblyAfterTOEnabled: boolean = false;
 
   constructor(private stateService: StateService) {
     super();
     this.stateService.contentViewType$.subscribe((contentViewType) => (this.contentViewType = contentViewType));
+
+    this.stateService.featureDevEditAssemblyAfterTO$.pipe(take(1)).subscribe((enabled) => {
+      this.isEditAssemblyAfterTOEnabled = enabled;
+    });
   }
 
   getSourceText(lineItem: EstimateLineItem) {
     if (lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
-      return Catalog.EstimateAssembly;
-    } else if ( ! lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
-      return 'EstimateItems';
+      return this.isEditAssemblyAfterTOEnabled ? Catalog.EstimateAssembly : Catalog.CustomAssembly;
+    } else if (!lineItem.isAssembly && lineItem.catalog === Catalog.Custom) {
+      return this.isEditAssemblyAfterTOEnabled ? "EstimateItems" : Catalog.Custom;
     } else if (lineItem.catalog === Catalog.TopazComponent && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
     }

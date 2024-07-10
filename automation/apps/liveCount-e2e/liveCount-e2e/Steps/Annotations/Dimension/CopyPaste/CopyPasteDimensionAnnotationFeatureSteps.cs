@@ -58,9 +58,9 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
       int[] xyCoordsOutsideAnnotation = { xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord };
       // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
       int[] xyCoordsSelectAnnotation = { xy130CanvasCoordinates.xCoord, xy155CanvasCoordinates.yCoord };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
     }
@@ -71,12 +71,12 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.CopyPaste
       int[] xyCoordsOutsideAnnotation = { xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
       // xyCoordsSelectAnnotation coordinates are no longer valid in the case of adding new features in the context menu. Pasting the annotation will be done in the middle of the pasting feature from the context menu.
       int[] xyCoordsSelectAnnotation = { xy130CanvasCoordinates.xCoord, xy155CanvasCoordinates.yCoord };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
       _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy100CanvasCoordinates.xCoord, xy100CanvasCoordinates.yCoord, "paste");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsOutsideAnnotation);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoordsSelectAnnotation);
 

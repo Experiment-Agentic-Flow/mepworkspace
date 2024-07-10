@@ -5,7 +5,7 @@ import { mapToEstimateLineItem } from './estimate-line-item.mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('Estimate Line Item Mapper', () => {
-
+ 
   it('should return an item if the selcted type is count based', () => {
     const activeTakeoff = <ActiveTakeoff>{
       id: '123456',
@@ -35,7 +35,7 @@ describe('Estimate Line Item Mapper', () => {
     const partialLineItem = { catalog: Catalog.Custom, componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+      jasmine.objectContaining({
         id: '123456',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
@@ -91,7 +91,7 @@ describe('Estimate Line Item Mapper', () => {
     const partialLineItem = { catalog: Catalog.Custom, componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+      jasmine.objectContaining({
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
         componentProperties: {
@@ -158,10 +158,10 @@ describe('Estimate Line Item Mapper', () => {
     };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+      jasmine.objectContaining({
         id: '123456',
         children: [
-          expect.objectContaining({
+          jasmine.objectContaining({
             assemblyItemFrequency: 1,
             assemblyItemQuantity: 1.1,
             catalog: 'Assemblies',
@@ -232,10 +232,10 @@ describe('Estimate Line Item Mapper', () => {
     };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+      jasmine.objectContaining({
         id: '123456',
         children: [
-          expect.objectContaining({
+          jasmine.objectContaining({
             id: 'Child_1234',
             assemblyItemFrequency: 1,
             assemblyItemQuantity: 1.1,
@@ -267,7 +267,7 @@ describe('Estimate Line Item Mapper', () => {
   });
 
   it('should set the id to estimateLineItem id if takeoff id is null', () => {
-    const activeTakeoff = <ActiveTakeoff>{
+    const activeTakeoff = <ActiveTakeoff>{      
       catalogNumber: 'catalog-number-1',
       description: 'description',
       itemId: 'item-id',
@@ -294,7 +294,7 @@ describe('Estimate Line Item Mapper', () => {
     const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234', componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+      jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',
@@ -342,7 +342,7 @@ describe('Estimate Line Item Mapper', () => {
     const partialLineItem = { catalog: Catalog.Custom, id: 'Line_1234', componentProperties: { installationType: 'installation-type' } };
 
     expect(mapToEstimateLineItem(activeTakeoff, drawing, 'EST_1234', partialLineItem)).toEqual(
-      expect.objectContaining({
+      jasmine.objectContaining({
         id: 'Line_1234',
         catalog: Catalog.Custom,
         catalogNumber: 'catalog-number-1',

@@ -27,9 +27,3 @@ export const getAssemblyLength = createSelector(
   getAssemblyTakeoffState,
   (state: AssemblyTakeoffState) => state.assemblyLength
 );
-
-export const getIsAllAbsoluteAssembly = createSelector(
-  getAssemblyTakeoffState,
-  (state: AssemblyTakeoffState) => state.isAllAbsoluteAssembly
-);
-

@@ -10,6 +10,8 @@ export const projectId = createSelector(getDbState, (state: DistributionBoardSta
 export const dbId = createSelector(getDbState, (state: DistributionBoardState) => state.dbId);
 export const distributionBoard = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState);
 export const isLoaded = createSelector(getDbState, (state: DistributionBoardState) => state.loaded);
+export const phase = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.phase);
+export const phaseOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.phase);
 export const noOfWays = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.noOfWays);
 export const noOfWaysOptions = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.noOfWays);
 export const diversity = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.diversity);
@@ -19,5 +21,5 @@ export const isApplyEnabled = createSelector(getDbState, (state: DistributionBoa
 export const isApplying = createSelector(getDbState, (state: DistributionBoardState) => state.isApplying);
 
 export const circuits = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.circuits);
-export const connectionType = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.currentState?.connectionType);
-export const connectionTypeOpts = createSelector(getDbState, (state: DistributionBoardState) => state.distributionBoardEntity?.options?.connectionType);
+
+

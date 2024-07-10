@@ -142,8 +142,6 @@ describe('AnnotationSettingsComponent', () => {
       applyToSelectionButtonName: "Apply to Selection",
       textId: ''
     };
-    component.dataFromXmlSubscription = { unsubscribe: jest.fn() } as any;
-    component.currentSelectionValidSubscription = { unsubscribe: jest.fn() } as any;
     fixture.detectChanges();
   });
 
@@ -260,12 +258,10 @@ describe('AnnotationSettingsComponent', () => {
     expect(reloadSpy).toBeCalledTimes(1);
   });
 
-  it('should call ngOnDestroy and unsubscribe from subscriptions', () => {
-    const dataFromXmlSpy = jest.spyOn(component.dataFromXmlSubscription, 'unsubscribe');
-    const currentSelectionValidSpy = jest.spyOn(component.currentSelectionValidSubscription, 'unsubscribe');
+  it('should call ngOnDestroy', () => {
+    jest.spyOn(component.dataFromXmlSubscription, 'unsubscribe');
     component.ngOnDestroy();
-    expect(dataFromXmlSpy).toHaveBeenCalled();
-    expect(currentSelectionValidSpy).toHaveBeenCalled();
+    expect(component.dataFromXmlSubscription.unsubscribe).toHaveBeenCalled();
   });
 
   it('should emit the close event and set the visible property to false', () => {

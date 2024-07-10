@@ -14,6 +14,14 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
   [Binding]
   internal class BasicDrawPolygonAnnotationFeatureSteps
   {
+    #region Canvas Coordinates
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates
 
     #region Common Annotation Data
 
@@ -103,16 +111,16 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicPolygonAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawBasicPolygonAnnotation()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 85),
-        new(200, 250),
-        new(85, 250)
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
 
       _expectedAreaPerimeter = _areaPerimeterImperial;
@@ -124,7 +132,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
         _expectedStyleData = _customStyleData;
       }
 
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Polygon", "Click", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
   }

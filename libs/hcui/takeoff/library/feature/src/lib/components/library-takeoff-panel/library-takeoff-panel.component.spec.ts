@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AutoFittingsComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
@@ -31,9 +31,9 @@ describe('LibraryTakeoffPanelComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          },
+          }
         }),
-        StoreModule.forRoot({}),
+        StoreModule.forRoot({})
       ],
       declarations: [
         LibraryTakeoffPanelComponent,
@@ -44,7 +44,9 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
       ],
-      providers: [{ provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService }],
+      providers: [
+        { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffPanelFacade, { useFactory: () => libraryTakeoffPanelFacade });

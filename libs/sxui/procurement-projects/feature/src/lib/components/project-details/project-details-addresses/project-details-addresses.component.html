@@ -29,12 +29,12 @@
         </span>
       </div>
       <div class="project-addresses-item-content">
-        {{ addressResponse?.address?.address1 }}
-        {{ addressResponse?.address?.address2 }}
-        {{ addressResponse?.address?.city }}
-        {{ addressResponse?.address?.stateProvince }}
-        {{ addressResponse?.address?.postalCode }}
-        {{ addressResponse?.address?.country }}
+        {{ addressResponse.address }}
+        {{ addressResponse.addressLine2 }}
+        {{ addressResponse.city }}
+        {{ addressResponse.state }}
+        {{ addressResponse.postalCode }}
+        {{ addressResponse.country }}
       </div>
     </div>
   </div>
@@ -51,7 +51,7 @@
 </div>
 
 <mep-edit-project-address-popup
-  [addressResponse]="addressResponse.address"
+  [addressResponse]="addressResponse"
   (closePopup)="setEditAddressPopupVisible(false)"
   [popupVisible]="editAddressPopupVisible"
 ></mep-edit-project-address-popup>

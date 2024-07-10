@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EditProjectAddressPopupComponent } from './edit-project-address-popup.component';
-import { AddressFields, AddressResponse } from '@hcworkspace/shared/platform/projects/model';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { StateService } from '@hcworkspace/shared/platform/projects/feature';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { AddressResponse } from "@hcworkspace/shared/platform/projects/model";
+import { ProjectsFacade } from "@hcworkspace/shared/platform/projects/data-access";
+import { StateService } from "@hcworkspace/shared/platform/projects/feature";
+import { MockService } from "ng-mocks";
+import { EMPTY, of } from "rxjs";
 
 describe('EditProjectAddressPopupComponent', () => {
   let component: EditProjectAddressPopupComponent;
@@ -19,8 +19,8 @@ describe('EditProjectAddressPopupComponent', () => {
     city: 'city',
     country: 'country',
     stateProvince: 'stateProvince',
-    postalCode: 'postal-code',
-  } as AddressFields;
+    postalCode: 'postal-code'
+  } as AddressResponse;
 
   const addressRequest = {
     address1: mockAddress.address1,
@@ -48,8 +48,8 @@ describe('EditProjectAddressPopupComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          },
-        }),
+          }
+        })
       ],
       declarations: [EditProjectAddressPopupComponent],
       providers: [
@@ -76,14 +76,15 @@ describe('EditProjectAddressPopupComponent', () => {
         currentValue: mockAddress,
         isFirstChange: () => true,
         firstChange: true,
-        previousValue: null,
-      },
+        previousValue: null
+      }
     });
+    console.log(component.loadedAddress, 'jkhjkjkkjhjkhjkhkjhkjhkj');
     expect(component.loadedAddress).toEqual(addressRequest);
   });
 
   it('should update address and close popup on save', () => {
-    const updateAddressSpy = spyOn(component as any, 'updateAddress');
+    const updateAddressSpy = spyOn((component as any), 'updateAddress');
     const onCloseSpy = spyOn(component, 'onClose');
 
     component.onSave();
@@ -114,4 +115,5 @@ describe('EditProjectAddressPopupComponent', () => {
 
     expect(emitSpy).toHaveBeenCalled();
   });
+
 });

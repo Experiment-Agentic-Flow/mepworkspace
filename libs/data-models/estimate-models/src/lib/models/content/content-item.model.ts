@@ -1,6 +1,5 @@
 import { Catalog } from '../catalog';
 import { AssemblyType } from './assembly-type.enum';
-import { CalculationBaseType } from './calculation-base-type.enum';
 import { ContentItemSize } from './content-item-size.model';
 import { ItemMeasureType } from './item-measure-type.enum';
 
@@ -9,7 +8,6 @@ export interface ContentItem<T = any> {
   catalogNumber: string;
   children?: ContentItem[];
   assemblyItemFrequency?: number;
-  assemblyItemCalculationBase?: CalculationBaseType;
   itemType?: string;
   installationType?: string;
   material?: string;

@@ -145,7 +145,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       expect(emits[0]).toEqual(
         EstimateTakeoffAction.createLineItem(<any>{
-          item: expect.objectContaining(<any>{
+          item: jasmine.objectContaining(<any>{
             id: '123456',
             material: 'copper',
             sizeString: '1/4',
@@ -219,7 +219,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
           lineItems: [
-            expect.objectContaining(<any>{
+            jasmine.objectContaining(<any>{
               id: '123456',
               material: 'copper',
               sizeString: '1/4',
@@ -231,7 +231,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               itemDescription: 'description',
               annotationGroupId: 'ann_12345',
               drawingId: 'draw_123456',
-              estimateId: 'est_1234',
+              estimateId: 'est_1234',              
               annotationProperties: {
                 annotationSourceName: 'recepticle'
               }
@@ -304,13 +304,13 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
           lineItems: [
-            expect.objectContaining(<any>{
+            jasmine.objectContaining(<any>{
               id: '123456',
               material: 'copper',
               sizeString: '1/4',
               sizes: ['1/4', '1/2'],
               catalogNumber: 'catalog-number-1',
-              componentProperties: {
+              componentProperties: { 
                 installationType: 'installation-type'
               },
               itemDescription: 'description',
@@ -325,7 +325,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             description: 'description',
             estimateLineItemId: '123',
           },
-          inLinkingMode: false
+          inLinkingMode: false 
         })
       );
     });
@@ -382,7 +382,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
           lineItems: [
-            expect.objectContaining(<any>{
+            jasmine.objectContaining(<any>{
               id: '123456',
               material: 'copper',
               sizeString: '1/4',
@@ -400,7 +400,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             description: 'description',
             estimateLineItemId: '123456',
           },
-          inLinkingMode: true
+          inLinkingMode: true 
         })
       );
     });
@@ -423,7 +423,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
       ];
       stateService.selectedNodesExtended$ = of(selectedNodes);
-      jest.spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
+      spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
 
       stateService.currentAnnotation$ = of(<any>{
         id: 'ann_12345',
@@ -472,7 +472,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       };
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
       expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
-        expect.objectContaining(<any>{
+        jasmine.objectContaining(<any>{
           id: '123456',
           material: 'copper',
           sizeString: '1/4',
@@ -492,7 +492,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
           lineItems: [
-            expect.objectContaining(<any>{
+            jasmine.objectContaining(<any>{
               id: '123456',
               material: 'copper',
               sizeString: '1/4',
@@ -605,7 +605,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createLineItemsAnnotations(<any>{
           lineItems: [
-            expect.objectContaining(<any>{
+            jasmine.objectContaining(<any>{
               id: '123456',
               material: 'copper',
               sizeString: '1/4',
@@ -692,7 +692,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       expect(emits[0]).toEqual(
         EstimateTakeoffAction.createLineItem(<any>{
-          item: expect.objectContaining(<any>{
+          item: jasmine.objectContaining(<any>{
             id: '123456',
             material: 'copper',
             sizeString: '1/4',
@@ -759,7 +759,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
       expect(emits[0]).toEqual(
         EstimateTakeoffAction.createAssembly(<any>{
-          assembly: expect.objectContaining(<any>{
+          assembly: jasmine.objectContaining(<any>{
             id: '123456',
             material: 'copper',
             sizeString: '1/4',
@@ -897,7 +897,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               priceTotal: 7.77,
               quantity: undefined,
               unitPrice: 4.7,
-              children: null,
+              children: null,              
               annotationProperties: {
                 annotationSourceName: 'recepticle'
               },
@@ -965,7 +965,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
         actions$.next(successAction);
 
-        expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffCommitSuccess()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitSuccess()));
       });
     });
   });
@@ -984,7 +984,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
         actions$.next(errorAction);
 
-        expect(emits[0]).toEqual(expect.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
+        expect(emits[0]).toEqual(jasmine.objectContaining(CoreTakeoffAction.takeoffCommitFailure()));
       });
     });
   });

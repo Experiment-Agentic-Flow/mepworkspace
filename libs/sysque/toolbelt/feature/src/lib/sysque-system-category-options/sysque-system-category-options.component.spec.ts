@@ -376,7 +376,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.systemOrCategoryName = 'Test Category';
     component.windowType = GlobalConstants.Category;
     component.data.buttonLabel = GlobalConstants.CreateButton;
-    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(of(CategoryOptionsReturnCodes.Success));
+    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Success);
     jest.spyOn(component, 'requestCategoryOptions');
     jest.spyOn(component, 'notifyForUpdateCategoryList');
     jest.spyOn(component, 'closeWindow');
@@ -395,7 +395,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     component.systemOrCategoryName = 'Test Category';
     component.windowType = GlobalConstants.Category;
     component.data.buttonLabel = GlobalConstants.ApplyBtnClick;
-    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(of(CategoryOptionsReturnCodes.Success));
+    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Success);
     jest.spyOn(component, 'requestCategoryOptions');
     jest.spyOn(component, 'notifyForUpdateCategoryList');
     jest.spyOn(component, 'closeWindow');
@@ -412,7 +412,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call requestCategoryOptions with response CategoryExists', () => {
     // Arrange
     component.windowType = GlobalConstants.Category;
-    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(of(CategoryOptionsReturnCodes.CategoryExists));
+    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.CategoryExists);
     jest.spyOn(component, 'showAlertMessage');
 
     // Act
@@ -438,7 +438,7 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
   it('should call requestCategoryOptions with response Error', () => {
     // Arrange
     component.windowType = GlobalConstants.Category;
-    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(of(CategoryOptionsReturnCodes.Error));
+    jest.spyOn(systemFacade, 'requestCategoryOptions').mockReturnValue(CategoryOptionsReturnCodes.Error);
     jest.spyOn(component, 'showAlertMessage');
 
     // Act

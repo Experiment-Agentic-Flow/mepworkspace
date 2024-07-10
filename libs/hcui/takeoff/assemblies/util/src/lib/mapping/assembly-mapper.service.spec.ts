@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyMapperService } from './assembly-mapper.service';
-import { AssemblyType, CalculationBaseType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { EstimateLineItem, Origin } from "@hcworkspace/takeoff/estimate/model";
-import { ca } from 'date-fns/locale';
 
 describe('AssemblyMapperService', () => {
   beforeEach(() => {
@@ -31,7 +30,6 @@ describe('AssemblyMapperService', () => {
       catalog: 'item-catalog',
       catalogNumber: 'item-catalog-number',
       assemblyItemFrequency: 10,
-      assemblyItemCalculationBase: CalculationBaseType.Length,
       itemDescription: 'item-description',
       itemId: 'item-item-id',
       itemType: 'item-item-type',
@@ -105,7 +103,6 @@ describe('AssemblyMapperService', () => {
       assemblyProperties: {
         itemFrequency: 12,
         itemQuantity: 4,
-        calculationBase: CalculationBaseType.Length,
       },
       quantity: 9,
       laborValues: {},
@@ -163,7 +160,6 @@ describe('AssemblyMapperService', () => {
       estimateLineItemId: result.estimateLineItemId,
       assemblyItemId: result.assemblyItemId,
       catalog: assemblyItemContent.catalog,
-      calculationBase: assemblyItemContent.assemblyItemCalculationBase,
       catalogNumber: assemblyItemContent.catalogNumber,
       frequency: assemblyItemContent.assemblyItemFrequency,
       itemDescription: assemblyItemContent.itemDescription,
@@ -196,7 +192,6 @@ describe('AssemblyMapperService', () => {
       estimateLineItemId: componentLine.id,
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
-      calculationBase: CalculationBaseType.Length,
       frequency: 12,
       itemDescription: componentLine.itemDescription,
       itemId: componentLine.itemId,
@@ -224,8 +219,7 @@ describe('AssemblyMapperService', () => {
         ...mockEstimateLineItem(),
         assemblyProperties: {
           itemFrequency: 3, 
-          itemQuantity: 2,
-          calculationBase: CalculationBaseType.Length 
+          itemQuantity: 2, 
         }, 
         quantity: 14
       }, 
@@ -264,7 +258,6 @@ describe('AssemblyMapperService', () => {
           assemblyItemId: 'item-id',
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
-          calculationBase: CalculationBaseType.Length,
           frequency: 3,
           frequencyManuallyChanged: false,
           itemDescription: assembly.itemDescription,
@@ -287,7 +280,6 @@ describe('AssemblyMapperService', () => {
           assemblyItemId: result.items[1].assemblyItemId,
           catalog: assembly.catalog,
           catalogNumber: assembly.catalogNumber,
-          calculationBase: undefined,
           frequency: 5,
           frequencyManuallyChanged: false,
           itemDescription: assembly.itemDescription,
@@ -326,7 +318,6 @@ describe('AssemblyMapperService', () => {
       estimateLineItemId: componentLine.id[0],
       assemblyItemId: result.assemblyItemId,
       catalog: componentLine.catalog,
-      calculationBase: CalculationBaseType.Length,
       frequency: 12,
       itemDescription: componentLine.itemDescription,
       itemId: componentLine.itemId,
@@ -355,7 +346,6 @@ describe('AssemblyMapperService', () => {
       frequency: 10,
       quantity: 1,
       catalog: 'catalog',
-      calculationBase: CalculationBaseType.Length,
       catalogNumber: 'catalog-number',
       itemDescription: 'description',
       itemId: 'item-id',
@@ -381,7 +371,6 @@ describe('AssemblyMapperService', () => {
       assemblyProperties:{
         itemFrequency: assemblyItem.frequency,
         itemQuantity: assemblyItem.quantity,
-        calculationBase: assemblyItem.calculationBase,
       },
       catalog: assemblyItem.catalog,
       catalogNumber: assemblyItem.catalogNumber,

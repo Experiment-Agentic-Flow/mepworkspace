@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { ModelsQuery } from './models.selectors';
-import { AddModelDetails, Model3D } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PsetParams } from '@hcworkspace/livecount/models/model';
 
 @Injectable({
   providedIn: 'root',
@@ -18,8 +18,8 @@ export class ModelsFacade {
   columnOptions$ = this.store.select(ModelsQuery.getColumnOptions);
   constructor(private store: Store<any>) {}
 
-  loadModels(estimateId: string) {
-    this.store.dispatch(ModelsActions.loadModels({ estimateId }));
+  loadModels(psetParams: PsetParams) {
+    this.store.dispatch(ModelsActions.loadModels({ psetParams }));
   }
 
   addModel(model: AddModelDetails) {

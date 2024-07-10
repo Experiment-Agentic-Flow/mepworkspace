@@ -26,8 +26,8 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.StartApplyModel),
       withLatestFrom(this.store$.select((store) => store.hangers)),
-      map(async() => {
-        await this.clientController.applyModel();
+      map(() => {
+        this.clientController.applyModel();
         return HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
       })
     )
@@ -37,8 +37,8 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.PollApplyModel),
       withLatestFrom(this.store$.select((store) => store.hangers)),
-      map( async () => {
-        const applyStatus = await this.clientController.getTransferStatus();
+      map(() => {
+        const applyStatus = this.clientController.getTransferStatus();
         switch (applyStatus.returnCode) {
           case ReturnCodes.Succeeded:
             return HangersApplyModelActions.ApplyModelSuccess();

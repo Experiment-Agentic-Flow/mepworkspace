@@ -11,6 +11,7 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
 import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
@@ -24,6 +25,10 @@ describe('EstimateTakeoffComponent', () => {
   const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
 
   beforeEach(async () => {
+    const stateService = MockService(StateService, {
+      featureSaveEditedAssembly$: of(false),
+    });
+
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffStarted$: of() });
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
@@ -47,6 +52,7 @@ describe('EstimateTakeoffComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
+        { provide: StateService, useFactory: () => stateService },
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
       ],

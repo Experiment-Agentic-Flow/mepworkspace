@@ -3,6 +3,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -13,6 +14,7 @@ describe('TakeoffCustomItemsStateService', () => {
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let contentViewTypeService: ContentViewTypeService;
+  let licenseFacade: LicenseFacade;
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
 
   beforeEach(() => {
@@ -28,6 +30,10 @@ describe('TakeoffCustomItemsStateService', () => {
     contentViewTypeService = MockService(ContentViewTypeService);
     spyOnAllFunctions(contentViewTypeService);
     contentViewTypeService.viewType$ = EMPTY;
+
+    licenseFacade = MockService(LicenseFacade);
+    spyOnAllFunctions(licenseFacade);
+    licenseFacade.featureDevEditAssemblyAfterTO$ = EMPTY;
 
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade);
     spyOnAllFunctions(takeoffOrchestratorFacade);
@@ -48,6 +54,10 @@ describe('TakeoffCustomItemsStateService', () => {
         {
           provide: ContentViewTypeService,
           useValue: contentViewTypeService,
+        },
+        {
+          provide: LicenseFacade,
+          useValue: licenseFacade,
         },
         {
           provide: TakeoffOrchestratorFacade,
@@ -92,6 +102,16 @@ describe('TakeoffCustomItemsStateService', () => {
     subject.currencySymbol$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual('$');
+  });
+
+  it('should set featureDevEditAssemblyAfterTO with from LicenseFacade', () => {
+    licenseFacade.featureDevEditAssemblyAfterTO$ = of(false);
+    const subject = TestBed.inject(TakeoffCustomItemsStateService);
+
+    const result = [];
+    subject.featureDevEditAssemblyAfterTO$.subscribe((res) => result.push(res));
+
+    expect(result[0]).toEqual(false);
   });
 
   it('should return selectedEstimateId from HcuiEstimatesFacade', () => {

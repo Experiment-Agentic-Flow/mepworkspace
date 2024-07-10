@@ -38,8 +38,7 @@ describe('Takeoff Selectors', () => {
         itemDescription: 'item 1',
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
-        jobModelId: 'jobModelId',
-        parentId: 'parentId'
+        instanceId: 'instanceId',
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
@@ -84,8 +83,7 @@ describe('Takeoff Selectors', () => {
         itemDescription: 'item 1',
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
-        jobModelId: 'jobModelId',
-        parentId: 'parentId'
+        instanceId: 'instanceId',
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {
@@ -124,8 +122,7 @@ describe('Takeoff Selectors', () => {
         itemDescription: featureState.quantityTakeoffItemDetails.itemDescription,
         itemType: featureState.quantityTakeoffItemDetails.itemType,
         referenceId: featureState.quantityTakeoffItemDetails.referenceId,
-        jobModelId: featureState.quantityTakeoffItemDetails.jobModelId,
-        parentId: featureState.quantityTakeoffItemDetails.parentId,
+        instanceId: featureState.quantityTakeoffItemDetails.instanceId,
         ...featureState.quantityTakeoffItemQuantities,
         estimateId: undefined,
         origin: undefined
@@ -140,8 +137,7 @@ describe('Takeoff Selectors', () => {
         itemDescription: 'item 1',
         itemType: QuantityTakeoffItemType.other,
         referenceId: 'referenceId',
-        jobModelId: 'jobModelId',
-        parentId: 'parentId'
+        instanceId: 'instanceId',
       };
       featureState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: false };
       featureState.quantityTakeoffItemQuantities = {

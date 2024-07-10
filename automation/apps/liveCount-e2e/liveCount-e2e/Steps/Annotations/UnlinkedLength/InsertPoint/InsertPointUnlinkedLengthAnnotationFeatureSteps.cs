@@ -63,7 +63,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.InsertPoint
       // coords to select annotation
       int[] xyCoords1 = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addPoint");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "addPoint");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
     }

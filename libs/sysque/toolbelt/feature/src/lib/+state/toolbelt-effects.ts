@@ -4,50 +4,15 @@
 
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { concatMap, map } from 'rxjs/operators';
+import { concatMap, map, switchMap } from 'rxjs/operators';
 import {
-  InitializeHangerSpecifications,
-  InitializeHangerSpecificationsSuccess,
-  InitializeSystemInfo,
-  InitializeSystemInfoSuccess,
-  InitializeToolbeltAccordionGroups,
-  InitializeToolbeltAccordionGroupsSuccess,
-  UpdateSystemInfo,
-  UpdateSystemInfoSuccess,
-  getCategoryListAction,
-  getCategoryListActionSuccess,
-  getFittingsListAction,
-  getFittingsListActionSuccess,
-  sendPopupRoutingAction,
-  sendPopupRoutingActionSuccess,
-  InitializeRootPath,
-  InitializeRootPathSuccess,
-  initializeProjectListSuccess,
-  initializeProjectList,
-  initializeWireFillList,
-  initializeWireFillListSuccess,
-  getProcessFittingStatus,
-  getProcessFittingStatusSuccess,
-  checkPanelSystem,
-  checkPanelSystemSuccess,
-  InitializePanelList,
-  InitializePanelListSuccess,
-  getDockableCircuitListSuccess,
-  getDockableCircuitList,
-  updateIsClearance,
-  updateIsClearanceSuccess,
-  updateIsHangerNeeded,
-  updateIsHangerNeededSuccess,
-  CheckInvalidShortcuts,
-  CheckInvalidShortcutsSuccess,
-  GetConfigurationLocation,
-  GetConfigurationLocationSuccess,
-  GetProjectsListSuccess,
-  onAddProjectClickActionSuccess,
-  onAddProjectClickAction,
-  GetProjectsList,
-  sendClosePopupAction,
-  sendClosePopupActionSuccess,
+  InitializeHangerSpecifications, InitializeHangerSpecificationsSuccess, InitializeSystemInfo, InitializeSystemInfoSuccess, InitializeToolbeltAccordionGroups,
+  InitializeToolbeltAccordionGroupsSuccess, UpdateSystemInfo, UpdateSystemInfoSuccess, getCategoryListAction, getCategoryListActionSuccess,
+  getFittingsListAction, getFittingsListActionSuccess, sendClosePopupAction, sendClosePopupActionSuccess, sendPopupRoutingAction, sendPopupRoutingActionSuccess,
+  InitializeRootPath, InitializeRootPathSuccess, initializeProjectListSuccess, initializeProjectList, initializeWireFillList, initializeWireFillListSuccess,
+  getProcessFittingStatus, getProcessFittingStatusSuccess, checkPanelSystem, checkPanelSystemSuccess, InitializePanelList, InitializePanelListSuccess,
+  getDockableCircuitListSuccess, getDockableCircuitList, updateIsClearance, updateIsClearanceSuccess, updateOnlyFitting, updateOnlyFittingSuccess, updateIsHangerNeeded,
+  updateIsHangerNeededSuccess, CheckInvalidShortcuts, CheckInvalidShortcutsSuccess, GetConfigurationLocation, GetConfigurationLocationSuccess, GetProjectsListSuccess, onAddProjectClickActionSuccess, onAddProjectClickAction, GetProjectsList,
 } from './toolbelt.actions';
 
 import { BackendService, DataInitializerService } from '../../../../utils/src';
@@ -57,11 +22,7 @@ import { of } from 'rxjs';
 
 @Injectable()
 export class ToolbeltEffects {
-  constructor(
-    private readonly actions$: Actions,
-    private dataInitializerService: DataInitializerService,
-    private backendService: BackendService
-  ) {}
+  constructor(private readonly actions$: Actions, private dataInitializerService: DataInitializerService, private backendService: BackendService) { }
 
   InitializeToolbeltAccordionGroups$ = createEffect(() => {
     return this.actions$.pipe(
@@ -89,7 +50,9 @@ export class ToolbeltEffects {
     return this.actions$.pipe(
       ofType(GetProjectsList),
       concatMap(() =>
-        this.backendService.getProjectsList().pipe(map((data) => data && GetProjectsListSuccess({ projectList: data })))
+        this.backendService
+          .getProjectsList()
+          .pipe(map((data) => data && GetProjectsListSuccess({ projectList: data })))
       )
     );
   });
@@ -116,35 +79,24 @@ export class ToolbeltEffects {
     );
   });
 
-  SendClosePopupAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(sendClosePopupAction),
-      concatMap(() => {
-        this.backendService.sendClosePopupAction();
-        return of(sendClosePopupActionSuccess({ response: 'OK' }));
-      })
-    );
-  });
-
   SendPopupRoutingAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(sendPopupRoutingAction),
-      concatMap((action) => {
-        this.backendService.sendPopupRouting(action.route, action.width, action.height);
-        return of(sendPopupRoutingActionSuccess({ response: 'OK' }));
-      })
+      concatMap((action) =>
+        this.backendService
+          .sendPopupRouting(action.route, action.width, action.height)
+          .pipe(map((data) => data && sendPopupRoutingActionSuccess({ response: data })))
+      )
     );
   });
 
-  OnAddProjectClickAction$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(onAddProjectClickAction),
-      concatMap((action) => {
-        this.backendService.onAddProjectClick(action.width, action.height);
-        return of(onAddProjectClickActionSuccess());
-      })
-    )
-  );
+  OnAddProjectClickAction$ = createEffect(() => this.actions$.pipe(
+    ofType(onAddProjectClickAction),
+    concatMap((action) => {
+      this.backendService.onAddProjectClick(action.width, action.height);
+      return of(onAddProjectClickActionSuccess());
+    })
+  ));
 
   CategoryListAction$ = createEffect(() => {
     return this.actions$.pipe(
@@ -153,6 +105,17 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeCategoryList(action.systemName)
           .pipe(map((data) => data && getCategoryListActionSuccess({ categoryList: data })))
+      )
+    );
+  });
+
+  SendClosePopupAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(sendClosePopupAction),
+      concatMap(() =>
+        this.backendService
+          .sendClosePopupAction()
+          .pipe(map((data) => data && sendClosePopupActionSuccess({ response: data })))
       )
     );
   });
@@ -174,7 +137,7 @@ export class ToolbeltEffects {
       concatMap((action) =>
         this.dataInitializerService
           .InitializeFittingsList(action.systemName, action.category)
-          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingList: data })))
+          .pipe(map((data) => data && getFittingsListActionSuccess({ fittingsList: data })))
       )
     );
   });
@@ -207,7 +170,7 @@ export class ToolbeltEffects {
       concatMap(() =>
         this.dataInitializerService
           .getProcessStatus()
-          .pipe(map((data: BooleanObject) => getProcessFittingStatusSuccess({ status: data || { value: false } })))
+          .pipe(map((data: BooleanObject) => data && getProcessFittingStatusSuccess({ status: data })))
       )
     );
   });
@@ -218,7 +181,7 @@ export class ToolbeltEffects {
       concatMap((action) =>
         this.dataInitializerService
           .CheckPanelSystem(action.systemName)
-          .pipe(map((data: BooleanObject) => checkPanelSystemSuccess({ isPanelType: data || { value: false } })))
+          .pipe(map((data: BooleanObject) => data && checkPanelSystemSuccess({ isPanelType: data })))
       )
     );
   });
@@ -244,7 +207,7 @@ export class ToolbeltEffects {
       )
     );
   });
-
+  
   UpdateHangerNeededAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(updateIsHangerNeeded),
@@ -267,15 +230,25 @@ export class ToolbeltEffects {
     );
   });
 
+  UpdateOnlyFittingAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(updateOnlyFitting),
+      switchMap((action) =>
+        this.dataInitializerService
+          .onProcessFittingsOnly(action.categoryName, action.isChecked)
+          .pipe(map((data) => data && updateOnlyFittingSuccess({ isOnlyFittingUpdated: data })))
+      )
+    );
+  });
+
   CheckInvalidShortcut$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(CheckInvalidShortcuts),
       concatMap(() =>
         this.backendService
           .checkInvalidShortcutsOnOpening()
-          .pipe(map((data: ElectricalSettingsReturnCodes) => CheckInvalidShortcutsSuccess({ invalidShortcut: data })))
-      )
-    );
+          .pipe(map((data: ElectricalSettingsReturnCodes) => CheckInvalidShortcutsSuccess({ invalidShortcut: data }))))
+    )
   });
 
   GetConfigurationLocation$ = createEffect(() => {

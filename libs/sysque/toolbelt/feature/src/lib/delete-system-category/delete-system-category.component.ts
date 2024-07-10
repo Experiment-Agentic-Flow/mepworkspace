@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Inject, Output } from '@angular/core';
 import { DeleteSystemCategory } from '../models/delete-system-category';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
-import { Observable, take } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   IDeleteSystemCategoryFacade,
   DELETE_SYSTEM_CATEGORY_FACADE_TOKEN,
@@ -101,42 +101,42 @@ export class DeleteSystemCategoryComponent {
   }
 
   public deleteSystem(): void {
-    this.deleteSystemCategoryFacade.removeSystem(
+    this.result = this.deleteSystemCategoryFacade.deleteSystem(
       GlobalConstants.DeleteSystemRequestName,
       this.data.msgSystemCategorymName
-    ).pipe(take(1)).subscribe(() => {
+    );
+    if (this.result != null) {
       this.deleteSystemCategoryFacade.updateSystemInfo(this.data.msgSystemCategorymName);
       localStorage.removeItem(GlobalConstants.SYSTEM_DELETED_SUCCESS);
       localStorage.setItem(GlobalConstants.SYSTEM_DELETED_SUCCESS, 'true');
       this.closeWindow();
-    })
+    }
   }
 
   public deleteCategory(): void {
-    this.deleteSystemCategoryFacade.deleteCategory(
+    const result = this.deleteSystemCategoryFacade.deleteCategory(
       GlobalConstants.DeleteCategoryRequestName,
       this.data.msgSystemCategorymName,
       this.systemName
-    ).pipe(take(1)).subscribe(deleteCategoryResponseCode => {
-      switch (deleteCategoryResponseCode) {
-        case CategoryOptionsReturnCodes.Success:
-          this.deleteSystemCategoryFacade.updateSystemInfo(this.data.msgSystemCategorymName);
-          localStorage.removeItem(GlobalConstants.CATEGORY_DELETED_SUCCESS);
-          localStorage.setItem(GlobalConstants.CATEGORY_DELETED_SUCCESS, 'true');
-          this.closeWindow();
-          break;
-        case CategoryOptionsReturnCodes.CustomContent:
-          this.showAlertMessage(
-            GlobalConstants.CustomContentDelete +
-              this.data.msgSystemCategorymName +
-              '... ' +
-              GlobalConstants.CustomContentTabRequired
-          );
-          break;
-        case CategoryOptionsReturnCodes.Error:
-          this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
-          break;
-      }
-    })
+    );
+    switch (result) {
+      case CategoryOptionsReturnCodes.Success:
+        this.deleteSystemCategoryFacade.updateSystemInfo(this.data.msgSystemCategorymName);
+        localStorage.removeItem(GlobalConstants.CATEGORY_DELETED_SUCCESS);
+        localStorage.setItem(GlobalConstants.CATEGORY_DELETED_SUCCESS, 'true');
+        this.closeWindow();
+        break;
+      case CategoryOptionsReturnCodes.CustomContent:
+        this.showAlertMessage(
+          GlobalConstants.CustomContentDelete +
+            this.data.msgSystemCategorymName +
+            '... ' +
+            GlobalConstants.CustomContentTabRequired
+        );
+        break;
+      case CategoryOptionsReturnCodes.Error:
+        this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
+        break;
+    }
   }
 }

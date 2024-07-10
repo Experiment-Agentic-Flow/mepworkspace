@@ -6,8 +6,8 @@ import {
   BooleanOptions,
   EarthFaultDisconnectionTime,
   EarthFaultDisconnectionTimeOptions,
-  ElectricalConnectionType,
   NumberOptions,
+  Phase,
   Regulation,
   SelectionOptions,
 } from '../../../../../common/data-access/src/lib/common.models';
@@ -27,7 +27,7 @@ export interface ViewLoad {
   name?: string;
   discriminator?: string;
   description?: string;
-  connectionType?: ElectricalConnectionType;
+  phase?: Phase;
   hasNeutral?: boolean;
   loadType?: LoadType;
   loading?: Loading;
@@ -38,7 +38,7 @@ export interface ViewLoad {
 }
 
 export interface LoadOptions {
-  connectionType?: SelectionOptions<ElectricalConnectionType>;
+  phase?: SelectionOptions<Phase>;
   loadType?: LoadTypeOptions;
   loading?: LoadingOptions;
   disconnection?: EarthFaultDisconnectionTimeOptions;
@@ -334,8 +334,8 @@ export interface CalculateTruePowerRequest {
   // The nominal voltage value (measured in V).
   nominalVoltage: number;
 
-  // The connection type value.
-  connectionType: ElectricalConnectionType;
+  // The phase value.
+  phase: Phase;
 }
 
 export interface CalculateCurrentRequest {
@@ -348,6 +348,6 @@ export interface CalculateCurrentRequest {
   // The nominal voltage value (measured in V).
   nominalVoltage: number;
 
-  // The connection type value.
-  connectionType: ElectricalConnectionType;
+  // The phase value.
+  phase: Phase;
 }

@@ -2,12 +2,12 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
-import { Observable, Subject } from 'rxjs';
+import { Observable } from 'rxjs';
 import {
   IManageModePanelFrameFacade,
   MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN,
@@ -22,7 +22,7 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
 })
-export class ManageModeComponent implements OnInit, OnDestroy {
+export class ManageModeComponent implements OnInit {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
   @Input() isManageMode: boolean = false;
   public stateCategoryList$: Observable<TabDescription[]>;
@@ -59,10 +59,6 @@ export class ManageModeComponent implements OnInit, OnDestroy {
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     this.facade.updateLocalStorage(GlobalConstants.CopyCategoryReplaceDuplicate, '');
-  }
-
-  public ngOnDestroy(): void {
-    window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
   public onDoneClick(): void {

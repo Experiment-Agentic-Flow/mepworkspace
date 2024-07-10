@@ -43,6 +43,8 @@ import {
   updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
   updateIsClearance,
+  updateOnlyFittingSuccess,
+  updateOnlyFitting,
   CheckInvalidShortcuts,
   CheckInvalidShortcutsSuccess,
   checkPanelSystem,
@@ -68,7 +70,7 @@ describe('ToolbeltEffects', () => {
   const curateSearchService = <CurateSearchService>{};
   const buildingDataApiService = <BuildingDataApiService>{};
 
-  backendService.onAddProjectClick = jest.fn(() => of(undefined));
+  backendService.onAddProjectClick = jest.fn(() => of('ok'));
 
   dataInitializerService.InitializeToolbeltAccordionGroupsFromJson = jest.fn(() =>
     of([
@@ -197,7 +199,7 @@ describe('ToolbeltEffects', () => {
         manufacturer: 'test',
         sizeRange: 'test',
         serviceType: 'test',
-        serviceTypeColor: 'test',
+        serviceColor: 'test',
         bendRadius: 'test',
         leadLength: 'test',
         angle: 'test',
@@ -207,7 +209,7 @@ describe('ToolbeltEffects', () => {
   );
 
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
-  backendService.sendClosePopupAction = jest.fn(() => of(undefined));
+  backendService.sendClosePopupAction = jest.fn(() => of('ok'));
   backendService.checkInvalidShortcutsOnOpening = jest.fn(() => of(ElectricalSettingsReturnCodes.Success));
   backendService.getConfigurationLocation = jest.fn(() => of('test'));
 
@@ -232,7 +234,7 @@ describe('ToolbeltEffects', () => {
   dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
   dataInitializerService.InitializeWireList = jest.fn(() => of([]));
-  dataInitializerService.onProcessFittingsOnly = jest.fn(() => of(undefined));
+  dataInitializerService.onProcessFittingsOnly = jest.fn(() => of('OK'));
 
   backendService.getTreeViewRootDirectory = jest.fn(() =>
     of([
@@ -394,7 +396,7 @@ describe('ToolbeltEffects', () => {
     actions$ = of(getFittingsListAction);
     const spy = jest.spyOn(dataInitializerService, 'InitializeFittingsList');
     effects.FittingsListAction$.subscribe((res) => {
-      expect(res).toEqual(getFittingsListActionSuccess({ fittingList: res.fittingList }));
+      expect(res).toEqual(getFittingsListActionSuccess({ fittingsList: res.fittingsList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
@@ -476,6 +478,15 @@ describe('ToolbeltEffects', () => {
     const spy = jest.spyOn(dataInitializerService, 'updateClearance');
     effects.UpdateClearanceAction$.subscribe((res) => {
       expect(res).toEqual(updateIsClearanceSuccess({ isClearanceUpdated: res.isClearanceUpdated }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should get only fitting update status', () => {
+    actions$ = of(updateOnlyFitting);
+    const spy = jest.spyOn(dataInitializerService, 'onProcessFittingsOnly');
+    effects.UpdateOnlyFittingAction$.subscribe((res) => {
+      expect(res).toEqual(updateOnlyFittingSuccess({ isOnlyFittingUpdated: res.isOnlyFittingUpdated }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

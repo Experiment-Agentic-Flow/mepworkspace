@@ -14,9 +14,9 @@ export interface IFittingPrioritizationFacade {
   resizeWindowHeight(height: number): void;
   getState(): SysqueElectricalState;
   getSystems(): Observable<SystemInfo[]>;
-  getMainShape(systemName: string): string;
+  getShapes(systemName: string): Observable<string[]>;
   getFittingTypes(systemName: string, shape: string): Observable<string[]>;
-  getItemsBySystemAndFittingType(system: string, fittingType: string): Observable<FittingPrioritization[]>;
+  getItems(systemName: string, shape: string): Observable<FittingPrioritization[]>;
   reorderFittings(reorderItems: FittingPrioritization[], systemName: string, shape: string): FittingPrioritizationReturnCodes;
 }
 

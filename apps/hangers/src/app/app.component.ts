@@ -19,13 +19,13 @@ export class AppComponent implements OnInit {
     private messageHandler: DotNetRequestMessageService
   ) {}
 
-  async ngOnInit(): Promise<void> {
-    let language = await this.getUILanguage()
+  ngOnInit(): void {
+    let language = this.getUILanguage()
     this.translocoService.setActiveLang(language);
   }
 
-  async getUILanguage(): Promise<string> {
-    let language = await this.messageHandler.sendRequestAsync<string>('GetUILanguage');
+  getUILanguage(): string {
+    let language = this.messageHandler.sendRequest('GetUILanguage');
     switch(language) {
       case 'en-en':
         language = 'en';

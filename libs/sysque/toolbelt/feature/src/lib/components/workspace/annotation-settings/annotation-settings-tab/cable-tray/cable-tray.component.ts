@@ -18,17 +18,21 @@ import { GlobalConstants } from '../../../../../constants/global-constants';
   styleUrls: ['./cable-tray.component.scss'],
 })
 export class CableTrayComponent implements OnInit {
-  options: SysqueOptionLineVM[] = [];
-  tagsState: TagsState;
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
+  options: SysqueOptionLineVM[] = [];
+  cableTrayItemsFromXml: Annotation[] = [];
+  tagsState: TagsState;
 
   ngOnInit(): void {
+    //retrieve data from xml file
+    this.cableTrayItemsFromXml = this.annotationSettingsFacade.getCableTrayDataFromXml();
+
     //load data for each tag
-    this.loadData(this.getAnnotationData());
+    this.loadData(this.GetAnnotationData());
   }
 
-  private getAnnotationData(): Annotation[] {
+  private GetAnnotationData(): Annotation[] {
     return [
       this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME),
       this.annotationSettingsFacade.getDataToLoadByTabAndAnnonationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, GlobalConstants.CABLE_TRAY_ELEVATION_DATA_SELECTION_NAME),
@@ -79,7 +83,7 @@ export class CableTrayComponent implements OnInit {
   }
 
   onSwitchClicked(item: SysqueOptionLineVM) {
-    const data: Annotation[] = this.getAnnotationData();
+    const data: Annotation[] = this.GetAnnotationData();
     switch (item.title) {
       case GlobalConstants.SIZE_TAG_NAME:
         this.tagsState.sizeTag = !item.enabled;

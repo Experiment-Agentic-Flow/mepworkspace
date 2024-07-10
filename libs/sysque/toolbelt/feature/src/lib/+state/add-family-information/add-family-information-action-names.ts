@@ -22,10 +22,4 @@ export class AddFamilyInformationActionsNames {
 
   static SendClosePopupAction = (): string => '[AddFamilyInformation] SendClosePopupAction';
   static SendClosePopupActionSuccess = (): string => '[AddFamilyInformation] SendClosePopupAction Success';
-
-  static SaveServiceType = (): string => '[AddFamilyInformation] SaveServiceType';
-  static SaveServiceTypeSuccess = (): string => '[AddFamilyInformation] SaveServiceType Success';
-
-  static DeleteServiceType = (): string => '[AddFamilyInformation] DeleteServiceType';
-  static DeleteServiceTypeSuccess = (): string => '[AddFamilyInformation] DeleteServiceType Success';
 }

@@ -54,7 +54,8 @@
                         </label>
                       </div>
                       <div  class="theme-input-error-message"
-                      *ngIf="isFormSubmitted && projectForm.get('projectName').invalid && projectForm.get('projectName').errors?.invalidProjectName" >
+                      *ngIf="(projectForm.get('projectName').dirty || projectForm.get('projectName').touched) &&
+                      projectForm.get('projectName').invalid && projectForm.get('projectName').errors?.invalidProjectName" >
                           {{ t('projects.projectNameInvalid') }}
                       </div>
                     </div>

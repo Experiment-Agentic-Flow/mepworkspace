@@ -31,7 +31,6 @@
 
     "count": "Count",
     "length": "Length",
-    "absolute": "Absolute",
     "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than 0",
     "assemblyItemCountValidationRangeMessage": "This value must be a number greater than or equal to 0",
     "assemblyMustContainCountAndLengthItems": "Assembly must contain both length and count based items",

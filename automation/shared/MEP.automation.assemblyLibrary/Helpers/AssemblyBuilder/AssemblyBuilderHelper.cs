@@ -52,7 +52,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
     public void ChangeQuantity(string newQuantity)
     {
       _assemblybuilderpage.ClickQuantityInput();
-      _assemblybuilderpage.ClearQuantityfield();
+      _assemblybuilderpage.ClickClearQuantityButton();
       _assemblybuilderpage.InsertNewQty(newQuantity);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }

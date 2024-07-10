@@ -17,7 +17,7 @@ describe('RootPathSelectorFacade', () => {
   let facade: RootPathSelectorFacade;
   let store: MockStore<ToolBeltState>;
   let state: ToolBeltState;
-  let messageService;
+  let messageService = <DotNetRequestMessageService>{ sendRequest: jest.mock };
   let service = <RootpathService>{};
   const initialState = {
     rootPath: 'test',
@@ -25,7 +25,7 @@ describe('RootPathSelectorFacade', () => {
 
   beforeEach(() => {
     service.setRootPathChange = jest.fn();
-    messageService = { sendRequestAsync: jest.fn() } as any;
+    messageService = { sendRequest: jest.fn() } as any;
     TestBed.configureTestingModule({
       imports: [],
       providers: [
@@ -46,7 +46,7 @@ describe('RootPathSelectorFacade', () => {
       accordionGroups: [],
       systemInfo: [],
       categoryList: [],
-      fittingList: [],
+      fittingsList: [],
       hangerSpecifications: [],
       sysquePopupConfig: undefined,
       addFittingMode: false,
@@ -92,7 +92,7 @@ describe('RootPathSelectorFacade', () => {
   });
 
   it('should select the root path when selectRootPath is called', () => {
-    const spy = jest.spyOn(messageService, 'sendRequestAsync');
+    const spy = jest.spyOn(messageService, 'sendRequest');
     facade.selectRootPath();
     expect(spy).toHaveBeenCalled();
   });

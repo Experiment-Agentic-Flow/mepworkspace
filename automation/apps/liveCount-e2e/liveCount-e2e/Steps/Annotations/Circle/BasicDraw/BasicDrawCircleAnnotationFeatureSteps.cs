@@ -111,7 +111,7 @@ namespace liveCount_e2e.Steps.Annotations.Circle.BasicDraw
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       DrawBasicCircleAnnotation();
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
     }
 
     private void DrawBasicCircleAnnotation()

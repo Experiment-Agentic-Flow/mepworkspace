@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -17,7 +16,6 @@ describe('ManageTypicalsComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         ManageTypicalsComponent,
-        FormsModule, ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -50,12 +48,6 @@ describe('ManageTypicalsComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
     });
-
-     it('should reset the values in the form', () => {
-       component.closePopUp();
-
-       expect(component.manageTypicalsForm.get('typicalsName').value).toBeNull();
-     });
   });
 
   it('onPopupHiding should reset error and close popup', () => {

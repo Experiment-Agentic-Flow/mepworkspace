@@ -29,7 +29,7 @@
     [ngClass]="{ 'category-img-container': true, 'category-img-container-manage-mode': manageMode }"
   >
     <div
-      *ngFor="let item of fittingList; let i = index"
+      *ngFor="let item of fittingsList; let i = index"
       id="target-button-{{ key }}-{{ i }}"
       [ngClass]="{
         'copy-state-div': item.isCopyState,

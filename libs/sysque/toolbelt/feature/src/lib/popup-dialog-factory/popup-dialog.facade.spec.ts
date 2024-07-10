@@ -171,11 +171,4 @@ describe('createDialog', () => {
     
     expect(popupDialog).not.toBeNull();
   });
-
-  it('should create an instance of SysQue Gauge Dialog', () => {
-    const dialogName = GlobalConstants.SYSQUE_GAUGE_DIALOG;
-    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
-    
-    expect(popupDialog).not.toBeNull();
-  });
 });

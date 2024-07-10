@@ -21,6 +21,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
   beforeEach(async() => {
     const stateServiceStub = MockService(TakeoffFavoritesFeatureStateServiceInterface, {
       searchProviderConfigs$: EMPTY,
+      isFavoritesNewUXEnabled$: of(false),
     });
 
     const libraryTakeoffFacade = MockService(LibraryTakeoffFacade);
@@ -81,9 +82,23 @@ describe('FavoriteTakeoffSearchComponent', () => {
     });
 
     describe('Library Favorite Item', () => {
-      it('should call takeoffLibraryContent when the item selected originates from item library and favorites', () => {
+      it('should call takeoffLibraryContent when the item selected originates from item library', () => {
         const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
         spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
+        const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
+
+        // Act
+        fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz, sourceId: 'item-id' } });
+
+        // Assert
+        expect(libraryTakeoffFacade.takeoffLibraryContent).toHaveBeenCalledWith(Catalog.Topaz, 'item-id');
+      });
+
+      it('should call takeoffLibraryContent when the item selected originates from item library and new UX favorites are enabled', () => {
+        const libraryTakeoffFacade = TestBed.inject(LibraryTakeoffFacade);
+        spyOn(libraryTakeoffFacade, 'takeoffLibraryContent');
+        const stateService = TestBed.inject(TakeoffFavoritesFeatureStateServiceInterface);
+        stateService.isFavoritesNewUXEnabled$ = of(true);
         const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
         fixture.detectChanges();
 
@@ -172,7 +187,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
-          fixture.componentInstance.onTakeoffClicked({ item: { source: assemblyCatalog, sourceIdentifier: 'item-id' } });
+          fixture.componentInstance.onTakeoffClicked({ item: { source: assemblyCatalog, sourceId: 'item-id' } });
 
           // Assert
           expect(assemblyTakeoffFacade.takeoffAssembly).toHaveBeenCalledWith(assemblyCatalog, 'item-id');
@@ -184,7 +199,7 @@ describe('FavoriteTakeoffSearchComponent', () => {
           const fixture = TestBed.createComponent(FavoriteTakeoffSearchComponent);
 
           // Act
-          fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz, sourceIdentifier: 'item-id' } });
+          fixture.componentInstance.onTakeoffClicked({ item: { source: Catalog.Topaz, sourceId: 'item-id' } });
 
           // Assert
           expect(assemblyTakeoffFacade.takeoffAssembly).not.toHaveBeenCalled();

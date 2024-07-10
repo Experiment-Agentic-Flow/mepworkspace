@@ -19,6 +19,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       #region Canvas Coordinates Data
 
       private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+      private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+      private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
       private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
 
       #endregion Canvas Coordinates Data
@@ -128,7 +130,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
       {
         _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
         DrawDefaultLinkedArea();
-        _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
+        _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
       }
 
       [When(@"the estimator upload a single page drawing and draws a linked area annotation on custom layer with custom style")]
@@ -161,13 +163,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
 
       private void DrawCustomLinkedArea()
       {
-        PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 85),
-        new(200, 250),
-        new(85, 250)
-        };
-
+        int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
+      };
         _expectedAreaData = _imperialAreaData;
         _expectedStyleData = _customStyleData;
 
@@ -179,17 +180,17 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
         _leftHandNavigationPanelPage.ClickDrawingsLink();
         _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyPointCoords);
+        _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
 
       private void DrawDefaultLinkedArea()
       {
-        PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 85),
-        new(200, 250),
-        new(85, 250)
+        int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,  xy250CanvasCoordinates.yCoord,
+        xy85CanvasCoordinates.xCoord, xy250CanvasCoordinates.yCoord,
       };
 
         _expectedAreaData = _imperialAreaData;
@@ -201,7 +202,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedArea.BasicDraw
           _expectedStyleData = _defaultStyleData;
         }
         _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-        _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyPointCoords);
+        _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Area", xyCoords);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       }
     }

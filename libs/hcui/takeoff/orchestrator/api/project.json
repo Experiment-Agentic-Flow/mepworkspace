@@ -1,8 +1,0 @@
-{
-  "name": "hcui-takeoff-orchestrator-api",
-  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/hcui/takeoff/orchestrator/api/src",                
-  "prefix": "mep",
-  "tags": ["scope:hcui", "type:api"],
-  "projectType": "library"
-}

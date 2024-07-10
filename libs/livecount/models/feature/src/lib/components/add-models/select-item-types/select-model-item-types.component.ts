@@ -34,7 +34,7 @@ export class SelectModelItemTypesComponent {
     this.close.emit();
   }
 
-  onContinueToSelectProperties() {
+  onContinueToAddItemTypes() {
     this.continue.emit(this.selectedItemTypes.map((type) => type.id));
   }
 }

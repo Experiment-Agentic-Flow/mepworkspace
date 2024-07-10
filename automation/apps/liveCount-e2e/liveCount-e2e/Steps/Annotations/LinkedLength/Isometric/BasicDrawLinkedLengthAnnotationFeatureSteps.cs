@@ -21,6 +21,15 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
 
     #endregion Drawing Data
 
+    #region Canvas Coordinates Data
+
+    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
+    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
+    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
+    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
+
+    #endregion Canvas Coordinates Data
+
     #region Common Annotation Data
 
     private static CommonAnnotationData _customStyleData;
@@ -123,14 +132,14 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Isometric
 
     private void DrawBasicLinkedIsometricLength()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(200, 85),
-        new(250, 85),
+      int[] xyCoords = {
+        xy85CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy100CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy200CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
+        xy250CanvasCoordinates.xCoord,xy85CanvasCoordinates.yCoord,
       };
 
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffIsometricHelper.SetIsometricLengthAnnotationQuantity("500");
     }

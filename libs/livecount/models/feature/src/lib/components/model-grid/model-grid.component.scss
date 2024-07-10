@@ -45,16 +45,6 @@
   }
 }
 
-::ng-deep mep-custom-dialog div#modalContainer {
-  div#modalMessage.modal-message{
-    width: 96%;
-  }
-
-  button#modalSubmit.btn.btn-primary.modal-button {
-    background-color: #da212c !important;
-  }
-}
-
 ::ng-deep .add-model-dialog {
   .dx-popup-content {
     padding: 0px 0px 10px 0px;

@@ -31,7 +31,7 @@ describe('ToolbeltEffects', () => {
   const buildingDataApiService = <BuildingDataApiService>{};
 
   backendService.sendPopupRouting = jest.fn(() => of('ok'));
-  backendService.sendClosePopupAction = jest.fn(() => of(undefined));
+  backendService.sendClosePopupAction = jest.fn(() => of('ok'));
 
   curateSearchService.getCurateSearchOption = jest.fn(() =>
     of({

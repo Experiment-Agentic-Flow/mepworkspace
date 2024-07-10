@@ -16,6 +16,17 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
   [Binding]
   internal class MergeUnlinkedManualCountFeatureSteps
   {
+    #region Canvas Coordinates
+
+    private static List<CanvasCoordinates> coordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"));
+    private CanvasCoordinates xy100CanvasCoordinates = coordinates[1];
+    private CanvasCoordinates xy150CanvasCoordinates = coordinates[5];
+    private CanvasCoordinates xy200CanvasCoordinates = coordinates[2];
+    private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
+    private CanvasCoordinates xy500CanvasCoordinates = coordinates[13];
+    private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
+
+    #endregion Canvas Coordinates
 
     #region Common Annotation Data
 
@@ -89,10 +100,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
     {
       _expectedToasterMessage = _invalidMergeOnSameAnnotation;
 
-      PointCoords[] xyPointCoordsMerge = { new(85, 85) };
+      int[] xyCoordsMerge = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
       _waitHelper.PowerNap("large");
-      MergeUnlinkedManualCountAnnotation(85, 85, xyPointCoordsMerge);
+      MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
     }
@@ -112,52 +123,47 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.Merge
     {
       _expectedToasterMessage = _invalidMergeDifferingType;
 
-      PointCoords[] xyPointCoords = { new(85, 85) };
-      PointCoords[] xyPointCoordsLength = { new(150, 85), new(300, 85) };
-      PointCoords[] xyPointCoordsMerge = { new(300, 85) };
-      PointCoords[] xyPointCoordsDeselect = { new(500, 500) };
-
+      int[] xyCoordsCount = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoordsLength = { xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoordsMerge = { xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] deselectCoords = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyPointCoords, "UnlinkedLength", xyPointCoordsLength);
+      DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyCoordsCount, "UnlinkedLength", xyCoordsLength);
       _waitHelper.PowerNap("large");
-      MergeUnlinkedManualCountAnnotation(85, 85, xyPointCoordsMerge);
+      MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsDeselect);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(deselectCoords);
       _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator merges the two separate unlinked manual count annotation groups")]
     public void WhenTheEstimatorMergesTheTwoSeparateUnlinkedManualCountAnnotationGroups()
     {
-      PointCoords[] xyPointCoords1Draw = { new(85, 85), new(100, 85) };
-      PointCoords[] xyPointCoords2Draw = {
-        new(150, 85),
-        new(200, 85),
-        new(300, 85)
-      };
-      PointCoords[] xyPointCoordsMerge = { new(200, 85), new(100, 85) };
+      int[] xyCoords1Draw = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy100CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoords2Draw = { xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      int[] xyCoordsMerge = { xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyPointCoords1Draw, "UnlinkedManualCount", xyPointCoords2Draw);
-      MergeUnlinkedManualCountAnnotation(85, 85, xyPointCoordsMerge);
+      DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyCoords1Draw, "UnlinkedManualCount", xyCoords2Draw);
+      MergeUnlinkedManualCountAnnotation(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, xyCoordsMerge);
     }
 
-    private void DrawTwoUnlinkedAnnotationGroups(string annotationType1, PointCoords[] xyCoords1, string annotationType2, PointCoords[] xyCoords2)
+    private void DrawTwoUnlinkedAnnotationGroups(string annotationType1, int[] xyCoords1, string annotationType2, int[] xyCoords2)
     {
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints(annotationType1, xyCoords1);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation(annotationType1, "Click", xyCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints(annotationType2, xyCoords2);
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation(annotationType2, "Click", xyCoords2);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    private void MergeUnlinkedManualCountAnnotation(int xCoord, int yCoord, PointCoords[] xyCoords)
+    private void MergeUnlinkedManualCountAnnotation(int xCoord, int yCoord, int[] xyCoords)
     {
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xCoord, yCoord, "merge");
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, "merge");
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
-      //_waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _waitHelper.PowerNap("large");
     }
   }
 }

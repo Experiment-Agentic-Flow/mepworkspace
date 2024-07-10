@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ManualCountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import AnnotationsHelper from 'libs/shared/estimating/graphical-takeoff/data-access/test/annotations/annotations-helper.spec';
 import { MockService } from 'ng-mocks';
@@ -8,21 +8,16 @@ import { LegendItemProcessor } from './legend.item.processor';
 
 describe('LegendItemProcessor', () => {
   let legendItemProcessor: LegendItemProcessor;
-  let annotationObjectInfo: AnnotationObjectInfo;
-  let annotationQuantityProcessor: AnnotationQuantityProcessor;
+  let annotationQuantity: AnnotationQuantityProcessor;
   const LEGEND_ITEM_TYPES = { count: 'pointGroup', length: 'connectedLine' };
 
   beforeEach(() => {
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
-    spyOnAllFunctions(annotationObjectInfo);
-
-    annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
-    spyOnAllFunctions(annotationQuantityProcessor);
-    (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+    annotationQuantity = MockService(AnnotationQuantityProcessor);
+    spyOnAllFunctions(annotationQuantity);
+    (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
       countedLength: 1,
       countedCount: 10,
     });
-
     spyOn(fabric, 'Circle').and.callFake(function () {
       this.toSVG = () => '';
     } as any);
@@ -36,13 +31,12 @@ describe('LegendItemProcessor', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-            defaultLang: 'en',
-          },
+             defaultLang: 'en',
+          }
         }),
       ],
       providers: [
-        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
-        { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
+        { provide: AnnotationQuantityProcessor, useValue: annotationQuantity },
       ],
     });
 
@@ -63,7 +57,7 @@ describe('LegendItemProcessor', () => {
         const annotations = AnnotationsHelper.generateAnnotationObjects.connectedLine(5, 'group-id', {
           length: undefined,
         });
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedLength: 0 });
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue(<any>{ countedLength: 0 });
 
         const annotationGroups = [annotations];
         const legendItems = legendItemProcessor.generateLegendItems(annotationGroups);
@@ -94,7 +88,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = connectedLine', () => {
       it('should generateLegendItems for a connected line', () => {
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
           countedLength: 10,
           totalCount: 100,
           countedCount: 20,
@@ -111,7 +105,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = pointGroup', () => {
       it('should generateLegendItems', () => {
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
           countedLength: 50,
           countedCount: 100,
         });
@@ -130,7 +124,7 @@ describe('LegendItemProcessor', () => {
 
     describe('groupType = searchResults', () => {
       it('should generateLegendItems', () => {
-        (annotationQuantityProcessor.getQuantities as jasmine.Spy).and.returnValue({
+        (annotationQuantity.getQuantities as jasmine.Spy).and.returnValue({
           countedLength: 10,
           countedCount: 5,
         });
@@ -258,34 +252,6 @@ describe('LegendItemProcessor', () => {
 
         expect(result[0].style[0].style.fill).toEqual('pink');
       });
-
-      it('should use style unlinked annotations as transparent', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
-
-        const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
-          groupType: 'pointGroup',
-          counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
-
-        const annotationGroups = [annotations];
-        const result = legendItemProcessor.generateLegendItems(annotationGroups);
-
-        expect(result[0].style[0].style.opacity).toEqual(0.4);
-      });
-
-      it('should use style linked annotations as opaque', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
-
-        const annotations = AnnotationsHelper.generateAnnotationObjects.circles(1, {
-          groupType: 'pointGroup',
-          counted: true,
-        }) as UngroupedAnnotation<ManualCountTakeoffAnnotation>[];
-
-        const annotationGroups = [annotations];
-        const result = legendItemProcessor.generateLegendItems(annotationGroups);
-
-        expect(result[0].style[0].style.opacity).toEqual(1);
-      });
     });
 
     describe('description', () => {
@@ -298,8 +264,6 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should split a long description', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
-
         annotations.forEach((x) => {
           x.description =
             "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.";
@@ -316,8 +280,6 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should not split a short description', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
-
         annotations.forEach((x) => {
           x.description = 'Lorem Ipsum';
         });
@@ -329,8 +291,6 @@ describe('LegendItemProcessor', () => {
       });
 
       it('should split a long uppercase description', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
-
         annotations.forEach((x) => {
           x.description =
             'CONTRARY TO POPULAR BELIEF, LOREM IPSUM IS NOT SIMPLY RANDOM TEXT. IT HAS ROOTS IN A PIECE OF CLASSICAL LATIN LITERATURE FROM 45 BC, MAKING IT OVER 2000 YEARS OLD.';
@@ -344,34 +304,6 @@ describe('LegendItemProcessor', () => {
           'RANDOM TEXT. IT HAS ROOTS IN A PIECE OF CLASSICAL LATIN ',
           'LITERATURE FROM 45 BC, MAKING IT OVER 2000 YEARS OLD. ',
         ]);
-      });
-
-      it('should use annotation description if linked', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(true);
-
-        annotations.forEach((x) => {
-          x.description = 'Accubid item description';
-          x.customDescription = 'User annotation description';
-        });
-
-        const annotationGroups = [annotations];
-        const result = legendItemProcessor.generateLegendItems(annotationGroups);
-
-        expect(result[0].description).toEqual(['Accubid item description']);
-      });
-
-      it('should use custom description if unlinked', () => {
-        (annotationObjectInfo.isLinked as jasmine.Spy).and.returnValue(false);
-
-        annotations.forEach((x) => {
-          x.description = 'Item description';
-          x.customDescription = 'User annotation description';
-        });
-
-        const annotationGroups = [annotations];
-        const result = legendItemProcessor.generateLegendItems(annotationGroups);
-
-        expect(result[0].description).toEqual(['User annotation description']);
       });
     });
   });

@@ -292,6 +292,7 @@
 
   <ItemGroup>
     <Folder Include="Features\Annotations\AutoCount\SecondaryAutoCount\" />
+    <Folder Include="Features\Annotations\AutoCount\PrimaryAutoCount\ReviewOnDrawing\" />
     <Folder Include="Features\Annotations\AutoCount\PrimaryAutoCount\RepeatPrimaryAutoCountSearch\" />
     <Folder Include="Features\Annotations\Circle\BasicDraw\" />
     <Folder Include="Features\Annotations\Circle\CopyPaste\" />

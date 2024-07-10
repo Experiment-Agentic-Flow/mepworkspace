@@ -2,10 +2,8 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../../../../dist/out-tsc",
-    "types": ["jest"],
+    "types": ["jasmine", "node"],
     "target": "ES2022",
-    "esModuleInterop": true,
-    "strictPropertyInitialization": false,
     "useDefineForClassFields": false
   },
   "files": ["src/test.ts"],

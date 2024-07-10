@@ -1,4 +1,3 @@
-import { TypicalItemsComponent } from './typical-items/typical-items.component';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ManageTypicalsComponent } from './manage-typicals/manage-typicals.component';
@@ -8,10 +7,9 @@ import { TypicalsWorkBreakdownQuantityComponent } from './work-breakdown-quantit
   imports: [
     CommonModule,
     ManageTypicalsComponent,
-    TypicalsWorkBreakdownQuantityComponent,
-    TypicalItemsComponent
+    TypicalsWorkBreakdownQuantityComponent
   ],
   declarations: [],
-  exports: [ManageTypicalsComponent, TypicalsWorkBreakdownQuantityComponent, TypicalItemsComponent]
+  exports: [ManageTypicalsComponent, TypicalsWorkBreakdownQuantityComponent]
 })
 export class HcuiTypicalsFeatureModule {}

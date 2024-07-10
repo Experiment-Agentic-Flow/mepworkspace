@@ -34,7 +34,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     manufacturer: '',
     sizeRange: '',
     serviceType: '',
-    serviceTypeColor: '',
+    serviceColor: '',
     bendRadius: '',
     leadLength: '',
     angle: '',
@@ -70,6 +70,7 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     partType: '',
     isWall: false,
     connectorCount: 0,
+    serviceTypeColor: '',
     lineWeight: '',
     linePattern: '',
     length: '',
@@ -133,7 +134,6 @@ describe('JunctionBoxFamilyInformationComponent', () => {
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
-    // Arrange
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
       Data: {
         ServiceTypes: [],
@@ -153,83 +153,52 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       ReturnCode: 1,
       DialogType: 0,
     });
-
-    // Act
     component.ngOnInit();
-
-    // Assert
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
-    // Act
     component.onPropertiesValueChanged({ value: 'value1', label: GlobalConstants.ITEM_TYPE_LABEL });
-
-    // Assert
     expect(component.item.partType).toEqual('value1');
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
-    // Act
     component.onPropertiesValueChanged({ value: 'value2', label: GlobalConstants.MANUFACTURER_LABEL });
-
-    // Assert
     expect(component.item.manufacturer).toEqual('value2');
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
-    // Act
     component.onPropertiesValueChanged({ value: 'value3', label: GlobalConstants.ID_LABEL });
-
-    // Assert
     expect(component.item.id).toEqual('value3');
   });
 
   it('should call onAdditionalWireLengthValueChanged when onAdditionalWireLengthValueChanged is called', () => {
-    // Act
     component.onAdditionalWireLengthValueChanged({ value: '10', label: 'C1' });
-
-    // Assert
     expect(component.item.addedWireLength).toEqual('10');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
-    // Arrange
     component.item.connectors = 'test x test';
-
-    // Act
     component.onConnectorValueChanged({ value: 'value', label: 'C2', index: 1 });
-
-    // Assert
     expect(component.item.connectors).toEqual('test x value');
   });
 
   it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
-    // Act
     component.onAlertCloseButtonClick();
-
-    // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
-    // Act
     component.onTypeDescriptionValueChanged('value');
-
-    // Assert
     expect(component.item.descriptionType).toEqual('value');
   });
 
   it('should call onInstanceDescriptionValueChanged when onInstanceValueChanged is called', () => {
-    // Act
     component.onInstanceDescriptionValueChanged('value');
-
-    // Assert
     expect(component.item.descriptionInstance).toEqual('value');
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
-    // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
     jest.spyOn(addFamilyInformationFacade, 'getEditFamilyInformationItem').mockReturnValue({ item });
     const param: Param = {
@@ -250,74 +219,50 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       .spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters')
       .mockReturnValue({ updatedProjectParameters: [param] });
     const updateLocalStorageSpy = jest.spyOn(addFamilyInformationFacade, 'updateLocalStorage');
-
-    // Act
     component.doneClick();
-
-    // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
-    // Arrange
     const event = new StorageEvent('storage', {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
     });
-
-    // Act
     component.handleStorageEvent(event);
-
-    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
     expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
   });
 
   it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
-    // Arrange
     const event = new StorageEvent('storage', {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
     });
-
-    // Act
     component.handleStorageEvent(event);
-
-    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
   });
 
   it('should handle IdError response from saveFamilyInformationInXml', () => {
-    // Arrange
     const event = new StorageEvent('storage', {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
     });
-
-    // Act
     component.handleStorageEvent(event);
-
-    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
   });
 
   it('should handle FamilyAlreadyAddedInSystem response from saveFamilyInformationInXml', () => {
-    // Arrange
     const event = new StorageEvent('storage', {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
     });
-
-    // Act
     component.handleStorageEvent(event);
-
-    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
@@ -333,9 +278,8 @@ describe('JunctionBoxFamilyInformationComponent', () => {
     // Assert
     expect(onClickedToOpenProjectDataSpy).toHaveBeenCalled();
   });
-
+  
   it('should disable project data button', () => {
-    // Arrange
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',
       enabled: true,
@@ -344,10 +288,8 @@ describe('JunctionBoxFamilyInformationComponent', () => {
       hasOptionButton: true,
     };
 
-    // Act
     component.onProjectDataSwitchClicked(button);
 
-    // Assert
     expect(component.isProjectDataBtnDisabled).toBe(true);
   });
 });

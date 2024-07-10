@@ -1,6 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { CircuitProtectionDeviceType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { DeviceData, GetCombinationRequest, GetCombinationResponse, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
+import { GetCombinationRequest, GetCombinationResponse, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
 
 export const getFiltered = createAction('[Protective Device Get Filtered]', props<{ getFilteredRequest: GetFilteredRequest }>());
 export const getFilteredSuccess = createAction('Protective Device Get Filtered Success', props<{ getFilteredResponse: GetFilteredResponse }>());
@@ -9,9 +8,3 @@ export const getFilteredFailure = createAction('Protective Device Get Filtered F
 export const getCombination = createAction('[Protective Device Get Combination]', props<{ getCombinationRequest: GetCombinationRequest }>());
 export const getCombinationSuccess = createAction('Protective Device Get Combination Success', props<{ getCombinationResponse: GetCombinationResponse }>());
 export const getCombinationFailure = createAction('Protective Device Get Combination Failure', props<{ error: any }>());
-
-export const getDevice = createAction('[Protective Device Get Device]',
-    props<{ getDeviceRequest: GetDeviceRequest, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number }>());
-export const getDeviceSuccess = createAction('Protective Device Get Success',
-    props<{ getDeviceResponse: DeviceData, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number }>());
-export const getDeviceFailure = createAction('Protective Device Get Device Failure', props<{ error: any }>());

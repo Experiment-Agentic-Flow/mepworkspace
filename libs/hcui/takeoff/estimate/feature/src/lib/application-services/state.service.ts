@@ -48,13 +48,17 @@ export abstract class StateService {
   }>;
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
+  abstract featureDevEditAssemblyAfterTO$: Observable<boolean>;
+  abstract featureSaveEditedAssembly$: Observable<boolean>;
+  abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
   abstract featureEstimateLevelWBS$: Observable<boolean>;
+  abstract isPrimaryDrawingDetached$: Observable<boolean>;
+  abstract isPrimaryDrawingDetachable$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;
   abstract featureRecommendedTakeoff$: Observable<boolean>;
-  abstract featureAssemblyItemsEnhancements$: Observable<boolean>;
 
   abstract loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]);
   abstract toggleAttachmentsSlider(isOpened: boolean);
@@ -71,6 +75,7 @@ export abstract class StateService {
     estimateId: string;
   });
   abstract createTakeoffHubConnection(estimateId: string, userId: string);
-  abstract disconnectTakeoffHub(estimateId: string, userId: string);  
+  abstract disconnectTakeoffHub(estimateId: string, userId: string);
+  abstract combinePrimaryDrawing();
   abstract isTypicalsEnabled$: Observable<boolean>;
 }

@@ -345,10 +345,7 @@ export function annotationsReducer(
         } else {
           savedGroupIds.push(saveObject.annotationGroup.id);
 
-          //Only show linked view annotations for the current drawing
-          if (saveObject.annotationGroup.drawingId === state.drawingId) {
-            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
-          }
+          annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
         }
       });
 

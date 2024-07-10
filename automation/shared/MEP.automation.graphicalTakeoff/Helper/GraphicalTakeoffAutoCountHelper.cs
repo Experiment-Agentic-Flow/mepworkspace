@@ -1,8 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
-using MEP.automation.graphicalTakeoff.TestData;
-using Xunit;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -25,7 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void CreateNewPrimaryAutoCountSearchAreaWithParameters
     (
-      RectangleCoords xyRectCoords,
+      int[] xyCoords,
       string searchNameAutoCount,
       int confidenceSliderValue,
       string rotationOption,
@@ -33,7 +31,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       )
     {
       LaunchPrimaryAutoCountSearch();
-      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRectCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyCoords);
       SetAutoCountSearchParameters(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
     }
@@ -54,21 +52,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
-    }
-
-    public void DeselectResultsReviewOnDrawing()
-    {
-      PointCoords[] xyPointCoords = {
-        new(530, 500),
-        new(730, 500),
-        new(900, 500),
-        new(1080, 500),
-      };
-      _graphicalTakeoffAutoCountPage.ClickReviewOnDrawingButton();
-      Assert.True(_graphicalTakeoffAutoCountPage.IsDisabledCanvasToolBarDisplayed());
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
-      _waitHelper.PowerNap("large");
     }
 
     public void LaunchPrimaryAutoCountSearch()
