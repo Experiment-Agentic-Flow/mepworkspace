@@ -19,7 +19,7 @@ import { AnnotationSettingsState } from './annotation-settings-reducer';
 import { AnnotationSettingsFacade } from './annotation-settings-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
-import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager';
+import { AnnotationSettingsLabelsManager } from '../../../../../utils/src/lib/common-helper/annotation-settings-labels-manager/annotation-settings-labels-manager';
 
 describe('AnnotationSettingsEffects', () => {
   let actions$: Observable<any>;

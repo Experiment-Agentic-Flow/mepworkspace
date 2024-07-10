@@ -1,37 +1,36 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { HvacTakeoffTabComponent } from './hvac-takeoff-tab.component';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 
 describe('HvacTakeoffTabComponent', () => {
-  beforeEach(waitForAsync(() => {
-
-
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        StoreModule.forRoot({}), FormsModule, ReactiveFormsModule
+        StoreModule.forRoot({}),
+        FormsModule,
+        ReactiveFormsModule,
       ],
       declarations: [
         HvacTakeoffTabComponent,
         MockComponent(TakeoffMeasureComponent),
         MockComponent(WbsExtendedSelectionComponent),
       ],
-      providers: [
-      ],
+      providers: [],
     }).compileComponents();
-  }));
+  });
 
   const setupFixture = () => {
     const fixture = TestBed.createComponent(HvacTakeoffTabComponent);

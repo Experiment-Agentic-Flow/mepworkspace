@@ -7,10 +7,12 @@ import { LivecountConnectLicenseService } from '../module-services/livecount-con
 import { MenuDefinition } from './menu-definition';
 import { MenuHomeConfig } from './menu-home-config';
 import { MenuProjectsConfig } from './menu-projects-config';
+import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 
 describe('MenuProjectsConfig', () => {
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
+  let allJobsService: AllJobsMenuService;
 
   const menuDefinitionStub = {
     jobs() {
@@ -24,6 +26,9 @@ describe('MenuProjectsConfig', () => {
     },
     projects() {
       return <Menu>{ id: 'menuProjects', link: '/projects' };
+    },
+    allJobs() {
+      return <Menu>{ id: 'menuAllJobs', link: '/allJobs' };
     },
     separator() {
       return <Menu>{ isSeparator: true };
@@ -40,12 +45,17 @@ describe('MenuProjectsConfig', () => {
       enableTrimbleConnectProjects$: of(false),
     });
 
+    allJobsService = MockService(AllJobsMenuService);
+    spyOnAllFunctions(allJobsService);
+    allJobsService.allJobsMenu$ = of([menuDefinitionStub.allJobs()]);
+
     TestBed.configureTestingModule({
       providers: [
         MenuHomeConfig,
         { provide: MenuDefinition, useFactory: () => MockService(MenuDefinition, menuDefinitionStub) },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
+        { provide: AllJobsMenuService, useValue: allJobsService },
       ],
     });
   });
@@ -60,7 +70,7 @@ describe('MenuProjectsConfig', () => {
       mepAuthenticateFacade.hasIdToken$ = of(true);
     });
 
-    it('should get the top menu with Projects, Jobs and Document Manager if feature flag for Projects is on', () => {
+    it('should get the top menu with AllJobs, Projects, Jobs and Document Manager if feature flag for Projects is on', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
       const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
@@ -71,14 +81,15 @@ describe('MenuProjectsConfig', () => {
         emissions.push(v);
       });
 
-      expect(emissions[0].menuTop.length).toEqual(4);
-      expect(emissions[0].menuTop[0].id).toEqual('menuProjects');
-      expect(emissions[0].menuTop[1].isSeparator).toBeTruthy();
-      expect(emissions[0].menuTop[2].id).toEqual('menuJobs');
-      expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
+      expect(emissions[0].menuTop.length).toEqual(5);
+      expect(emissions[0].menuTop[0].id).toEqual('menuAllJobs');
+      expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
+      expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
+      expect(emissions[0].menuTop[3].id).toEqual('menuJobs');
+      expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     });
 
-    it('should get the top menu with Jobs if feature flag for Projects is off', () => {
+    it('should get the top menu with AllJobs, Jobs if feature flag for Projects is off', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
       const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
@@ -89,8 +100,9 @@ describe('MenuProjectsConfig', () => {
         emissions.push(v);
       });
 
-      expect(emissions[0].menuTop.length).toEqual(1);
-      expect(emissions[0].menuTop[0].id).toEqual('menuJobs');
+      expect(emissions[0].menuTop.length).toEqual(2);
+      expect(emissions[0].menuTop[0].id).toEqual('menuAllJobs');
+      expect(emissions[0].menuTop[1].id).toEqual('menuJobs');
     });
   });
 
@@ -100,7 +112,7 @@ describe('MenuProjectsConfig', () => {
       mepAuthenticateFacade.hasIdToken$ = of(false);
     });
 
-    it('should get the top menu with Projects, Jobs and Document Manager if feature flag for Projects is on', () => {
+    it('should get the top menu with Document Manager if feature flag for Projects is on', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
       const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
@@ -115,7 +127,7 @@ describe('MenuProjectsConfig', () => {
       expect(emissions[0].menuTop[0].id).toEqual('menuDocumentManager');
     });
 
-    it('should get the top menu with Jobs if feature flag for Projects is off', () => {
+    it('should get empty the top menu if feature flag for Projects is off', () => {
       const subject = TestBed.inject(MenuProjectsConfig);
       const emissions = [];
       const livecountConnectLicenseService = TestBed.inject(LivecountConnectLicenseService);
