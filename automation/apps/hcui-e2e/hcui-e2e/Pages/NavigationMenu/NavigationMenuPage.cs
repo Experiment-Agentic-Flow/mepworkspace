@@ -13,10 +13,9 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _byLaborLink = By.Id("menuLabor");
     private By _byMainMenu = By.Id("topNavigationHamburger");
     private By _byMyContentLink = By.Id("menuMycontent");
-    private By _byNewFavoritesMenu = By.Id("menuFavorites");
+    private By _byFavoritesMenu = By.Id("menuFavorites");
     private By _byMySuppliersMenu = By.Id("menuMyDistributors");
-    private By _byNewFavoritesMenu = By.Id("menuNewFavorites");
-    private By _byNewItemLibraryMenu = By.Id("menuItemLibrary");
+    private By _byItemLibraryMenu = By.Id("menuItemLibrary");
     private By _byRentalEquipmentLink = By.Id("menuRentalEquipment");
     private By _bySubContractorsLink = By.Id("menuSubContractors");
     private By _bySummaryLink = By.CssSelector("#menuSummary");
@@ -42,7 +41,7 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickEstimateLevelWorkBreakdownLink() => ActionsHelper.Click(_byEstimateLevelWorkBreakdownLink);
 
-    public void ClickFavoritesListsMenu() => ActionsHelper.Click(_byNewFavoritesMenu);
+    public void ClickFavoritesListsMenu() => ActionsHelper.Click(_byFavoritesMenu);
 
     public void ClickFinalPricingLink()
     {
@@ -68,7 +67,7 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickMySuppliersMenu() => ActionsHelper.Click(_byMySuppliersMenu);
 
-    public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byNewItemLibraryMenu);
+    public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byItemLibraryMenu);
 
     public void ClickRentalEquipmentLink()
     {
@@ -92,9 +91,9 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void WaitForAssemblyLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAsseblyLibraryLink);
 
-    public void WaitForFavoritesListsMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewFavoritesMenu);
+    public void WaitForFavoritesListsMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byFavoritesMenu);
 
-    public void WaitForNewItemLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNewItemLibraryMenu);
+    public void WaitForNewItemLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byItemLibraryMenu);
 
     public void WaitForWorkBreakdownMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byWorkBreakdownMenu);
   }
