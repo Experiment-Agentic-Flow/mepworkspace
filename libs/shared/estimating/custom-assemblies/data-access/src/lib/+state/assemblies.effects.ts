@@ -37,8 +37,8 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
-    private stateService: StateService, 
-  ) { 
+    private stateService: StateService,
+  ) {
     this.stateService.assemblyItemsEnhancements$
       .subscribe((assemblyItemsEnhancements) => {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
@@ -281,12 +281,14 @@ export class AssembliesEffects {
         }
 
         const contentItemResponse = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
-          map((contentItems) => {
-            contentItems = [].concat(...contentItems);
+          map((contentItemsResponse) => {
+            if (!contentItemsResponse || contentItemsResponse.itemCount === 0) {
+              return [];
+            }
             const modifiedItems = contentListManagerItems.map((item) => {
-              const matchingContentItem = contentItems.find((topazItem) => topazItem.id === item.sourceId);
+              const matchingContentItem = contentItemsResponse.items.find((topazItem) => topazItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
-              if(!this.assemblyItemsEnhancements){
+              if (!this.assemblyItemsEnhancements) {
                 assemblyItem.calculationBase = CalculationBaseType.Count;
               }
               return assemblyItem;
@@ -301,7 +303,7 @@ export class AssembliesEffects {
             const modifiedItems = topazItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertTopaztemToAssemblyItemUi(matchingTopazItem, item);
-              if(!this.assemblyItemsEnhancements){
+              if (!this.assemblyItemsEnhancements) {
                 assemblyItem.calculationBase = CalculationBaseType.Count;
               }
               return assemblyItem;
