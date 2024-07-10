@@ -29,12 +29,12 @@ export class SelectionComponent implements OnInit {
 
   ngOnInit() { }
 
-  sendSelectionMethod(event: any) {
+  async sendSelectionMethod(event: any) {
     if (event.selectedItem === null) {
       return;
     }
     
-    var requestResponse = this.messageHandler.sendRequest('OnSelectionCommand', [event.itemData.ID]);
+    var requestResponse = await this.messageHandler.sendRequestAsync<any>('OnSelectionCommand', [event.itemData.ID]);
     if (requestResponse === null) {
       return;
     }

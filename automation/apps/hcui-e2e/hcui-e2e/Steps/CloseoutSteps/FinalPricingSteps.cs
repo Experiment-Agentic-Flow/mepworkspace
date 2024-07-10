@@ -3,6 +3,7 @@ using hcui_e2e.Helpers.Common;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
+using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -14,21 +15,27 @@ namespace hcui_e2e.Steps.CloseoutSteps
   public class FinalPricingSteps
   {
     private CommonHelper _commonHelper;
-    private FinalPricingPage _finalPricingPage;
     private FinalPricingHelper _finalPricingHelper;
-    private NavigationMenuPage _navigationMenuPage;
+    private FinalPricingPage _finalPricingPage;
+    private List<CloseoutLineItemData> breakdownFactoringDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/FinalPricing.json"));
     private List<CloseoutLineItemData> directLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/DirectLabor.json"));
-    private List<CloseoutLineItemData> breakdownFactoringDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private List<CloseoutLineItemData> indirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
+    private NavigationMenuPage _navigationMenuPage;
+    private Spinners _spinner;
 
     private int index = 1;
-    public FinalPricingSteps(FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper, CommonHelper commonHelper, NavigationMenuPage navigationMenuPage)
+
+    public FinalPricingSteps(
+      CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, Spinners spinner,
+      FinalPricingPage finalPricingPage, FinalPricingHelper finalPricingHelper
+      )
     {
-      _finalPricingPage = finalPricingPage;
-      _finalPricingHelper = finalPricingHelper;
       _commonHelper = commonHelper;
+      _finalPricingHelper = finalPricingHelper;
+      _finalPricingPage = finalPricingPage;
       _navigationMenuPage = navigationMenuPage;
+      _spinner = spinner;
     }
 
     [Given(@"the estimator navigates to Final Pricing page after takenoff an item and added general expenses")]
@@ -58,13 +65,13 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [When(@"the estimator adds an adjustment to rental equipment")]
     public void WhenTheEstimatorAddsAnAdjustmentToRentalEquipment()
     {
-      _finalPricingPage.EnterAdjustment(closeoutDataList[2].Adjustment, index-1);
+      _finalPricingPage.EnterAdjustment(closeoutDataList[2].Adjustment, index - 1);
     }
 
     [When(@"the estimator adds an adjustment to subcontractors")]
     public void WhenTheEstimatorAddsAnAdjustmentToSubcontractors()
     {
-      _finalPricingPage.EnterAdjustment(closeoutDataList[4].Adjustment, index+1);
+      _finalPricingPage.EnterAdjustment(closeoutDataList[4].Adjustment, index + 1);
     }
 
     [When(@"the estimator Edit an adjustment to general expenses")]
@@ -78,16 +85,15 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void WhenTheEstimatorEditAnAdjustmentToRentalEquipment()
     {
       WhenTheEstimatorAddsAnAdjustmentToRentalEquipment();
-      _finalPricingPage.EnterAdjustment(closeoutDataList[3].Adjustment, index-1);
+      _finalPricingPage.EnterAdjustment(closeoutDataList[3].Adjustment, index - 1);
     }
 
     [When(@"the estimator Edit an adjustment to subcontractors")]
     public void WhenTheEstimatorEditAnAdjustmentToSubcontractors()
     {
       WhenTheEstimatorAddsAnAdjustmentToSubcontractors();
-      _finalPricingPage.EnterAdjustment(closeoutDataList[5].Adjustment, index+1);
+      _finalPricingPage.EnterAdjustment(closeoutDataList[5].Adjustment, index + 1);
     }
-
 
     [Then(@"Final General Expense, Project Total, Total Labor Hours should be calculated correctly")]
     public void ThenAllTotalsShouldBeCalculatedCorrectlyUpdated()
@@ -107,7 +113,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _finalPricingHelper.SubcontractorsAdjustment(closeoutDataList[4]);
     }
 
-
     [Then(@"Final General Expense, Project Total, Total Labor Hours should be updated correctly")]
     public void ThenFinalGeneralExpenseProjectTotalTotalLaborHoursShouldBeUpdatedCorrectly()
     {
@@ -119,6 +124,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _finalPricingHelper.RentalEquipmentAdjustment(closeoutDataList[3]);
     }
+
     [Then(@"Final subcontractors, Project Total, Total Labor Hours should be updated correctly")]
     public void ThenFinalSubcontractorsProjectTotalTotalLaborHoursShouldBeUpdatedCorrectly()
     {
@@ -128,9 +134,10 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [When(@"the estimator navigates to final pricing")]
     public void WhenTheEstimatorNavigatesToFinalPricing()
     {
-      _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickFinalPricingLink();
+      _finalPricingPage.IsDownloadEstimateButtonEnabled();
       _finalPricingPage.IsDownloadEstimateButtonVisible();
+      _finalPricingPage.IsDownloadEstimateButtonEnabled();
     }
 
     [Then(@"material calculations should be displayed correctly")]
@@ -143,8 +150,11 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void WhenTheEstimatorEntersTaxOverheadMarkupForMaterial()
     {
       _finalPricingPage.EnterTax(closeoutDataList[7].Tax, 0);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _finalPricingPage.EnterOverhead(closeoutDataList[7].Overhead, 0);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _finalPricingPage.EnterMarkup(closeoutDataList[7].Markup, 0);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     [Then(@"material calculations should be displayed correctly after tax,overhead,markup")]
@@ -157,6 +167,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void GivenTheEstimatorAddsLaborDetails()
     {
       _finalPricingHelper.AddLaborDetails(directLaborDataList[0], breakdownFactoringDataList[1], indirectLaborDataList[0]);
+      _navigationMenuPage.ClickCloseoutLink();
     }
 
     [Then(@"labor calculations should be displayed correctly")]
@@ -181,6 +192,5 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _finalPricingHelper.LaborCalculations(closeoutDataList[9]);
     }
-
   }
 }
