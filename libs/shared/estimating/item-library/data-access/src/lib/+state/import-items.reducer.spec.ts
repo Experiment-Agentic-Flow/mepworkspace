@@ -230,6 +230,29 @@ describe('Import Item Reduced', () => {
     });
   });
 
+  describe('dataMigrationInProgress', () => {
+    it('should increase file progress value when data migration in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataMigrationInProgress()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataMigrationInProgress);
+    });
+  });
+
   describe('clearSelectedFile', () => {
     it('should clear selected file', () => {
       const result = importItemsReducer(
