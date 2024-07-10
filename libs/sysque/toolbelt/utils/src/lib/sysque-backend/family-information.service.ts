@@ -19,12 +19,8 @@ export class FamilyInformationService {
     return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE, [data]));
   }
 
-  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
-    return from<Promise<AddFamilyInformationReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]));
-  }
-
-  public saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML, [item]));
+  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<string> {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]));
   }
 
   public changeDialogDimensions(height: number): Observable<void> {
@@ -44,12 +40,10 @@ export class FamilyInformationService {
   }
 
   public saveServiceType(serviceType: ServiceType): Observable<string> {
-    this.messageHandler.sendRequest(GlobalConstants.SAVE_SERVICE_TYPE, [serviceType]);
-    return of('OK');
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_SERVICE_TYPE, [serviceType]));
   }
 
   public deleteServiceType(serviceType: ServiceType): Observable<string> {
-    this.messageHandler.sendRequest(GlobalConstants.DELETE_SERVICE_TYPE, [serviceType]);
-    return of('OK');
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.DELETE_SERVICE_TYPE, [serviceType]));
   }
 }
