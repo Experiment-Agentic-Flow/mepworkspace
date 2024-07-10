@@ -22,7 +22,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 })
 export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends StateService {
   selectedSubJob$ = of(<SubJob>{});
-  allLayers$ = this.layersFacade.layers$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
   userName$ = this.mepAuthenticationFacade.userName$;
   userId$ = this.mepAuthenticationFacade.userId$;
