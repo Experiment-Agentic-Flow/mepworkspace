@@ -209,6 +209,7 @@ export const reducer = createReducer(
       access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS',
     },
     filesAndFolders: [],
+    projects: state.projects.filter((p) => p.id !== action.projectId),
     deletedProjectsIds: [...state.deletedProjectsIds, action.projectId],
   })),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
