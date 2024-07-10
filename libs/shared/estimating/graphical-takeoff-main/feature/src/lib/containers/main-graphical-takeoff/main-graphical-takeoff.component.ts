@@ -80,6 +80,7 @@ import { flags } from '@hcworkspace/shared/estimating/graphical-takeoff-main/fla
 import { StateService } from '../../application-services/state.service';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -353,7 +354,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
     private licenseApi: LicenseApi,
-    private annotationLayersApi: AnnotationLayersApi
+    private annotationLayersApi: AnnotationLayersApi,
+    private estimatesApi: EstimatesApi
+
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -506,7 +509,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.selectedEstimateId$
+    this.estimatesApi.selectedEstimateId$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
@@ -614,7 +617,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
 
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       this.knownLength = {
@@ -623,7 +626,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       };
     });
 
-    combineLatest([this.stateService.selectedEstimate$, this.stylesFacade.jobStyles$])
+    combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
       .pipe(
         take(1),
         filter(([, jobStyles]) => jobStyles.length === 0)
