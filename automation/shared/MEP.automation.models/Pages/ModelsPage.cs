@@ -21,8 +21,7 @@ namespace liveCount_e2e.Pages.Models
     private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
-    private By _byItemTypeCheckboxes = By.ClassName("item-types-label");
-    private By _byPropertyCheckboxes = By.ClassName("properties-label");
+    private By _byItemTypePropertyCheckboxes = By.ClassName("add-models-label-shared");
     private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
 
     #endregion // By Locators
@@ -49,12 +48,12 @@ namespace liveCount_e2e.Pages.Models
 
     public int GetCountOfItemTypeCheckboxes()
     {
-      return ActionsHelper.ReturnCount(_byItemTypeCheckboxes);
+      return ActionsHelper.ReturnCount(_byItemTypePropertyCheckboxes);
     }
 
-    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypeCheckboxes, itemType.ToString());
+    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypePropertyCheckboxes, itemType.ToString());
 
-    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypeCheckboxes, index);
+    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypePropertyCheckboxes, index);
 
     public void SelectOrDeselectAllItemTypeCheckBoxes()
     {
@@ -75,7 +74,7 @@ namespace liveCount_e2e.Pages.Models
 
     public void SelectOrDeselectAPropertyCheckboxByValue(string property)
     {
-      ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+      ActionsHelper.ClickOnEqualText(_byItemTypePropertyCheckboxes, property);
     }
 
     public void SearchPropertiesByName(string propertyName)
@@ -93,7 +92,6 @@ namespace liveCount_e2e.Pages.Models
         SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
       }
     }
-
     #endregion // Methods
   }
 }
