@@ -4,7 +4,10 @@
 
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, KickHandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
-import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { ServiceType, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
+import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
+import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type";
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -410,4 +413,53 @@ export function convertFeetToMm(feet: number): number {
 
 export function convertMmToFeet(mm: number): number {
   return mm / 304.8;
+}
+
+/**
+ * Update the line graphics information for the item
+ * @param item - Family information item
+ * @param lineGraphicsDialogConfig - Line graphics dialog configuration
+ * @returns - Updated family information item
+ */
+export function applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem {
+  // Update the line graphics information for the item
+  item.linePattern = lineGraphicsDialogConfig.currentPattern;
+  item.lineWeight = lineGraphicsDialogConfig.lineWeight.toString();
+  item.serviceTypeColor = lineGraphicsDialogConfig.color;
+
+  // Return the updated family information item
+  return item;
+}
+
+/**
+ * Create service type
+ * @param item - Family information item
+ * @param createServiceTypeDialogConfig - Create service type dialog configuration
+ * @returns - The created service type
+ */
+export function applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType {
+  item.serviceType = createServiceTypeDialogConfig.serviceTypeName;
+  const serviceType: ServiceType = {
+    Id: item.serviceTypes.length > 0 ? (Math.max(...item.serviceTypes.map(s => Number(s.Id))) + 1).toString() : "1",
+    ServiceName: item.serviceType
+  };
+  item.serviceTypes.push(serviceType);
+  item.serviceTypes.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName));
+  return serviceType;
+}
+
+/**
+ * Remove service type from the item
+ * @param item - Family information item
+ * @returns - True if the service type is removed, false otherwise
+ */
+export function applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean {
+  // select the service type to be removed
+  const selectedServiceType = item.serviceTypes.find(x => x.ServiceName === item.serviceType);
+  if(selectedServiceType?.ServiceName === '<None>'){
+    return false;
+  }
+  //remove the service type from the list
+  item.serviceTypes = item.serviceTypes.filter(serviceType => serviceType !== selectedServiceType);
+  return true;
 }

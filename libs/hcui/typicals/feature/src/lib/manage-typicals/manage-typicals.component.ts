@@ -1,3 +1,4 @@
+import { TypicalItemsComponent } from './../typical-items/typical-items.component';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
@@ -18,6 +19,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { Observable, Subject, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'manage-typicals',
@@ -29,10 +31,13 @@ import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quanti
     DxPopupModule,
     TranslocoDirective,
     DxTooltipModule,
+    FormsModule,
+    ReactiveFormsModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
-    TypicalsWorkBreakdownQuantityComponent
+    TypicalsWorkBreakdownQuantityComponent,
+    TypicalItemsComponent,
   ],
   providers: [
     {
@@ -57,11 +62,15 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   errorKey: string = null;
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
+  manageTypicalsForm: FormGroup;
 
   constructor(private router: Router) {}
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
+    this.manageTypicalsForm = new FormGroup({
+      typicalsName: new FormControl('')
+    });
   }
 
   ngOnChanges(): void {
@@ -73,6 +82,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
+    this.manageTypicalsForm.reset();
 
     //remove outlet route
     const outlets = {};
@@ -88,4 +98,5 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.closePopUp();
     this.errorKey = null;
   }
+
 }

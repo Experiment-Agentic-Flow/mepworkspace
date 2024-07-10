@@ -1,0 +1,19 @@
+{
+  "welcome": "Bienvenue à",
+  "leftNavigation": {
+    "projects": "Projects"
+  },
+  "settingsMenu": {
+    "termsOfService": "Conditions d'utilisation",
+    "signOut": "Se déconnecter",
+    "signOutConfirm": "Voulez-vous vraiment vous déconnecter?",
+    "signOutCancel": "Annuler",
+    "tooltip": {
+      "mainMenu": "Menu principal",
+      "home": "Accueil",
+      "help": "Aide",
+      "profile": "Profil"
+    },
+    "companySettings": "Paramètres de l'enterprise"
+  }
+}
