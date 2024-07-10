@@ -25,6 +25,7 @@ import { CompareDrawingsToolbarComponent } from '@hcworkspace/shared/estimating/
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('CompareDrawingsComponent', () => {
   let component: CompareDrawingsComponent;
@@ -37,6 +38,7 @@ describe('CompareDrawingsComponent', () => {
   let resetMatrixSpy;
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
@@ -71,7 +73,6 @@ describe('CompareDrawingsComponent', () => {
       featureDrawingVersioningSagaEnabled$: of(false),
       saveDrawingOverlay() {},
       replaceDrawingOverlay() {},
-      realignDrawingOverlay() {},
       orchestrateCopyAnnotations() {},
     };
 
@@ -81,6 +82,11 @@ describe('CompareDrawingsComponent', () => {
     spyOnAllFunctions(drawingCompareSnackbarService);
 
     dialogService = MockService(MepDialogService);
+
+    drawingsApi = <any>{
+      drawingsRealigned$: of(false),
+      realignDrawingOverlay() {},
+    }
 
     await TestBed.configureTestingModule({
       imports: [
@@ -110,6 +116,7 @@ describe('CompareDrawingsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceMock },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
+        { provide: DrawingsApi, useFactory: () => drawingsApi },
       ],
     }).compileComponents();
   });
@@ -1730,7 +1737,7 @@ describe('CompareDrawingsComponent', () => {
       };
 
       stateService.drawingOverlays$ = of(<any>[existingOverlay1, existingOverlay2]);
-      stateService.drawingsRealigned$ = of(true);
+      drawingsApi.drawingsRealigned$ = of(true);
 
       const drawingCompareConfig = <any>{
         originalDrawing: {
@@ -1751,7 +1758,7 @@ describe('CompareDrawingsComponent', () => {
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       component.drawingCompareConfig = drawingCompareConfig;
 
-      const realignDrawingOverlaySpy = spyOn(stateService, 'realignDrawingOverlay');
+      const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
       const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 
@@ -1811,7 +1818,7 @@ describe('CompareDrawingsComponent', () => {
       };
 
       stateService.drawingOverlays$ = of(<any>[existingOverlay1, existingOverlay2]);
-      stateService.drawingsRealigned$ = of(false);
+      drawingsApi.drawingsRealigned$ = of(false);
 
       const drawingCompareConfig = <any>{
         originalDrawing: {
@@ -1832,7 +1839,7 @@ describe('CompareDrawingsComponent', () => {
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       component.drawingCompareConfig = drawingCompareConfig;
 
-      const realignDrawingOverlaySpy = spyOn(stateService, 'realignDrawingOverlay');
+      const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
       const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 

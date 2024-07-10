@@ -1227,7 +1227,7 @@ describe('Drawings Reducer', () => {
         revisedDrawingId: 'DRAW_2',
       } as DrawingOverlay);
       const state: DrawingsState = <DrawingsState>{
-        drawingsRealigned: false
+        drawingsRealigned: true
       };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1244,7 +1244,7 @@ describe('Drawings Reducer', () => {
         revisedDrawingId: 'DRAW_2',
       } as DrawingOverlay);
       const state: DrawingsState = <DrawingsState>{
-        drawingsRealigned: false
+        drawingsRealigned: true
       };
       const result: DrawingsState = drawingsReducer(state, action);
 
