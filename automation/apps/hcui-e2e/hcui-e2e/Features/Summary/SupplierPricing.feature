@@ -1,4 +1,4 @@
-#@ignore
+@ignore
 
 # The following tests are run using newly created accounts.
 # For credentials, please refer to the 'SupplierXchange' tab in the Google sheet 'Automation_UserAccounts_Structure' 
