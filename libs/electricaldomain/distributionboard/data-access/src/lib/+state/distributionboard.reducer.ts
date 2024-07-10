@@ -92,11 +92,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleA]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], manualDiversity: manualDiversityL1
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            threePhaseOrSinglePhaseA: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA,
+              manualDiversity: manualDiversityL1
             }
           }
         }
@@ -111,11 +115,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleB]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], manualDiversity: manualDiversityL2
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseB: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseB,
+              manualDiversity: manualDiversityL2
             }
           }
         }
@@ -130,11 +138,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleC]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], manualDiversity: manualDiversityL3
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseC: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseC,
+              manualDiversity: manualDiversityL3
             }
           }
         }
@@ -164,17 +176,22 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState,
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleA]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], loadCurrent: loadCurrentL1
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            threePhaseOrSinglePhaseA: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA,
+              loadCurrent: loadCurrentL1
             }
           }
         }
       }
     }
-  })),
+  }
+  )),
 
   on(DistributionBoardActions.setLoadCurrentL2, (state, { loadCurrentL2 }) => ({
     ...state,
@@ -183,11 +200,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleB]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], loadCurrent: loadCurrentL2
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseB: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseB,
+              loadCurrent: loadCurrentL2
             }
           }
         }
@@ -202,11 +223,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleC]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], loadCurrent: loadCurrentL3
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseC: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseC,
+              loadCurrent: loadCurrentL3
             }
           }
         }
@@ -236,11 +261,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleA]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], powerFactor: powerFactorL1
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            threePhaseOrSinglePhaseA: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA,
+              powerFactor: powerFactorL1
             }
           }
         }
@@ -255,11 +284,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleB]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], powerFactor: powerFactorL2
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseB: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseB,
+              powerFactor: powerFactorL2
             }
           }
         }
@@ -274,11 +307,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleC]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], powerFactor: powerFactorL3
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseC: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseC,
+              powerFactor: powerFactorL3
             }
           }
         }
@@ -293,11 +330,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleA]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleA]], thirdHarmonic: thirdHarmonicL1
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            threePhaseOrSinglePhaseA: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA,
+              thirdHarmonic: thirdHarmonicL1
             }
           }
         }
@@ -312,11 +353,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleB]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleB]], thirdHarmonic: thirdHarmonicL2
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseB: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseB,
+              thirdHarmonic: thirdHarmonicL2
             }
           }
         }
@@ -331,11 +376,15 @@ const reducer = createReducer(
       ...state.distributionBoardEntity,
       currentState:
       {
-        ...state.distributionBoardEntity?.currentState, diversity:
+        ...state.distributionBoardEntity?.currentState, 
+        diversity:
         {
-          ...state.distributionBoardEntity?.currentState?.diversity, boardDiversities: {
-            ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities, [Phase[Phase.SingleC]]: {
-              ...state.distributionBoardEntity?.currentState?.diversity?.boardDiversities![Phase[Phase.SingleC]], thirdHarmonic: thirdHarmonicL3
+          ...state.distributionBoardEntity?.currentState?.diversity,
+          diversityBreakdownByPhase: {
+            ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase,
+            singlePhaseC: {
+              ...state.distributionBoardEntity?.currentState?.diversity?.diversityBreakdownByPhase?.singlePhaseC,
+              thirdHarmonic: thirdHarmonicL3
             }
           }
         }
