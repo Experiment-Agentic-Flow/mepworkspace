@@ -27,6 +27,8 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { LineGraphicsDialogConfig } from '../line-graphics';
+import { CreateServiceTypeDialogConfig } from '../create-service-type';
+import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -77,6 +79,11 @@ export class CableTrayFamilyInformation implements OnInit {
     { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
     { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
   ];
+  public createServiceTypeDialogConfig: CreateServiceTypeDialogConfig;
+  public isCreateServiceTypeDialogOpen = false;
+
+  public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
+  public isDeleteServiceTypeDialogOpen = false;
 
   //#endregion
 
@@ -157,7 +164,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)): Number(this.item.length),
+        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)) : Number(this.item.length),
         isMetric: this.isMetric(),
         height: '30',
         width: '124',
@@ -168,7 +175,7 @@ export class CableTrayFamilyInformation implements OnInit {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -205,7 +212,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.populateConnectorsItems(connectorsCount, connectors, selectedConnectors);
   }
 
-  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[] , selectedConnectors: string[]) {
+  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[], selectedConnectors: string[]) {
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
@@ -416,8 +423,10 @@ export class CableTrayFamilyInformation implements OnInit {
   public handleContextMenuItem(item: string): void {
     switch (item) {
       case GlobalConstants.AddServiceMenuItem:
+        this.openCreateServiceTypeDialog();
         break;
       case GlobalConstants.RemoveServiceMenuItem:
+        this.openDeleteServiceTypeDialog();
         break;
       case GlobalConstants.LineGraphicsMenuItem:
         this.openLineGraphicsDialog();
@@ -425,7 +434,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
   }
 
-  //#region alert
+  //#region Alert
   private showAlert(message: string, alertType: AlertType): void {
     this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
@@ -478,6 +487,69 @@ export class CableTrayFamilyInformation implements OnInit {
     item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
+  }
+
+  // #region Create Service Type
+
+  //Set the dialog config for create service type
+  public openCreateServiceTypeDialog(): void {
+    this.createServiceTypeDialogConfig = {
+      serviceTypeName: "",
+      serviceTypes: this.item.serviceTypes.map(x => x.ServiceName),
+      apply: () => this.applyCreateServiceTypeChanges(),
+      close: () => this.closeCreateServiceTypeDialog()
+    };
+    // Open dialog
+    this.isCreateServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyCreateServiceTypeChanges(): void {
+    //apply the changes
+    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
+    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeCreateServiceTypeDialog();
+    //save in the backend the new service type
+    this.addFamilyInformationFacade.saveServiceType(serviceType);
+  }
+
+  //Close the create service type dialog
+  private closeCreateServiceTypeDialog(): void {
+    this.isCreateServiceTypeDialogOpen = false;
+  }
+
+  // #region Remove Service Type
+
+  //Set the dialog config for delete service type
+  public openDeleteServiceTypeDialog(): void {
+    this.deleteServiceTypeDialogConfig = {
+      apply: () => this.applyDeleteServiceTypeChanges(),
+      close: () => this.closeDeleteServiceTypeDialog()
+    };
+    // Open dialog
+    this.isDeleteServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyDeleteServiceTypeChanges(): void {
+    const selectedServiceType = this.item.serviceTypes.find(x => x.ServiceName === this.item.serviceType);
+    if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
+      return;
+    }
+    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeDeleteServiceTypeDialog();
+    //delete in the backend the service type
+    this.addFamilyInformationFacade.deleteServiceType(selectedServiceType);
+
+  }
+
+  //Close the delete service type dialog
+  private closeDeleteServiceTypeDialog(): void {
+    this.isDeleteServiceTypeDialogOpen = false;
   }
 
   // #region Line Graphics
