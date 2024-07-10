@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
 /**
  * `CustomAssembliesApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
@@ -14,5 +14,5 @@ export abstract class CustomAssembliesApi {
   /**
   * Return the list of ContentListItem objects for the given item ids
   */
-  abstract getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]>;
+  abstract getContentListItemsDetails(itemIds: string[]): Observable<ContentListItemsByIdsResponse>;
 }

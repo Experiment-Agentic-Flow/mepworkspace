@@ -52,21 +52,21 @@ describe('CustomAssembliesApiService', () => {
   });
   describe('getContentListItemsDetails', () => {
     it('should call getItem from ContentListManagerService', () => {
-      jest.spyOn(contentListManagerService, 'getItem');
+      jest.spyOn(contentListManagerService, 'getItemsByIds');
 
       const subject = TestBed.inject(CustomAssembliesApiService);
       const itemIds = ['1'];
       subject.getContentListItemsDetails(itemIds);
-      expect(contentListManagerService.getItem).toHaveBeenCalledWith(itemIds[0]);
+      expect(contentListManagerService.getItemsByIds).toHaveBeenCalledWith(itemIds);
     });
 
     it('shouldnot  call getItem from ContentListManagerService', () => {
-      jest.spyOn(contentListManagerService, 'getItem');
+      jest.spyOn(contentListManagerService, 'getItemsByIds');
 
       const subject = TestBed.inject(CustomAssembliesApiService);
       const itemIds = null
       subject.getContentListItemsDetails(itemIds);
-      expect(contentListManagerService.getItem).not.toHaveBeenCalled();
+      expect(contentListManagerService.getItemsByIds).not.toHaveBeenCalled();
     });
   });
 });
