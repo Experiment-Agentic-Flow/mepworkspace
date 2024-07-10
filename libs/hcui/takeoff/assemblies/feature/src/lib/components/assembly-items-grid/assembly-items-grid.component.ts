@@ -86,7 +86,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
-    //TODO - Replace in column-definition after enabling CT_AssemblyItemsEnhancements 
+    //Replace in column-definition after enabling CT_AssemblyItemsEnhancements 
     //Change the base column based on enhancements feature flag in order to include Absolute Option
     let columns: MEPColumnOptions[] = [
       this.columnDefinitions.itemDescription,
@@ -179,8 +179,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     let hasAllCountItems = false;
     let hasAllLengthItems = false;
     if (absoluteItemsCount === arrayLength) {
-      // All absolute assembly - all flags will remain false 
-      // TODOSS - this means we started off with an all absolute assembly - check if we should delete the hidden control
+      // All absolute assembly - all flags will remain false
     } else if (countItemsIndices.length === arrayLength || countItemsIndices.length + absoluteItemsCount === arrayLength) {
       hasAllCountItems = true;
     } else if (lengthItemsIndices.length === arrayLength || lengthItemsIndices.length + absoluteItemsCount === arrayLength) {
@@ -332,11 +331,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  getAllAssemblyItems(): AssemblyItem[] {
+  private getAllAssemblyItems(): AssemblyItem[] {
     return (this.mepGrid?.dxGrid?.dataSource ?? []) as AssemblyItem[];
   }
 
-  cannotDeleteLastAssemblyItemOfType(assemblyItem: AssemblyItem): boolean {
+  private cannotDeleteLastAssemblyItemOfType(assemblyItem: AssemblyItem): boolean {
     if (this.measureIsNotEditable()) {
       // We should not allow the user to remove the last Count or the last Length item
       return assemblyItem['isCalculationBaseDisabled'];
@@ -418,7 +417,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       } else if (changeKeys.includes(this.columnDefinitions.howMany.dataField)) {
         this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
       } else if (changeKeys.includes(this.columnDefinitions.base.dataField)) {
-        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType); // TODO - remove when CT_AssemblyItemsEnhancements is deleted
+        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType); // Remove when CT_AssemblyItemsEnhancements is deleted
       } else if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) {
         this.assemblyItemsFacade.itemCalculationBaseChanged(change.key.assemblyItemId, change.data.calculationBase);
       }
