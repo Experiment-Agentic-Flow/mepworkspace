@@ -413,6 +413,17 @@ describe('Projects Reducer', () => {
       expect(newState.deletedProjectsIds).toEqual(['id1', 'id2', 'id3']);
     });
 
+    it('should remove the projectId from projects list', () => {
+      initialState.projects = [{ name: 'project-name-1', id: 'id1' } as ProjectResponse, { name: 'project-name-2', id: 'id2' } as ProjectResponse] as ProjectResponse[];
+
+      const action = ProjectsActions.handleDeletedProject('id2');
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual([
+        { name: 'project-name-1', id: 'id1' } as ProjectResponse,
+      ]);
+    });
+
     it('should set the selectedProject and selectedProjectId with the selected project', () => {
       initialState.selectedProjectId = undefined;
       initialState.selectedProject = undefined;
