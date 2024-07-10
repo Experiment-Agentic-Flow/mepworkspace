@@ -132,8 +132,9 @@ export class ContentListManagementService {
     return patchOperations;
   }
 
-  //Mocked data used to test the merge functionality will be removed as part of HON-26924
+  //TODO: Mocked data used to test the merge functionality will be removed as part of HON-26924
   loadCustomData(topazIds: string[]): Observable<any[]> {
+    //TODO: 'any' will be replaced with the ContentListItem model as part of HON-26924
     const mockData: any[] = [
       {
         id: '1847526',
