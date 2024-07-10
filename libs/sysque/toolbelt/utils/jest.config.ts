@@ -33,6 +33,7 @@ module.exports = {
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/src/$1"
   },
+  verbose: false,
   reporters: [
     'default',
     [
