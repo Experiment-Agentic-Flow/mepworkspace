@@ -115,7 +115,9 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -140,6 +142,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let symbolPointsFacade: SymbolPointsFacade;
   let toastService: MepToastService;
   let toolsProvider: ToolsProvider;
+  let viewsFacade: ViewsFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
@@ -306,10 +309,21 @@ describe('MainGraphicalTakeoffComponent', () => {
         order: 3,
         isDigitalDrawing: true,
       },
+      {
+        id: 'mockDrawingId5',
+        name: 'MockSVGDrawing5',
+        order: 5,
+        isDigitalDrawing: true,
+      },
     ] as Drawing[])),
       (drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY);
     drawingsFacade.selectedDrawing$ = new BehaviorSubject(drawing);
 
+    viewsFacade = MockService(ViewsFacade, {
+      allViews$: of([]),
+      loaded$: EMPTY,
+    });
+    
     estimatesFacade = MockService(EstimatesFacade, {
       selectedSubJob$: EMPTY,
     });
@@ -432,6 +446,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        { provide: ViewsFacade, useValue: viewsFacade }
       ],
     }).compileComponents();
 
@@ -1049,11 +1064,15 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('canRotate$', () => {
-    it('should only be true when there are no annotations and a drawing is selected and not resulted from compare', async () => {
+    it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
       annotationsFacade.annotationGroups$ = annotationGroups$;
+
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
       drawingsFacade.selectedDrawing$ = selectedDrawing$;
+
+      const allViews$ = new BehaviorSubject<View[]>([]);
+      viewsFacade.allViews$ = allViews$;
 
       createComponent();
       expect(await firstValueFrom(component.canRotate$)).toBeTrue();
@@ -1069,6 +1088,22 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationGroups$.next([]);
       selectedDrawing$.next(null);
       expect(await firstValueFrom(component.canRotate$)).toBeFalse();
+
+      annotationGroups$.next([]);
+      selectedDrawing$.next({ id: 'drawingId' } as Drawing);
+      allViews$.next([
+        {
+          id: 'mockViewId1',
+          name: 'MockView1',
+          drawingId: 'drawingId',
+        },
+        {
+          id: 'mockViewId2',
+          name: 'MockView2',
+          drawingId: 'drawingId',
+        }] as View[]);
+      expect(await firstValueFrom(component.canRotate$)).toBeFalse();
+
     });
   });
 
