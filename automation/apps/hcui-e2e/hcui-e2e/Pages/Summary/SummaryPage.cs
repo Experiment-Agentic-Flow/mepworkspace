@@ -7,11 +7,8 @@ namespace hcui_e2e.Pages.Summary
 {
   public class SummaryPage : BasePageModel
   {
-    private WaitHelper _waitHelper;
-
     public SummaryPage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
     {
-      _waitHelper = waitHelper;
     }
 
     #region By locators

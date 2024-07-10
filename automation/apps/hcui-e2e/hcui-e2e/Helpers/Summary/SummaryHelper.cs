@@ -317,10 +317,10 @@ namespace hcui_e2e.Helpers.Summary
 
     public void VerifySummaryAfterSupplierPriced(string contentType, List<EstimateLineItemData> summaryGridDataList, ToastMessage toastMessage, EstimateLineItemData userNotification)
     {
-      _summaryPage.WaitForGreenToastMessageToBeInVisible();
       _summaryPage.VerifyGreenToastMessage(toastMessage.Message);
-      CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(contentType, summaryGridDataList);
+      _summaryPage.WaitForGreenToastMessageToBeInVisible();
       _summaryPage.IsNetPriceSupplierPriced(userNotification.Notification);
+      CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(contentType, summaryGridDataList);
     }
   }
 }

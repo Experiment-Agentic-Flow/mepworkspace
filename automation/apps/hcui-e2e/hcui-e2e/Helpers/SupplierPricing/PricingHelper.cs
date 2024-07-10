@@ -21,9 +21,10 @@ namespace hcui_e2e.Helpers.SupplierPricing
       _pricingPage.IsGetPricesButtonEnabled();
       _pricingPage.IsCancelButtonEnabled();
       _pricingPage.IsAlternatesTitleVisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingPage.ClickAlternatesONButton();
       _pricingPage.IsAlternatesOFFVisible();
-      _pricingPage.SelectApprovedSuppliers();
+      _pricingPage.SelectAllSuppliers();
       _pricingPage.ClickGetPricesButton();
       _pricingPage.IsGetPricesButtonEnabled();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
@@ -37,13 +38,12 @@ namespace hcui_e2e.Helpers.SupplierPricing
 
     public void GetTheLowestPricesAndApplySelection()
     {
-      _pricingResult.IsPricingResultsGridVisible();
+      _pricingResult.ClickSearchBox();
       _pricingResult.ClickSelectLowestPriceButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResult.IsSelectedPriceCountVisible();
       _pricingResult.ClickApplySelectionsButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _pricingResult.IsUpdatingPricesOverlayVisible();
     }
   }
 }

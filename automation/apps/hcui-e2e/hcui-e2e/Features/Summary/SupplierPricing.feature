@@ -1,5 +1,9 @@
-@ignore
-#This is under ignore tag because the account has not been configured yet
+#@ignore
+
+# The following tests are run using newly created accounts.
+# For credentials, please refer to the 'SupplierXchange' tab in the Google sheet 'Automation_UserAccounts_Structure' 
+# (user account: nasupplierpricing@trimbleautomation.com in the dev environment).
+
 Feature: SupplierPricing
 
 This feature file is to test the Supplier Pricing feature in the Summary Grid
