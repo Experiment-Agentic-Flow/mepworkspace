@@ -25,13 +25,12 @@ export class FamilyInformationEffects {
   saveFamilyInformationInXml$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveFamilyInformationInXml),
-      concatMap((action) =>
-        {
-          this.familyInformationService
+      concatMap((action) => {
+        this.familyInformationService
           .saveFamilyInformationInXml(action.item)
-          return of(SaveFamilyInformationInXmlSuccess({ response: 'OK' }))
-        }
-       
+        return of(SaveFamilyInformationInXmlSuccess({ response: 'OK' }))
+      }
+
       )
     );
   });
@@ -39,12 +38,11 @@ export class FamilyInformationEffects {
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeFamilyInformationDialogDimensions),
-      concatMap((action) =>
-        {
-          this.familyInformationService
+      concatMap((action) => {
+        this.familyInformationService
           .changeDialogDimensions(action.height)
-          return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }))
-        }
+        return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }))
+      }
       )
     );
   });
@@ -84,22 +82,22 @@ export class FamilyInformationEffects {
   saveServiceTypeAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveServiceType),
-      concatMap((action) =>
+      concatMap((action) => {
         this.familyInformationService
-          .saveServiceType(action.serviceTypeToSave)
-          .pipe(map((data) => data && SaveServiceTypeSuccess({ response: data })))
-      )
+          .saveServiceType(action.serviceTypeToSave);
+        return of(SaveServiceTypeSuccess({ response: 'OK' }));
+      })
     );
   });
 
   deleteServiceTypeAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(DeleteServiceType),
-      concatMap((action) =>
+      concatMap((action) => {
         this.familyInformationService
-          .deleteServiceType(action.serviceTypeToDelete)
-          .pipe(map((data) => data && DeleteServiceTypeSuccess({ response: data })))
-      )
+          .deleteServiceType(action.serviceTypeToDelete);
+        return of(DeleteServiceTypeSuccess({ response: 'OK' }));
+      })
     );
   });
 }

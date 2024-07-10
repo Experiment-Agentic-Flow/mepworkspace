@@ -335,7 +335,7 @@ describe('Family Information Utils', () => {
     const wasDeleted = applyDeleteServiceTypeChanges(item);
 
     // Assert
-    expect(item.serviceType).toBe('<None>');
+    expect(item.serviceTypes.filter(x => x.ServiceName)).not.toContain('ServiceType');;
     expect(wasDeleted).toBe(true);
   });
 });

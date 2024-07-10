@@ -21,9 +21,9 @@ describe('FamilyInformationEffects', () => {
     familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
     familyInformationService.openPdfFile = jest.fn(() => of(7));
     familyInformationService.sendClosePopupAction = jest.fn(() => of(undefined));
-    familyInformationService.saveServiceType = jest.fn(() => of('OK'));
-    familyInformationService.deleteServiceType = jest.fn(() => of('OK'));
-    
+    familyInformationService.saveServiceType = jest.fn(() => of(undefined));
+    familyInformationService.deleteServiceType = jest.fn(() => of(undefined));
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
