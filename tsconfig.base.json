@@ -667,6 +667,7 @@
       "electricaldomain/common/components/protection": [
         "libs/electricaldomain/common/components/protection/src/index.ts"
       ],
+      "devextreme-validator": ["devextreme-license-validator.ts"],
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
