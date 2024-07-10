@@ -18,6 +18,7 @@ namespace hcui_e2e.Pages.SupplierPricing
     private By _byProgressMessage = By.CssSelector(".progress-message");
     private By _byRunningPrices = By.Id("runningPricing");
     private By _byRunningPricingProgressUpdated = By.Id("runningPricingProgressUpdated");
+    private By _bySelectAll = By.CssSelector("[aria-label=\"Select all\"]");
     private By _bySelectRow = By.CssSelector(".dx-row.dx-data-row.dx-column-lines");
     private By _byStatusInformationHeading = By.CssSelector(".status-information-heading");
 
@@ -51,14 +52,6 @@ namespace hcui_e2e.Pages.SupplierPricing
 
     public void IsStatusInformationHeadingVisible() => ActionsHelper.IsElementVisible(_byStatusInformationHeading);
 
-    public void SelectApprovedSuppliers()
-    {
-      int rowIndex = Convert.ToInt32(AriaRowIndex());
-      By _bySelectRow = By.CssSelector($".dx-row.dx-data-row.dx-column-lines[aria-rowindex='{rowIndex}'] [aria-label =\"Select row\"]");
-      while (rowIndex < 3)
-      {
-        ActionsHelper.Click(_bySelectRow);
-      }
-    }
+    public void SelectAllSuppliers() => ActionsHelper.Click(_bySelectAll);
   }
 }

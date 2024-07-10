@@ -26,10 +26,15 @@ namespace hcui_e2e.Helpers.MySuppliersHelper
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
       _mySuppliersPage.IsAddSupplierButtonDisplayed();
       _mySuppliersPage.IsDeleteButtonEnabled();
-      Assert.Equal(3, _mySuppliersPage.ApprovedSuppliersCount());
-      for (int i = 0; i < expectedApprovedDistributors.Count; i++)
+
+      int expectedSuppliersCount = expectedApprovedDistributors[0].ApprovedSupplierNames.Count;
+      int actualSuppliersCount = _mySuppliersPage.ApprovedSuppliersCount();
+
+      Assert.Equal(expectedSuppliersCount, actualSuppliersCount);
+
+      for (int i = 0; i < actualSuppliersCount; i++)
       {
-        string expectedName = expectedApprovedDistributors[i].ApprovedSupplierNames.ToString();
+        string expectedName = expectedApprovedDistributors[0].ApprovedSupplierNames[i];
         string actualName = _mySuppliersPage.GetApprovedSuppliersName(actualApprovedDistributors[i]);
         Assert.Equal(expectedName, actualName);
       }
