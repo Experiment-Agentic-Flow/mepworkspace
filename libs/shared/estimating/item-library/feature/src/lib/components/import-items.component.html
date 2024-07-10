@@ -32,6 +32,7 @@
       (onValueChanged)="uploadFile($event)"
     ></dx-file-uploader>
   </div>
+
   <div class="uploading-file-area" *ngIf="!!selectedFile">
     <div class="message">
       {{ t(importStatusMessageKey$ | async) }}
@@ -39,6 +40,28 @@
     <div class="progress-bar-area">
       <div class="selected-file-area">
         <div class="name" title="{{ selectedFile.file.name }}">{{ selectedFile.file.name }}</div>
+
+        <button
+          #retryImportButton
+          class="theme-input-icon retry-import"
+          data-test-button="retryImport"
+          (click)="retryImport()"
+          *ngIf="selectedFile?.hasError"
+        >
+          <i class="modus-icons">refresh</i>
+        </button>
+        <dx-tooltip
+          [target]="retryImportButton"
+          position="top"
+          showEvent="dxhoverstart"
+          hideEvent="dxhoverend"
+          [hideOnOutsideClick]="false"
+        >
+          <div *dxTemplate="let data of 'content'">
+            <p>{{ t('retryImport') }}</p>
+          </div>
+        </dx-tooltip>
+
         <button #cancelFileUploadButton class="theme-input-icon cancel-upload-file" (click)="cancelFileUpload()">
           <i class="modus-icons">delete</i>
         </button>
@@ -54,21 +77,38 @@
           </div>
         </dx-tooltip>
       </div>
+
       <dx-progress-bar
+        class="mep-progress"
         id="progressBar"
         [min]="0"
         [max]="100"
         [value]="selectedFile.progressValue"
+        [isValid]="!selectedFile?.hasError"
         width="100%"
         [showStatus]="false"
       ></dx-progress-bar>
-      <div class="progress-time">
-        <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
-        <p>|</p>
-        <p class="estimated-time">
-          {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
-        </p>
+
+      <div class="error-area" *ngIf="selectedFile?.hasError; else progressInfo">
+        <div>
+          <svg-icon
+            data-test-image="errorIcon"
+            class="svg-info"
+            src="/assets/estimation/images/info-outlined.svg"
+          ></svg-icon>
+        </div>
+        <div class="error-text" data-test-text="errorText">{{ t('errorUploading') }}</div>
       </div>
+
+      <ng-template #progressInfo>
+        <div class="progress-info-area">
+          <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
+          <p>|</p>
+          <p class="estimated-time">
+            {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
+          </p>
+        </div>
+      </ng-template>
     </div>
   </div>
   <div class="buttons-area">

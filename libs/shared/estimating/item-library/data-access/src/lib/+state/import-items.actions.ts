@@ -14,12 +14,22 @@ export const fileImportCancelled = createAction('[ImportItems] File Import Cance
 
 export const fileUploadCancelled = createAction('[ImportItems] File Upload Cancelled');
 
+export const fileUploadSuccess = createAction('[ImportItems] File Upload Success');
+
+export const fileUploadFailed = createAction('[ImportItems] File Upload Failed');
+
 export const fileUploadProgressChanged = createAction('[ImportItems] File Upload Progress Changed', props<{ loadedBytes: number; bytesTotal: number }>());
 
 export const fileUploadCompleted = createAction('[ImportItems] Upload File Completed');
 
-export const uploadFile = createAction('[ImportItems] Upload File', props<{ url: string }>());
+export const startImportSuccess = createAction('[ImportItems] Start Import Success', props<{ url: string }>());
 
 export const startImport = createAction('[ImportItems] Start Import', props<{ file: File }>());
 
+export const startImportFailed = createAction('[ImportItems] Start Import Failed');
+
 export const importSignalRHubConnected = createAction('[ImportItems] Import SignalR Hub Connected');
+
+export const retryImport = createAction('[ImportItems] Retry Import');
+
+export const importHubConnectionLost = createAction('[ImportItems] Import SignalR Hub Connection Lost');

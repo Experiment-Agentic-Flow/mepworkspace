@@ -8,13 +8,15 @@
     "uploadAreaErrorMessage": "Seuls les fichiers .json sont pris en charge",
     "cancel": "Annuler",
     "import": "Importation",
+    "retryImport": "Réessayer l'importation",
     "uploadingFile": {
       "messageUploading": "Étape 1 de 2, téléchargement du fichier",
       "messageProcessing": "Étape 2 sur 2, Traitement du dossier",
       "delete": "Supprimer"
     },
     "percentComplete": "{{percent}}% des travaux sont terminés",
-    "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes"
+    "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
+    "errorUploading": "Erreur de téléchargement. Veuillez réessayer"
   },
   "columns": {
     "description": {
