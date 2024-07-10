@@ -1,5 +1,6 @@
 import { CommonModule, getCurrencySymbol } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
 import {
   ISearchResultsPanelComponent,
@@ -21,7 +22,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, Subject, filter, first, takeUntil } from 'rxjs';
+import { BehaviorSubject, filter, first } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 
 @Component({
@@ -61,7 +62,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private readonly LABOR_HOURS_COLUMN = 'laborHours';
   private readonly PRICE_QUANTITY_COLUMN = 'priceQuantity';
   private currencySymbol: string;
-  private unsubscribe = new Subject<void>();
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
@@ -72,7 +72,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
     private applicationSettingsApi: ApplicationSettingsApi,
-    private listManagementApi: ListManagementApi
+    private listManagementApi: ListManagementApi,
+    private destroyRef: DestroyRef
   ) {
     let region = this.applicationSettingsApi.region();
     let currency = this.getCurrencyBasedOnRegion(region);
@@ -263,7 +264,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.listManagementApi.loadCustomData(ids);
 
     return new Promise((resolve, reject) => {
-      this.listManagementApi.customData$.pipe(takeUntil(this.unsubscribe), filter((customData) => customData != null)).subscribe((customData) => {
+      this.listManagementApi.customData$.pipe(takeUntilDestroyed(this.destroyRef), filter((customData) => customData != null)).subscribe((customData) => {
 
         const contentListItemsMap = this.createMapOfCustomItems(customData);
 
@@ -289,9 +290,5 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       map.set(item.topazId, item);
     });
     return map;
-  }
-
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
   }
 }
