@@ -2,7 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as DistributionBoardActions from './distributionboard.actions';
 import { DistributionBoardEntity } from './distributionboard.models';
-import { ButtonStatus, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ButtonStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 export const DISTRIBUTIONBOARD_FEATURE_KEY = 'db';
 
