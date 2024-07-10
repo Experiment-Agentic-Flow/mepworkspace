@@ -4,7 +4,7 @@
 
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { concatMap, map } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
@@ -74,6 +74,28 @@ export class FamilyInformationEffects {
         this.familyInformationService
           .sendClosePopupAction()
           .pipe(map((data) => data && SendClosePopupActionSuccess({ response: data })))
+      )
+    );
+  });
+
+  saveServiceTypeAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SaveServiceType),
+      concatMap((action) =>
+        this.familyInformationService
+          .saveServiceType(action.serviceTypeToSave)
+          .pipe(map((data) => data && SaveServiceTypeSuccess({ response: data })))
+      )
+    );
+  });
+
+  deleteServiceTypeAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(DeleteServiceType),
+      concatMap((action) =>
+        this.familyInformationService
+          .deleteServiceType(action.serviceTypeToDelete)
+          .pipe(map((data) => data && DeleteServiceTypeSuccess({ response: data })))
       )
     );
   });

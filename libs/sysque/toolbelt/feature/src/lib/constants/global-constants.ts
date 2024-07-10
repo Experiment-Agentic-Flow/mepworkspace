@@ -242,6 +242,8 @@ export class GlobalConstants {
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
   public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
   public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
+  public static SAVE_SERVICE_TYPE = 'SaveServiceType';
+  public static DELETE_SERVICE_TYPE = 'DeleteServiceType';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
