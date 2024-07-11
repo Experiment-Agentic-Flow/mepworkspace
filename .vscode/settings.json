@@ -1,11 +1,28 @@
 {
   "terminal.integrated.scrollback": 100000000,
   "dotnet.defaultSolution": "disable",
-  "eslint.validate": [
-    "json"
-  ],
+  "eslint.validate": ["json"],
   "angular.enable-strict-mode-prompt": false,
-  "cSpell.words": [
-    "fittingentryid"
-  ]
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "cSpell.words": ["fittingentryid"]
 }
