@@ -7,6 +7,8 @@ import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selec
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EMPTY, of } from 'rxjs';
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
+import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExtendedDrawing } from '../../models/extended-drawing';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -145,7 +147,8 @@ describe('VersionDrawingsLinkComponent', () => {
       const arrowRight = '\u2B9E';      
       const selectedCurrentDrawing = <any>{id:'1234', name: '1234'};
       const newDrawingSelected = <any>{id:'5678', name: '5678', showLinkButton: false};
-      component.selectedDrawings = [selectedCurrentDrawing]; 
+      component.allCurrentDrawings = [selectedCurrentDrawing]; 
+      component.availableCurrentDrawings = [...component.allCurrentDrawings]; 
       component.availableNewDrawings = [newDrawingSelected];
       component.selectedCurrentDrawing = selectedCurrentDrawing
       component.selectedLinkedDrawings = [];
@@ -161,12 +164,69 @@ describe('VersionDrawingsLinkComponent', () => {
           showUnlinkButton: false 
         }]
       );
-      expect(component.selectedDrawings).toEqual([]);
+      expect(component.availableCurrentDrawings).toEqual([]);
       expect(component.availableNewDrawings).toEqual([]);
       expect(component.selectedCurrentDrawing).toBeNull();
       expect(component.drawingsSelectedQuantity).toEqual("1");
     });
+
+    it('should getDrawingByIndex', () => {
+      createComponent();
+      let drawings  = [
+        { id: '1' }, 
+        { id: '2' }, 
+        { id: '3' }, 
+      ] as Drawing[];
+
+      let drawing = component.getDrawingByIndex(drawings, 0);
+      expect(drawing.id).toBe('1');
+      
+      drawing = component.getDrawingByIndex(drawings, 5);
+      expect(drawing.id).toBe('3');
+
+      drawing = component.getDrawingByIndex([], 0);
+      expect(drawing).toBeNull();
+    });    
   });
+
+  describe('onUnlinkDrawingsClicked', () => {
+    it('should return the linked drawings to where they came from', () => {
+      createComponent();
+      let allCurrentDrawings  = [
+        { id: '1' }, 
+        { id: '2' }, 
+        { id: '3' }, 
+      ] as Drawing[];
+      let availableNewDrawings  = [
+        { id: '5', showLinkButton: false }, 
+        { id: '6', showLinkButton: false }, 
+        { id: '7', showLinkButton: false }, 
+      ] as ExtendedDrawing[];
+
+      let linkedDrawingItem: LinkedDrawingItem = {
+        currentDrawing: allCurrentDrawings[2],
+        newDrawing: availableNewDrawings[2],
+        drawingNamesTooltip: '',
+        showUnlinkButton: true
+      };
+
+      component.allCurrentDrawings = [...allCurrentDrawings];
+      component.availableNewDrawings = [availableNewDrawings[0], availableNewDrawings[1]];
+      component.selectedLinkedDrawings = [ linkedDrawingItem ];
+      component.availableCurrentDrawings = component.getAvailableCurrentDrawings();
+      component.drawingsSelectedQuantity = "1";
+      
+      component.onUnlinkDrawingsClicked(linkedDrawingItem);
+
+      expect(component.availableCurrentDrawings.length).toBe(3);
+      expect(component.availableCurrentDrawings[2].id).toBe('3');
+      expect(component.availableNewDrawings.length).toBe(3);
+      expect(component.availableNewDrawings[2].id).toBe('7');
+      expect(component.selectedLinkedDrawings.length).toBe(0);
+      expect(component.drawingsSelectedQuantity).toBe("0");
+    });
+  });
+
 
   describe('ngOnDestroy', () => {
     it('should unsubscribe from all subscriptions', () => {
