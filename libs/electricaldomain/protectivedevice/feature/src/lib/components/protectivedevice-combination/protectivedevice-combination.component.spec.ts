@@ -38,6 +38,16 @@ describe('ProtectivedeviceCombinationComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should ngOnInit -> handleNavigationAction', () => {
+    // Remark:
+    // The logic inside the handleNavigationAction method is thoroughly tested in the protectivedevice.facade.spec.ts file.
+    // This test is mainly created to call component.ngOnInit -> handleNavigationAction.
+
+    navigationService.action = NavigationServiceAction.NoAction;
+    component.ngOnInit()
+    expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
+  });
+
   it('should showPdc', () => {
     // Remark:
     // The logic inside the showPdc method is thoroughly tested in the protectivedevice.facade.spec.ts file.
