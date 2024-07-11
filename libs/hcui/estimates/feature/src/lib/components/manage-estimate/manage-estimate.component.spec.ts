@@ -410,6 +410,7 @@ describe('ManageEstimateComponent', () => {
     it('should show Labor Units control also for UK license', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
+      licenseApi.getFeatureFlagStatus = () => of(true);
 
       initComponent();
       component.isPopUpVisible = true;
