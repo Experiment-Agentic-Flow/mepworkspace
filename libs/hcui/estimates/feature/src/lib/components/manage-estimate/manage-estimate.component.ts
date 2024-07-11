@@ -288,7 +288,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.mapViewModelToFormFields();
     }
 
-    this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
+    if (this.isUkLicense && !this.featutreFlagMultipleLaborColumns) {
+      this.allowedLaborUnits = [];
+    } else {
+      this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
+    }
   }
 
   onShown() {
