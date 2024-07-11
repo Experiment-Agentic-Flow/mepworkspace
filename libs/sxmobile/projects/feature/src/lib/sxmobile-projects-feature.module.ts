@@ -9,17 +9,17 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxTooltipModule,
   DxSelectBoxModule,
   DxScrollViewModule,
 } from 'devextreme-angular';
-import { ProjectsComponent } from './containers/projects/projects.component';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { ProjectsComponent } from "./containers/projects/projects.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -45,8 +45,12 @@ export const projectRoutes: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
+    TranslocoDirective,
   ],
   declarations: [
+    ProjectsComponent,
+  ],
+  exports: [
     ProjectsComponent,
   ],
   providers: [
