@@ -170,7 +170,7 @@ describe('EstimateDataService', () => {
 
       expect(emissions[0]).toEqual({ id: 'estimate-id' });
       expect(req.request.method).toEqual('POST');
-      expect(req.request.url).toEqual('http://service/estimatedata/v2/estimate', null);
+      expect(req.request.url).toEqual('http://service/estimatedata/v2/estimate');
     });
 
     it('should make a httpClient POST request with "X-Application" in headers', () => {
@@ -208,7 +208,7 @@ describe('EstimateDataService', () => {
         null
       );
       expect(testRequest.request.method).toEqual('DELETE');
-      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/' + estimateId, null);
+      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/' + estimateId);
     });
 
     it('should return an observable that emits the result.', () => {
@@ -245,7 +245,7 @@ describe('EstimateDataService', () => {
         null
       );
       expect(testRequest.request.method).toEqual('DELETE');
-      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/' + estimateId, null);
+      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/' + estimateId);
       expect(testRequest.request.headers.get('X-Application')).toEqual(config.applicationId);
     });
   });
@@ -266,7 +266,7 @@ describe('EstimateDataService', () => {
         null
       );
       expect(testRequest.request.method).toEqual('DELETE');
-      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/project/' + projectId, null);
+      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate/project/' + projectId);
     });
 
     it('should return an observable that emits the result.', () => {
@@ -340,7 +340,7 @@ describe('EstimateDataService', () => {
 
       const testRequest = httpTestingController.expectOne('http://service/estimatedata' + '/estimate', null);
       expect(testRequest.request.method).toEqual('PUT');
-      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate', null);
+      expect(testRequest.request.url).toEqual('http://service/estimatedata' + '/estimate');
     });
 
     it('should return an observable that emits the result.', () => {

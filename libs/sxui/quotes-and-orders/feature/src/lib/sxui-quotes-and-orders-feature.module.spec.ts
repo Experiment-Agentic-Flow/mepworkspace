@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SxuiQuotesAndOrdersFeatureModule } from './sxui-quotes-and-orders-feature.module';
 
 describe('SxuiQuotesAndOrdersFeatureModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SxuiQuotesAndOrdersFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //
