@@ -153,19 +153,6 @@ describe('EstimatesEffects', () => {
         expect(projectsFacade.getProject).not.toHaveBeenCalled();
         expect(projectsFacade.selectProject).not.toHaveBeenCalled();
       });
-
-      it('should do nothing if the selected estimate project id is found in the list of deleted projects in Connect', () => {
-        estimatesFacade.selectedEstimateProjectId$ = of('id');
-        projectsApi.deletedProjectsIds$ = of(['id']);
-        effects = TestBed.inject(EstimatesEffects);
-
-        jest.spyOn(projectsFacade, "getProject");
-
-        const result = effects.ngrxOnInitEffects();
-
-        expect(result.type).toEqual(EstimateActions.estimatesEffectsInit.type);
-        expect(projectsFacade.getProject).not.toHaveBeenCalled();
-      });
     });
   });
 

@@ -99,7 +99,7 @@ describe('Estimates Reducer', () => {
 
       const newState = reducer(oldState, EstimateActions.estimatesEffectsInit());
 
-      expect(newState.isSpinnerVisible).toBeFalse();
+      expect(newState.isSpinnerVisible).toBe(false);
     });
   });
 
