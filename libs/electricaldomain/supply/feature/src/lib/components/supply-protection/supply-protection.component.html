@@ -1,0 +1,10 @@
+<div class="common-nav-content-area" style="width:100%">
+    <div class="common-item-content-area">
+        <div class="common-content-area" *ngIf="protections$ | async as protections">
+            <div *ngIf="showPdc(protections.ocpd, protections.rcd)">
+                <mep-electricaldomain-protection [ocpd]=protections.ocpd! [rcd]=protections.rcd!>
+                </mep-electricaldomain-protection>
+            </div>
+        </div>
+    </div>
+</div>

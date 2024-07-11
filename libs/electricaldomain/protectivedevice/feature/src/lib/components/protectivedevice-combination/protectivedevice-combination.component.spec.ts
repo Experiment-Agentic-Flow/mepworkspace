@@ -24,13 +24,13 @@ describe('ProtectivedeviceCombinationComponent', () => {
         })
       ],
       providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
-      provideMockStore(),
-        ProtectivedeviceSelectorNavigationService]
+      provideMockStore()]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProtectivedeviceCombinationComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+
     fixture.detectChanges();
   });
 
@@ -39,39 +39,19 @@ describe('ProtectivedeviceCombinationComponent', () => {
   });
 
   it('should showPdc', () => {
-    let showPdc = component.showPdc(undefined, undefined);
-    expect(showPdc).toBe(false);
+    // Remark:
+    // The logic inside the showPdc method is thoroughly tested in the protectivedevice.facade.spec.ts file.
+    // This test is mainly created to call component.showPdc.
 
-    showPdc = component.showPdc(null, undefined);
-    expect(showPdc).toBe(false);
-
-    let ocpd = {} as Ocpd;
-    // ocpd.isMandatory is undefined;
-    showPdc = component.showPdc(ocpd, undefined);
-    expect(showPdc).toBe(false);
-
-    ocpd.isMandatory = true;
-    // ocpd.protectiveDevice is undefined;
-    showPdc = component.showPdc(ocpd, undefined);
-    expect(showPdc).toBe(false);
-
-    ocpd.protectiveDevice = {} as ProtectiveDevice;
-    showPdc = component.showPdc(ocpd, undefined);
-    expect(showPdc).toBe(false);
-    
-    ocpd.protectiveDevice = {} as ProtectiveDevice;
+    let ocpd = {
+      isMandatory: true,
+      protectiveDevice: {} as ProtectiveDevice
+    } as Ocpd;
     let rcd = {} as ProtectiveDevice;
-    navigationService.action = NavigationServiceAction.Cancel;
-    showPdc = component.showPdc(ocpd, rcd);
-    expect(showPdc).toBe(true);
-
-    navigationService.action = NavigationServiceAction.Select;
-    navigationService.selectionDetailsRetrieved = false;
-    showPdc = component.showPdc(ocpd, rcd);
-    expect(showPdc).toBe(false);
 
     navigationService.selectionDetailsRetrieved = true;
-    showPdc = component.showPdc(ocpd, rcd);
+    let showPdc = component.showPdc(ocpd, rcd);
+    expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     expect(showPdc).toBe(true);
   });
 });
