@@ -3,7 +3,8 @@
     "createNewTypicals": "Create Typical",
     "create": "Create",
     "cancel": "Cancel",
-    "closeButtonTooltip": "Close"
+    "closeButtonTooltip": "Close",
+    "typicalsNameLabel": "Name"
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Work Breakdown and Quantity",

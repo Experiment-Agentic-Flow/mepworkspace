@@ -41,7 +41,7 @@ describe('ElectricalSettingsEffects', () => {
     electricalInfo.rotationAngle = '30';
     electricalInfo.tooltips = true;
     actions$ = of(GetElectricalSystemsInformation);
-    const spy = jest.spyOn(backendService, 'getElectricalSystemsInformation').mockReturnValue(of(electricalInfo));
+    const spy = jest.spyOn(backendService, 'getElectricalSystemsInformation').mockReturnValue(of({ result: electricalInfo }));
     effects.GetElectricalSystemsInformation$.subscribe((result) => {
       expect(result).toEqual(GetElectricalSystemsInformationSuccess({ electricalInformation: result.electricalInformation }));
       expect(spy).toHaveBeenCalledTimes(1);

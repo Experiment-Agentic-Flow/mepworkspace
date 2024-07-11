@@ -11,7 +11,7 @@ describe('AboutDialogFacade', () => {
     let facade: AboutDialogFacade;
     let messageHandler: DotNetRequestMessageService;
     messageHandler = {} as DotNetRequestMessageService;
-    messageHandler.sendRequest = jest.fn().mockReturnValue(of('response'));
+    messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of('response'));
   
     beforeEach(() => {
       TestBed.configureTestingModule({
@@ -32,14 +32,14 @@ describe('AboutDialogFacade', () => {
   });
 
   it('should request to close window', () => {
-    const selectSpy = jest.spyOn(messageHandler, 'sendRequest');
+    const selectSpy = jest.spyOn(messageHandler, 'sendRequestAsync');
     facade.closeWindow();
     expect(selectSpy).toHaveBeenCalled();
   });
 
   it('should request to get the user data', () => {
     const requestName = 'test';
-    const selectSpy = jest.spyOn(messageHandler, 'sendRequest');
+    const selectSpy = jest.spyOn(messageHandler, 'sendRequestAsync');
     facade.getUserData(requestName);
     expect(selectSpy).toHaveBeenCalled();
   });

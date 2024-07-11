@@ -1,20 +1,19 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BpmComponent } from './bpm.component';
 import { Title } from '@angular/platform-browser';
+import { BpmComponent } from './bpm.component';
 
 describe('BpmComponent', () => {
   let component: BpmComponent;
   let fixture: ComponentFixture<BpmComponent>;
   let titleService: Title;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ BpmComponent ]
-    })
-    .compileComponents();
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [BpmComponent],
+    }).compileComponents();
     fixture = TestBed.createComponent(BpmComponent);
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(BpmComponent);

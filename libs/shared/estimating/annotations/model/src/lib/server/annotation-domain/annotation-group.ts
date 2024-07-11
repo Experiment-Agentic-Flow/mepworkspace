@@ -16,7 +16,13 @@ export type AnnotationGroup<TAnnotation extends Annotation = Annotation> = {
  * A subset of the properties found on an AnnotationGroup that may also be attached to an UngroupedAnnotation.
  */
 export interface AnnotationGroupProps {
+  /**
+   * "Annotation Description" - can be set by the user
+   */
   customDescription?: string;
+  /**
+   * "Item Description" - corresponds to the description of the item that it's linked to
+   */
   description?: string;
   detailScaleMultiplier?: number;
   multiPageId?: string;
