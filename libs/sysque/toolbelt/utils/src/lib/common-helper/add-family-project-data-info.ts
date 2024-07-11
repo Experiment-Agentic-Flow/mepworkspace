@@ -25,6 +25,6 @@ export class AddFamilyProjectDataInfo {
     const result = this.addFamilyInformationFacade.getUpdatedProjectParameters() as any;
     item.parameters = result['updatedProjectParameters'];
     const editFamilyItem = this.addFamilyInformationFacade.getEditFamilyInformationItem() as IFamilyInformationItem;
-    item.pushParameters = editFamilyItem.pushParameters;
+    item.pushParameters = editFamilyItem?.pushParameters;
   }
 }

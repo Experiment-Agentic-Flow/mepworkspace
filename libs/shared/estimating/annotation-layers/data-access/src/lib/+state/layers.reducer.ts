@@ -112,7 +112,7 @@ const layersReducer = createReducer(
   on(LayersActions.loadLayerNodesSuccess, (state, action) => {
     const defaultLayerNodeLowercaseName = defaultLayerNode.nodeName.toLocaleLowerCase();
     const defaultLayerNodeIndex = action.layerNodes.findIndex(
-      (layer) => layer.nodeName.toLocaleLowerCase() === defaultLayerNodeLowercaseName
+      (layer) => layer?.nodeName?.toLocaleLowerCase() === defaultLayerNodeLowercaseName
     );
     const allLayerNodes =
       defaultLayerNodeIndex === -1 ? [defaultLayerNode, ...action.layerNodes] : [...action.layerNodes];

@@ -320,7 +320,7 @@ namespace sxui_e2e.Steps
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title, "digital");
       _orderHelper.SaveOrder();
-      _orderHelper.SendOrderNoConfirmation();
+      _orderHelper.SendOrderWithConfirmation();
     }
 
     [When(@"the user submits an order")]
@@ -328,7 +328,7 @@ namespace sxui_e2e.Steps
     {
       CreateProjectBomOrder(_scenarioContext.ScenarioInfo.Title);
       _orderHelper.SaveOrder();
-      _orderHelper.SendOrderNoConfirmation();
+      _orderHelper.SendOrderWithConfirmation();
     }
 
     private void CreateProjectBOMAndPrice(string type, BOMCreation bomCreation)

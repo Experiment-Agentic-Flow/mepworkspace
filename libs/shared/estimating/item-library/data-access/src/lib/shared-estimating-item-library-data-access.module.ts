@@ -1,12 +1,12 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StoreModule } from '@ngrx/store';
+import { NgModule } from '@angular/core';
+import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromImportItems from './+state/import-items.reducer';
+import { StoreModule } from '@ngrx/store';
+import { SignalREffects } from 'ngrx-signalr-core';
 import { ImportItemsEffects } from './+state/import-items.effects';
 import { ImportItemsFacade } from './+state/import-items.facade';
-import { SignalREffects } from 'ngrx-signalr-core';
-import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
+import * as fromImportItems from './+state/import-items.reducer';
 
 @NgModule({
   imports: [

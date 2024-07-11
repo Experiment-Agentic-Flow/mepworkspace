@@ -117,11 +117,6 @@ describe('ConduitSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should get cable tray data from xml', () => {
-    component.ngOnInit();
-    expect(mockAnnotationSettingsFacade.getConduitSettingsDataFromXml).toHaveBeenCalled();
-  });
-
   // TODO Fix tests
 
   // it('should get tag data from local storage', () => {

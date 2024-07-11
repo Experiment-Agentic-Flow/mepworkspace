@@ -9,8 +9,8 @@ import { SystemOptionsReturnCodes } from '../../../../../feature/src/lib/sysque-
 import { Observable } from 'rxjs';
 
 export interface IDeleteSystemCategoryFacade {
-  deleteSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes>;
-  deleteCategory(requestName: string, categoryName: string, systemName: string): CategoryOptionsReturnCodes;
+  removeSystem(nameOfRequest: string, systemName: string): Observable<SystemOptionsReturnCodes>;
+  deleteCategory(requestName: string, categoryName: string, systemName: string): Observable<CategoryOptionsReturnCodes>;
   closeWindow(): void;
   windowResize(height: number): void;
   updateSystemInfo(systemName: string): void;
