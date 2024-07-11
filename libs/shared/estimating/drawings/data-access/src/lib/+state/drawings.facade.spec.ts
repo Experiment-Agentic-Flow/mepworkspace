@@ -17,6 +17,7 @@ import { TrimbleConversionService } from '../services/trimble-conversion.service
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
+  CreateDrawingVersion,
   DeleteDrawing,
   DeleteDrawingOverlay,
   DeleteDrawings,
@@ -48,7 +49,6 @@ import {
   SetCurrentDrawingsSelection,
   SetDrawingsListFilterText,
   SortDrawings,
-  SwapDrawings,
   UpdateDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
@@ -578,16 +578,16 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('swapDrawings', () => {
-    it('should dispatch a swapDrawings action', () => {
+  describe('createDrawingVersion', () => {
+    it('should dispatch a createDrawingVersion action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.swapDrawings('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+      subject.createDrawingVersion('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SwapDrawings('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+        new CreateDrawingVersion('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
       );
     });
   });

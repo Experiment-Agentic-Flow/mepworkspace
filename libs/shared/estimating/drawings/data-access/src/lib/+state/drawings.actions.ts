@@ -47,9 +47,9 @@ export enum DrawingsActionTypes {
   UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
   UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
 
-  SwapDrawings = '[Drawings] Swap Drawings',
-  SwapDrawingsSuccess = '[Drawings] Swap Drawings Success',
-  SwapDrawingsError = '[Drawings] Swap Drawings Error',
+  CreateDrawingVersion = '[Drawings] Create Drawing Version',
+  CreateDrawingVersionSuccess = '[Drawings] Create Drawing Version Success',
+  CreateDrawingVersionError = '[Drawings] Create Drawing Version Error',
   EditDrawingName = '[Drawings] Edit Drawing Name',
   EditDrawingNameSuccess = '[Drawings] Edit Drawing Name Success',
   EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
@@ -330,22 +330,22 @@ export class EditDrawingVersionTextError implements Action {
   constructor(public drawingId: string, public oldVersionText: string) {}
 }
 
-export class SwapDrawings implements Action {
-  readonly type = DrawingsActionTypes.SwapDrawings;
+export class CreateDrawingVersion implements Action {
+  readonly type = DrawingsActionTypes.CreateDrawingVersion;
   constructor(
     public originalDrawingId: string,
     public revisedDrawingId: string,
-    public revisedDrawingMatrix: TransformMatrix,
+    public revisedDrawingMatrix: TransformMatrix
   ) {}
 }
 
-export class SwapDrawingsSuccess implements Action {
-  readonly type = DrawingsActionTypes.SwapDrawingsSuccess;
+export class CreateDrawingVersionSuccess implements Action {
+  readonly type = DrawingsActionTypes.CreateDrawingVersionSuccess;
   constructor() {}
 }
 
-export class SwapDrawingsError implements Action {
-  readonly type = DrawingsActionTypes.SwapDrawingsError;
+export class CreateDrawingVersionError implements Action {
+  readonly type = DrawingsActionTypes.CreateDrawingVersionError;
   constructor() {}
 }
 
@@ -638,15 +638,15 @@ export type DrawingsAction =
   | PreviousDrawingSuccess
   | SelectPreviouslySelectedDrawing
   | SelectNextSelectedDrawing
-  | SwapDrawings
-  | SwapDrawingsSuccess
-  | SwapDrawingsError
+  | CreateDrawingVersion
+  | CreateDrawingVersionSuccess
+  | CreateDrawingVersionError
   | EditDrawingName
   | EditDrawingNameSuccess
   | EditDrawingNameError
   | EditDrawingVersionText
   | EditDrawingVersionTextSuccess
-  | EditDrawingVersionTextError  
+  | EditDrawingVersionTextError
   | EditDrawingStatus
   | EditDrawingStatusSuccess
   | EditDrawingStatusError
@@ -734,9 +734,9 @@ export const fromDrawingsActions = {
   EditDrawingNameSuccess,
   EditDrawingNameError,
 
-  SwapDrawings,
-  SwapDrawingsSuccess,
-  SwapDrawingsError,
+  CreateDrawingVersion,
+  CreateDrawingVersionSuccess,
+  CreateDrawingVersionError,
 
   EditDrawingStatus,
   EditDrawingStatusSuccess,
