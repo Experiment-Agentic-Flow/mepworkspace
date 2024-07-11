@@ -85,6 +85,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isWorksharingSyncNecessary = false;
   public isDuplicateTypeNotFound = false;
   public isWorksharingSyncInProgress = false;
+  public isSelectionMismatchCodeChecking = false;
   private readonly closed$ = new Subject<void>();
 
   //#endregion
@@ -162,6 +163,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
     } 
     if (this.isDuplicateTypeNotFound) {
       return 'NoDuplicateType';
+    }
+    if(this.isSelectionMismatchCodeChecking){
+      return 'SelectionMismatchCodeChecking';
     }
   }
 
@@ -363,6 +367,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case 'ProcessingNoActiveDocument':
         this.processingService.setProcessingNoActiveDocument(false);
         break;
+      case 'SelectionMismatchCodeChecking':
+        this.processingService.setSelectionMismatchCodeChecking(false);
+        break;
     }
   }
 
@@ -499,6 +506,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoActiveDocument'));
 
+    this.processingService.selectionMismatchCodeChecking$
+    .pipe(takeUntil(this.closed$))
+    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchCodeChecking'));
+
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
       if (value) {
@@ -554,7 +565,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   private setPopupDialogTitleAndBody(
     value: boolean,
-    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary'
+    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'SelectionMismatchCodeChecking'
   ): void {
     let titleKey = '';
     let bodyKey = '';
@@ -581,12 +592,17 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'WorksharingSyncNecessaryBody';
           this.isWorksharingSyncNecessary = true;
           break;
+          case 'SelectionMismatchCodeChecking':
+            titleKey = 'SelectionMismatchCodeCheckingTitle';
+            bodyKey = 'SelectionMismatchCodeCheckingBody';
+            this.isSelectionMismatchCodeChecking=true;
       }
     } else {
       this.isProcessingNoAccess = false;
       this.isProcessingNoActiveDocument = false;
       this.isDuplicateTypeNotFound = false;
       this.isWorksharingSyncNecessary = false;
+      this.isSelectionMismatchCodeChecking=false;
     }
 
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';

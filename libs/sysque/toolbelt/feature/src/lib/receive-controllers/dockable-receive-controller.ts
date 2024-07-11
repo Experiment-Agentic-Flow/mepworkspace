@@ -99,4 +99,8 @@ export class DockableReceiveController {
   public ProcessingCableTrays(numberOfCableTrays: number): void {
     this.processingService.setProcessingCableTrays(numberOfCableTrays);
   }
+
+  public SelectionMismatchCodeChecking(): void{
+    this.processingService.setSelectionMismatchCodeChecking(true);
+  }
 }
