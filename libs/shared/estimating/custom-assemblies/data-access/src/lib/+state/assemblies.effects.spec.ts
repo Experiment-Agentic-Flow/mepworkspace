@@ -620,7 +620,7 @@ describe('AssembliesEffects', () => {
 
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of([]));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of({ items: [contentListItem], requestedCount: 1, missingCount: 1, itemCount: 1 }));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of( [contentListItem]));
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [assemblyItemToAdd] }) });
 
@@ -816,7 +816,7 @@ describe('AssembliesEffects', () => {
       } as ContentListItem;
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of({ items: [contentListItem], requestedCount: 1, missingCount: 1, itemCount: 1 }));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of( [contentListItem]));
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -902,7 +902,7 @@ describe('AssembliesEffects', () => {
       } as ContentListItem;
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of({ items: [contentListItem], requestedCount: 1, missingCount: 1, itemCount: 1 }));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -958,7 +958,7 @@ describe('AssembliesEffects', () => {
       } as AssemblyItemUi;
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of({ items: [], requestedCount: 0, missingCount: 0, itemCount: 0 }));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({

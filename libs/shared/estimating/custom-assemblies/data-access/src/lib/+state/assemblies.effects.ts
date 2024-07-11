@@ -281,12 +281,10 @@ export class AssembliesEffects {
         }
 
         const contentItemResponse = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
-          map((contentItemsResponse) => {
-            if (!contentItemsResponse || contentItemsResponse.itemCount === 0) {
-              return [];
-            }
+          map((contentItems) => {
+            if (contentItems.length === 0) { return []; }
             const modifiedItems = contentListManagerItems.map((item) => {
-              const matchingContentItem = contentItemsResponse.items.find((topazItem) => topazItem.id === item.sourceId);
+              const matchingContentItem = contentItems.find((contentItem) => contentItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
               if (!this.assemblyItemsEnhancements) {
                 assemblyItem.calculationBase = CalculationBaseType.Count;

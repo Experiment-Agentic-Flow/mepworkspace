@@ -3,6 +3,9 @@ import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/top
 import { MockService } from 'ng-mocks';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 import { ContentListManagerService } from '../services/content-list-manager.service';
+import { of } from 'rxjs';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -21,8 +24,12 @@ describe('CustomAssembliesApiService', () => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
     TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
       providers: [
-        CustomAssembliesApiService,
+        {
+          provider: CustomAssembliesApi, useExisting:
+            CustomAssembliesApiService
+        },
         {
           provide: DiscoverySearchService,
           useValue: discoverySearchService,
@@ -52,7 +59,35 @@ describe('CustomAssembliesApiService', () => {
   });
   describe('getContentListItemsDetails', () => {
     it('should call getItem from ContentListManagerService', () => {
-      jest.spyOn(contentListManagerService, 'getItemsByIds');
+      let item = {
+        id: "1", listId: "1", description: "test", source: "test",
+        sourceIdentifier: "1", itemProps: []
+      };
+      jest.spyOn(contentListManagerService, 'getItemsByIds').mockReturnValue(of({ items: [item], itemCount: 1, requestedCount: 1, missingCount: 1 }));
+
+      const subject = TestBed.inject(CustomAssembliesApi);
+      const itemIds = ['1'];
+      subject.getContentListItemsDetails(itemIds).subscribe(contentItems => {
+        expect(contentItems.length).toBe(1);
+        expect(contentItems[0]).toBe(item);
+      });
+      expect(contentListManagerService.getItemsByIds).toHaveBeenCalledWith(itemIds);
+    });
+
+    it('should call getItem from ContentListManagerService', () => {
+      jest.spyOn(contentListManagerService, 'getItemsByIds').mockReturnValue(of({ items: [], itemCount: 0, requestedCount: 0, missingCount: 0 }));
+
+      const subject = TestBed.inject(CustomAssembliesApiService);
+      const itemIds = ['1'];
+      subject.getContentListItemsDetails(itemIds).subscribe(contentItems => {
+        expect(contentItems.length).toBe(0);
+      });
+      expect(contentListManagerService.getItemsByIds).toHaveBeenCalledWith(itemIds);
+    });
+
+
+    it('should call getItem from ContentListManagerService', () => {
+      jest.spyOn(contentListManagerService, 'getItemsByIds').mockReturnValue(of({ items: [], itemCount: 0, requestedCount: 0, missingCount: 0 }));
 
       const subject = TestBed.inject(CustomAssembliesApiService);
       const itemIds = ['1'];

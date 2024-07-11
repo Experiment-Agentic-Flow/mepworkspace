@@ -3,8 +3,8 @@ import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/top
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { Observable, forkJoin, of } from 'rxjs';
+import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Observable, forkJoin, map, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 
@@ -25,8 +25,15 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
     return this.discoverySearchService.getMultipleItemsDetails(itemIds);
   }
 
-  getContentListItemsDetails(itemIds: string[]): Observable<ContentListItemsByIdsResponse> {
-    if (itemIds == null || itemIds.length == 0) return of({ items: [], requestedCount: 0, missingCount: 0, itemCount: 0 });
-    return this.contentListManagerService.getItemsByIds(itemIds);
+  getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[] > {
+    if (itemIds == null || itemIds.length == 0) return of([]);
+    this.contentListManagerService.getItemsByIds(itemIds).pipe(
+      map((contentListItemResponse:ContentListItemsByIdsResponse) => {
+        
+        if(!contentListItemResponse|| contentListItemResponse.itemCount === 0)
+         return [];
+
+        return contentListItemResponse.items;
+      }));
   }
 }
