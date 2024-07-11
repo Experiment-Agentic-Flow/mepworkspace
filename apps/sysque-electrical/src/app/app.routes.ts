@@ -31,6 +31,9 @@ import { FittingPrioritizationComponent } from 'libs/sysque/toolbelt/feature/src
 import { HandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information';
 import { LineGraphicsComponent } from 'libs/sysque/toolbelt/feature/src/lib/components/add-family-information/line-graphics';
 import { SysqueGaugeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge';
+import { CreateServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type';
+import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type';
+
 
 export const appRoutes: Route[] = [
   {
@@ -267,6 +270,24 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information'
       ).then((m) => m.HandAndMachineBendFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/create-service-type-dialog',
+    component: CreateServiceTypeComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type'
+      ).then((m) => m.CreateServiceTypeModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/delete-service-type-dialog',
+    component: DeleteServiceTypeComponent,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type'
+      ).then((m) => m.DeleteServiceTypeModule),
     canActivate: [AuthGuard],
   },
   {

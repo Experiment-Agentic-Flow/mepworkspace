@@ -2,6 +2,5 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { Observable } from 'rxjs';
 
 export abstract class TakeoffFavoritesFeatureStateServiceInterface {
-  abstract isFavoritesNewUXEnabled$: Observable<boolean>;
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 }

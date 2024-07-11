@@ -3,8 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
-  AllEstimatesResolverService,
-  DeletedProjectGuard,
+  AllEstimatesResolverService,  
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -264,12 +263,11 @@ const appRoutes: Routes = [
     path: 'mycontent/favorite-lists',
     component: FavoriteListsContainerComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: { skip: true },
-      featureFlagGuard: { name: 'TruEst_DEV_FavouritesNewUX', redirectTo: 'mycontent', useDefaultRedirect: false },
       menuType: menuType.home,
-      menuItemIds: ['menuNewFavorites', 'menuMycontent'],
+      menuItemIds: ['menuFavorites', 'menuMycontent'],
     },
   },
   {
@@ -340,7 +338,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     component: EstimateTakeoffComponent,
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -366,7 +364,7 @@ const appRoutes: Routes = [
     path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {

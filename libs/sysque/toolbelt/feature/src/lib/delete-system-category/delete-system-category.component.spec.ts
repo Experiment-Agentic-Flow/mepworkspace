@@ -29,7 +29,7 @@ describe('DeleteSystemCategoryComponent', () => {
   facade.getSystemState = jest.fn().mockReturnValue('test');
   facade.updateSystemInfo = jest.fn();
   facade.closeWindow = jest.fn().mockReturnValue(of(true));
-  facade.deleteSystem = jest.fn().mockReturnValue(of('test'));
+  facade.removeSystem = jest.fn().mockReturnValue(of('test'));
   facade.deleteCategory = jest.fn().mockReturnValue(CategoryOptionsReturnCodes.Success);
   facade.windowResize = jest.fn();
 
@@ -127,7 +127,7 @@ describe('DeleteSystemCategoryComponent', () => {
     const data = new DeleteSystemCategory();
     data.msgSystemCategorymName = 'systemName';
     component.data = data;
-    jest.spyOn(facade, 'deleteSystem');
+    jest.spyOn(facade, 'removeSystem');
     jest.spyOn(facade, 'updateSystemInfo');
     jest.spyOn(component, 'closeWindow');
 
@@ -135,7 +135,7 @@ describe('DeleteSystemCategoryComponent', () => {
     component.deleteSystemCategory();
 
     // Assert
-    expect(facade.deleteSystem).toHaveBeenCalledWith(
+    expect(facade.removeSystem).toHaveBeenCalledWith(
       GlobalConstants.DeleteSystemRequestName,
       component.data.msgSystemCategorymName
     );
@@ -156,7 +156,7 @@ describe('DeleteSystemCategoryComponent', () => {
     component.deleteSystemCategory();
 
     // Assert
-    expect(facade.deleteSystem).toHaveBeenCalledWith(
+    expect(facade.removeSystem).toHaveBeenCalledWith(
       GlobalConstants.DeleteSystemRequestName,
       component.data.msgSystemCategorymName
     );
@@ -173,7 +173,7 @@ describe('DeleteSystemCategoryComponent', () => {
     component.systemName = 'systemName';
     jest.spyOn(component, 'deleteCategory');
     jest.spyOn(component, 'closeWindow');
-    jest.spyOn(facade, 'deleteCategory').mockReturnValue(CategoryOptionsReturnCodes.Success);
+    jest.spyOn(facade, 'deleteCategory').mockReturnValue(of(CategoryOptionsReturnCodes.Success));
     jest.spyOn(facade, 'updateSystemInfo');
 
     //Act
@@ -194,7 +194,7 @@ describe('DeleteSystemCategoryComponent', () => {
     jest.spyOn(component, 'deleteCategory');
     jest.spyOn(component, 'showAlertMessage');
     jest.spyOn(facade, 'windowResize');
-    jest.spyOn(facade, 'deleteCategory').mockReturnValue(CategoryOptionsReturnCodes.CustomContent);
+    jest.spyOn(facade, 'deleteCategory').mockReturnValue(of(CategoryOptionsReturnCodes.CustomContent));
 
     //Act
     component.deleteSystemCategory();
@@ -218,7 +218,7 @@ describe('DeleteSystemCategoryComponent', () => {
     jest.spyOn(component, 'deleteCategory');
     jest.spyOn(component, 'showAlertMessage');
     jest.spyOn(facade, 'windowResize');
-    jest.spyOn(facade, 'deleteCategory').mockReturnValue(CategoryOptionsReturnCodes.Error);
+    jest.spyOn(facade, 'deleteCategory').mockReturnValue(of(CategoryOptionsReturnCodes.Error));
 
     //Act
     component.deleteSystemCategory();

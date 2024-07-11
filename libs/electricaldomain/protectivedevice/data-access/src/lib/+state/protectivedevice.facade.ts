@@ -16,6 +16,7 @@ export class ProtectivedeviceFacade {
   loaded$ = this.store.pipe(select(ProtectivedeviceSelectors.loaded));
   getFilteredResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getFilteredResponse));
   ocpd$ = this.store.pipe(select(ProtectivedeviceSelectors.ocpd));
+  rcd$ = this.store.pipe(select(ProtectivedeviceSelectors.rcd));
 
   getFiltered(getFilteredRequest: GetFilteredRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
