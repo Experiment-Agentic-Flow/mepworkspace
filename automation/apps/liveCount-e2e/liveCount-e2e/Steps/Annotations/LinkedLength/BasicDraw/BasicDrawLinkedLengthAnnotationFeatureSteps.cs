@@ -269,6 +269,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       };
 
       _expected3SegmentLengthData = _threeSegmentImperial;
+      _expectedAddToRun1SegmentLengthData = _oneAddToRunSegmentImperial;
       _expectedStyleData = _defaultStyleData;
       _expectedLayerData = _defaultStyleData;
       _expectedUserNameData = _defaultStyleData;
@@ -278,12 +279,20 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _expectedLineStyleData = _defaultStyleData;
       _expectedStrokeWidthData = _defaultStyleData;
       _expectedTransparencyData = _defaultStyleData;
-      _expectedAddToRun1SegmentLengthData = _oneAddToRunSegmentImperial;
+      
 
       if (_isMetric)
       {
         _expected3SegmentLengthData = _threeSegmentMetric;
         _expectedStyleData = _defaultStyleData;
+        _expectedLayerData = _defaultStyleData;
+        _expectedUserNameData = _defaultStyleData;
+        _expectedFillColorData = _defaultStyleData;
+        _expectedOutlineColorData = _defaultStyleData;
+        _expectedLineColorData = _defaultStyleData;
+        _expectedLineStyleData = _defaultStyleData;
+        _expectedStrokeWidthData = _defaultStyleData;
+        _expectedTransparencyData = _defaultStyleData;
       }
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();

@@ -15,7 +15,7 @@ Scenario: Draw length annotation by Add to Run using context menu
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 
 
-@addToRun @ignore
+@addToRun 
 Scenario: Draw length annotation by Add to Run using shortcut key
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
