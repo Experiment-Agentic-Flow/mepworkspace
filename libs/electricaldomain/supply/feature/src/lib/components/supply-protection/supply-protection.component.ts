@@ -9,8 +9,6 @@ import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { Observable, combineLatest } from 'rxjs';
 
-defineCustomElements();
-
 @Component({
   selector: 'mep-supply-protection',
   templateUrl: './supply-protection.component.html',
