@@ -163,7 +163,8 @@ export const reducer = createReducer(
   }),
   on(ProjectsActions.getFilesAndFoldersFailure, (state, action) => {
     if (
-      action.error?.error?.errorcode === 'PERMISSION_DENIED' &&
+      (action.error?.error?.errorcode === 'PERMISSION_DENIED' ||
+        action.error?.error?.errorcode === 'OBJECT_NOT_FOUND') &&
       !state.permissionDeniedProjectsIds.includes(state.selectedProjectId)
     ) {
       const permissionDeniedProjectsIds = [...state.permissionDeniedProjectsIds, state.selectedProjectId];
@@ -198,20 +199,19 @@ export const reducer = createReducer(
       filesAndFolders: [],
     };
   }),
-  on(ProjectsActions.getProjectFailure, (state, action) => {
-    const isProjectDeleted = action.errorMessage?.error.errorcode === 'PROJECT_DELETED';
-
-    let deletedProjectsIds = state.deletedProjectsIds;
-    if (isProjectDeleted) {
-      if (!state.deletedProjectsIds.includes(action.projectId)) {
-        deletedProjectsIds = [...state.deletedProjectsIds, action.projectId];
-      }
-    }
-    return {
-      ...state,
-      deletedProjectsIds: deletedProjectsIds,
-    };
-  }),
+  on(ProjectsActions.handleDeletedProject, (state, action) => ({
+    ...state,
+    selectedProjectId: action.projectId,
+    selectedProject: {
+      id: action.projectId,
+      name: undefined,
+      rootId: undefined,
+      access: 'NO_ACCESS' as 'FULL_ACCESS' | 'NO_ACCESS',
+    },
+    filesAndFolders: [],
+    projects: state.projects.filter((p) => p.id !== action.projectId),
+    deletedProjectsIds: [...state.deletedProjectsIds, action.projectId],
+  })),
   on(ProjectsActions.loadAddressSuccess, (state, { addressResponse }) => ({
     ...state,
     address: addressResponse,
