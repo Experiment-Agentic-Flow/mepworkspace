@@ -31,6 +31,9 @@ import {
   BeginConversionSuccess,
   ConvertDrawingError,
   ConvertDrawingSuccess,
+  CreateDrawingVersion,
+  CreateDrawingVersionError,
+  CreateDrawingVersionSuccess,
   DeleteDrawing,
   DeleteDrawingOverlay,
   DeleteDrawingOverlayError,
@@ -95,9 +98,6 @@ import {
   SaveLegendSuccess,
   SelectDrawing,
   SetCurrentDrawingsSelection,
-  SwapDrawings,
-  SwapDrawingsError,
-  SwapDrawingsSuccess,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateError,
   UpdateCustomerForDrawingsOfEstimateSuccess,
@@ -1222,22 +1222,22 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('swapDrawings$', () => {
-    it('should call swapDrawings and dispatch SwapDrawingsSuccess() and LoadDrawings() actions when service result is valid', () => {
+  describe('createDrawingVersion$', () => {
+    it('should call createDrawingVersion and dispatch CreateDrawingVersionSuccess() and LoadDrawings() actions when service result is valid', () => {
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       const swapDrawingsResult = [{ id: 'orig_123456' }, { id: 'rev_123456' }];
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(of(swapDrawingsResult));
+      const serviceSpy = spyOn(drawingsService, 'createDrawingVersion').and.returnValue(of(swapDrawingsResult));
 
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const mockLoadDrawingAction = new LoadDrawings('estimate-id');
 
       actions$ = hot('a', {
-        a: new SwapDrawings('orig_id', 'rev_id', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: new CreateDrawingVersion('orig_id', 'rev_id', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
       });
 
-      expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsSuccess() }));
+      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: new CreateDrawingVersionSuccess() }));
       expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', {
         a: 1,
         b: 2,
@@ -1250,15 +1250,17 @@ describe('DrawingsEffects', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(mockLoadDrawingAction);
     });
 
-    it('should call swapDrawings() method and dispatch swapDrawingsError when the service errors', () => {
+    it('should call createDrawingVersion() method and dispatch swapDrawingsError when the service errors', () => {
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      const serviceSpy = spyOn(drawingsService, 'swapDrawings').and.returnValue(throwError('swap drawing error'));
+      const serviceSpy = spyOn(drawingsService, 'createDrawingVersion').and.returnValue(
+        throwError('swap drawing error')
+      );
       actions$ = hot('a', {
-        a: new SwapDrawings('orig_id', 'rev_id', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: new CreateDrawingVersion('orig_id', 'rev_id', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
       });
 
-      expect(effects.swapDrawings$).toBeObservable(hot('a', { a: new SwapDrawingsError() }));
+      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: new CreateDrawingVersionError() }));
 
       expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', {
         a: 1,

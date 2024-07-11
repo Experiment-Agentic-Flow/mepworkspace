@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { NEVER, of } from 'rxjs';
 import {
@@ -29,24 +29,24 @@ import {
   CalibratedScaleSaved,
   ConvertDrawingError,
   ConvertDrawingSuccess,
+  CreateDrawingVersion,
+  CreateDrawingVersionError,
+  CreateDrawingVersionSuccess,
   DeleteDrawing,
   DeleteDrawingOverlay,
   DeleteDrawingOverlayError,
   DeleteDrawingOverlaySuccess,
+  DeleteDrawingSuccess,
   DeleteDrawings,
   DeleteDrawingsError,
   DeleteDrawingsSuccess,
-  DeleteDrawingSuccess,
   DrawingCreated,
   DrawingsActionTypes,
-  DrawingsLoaded,
   DrawingsLoadError,
+  DrawingsLoaded,
   EditDrawingName,
   EditDrawingNameError,
   EditDrawingNameSuccess,
-  EditDrawingVersionText,
-  EditDrawingVersionTextError,
-  EditDrawingVersionTextSuccess,
   EditDrawingOrder,
   EditDrawingOrderError,
   EditDrawingOrderSuccess,
@@ -59,6 +59,9 @@ import {
   EditDrawingStatus,
   EditDrawingStatusError,
   EditDrawingStatusSuccess,
+  EditDrawingVersionText,
+  EditDrawingVersionTextError,
+  EditDrawingVersionTextSuccess,
   EditMultipleDrawingsScale,
   EditMultipleDrawingsScaleError,
   EditMultipleDrawingsScaleSuccess,
@@ -72,6 +75,9 @@ import {
   LowPriorityRefreshDrawings,
   NextDrawing,
   NextDrawingSuccess,
+  OrchestrateCopyAnnotationsToNewDrawing,
+  OrchestrateCopyAnnotationsToNewDrawingError,
+  OrchestrateCopyAnnotationsToNewDrawingSuccess,
   PreviousDrawing,
   PreviousDrawingSuccess,
   RefreshDrawings,
@@ -95,18 +101,12 @@ import {
   SaveLegendError,
   SaveLegendSuccess,
   SetCurrentDrawingsSelection,
-  SwapDrawings,
-  SwapDrawingsError,
-  SwapDrawingsSuccess,
   UpdateCustomerForDrawingsOfEstimate,
   UpdateCustomerForDrawingsOfEstimateError,
   UpdateCustomerForDrawingsOfEstimateSuccess,
   UpdateDrawingOverlay,
   UpdateDrawingOverlayError,
   UpdateDrawingOverlaySuccess,
-  OrchestrateCopyAnnotationsToNewDrawing,
-  OrchestrateCopyAnnotationsToNewDrawingSuccess,
-  OrchestrateCopyAnnotationsToNewDrawingError,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 
@@ -265,7 +265,7 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawing>(DrawingsActionTypes.DeleteDrawing),
-      concatMap((action) => 
+      concatMap((action) =>
         this.drawingService.deleteDrawing(action.drawingId).pipe(map(() => new DeleteDrawingSuccess(action.drawingId)))
       ),
       catchError((err) => {
@@ -278,8 +278,10 @@ export class DrawingsEffects implements OnInitEffects {
   deleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
-      concatMap((action) => 
-        this.drawingService.deleteDrawings(action.drawingIds).pipe(map(() => new DeleteDrawingsSuccess(action.drawingIds)))
+      concatMap((action) =>
+        this.drawingService
+          .deleteDrawings(action.drawingIds)
+          .pipe(map(() => new DeleteDrawingsSuccess(action.drawingIds)))
       ),
       catchError((err) => {
         this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
@@ -288,15 +290,17 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  // Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after a delete.  But there are others listening for 
-  // for DeleteDrawingsSuccess and DeleteDrawingSuccess so contiue to to produce those.  
+  // Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after a delete.  But there are others listening for
+  // for DeleteDrawingsSuccess and DeleteDrawingSuccess so contiue to to produce those.
   loadAfterDeleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawingSuccess | DeleteDrawingsSuccess | DeleteDrawingsError>(DrawingsActionTypes.DeleteDrawingSuccess, DrawingsActionTypes.DeleteDrawingsSuccess, DrawingsActionTypes.DeleteDrawingsError),
+      ofType<DeleteDrawingSuccess | DeleteDrawingsSuccess | DeleteDrawingsError>(
+        DrawingsActionTypes.DeleteDrawingSuccess,
+        DrawingsActionTypes.DeleteDrawingsSuccess,
+        DrawingsActionTypes.DeleteDrawingsError
+      ),
       withLatestFrom(this.stateService.selectedEstimateId$),
-      map(([action, selectedEstimateId]) => 
-        new LoadDrawings(selectedEstimateId)
-      )
+      map(([action, selectedEstimateId]) => new LoadDrawings(selectedEstimateId))
     )
   );
 
@@ -322,7 +326,11 @@ export class DrawingsEffects implements OnInitEffects {
         return this.drawingService.updateDrawingVersionText(action.drawingId, action.newVersionText).pipe(
           mapTo(new EditDrawingVersionTextSuccess()),
           catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', { versionText: action.newVersionText }));
+            this.toastService.error(
+              this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', {
+                versionText: action.newVersionText,
+              })
+            );
             return of(new EditDrawingVersionTextError(action.drawingId, action.oldVersionText));
           })
         );
@@ -330,25 +338,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  swapDrawings$ = createEffect(() =>
+  createDrawingVersion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
+      ofType<CreateDrawingVersion>(DrawingsActionTypes.CreateDrawingVersion),
       withLatestFrom(this.stateService.selectedEstimateId$),
       concatMap(([action, selectedEstimateId]) => {
         return this.drawingService
-          .swapDrawings(
-            action.originalDrawingId,
-            action.revisedDrawingId,
-            action.revisedDrawingMatrix
-          )
+          .createDrawingVersion(action.originalDrawingId, action.revisedDrawingId, action.revisedDrawingMatrix)
           .pipe(
             map((data) => {
               this.store.dispatch(new LoadDrawings(selectedEstimateId));
-              return new SwapDrawingsSuccess();
+              return new CreateDrawingVersionSuccess();
             }),
             catchError((error) => {
               this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-              return of(new SwapDrawingsError());
+              return of(new CreateDrawingVersionError());
             })
           );
       })
@@ -375,14 +379,16 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType<OrchestrateCopyAnnotationsToNewDrawing>(DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawing),
       concatMap((action) => {
-        return this.drawingService.orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix).pipe(
-          map((returnString: string) => {
-            return new OrchestrateCopyAnnotationsToNewDrawingSuccess();
-          }),
-          catchError((_) => {
-            return of(new OrchestrateCopyAnnotationsToNewDrawingError());
-          })
-        );
+        return this.drawingService
+          .orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix)
+          .pipe(
+            map((returnString: string) => {
+              return new OrchestrateCopyAnnotationsToNewDrawingSuccess();
+            }),
+            catchError((_) => {
+              return of(new OrchestrateCopyAnnotationsToNewDrawingError());
+            })
+          );
       })
     )
   );
