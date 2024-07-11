@@ -47,11 +47,10 @@ namespace liveCount_e2e.Steps.Models
       _waitHelper = waitHelper;
     }
 
-    [Given(@"created a Job within a newly created Project and uploaded a model file to the Document Manager")]
-    public void GivenCreatedAJobWithinANewlyCreatedProjectAndUploadedAModelFileToTheDocumentManager()
+    [Given(@"Created a job within an existing project")]
+    public void GivenCreatedAJobWithinAnExistingProject()
     {
-      //_projectHelper.DeleteAllProjects();
-      _modelsSetupHelper.CreateJobWithinAProjectAndUploadAModelToTheDocumentManager(_modelFiles.RevitBasicSampleProject);
+      _modelsSetupHelper.EnsureProjectAndCreateJob();
     }
 
     [Then(@"the model is added to the Job")]
@@ -66,8 +65,8 @@ namespace liveCount_e2e.Steps.Models
       Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
     }
 
-    [When(@"selects a model file, chooses the Item Types, Properties and clicks the Continue button in the Add Model dialog")]
-    public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesAndClicksTheContinueButtonInTheAddModelDialog()
+    [When(@"selects a model file, chooses the Item Types, Properties, Map Quantities, TOI Builder and clicks the Continue button in the Add Model dialog")]
+    public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
       // Selects the model file from the Document Manager
       _waitHelper.PowerNap("medium");
@@ -87,10 +86,13 @@ namespace liveCount_e2e.Steps.Models
 
       // Clicks the Continue button after selecting the item types
       _modelsPage.ClickAddModelContinueButton();
-      _waitHelper.PowerNap("large");
 
       // Selects the properties
       _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.modelProperties);
+      _modelsPage.ClickAddModelContinueButton();
+
+      // Map Quantities
+      _waitHelper.PowerNap("xlarge");
 
       //_toastsPage.WaitForVisibilityOfToastMessage();
     }
@@ -98,8 +100,7 @@ namespace liveCount_e2e.Steps.Models
     [When(@"the estimator opens the recently created Job, and clicks the Add Model button in the Models page")]
     public void WhenTheEstimatorOpensTheRecentlyCreatedJobAndClicksTheAddModelButtonInTheModelsPage()
     {
-      // Navigate to Jobs page and open the first job
-      _webDriverManager.WebDriver.Navigate().Back();
+      // Open the first job
       _jobsPage.DoubleClickFirstJobDisplayed();
 
       // Navigate to Models page and click the Add Models button

@@ -75,7 +75,7 @@
       "estimateNamePlaceholder": "Entrer un nom",
       "estimateIdPlaceholder": "Saisir l'identifiant de l'emploi",
       "grid": {
-        "noDataText": "Il n'y a pas d'emploi ! Cliquez sur \"Créer un emploi\" pour créer un emploi.",
+        "noDataText": "Il n'y a pas de travail ! Cliquez sur \"Créer un travail\" pour créer un travail.",
         "name": "Nom",
         "estimateId": "ID du travail",
         "status": "Statut",

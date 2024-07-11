@@ -1,4 +1,4 @@
-import { DeviceDataId, Ocpd, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, DeviceUseCase, Ocpd, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -92,6 +92,9 @@ export interface DeviceData {
 
   // The ratings that are available for this protective device.  
   ratings: Array<number> | null;
+
+  // Specifies whether the device has RCD.
+  hasRcd: boolean | null;
 }
 
 // The options based on the filtered devices.
@@ -125,7 +128,8 @@ export enum PdSelectorAction {
   ModifyFamilyFilter,
   ModifyTypeFilter,
   ModifyProtectionFilter,
-  ModifyCategoryFilter
+  ModifyCategoryFilter,
+  ClearFilters
 }
 
 // Request body that contains the information used for getting the device combination data.
@@ -147,6 +151,9 @@ export interface GetCombinationRequest {
 export interface GetCombinationResponse {
   // The OCPD data.
   ocpd: Ocpd | null;
+
+  // The RCD data.
+  rcd: ProtectiveDevice | null;
 }
 
 // Request body that contains the information used for getting the device data.
@@ -156,34 +163,4 @@ export interface GetDeviceRequest {
 
   // Id.
   id: DeviceDataId;
-}
-
-// A use case for the device being selected, this is used to pre-restrict the devices.
-export interface DeviceUseCase{
-  // The voltage level.
-  voltageLevel: VoltageLevel | null;
-
-  // The type of device.
-  deviceType: DeviceType | null;
-}
-
-// The type of device
-export enum DeviceType {
-  // An overcurrent protective device.
-  Ocpd,
-
-  // A residual current device.
-  Rcd,
-
-  // An arc fault detection device.
-  Afdd
-}
-
-// The voltage level.
-export enum VoltageLevel{
-  // The device is for low voltage
-  LowVoltage,
-
-  // The device is for high voltage
-  HighVoltage
 }

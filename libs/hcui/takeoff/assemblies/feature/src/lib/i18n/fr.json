@@ -13,7 +13,7 @@
     "noItems": "Aucun article d'assemblage trouvé",
     "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
-    "deleteButtonTooltip": "Supprimer",
+    "deleteButtonTooltip": "Supprimer le article",
     "addAssemblyItem": "Ajouter un article d'assemblage",
     "gridColumnCaptions": {
       "description": "Description",
