@@ -9,7 +9,6 @@ import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import cloneDeep from 'lodash/cloneDeep';
 import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { getCurrencySymbol } from '@angular/common';
 
 @Component({
@@ -54,7 +53,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
-    const currency = this.getCurrencyBasedOnRegion(this.applicationSettingsApi.region());
+    const currency = this.applicationSettingsApi.getCurrencyBasedOnRegion();
     this.gridOptions.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
 
     this.gridDataSource = new DataSource(
@@ -214,15 +213,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
       this.componentBusy.emit(isBusy);
-    }
-  }
-
-  private getCurrencyBasedOnRegion(region): Currency {
-    switch (region) {
-      case 'UK':
-        return Currency.GBP;
-      default:
-        return Currency.USD;
     }
   }
 }

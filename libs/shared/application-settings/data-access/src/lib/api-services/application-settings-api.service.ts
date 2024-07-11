@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 /**
  * `ApplicationSettingsApiService`
@@ -14,6 +15,15 @@ import { ApplicationSettingsFacade } from '../+state/application-settings/applic
 })
 export class ApplicationSettingsApiService implements ApplicationSettingsApi {
   region = this.applicationSettingsFacade.region;
+
+  getCurrencyBasedOnRegion(): Currency {
+    switch (this.region()) {
+      case 'UK':
+        return Currency.GBP;
+      default:
+        return Currency.USD;
+    }
+  }
 
   constructor(private applicationSettingsFacade: ApplicationSettingsFacade) { }
 }
