@@ -22,6 +22,7 @@
         "assets": [
           "apps/sxmobile/src/favicon.ico",
           "apps/sxmobile/src/assets",
+          "apps/sxmobile/src/manifest.json",
           "apps/sxmobile/src/index",
           {
             "glob": "**/*",
@@ -71,7 +72,9 @@
         "buildOptimizer": false,
         "sourceMap": true,
         "optimization": false,
-        "namedChunks": true
+        "namedChunks": true,
+        "serviceWorker": true,
+        "ngswConfigPath": "apps/sxmobile/src/ngsw-config.json"
       },
       "configurations": {
         "dev": {
@@ -183,14 +186,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/sxmobile/src/test.ts",
-        "polyfills": "apps/sxmobile/src/polyfills.ts",
-        "tsConfig": "apps/sxmobile/tsconfig.spec.json",
-        "karmaConfig": "apps/sxmobile/karma.conf.js",
-        "styles": [],
-        "scripts": [],
+        "jestConfig": "apps/sxmobile/jest.config.ts",
+        "tsConfig": "apps/sxmobile/tsconfig.app.json",
         "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxmobile/src/assets"]
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile"]

@@ -7,15 +7,17 @@ import {
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { CustomerResolverService, MepCustomerComponent } from "@hcworkspace/shared/platform/mep-license/feature";
-import { AppComponent } from "./app.component";
 import { LogoutComponent } from "@hcworkspace/shared-platform-mep-authenticate-feature";
 import { TopBarElements } from "@hcworkspace/shared/application/navigation/model";
+import { menuType } from "./menu/menu-type";
+import { projectRoutes } from "./components/projects/sxmobile-projects-feature.module";
+import { AccessGuard } from "@hcworkspace/shared/application/guard/data-access";
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
   { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
   { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: '', component: AppComponent, canActivate: [MepAuthenticateGuard] },
+  { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
     path: 'logout',
     component: LogoutComponent,
@@ -29,10 +31,86 @@ const routes: Routes = [
     },
   },
   {
+    path: 'eula',
+    loadChildren: () =>
+      import('@hcworkspace/shared/platform/terms-of-service/feature').then((m) => m.SharedTermsOfServiceFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
     path: 'customers',
-    canActivate: [],
+    canActivate: [MepAuthenticateGuard],
     component: MepCustomerComponent,
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
     resolve: { CustomerResolverService },
+  },
+  {
+    path: 'region',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'companysettings',
+    canActivate: [MepAuthenticateGuard],
+    loadChildren: () =>
+      import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: false,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'apiError',
+    loadChildren: () =>
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
+    data: {
+      topBarElements: {
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: true,
+        isGainsightHidden: true,
+        isUserSettingsHidden: false,
+      } as TopBarElements,
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'projects',
+    children: [...projectRoutes],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
+    data: {
+      menuType: menuType.home,
+      menuItemIds: ['menuProjects'],
+    },
   },
 ];
 

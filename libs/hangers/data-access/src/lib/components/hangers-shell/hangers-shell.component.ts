@@ -17,7 +17,7 @@ export class HangersShellComponent implements OnInit {
 
   // Send OnResizeCommand to the client side, in order to be able to resize the
   // entire window, without changing the client source code
-  ngAfterViewInit() {
-    this.messageHandler.sendRequest('OnResizeCommand', [window.screen.width, window.screen.height]);
+  async ngAfterViewInit() {
+    await this.messageHandler.sendRequestAsync('OnResizeCommand', [window.screen.width, window.screen.height]);
   }
 }

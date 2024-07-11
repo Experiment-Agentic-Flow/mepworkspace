@@ -13,6 +13,7 @@ import {
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { EMPTY, of } from 'rxjs';
+import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -36,6 +37,7 @@ describe('ImportItemsComponent', () => {
         MockModule(DxFileUploaderModule),
         MockModule(DxProgressBarModule),
         MockModule(DxTooltipModule),
+        MockModule(AngularSvgIconModule),
       ],
       declarations: [ImportItemsComponent],
       providers: [{ provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub }],
@@ -48,6 +50,9 @@ describe('ImportItemsComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
+
+  const queryProgressBar = () =>
+    fixture.debugElement.query(By.directive(DxProgressBarComponent)).injector.get(DxProgressBarComponent);
 
   it('should create', () => {
     initComponent();
@@ -183,42 +188,52 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('Uploading File Area', () => {
-    it('should show message for uploading the file step', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
-        id: '1',
-        file: new File([''], 'test.json'),
-        progressValue: 0,
-        estimatedTimeRemaining: undefined,
-        uploadStartTime: new Date().getTime(),
-        importStatus: ImportItemsStatus.awaitingFileUpload,
+    [undefined, ImportItemsStatus.awaitingFileUpload, ImportItemsStatus.fileUploadCompleted].forEach((importStatus) => {
+      it(`should show message for uploading the file step for import status: ${importStatus}`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 0,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+          importStatus: importStatus,
+          hasError: false,
+        });
+        importItemsFacade.importStatus$ = of(importStatus);
+
+        initComponent();
+
+        const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
+          .nativeElement as HTMLDivElement;
+        expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageUploading ');
       });
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingFileUpload);
-
-      initComponent();
-
-      const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
-        .nativeElement as HTMLDivElement;
-      expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageUploading ');
     });
 
-    it('should show message for processing the file step', () => {
-      const importItemsFacade = TestBed.inject(ImportItemsFacade);
-      importItemsFacade.selectedFile$ = of({
-        id: '1',
-        file: new File([''], 'test.json'),
-        progressValue: 0,
-        estimatedTimeRemaining: undefined,
-        uploadStartTime: new Date().getTime(),
-        importStatus: ImportItemsStatus.fileUploadCompleted,
+    [
+      ImportItemsStatus.fileExtractionInProgress,
+      ImportItemsStatus.collectionExtracted,
+      ImportItemsStatus.fileExtractionFailed,
+    ].forEach((importStatus) => {
+      it(`should show message for processing the file step for import status: ${importStatus}`, () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          id: '1',
+          file: new File([''], 'test.json'),
+          progressValue: 0,
+          estimatedTimeRemaining: undefined,
+          uploadStartTime: new Date().getTime(),
+          importStatus: importStatus,
+          hasError: false,
+        });
+        importItemsFacade.importStatus$ = of(importStatus);
+
+        initComponent();
+
+        const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
+          .nativeElement as HTMLDivElement;
+        expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageProcessing ');
       });
-      importItemsFacade.importStatus$ = of(ImportItemsStatus.fileUploadCompleted);
-
-      initComponent();
-
-      const message = fixture.debugElement.query(By.css('.uploading-file-area .message'))
-        .nativeElement as HTMLDivElement;
-      expect(message.innerHTML).toEqual(' itemLibrary.importItems.uploadingFile.messageProcessing ');
     });
 
     it('should show progress bar when file is uploading', () => {
@@ -230,6 +245,7 @@ describe('ImportItemsComponent', () => {
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
+        hasError: false,
       });
 
       initComponent();
@@ -248,6 +264,7 @@ describe('ImportItemsComponent', () => {
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
+        hasError: false,
       });
 
       initComponent();
@@ -265,6 +282,7 @@ describe('ImportItemsComponent', () => {
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
+        hasError: false,
       };
       const importItemsFacade = TestBed.inject(ImportItemsFacade);
       importItemsFacade.selectedFile$ = of(selectedFile);
@@ -290,13 +308,12 @@ describe('ImportItemsComponent', () => {
           estimatedTimeRemaining: undefined,
           uploadStartTime: new Date().getTime(),
           importStatus: undefined,
+          hasError: false,
         });
 
         initComponent();
 
-        progressBarComponent = fixture.debugElement
-          .query(By.directive(DxProgressBarComponent))
-          .injector.get(DxProgressBarComponent);
+        progressBarComponent = queryProgressBar();
       });
 
       it('should set min value to 0', () => {
@@ -334,6 +351,7 @@ describe('ImportItemsComponent', () => {
         estimatedTimeRemaining: 1,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
+        hasError: false,
       });
 
       initComponent();
@@ -359,6 +377,7 @@ describe('ImportItemsComponent', () => {
         estimatedTimeRemaining: 200,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
+        hasError: false,
       });
 
       initComponent();
@@ -384,6 +403,147 @@ describe('ImportItemsComponent', () => {
       cancelImportButton.click();
 
       expect(component.popupClosed.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('Error During Import', () => {
+    const queryProgressBar = () =>
+      fixture.debugElement.query(By.directive(DxProgressBarComponent)).injector.get(DxProgressBarComponent);
+
+    describe('Progress Bar', () => {
+      it('should mark the progress bar as invalid when an error has occured', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          file: {},
+          hasError: true,
+        } as any);
+
+        initComponent();
+        const progressBarComponent = queryProgressBar();
+
+        expect(progressBarComponent.isValid).toBeFalsy();
+      });
+
+      it('should NOT mark the progress bar as invalid when an error has not occured', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          file: {},
+          hasError: false,
+        } as any);
+
+        initComponent();
+        const progressBarComponent = queryProgressBar();
+
+        expect(progressBarComponent.isValid).toBeTruthy();
+      });
+    });
+
+    describe('Error information', () => {
+      it('should show an error icon when an error has occured', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+
+        initComponent();
+        const errorIcon = fixture.debugElement.query(By.directive(SvgIconComponent)).injector.get(SvgIconComponent);
+
+        expect(errorIcon.src).toEqual('/assets/estimation/images/info-outlined.svg');
+      });
+
+      it('should show an upload error message when an error occurs during upload', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+
+        initComponent();
+
+        const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
+          .nativeElement as HTMLDivElement;
+
+        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorUploading');
+      });
+
+      it('should show an processing error message when an error occurs during processing', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {}, hasError: true } as any);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.collectionExtracted);
+        initComponent();
+
+        const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
+          .nativeElement as HTMLDivElement;
+
+        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorProcessing');
+      });
+
+      it('should NOT show an error icon and message when there is no error', () => {
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({
+          file: {},
+          hasError: false,
+        } as any);
+
+        initComponent();
+
+        const errorIcon = fixture.debugElement.query(By.directive(SvgIconComponent));
+        const errorText = fixture.debugElement.query(By.css(`[data-test-text='errorText']`));
+
+        expect(errorIcon).toBeNull();
+        expect(errorText).toBeNull();
+      });
+    });
+
+    describe('Retry Import', () => {
+      const queryRetryButton = () => fixture.debugElement.query(By.css(`[data-test-button='retryImport']`));
+      const generateSelectedFile = (hasError) => {
+        return {
+          file: {},
+          hasError: hasError,
+        } as any;
+      };
+      it('should show the retry button when an error occurs during the upload stage', () => {
+        const selectedFile = generateSelectedFile(true);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        initComponent();
+
+        const retryImportButton = queryRetryButton();
+
+        expect(retryImportButton).not.toBeNull();
+      });
+
+      it('should NOT show the retry button when no errors have occured', () => {
+        const selectedFile = generateSelectedFile(false);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        initComponent();
+
+        const retryImportButton = queryRetryButton();
+
+        expect(retryImportButton).toBeNull();
+      });
+
+      it('should NOT show the retry button when an error has occured during file processing', () => {
+        const selectedFile = generateSelectedFile(false);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.collectionExtracted);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        initComponent();
+
+        const retryImportButton = queryRetryButton();
+
+        expect(retryImportButton).toBeNull();
+      });
+
+      it('should action the import to be retried when the retry button is clicked', () => {
+        const selectedFile = generateSelectedFile(true);
+        const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of(selectedFile);
+        jest.spyOn(importItemsFacade, 'retryImport');
+        initComponent();
+
+        const retryImportButton = queryRetryButton().nativeElement as HTMLButtonElement;
+        retryImportButton.click();
+
+        expect(importItemsFacade.retryImport).toHaveBeenCalled();
+      });
     });
   });
 });
