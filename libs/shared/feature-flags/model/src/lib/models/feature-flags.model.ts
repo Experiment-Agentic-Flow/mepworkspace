@@ -54,7 +54,7 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
-  
+
 }
 
 export class FeatureToggleData implements IFeatureToggle {
