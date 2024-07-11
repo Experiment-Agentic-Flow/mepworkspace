@@ -407,7 +407,7 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Labor Units', () => {
-    it('should not show Labor Units control for UK license', () => {
+    it('should show Labor Units control also for UK license', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
 
@@ -424,7 +424,7 @@ describe('ManageEstimateComponent', () => {
       const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
       const content: any = popupInstance.instance.content();
       const element = content.querySelector('#laborUnits');
-      expect(element).toBeNull();
+      expect(element).not.toBeNull();
     });
 
     it('should show Labor Units control for US license', () => {
