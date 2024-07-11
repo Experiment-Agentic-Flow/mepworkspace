@@ -37,15 +37,15 @@ describe('ItemLibraryContainerComponent', () => {
     );
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
-      getColumns(): any {
+      getColumns(isMultipleLaborEnabled): any {
+        if(isMultipleLaborEnabled){
+          return [
+            { caption: 'labor1', dataField: 'labor1' },
+            { caption: 'labor2', dataField: 'labor2' },
+            { caption: 'labor3', dataField: 'labor3' }
+          ];
+        }
         return [{ caption: 'caption', dataField: 'dataField' }];
-      },
-      getMultiLaborColumns(): any {
-        return [
-          { caption: 'labor1', dataField: 'labor1' },
-          { caption: 'labor2', dataField: 'labor2' },
-          { caption: 'labor3', dataField: 'labor3' }
-        ];
       },
     });
 
