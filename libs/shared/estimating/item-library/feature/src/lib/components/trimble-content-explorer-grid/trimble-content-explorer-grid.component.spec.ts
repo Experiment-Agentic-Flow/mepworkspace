@@ -12,6 +12,7 @@ import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/tr
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { signal } from '@angular/core';
 import { Region } from '@hcworkspace/shared/application-settings/model';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -29,8 +30,11 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
-    applicationSettingsApi = MockService(ApplicationSettingsApi);
-    applicationSettingsApi.region = signal('US' as Region);
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      getCurrencyBasedOnRegion() {
+        return Currency.USD
+      }
+    });
 
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
@@ -518,28 +522,5 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
-    [
-      { region: "UK", expected: '£' },
-      { region: "US", expected: '$' },
-      { region: 'CA', expected: '$' },
-    ].forEach((testCase) => {
-      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, fakeAsync(() => {
-
-        applicationSettingsApi.region = signal(testCase.region as Region);
-
-        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-        const component = fixture.componentInstance;
-
-        component.config = {
-          gridOptions: createGridOptions({
-            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-          }),
-        };
-
-        fixture.detectChanges();
-        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
-
-      }))
-    });
   });
 });

@@ -37,7 +37,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { getCurrencySymbol } from '@angular/common';
 
 @Component({
@@ -156,7 +155,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
-    const currency = this.getCurrencyBasedOnRegion(this.applicationSettingsApi.region());
+    const currency = this.applicationSettingsApi.getCurrencyBasedOnRegion();
     this.gridOptions.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
 
     this.gridOptions.onSelectionChanged = (e) => {
@@ -307,15 +306,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     });
 
     return canDeactivate$;
-  }
-
-  private getCurrencyBasedOnRegion(region): Currency {
-    switch (region) {
-      case 'UK':
-        return Currency.GBP;
-      default:
-        return Currency.USD;
-    }
   }
 
   ngOnDestroy(): void {
