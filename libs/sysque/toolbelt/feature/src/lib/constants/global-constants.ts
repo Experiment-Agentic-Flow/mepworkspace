@@ -832,6 +832,11 @@ export class GlobalConstants {
   public static ProcessingCableTrays = 'cable tray(s)';
 
   //#endregion
+
+  //#region CodeChecking alerts
+
+  public static SelectionMismatchCodeCheckingTitle = 'Selection Mismatch';
+  public static SelectionMismatchCodeCheckingBody = 'Selection has CableTrays...Please Select Conduits and Try Again.';
 }
 
 // map between routing and the dialog name

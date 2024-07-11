@@ -161,7 +161,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
       GlobalConstants.APPLY_EQUIPMENT_DETAILS,
       GlobalConstants.APPLY_SYSTEM_DATA,
-      GlobalConstants.UPDATE_EXTENDED_DATA
+      GlobalConstants.APPLY_NOMINAL_SIZE
     ];
     const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
