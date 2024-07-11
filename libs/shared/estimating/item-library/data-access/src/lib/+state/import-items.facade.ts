@@ -19,6 +19,10 @@ export class ImportItemsFacade {
     this.store.dispatch(ImportItemsActions.fileImportCancelled());
   }
 
+  retryImport() {
+    this.store.dispatch(ImportItemsActions.retryImport());
+  }
+
   startImport(file: File) {
     this.store.dispatch(ImportItemsActions.startImport({ file }));
   }
