@@ -165,11 +165,28 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
 
       _expected3SegmentLengthData = _threeSegmentImperial;
       _expectedStyleData = _customStyleData;
+      _expectedLayerData = _customStyleData;
+      _expectedUserNameData = _customStyleData;
+      _expectedFillColorData = _customStyleData;
+      _expectedOutlineColorData = _customStyleData;
+      _expectedLineColorData = _customStyleData;
+      _expectedLineStyleData = _customStyleData;
+      _expectedStrokeWidthData = _customStyleData;
+      _expectedTransparencyData = _customStyleData;
+
 
       if (_isMetric)
       {
         _expected3SegmentLengthData = _threeSegmentMetric;
         _expectedStyleData = _customStyleData;
+        _expectedLayerData = _customStyleData;
+        _expectedUserNameData = _customStyleData;
+        _expectedFillColorData = _customStyleData;
+        _expectedOutlineColorData = _customStyleData;
+        _expectedLineColorData = _customStyleData;
+        _expectedLineStyleData = _customStyleData;
+        _expectedStrokeWidthData = _customStyleData;
+        _expectedTransparencyData = _customStyleData;
       }
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
@@ -201,6 +218,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       {
         _expected3SegmentLengthData = _threeSegmentMetric;
         _expectedStyleData = _defaultStyleData;
+        _expectedLayerData = _defaultStyleData;
+        _expectedUserNameData = _defaultStyleData;
+        _expectedFillColorData = _defaultStyleData;
+        _expectedOutlineColorData = _defaultStyleData;
+        _expectedLineColorData = _defaultStyleData;
+        _expectedLineStyleData = _defaultStyleData;
+        _expectedStrokeWidthData = _defaultStyleData;
+        _expectedTransparencyData = _defaultStyleData;
       }
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords);
