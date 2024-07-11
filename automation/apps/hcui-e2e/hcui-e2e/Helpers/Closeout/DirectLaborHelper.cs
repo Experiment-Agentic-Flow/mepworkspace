@@ -24,6 +24,7 @@ namespace hcui_e2e.Helpers.Closeout
     {
       _waitHelper.PowerNap("large");
       _directLaborPage.WaitUntilDirectLaborContentIsVisible();
+      _waitHelper.PowerNap("medium");
       _directLaborPage.EnterCost(averageCrewRateData.Cost);
       _directLaborPage.EnterBurden(averageCrewRateData.Burden);
       _directLaborPage.EnterFringe(averageCrewRateData.Fringe);
