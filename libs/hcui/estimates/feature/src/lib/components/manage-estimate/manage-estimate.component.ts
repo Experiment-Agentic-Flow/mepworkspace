@@ -24,7 +24,7 @@ import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { FeatureFlags } from '../../app.constants';
+import { FeatureFlags } from '../../flags';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -44,7 +44,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
-  featutreFlagMultipleLaborColumns: boolean = false;
+  featureFlagMultipleLaborColumns: boolean = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -105,7 +105,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     });
 
     this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).subscribe(featureFlagMultipleLabor => {
-      this.featutreFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
@@ -480,7 +480,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
 
       if (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3) {
-        return this.featutreFlagMultipleLaborColumns;
+        return this.featureFlagMultipleLaborColumns;
       }
 
       if (laborUnit === LaborUnits.MCAALabor) {
@@ -507,7 +507,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       case LaborUnits.MCAALabor:
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.mcaaLabor');
       case LaborUnits.TrimbleLabor: {
-        if (this.featutreFlagMultipleLaborColumns) {
+        if (this.featureFlagMultipleLaborColumns) {
           return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLaborLabor1');
         }
         return this.translocoService.translate('mepEstimates.estimates.laborUnitNames.trimbleLabor');
