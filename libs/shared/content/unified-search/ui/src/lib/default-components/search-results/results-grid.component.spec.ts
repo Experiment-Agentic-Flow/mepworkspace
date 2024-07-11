@@ -4,15 +4,22 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ResultsGridComponent } from './results-grid.component';
 import { SearchInfographicComponent } from '../search-infographic/search-infographic.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { createGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
   let fixture: ComponentFixture<ResultsGridComponent>;
+  let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(waitForAsync(() => {
+    applicationSettingsApi = MockService(ApplicationSettingsApi);
+    applicationSettingsApi.region = signal('US' as Region);
+
     TestBed.configureTestingModule({
       declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
       imports: [
@@ -27,6 +34,7 @@ describe('ResultsGridComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi }
       ],
     }).compileComponents();
 
@@ -334,7 +342,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            clearSelection: () => {},
+            clearSelection: () => { },
           },
         },
       } as any;
@@ -352,7 +360,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            selectRows: (keys, preserve) => {},
+            selectRows: (keys, preserve) => { },
           },
         },
       } as any;
@@ -368,7 +376,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            selectRows: (keys, preserve) => {},
+            selectRows: (keys, preserve) => { },
           },
         },
       } as any;
@@ -384,7 +392,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            clearSelection: () => {},
+            clearSelection: () => { },
           },
         },
       } as any;
@@ -489,5 +497,28 @@ describe('ResultsGridComponent', () => {
 
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
+
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const fixture = TestBed.createComponent(ResultsGridComponent);
+        const component = fixture.componentInstance;
+
+        applicationSettingsApi.region = signal(testCase.region as Region);
+
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+
+        fixture.detectChanges();
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+
+      })
+    });
   });
 });

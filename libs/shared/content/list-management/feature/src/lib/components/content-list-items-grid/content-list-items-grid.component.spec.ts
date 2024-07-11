@@ -21,6 +21,8 @@ import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
@@ -45,6 +47,10 @@ describe('ContentListItemsGridComponent', () => {
 
     const mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
+    });
+
+    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
     });
 
     await TestBed.configureTestingModule({
@@ -79,6 +85,9 @@ describe('ContentListItemsGridComponent', () => {
         {
           provide: MepDialogService,
           useFactory: () => mepDialogService,
+        },
+        { provide: ApplicationSettingsApi,
+          useFactory: () => applicationSettingsApi 
         },
         {
           provide: OperationToastService,
@@ -163,6 +172,22 @@ describe('ContentListItemsGridComponent', () => {
       expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
       expect(resolvedListId).toEqual('1234');
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+    });
+
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+        applicationSettingsApi.region = signal(testCase.region as Region);
+
+        initializeComponent();
+
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+
+      })
     });
   });
 
