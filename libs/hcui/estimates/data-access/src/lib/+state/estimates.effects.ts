@@ -130,8 +130,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       toastService,
       translocoService,
       actions$,
-      aptrinsicService,
-      projectsApi
+      aptrinsicService,      
     );
   }
 }

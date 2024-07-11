@@ -10,8 +10,8 @@ import { CustomerResolverService, MepCustomerComponent } from "@hcworkspace/shar
 import { LogoutComponent } from "@hcworkspace/shared-platform-mep-authenticate-feature";
 import { TopBarElements } from "@hcworkspace/shared/application/navigation/model";
 import { menuType } from "./menu/menu-type";
-import { projectRoutes } from "./components/projects/sxmobile-projects-feature.module";
 import { AccessGuard } from "@hcworkspace/shared/application/guard/data-access";
+import { projectRoutes } from "@hcworkspace/sxmobile/projects/feature";
 
 const routes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },

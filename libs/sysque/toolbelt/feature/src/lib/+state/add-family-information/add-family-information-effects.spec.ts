@@ -7,7 +7,7 @@ import { FamilyInformationEffects } from "./add-family-information-effects";
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { InputData } from "../../models/family-information-model";
 import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 
@@ -21,6 +21,9 @@ describe('FamilyInformationEffects', () => {
     familyInformationService.getPdfLocationPath = jest.fn(() => of('OK'));
     familyInformationService.openPdfFile = jest.fn(() => of(7));
     familyInformationService.sendClosePopupAction = jest.fn(() => of(undefined));
+    familyInformationService.saveServiceType = jest.fn(() => of(undefined));
+    familyInformationService.deleteServiceType = jest.fn(() => of(undefined));
+
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -39,90 +42,163 @@ describe('FamilyInformationEffects', () => {
   });
 
   it('should dispatch GetAddFamilyInformationDialogTypeSuccess action on successful GetAddFamilyInformationDialogType action', () => {
+    // Arrange
     const inputData = new InputData({} as IFamilyInformationItem);
     actions$ = of(GetAddFamilyInformationDialogType({ data: inputData }));
+
     const spy = jest.spyOn(familyInformationService, 'getAddFamilyInformationDialogType');
+
+    // Act
     effects.getAddFamilyInformationDialogType$.subscribe((res) => {
+      // Assert
       expect(res).toEqual(GetAddFamilyInformationDialogTypeSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   it('should not dispatch GetAddFamilyInformationDialogTypeSuccess action on failed GetAddFamilyInformationDialogType action', () => {
+    // Arrange
     const inputData = new InputData({} as IFamilyInformationItem);
     actions$ = of(GetAddFamilyInformationDialogType({ data: inputData }));
+
     const spy = jest.spyOn(familyInformationService, 'getAddFamilyInformationDialogType');
+
+    // Act
     familyInformationService.getAddFamilyInformationDialogType = jest.fn(() => of(null));
     effects.getAddFamilyInformationDialogType$.subscribe((res) => {
+      // Assert
       expect(res).toBeUndefined();
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   it('should dispatch SaveFamilyInformationInXmlSuccess action on successful SaveFamilyInformationInXml action', () => {
+    // Arrange
     const item = {} as IFamilyInformationItem;
     actions$ = of(SaveFamilyInformationInXml({ item: item }));
+
     const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
+
+    // Act
     effects.saveFamilyInformationInXml$.subscribe((res) => {
+      // Assert
       expect(res).toEqual(SaveFamilyInformationInXmlSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
-    it('should not dispatch SaveFamilyInformationInXmlSuccess action on failed SaveFamilyInformationInXml action', () => {
-        const item = {} as IFamilyInformationItem;
-        actions$ = of(SaveFamilyInformationInXml({ item: item }));
-        const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
-        familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(null));
-        effects.saveFamilyInformationInXml$.subscribe((res) => {
-            expect(res).toBeUndefined();
-            expect(spy).toHaveBeenCalledTimes(1);
-        });
+  it('should not dispatch SaveFamilyInformationInXmlSuccess action on failed SaveFamilyInformationInXml action', () => {
+    // Arrange
+    const item = {} as IFamilyInformationItem;
+    actions$ = of(SaveFamilyInformationInXml({ item: item }));
+
+    const spy = jest.spyOn(familyInformationService, 'saveFamilyInformationInXml');
+
+    // Act
+    familyInformationService.saveFamilyInformationInXml = jest.fn(() => of(null));
+    effects.saveFamilyInformationInXml$.subscribe((res) => {
+      // Assert
+      expect(res).toBeUndefined();
+      expect(spy).toHaveBeenCalledTimes(1);
     });
+  });
 
   it('should dispatch ChangeFamilyInformationDialogDimensionsSuccess action on successful ChangeFamilyInformationDialogDimensions action', () => {
+    // Arrange
     actions$ = of(ChangeFamilyInformationDialogDimensions({ height: 10 }));
+
     const spy = jest.spyOn(familyInformationService, 'changeDialogDimensions');
+
+    // Act
     effects.changeDialogDimensions$.subscribe((res) => {
+      // Assert
       expect(res).toEqual(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   it('should not dispatch ChangeFamilyInformationDialogDimensionsSuccess action on failed ChangeFamilyInformationDialogDimensions action', () => {
+    // Arrange
     actions$ = of(ChangeFamilyInformationDialogDimensions({ height: 10 }));
+
     const spy = jest.spyOn(familyInformationService, 'changeDialogDimensions');
+
+    // Act
     familyInformationService.changeDialogDimensions = jest.fn(() => of(null));
     effects.changeDialogDimensions$.subscribe((res) => {
+      // Assert
       expect(res).toBeUndefined();
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   it('should dispatch GetPdfLocationPathSuccess action on successful GetPdfLocationPath action', () => {
+    // Arrange
     actions$ = of(GetPdfLocationPath());
+
     const spy = jest.spyOn(familyInformationService, 'getPdfLocationPath');
+
+    // Act
     effects.getPdfLocationPath$.subscribe((res) => {
+      // Assert
       expect(res).toEqual(GetPdfLocationPathSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   it('should dispatch OpenPdfFileSuccess action on successful OpenPdfFile action', () => {
-    actions$ = of(OpenPdfFile({ filePath: 'test'}));
+    // Arrange
+    actions$ = of(OpenPdfFile({ filePath: 'test' }));
+
     const spy = jest.spyOn(familyInformationService, 'openPdfFile');
+
+    // Act
     effects.openPdfFile$.subscribe((res) => {
-      expect(res).toEqual(OpenPdfFileSuccess({ response: 7}));
+      // Assert
+      expect(res).toEqual(OpenPdfFileSuccess({ response: 7 }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
   it('should dispatch SendClosePopupActionSuccess action on successful SendClosePopupAction action', () => {
+    // Arrange
     actions$ = of(SendClosePopupAction());
+
     const spy = jest.spyOn(familyInformationService, 'sendClosePopupAction');
+
+    // Act
     effects.sendClosePopupAction$.subscribe((res) => {
+      // Assert
       expect(res).toEqual(SendClosePopupActionSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
-  });  
+  });
+
+  it('should dispatch SaveServiceTypeSuccess action on successful SaveServiceType action', () => {
+    // Arrange
+    actions$ = of(SaveServiceType({ serviceTypeToSave: {} as any }));
+
+    const spy = jest.spyOn(familyInformationService, 'saveServiceType');
+
+    // Act
+    effects.saveServiceTypeAction$.subscribe((res) => {
+      // Assert
+      expect(res).toEqual(SaveServiceTypeSuccess({ response: 'OK' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should dispach deleteServiceTypeSuccess action on successful deleteServiceType action', () => {
+    // Arrange
+    actions$ = of(DeleteServiceType({ serviceTypeToDelete: {} as any }));
+
+    const spy = jest.spyOn(familyInformationService, 'deleteServiceType');
+
+    // Act
+    effects.deleteServiceTypeAction$.subscribe((res) => {
+      // Assert
+      expect(res).toEqual(DeleteServiceTypeSuccess({ response: 'OK' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
