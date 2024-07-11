@@ -59,7 +59,12 @@ const estimatesReducer = createReducer(
     pendingEstimate: null,
     pendingEstimateMode: PendingEstimateMode.None,
   })),
-  on(HcuiEstimateActions.createEstimateJob, (state) => ({
+  // on(HcuiEstimateActions.createEstimateJob, (state) => ({
+  //   ...state,
+  //   createEstimateInformation: undefined,
+  //   isSpinnerVisible: true,
+  // })),
+  on(HcuiEstimateActions.startCreateEstimateJob, (state) => ({
     ...state,
     createEstimateInformation: undefined,
     isSpinnerVisible: true,

@@ -84,12 +84,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
         }
       });
 
-    this.estimateStateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => {
-      this.userId = userId;
-
-      this.estimatesFacade.createEstimateHubConnection(userId);
-    });
-
     this.estimatesFacade.isOnManageEstimate$.pipe(takeWhile(() => this.alive)).subscribe((isOnManageEstimate) => {
       this.isOnManageEstimate = isOnManageEstimate;
     });
@@ -100,7 +94,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
     this.alive = false;
   }
 }

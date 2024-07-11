@@ -34,7 +34,27 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
-  createEstimateJob(
+  // createEstimateJob(
+  //   estimate: Estimate,
+  //   isNewProject: boolean,
+  //   userId?: string,
+  //   projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string },
+  //   templateEstimateId?: string,
+  //   customerForestId?: string
+  // ) {
+  //   this.store.dispatch(
+  //     HcuiEstimateActions.createEstimateJob({
+  //       estimate: estimate,
+  //       isNewProject: isNewProject,
+  //       projectInfo: projectInfo,
+  //       userId: userId,
+  //       templateEstimateId: templateEstimateId,
+  //       customerForestId: customerForestId
+  //     })
+  //   );
+  // }
+
+  startCreateEstimateJob(
     estimate: Estimate,
     isNewProject: boolean,
     userId?: string,
@@ -43,33 +63,34 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     customerForestId?: string
   ) {
     this.store.dispatch(
-      HcuiEstimateActions.createEstimateJob({
+      HcuiEstimateActions.startCreateEstimateJob({
         estimate: estimate,
         isNewProject: isNewProject,
         projectInfo: projectInfo,
         userId: userId,
         templateEstimateId: templateEstimateId,
-        customerForestId: customerForestId
+        customerForestId: customerForestId,
+        isSpinnerVisible: true,
       })
     );
   }
 
-  createEstimateHubConnection(userId: string) {
-    const hub = {
-      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
-      hubName: this.copyJobSagaHub.hubName,
-      automaticReconnect: true,
-    };
-    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
-  }
+  // createEstimateHubConnection(userId: string) {
+  //   const hub = {
+  //     url: `${this.copyJobSagaHub.url}?userId=${userId}`,
+  //     hubName: this.copyJobSagaHub.hubName,
+  //     automaticReconnect: true,
+  //   };
+  //   this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
+  // }
 
-  disconnectCreateEstimateHub(userId: string) {
-    const hub = {
-      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
-      hubName: this.copyJobSagaHub.hubName,
-    };
-    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
-  }
+  // disconnectCreateEstimateHub(userId: string) {
+  //   const hub = {
+  //     url: `${this.copyJobSagaHub.url}?userId=${userId}`,
+  //     hubName: this.copyJobSagaHub.hubName,
+  //   };
+  //   this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
+  // }
 
   setIsOnManageEstimate(isOnManageEstimate: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
