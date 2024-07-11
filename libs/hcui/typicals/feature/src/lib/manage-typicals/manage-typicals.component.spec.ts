@@ -3,15 +3,24 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
   let fixture: ComponentFixture<ManageTypicalsComponent>;
+  let typicalCreateSuccess = new Subject<any>();
 
   beforeEach(async () => {
     const router: Router = {
       navigate: () => { },
     } as any;
+
+    const typicalsFacadeStub = <any>{
+      typicalCreateSuccess$: typicalCreateSuccess.asObservable(),
+      createTypical() {},
+    };
+
 
     await TestBed.configureTestingModule({
       imports: [
@@ -26,6 +35,10 @@ describe('ManageTypicalsComponent', () => {
       ],
       providers: [
         { provide: Router, useFactory: () => router },
+        {
+          provide: TypicalsFacade,
+          useFactory: () => typicalsFacadeStub,
+        },
       ]
     })
     .compileComponents();
@@ -74,6 +87,31 @@ describe('ManageTypicalsComponent', () => {
       component.ngOnChanges();
 
       expect(component.isDisabledSaveButton).toBeTruthy();
+    });
+  });
+
+  describe('createTypicals', () => {
+    it('should call createTypical in facade with true', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const createTypicalSpy = spyOn(typicalsFacade, 'createTypical');
+
+      component.createTypicals();
+
+      expect(createTypicalSpy).toHaveBeenCalledOnceWith(true);
+    });
+
+    it('should call closePopUp when typicalCreateSuccess true', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+
+      typicalCreateSuccess.next({ response: true });
+      const emits = [];
+      typicalsFacade.typicalCreateSuccess$.subscribe((e)=> emits.push(e));
+
+      const closePopupSpy = spyOn(component, 'closePopUp').and.callThrough();
+      component.createTypicals();
+
+      expect(emits[0]).toBeTruthy();
+      expect(component.closePopUp).toHaveBeenCalled();
     });
   });
 });
