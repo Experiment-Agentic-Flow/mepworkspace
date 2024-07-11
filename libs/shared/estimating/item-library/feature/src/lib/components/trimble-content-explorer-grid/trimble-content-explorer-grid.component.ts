@@ -24,6 +24,7 @@ import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, filter, first } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -72,7 +73,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
     private applicationSettingsApi: ApplicationSettingsApi,
-    private listManagementApi: ListManagementApi,
+    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
     private destroyRef: DestroyRef
   ) {
     let region = this.applicationSettingsApi.region();
@@ -261,10 +262,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private setCustomProperties(topazData: any[]): Promise<any> {
     const ids = topazData.map((item) => item.id);
 
-    this.listManagementApi.loadCustomData(ids);
+    this.trimbleContentExplorerFacade.getCustomData(ids);
 
     return new Promise((resolve, reject) => {
-      this.listManagementApi.customData$.pipe(takeUntilDestroyed(this.destroyRef), filter((customData) => customData != null)).subscribe((customData) => {
+      this.trimbleContentExplorerFacade.customData$.pipe(takeUntilDestroyed(this.destroyRef), filter((customData) => customData != null)).subscribe((customData) => {
 
         const contentListItemsMap = this.createMapOfCustomItems(customData);
 
