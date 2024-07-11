@@ -3,7 +3,6 @@ import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
 
@@ -11,7 +10,6 @@ describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
   let fixture: ComponentFixture<ProtectivedeviceCombinationComponent>;
   let protectivedeviceFacadeStub: ProtectivedeviceFacade;
-  let navigationService: ProtectivedeviceSelectorNavigationService;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
@@ -28,7 +26,6 @@ describe('ProtectivedeviceCombinationComponent', () => {
 
     fixture = TestBed.createComponent(ProtectivedeviceCombinationComponent);
     component = fixture.componentInstance;
-    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
 
     fixture.detectChanges();
   });

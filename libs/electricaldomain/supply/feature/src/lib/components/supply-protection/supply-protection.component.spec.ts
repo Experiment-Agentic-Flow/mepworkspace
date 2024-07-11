@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { MockService } from 'ng-mocks';
 import { SupplyProtectionComponent } from './supply-protection.component';
@@ -10,7 +9,6 @@ describe('SupplyProtectionComponent', () => {
   let component: SupplyProtectionComponent;
   let fixture: ComponentFixture<SupplyProtectionComponent>;
   let protectivedeviceFacadeStub: ProtectivedeviceFacade;
-  let navigationService: ProtectivedeviceSelectorNavigationService;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
@@ -27,7 +25,6 @@ describe('SupplyProtectionComponent', () => {
 
     fixture = TestBed.createComponent(SupplyProtectionComponent);
     component = fixture.componentInstance;
-    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
 
     fixture.detectChanges();
   });
