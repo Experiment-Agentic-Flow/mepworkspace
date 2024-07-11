@@ -1,19 +1,19 @@
 /* tslint:disable:no-unused-variable */
-import { async, ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { SearchComponent } from './search.component';
-import { StateService } from '../../application-services/state.service';
-import { EMPTY, of, Subject } from 'rxjs';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
+import { BomLineInterface } from '@hcworkspace/sxui/search/model';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { featureScopeFactory }from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
-import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
-import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { BomLineInterface } from '@hcworkspace/sxui/search/model';
-import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { EMPTY, of, Subject } from 'rxjs';
+import { featureScopeFactory } from '../../../../../../../hcui/takeoff/assemblies/ui/src/lib/transloco.scope';
+import { StateService } from '../../application-services/state.service';
+import { SearchComponent } from './search.component';
 
 describe('SearchComponent', () => {
   let component: SearchComponent;
@@ -44,29 +44,29 @@ describe('SearchComponent', () => {
     },
     addNewBomLines() {
       return of([]);
-    }
+    },
   };
 
   const toastServiceStub = MockService(MepToastService, {
     success: () => {},
-    error: () => {}
+    error: () => {},
   });
 
   const ordersFacadeStub = MockService(OrdersFacade, {
     ordersBreadcrumbs$: EMPTY,
   });
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [SearchComponent],
       providers: [
@@ -78,12 +78,12 @@ describe('SearchComponent', () => {
           useFactory: featureScopeFactory,
           multi: true,
         },
-        { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, { bom$: EMPTY,}) },
+        { provide: SxuiProjectsFacade, useFactory: () => MockService(SxuiProjectsFacade, { bom$: EMPTY }) },
         { provide: OrdersFacade, useFactory: () => ordersFacadeStub },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(SearchComponent);
@@ -311,7 +311,7 @@ describe('SearchComponent', () => {
         {
           source: 'Topaz',
           identifier: '123',
-        }
+        },
       ],
     } as BomLineInterface;
 
@@ -354,7 +354,7 @@ describe('SearchComponent', () => {
       const addNewBomLinesSpy = spyOn(component, 'addNewBomLines');
       const bomId = 'testId';
       component.selectedBomLines = [mapped];
-      fixture.detectChanges()
+      fixture.detectChanges();
 
       component.addNewBomLinesFromPopup(bomId);
 
@@ -370,15 +370,18 @@ describe('SearchComponent', () => {
       stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
-      component.isAddBomLinesPopupVisible = true
-      const closeAddItemsBomSpy = spyOn(component, 'closeAddItemsPopup')
+      component.isAddBomLinesPopupVisible = true;
+      const closeAddItemsBomSpy = spyOn(component, 'closeAddItemsPopup');
       component.ngOnInit();
 
       component.addNewBomLines('1', []);
       isAddNewBomLinesSuccess$.next({});
 
-      tick()
-      expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      tick();
+      expect(toastServiceStub.success).toHaveBeenCalledWith(
+        `${component.translationScopeSelector}.search.addBomLineSuccess`,
+        'addBomLineSuccessToast'
+      );
       expect(closeAddItemsBomSpy).toHaveBeenCalled();
     }));
 
@@ -389,15 +392,18 @@ describe('SearchComponent', () => {
       stateService.isAddNewBomLinesSuccess$ = isAddNewBomLinesSuccess$.asObservable();
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jasmine.createSpy('success');
-      component.isAddBomPopupVisible = true
-      const closeAddBomSpy = spyOn(component, 'closeAddBomPopup')
+      component.isAddBomPopupVisible = true;
+      const closeAddBomSpy = spyOn(component, 'closeAddBomPopup');
       component.ngOnInit();
 
       component.addNewBomLines('1', []);
       isAddNewBomLinesSuccess$.next({});
 
-      tick()
-      expect(toastServiceStub.success).toHaveBeenCalledWith(`${component.translationScopeSelector}.search.addBomLineSuccess`, 'addBomLineSuccessToast');
+      tick();
+      expect(toastServiceStub.success).toHaveBeenCalledWith(
+        `${component.translationScopeSelector}.search.addBomLineSuccess`,
+        'addBomLineSuccessToast'
+      );
       expect(closeAddBomSpy).toHaveBeenCalled();
     }));
   });
@@ -441,11 +447,13 @@ describe('SearchComponent', () => {
     it('should set tooltip visibility to true and add wordings', () => {
       component.setupAddSearchItemTooltip();
 
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.isTooltipVisible).toBeTruthy()
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipDisabledText)
-        .toEqual(`${component.translationScopeSelector}.search.addTooltipDisabledText`)
-      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipEnabledText)
-        .toEqual(`${component.translationScopeSelector}.search.addTooltipEnabledText`)
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.isTooltipVisible).toBeTruthy();
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipDisabledText).toEqual(
+        `${component.translationScopeSelector}.search.addTooltipDisabledText`
+      );
+      expect(fixture.componentInstance.contentSearchOptions.actions.addSearchItem.tooltipEnabledText).toEqual(
+        `${component.translationScopeSelector}.search.addTooltipEnabledText`
+      );
     });
   });
 });

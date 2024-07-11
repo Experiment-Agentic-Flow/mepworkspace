@@ -115,9 +115,9 @@
   "requiredProject": "Le projet est requis",
   "createNewProject": "Créer un nouveau projet",
   "allEstimates": "Toutes les offres",
-  "estimateUnavailable": {
-    "title": "Offre indisponible",
-    "message": "Cette offre ne peut pas être ouverte. Cela peut être dû au fait que le projet qui lui est associé a été supprimé dans Trimble Connect.<br><br> Vous pouvez soit supprimer l'offre, soit <b>déplacer l'offre vers un autre projet</b> en éditant l'offre.",
+  "projectUnavailable": {
+    "title": "Projet indisponible",
+    "message": "Le projet pour cette offre n'est plus disponible car il a été supprimé dans Trimble Connect. <br><br> Vous pouvez <b>déplacer cette offre vers un autre projet</b> en éditant l'offre.",
     "okButtonMessage": "OK, je comprends"
   },
   "notInvitedToProject": "Pas invité au projet"

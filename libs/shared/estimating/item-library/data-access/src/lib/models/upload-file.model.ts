@@ -7,4 +7,5 @@ export interface UploadFile {
     estimatedTimeRemaining: number;
     uploadStartTime: number;
     importStatus: ImportItemsStatus;
+    hasError: boolean;
 }

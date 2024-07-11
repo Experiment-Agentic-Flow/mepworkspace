@@ -228,7 +228,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     });
 
     this.stateService.estimateWbsTrees$
-      .pipe(       
+      .pipe(
         takeUntil(this.unsubscribe$)
       )
       .subscribe((wbsTreeList) => {

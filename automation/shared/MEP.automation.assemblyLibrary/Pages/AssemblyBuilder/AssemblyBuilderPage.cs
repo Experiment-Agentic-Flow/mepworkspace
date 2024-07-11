@@ -48,7 +48,7 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void ClickClearAssemblyNameButton() => ActionsHelper.Click(_byClearAssemblyNameButton);
 
-    public void ClickClearQuantityButton() => ActionsHelper.Click(_byClearQuantityButton);
+    public void ClearQuantityfield() => ActionsHelper.Clear(_byQuantityInputSelected);
 
     public void ClickCloseAssembly() => ActionsHelper.Click(_byCloseAssemblyButton);
 

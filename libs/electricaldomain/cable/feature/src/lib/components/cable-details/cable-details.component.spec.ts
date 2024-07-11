@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableDetailsComponent } from './cable-details.component';
-import { AllowanceType, CableConfig, CableEntity, CableEuroClassification, CableEuroClassificationOptions, CableFacade, CableLength, CableLengthOptions, CableSize, CableSizeOptions, CableThermalInsulation, CableThermalInsulationOptions, CableThermalProperties, CableThermalPropertiesOptions, CableTypeOptions, ComplianceRuleOptions, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions, GroupingArrangement, InGroundProperties, InGroundPropertiesOptions, InstallationMethod, InstallationMethodOptions, NeutralSizeConductorOptions, ReducedNeutral } from '@hcworkspace/electricaldomain/cable/data-access';
+import { AllowanceType, CableConfig, CableEuroClassificationOptions, CableFacade, CableLength, CableLengthOptions, CableSize, CableSizeOptions, CableThermalInsulation, CableThermalInsulationOptions, CableThermalProperties, CableThermalPropertiesOptions, CableTypeOptions, ComplianceRuleOptions, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions, GroupingArrangement, InGroundProperties, InGroundPropertiesOptions, InstallationMethod, InstallationMethodOptions, NeutralSizeConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { Observable, of } from 'rxjs';
-import { provideMockStore } from '@ngrx/store/testing';
-import { Phase, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { of } from 'rxjs';
 
 describe('CableDetailsComponent', () => {
   let component: CableDetailsComponent;
