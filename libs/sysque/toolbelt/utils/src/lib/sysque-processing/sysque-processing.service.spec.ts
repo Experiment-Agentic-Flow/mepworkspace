@@ -62,4 +62,58 @@ describe('ProcessingService', () => {
     let result = service.getProcessingCableTrays();
     expect(result).toEqual(6);
   });
+
+  it('should set and get ProcessingConduitFittings', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingConduitFittings(6);
+    let result = service.getProcessingConduitFittings();
+    expect(result).toEqual(6);
+  });
+
+  it('should set and get ProcessingConduits', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingConduits(2);
+    let result = service.getProcessingConduits();
+    expect(result).toEqual(2);
+  });
+
+  it('should set and get ProcessingFieldFabConduits', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingFieldFabConduits(3);
+    let result = service.getProcessingFieldFabConduits();
+    expect(result).toEqual(3);
+  });
+
+  it('should set and get ProcessingExtendTrimError', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingExtendTrimError(true);
+    let result = service.getProcessingExtendTrimError();
+    expect(result).toEqual(true);
+
+    service.setProcessingExtendTrimError(false);
+    result = service.getProcessingExtendTrimError();
+    expect(result).toEqual(false);
+  });
+
+  it('should set and get ProcessingConduitRunsBendAngleError', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingConduitRunsBendAngleError(true);
+    let result = service.getProcessingConduitRunsBendAngleError();
+    expect(result).toEqual(true);
+
+    service.setProcessingConduitRunsBendAngleError(false);
+    result = service.getProcessingConduitRunsBendAngleError();
+    expect(result).toEqual(false);
+  });
+
+  it('should set and get ProcessingConduitRunsAngleError', () => {
+    expect(service).toBeTruthy();
+    service.setProcessingConduitRunsAngleError(true);
+    let result = service.getProcessingConduitRunsAngleError();
+    expect(result).toEqual(true);
+
+    service.setProcessingConduitRunsAngleError(false);
+    result = service.getProcessingConduitRunsAngleError();
+    expect(result).toEqual(false);
+  });
 });
