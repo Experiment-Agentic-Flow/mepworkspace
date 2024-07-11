@@ -1,16 +1,17 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import { ListManagementCommand } from '@hcworkspace/shared/list-management/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
-import { ContentListItemEffects } from './content-list-item.effects';
-import { ContentListManagementService } from '../../services/content-list-management.service';
-import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import * as ContentListSelectors from '../../+state/list/content-list.selectors';
-import * as ListItemActions from './content-list-item.actions';
+import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
-import { cold, hot } from 'jasmine-marbles';
-import { HttpErrorResponse } from '@angular/common/http';
+import * as ListItemActions from './content-list-item.actions';
+import { ContentListItemEffects } from './content-list-item.effects';
 
 describe('ContentListItemEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -370,6 +371,68 @@ describe('ContentListItemEffects', () => {
       }) as any;
 
       expect(subject.loadItems$).toBeObservable(hot('-a', { a: ListItemActions.loadItemsFailure({ listId: '1234' }) }));
+    });
+  });
+
+  describe('loadCustomData$', () => {
+    it('should dispatch an action to loadCustomDataSuccess when loading custom data is successful', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+      const mockTopazIds = ['8428', '41516', '41648'];
+      const mockServiceResponse = [
+        {
+          id: '21757',
+          topazId: '32742',
+          discountMultiplier: 20,
+          netPrice: 75,
+          customLabor: 6
+        },
+        {
+          id: '242756',
+          topazId: '04757',
+          discountMultiplier: 2,
+          netPrice: 36,
+          customLabor: 1
+        },
+      ]
+
+      const contentListManagementServiceResponse = cold('a', { a: mockServiceResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadCustomData').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ListManagementCommand.loadCustomData({
+          topazIds: mockTopazIds,
+        }),
+      }) as any;
+
+      expect(subject.loadCustomData$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.loadCustomDataSuccess({
+            customData: mockServiceResponse,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to loadCustomDataFailure when there has been error loading custom data', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+      const mockTopazIds = ['8428', '41516', '41648'];
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'loadCustomData').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: ListManagementCommand.loadCustomData({
+          topazIds: mockTopazIds,
+        }),
+      }) as any;
+
+      expect(subject.loadCustomData$).toBeObservable(hot('-a', { a: ListItemActions.loadCustomDataFailure({ error: errorResponse }) }));
     });
   });
 });
