@@ -335,8 +335,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       let scroll = event.component.getScrollable();
       scroll.on("scroll", () => {
         this.scrollLeft = scroll.scrollLeft();
-      })  
-     })
+      })
+    })
     this.updatedCurrentGridStateInfo();
     if (this.isColumnFilterActive) {
       this.addNoDataText(event);
@@ -402,14 +402,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'download-takeoff-data',
+        id: 'downloadTakeoffDataButton',
         disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
         itemClicked: () => {
           this.downloadTakeoffItems();
         },
         iconOnly: true,
         templateCssClass: 'ticons ticons-file_download',
-        tooltipText: this.translocoService.translate(featureScopeName + '.downloadTakeoffData'),
+        tooltipText: this.translocoService.translate(featureScopeName + '.downloadTakeoffData.tooltip'),
       },
       {
         ...defaultCreateToolbarItem,
@@ -438,21 +438,22 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         selectedRowsOnly: false,
       })
       .then(() => {
-        worksheet.spliceColumns(1, 1);
-        worksheet.spliceRows(1, 0, ["Takeoff Items"]);
+        worksheet.spliceRows(1, 0, [this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')]);
         worksheet.getCell('A1').alignment = { horizontal: 'center' };
         worksheet.getCell('A1').font = { italic: true, bold: true };
         worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
         worksheet.views = [{ state: 'frozen', ySplit: 2 }];
+        
+        let fileName =  `${this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')} ${formatDate(
+              new Date(),
+              'yyyy-MM-dd-HH-mm',
+              'en'
+            )}.xlsx`;
 
         workbook.xlsx.writeBuffer().then((buffer) => {
           this.fileSaver.saveAs(
             new Blob([buffer], { type: 'application/octet-stream' }),
-            `${"Takeoff Items"} ${formatDate(
-              new Date(),
-              'yyyy-MM-dd-HH-mm',
-              'en'
-            )}.xlsx`
+            fileName
           );
         });
       });

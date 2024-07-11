@@ -114,5 +114,8 @@
     "model3D": "3D Model"
   },
   "columnOptions": "Column Options",
-  "downloadTakeoffData": "Download Takeoff Data"
+  "downloadTakeoffData": {
+    "tooltip": "Download Takeoff Data",
+    "label": "Takeoff Items"
+  }
 }

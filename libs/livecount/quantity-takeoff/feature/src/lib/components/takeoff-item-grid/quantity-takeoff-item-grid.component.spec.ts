@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
@@ -48,15 +48,15 @@ describe('TakeoffItemGridComponent', () => {
     isTakeoffItemDeleted$: EMPTY,
     getCurrentGridState$: EMPTY,
     isGridEdited$: EMPTY,
-    resetIsTakeoffManagerLoaded: () => {},
+    resetIsTakeoffManagerLoaded: () => { },
     rowSelected: () => {
       return of(undefined);
     },
     deleteQuantityTakeoffItem: () => {
       return of(undefined);
     },
-    setCurrentGridState: () => {},
-    setGridEdited: () => {},
+    setCurrentGridState: () => { },
+    setGridEdited: () => { },
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -73,12 +73,12 @@ describe('TakeoffItemGridComponent', () => {
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
     columnOptions$: EMPTY,
-    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
-    getAllMepGridViews: () => {},
-    saveMepGridView: () => {},
-    updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
-    loadSelectedViewGridConfig: () => {},
-    setIsGridUpdated: () => {},
+    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => { },
+    getAllMepGridViews: () => { },
+    saveMepGridView: () => { },
+    updateMepGridView: (viewSettingsGroupKey: string, view: any) => { },
+    loadSelectedViewGridConfig: () => { },
+    setIsGridUpdated: () => { },
   });
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
@@ -136,9 +136,25 @@ describe('TakeoffItemGridComponent', () => {
     });
     dataSource.load();
 
-    getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration').and.returnValue(
-      dataSource
-    );
+    let parentRow = { id: '1', itemDescription: 'item', itemType: 'window', origin: OriginType.manual, estimateId: '1' };
+    let anotherDataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [parentRow],
+      }),
+    });
+    anotherDataSource.load();
+
+
+    getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration').and.callFake((reqOption) => {
+      switch (reqOption.filterOptions.estimateId) {
+        case '1':
+          return dataSource;
+        default:
+          return anotherDataSource;
+      }
+    });
+
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
@@ -537,7 +553,7 @@ describe('TakeoffItemGridComponent', () => {
           },
           getScrollable() {
             return {
-              on() {return;},
+              on() { return; },
             };
           }
         },
@@ -1364,5 +1380,158 @@ describe('TakeoffItemGridComponent', () => {
   
       expect(component.scrollLeft).toBe(100);
     }));
+  });
+
+  describe('exportDataGrid', () => {
+    it('should download the takeoff data', fakeAsync(() => {
+      createComponent();
+      component.mepGrid.dxGrid = <any>{ instance: {}, remoteOperations: { filtering: true } };
+
+      const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
+      const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(
+        Promise.resolve(true)
+      );
+
+      component.exportDataGrid();
+      flush();
+
+      expect(exportDataGridSpy).toHaveBeenCalledTimes(1);
+      expect(exportDataGridSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          component: component.mepGrid.dxGrid.instance,
+          selectedRowsOnly: false,
+        })
+      );
+      expect(saveAsSpy).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe('Download Takeoff Data', () => {
+    it('should disable download takeoff data button if there are no takeoff items', () => {
+      createComponent();
+      let buttonIsDisabled = false;    
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton');
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeTruthy();
+    });
+
+    it('should not disable download takeoff data button if there are takeoff items', () => {
+      createComponent();
+      let buttonIsDisabled = true;
+
+      stateService.selectedEstimateId$ = of('2');
+      quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
+      component.ngOnInit();
+
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton');
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    it('should call downloadTakeoffItems when download button clicked', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      let spyExportDataGrid = spyOn(component, 'exportDataGrid');
+      component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton').itemClicked({});
+      expect(spyExportDataGrid).toHaveBeenCalled();
+    });
+  })
+
+  describe('customizeExcelCell', () => {
+    describe('- on gridCell rowType - ', () => {
+      it('should not modify excelCell value if rowType is not data', () => {
+        createComponent();
+        const mockGridCell = {
+          rowType: 'header'
+        };
+        const mockOptions = {
+          gridCell: mockGridCell,
+          excelCell: {
+            value: 'Initial Value'
+          }
+        };
+
+        component.customizeExcelCell(mockOptions);
+        expect(mockOptions.excelCell.value).toBe('Initial Value');
+      });
+
+      describe('- on gridCell rowType - data', () => {
+        describe('- on column.dataField - ', () => {
+          it('should not modify excelCell value if column.dataField is neither itemType nor jobModelID', () => {
+            createComponent();
+            const mockGridCell = {
+              rowType: 'data',
+              column: {
+                dataField: 'itemDescription'
+              }
+            };
+            const mockOptions = {
+              gridCell: mockGridCell,
+              excelCell: {
+                value: 'M_RPC Beetle'
+              }
+            };
+
+            component.customizeExcelCell(mockOptions);
+            expect(mockOptions.excelCell.value).toBe('M_RPC Beetle');
+          });
+
+          it('should modify excelCell value if column.dataField is itemType', () => {
+            createComponent();
+            const mockGridCell = {
+              rowType: 'data',
+              column: {
+                dataField: 'itemType'
+              },
+              value: 'objectType'
+            };
+            const mockOptions = {
+              gridCell: mockGridCell,
+              excelCell: {
+                value: 'objectType'
+              }
+            };
+
+            const transloco = TestBed.inject(TranslocoService);
+            transloco.translate = <T>() => {
+              return <any>'Object';
+            };
+
+            component.customizeExcelCell(mockOptions);
+            expect(mockOptions.excelCell.value).toBe('Object');
+          });
+
+          it('should modify excelCell value if column.dataField is jobModelID', () => {
+            createComponent();
+            const mockGridCell = {
+              rowType: 'data',
+              column: {
+                dataField: 'jobModelId'
+              },
+              data: {
+                jobModelId: '1-1',
+              },
+            };
+            const mockOptions = {
+              gridCell: mockGridCell,
+              excelCell: { value: '1-1' }
+            };
+
+            stateServiceStub.getAllDocumentNames = () => {
+              return [{ id: '1-1', name: 'Document 1' }];
+            };
+
+            component.customizeExcelCell(mockOptions);
+            expect(mockOptions.excelCell.value).toBe('Document 1');
+          });
+        });
+      });
+    })
   });
 });

@@ -114,6 +114,10 @@
     "model3D": "3D model"
   },
   "columnOptions": "Kolomopties",
-  "downloadTakeoffData": "Gegevens downloaden"
+  "downloadTakeoffData": {
+    "tooltip": "Gegevens downloaden",
+    "label": "Takeoff Items"
+  }
+  
 
 }
