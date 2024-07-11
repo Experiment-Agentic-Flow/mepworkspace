@@ -62,7 +62,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void SubcontractorsAdjustment(CloseoutLineItemData addSubcontractorsAdjustmentData)
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(addSubcontractorsAdjustmentData.Cost, _finalPricingPage.ReturnTotalSubcontractorsAfterAdjustment());
       Assert.Equal(addSubcontractorsAdjustmentData.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       Assert.Equal(addSubcontractorsAdjustmentData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
