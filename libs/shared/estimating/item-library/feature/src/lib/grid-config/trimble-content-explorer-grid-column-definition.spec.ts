@@ -85,11 +85,23 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should be the calculation result of unit price multiplied with discount multiplier', () => {
+    it('should return netPrice data if it is present in row data', () => {
       const column = getColumnForTest(descriptionField);
-      const rowData = { discountMultiplier: 3, unitPrice: 10 };
-      expect(column.calculateCellValue(rowData)).toBe(30);
+      const rowData = { netPrice: 15 };
+      expect(column.calculateCellValue(rowData)).toBe(15);
     });
+
+    it('should return unitPrice data if netPrice is not present in row data', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { unitPrice: 25 };
+      expect(column.calculateCellValue(rowData)).toBe(25);
+    });
+    it('should have set headerCellTemplate to currencyHeaderCell', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.headerCellTemplate).toEqual('currencyHeaderCell');
+
+    });
+
   });
 
   describe('CustomLabor', () => {
@@ -109,10 +121,16 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should be the same value as the data in the Labor column', () => {
+    it('should be the same value as the data in the Labor column if customLabour does not exist', () => {
       const column = getColumnForTest(descriptionField);
       const rowData = { laborHours: 3 };
       expect(column.calculateCellValue(rowData)).toBe(3);
+    });
+
+    it('should return customLabour if it exists in the row data', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { customLabor: 30 };
+      expect(column.calculateCellValue(rowData)).toBe(30);
     });
   });
 

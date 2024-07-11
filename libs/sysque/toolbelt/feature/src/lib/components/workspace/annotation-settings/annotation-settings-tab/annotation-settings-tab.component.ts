@@ -55,8 +55,8 @@ export class AnnotationSettingsTabComponent implements OnInit, OnDestroy,  IAnno
       }else if(e.itemData.name == 'Conduit Settings') {
         validRevitSelection = data.validForConduit;
       }
+      this.validationResult.emit(validRevitSelection);
     });
-    this.validationResult.emit(validRevitSelection);
   }
 
   reload(): void {

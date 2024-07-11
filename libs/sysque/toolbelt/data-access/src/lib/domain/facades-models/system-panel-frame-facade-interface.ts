@@ -16,70 +16,37 @@ import { PastedItemsInfo } from '../../../../../feature/src/lib/models/pasted-it
 
 export interface ISystemPanelFrameFacade {
   getAddFittingState(): SysqueElectricalState;
-
   getDockedState(): SysqueElectricalState;
-
   notifyGetFittingsListAction(system: string, value: any): unknown;
-
   notifyGetCategoryListAction(systemName: string): void;
-
   selectCategories(): Observable<TabDescription[]>;
-
   updateLocalStorage(key: string, value: any): any;
-
   sendPopupRoutingAction(route: string, width: number, height: number): any;
-
   selectFitting(): Observable<Item[]>;
-
   selectSystems(): Observable<SystemInfo[]>;
-
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
-
   selectDockablePanelList(): Observable<PanelDetails[]>;
-
   notifyGetDockablePanelListAction(): void;
-
-  checkPanelType(systemName: string): void;
-
-  selectPanelType(): Observable<BooleanObject>;
-
+  selectPanelType(systemName: string): Observable<BooleanObject>
   getCircuitList(projectName: string, panelName: string): void;
-
   selectCircuitList(): Observable<string[]>;
-
   getLocalStorage(key: string): any;
-
   updateHangerNeeded(systemName: string, isChecked: boolean): void;
-
   selectHangerNeeded(): Observable<BooleanObject>;
-
   updateClearance(systemName: string, isChecked: boolean): void;
-
   selectClearance(): Observable<BooleanObject>;
-
   getProjectList(): void;
-
   selectProjectList(): Observable<string[]>;
-
   getWireFillList(projectName: string, categoryName: string): void;
-
   selectWireFillList(): Observable<string[]>;
-
   updateSystemList(): void;
-
-  getFittings(systemName: string, categoryName: string): Item[];
-
-  downloadUnreferencedFamilies(systemName: string): boolean;
-
-  checkIfUnreferencedFamilies(systemName: string): DownloadFamiliesReturnCodes;
-
+  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
+  downloadUnreferencedFamilies(systemName: string): Observable<boolean>;
+  checkIfUnreferencedFamilies(systemName: string): Observable<DownloadFamiliesReturnCodes>;
   getConfigurationLocation(): void;
-
   applyPanelDataLogic(panelData: SelectedPanelDataItem, isWireFillSpec: boolean): void;
-
   executePasteItemsAction(replaceItems: PastedItemsInfo[]): void;
-
-  checkForDuplicateItems(items: PastedItemsInfo[]): PastedItemsInfo[];
+  checkForDuplicateItems(items: PastedItemsInfo[]): Observable<PastedItemsInfo[]>;
 }
 
 export const SYSTEM_PANEL_FRAME_FACADE_TOKEN = new InjectionToken<ISystemPanelFrameFacade>(

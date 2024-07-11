@@ -1,16 +1,16 @@
 import { HttpClient } from '@angular/common/http';
 import { HttpTestingController } from '@angular/common/http/testing';
-import { async, TestBed } from '@angular/core/testing';
-import { UnauthenticatedHeaderComponent } from './unauthenticated-header.component';
-import { IdentityService } from '../../../../src/app/services/identity.service';
-import { MockPublicService } from '../../../../src/testing/mocks/mock-public.service';
-import { PublicService } from '../../../../src/app/services/public.service';
+import { TestBed } from '@angular/core/testing';
 import { LogoutReasons } from '../../../../src/app/home/models/logout-reasons';
+import { IdentityService } from '../../../../src/app/services/identity.service';
+import { PublicService } from '../../../../src/app/services/public.service';
 import { ToastService } from '../../../../src/app/services/toast.service';
+import { MockPublicService } from '../../../../src/testing/mocks/mock-public.service';
 import { MockToastService } from '../../../../src/testing/mocks/mock-toast-service';
+import { UnauthenticatedHeaderComponent } from './unauthenticated-header.component';
 
 const mockIdentityService = {
-  navigateToTIDLogin: () => {}
+  navigateToTIDLogin: () => {},
 };
 
 const mockPublicService = new MockPublicService();
@@ -20,21 +20,21 @@ describe('UnauthenticatedHeaderComponent', () => {
   let fixture;
   let component;
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      declarations: [ UnauthenticatedHeaderComponent ],
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [UnauthenticatedHeaderComponent],
       providers: [
         { provide: HttpClient, useValue: httpMock },
-        { provide: IdentityService, useValue: mockIdentityService},
-        { provide: PublicService, useValue: mockPublicService},
-        { provide: ToastService, useClass: MockToastService}
-      ]
+        { provide: IdentityService, useValue: mockIdentityService },
+        { provide: PublicService, useValue: mockPublicService },
+        { provide: ToastService, useClass: MockToastService },
+      ],
     })
-    .overrideComponent(UnauthenticatedHeaderComponent, {})
-    .compileComponents();
+      .overrideComponent(UnauthenticatedHeaderComponent, {})
+      .compileComponents();
     fixture = TestBed.createComponent(UnauthenticatedHeaderComponent);
     component = fixture.debugElement.componentInstance;
-  }));
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

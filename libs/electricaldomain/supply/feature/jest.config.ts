@@ -1,6 +1,6 @@
 /* eslint-disable */
 export default {
-  displayName: 'electricaldomain-supply-feature2',
+  displayName: 'electricaldomain-supply-feature',
   preset: '../../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory: '../../../../coverage/libs/electricaldomain/supply/feature',
