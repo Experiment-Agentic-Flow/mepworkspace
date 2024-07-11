@@ -3,7 +3,9 @@ import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
+import { NavigationServiceAction, Ocpd, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
@@ -19,6 +21,7 @@ interface TestSchema {
 describe('ProtectivedeviceFacade', () => {
   let facade: ProtectivedeviceFacade;
   let store: Store<TestSchema>;
+  let navigationService: ProtectivedeviceSelectorNavigationService;
   // const createProtectivedeviceEntity = (id: string, name = ''): ProtectivedeviceEntity => ({
   //   id,
   //   name: name || `name-${id}`,
@@ -45,14 +48,54 @@ describe('ProtectivedeviceFacade', () => {
 
       store = TestBed.inject(Store);
       facade = TestBed.inject(ProtectivedeviceFacade);
+      navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
     });
 
     it('loaded == true when facade is initialized', async () => {
-      let isLoaded = await readFirst(facade.loaded$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
-      isLoaded = await readFirst(facade.loaded$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(isLoaded).toBe(false);
+    });
+
+    it('should showPdc', () => {
+      let showPdc = facade.showPdc(undefined, undefined);
+      expect(showPdc).toBe(false);
+
+      showPdc = facade.showPdc(null, undefined);
+      expect(showPdc).toBe(false);
+
+      let ocpd = {} as Ocpd;
+      // ocpd.isMandatory is undefined;
+      showPdc = facade.showPdc(ocpd, undefined);
+      expect(showPdc).toBe(false);
+
+      ocpd.isMandatory = true;
+      // ocpd.protectiveDevice is undefined;
+      showPdc = facade.showPdc(ocpd, undefined);
+      expect(showPdc).toBe(false);
+
+      ocpd.protectiveDevice = {} as ProtectiveDevice;
+      showPdc = facade.showPdc(ocpd, undefined);
+      expect(showPdc).toBe(false);
+
+      ocpd.protectiveDevice = {} as ProtectiveDevice;
+      let rcd = {} as ProtectiveDevice;
+      navigationService.action = NavigationServiceAction.Cancel;
+      showPdc = facade.showPdc(ocpd, rcd);
+      expect(showPdc).toBe(true);
+
+      navigationService.action = NavigationServiceAction.Select;
+      navigationService.selectionDetailsRetrieved = false;
+      showPdc = facade.showPdc(ocpd, rcd);
+      expect(navigationService.action).toBe(NavigationServiceAction.Select);
+      expect(showPdc).toBe(false);
+
+      navigationService.selectionDetailsRetrieved = true;
+      showPdc = facade.showPdc(ocpd, rcd);
+      expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
+      expect(showPdc).toBe(true);
     });
   });
 });
