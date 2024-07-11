@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
 import { Ocpd, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigationService';
@@ -14,8 +13,7 @@ import { Observable, combineLatest } from 'rxjs';
   templateUrl: './supply-protection.component.html',
   styleUrl: './supply-protection.component.scss',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProtectionComponent],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  imports: [CommonModule, FormsModule, ProtectionComponent]
 })
 export class SupplyProtectionComponent implements OnInit {
   projectId: string;
