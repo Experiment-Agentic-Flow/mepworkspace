@@ -297,7 +297,7 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.SwapDrawings: {
+    case DrawingsActionTypes.CreateDrawingVersion: {
       state = {
         ...state,
         isDrawingSwapComplete: false,
@@ -305,14 +305,14 @@ export function drawingsReducer(state: DrawingsState = initialState, action: Dra
       };
       break;
     }
-    case DrawingsActionTypes.SwapDrawingsSuccess: {
+    case DrawingsActionTypes.CreateDrawingVersionSuccess: {
       state = {
         ...state,
         isDrawingSwapComplete: true,
       };
       break;
     }
-    case DrawingsActionTypes.SwapDrawingsError: {
+    case DrawingsActionTypes.CreateDrawingVersionError: {
       state = {
         ...state,
         isDrawingSwapError: true,
