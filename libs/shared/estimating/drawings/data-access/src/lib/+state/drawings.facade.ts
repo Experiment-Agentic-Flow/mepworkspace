@@ -17,6 +17,7 @@ import { TrimbleConversionService } from '../services/trimble-conversion.service
 import {
   ClearSelectedDrawing,
   ClearSelectedDrawingIds,
+  CreateDrawingVersion,
   DeleteDrawing,
   DeleteDrawingOverlay,
   DeleteDrawings,
@@ -48,7 +49,6 @@ import {
   SetCurrentDrawingsSelection,
   SetDrawingsListFilterText,
   SortDrawings,
-  SwapDrawings,
   UpdateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
@@ -237,10 +237,8 @@ export class DrawingsFacade {
     this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
   }
 
-  swapDrawings(orginalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
-    this.store.dispatch(
-      new SwapDrawings(orginalDrawingId, revisedDrawingId, revisedDrawingMatrix)
-    );
+  createDrawingVersion(originalDrawingId: string, revisedDrawingId: string, revisedDrawingMatrix: TransformMatrix) {
+    this.store.dispatch(new CreateDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix));
   }
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {

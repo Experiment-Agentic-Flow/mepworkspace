@@ -8,6 +8,9 @@ import {
   ClearSelectedDrawingIds,
   ConvertDrawingError,
   ConvertDrawingSuccess,
+  CreateDrawingVersion,
+  CreateDrawingVersionError,
+  CreateDrawingVersionSuccess,
   DeleteDrawingOverlaySuccess,
   DeleteDrawingSuccess,
   DeleteDrawingsSuccess,
@@ -50,9 +53,6 @@ import {
   SetDrawingHasNoAnnotations,
   SetDrawingsListFilterText,
   SortDrawings,
-  SwapDrawings,
-  SwapDrawingsError,
-  SwapDrawingsSuccess,
   UpdateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
@@ -1043,10 +1043,10 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SwapDrawingsSuccess', () => {
+  describe('CreateDrawingVersionSuccess', () => {
     it('should set isDrawingSwapComplete to be true', () => {
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: false };
-      const action = new SwapDrawingsSuccess();
+      const action = new CreateDrawingVersionSuccess();
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1054,10 +1054,10 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SwapDrawingsError', () => {
+  describe('CreateDrawingVersionError', () => {
     it('should set isDrawingSwapError to be true', () => {
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapError: false };
-      const action = new SwapDrawingsError();
+      const action = new CreateDrawingVersionError();
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1065,13 +1065,13 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SwapDrawings', () => {
+  describe('CreateDrawingVersion', () => {
     it('should set isDrawingSwapComplete and isDrawingSwapError to false', () => {
       const originalDrawingId = 'originalId';
       const revisedDrawingId = 'revisedId';
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true, isDrawingSwapError: true };
-      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, transformMatrix);
+      const action = new CreateDrawingVersion(originalDrawingId, revisedDrawingId, transformMatrix);
 
       const result: DrawingsState = drawingsReducer(state, action);
 
