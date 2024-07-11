@@ -23,7 +23,6 @@ import { loader } from '../../transloco.scope';
   ],
   templateUrl: './protectivedevice-combination.component.html',
   styleUrl: './protectivedevice-combination.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideTranslocoScope({
       scope: 'pd',
