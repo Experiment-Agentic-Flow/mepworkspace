@@ -5,9 +5,10 @@
 import { InjectionToken } from "@angular/core";
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, Parameters } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
-import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { Observable } from "rxjs";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
+import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type/types";
 
 export interface IAddFamilyInformationFacade {
   registerControllers(): void;
@@ -38,6 +39,10 @@ export interface IAddFamilyInformationFacade {
   openPdfFile(path: string): Observable<AddFamilyInformationReturnCodes>;
   getPatterns(): Observable<string[]>;
   applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem;
+  saveServiceType(serviceType: ServiceType): void;
+  applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType;
+  deleteServiceType(serviceType: ServiceType): void;
+  applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean;
 }
 
 export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(

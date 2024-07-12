@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, of, filter, map, merge, withLatestFrom, tap, catchError, timeout, from, Observable, mergeMap } from 'rxjs';
+import { switchMap, of, filter, map, merge, withLatestFrom, catchError, timeout, Observable, mergeMap, debounceTime } from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
   HubAction,
@@ -88,6 +88,8 @@ export class ImportItemsEffects {
                 return ImportItemsActions.collectionExtracted();
               case ImportItemsStatus.fileExtractionCompleted:
                 return ImportItemsActions.fileExtractionCompleted();
+              case ImportItemsStatus.fileExtractionFailed:
+                  return ImportItemsActions.fileExtractionFailed();
               default:
                 return { type: 'NO_ACTION' };
             }
@@ -145,7 +147,9 @@ export class ImportItemsEffects {
               bytesTotal: event.totalBytes,
             });
           }),
-          catchError(_ => of(ImportItemsActions.fileUploadFailed()))
+          catchError(_ => {
+            return of(ImportItemsActions.fileUploadFailed())
+          })
         );
       })
     )
@@ -181,7 +185,7 @@ export class ImportItemsEffects {
   );
 
   createUploadObservable(uploadUrl: string, file: File): Observable<any> {
-    return new Observable(observer => {
+    const upload$ = new Observable(observer => {
       const blobClient = new BlockBlobClient(uploadUrl);
       blobClient.uploadData(file, {
         maxSingleShotSize: 10 * 1024 * 1024, // 10MB
@@ -199,5 +203,10 @@ export class ImportItemsEffects {
         observer.error(error);
       });
     });
+
+    // Azure client will notify a progress change before the actual failure
+    // This progress change misleadingly shows loaded bytes to be equal to total bytes
+    // Added debouce as we're only interested in the failure i.e. the most recent emission of the two
+    return upload$.pipe(debounceTime(100));
   }
 }

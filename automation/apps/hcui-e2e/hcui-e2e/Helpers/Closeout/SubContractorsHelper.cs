@@ -31,6 +31,7 @@ namespace hcui_e2e.Helpers.Closeout
       _waitHelper.PowerNap("large");
       _subContractorsPage.ClickAddQuoteButton();
       _subContractorsPage.WaitUntilSubContractorQuoteContentIsVisible();
+      _waitHelper.PowerNap("large");
       _subContractorsPage.EnterSubContractorQuoteName(subContractorsGroupData.SubContractorName);
     }
     public void EnterAndUseQuoteValues(CloseoutLineItemData subContractorsGroupData)
@@ -42,6 +43,7 @@ namespace hcui_e2e.Helpers.Closeout
       _subContractorsPage.EnterMarkup(subContractorsGroupData.Markup);
       _waitHelper.PowerNap("large");
       _subContractorsPage.ClickUseQuoteLink();
+      _waitHelper.PowerNap("large");
     }
     public void DeleteQuote()
     {

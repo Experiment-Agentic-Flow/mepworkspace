@@ -113,6 +113,10 @@
       "manual": "Manuel",
       "model3D": "modèle 3D"
     },
-    "columnOptions": "Options de colonne"
+    "columnOptions": "Options de colonne",
+    "downloadTakeoffData": {
+    "tooltip": "Télécharger les données de relevé de quantité",
+    "label": "Takeoff Items"
+  }
   }
   

@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { Observable, from, of } from "rxjs";
-import { AddFamilyInformationReturnCodes, InputData } from "../../../../feature/src/lib/models/family-information-model";
+import { AddFamilyInformationReturnCodes, InputData, ServiceType } from "../../../../feature/src/lib/models/family-information-model";
 import { IFamilyInformationItem } from "../../../../feature/src/lib/components/add-family-information/add-family-information-types";
 
 @Injectable({
@@ -19,12 +19,8 @@ export class FamilyInformationService {
     return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE, [data]));
   }
 
-  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<AddFamilyInformationReturnCodes> {
-    return from<Promise<AddFamilyInformationReturnCodes>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]));
-  }
-
-  public saveJunctionBoxFamilyInformationInXml(item: IFamilyInformationItem): Observable<void> {
-    return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML, [item]));
+  public saveFamilyInformationInXml(item: IFamilyInformationItem): Observable<string> {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_FAMILY_INFORMATION_IN_XML, [item]));
   }
 
   public changeDialogDimensions(height: number): Observable<void> {
@@ -41,5 +37,13 @@ export class FamilyInformationService {
 
   public sendClosePopupAction(): Observable<void> {
     return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow));
+  }
+
+  public saveServiceType(serviceType: ServiceType): Observable<string> {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_SERVICE_TYPE, [serviceType]));
+  }
+
+  public deleteServiceType(serviceType: ServiceType): Observable<string> {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.DELETE_SERVICE_TYPE, [serviceType]));
   }
 }
