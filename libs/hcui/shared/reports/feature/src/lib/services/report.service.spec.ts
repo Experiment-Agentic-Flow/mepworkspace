@@ -1,22 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ReportService } from './report.service';
-import { HttpClient } from '@angular/common/http';
+import { ConfigResponse, ReportService } from './report.service';
 import { MockService } from 'ng-mocks';
+import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { StateService } from '../application-services/state.service';
 
 describe('ReportService', () => {
   let service: ReportService;
   let httpMock: HttpTestingController;
-  let httpClient: HttpClient;
+  let stateService: StateService;
 
   beforeEach(() => {
-    httpClient = MockService(HttpClient);
+    stateService = MockService(StateService);
+    stateService.environmentType = "dev";
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         ReportService,
-        { provide: HttpClient, useValue: httpClient },
+        { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => 'http://service/estimatedata' },
+        { provide: StateService, useValue: stateService },
       ],
     });
     service = TestBed.inject(ReportService);
@@ -28,19 +31,18 @@ describe('ReportService', () => {
   });
 
   it('should return the report config when getQuotationEmbedConfig is called', () => {
-    const responseExpected = {
-      Id: 'a3d45870-7df3-45f8-8e18-1c93f9773c27',
-      EmbedUrl:
-        'https://app.powerbi.com/rdlEmbed?reportId=a3d45870-7df3-45f8-8e18-1c93f9773c27&config=eyJjbHVzdGVyVXJsIjoiaHR0cHM6Ly9XQUJJLVVTLUVBU1QyLUItUFJJTUFSWS1yZWRpcmVjdC5hbmFseXNpcy53aW5kb3dzLm5ldCIsImVtYmVkRmVhdHVyZXMiOnsidXNhZ2VNZXRyaWNzVk5leHQiOnRydWV9fQ%3d%3d',
-      EmbedToken: {
-        Token: 'H4s...',
-      },
-    }
-    let response;
-    service.getQuotationEmbedConfig().subscribe(config => {
+    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+    let response: ConfigResponse;
+    const subject = TestBed.inject(ReportService);
+    subject.getQuotationEmbedConfig().subscribe(config => {
       response = config;
     });
-    expect(response).toEqual(responseExpected);
 
+    const req = httpTestController.expectOne({
+      url: 'http://service/estimatedata/reports/quotationEmbedConfig?enviroment=dev',
+      method: 'GET',
+    });
+    
+    expect(req.request.headers.get('X-Application')).toEqual('mep');
   });
 });
