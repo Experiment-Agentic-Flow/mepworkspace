@@ -351,7 +351,10 @@ export class DrawingsEffects implements OnInitEffects {
         return this.drawingService.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix).pipe(
           map(() => {
             this.store.dispatch(loadDrawings({ estimateId: selectedEstimateId }));
-            return createDrawingVersionSuccess();
+            return createDrawingVersionSuccess({
+              activeVersionId: originalDrawingId,
+              inactiveVersionId: revisedDrawingId,
+            });
           }),
           catchError(() => {
             this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
