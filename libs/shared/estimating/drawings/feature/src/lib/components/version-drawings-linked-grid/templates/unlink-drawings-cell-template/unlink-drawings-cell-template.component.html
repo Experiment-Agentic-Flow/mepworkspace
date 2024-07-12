@@ -1,0 +1,14 @@
+<div *transloco="let t; read: 'drawingsFeature'">
+  <div *dxTemplate="let cell of 'unlinkDrawingsCellTemplate'" 
+    [attr.data-test-row]="cell.rowIndex"
+    [attr.data-test-field]="cell.column.dataField"
+    [title]="cell.text"
+  >
+    <button *ngIf="cell.data.showUnlinkButton" id="unlinkDrawingButton" type="button"
+    class="ticons ticons-trash_outline btn btn-primary-text-only"    
+    [title]="t('batchDrawingVersioning.unlinkButtonTooltip')"
+      (click)="unlinkDrawingsClicked(cell.data)">
+    </button>
+
+  </div>
+</div>

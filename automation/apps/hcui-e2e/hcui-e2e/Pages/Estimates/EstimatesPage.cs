@@ -113,6 +113,10 @@ namespace hcui_e2e.Pages.Estimates
 
     public void WaitUntilCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
 
+    public void WaitUntilEstimateNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimateName);
+
+    public void WaitUntilEstimateIdVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimateId);
+
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
 
     #endregion Methods

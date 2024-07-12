@@ -13,11 +13,12 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges {
   @Input() drawings: Drawing[];
+  @Input() initiallySelected: Drawing;
   @Output() drawingSelected = new EventEmitter<Drawing>();
 
   gridOptions: MEPGridOptions;
 
-  @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
     private gridConfig: VersionDrawingsSelectionGridConfig,
@@ -29,10 +30,21 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    let drawings = changes.drawings as SimpleChange;
-    if (this.gridOptions && drawings && drawings.previousValue !== drawings.currentValue) {
+    let change = changes.drawings as SimpleChange;
+    if (this.gridOptions && change && change.previousValue !== change.currentValue) {
       this.gridOptions.dataSource = this.drawings;
     }
+
+    change = changes.initiallySelected as SimpleChange;
+    if (this.gridOptions && change && change.previousValue !== change.currentValue) {
+      const drawing = change.currentValue as Drawing;
+      if (drawing)
+          this.selectRow(drawing.id);
+    }
+  }
+
+  selectRow(id: string) {
+    this.mepGrid?.dxGrid?.instance?.selectRows([id], false);
   }
 
   private configureGridOptions() {
@@ -55,6 +67,7 @@ export class VersionDrawingsSelectionGridComponent implements OnInit, OnChanges 
   }
 
   private onSelectionChanged(e) {
-    this.drawingSelected.emit(e.selectedRowsData[0]);
+    if (e.selectedRowsData[0])    
+      this.drawingSelected.emit(e.selectedRowsData[0]);
   }
 }

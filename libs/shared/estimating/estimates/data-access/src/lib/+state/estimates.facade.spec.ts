@@ -22,7 +22,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 describe('EstimatesFacade', () => {
   let facade: EstimatesFacade;
   let store: MockStore<EstimatePartialState>;
-  let dispatchSpy: jasmine.Spy;
+  let dispatchSpy: jest.SpyInstance;
 
   beforeEach(() => {
     const initialState = {
@@ -48,7 +48,7 @@ describe('EstimatesFacade', () => {
 
     store = TestBed.inject(Store) as MockStore<EstimatePartialState>;
     facade = TestBed.inject(EstimatesFacade);
-    dispatchSpy = spyOn(store, 'dispatch');
+    dispatchSpy = jest.spyOn(store, 'dispatch');
   });
 
   afterEach(() => {
@@ -326,7 +326,7 @@ describe('EstimatesFacade', () => {
       },
     ] as ProjectResponse[];
     facade.loadAllEstimatesInfo(userProjects);
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.loadAllEstimatesInfo({ userProjects }));
   });
@@ -334,7 +334,7 @@ describe('EstimatesFacade', () => {
   it('createEstimate should dispatch CreateEstimate action', () => {
     facade.createEstimate(<Estimate>{ id: '1' });
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.createEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
@@ -342,7 +342,7 @@ describe('EstimatesFacade', () => {
   it('editEstimate should dispatch EditEstimate action', () => {
     facade.editEstimate(<Estimate>{ id: '1' });
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.editEstimate({ estimate: <Estimate>{ id: '1' } }));
   });
@@ -350,7 +350,7 @@ describe('EstimatesFacade', () => {
   it('selectEstimate should dispatch a selectEstimate action', () => {
     facade.selectEstimate('1');
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.selectEstimate({ id: '1' }));
   });
@@ -358,13 +358,13 @@ describe('EstimatesFacade', () => {
   it('selectNextEstimate should dispatch a selectNextEstimate action', () => {
     facade.selectNextEstimate();
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(EstimateActions.selectNextEstimate());
   });
 
   it('selectPhysicalDrawing should dispatch a selectPhysicalDrawing action', () => {
     facade.selectPhysicalDrawing('estimate-id');
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.selectPhysicalDrawing({ drawingId: 'estimate-id' }));
   });
@@ -372,7 +372,7 @@ describe('EstimatesFacade', () => {
   it('deleteEstimate should dispatch a EstimateDelete action', () => {
     facade.deleteEstimate('1');
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.deleteEstimate({ id: '1' }));
   });
@@ -380,14 +380,14 @@ describe('EstimatesFacade', () => {
   it('clearSelectedEstimate should dispatch a ClearSelectedEstimate action', () => {
     facade.clearSelectedEstimate();
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(EstimateActions.clearSelectedEstimate());
   });
 
   it('raiseApiError should dispatch a ApiErrorEstimates action', () => {
     facade.raiseApiError('error');
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.apiErrorEstimates({ error: 'error' }));
   });
@@ -396,7 +396,7 @@ describe('EstimatesFacade', () => {
     const subJob: SubJob = { id: '1', name: 'sub job 1' };
     facade.selectSubJob(subJob);
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.selectSubJob({ subJob }));
   });
@@ -404,7 +404,7 @@ describe('EstimatesFacade', () => {
   it('setNextSubJob should dispatch setNextSubJob action', () => {
     facade.setNextSubJob('estimate-id', { id: 'sub-id', name: 'Sub Name' });
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(
       EstimateActions.setNextSubJob({
         estimateId: 'estimate-id',
@@ -416,7 +416,7 @@ describe('EstimatesFacade', () => {
   it('clearSelectedSubJob should dispatch a clearSelectedSubJob action', () => {
     facade.clearSelectedSubJob();
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
 
     expect(action).toEqual(EstimateActions.clearSelectedSubJob());
   });
@@ -424,7 +424,7 @@ describe('EstimatesFacade', () => {
   it('setNextEstimate should dispatch setNextEstimate action', () => {
     facade.setNextEstimate(<EstimateWithCustomerId>{ id: '1' });
 
-    const action = dispatchSpy.calls.first().args[0];
+    const action = dispatchSpy.mock.calls[0][0];
     expect(action).toEqual(EstimateActions.setNextEstimate({ estimate: <EstimateWithCustomerId>{ id: '1' } }));
   });
 });
