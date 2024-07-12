@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -50,15 +51,15 @@ export class TakeoffWorkflowsOrchestrationEffects {
           EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
-          AnnotationsActions.saveAnnotationGroupBySagaSuccess(action.takeoffInformation.annotationGroup)
+          AnnotationCommands.syncSavedAnnotationGroup(action.takeoffInformation.annotationGroup),
         ];
       })
     )
   );
 
-  saveAnnotationGroupBySagaSuccess$ = createEffect(() =>
+  syncSavedAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+      ofType(AnnotationCommands.syncSavedAnnotationGroup),
       withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
       filter(([_, isLineItemCreated]) => isLineItemCreated),
       map(() => {
