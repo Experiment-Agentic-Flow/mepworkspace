@@ -6,6 +6,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -13,7 +14,6 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
-import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -36,7 +36,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     applicationSettingsApi.region = signal('US' as Region);
 
     trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
-      getCustomData: () => EMPTY
+      getCustomData: () => EMPTY,
     });
     trimbleContentExplorerFacade.customData$ = of([
       {
@@ -44,15 +44,15 @@ describe('TrimbleContentExplorerGridComponent', () => {
         topazId: '32742',
         discountMultiplier: 20,
         netPrice: 75,
-        customLabor: 6
+        customLabor: 6,
       },
       {
         id: '242756',
         topazId: '04757',
         discountMultiplier: 2,
         netPrice: 36,
-        customLabor: 1
-      }
+        customLabor: 1,
+      },
     ]);
 
     await TestBed.configureTestingModule({
@@ -515,7 +515,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
-
       applicationSettingsApi.region = signal('US' as Region);
 
       component.resultsGrid = {
@@ -543,12 +542,11 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
     [
-      { region: "UK", expected: '£' },
-      { region: "US", expected: '$' },
+      { region: 'UK', expected: '£' },
+      { region: 'US', expected: '$' },
       { region: 'CA', expected: '$' },
     ].forEach((testCase) => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, fakeAsync(() => {
-
         applicationSettingsApi.region = signal(testCase.region as Region);
 
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
@@ -562,13 +560,13 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
         fixture.detectChanges();
         expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
-
-      }))
+      }));
     });
 
     it('should return no data when there are no topaz items from the result', fakeAsync(() => {
       const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance; component.config = {
+      const component = fixture.componentInstance;
+      component.config = {
         gridOptions: createGridOptions({
           columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
         }),
@@ -587,7 +585,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       const expectedResult = [];
       let resultData;
-      gridDataSource.load().then((data) => resultData = data);
+      gridDataSource.load().then((data) => (resultData = data));
       tick(100);
 
       expect(resultData).toEqual(expectedResult);
@@ -600,18 +598,19 @@ describe('TrimbleContentExplorerGridComponent', () => {
           topazId: '587',
           discountMultiplier: 20,
           netPrice: 75,
-          customLabor: 6
+          customLabor: 6,
         },
         {
           id: '242756',
           topazId: '04757',
           discountMultiplier: 2,
           netPrice: 36,
-          customLabor: 1
-        }
+          customLabor: 1,
+        },
       ]);
       const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance; component.config = {
+      const component = fixture.componentInstance;
+      component.config = {
         gridOptions: createGridOptions({
           columns: [
             { dataField: 'id' },
@@ -636,16 +635,16 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       const mockSearchResults = [
         {
-          'id': '587',
-          'unitPrice': 458,
-          'laborHours': 85,
+          id: '587',
+          unitPrice: 458,
+          laborHours: 85,
         },
         {
-          'id': '7458',
-          'unitPrice': 758,
-          'laborHours': 62,
-        }
-      ]
+          id: '7458',
+          unitPrice: 758,
+          laborHours: 62,
+        },
+      ];
       component.setSearchResults(mockSearchResults);
 
       const expectedResult = [
@@ -655,7 +654,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           discountMultiplier: 20,
           netPrice: 75,
           laborHours: 85,
-          customLabor: 6
+          customLabor: 6,
         },
         {
           id: '7458',
@@ -663,14 +662,14 @@ describe('TrimbleContentExplorerGridComponent', () => {
           discountMultiplier: 1,
           netPrice: 758,
           laborHours: 62,
-          customLabor: 62
-        }
+          customLabor: 62,
+        },
       ];
       let resultData;
-      gridDataSource.load().then((data) => resultData = data);
+      gridDataSource.load().then((data) => (resultData = data));
       tick(100);
 
       expect(resultData).toEqual(expectedResult);
-    }))
+    }));
   });
 });

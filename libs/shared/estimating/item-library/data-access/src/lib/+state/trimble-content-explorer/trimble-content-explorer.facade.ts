@@ -1,10 +1,8 @@
 import { Injectable } from "@angular/core";
 import { Store } from "@ngrx/store";
-import { TrimbleContentExplorerPartialState } from "./trimble-content-explorer.reducer";
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
+import { TrimbleContentExplorerPartialState } from "./trimble-content-explorer.reducer";
 import { trimbleContentExpolorerQuery } from "./trimble-content-explorer.selectors";
-import { Actions, ofType } from "@ngrx/effects";
-import { map } from "rxjs";
 
 @Injectable({
   providedIn: 'root',

@@ -317,20 +317,22 @@ describe('ContentListManagementService', () => {
     it('should call the specified URI with selected items Ids', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
 
-      const items = [{
-        description: 'item-description',
-        sourceIdentifier: 'item-id',
-        itemProps: { prop: 'item-prop' },
-        source: 'source',
-        sourceName: 'source-name',
-      },
-      {
-        description: 'item-description',
-        sourceIdentifier: 'item-id',
-        itemProps: { prop: 'item-prop' },
-        source: 'source',
-        sourceName: 'source-name',
-      }];
+      const items = [
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+      ];
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);

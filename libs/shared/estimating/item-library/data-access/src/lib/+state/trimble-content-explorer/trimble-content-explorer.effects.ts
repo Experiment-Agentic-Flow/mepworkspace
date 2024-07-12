@@ -1,13 +1,11 @@
 import { Injectable } from "@angular/core";
-import { ContentListManagementService } from "@hcworkspace/shared/content/list-management/data-access";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 import { catchError, map, of, switchMap } from "rxjs";
 import { TrimbleContentExplorerService } from "../../service/trimble-content-explorer-service/trimble-content-explorer.service";
-
+import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 @Injectable()
 export class TrimbleContentExplorerEffects {
-  constructor(private actions$: Actions, private trimbleContentExplorerService: TrimbleContentExplorerService) { }
+  constructor(private actions$: Actions, private trimbleContentExplorerService: TrimbleContentExplorerService) {}
 
   getCustomData$ = createEffect(() =>
     this.actions$.pipe(

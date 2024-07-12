@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { TestBed } from "@angular/core/testing";
-import { TrimbleContentExplorerService } from "./trimble-content-explorer.service";
 import { LIST_MANAGEMENT_BASE_URI } from "@hcworkspace/shared/content/list-management/tokens";
+import { TrimbleContentExplorerService } from "./trimble-content-explorer.service";
 
 describe('TrimbleContentExplorerService', () => {
   beforeEach(() => {

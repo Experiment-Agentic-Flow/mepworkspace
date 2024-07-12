@@ -1,7 +1,7 @@
 import { CommonModule, getCurrencySymbol } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   ISearchResultsPanelComponent,
   PageChangeParams,
@@ -67,7 +67,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   enableMultiSelect = false;
   selectedItems = [];
 
-
   constructor(
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
@@ -99,13 +98,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
           }
 
-          const data = this.loadResults(pageToLoad)
-            .then((result) => {
-              return {
-                data: cloneDeep(result.data),
-                totalCount: result.totalCount,
-              };
-            });
+          const data = this.loadResults(pageToLoad).then((result) => {
+            return {
+              data: cloneDeep(result.data),
+              totalCount: result.totalCount,
+            };
+          });
           return data;
         },
         onLoaded: () => {
@@ -238,7 +236,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         // always propagate data when dealing with full dataset i.e client side paging
         this.paginationMode === 'client' ||
           // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
-          result.pageNumber === pageToLoad || pageToLoad === 1
+          result.pageNumber === pageToLoad ||
+          pageToLoad === 1;
 
         if (!result.data?.length) {
           return resolve({
@@ -253,8 +252,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             totalCount: result.totalCount,
           });
         });
-
-      })
+      });
     });
   }
 
@@ -264,24 +262,28 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.trimbleContentExplorerFacade.getCustomData(ids);
 
     return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerFacade.customData$.pipe(takeUntilDestroyed(this.destroyRef), filter((customData) => customData != null)).subscribe((customData) => {
+      this.trimbleContentExplorerFacade.customData$
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          filter((customData) => customData != null)
+        )
+        .subscribe((customData) => {
+          const contentListItemsMap = this.createMapOfCustomItems(customData);
 
-        const contentListItemsMap = this.createMapOfCustomItems(customData);
+          const data = topazData.map((item) => {
+            const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
 
-        const data = topazData.map((item) => {
-          const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+            return {
+              ...item,
+              discountMultiplier: foundExtendedAttributesItem?.discountMultiplier ?? 1,
+              netPrice: foundExtendedAttributesItem?.netPrice ?? item.unitPrice,
+              customLabor: foundExtendedAttributesItem?.customLabor ?? item.laborHours,
+            };
+          });
 
-          return {
-            ...item,
-            discountMultiplier: foundExtendedAttributesItem?.discountMultiplier ?? 1,
-            netPrice: foundExtendedAttributesItem?.netPrice ?? item.unitPrice,
-            customLabor: foundExtendedAttributesItem?.customLabor ?? item.laborHours
-          };
+          return resolve(data);
         });
-
-        return resolve(data);
-      })
-    })
+    });
   }
 
   private createMapOfCustomItems(items): Map<string, any> {
