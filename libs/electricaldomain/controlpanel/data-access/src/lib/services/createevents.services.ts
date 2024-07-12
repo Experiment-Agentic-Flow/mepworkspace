@@ -1,8 +1,8 @@
 import { Inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { ControlPanelDataAccessConfig } from "../config/controlpanel.config";
-import { CreateProjectResponse, Project } from "../models/project.models";
+import { CreateProjectResponse } from "../models/project.models";
 import { Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 @Injectable({
     providedIn: 'root'
@@ -28,7 +28,7 @@ export class CreateEventService {
                 body = {
                     "ProjectId": projectId,
                     "Name": "New Supply",
-                    "Phase": 4,
+                    "ConnectionType": 1,
                 };
                 break;
             }
@@ -37,10 +37,10 @@ export class CreateEventService {
                 body = {
                     "ProjectId": projectId,
                     "Name": "New Cable",
-                    "Phase": 4,
                     "CableType": {
                         "Id": 406786912
-                    }
+                    },
+                    "ConnectionType": 1,
                 };
                 break;
             }
@@ -49,7 +49,6 @@ export class CreateEventService {
                 body = {
                     "ProjectId": projectId,
                     "Name": "New Load",
-                    "Phase": 4,
                     "discriminator": "Load",
                     "description": "Load - 1_Desc_New",
                     "hasNeutral": false,
@@ -57,6 +56,7 @@ export class CreateEventService {
                     "disconnection": null,
                     "diversity": null,
                     "voltageDrop": null,
+                    "ConnectionType": 1,
                     "loading": {
                         "current": 10,
                         "powerFactor": 1,
@@ -72,12 +72,12 @@ export class CreateEventService {
                     "Name": "New Distribution board",
                     "Discriminator": "DistributionBoard",
                     "Description": "Load - 1_Desc_New",
-                    "Phase": 4,
                     "hasNeutral": false,
                     "Function": "Test",
                     "ModelNo": "Test",
                     "Location": "Test",
-                    "NoOfWays": 10
+                    "NoOfWays": 10,
+                    "ConnectionType": 1
                 };
                 break;
             }

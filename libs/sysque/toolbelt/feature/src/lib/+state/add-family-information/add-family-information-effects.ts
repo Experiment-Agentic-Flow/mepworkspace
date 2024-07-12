@@ -4,7 +4,7 @@
 
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { concatMap, map, of } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
@@ -25,13 +25,12 @@ export class FamilyInformationEffects {
   saveFamilyInformationInXml$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveFamilyInformationInXml),
-      concatMap((action) =>
-        {
-          this.familyInformationService
+      concatMap((action) => {
+        this.familyInformationService
           .saveFamilyInformationInXml(action.item)
-          return of(SaveFamilyInformationInXmlSuccess({ response: 'OK' }))
-        }
-       
+        return of(SaveFamilyInformationInXmlSuccess({ response: 'OK' }))
+      }
+
       )
     );
   });
@@ -39,12 +38,11 @@ export class FamilyInformationEffects {
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeFamilyInformationDialogDimensions),
-      concatMap((action) =>
-        {
-          this.familyInformationService
+      concatMap((action) => {
+        this.familyInformationService
           .changeDialogDimensions(action.height)
-          return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }))
-        }
+        return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }))
+      }
       )
     );
   });
@@ -77,6 +75,28 @@ export class FamilyInformationEffects {
       concatMap(() => {
         this.familyInformationService.sendClosePopupAction();
         return of(SendClosePopupActionSuccess({ response: 'OK' }));
+      })
+    );
+  });
+
+  saveServiceTypeAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SaveServiceType),
+      concatMap((action) => {
+        this.familyInformationService
+          .saveServiceType(action.serviceTypeToSave);
+        return of(SaveServiceTypeSuccess({ response: 'OK' }));
+      })
+    );
+  });
+
+  deleteServiceTypeAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(DeleteServiceType),
+      concatMap((action) => {
+        this.familyInformationService
+          .deleteServiceType(action.serviceTypeToDelete);
+        return of(DeleteServiceTypeSuccess({ response: 'OK' }));
       })
     );
   });

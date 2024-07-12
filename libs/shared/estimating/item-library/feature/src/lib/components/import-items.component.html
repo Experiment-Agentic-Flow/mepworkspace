@@ -35,7 +35,7 @@
 
   <div class="uploading-file-area" *ngIf="!!selectedFile">
     <div class="message">
-      {{ t(importStatusMessageKey$ | async) }}
+      {{ t(importStatusMessageKey()) }}
     </div>
     <div class="progress-bar-area">
       <div class="selected-file-area">
@@ -46,7 +46,7 @@
           class="theme-input-icon retry-import"
           data-test-button="retryImport"
           (click)="retryImport()"
-          *ngIf="selectedFile?.hasError"
+          *ngIf="selectedFile?.hasError && !isFileProcessing()"
         >
           <i class="modus-icons">refresh</i>
         </button>
@@ -97,7 +97,7 @@
             src="/assets/estimation/images/info-outlined.svg"
           ></svg-icon>
         </div>
-        <div class="error-text" data-test-text="errorText">{{ t('errorUploading') }}</div>
+        <div class="error-text" data-test-text="errorText">{{ isFileProcessing() ? t('errorProcessing') : t('errorUploading') }}</div>
       </div>
 
       <ng-template #progressInfo>

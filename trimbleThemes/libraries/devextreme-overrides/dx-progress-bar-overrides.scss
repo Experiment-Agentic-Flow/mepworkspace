@@ -22,6 +22,12 @@
     .dx-trackbar-range.dx-progressbar-range {
       background-color: $col_red;
       border-color: $col_red;
+      
+      // Prevent progress bar clipping container
+      box-sizing: border-box;
+      margin: unset;
+      border-top-left-radius: unset;
+      border-bottom-left-radius: unset
     }
   }
 }
