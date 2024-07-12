@@ -6,6 +6,7 @@ import { Observable, map, switchMap } from 'rxjs';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 /**
  * `DrawingsApiService`
@@ -21,7 +22,7 @@ export class DrawingsApiService implements DrawingsApi {
   readonly allActiveDrawings$: Observable<Drawing[]>;
   readonly drawingOverlays$: Observable<DrawingOverlay[]>;
   readonly selectedDrawing$: Observable<Drawing>;
-  readonly selectedEstimateId$: Observable<string>;
+  readonly activeDrawingScale$: Observable<Scale>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -31,7 +32,7 @@ export class DrawingsApiService implements DrawingsApi {
     this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.selectedEstimateId$ = this.estimatesApi.selectedEstimateId$;
+    this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   }
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {

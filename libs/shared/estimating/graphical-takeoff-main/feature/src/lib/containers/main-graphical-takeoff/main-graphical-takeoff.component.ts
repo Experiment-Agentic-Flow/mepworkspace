@@ -82,6 +82,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -357,7 +358,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private licenseApi: LicenseApi,
     private annotationLayersApi: AnnotationLayersApi,
     private estimatesApi: EstimatesApi,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private drawingsApi: DrawingsApi
 
   ) {
     effect(() => {
@@ -699,7 +701,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   streamActiveScale() {
-    this.stateService.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
+    this.drawingsApi.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
       this.cancelMerge();
       this.cancelSplit();
       this.isScaleSet = !!activeScale;

@@ -10,8 +10,7 @@ export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>; 
   abstract currentDrawingScale$: Observable<any>;
   abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract currentAdderOrElevationValue$: Observable<number>;
-  abstract activeDrawingScale$: Observable<Scale>;
+  abstract currentAdderOrElevationValue$: Observable<number>;  
 
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract selectDrawing(drawingId: any): any
