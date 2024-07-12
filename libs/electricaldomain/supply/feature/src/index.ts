@@ -8,3 +8,4 @@ export * from './lib/components/supply-phase-conductor-sizing/supply-phase-condu
 export * from './lib/components/supply-specific-phase/supply-specific-phase.component';
 export * from './lib/components/supply-voltage/supply-voltage.component';
 export * from './lib/components/supply-voltagedrop-setting/supply-voltagedrop-setting.component';
+export * from './lib/components/supply-protection/supply-protection.component';
