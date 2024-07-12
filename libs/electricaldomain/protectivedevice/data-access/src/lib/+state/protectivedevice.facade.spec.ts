@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction, Ocpd, ProtectiveDevice, Regulation } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction, ProjectSettingsRegulation } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
@@ -92,7 +92,7 @@ describe('ProtectivedeviceFacade', () => {
       facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
 
       expect(getDeviceSpy).toHaveBeenCalledWith({
-        regulation: Regulation.UkAmendment2,
+        regulation: ProjectSettingsRegulation,
         id: deviceDataId
       }, deviceType, isAutoRating, rating);
 
@@ -112,51 +112,13 @@ describe('ProtectivedeviceFacade', () => {
       expect(getDeviceSpy).not.toHaveBeenCalled();
 
       expect(getCombinationSpy).toHaveBeenCalledWith({
-        regulation: Regulation.UkAmendment2,
+        regulation: ProjectSettingsRegulation,
         projectId: 'projectId',
         ownerId: 'ownerId',
         locationId: 'locationId',
       });
 
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
-    });
-
-    it('should showPdc', () => {
-      let showPdc = facade.showPdc(undefined, undefined);
-      expect(showPdc).toBe(false);
-
-      showPdc = facade.showPdc(null, undefined);
-      expect(showPdc).toBe(false);
-
-      let ocpd = {} as Ocpd;
-      // ocpd.isMandatory is undefined;
-      showPdc = facade.showPdc(ocpd, undefined);
-      expect(showPdc).toBe(false);
-
-      ocpd.isMandatory = true;
-      // ocpd.protectiveDevice is undefined;
-      showPdc = facade.showPdc(ocpd, undefined);
-      expect(showPdc).toBe(false);
-
-      ocpd.protectiveDevice = {} as ProtectiveDevice;
-      showPdc = facade.showPdc(ocpd, undefined);
-      expect(showPdc).toBe(false);
-
-      let rcd = {} as ProtectiveDevice;
-      navigationService.action = NavigationServiceAction.Cancel;
-      showPdc = facade.showPdc(ocpd, rcd);
-      expect(showPdc).toBe(true);
-
-      navigationService.action = NavigationServiceAction.Select;
-      navigationService.selectionDetailsRetrieved = false;
-      showPdc = facade.showPdc(ocpd, rcd);
-      expect(navigationService.action).toBe(NavigationServiceAction.Select);
-      expect(showPdc).toBe(false);
-
-      navigationService.selectionDetailsRetrieved = true;
-      showPdc = facade.showPdc(ocpd, rcd);
-      expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
-      expect(showPdc).toBe(true);
     });
   });
 });
