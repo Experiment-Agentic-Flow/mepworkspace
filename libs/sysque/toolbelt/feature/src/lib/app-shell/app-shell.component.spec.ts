@@ -544,11 +544,11 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
-  it('should update isProcessingConduitRunsAngleError to true when processingConduitRunsAngleError$ emits true', () => {
+  it('should update maxAngle, bendAngle and isProcessingConduitRunsAngleError with correct values when processingConduitRunsAngleError$ emits number greater than 0', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
     Object.defineProperty(mockProcessingService, 'processingConduitRunsAngleError$', {
-      get: jest.fn(() => of(true)),
+      get: jest.fn(() => of([2, 3])),
     });
 
     // Act
@@ -557,16 +557,18 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
+    expect(component.maxAngle).toBe(2);
+    expect(component.bendAngle).toBe(3);
     expect(component.isProcessingConduitRunsAngleError).toBe(true);
     expect(component.popupDialogTitle).toBe(GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingConduitRunsAngleErrorBody);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingConduitRunsAngleErrorBody + 2 + GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + 3 + '.');
   });
 
-  it('should not update isProcessingConduitRunsAngleError when processingConduitRunsAngleError$ emits false', () => {
+  it('should not update maxAngle, bendAngle and isProcessingConduitRunsAngleError when processingConduitRunsAngleError$ emits 0 numbers', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
     Object.defineProperty(mockProcessingService, 'processingConduitRunsAngleError$', {
-      get: jest.fn(() => of(false)),
+      get: jest.fn(() => of([0, 0])),
     });
 
     // Act
@@ -575,6 +577,8 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
+    expect(component.maxAngle).toBe(0);
+    expect(component.bendAngle).toBe(0);
     expect(component.isProcessingConduitRunsAngleError).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');

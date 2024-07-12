@@ -120,7 +120,7 @@ export class DockableReceiveController {
     this.processingService.setProcessingConduitRunsBendAngleError(true);
   }
 
-  public ProcessingConduitRunsAngleError(): void {
-    this.processingService.setProcessingConduitRunsAngleError(true);
+  public ProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
+    this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
   }
 }

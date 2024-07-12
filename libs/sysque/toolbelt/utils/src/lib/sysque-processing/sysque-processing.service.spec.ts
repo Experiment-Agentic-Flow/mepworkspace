@@ -108,12 +108,8 @@ describe('ProcessingService', () => {
 
   it('should set and get ProcessingConduitRunsAngleError', () => {
     expect(service).toBeTruthy();
-    service.setProcessingConduitRunsAngleError(true);
+    service.setProcessingConduitRunsAngleError(1, 2);
     let result = service.getProcessingConduitRunsAngleError();
-    expect(result).toEqual(true);
-
-    service.setProcessingConduitRunsAngleError(false);
-    result = service.getProcessingConduitRunsAngleError();
-    expect(result).toEqual(false);
+    expect(result).toEqual([1, 2]);
   });
 });

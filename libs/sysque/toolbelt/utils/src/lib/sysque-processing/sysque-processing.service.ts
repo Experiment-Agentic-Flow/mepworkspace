@@ -20,7 +20,7 @@ export class ProcessingService {
   private processingFieldFabConduitsSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private processingExtendTrimErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingConduitRunsBendAngleErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private processingConduitRunsAngleErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private processingConduitRunsAngleErrorSubject: BehaviorSubject<number[]> = new BehaviorSubject<number[]>([0, 0]);
 
   public initializeProcessing$: Observable<boolean> = this.initializeProcessingSubject.asObservable();
   public processingWorksharingNoAccess$: Observable<boolean> = this.processingWorksharingNoAccessSubject.asObservable();
@@ -32,7 +32,7 @@ export class ProcessingService {
   public processingFieldFabConduits$: Observable<number> = this.processingFieldFabConduitsSubject.asObservable();
   public processingExtendTrimError$: Observable<boolean> = this.processingExtendTrimErrorSubject.asObservable();
   public processingConduitRunsBendAngleError$: Observable<boolean> = this.processingConduitRunsBendAngleErrorSubject.asObservable();
-  public processingConduitRunsAngleError$: Observable<boolean> = this.processingConduitRunsAngleErrorSubject.asObservable();
+  public processingConduitRunsAngleError$: Observable<number[]> = this.processingConduitRunsAngleErrorSubject.asObservable();
 
   public setInitializeProcessing(value: boolean): void {
     this.initializeProcessingSubject.next(value);    
@@ -114,11 +114,11 @@ export class ProcessingService {
     return this.processingConduitRunsBendAngleErrorSubject.getValue();
   }
 
-  public setProcessingConduitRunsAngleError(value: boolean): void {
-    this.processingConduitRunsAngleErrorSubject.next(value);    
+  public setProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
+    this.processingConduitRunsAngleErrorSubject.next([maxAngle, bendAngle]);    
   }
 
-  public getProcessingConduitRunsAngleError(): boolean {
+  public getProcessingConduitRunsAngleError(): number[] {
     return this.processingConduitRunsAngleErrorSubject.getValue();
   }
 }

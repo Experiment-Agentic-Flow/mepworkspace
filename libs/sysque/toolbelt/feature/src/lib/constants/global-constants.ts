@@ -835,8 +835,7 @@ export class GlobalConstants {
   public static ProcessingConduitRunsBendAngleErrorBody = 'The conduit runs currently being processed exceed the maximum' +
   ' bend angle and/or the maximum percent fill. Please run the maximum bend angle command and percent fill command from the' +
   ' Tool Menu on each run to determine which run(s) has an error.';
-  public static ProcessingConduitRunsAngleErrorBody = 'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings.';
-  public static ProcessingConduitRunsAngleErrorBodyMaxAngle = 'Maximum angle = ';
+  public static ProcessingConduitRunsAngleErrorBody = 'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
   public static ProcessingConduitRunsAngleErrorBodyCurrentRun = ', Current run = ';
 
   //#endregion
