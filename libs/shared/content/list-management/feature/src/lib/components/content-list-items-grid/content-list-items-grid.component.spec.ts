@@ -22,7 +22,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
@@ -51,7 +50,7 @@ describe('ContentListItemsGridComponent', () => {
 
     const applicationSettingsApi = MockService(ApplicationSettingsApi, {
       getCurrencyBasedOnRegion() {
-        return Currency.USD
+        return '$'
       }
     });
 

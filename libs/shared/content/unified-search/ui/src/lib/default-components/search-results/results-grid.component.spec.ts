@@ -8,7 +8,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { createGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
@@ -18,7 +17,7 @@ describe('ResultsGridComponent', () => {
   beforeEach(waitForAsync(() => {
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       getCurrencyBasedOnRegion() {
-        return Currency.USD
+        return '$'
       }
     });
 

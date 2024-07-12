@@ -33,9 +33,9 @@ describe('ApplicationSettingsApiService', () => {
 
   describe('getCurrencyBasedOnRegion', () => {
     [
-      { region: "UK", expected: 'GBP' },
-      { region: "US", expected: 'USD' },
-      { region: 'CA', expected: 'USD' },
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
     ].forEach((testCase) => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
         const api = TestBed.inject(ApplicationSettingsApiService);

@@ -8,7 +8,6 @@ import {
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 import {
   MEPColumnOptions,
@@ -78,8 +77,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
-    const currency = this.applicationSettingsApi.getCurrencyBasedOnRegion();
-    this.gridOptions.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
+    this.gridOptions.currencySymbol = this.applicationSettingsApi.getCurrencyBasedOnRegion();
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
