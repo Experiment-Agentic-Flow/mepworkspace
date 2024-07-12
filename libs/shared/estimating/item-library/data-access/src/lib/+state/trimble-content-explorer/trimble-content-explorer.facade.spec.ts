@@ -1,8 +1,8 @@
 import { TestBed } from "@angular/core/testing";
-import { TrimbleContentExplorerFacade } from "./trimble-content-explorer.facade";
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
-import { trimbleContentExpolorerQuery } from "./trimble-content-explorer.selectors";
 import * as TrimbleContentExplorerActions from "./trimble-content-explorer.actions";
+import { TrimbleContentExplorerFacade } from "./trimble-content-explorer.facade";
+import { trimbleContentExpolorerQuery } from "./trimble-content-explorer.selectors";
 describe('TrimbleContentExplorerFacade', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -17,13 +17,15 @@ describe('TrimbleContentExplorerFacade', () => {
   describe('customData$', () => {
     it('should provide customData from state', () => {
       const store = TestBed.inject(MockStore);
-      const customData = [{
-        id: '242756',
-        topazId: '04757',
-        discountMultiplier: 2,
-        netPrice: 36,
-        customLabor: 1
-      }]
+      const customData = [
+        {
+          id: '242756',
+          topazId: '04757',
+          discountMultiplier: 2,
+          netPrice: 36,
+          customLabor: 1,
+        },
+      ];
       store.overrideSelector(trimbleContentExpolorerQuery.getCustomData, customData);
 
       const subject = TestBed.inject(TrimbleContentExplorerFacade);
@@ -41,7 +43,7 @@ describe('TrimbleContentExplorerFacade', () => {
 
       const topazIds = ['1572', '4182'];
       const subject = TestBed.inject(TrimbleContentExplorerFacade);
-      subject.getCustomData((topazIds));
+      subject.getCustomData(topazIds);
 
       expect(dispatchSpy).toHaveBeenCalledWith(TrimbleContentExplorerActions.getCustomData({ topazIds }));
     });
