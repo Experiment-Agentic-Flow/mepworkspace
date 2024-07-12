@@ -81,6 +81,7 @@ import { StateService } from '../../application-services/state.service';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -355,7 +356,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public snackbarService: DrawingCanvasSnackbarService,
     private licenseApi: LicenseApi,
     private annotationLayersApi: AnnotationLayersApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private authenticateApi: AuthenticateApi
 
   ) {
     effect(() => {
@@ -513,8 +515,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.stateService.userName$?.pipe(takeUntil(this.unsubscribe)).subscribe((userName) => (this.userName = userName));
-    this.stateService.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
+    this.authenticateApi.userName$?.pipe(takeUntil(this.unsubscribe)).subscribe((userName) => (this.userName = userName));
+    this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
 
     //scale may be null for the first time.
     this.stateService.currentDrawingScale$

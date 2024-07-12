@@ -22,8 +22,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 })
 export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends StateService {
   selectedSubJob$ = of(<SubJob>{});
-  userName$ = this.mepAuthenticationFacade.userName$;
-  userId$ = this.mepAuthenticationFacade.userId$;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
@@ -35,11 +33,7 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
     private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
-    private layersFacade: LayersFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private mepAuthenticationFacade: MepAuthenticateFacade
-  ) {
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService  ) {
     super();
   }
 

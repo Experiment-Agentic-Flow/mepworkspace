@@ -105,6 +105,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { AutoCountContainerComponent } from '@hcworkspace/shared/estimating/autocount/feature';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 
 jest.mock('lodash/cloneDeep', () => {
@@ -142,6 +143,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let showRenameCurrentDrawingFormBehaviourSubject = new  Subject<boolean>;
   let annotationLayersApi: AnnotationLayersApi;
   let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(async () => {
     licenseApi = MockService(LicenseApi, {
@@ -164,6 +166,11 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationLayersApi = MockService(AnnotationLayersApi, {
       layers$: of([]),
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: EMPTY,
+      userName$: EMPTY,
     });
 
     annotationSerializer = MockService(AnnotationSerializer);
@@ -230,9 +237,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         adderValue: 15,
       } as CanvasSettings),
       updateCurrentAdderOrElevationValue(value) {},
-      selectedSubJob$: of(undefined),
-      userId$: EMPTY,
-      userName$: EMPTY,
+      selectedSubJob$: of(undefined),    
       updateSelectedMatches(matches: MatchSelection[]) {},
     };
 
@@ -444,6 +449,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: LicenseApi, useValue: licenseApi },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
 
       ],
     }).compileComponents();
@@ -977,8 +983,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set userName and userId from getDefaultUserSettings on ngOnInit', () => {
-      stateService.userName$ = of('user-name');
-      stateService.userId$ = of('user-id');
+      authenticateApi.userName$ = of('user-name');
+      authenticateApi.userId$ = of('user-id');
       createComponent();
 
       expect(component.userName).toEqual('user-name');
