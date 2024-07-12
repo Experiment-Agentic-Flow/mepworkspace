@@ -66,9 +66,19 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     );
   }
 
+  setNewEstimate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.setNewEstimate),
+      withLatestFrom(this.mepAuthenticateFacade.userId$),
+      map(([action, userId]) => {
+        return HcuiEstimateActions.setNewEstimateSuccess();
+      })
+    )
+  );
+
   createEstimateHub$ = createEffect(() =>
       this.actions$.pipe(
-        ofType(HcuiEstimateActions.setNewEstimate),
+        ofType(HcuiEstimateActions.setNewEstimateSuccess),
         withLatestFrom(this.mepAuthenticateFacade.userId$),
         map(([action, userId]) => {
           const hub = {
@@ -92,17 +102,17 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   );
 
 
-  createEstimateSignalRHubConnected$ = createEffect(() =>
-    this.actionsHub$.pipe(
-      ofType(signalrConnected),
-      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
-      map((hub) => HcuiEstimateActions.createEstimateSignalRHubConnected(hub))
-    )
-  );
+  // createEstimateSignalRHubConnected$ = createEffect(() =>
+  //   this.actionsHub$.pipe(
+  //     ofType(signalrConnected),
+  //     filter((action) => action.hubName == this.copyJobSagaHub.hubName),
+  //     map((hub) => HcuiEstimateActions.createEstimateSignalRHubConnected(hub))
+  //   )
+  // );
 
   createEstimateJob$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateSignalRHubConnected),
+      ofType(signalrConnected),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       withLatestFrom(this.store.select(HcuiEstimateSelectors.hcuiEstimatesQuery.getEstimateToCreate
       )),
