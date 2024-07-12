@@ -2,27 +2,6 @@ import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/es
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
-export const startCreateEstimateJob = createAction('[Estimates] Start Create Estimate Job', props<{
-  estimate: Estimate,
-  isNewProject: boolean;
-  projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-  userId?: string;
-  templateEstimateId?: string;
-  customerForestId?: string;
-  isSpinnerVisible: true;
-}>()
-);
-
-export const estimateInitialized = createAction('[Estimates] Estimate Job Initialized', props<{
-  estimate: Estimate,
-  isNewProject: boolean;
-  projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-  userId?: string;
-  templateEstimateId?: string;
-  customerForestId?: string;
-}>()
-);
-
 export const readyToCreateEstimateJob = createAction(
   '[Estimates] Ready To Create Estimate Job', props<{
     hubName: string;
@@ -31,7 +10,17 @@ export const readyToCreateEstimateJob = createAction(
   }>()
 );
 
+export const createEstimateSignalRHubConnected = createAction('[Estimates] Create Estimate SignalR Hub Connected', props<{
+  hubName: string;
+  url: string;
+  connectionId: string;
+}>()
+);
 
+export const setNewEstimate = createAction(
+  '[Estimates] Set New Estimate',
+  props<{ estimateToCreate: any }>()
+);
 
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',

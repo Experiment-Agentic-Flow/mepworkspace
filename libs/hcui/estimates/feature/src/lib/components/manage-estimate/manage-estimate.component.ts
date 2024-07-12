@@ -572,14 +572,14 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       customerForestId = this.customerForest;
     }
 
-    this.estimateFacade.startCreateEstimateJob(
-      this.estimateViewModel,
-      generateNewProject,
-      this.userId,
-      projectInfo,
-      this.selectedTemplateEstimateInfo?.id,
-      customerForestId
-    );
+    this.estimateFacade.setNewEstimate({
+      estimateViewModel: this.estimateViewModel,
+      generateNewProject: generateNewProject,
+      userId: this.userId,
+      projectInfo: projectInfo,
+      templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+      customerForestId: customerForestId
+    });
 
     this.storeSelectedIndustry();
   }
