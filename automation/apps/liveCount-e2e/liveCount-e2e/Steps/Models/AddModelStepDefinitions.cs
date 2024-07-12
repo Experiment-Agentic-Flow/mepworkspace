@@ -65,8 +65,8 @@ namespace liveCount_e2e.Steps.Models
       Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
     }
 
-    [When(@"selects a model file, chooses the Item Types, Properties and clicks the Continue button in the Add Model dialog")]
-    public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesAndClicksTheContinueButtonInTheAddModelDialog()
+    [When(@"selects a model file, chooses the Item Types, Properties, Map Quantities, TOI Builder and clicks the Continue button in the Add Model dialog")]
+    public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
       // Selects the model file from the Document Manager
       _waitHelper.PowerNap("medium");
@@ -86,10 +86,13 @@ namespace liveCount_e2e.Steps.Models
 
       // Clicks the Continue button after selecting the item types
       _modelsPage.ClickAddModelContinueButton();
-      _waitHelper.PowerNap("large");
 
       // Selects the properties
       _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.modelProperties);
+      _modelsPage.ClickAddModelContinueButton();
+
+      // Map Quantities
+      _waitHelper.PowerNap("xlarge");
 
       //_toastsPage.WaitForVisibilityOfToastMessage();
     }

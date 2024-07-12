@@ -7,23 +7,22 @@ import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { ProjectsApiService } from 'libs/shared/platform/projects/data-access/src/lib/api-services/projects-api.service';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
   let fixture: ComponentFixture<HcuiAllEstimateGridComponent>;
   let activatedRoute: ActivatedRoute;
-  let dialogServiceStub: MepDialogService;
   let estimatesFacade: HcuiEstimatesFacade;
   let stateService: StateService;
   let projectsApi: ProjectsApi;
@@ -75,15 +74,9 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.selectedEstimateProjectId$ = of(null);
     estimatesFacade.loaded$ = of(false);
 
-    dialogServiceStub = MockService(MepDialogService, {
-      customDialog: () => ({
-        afterClosed$: EMPTY,
-      }),
-    });
-
-    projectsApi = MockService(ProjectsApi);
+    projectsApi = MockService(ProjectsApiService);
     projectsApi.deletedProjectsIds$ = of([]);
-    projectsApi.resetSelectedProject = jasmine.createSpy('resetSelectedProject');
+    spyOnAllFunctions(projectsApi);
 
     TestBed.configureTestingModule({
       imports: [
@@ -115,7 +108,6 @@ describe('HcuiAllEstimateGridComponent', () => {
             },
           },
         },
-        { provide: MepDialogService, useFactory: () => dialogServiceStub },
         { provide: ProjectsApi, useFactory: () => projectsApi },
       ],
     }).compileComponents();
@@ -381,141 +373,8 @@ describe('HcuiAllEstimateGridComponent', () => {
     });
   });
 
-  describe('deletedProjectsIds$', () => {
-    it('should show estimate unavailable dialog when the user tries to open an estimate whose project has been deleted in Connect', () => {
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
-      estimatesFacade.selectedEstimateProjectId$ = of('id1');
-      estimatesFacade.isOnManageEstimate$ = of(false);
-
-      initComponent();
-
-      expect(dialogServiceStub.customDialog).toHaveBeenCalledWith({
-        isCloseDisabled: false,
-        dialogHeight: 'auto',
-        dialogMinHeight: '120px',
-        title: 'mepEstimates.estimateUnavailable.title',
-        message: 'mepEstimates.estimateUnavailable.message',
-        primaryButtonText: 'mepEstimates.estimateUnavailable.okButtonMessage',
-        dialogWidth: '475px',
-        useInnerHTML: true,
-      } as MEPDialogOptions);
-    });
-
-    it('should clear selected estimate after the user closes the dialog', () => {
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
-      estimatesFacade.selectedEstimateProjectId$ = of('id1');
-      estimatesFacade.isOnManageEstimate$ = of(false);
-
-      initComponent();
-
-      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
-    });
-
-    it('should not show estimate unavailable dialog when the user tries to open an estimate with valid project in Connect', () => {
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
-      estimatesFacade.selectedEstimateProjectId$ = of('id3');
-
-      initComponent();
-
-      expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
-    });
-
-    it('should not check  if showEstimateUnavailableDialog has to be shown if no selectedEstimateProjectId', () => {
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
-      estimatesFacade.selectedEstimateProjectId$ = of(null);
-
-      initComponent();
-
-      expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
-    });
-
-    it('should not check  if showEstimateUnavailableDialog has to be shown if isOnManageEstimate is true', () => {
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
-      estimatesFacade.isOnManageEstimate$ = of(true);
-
-      initComponent();
-
-      expect(dialogServiceStub.customDialog).not.toHaveBeenCalled();
-    });
-
-    it('selectedEstimateProjectId$ should only emit once if the selected estimate project id stays the same',(done) => {
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) }).and.callThrough();
-
-      const deletedProjectsIds = new BehaviorSubject<string[]>([]);
-      projectsApi.deletedProjectsIds$ = deletedProjectsIds.asObservable();
-      const selectedEstimateProjectId = new BehaviorSubject<string | null>(null);
-      estimatesFacade.selectedEstimateProjectId$= selectedEstimateProjectId.asObservable();
-      const isOnManageEstimate= new BehaviorSubject<boolean>(false);
-      estimatesFacade.isOnManageEstimate$= isOnManageEstimate.asObservable();
-
-      initComponent();
-
-      deletedProjectsIds.next(['id1', 'id2']);
-      selectedEstimateProjectId.next('id1');
-      isOnManageEstimate.next(false);
-
-      deletedProjectsIds.next(['id1', 'id2', 'id3']);
-      selectedEstimateProjectId.next('id1');
-      isOnManageEstimate.next(false);
-
-      deletedProjectsIds.next(['id1', 'id2', 'id3']);
-      selectedEstimateProjectId.next('id2');
-      isOnManageEstimate.next(false);
-
-      setTimeout(() => {
-        expect(dialogServiceStub.customDialog).toHaveBeenCalledTimes(3);
-        done();
-      }, 0);
-    });
-  });
-
   describe('onRowDblClick', () => {
-    it('should open estimate unavailable dialog if the user successively reopens an estimate whose project has been deleted from Connect', () => {
-      const estimate = {
-        id: '123587',
-      } as HcuiEstimateViewModel;
-      spyOn(dialogServiceStub, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      projectsApi.deletedProjectsIds$ = of(['id1', 'id2']);
-      estimatesFacade.selectedEstimateProjectId$ = of('id1');
-      estimatesFacade.isOnManageEstimate$ = of(false);
-
-      initComponent();
-      component.selectedEstimateId = estimate.id;
-      fixture.detectChanges();
-
-      component.onRowDblClick(estimate);
-
-      expect(dialogServiceStub.customDialog).toHaveBeenCalledWith({
-        isCloseDisabled: false,
-        dialogHeight: 'auto',
-        dialogMinHeight: '120px',
-        title: 'mepEstimates.estimateUnavailable.title',
-        message: 'mepEstimates.estimateUnavailable.message',
-        primaryButtonText: 'mepEstimates.estimateUnavailable.okButtonMessage',
-        dialogWidth: '475px',
-        useInnerHTML: true,
-      } as MEPDialogOptions);
-      expect(dialogServiceStub.customDialog).toHaveBeenCalledTimes(2);
-      expect(estimatesFacade.selectEstimate).not.toHaveBeenCalled();
-    });
-
-    it('should set selectedEstimateId in the component if the user opens an estimate for the first time or successively reopens an estimate whose project exists in Connect', () => {
-      const expectedEstimate = {
-        id: '123587',
-      } as HcuiEstimateViewModel;
-      initComponent();
-
-      component.onRowDblClick(expectedEstimate);
-
-      expect(component.selectedEstimateId).toEqual(expectedEstimate.id);
-    });
-
-    it('should trigger a getEstimateData action if the user opens an estimate for the first time or opens again the previously opened estimate whose project exists in Connect ', () => {
+    it('should trigger selectEstimate from estimatesFacade when the user opens an estimate', () => {
       const expectedEstimate = {
         id: '123587',
       } as HcuiEstimateViewModel;
