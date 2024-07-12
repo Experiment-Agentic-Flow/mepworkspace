@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class LabourSection {
@@ -29,10 +30,9 @@ export class LabourSection {
           });
           
           const childRow = {
-            cellValue: this.translocoLocaleService.localizeNumber(total, 'decimal', undefined, {
-              minimumFractionDigits: 2,
-            }),
+            cellValue: total,
             translatedHeader: header,
+            cellFormat: CellFormat.TwoDecimalsWithComma
           };
           childRowsDirect.push(childRow);
         }
@@ -49,11 +49,11 @@ export class LabourSection {
         const description = indirectLabourItem.description;
         const hours = this.translocoLocaleService.localizeNumber(indirectLabourItem.hours, 'decimal');
         const indirectLabourItemRate = this.translocoLocaleService.localizeNumber(indirectLabourItem.hourlyCost,'decimal', undefined, { minimumFractionDigits: 2 });
-        const totalText = this.translocoLocaleService.localizeNumber(indirectLabourItem.total, 'decimal', undefined, { minimumFractionDigits: 2 });
+        const totalText = indirectLabourItem.total;
         const translatedHrs = this.translocoService.translate('estimateExport.finalPricing.hrs');
        
         const translatedHeader = `${description} (${hours} ${translatedHrs} @ ${indirectLabourItemRate})`;
-        const childRow = { cellValue: totalText, translatedHeader: translatedHeader}; 
+        const childRow = { cellValue: totalText, translatedHeader: translatedHeader, cellFormat: CellFormat.TwoDecimalsWithComma}; 
        
         childRows.push(childRow);
       }
@@ -68,49 +68,33 @@ export class LabourSection {
           this.translocoService.translate(crewRateType) + 
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
         childRows: childRowsDirect,
-        cellValue: this.translocoLocaleService.localizeNumber(
-          closeoutState.labor.crewCostPerHour,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        ),
+        cellValue: closeoutState.labor.crewCostPerHour,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       directLabourSubTotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          this.getDirectLaborSubTotal(closeoutState),
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        ),
+        cellValue: this.getDirectLaborSubTotal(closeoutState),
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.directLabourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       indirectLabour: {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.indirectLabour'),
         childRows: childRows,
       },
       indirectLabourSubTotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.laborPricing.indirectLaborTotalCost,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.laborPricing.indirectLaborTotalCost,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.indirectLabourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       laborPricing_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.laborPricing.subtotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.laborPricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.labourSubTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       laborPricing_tax: {
         cellValue: this.translocoLocaleService.localizeNumber(
@@ -142,15 +126,11 @@ export class LabourSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.markup') + ' (%):',
       },
       laborPricing_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.laborPricing.total,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.laborPricing.total,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
      
     } as FinalPricingSheetTemplate;

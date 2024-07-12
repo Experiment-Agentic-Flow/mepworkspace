@@ -6,7 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Observable, combineLatest } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
-import { NavigationServiceAction, Ocpd, ProtectiveDevice, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
+import { Ocpd, ProtectiveDevice } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
@@ -23,7 +23,6 @@ import { loader } from '../../transloco.scope';
   ],
   templateUrl: './protectivedevice-combination.component.html',
   styleUrl: './protectivedevice-combination.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideTranslocoScope({
       scope: 'pd',
@@ -47,6 +46,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
 
+    this.navigationService.deviceCallerPath = `/pd/combination/${this.projectId}/${this.ownerId}/${this.locationId}`;
+
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     setupTransloco(translocoService, lang);
 
@@ -57,36 +58,10 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    switch (this.navigationService.action) {
-      case NavigationServiceAction.Cancel:
-        return;
-      case NavigationServiceAction.Select:
-        let getDeviceRequest = {
-          regulation: Regulation.UkAmendment2,
-          id: this.navigationService.deviceDataId!
-        }
-        this.protectivedeviceFacade.getDevice(getDeviceRequest, this.navigationService.deviceType!, this.navigationService.isAutoRating!, this.navigationService.rating!);
-        break;
-      default:
-        let getCombinationRequest = {
-          regulation: Regulation.UkAmendment2,
-          projectId: this.projectId,
-          ownerId: this.ownerId,
-          locationId: this.locationId,
-        };
-        this.protectivedeviceFacade.getCombination(getCombinationRequest);
-    }
+    this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
   }
 
   showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
-    if (ocpd !== undefined && ocpd !== null &&
-      ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined &&
-      rcd !== undefined) {
-      return this.navigationService.action === NavigationServiceAction.Select
-        ? this.navigationService.selectionDetailsRetrieved
-        : true
-    }
-
-    return false;
+    return this.protectivedeviceFacade.showPdc(ocpd, rcd);
   }
 }

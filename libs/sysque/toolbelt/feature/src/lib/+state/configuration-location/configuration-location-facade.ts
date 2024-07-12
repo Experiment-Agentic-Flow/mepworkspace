@@ -33,11 +33,11 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
   }
 
   closeWindow(): Observable<boolean> {
-    return this.backendCallsService.OnCloseWindow('OnCloseWindow');
+    return this.backendCallsService.onCloseWindow('OnCloseWindow');
   }
 
   windowResize(height: number) {
-    this.backendCallsService.OnWindowResize('ChangeDimensions', height);
+    this.backendCallsService.onWindowResize('ChangeDimensions', height);
   }
 
   folderSelection() {

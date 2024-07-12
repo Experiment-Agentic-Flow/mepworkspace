@@ -40,7 +40,6 @@ describe('AppShellComponent', () => {
   let copyPasteService = new SysQueCopyPasteService();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
-  facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
   facade.selectProcessFitting = jest.fn().mockReturnValue(of({ value: false }));
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
@@ -58,7 +57,7 @@ describe('AppShellComponent', () => {
     getStorage: jest.fn().mockReturnValue('Please select at least one CableTray.'),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
-    checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
@@ -189,12 +188,14 @@ describe('AppShellComponent', () => {
   });
 
   it('should create', () => {
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies')
     expect(component).toBeTruthy();
   });
 
   it('should call ngAfterViewInit', () => {
     const spy1 = jest.spyOn(component, 'ngAfterViewInit');
     const spy2 = jest.spyOn(component, 'checkIfMissingFamilies');
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies')
 
     component.ngAfterViewInit();
 
@@ -564,7 +565,7 @@ describe('AppShellComponent', () => {
   it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
 
     component.checkIfMissingFamilies();
 
@@ -578,7 +579,7 @@ describe('AppShellComponent', () => {
   it('should call checkIfMissingFamilies return error', () => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(DownloadFamiliesReturnCodes.Error);
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
 
     component.checkIfMissingFamilies();
 
@@ -592,7 +593,7 @@ describe('AppShellComponent', () => {
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
 
     component.checkIfMissingFamilies();
     component.onConfirmationClick();
