@@ -9,9 +9,7 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>; 
   abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract currentAdderOrElevationValue$: Observable<number>;  
 
-  abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract selectDrawing(drawingId: any): any
   abstract setScaleOnDrawing(scale, activeDrawing): void;
   abstract saveCalibratedDrawingScale(calibratedScale: Scale);

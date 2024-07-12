@@ -1,7 +1,4 @@
 import { Injectable } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -23,19 +20,14 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
-  currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
  
   constructor(
-    private annotationsFacade: AnnotationsFacade,
     private autocountFacade: AutocountFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService  ) {
     super();
   }
-
-  updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
-    this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
 
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
 

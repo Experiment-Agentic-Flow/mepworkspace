@@ -83,6 +83,7 @@ import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-l
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -358,7 +359,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationLayersApi: AnnotationLayersApi,
     private estimatesApi: EstimatesApi,
     private authenticateApi: AuthenticateApi,
-    private drawingsApi: DrawingsApi
+    private drawingsApi: DrawingsApi,
+    private annotationsApi: AnnotationsApi
 
   ) {
     effect(() => {
@@ -551,7 +553,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$])
+    combineLatest([this.stateService.canvasSettings$, this.annotationsApi.currentAdderOrElevationValue$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([settings, currentAdderOrElevationValue]) => {
         this.adderElevationMode = settings.verticalLength;
@@ -729,7 +731,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setElevation(this.adderOrElevationValue);
     }
 
-    this.stateService.updateCurrentAdderOrElevationValue(value);
+    this.annotationsApi.updateCurrentAdderOrElevationValue(value);
   }
 
   /*Fires when the drawing is changed from the drawings tab.
