@@ -7,6 +7,7 @@ import {
   setActiveStyle,
 } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -162,6 +163,24 @@ export class NotificationEffects {
         });
 
         return actions;
+      })
+    )
+  );
+
+  sendDrawingDeletedForInactiveVersion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsEvents.drawingVersionCreated),
+      mergeMap(({ inactiveVersionId }) => {
+        return of(
+          NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: {
+              drawingId: inactiveVersionId,
+              deleted: true,
+              message: 'Drawing became an inactive version after drawing compare.',
+            },
+          })
+        );
       })
     )
   );

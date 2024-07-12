@@ -1311,7 +1311,14 @@ describe('DrawingsEffects', () => {
         }),
       });
 
-      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: createDrawingVersionSuccess() }));
+      expect(effects.createDrawingVersion$).toBeObservable(
+        hot('a', {
+          a: createDrawingVersionSuccess({
+            activeVersionId: 'orig_id',
+            inactiveVersionId: 'rev_id',
+          }),
+        })
+      );
       expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', {
         a: 1,
         b: 2,
