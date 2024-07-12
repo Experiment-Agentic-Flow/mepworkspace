@@ -1,16 +1,16 @@
-import { createAction, props } from "@ngrx/store";
+import { createAction, props } from '@ngrx/store';
 
-export const getCustomData = createAction(
-  '[Trimble Content Explorer] Get Custom Data',
+export const getExtendedData = createAction(
+  '[Trimble Content Explorer] Get Extended Data',
   props<{ topazIds: string[] }>()
 );
 
-export const getCustomDataSuccess = createAction(
-  '[Trimble Content Explorer] Get Custom Data Success',
-  props<{ customData: any[] }>()
+export const getExtendedDataSuccess = createAction(
+  '[Trimble Content Explorer] Get Extended Data Success',
+  props<{ extendedData: any[] }>()
 );
 
-export const getCustomDataFailure = createAction(
-  '[Trimble Content Explorer] Get Custom Data Failure',
+export const getExtendedDataFailure = createAction(
+  '[Trimble Content Explorer] Get Extended Data Failure',
   props<{ error: any }>()
 );

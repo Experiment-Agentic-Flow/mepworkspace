@@ -1,17 +1,16 @@
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
-import * as TrimbleContentExplorerActions from "./trimble-content-explorer.actions";
-import { trimbleContentExplorerReducer, TrimbleContentExplorerState } from "./trimble-content-explorer.reducer";
+import { trimbleContentExplorerReducer, TrimbleContentExplorerState } from './trimble-content-explorer.reducer';
 describe('TrimbleContentExplorer Reducer', () => {
   let initialState: TrimbleContentExplorerState;
 
   beforeEach(() => {
     initialState = {
-      customData: [],
+      extendedData: [],
     };
   });
 
-  describe('getCustomDataSuccess', () => {
-    it('should set customData from the service response', () => {
+  describe('getExtendedDataSuccess', () => {
+    it('should set extendedData from the service response', () => {
       const mockStateData = [
         {
           id: '242756',
@@ -21,15 +20,15 @@ describe('TrimbleContentExplorer Reducer', () => {
           customLabor: 1,
         },
       ];
-      const state = Object.freeze({ ...initialState, customData: [] });
+      const state = Object.freeze({ ...initialState, extendedData: [] });
 
       const newState = trimbleContentExplorerReducer(
         state,
-        TrimbleContentExplorerActions.getCustomDataSuccess({ customData: mockStateData })
+        TrimbleContentExplorerActions.getExtendedDataSuccess({ extendedData: mockStateData })
       );
       expect(newState).toEqual({
         ...state,
-        customData: mockStateData,
+        extendedData: mockStateData,
       });
     });
   });

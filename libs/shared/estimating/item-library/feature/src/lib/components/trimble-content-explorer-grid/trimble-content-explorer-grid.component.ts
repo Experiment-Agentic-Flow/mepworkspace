@@ -259,16 +259,16 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private setCustomProperties(topazData: any[]): Promise<any> {
     const ids = topazData.map((item) => item.id);
 
-    this.trimbleContentExplorerFacade.getCustomData(ids);
+    this.trimbleContentExplorerFacade.getExtendedData(ids);
 
     return new Promise((resolve, reject) => {
-      this.trimbleContentExplorerFacade.customData$
+      this.trimbleContentExplorerFacade.extendedData$
         .pipe(
           takeUntilDestroyed(this.destroyRef),
-          filter((customData) => customData != null)
+          filter((extendedData) => extendedData != null)
         )
-        .subscribe((customData) => {
-          const contentListItemsMap = this.createMapOfCustomItems(customData);
+        .subscribe((extendedData) => {
+          const contentListItemsMap = this.createMapOfCustomItems(extendedData);
 
           const data = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
