@@ -18,7 +18,7 @@ export class VersionDrawingsLinkedGridConfig {
   }
 
   private getGridColumns() {
-    const { linkedNames } = this.columnDefinitions;
-    return [linkedNames];  
+    const { linkedNames, unlink } = this.columnDefinitions;
+    return [linkedNames, unlink];
   }
 }

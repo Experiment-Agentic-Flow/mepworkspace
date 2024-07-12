@@ -47,5 +47,6 @@ namespace hcui_e2e.TestData
     public string TotalLaborInFooter { get; set; }
     public string DrawingName { get; set; }
     public string ValidationMessage { get; set; }
+    public string Notification { get; set; }
   }
 }
