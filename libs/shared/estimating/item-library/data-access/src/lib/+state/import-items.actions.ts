@@ -10,6 +10,8 @@ export const collectionExtracted = createAction('[ImportItems] Collection Extrac
 
 export const fileExtractionCompleted = createAction('[ImportItems] File Extraction Completed');
 
+export const fileExtractionFailed = createAction('[ImportItems] File Extraction Failed');
+
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
 
 export const fileUploadCancelled = createAction('[ImportItems] File Upload Cancelled');

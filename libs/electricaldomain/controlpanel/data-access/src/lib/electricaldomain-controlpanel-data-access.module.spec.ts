@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ElectricaldomainControlpanelDataAccessModule } from './electricaldomain-controlpanel-data-access.module';
 
 describe('ElectricaldomainControlpanelDataAccessModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [ElectricaldomainControlpanelDataAccessModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //
