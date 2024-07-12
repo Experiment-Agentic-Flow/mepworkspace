@@ -1,4 +1,3 @@
-import { Url } from './../../../../../../sxui/procurement-projects/feature/src/lib/assets/constants/create-bom-constants';
 import { Inject, Injectable } from '@angular/core';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -21,12 +20,13 @@ import {
   signalrReconnecting,
   signalrDisconnected,
 } from 'ngrx-signalr-core';
-import { EMPTY, merge, of } from 'rxjs';
+import { merge, of } from 'rxjs';
 import { catchError, filter, map, mapTo, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { Store } from '@ngrx/store';
+import * as HcuiEstimateSelectors from './estimates.selectors';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -67,33 +67,21 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   }
 
   createEstimateHub$ = createEffect(() =>
-  () =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.startCreateEstimateJob),
-      withLatestFrom(this.mepAuthenticateFacade.userId$),
-      map(([action, userId]) => {
-        const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${userId}`,
-          hubName: this.copyJobSagaHub.hubName,
-          automaticReconnect: true,
-        };
+      this.actions$.pipe(
+        ofType(HcuiEstimateActions.setNewEstimate),
+        withLatestFrom(this.mepAuthenticateFacade.userId$),
+        map(([action, userId]) => {
+          const hub = {
+            url: `${this.copyJobSagaHub.url}?userId=${userId}`,
+            hubName: this.copyJobSagaHub.hubName,
+            automaticReconnect: true,
+          };
 
-        // this dispatches signalrHubUnstarted
-        this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
-
-        // dispatch initializeCreateEstimate action with necessary parameters for the new estimate
-        this.store.dispatch(HcuiEstimateActions.estimateInitialized({
-          estimate: action.estimate,
-          isNewProject: action.isNewProject,
-          projectInfo: action.projectInfo,
-          templateEstimateId: action.templateEstimateId,
-          customerForestId: action.customerForestId,
-          userId: userId
-        }));
-      })
-    ),
-    { dispatch: false }
-  );
+          // this dispatches signalrHubUnstarted
+          return ngrxSignalr.createSignalRHub(hub);
+        })
+      )
+    );
 
   startEstimateHub$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -103,18 +91,26 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  createEstimateJob$ = createEffect(() =>
-    this.actions$.pipe(
+
+  createEstimateSignalRHubConnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
       ofType(signalrConnected),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
-      withLatestFrom(this.actions$.pipe(
-        ofType(HcuiEstimateActions.estimateInitialized)
+      map((hub) => HcuiEstimateActions.createEstimateSignalRHubConnected(hub))
+    )
+  );
+
+  createEstimateJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.createEstimateSignalRHubConnected),
+      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
+      withLatestFrom(this.store.select(HcuiEstimateSelectors.hcuiEstimatesQuery.getEstimateToCreate
       )),
       switchMap(([hub, action]) =>
         this.estimateDataService
           .createEstimateJob(
-            action.estimate,
-            action.isNewProject,
+            action.estimateViewModel,
+            action.generateNewProject,
             action.projectInfo,
             action.templateEstimateId,
             action.customerForestId
@@ -166,7 +162,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   stopCreateEstimateHub$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJobSuccess),
+      ofType(HcuiEstimateActions.createEstimateJobSuccess, HcuiEstimateActions.createEstimateJobFailed),
       withLatestFrom(this.mepAuthenticateFacade.userId$),
       map(([_, userId]) => {
         const hub = {
