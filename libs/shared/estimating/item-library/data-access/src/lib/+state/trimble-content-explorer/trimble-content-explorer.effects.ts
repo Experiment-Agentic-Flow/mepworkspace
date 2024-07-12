@@ -9,7 +9,7 @@ import { TrimbleContentExplorerService } from "../../service/trimble-content-exp
 export class TrimbleContentExplorerEffects {
   constructor(private actions$: Actions, private trimbleContentExplorerService: TrimbleContentExplorerService) { }
 
-  loadCustomData$ = createEffect(() =>
+  getCustomData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TrimbleContentExplorerActions.getCustomData),
       switchMap((action) => {

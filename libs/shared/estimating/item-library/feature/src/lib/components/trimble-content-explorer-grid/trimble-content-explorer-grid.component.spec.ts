@@ -14,13 +14,14 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerGridComponent>;
   let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
   let applicationSettingsApi: ApplicationSettingsApi;
-  let listManagementApi: ListManagementApi;
+  let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
 
   beforeEach(async () => {
     trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
@@ -35,10 +36,10 @@ describe('TrimbleContentExplorerGridComponent', () => {
     applicationSettingsApi = MockService(ApplicationSettingsApi);
     applicationSettingsApi.region = signal('US' as Region);
 
-    listManagementApi = MockService(ListManagementApi, {
-      loadCustomData: () => EMPTY
+    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
+      getCustomData: () => EMPTY
     });
-    listManagementApi.customData$ = of([
+    trimbleContentExplorerFacade.customData$ = of([
       {
         id: '21757',
         topazId: '32742',
@@ -71,7 +72,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
-        { provide: ListManagementApi, useValue: listManagementApi },
+        { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
       ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {
@@ -594,7 +595,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     }));
 
     it('should return mapped data correctly', fakeAsync(() => {
-      listManagementApi.customData$ = of([
+      trimbleContentExplorerFacade.customData$ = of([
         {
           id: '21757',
           topazId: '587',

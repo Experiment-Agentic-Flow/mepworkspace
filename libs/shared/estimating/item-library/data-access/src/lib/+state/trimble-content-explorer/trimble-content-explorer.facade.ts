@@ -12,7 +12,7 @@ import { map } from "rxjs";
 export class TrimbleContentExplorerFacade {
   customData$ = this.store.select(trimbleContentExpolorerQuery.getCustomData);
 
-  constructor(private actions$: Actions, protected store: Store<TrimbleContentExplorerPartialState>) {}
+  constructor(protected store: Store<TrimbleContentExplorerPartialState>) {}
 
   getCustomData(topazIds: string[]) {
     this.store.dispatch(TrimbleContentExplorerActions.getCustomData({ topazIds }));
