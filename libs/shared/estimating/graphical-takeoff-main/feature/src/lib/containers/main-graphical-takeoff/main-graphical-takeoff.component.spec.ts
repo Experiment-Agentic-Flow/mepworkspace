@@ -106,6 +106,7 @@ import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-l
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 
 jest.mock('lodash/cloneDeep', () => {
@@ -144,6 +145,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let estimatesApi: EstimatesApi;
   let authenticateApi: AuthenticateApi;
   let drawingsApi: DrawingsApi;
+  let annotationsApi: AnnotationsApi;
 
   beforeEach(async () => {
     licenseApi = MockService(LicenseApi, {
@@ -173,6 +175,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       userName$: EMPTY,
     });
 
+    annotationsApi = MockService(AnnotationsApi, {
+      currentAdderOrElevationValue$: of(null),
+      updateCurrentAdderOrElevationValue(value) {},
+    });
    
 
     annotationSerializer = MockService(AnnotationSerializer);
@@ -227,7 +233,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     } as Drawing;
 
     stateService =  {
-      currentAdderOrElevationValue$: of(null),
       selectDrawing(drawingId: string) {},
       canDeleteLinkedAnnotations() {},
       setScaleOnDrawing: jest.fn() as any,
@@ -236,7 +241,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
-      updateCurrentAdderOrElevationValue(value) {},
       selectedSubJob$: of(undefined),    
       updateSelectedMatches(matches: MatchSelection[]) {},
     };
@@ -455,6 +459,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+
       ],
     }).compileComponents();
   });
@@ -842,7 +848,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       });
-      stateService.currentAdderOrElevationValue$ = of(null);
+      annotationsApi.currentAdderOrElevationValue$ = of(null);
 
       createComponent();
 
@@ -856,7 +862,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       });
-      stateService.currentAdderOrElevationValue$ = of(47);
+      annotationsApi.currentAdderOrElevationValue$ = of(47);
 
       createComponent();
 
@@ -870,7 +876,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Elevation',
         adderValue: 999,
       });
-      stateService.currentAdderOrElevationValue$ = of(27.45);
+      annotationsApi.currentAdderOrElevationValue$ = of(27.45);
 
       createComponent();
 
@@ -3552,7 +3558,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
         createComponent();
         const setElevationSpy = jest.spyOn(component, 'setElevation');
-        jest.spyOn(stateService, 'updateCurrentAdderOrElevationValue');
+        jest.spyOn(annotationsApi, 'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 
@@ -3560,7 +3566,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         expect(component.adderCanvasValue).toBe(10.25);
         expect(setElevationSpy).not.toHaveBeenCalled();
-        expect(stateService.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
+        expect(annotationsApi.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
       });
 
       it('should call to set elevation value if in "Elevation" mode', () => {
