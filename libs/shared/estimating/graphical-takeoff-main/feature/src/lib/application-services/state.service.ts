@@ -1,16 +1,13 @@
-import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract selectedSubJob$: Observable<SubJob>;
-  abstract userName$: Observable<string>;
-  abstract userId$: Observable<string>;
+  abstract selectedSubJob$: Observable<SubJob>; 
   abstract currentDrawingScale$: Observable<any>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentAdderOrElevationValue$: Observable<number>;
