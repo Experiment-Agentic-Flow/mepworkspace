@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
-import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffDetail, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
@@ -17,6 +14,8 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowTakeOffOrchestratorEffects } from './split-window-takeoff.orchestrator.effects';
 
 describe('SplitWindowTakeOffOrchestratorEffects', () => {
@@ -82,7 +81,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastSetActiveTakeoff({
+        SplitWindowBroadcastActions.broadcastSetActiveTakeoff({
           itemDescription: 'test',
           estimateLineItemId: expectedTakeoffIdValue,
           measureType: ItemMeasureType.Length,
@@ -128,7 +127,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         getTestScheduler().flush();
 
         expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-          SplitWindowDrawingBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff()
+          SplitWindowBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff()
         );
       });
     });
@@ -161,7 +160,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastChangeMeasureType({
+        SplitWindowBroadcastActions.broadcastChangeMeasureType({
           measureType: ItemMeasureType.Length,
         })
       );
@@ -196,7 +195,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastChangeMeasureType({
+        SplitWindowBroadcastActions.broadcastChangeMeasureType({
           measureType: ItemMeasureType.Length,
         })
       );
@@ -219,7 +218,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
   });
 
   describe('lengthCleared$', () => {
-    it('should publish SplitWindowDrawingBroadcastActions.broadcastLengthCleared via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish SplitWindowBroadcastActions.broadcastLengthCleared via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: TakeoffMeasureActions.MeasureTakeoffAction.lengthCleared(),
@@ -229,11 +228,11 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastLengthCleared()
+        SplitWindowBroadcastActions.broadcastLengthCleared()
       );
     });
 
-    it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastLengthCleared via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish SplitWindowBroadcastActions.broadcastLengthCleared via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -247,7 +246,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
   });
 
   describe('countCleared$', () => {
-    it('should publish SplitWindowDrawingBroadcastActions.broadcastCountCleared via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish SplitWindowBroadcastActions.broadcastCountCleared via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       actions$ = hot('a', {
         a: TakeoffMeasureActions.MeasureTakeoffAction.countCleared(),
@@ -257,11 +256,11 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastCountCleared()
+        SplitWindowBroadcastActions.broadcastCountCleared()
       );
     });
 
-    it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastCountCleared via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish SplitWindowBroadcastActions.broadcastCountCleared via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
@@ -275,9 +274,9 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
   });
 
   describe('broadcastToggleTakeoffOnDrawingCompare$', () => {
-    it("should call EstimateTakeoffActions.toggleTakeoff when SplitWindowDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare it's published", () => {
+    it("should call EstimateTakeoffActions.toggleTakeoff when SplitWindowBroadcastActions.broadcastToggleTakeoffOnDrawingCompare it's published", () => {
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true }),
+        a: SplitWindowBroadcastActions.broadcastToggleTakeoffOnDrawingCompare({ toggleTakeoff: true }),
       });
 
       const expected = hot('a', {
@@ -300,7 +299,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess({ description: selectedLineItemId.itemDescription })
+        SplitWindowBroadcastActions.broadcastTakeoffSuccess({ description: selectedLineItemId.itemDescription })
       );
     });
 
@@ -330,7 +329,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription })
+        SplitWindowBroadcastActions.broadcastTakeoffThroughSagaSuccess({ itemDescription })
       );
     });
 
@@ -364,7 +363,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+        SplitWindowBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
           itemDescription,
           numberOfFittings,
         })
@@ -389,8 +388,8 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
     });
   });
 
-  describe('saveAnnotationGroupBySagaSuccess$', () => {
-    it('should publish broadcastSaveAnnotationGroupBySagaSuccess via broadcastService when isWindowDrawingDetached is true', () => {
+  describe('takeoffCreated$', () => {
+    it('should publish broadcastTakeoffCreated via broadcastService when isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
       const annotationGroup = {
         id: 'test group',
@@ -398,18 +397,20 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         annotations: [],
       } as AnnotationGroup;
       actions$ = hot('a', {
-        a: AnnotationActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+        a: TakeoffOrchestratorActions.takeoffCreated({
+          takeoffInformation: { estimateLineItems: [], annotationGroup: annotationGroup },
+        }),
       });
 
-      effects.saveAnnotationGroupBySagaSuccess$.subscribe();
+      effects.takeoffCreated$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(annotationGroup)
+        SplitWindowBroadcastActions.broadcastTakeoffCreated({ annotationGroup })
       );
     });
 
-    it('should not publish broadcastSaveAnnotationGroupBySagaSuccess via broadcastService when isWindowDrawingDetached is false', () => {
+    it('should not publish syncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is false', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const annotationGroup = {
         id: 'test group',
@@ -417,10 +418,10 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
         annotations: [],
       } as AnnotationGroup;
       actions$ = hot('a', {
-        a: AnnotationActions.saveAnnotationGroupBySagaSuccess(annotationGroup),
+        a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
       });
 
-      effects.saveAnnotationGroupBySagaSuccess$.subscribe();
+      effects.takeoffCreated$.subscribe();
       getTestScheduler().flush();
 
       expect(broadcastService.publish).not.toHaveBeenCalled();
@@ -438,7 +439,7 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure()
+        SplitWindowBroadcastActions.broadcastTakeoffFailure()
       );
     });
 
