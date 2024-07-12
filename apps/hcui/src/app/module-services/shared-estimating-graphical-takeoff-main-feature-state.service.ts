@@ -2,9 +2,7 @@ import { Injectable } from '@angular/core';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -16,29 +14,15 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends StateService {
-  selectedSubJob$ = this.estimatesFacade.selectedSubJob$;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
 
   constructor(
     private autocountFacade: AutocountFacade,
-    private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: HcuiEstimatesFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService  ) {
     super();
   }
-
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
-
-  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
-    if (scale && activeDrawing) {
-      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
-    }
-  }
-
-  saveCalibratedDrawingScale = (calibratedScale: Scale) =>
-    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   
   updateSelectedMatches = (matchSelections: MatchSelection[]) =>
     this.autocountFacade.updateSelectedMatches(matchSelections);

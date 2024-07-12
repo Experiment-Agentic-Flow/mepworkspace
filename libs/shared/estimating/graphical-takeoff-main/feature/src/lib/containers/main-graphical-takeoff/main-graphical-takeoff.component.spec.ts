@@ -127,7 +127,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;  
-  let estimatesFacade: EstimatesFacade;
   let exportService: ExportService;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
@@ -164,6 +163,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: EMPTY,
       selectedEstimateId$: EMPTY,
+      selectedSubJob$: of(undefined),    
     });
 
     annotationLayersApi = MockService(AnnotationLayersApi, {
@@ -233,15 +233,11 @@ describe('MainGraphicalTakeoffComponent', () => {
     } as Drawing;
 
     stateService =  {
-      selectDrawing(drawingId: string) {},
       canDeleteLinkedAnnotations() {},
-      setScaleOnDrawing: jest.fn() as any,
-      saveCalibratedDrawingScale: jest.fn as any,
       canvasSettings$: of({
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
-      selectedSubJob$: of(undefined),    
       updateSelectedMatches(matches: MatchSelection[]) {},
     };
 
@@ -329,12 +325,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       selectedDrawing$: new BehaviorSubject(drawing),
       getDrawingsWithAnnotations: () => {},
       loadAll: () => {},
-    });
-
-    
-
-    estimatesFacade = MockService(EstimatesFacade, {
-      selectedSubJob$: EMPTY,
+      selectDrawing(drawingId: string) {},
+      setScaleOnDrawing: jest.fn() as any,
+      saveCalibratedDrawingScale: jest.fn as any,
     });
 
     toastService = MockService(MepToastService);
@@ -441,7 +434,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
-        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ExportService, useValue: exportService },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
@@ -1688,11 +1680,11 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set scale on drawing', () => {
         createComponent();
         component.activeDrawing = <any>{ id: 'drawing1' };
-        (stateService.setScaleOnDrawing = jest.fn().mockClear());
+        (drawingsApi.setScaleOnDrawing = jest.fn().mockClear());
 
         component.onScaleChanged(<any>{ id: 'test-scale' });
 
-        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+        expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
       });
     });
 
@@ -1922,36 +1914,36 @@ describe('MainGraphicalTakeoffComponent', () => {
           });
 
           it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with metric scale when isMetric is true', () => {
-            stateService.setScaleOnDrawing = jest.fn();
+            drawingsApi.setScaleOnDrawing = jest.fn();
             component.updateAnnotationsForScaleChange = jest.fn();
-            stateService.saveCalibratedDrawingScale = jest.fn();
+            drawingsApi.saveCalibratedDrawingScale = jest.fn();
             component.calculatedScale.drawingUoM.isMetric = true; 
 
             component.onCalibrateComplete();
            
-            expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
               expect.objectContaining({
                 name: '3.56cm = 12.34m',
               })
             );
            
-            expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });
 
           it('should saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with imperial scale', () => {
             component.calculatedScale.drawingUoM.isMetric = false;           
-            stateService.saveCalibratedDrawingScale = jest.fn();
+            drawingsApi.saveCalibratedDrawingScale = jest.fn();
 
             component.onCalibrateComplete();
 
-            expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
               expect.objectContaining({
                 name: '1" = 12.34\'',
               })
             );
            
-            expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });
         });
@@ -2095,7 +2087,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should update the current annotation group', () => {
         drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
         estimatesApi.selectedEstimateId$ = of('test-estimate-id');
-        estimatesFacade.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
+        estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
         const annotations = [
           { id: '123', type: 'circle' },
           { id: '456', type: 'circle' },
@@ -2991,7 +2983,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = annotationGroups$;
 
       const selectedSubJob$ = new BehaviorSubject(undefined as SubJob);
-      stateService.selectedSubJob$ = selectedSubJob$;
+      estimatesApi.selectedSubJob$ = selectedSubJob$;
 
       createComponent();
 
@@ -3432,7 +3424,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
         scaleId: null,
       };
-      jest.spyOn(stateService, 'selectDrawing');
+      jest.spyOn(drawingsApi, 'selectDrawing');
 
       createComponent();
       jest.spyOn(component.mainToolbar, 'openScaleSelector');
@@ -3440,7 +3432,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
 
-      expect(stateService.selectDrawing).toHaveBeenCalled();
+      expect(drawingsApi.selectDrawing).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {

@@ -66,4 +66,18 @@ export class DrawingsApiService implements DrawingsApi {
   loadAll(estimateId: string) {
     this.drawingsFacade.loadAll(estimateId);
   }
+
+  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
+    if (scale && activeDrawing) {
+      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
+    }
+  }
+
+  selectDrawing(drawingId: string) {
+    this.drawingsFacade.selectDrawing(drawingId);
+  }
+
+  saveCalibratedDrawingScale(calibratedScale: Scale) {
+    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  }
 }

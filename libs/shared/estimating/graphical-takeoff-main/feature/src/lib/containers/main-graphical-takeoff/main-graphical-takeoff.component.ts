@@ -40,10 +40,8 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   ActiveCanvasService,
@@ -168,7 +166,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
    */
   readonly annotationGroups$ = combineLatest([
     this.annotationsFacade.annotationGroups$,
-    this.stateService.selectedSubJob$,
+    this.estimatesApi.selectedSubJob$,
   ]).pipe(
     map(([annotationGroups, selectedSubJob]) =>
       selectedSubJob
@@ -340,7 +338,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
-    private estimateFacade: EstimatesFacade,
     private exportService: ExportService,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
@@ -526,7 +523,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((scale) => (this.currentScale = scale));
 
-    this.estimateFacade.selectedSubJob$
+    this.estimatesApi.selectedSubJob$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedSubJob) => (this.selectedSubJob = selectedSubJob));
 
@@ -739,7 +736,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
-    this.stateService.selectDrawing(selectedDrawing.id);
+    this.drawingsApi.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
 
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -974,7 +971,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
-    this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
+    this.drawingsApi.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
     if (
       scaleData.newScale?.scaleType !== ScaleType.NoScale &&
       scaleData.previousScale?.scaleType !== ScaleType.NoScale
@@ -1083,9 +1080,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private applyCalculatedScaleToActiveDrawing() {
-    this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+    this.drawingsApi.saveCalibratedDrawingScale(this.calculatedScale);
     this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
-    this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
+    this.drawingsApi.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
 
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
   }

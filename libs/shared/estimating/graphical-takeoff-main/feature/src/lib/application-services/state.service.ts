@@ -7,13 +7,8 @@ import {
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract selectedSubJob$: Observable<SubJob>; 
   abstract canvasSettings$: Observable<CanvasSettings>;
 
-  abstract selectDrawing(drawingId: any): any
-  abstract setScaleOnDrawing(scale, activeDrawing): void;
-  abstract saveCalibratedDrawingScale(calibratedScale: Scale);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract canDeleteLinkedAnnotations();
-
 }
