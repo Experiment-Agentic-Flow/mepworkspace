@@ -23,6 +23,8 @@ export class DrawingsApiService implements DrawingsApi {
   readonly drawingOverlays$: Observable<DrawingOverlay[]>;
   readonly selectedDrawing$: Observable<Drawing>;
   readonly activeDrawingScale$: Observable<Scale>;
+  readonly allActiveAndInactiveDrawings$: Observable<Drawing[]>;
+  readonly isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -33,6 +35,8 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+    this.allActiveAndInactiveDrawings$ = this.drawingsFacade.allActiveAndInactiveDrawings$;
+    this.isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   }
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {
@@ -53,5 +57,13 @@ export class DrawingsApiService implements DrawingsApi {
 
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
-  }  
+  } 
+  
+  getDrawingsWithAnnotations(estimateId: string) {
+    this.drawingsFacade.getDrawingsWithAnnotations(estimateId);
+  }
+
+  loadAll(estimateId: string) {
+    this.drawingsFacade.loadAll(estimateId);
+  }
 }

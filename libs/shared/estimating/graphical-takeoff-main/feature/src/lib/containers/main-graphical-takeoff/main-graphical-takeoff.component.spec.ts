@@ -48,7 +48,6 @@ import {
   SavedOverlaysService,
 } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
@@ -126,8 +125,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let autocountFacade: AutocountFacade;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
-  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
-  let drawingsFacade: DrawingsFacade;
+  let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;  
   let estimatesFacade: EstimatesFacade;
   let exportService: ExportService;
   let linkedViewService: LinkedViewService;
@@ -175,9 +173,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       userName$: EMPTY,
     });
 
-    drawingsApi = MockService(DrawingsApi, {
-      activeDrawingScale$: EMPTY,
-    });
+   
 
     annotationSerializer = MockService(AnnotationSerializer);
    // spyOnAllFunctions(annotationSerializer);
@@ -302,32 +298,37 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     //spyOnAllFunctions(annotationsFacade);
 
-    drawingsFacade = MockService(DrawingsFacade, {
-      allActiveAndInactiveDrawings$: of([]),
+    drawingsApi = MockService(DrawingsApi, {
+      activeDrawingScale$: EMPTY,
+      allActiveAndInactiveDrawings$: EMPTY,
+      allActiveDrawings$: of([
+        drawing,
+        {
+          id: 'mockDrawingId3',
+          name: 'MockSVGDrawing3',
+          order: 3,
+          isDigitalDrawing: true,
+        },
+        {
+          id: 'mockDrawingId2',
+          name: 'MockSVGDrawing2',
+          order: 2,
+          isDigitalDrawing: true,
+        },
+        {
+          id: 'mockDrawingId4',
+          name: 'MockSVGDrawing4',
+          order: 3,
+          isDigitalDrawing: true,
+        },
+      ] as Drawing[]),
+      isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
+      selectedDrawing$: new BehaviorSubject(drawing),
+      getDrawingsWithAnnotations: () => {},
+      loadAll: () => {},
     });
-    (drawingsFacade.allActiveDrawings$ = of([
-      drawing,
-      {
-        id: 'mockDrawingId3',
-        name: 'MockSVGDrawing3',
-        order: 3,
-        isDigitalDrawing: true,
-      },
-      {
-        id: 'mockDrawingId2',
-        name: 'MockSVGDrawing2',
-        order: 2,
-        isDigitalDrawing: true,
-      },
-      {
-        id: 'mockDrawingId4',
-        name: 'MockSVGDrawing4',
-        order: 3,
-        isDigitalDrawing: true,
-      },
-    ] as Drawing[])),
-      (drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY);
-    drawingsFacade.selectedDrawing$ = new BehaviorSubject(drawing);
+
+    
 
     estimatesFacade = MockService(EstimatesFacade, {
       selectedSubJob$: EMPTY,
@@ -437,7 +438,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
-        { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ExportService, useValue: exportService },
         { provide: LinkedViewService, useValue: linkedViewService },
@@ -523,7 +523,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('resetAnnotations', () => {
     it('should reset annotations for the drawing if there is an active drawing on init', () => {
-      drawingsFacade.selectedDrawing$ = of({ id: '1234', isDigitalDrawing: true } as Drawing);
+      drawingsApi.selectedDrawing$ = of({ id: '1234', isDigitalDrawing: true } as Drawing);
       annotationsFacade.loadAnnotationsForDrawing = jest.fn();
 
       createComponent();
@@ -534,7 +534,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should reset annotations if drawing id changed', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent();
       (annotationsFacade.loadAnnotationsForDrawing = jest.fn().mockClear());
@@ -546,7 +546,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should not reset annotations if legend changed but drawing id or scale did not change', () => {
       const scale = { id: 'scale-1' };
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scale } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent();
       (annotationsFacade.loadAnnotationsForDrawing = jest.fn().mockClear());
@@ -562,7 +562,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         scale: { id: 'existing-scale-id' },
         scaleId: 'existing-scale-id',
       } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent();
       (annotationsFacade.loadAnnotationsForDrawing = jest.fn().mockClear());
@@ -583,7 +583,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         scale: null,
         scaleId: NOT_SET_SCALE_ID,
       } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing = jest.fn().mockClear());
@@ -601,7 +601,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue({} as MultiPageRunInfo);
       jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent().ngOnInit();
       (annotationsFacade.loadAnnotationsForDrawing = jest.fn().mockClear());
@@ -615,7 +615,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   it('activeDrawing$ should be drawingsFacade.selectedDrawing$', () => {
     // must be defined for use in template
-    expect(createComponent().activeDrawing$).toBe(drawingsFacade.selectedDrawing$);
+    expect(createComponent().activeDrawing$).toBe(drawingsApi.selectedDrawing$);
   });
 
   it('activeDrawing$ should be activeCanvasService.takeoffEditingDisabled$', () => {
@@ -640,7 +640,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   it('should not filter scales$ when activeDrawing is undefined', () => {
-    drawingsFacade.selectedDrawing$ = of(undefined);
+    drawingsApi.selectedDrawing$ = of(undefined);
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
@@ -680,7 +680,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
@@ -690,7 +690,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
@@ -703,7 +703,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -720,7 +720,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('graphicalTakeoffToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
@@ -730,7 +730,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
@@ -743,7 +743,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -758,7 +758,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if reviewing autocount on drawing', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -774,7 +774,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if adding missed autocount symbols', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -974,7 +974,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('created with defaults', () => {
     it('should not break if allActiveDrawings$ emits null', () => {
-      drawingsFacade.allActiveDrawings$ = of(null);
+      drawingsApi.allActiveDrawings$ = of(null);
 
       expect(createComponent()).toBeTruthy();
     });
@@ -1082,7 +1082,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
       annotationsFacade.annotationGroups$ = annotationGroups$;
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawing$;
+      drawingsApi.selectedDrawing$ = selectedDrawing$;
 
       createComponent();
       expect(await firstValueFrom(component.canRotate$)).toBe(true);
@@ -1117,7 +1117,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set isScaleSet to false if scaleId equals not set', () => {
-      drawingsFacade.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
+      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
       createComponent();
 
@@ -1449,7 +1449,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         estimatesApi.selectedEstimate$ = of(estimate);
         estimatesApi.selectedEstimateId$ = of(estimate.id);
-        drawingsFacade.allActiveDrawings$ = of([
+        drawingsApi.allActiveDrawings$ = of([
           { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
           { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
         ] as Drawing[]);
@@ -1707,17 +1707,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         createComponent();
         component.selectedEstimateId = 'est1';
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        jest.spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
+        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+        jest.spyOn(drawingsApi, 'getDrawingsWithAnnotations');
 
         component.showDrawingCompareDrawingListDialog();
 
-        expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
+        expect(drawingsApi.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
 
       it('should open the popup and close the drawing compare slider panel if open', () => {
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-        drawingsFacade.allActiveDrawings$ = <any>of([
+        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+        drawingsApi.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -1737,8 +1737,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should NOT open the popup if fetching drawings with annotations fails', () => {
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        drawingsFacade.allActiveDrawings$ = <any>of([
+        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+        drawingsApi.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -2088,7 +2088,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('getCurrentRunCallBack', () => {
       it('should update the current annotation group', () => {
-        drawingsFacade.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+        drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
         estimatesApi.selectedEstimateId$ = of('test-estimate-id');
         estimatesFacade.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
         const annotations = [
@@ -3021,7 +3021,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const activeContextRequiresCanvas$ = new BehaviorSubject(false);
       autocountFacade.activeContextRequiresCanvas$ = activeContextRequiresCanvas$;
       const activeDrawing$ = new BehaviorSubject({ id: 'test-drawingId' } as Drawing);
-      drawingsFacade.selectedDrawing$ = activeDrawing$;
+      drawingsApi.selectedDrawing$ = activeDrawing$;
 
       createComponent();
 
@@ -3467,7 +3467,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'drawing-id',
         scale: { id: 'test-1' },
       } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject.asObservable();
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
       jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(false);
       jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<any>{
@@ -3486,7 +3486,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject.asObservable();
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
       createComponent();
 
@@ -3497,7 +3497,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
-      drawingsFacade.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
 
       createComponent();
 
@@ -3511,7 +3511,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
           name: 'digital-drawing',
         } as Drawing);
-        drawingsFacade.selectedDrawing$ = selectedDrawing$;
+        drawingsApi.selectedDrawing$ = selectedDrawing$;
 
         createComponent();
         component.leftCanvasPanelTitleText = 'Test';
@@ -3528,7 +3528,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
           name: 'digital-drawing1',
         } as Drawing);
-        drawingsFacade.selectedDrawing$ = selectedDrawing$;
+        drawingsApi.selectedDrawing$ = selectedDrawing$;
 
         createComponent();
         component.leftCanvasPanelTitleText = 'Test';
@@ -3939,7 +3939,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       const isoScale = { scaleType: ScaleType.NoScale } as Drawing['scale'];
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId', scale: isoScale } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawing$;
+      drawingsApi.selectedDrawing$ = selectedDrawing$;
 
       createComponent();
       expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBe(true);
@@ -4088,7 +4088,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         scale: { id: 'test' },
         scaleId: 'test',
       });
-      drawingsFacade.selectedDrawing$ = of(<any>{ scaleId: 'test' });
+      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: 'test' });
 
       createComponent();
 
@@ -4102,7 +4102,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       drawingCanvasSnackbarService.toggleMultiPageRunSelect = jest.fn();
       drawingCanvasSnackbarService.toggleMultiPageRunInProgress = jest.fn();
       drawingCanvasSnackbarService.toggleMultiPageRunNoScale = jest.fn();
-      drawingsFacade.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
+      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
       createComponent();
 
@@ -4130,7 +4130,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      drawingsFacade.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
+      drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
       createComponent();
 
       const multiDrawingLink = {
@@ -4152,7 +4152,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      drawingsFacade.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+      drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
       createComponent();
       const data = {
@@ -4601,8 +4601,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should load renamed drawings when auto rename completed', () => {
         estimatesApi.selectedEstimateId$ = of('estimate-id-1');
-        const drawingsFacade = TestBed.inject(DrawingsFacade);
-        jest.spyOn(drawingsFacade, 'loadAll');
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        jest.spyOn(drawingsApi, 'loadAll');
         const autoRenameCompletedSubject = new Subject<any>();
         const autoRenameApi = TestBed.inject(AutoRenameApi);
         autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
@@ -4610,7 +4610,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         autoRenameCompletedSubject.next({});
 
-        expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
+        expect(drawingsApi.loadAll).toHaveBeenCalledWith('estimate-id-1');
       });
     });
 
