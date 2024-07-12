@@ -1,7 +1,8 @@
 import config from 'devextreme/core/config'; 
 import { licenseKey } from './devextreme-license'; 
 
-//Use the provided license key to initialize DevExtreme
+//Validate the provided DevExtreme license
 export function validateDevExtremeLicense() {
-  config({ licenseKey });
+  //To be enabled after the DevExtreme update
+  //config({ licenseKey });
 }

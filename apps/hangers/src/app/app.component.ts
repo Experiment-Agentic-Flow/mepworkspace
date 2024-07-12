@@ -5,6 +5,9 @@
 import { Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'hcworkspace-root',
