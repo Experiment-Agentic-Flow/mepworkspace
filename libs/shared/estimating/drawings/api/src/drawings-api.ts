@@ -12,6 +12,11 @@ export abstract class DrawingsApi {
   allActiveDrawings$: Observable<Drawing[]>;
 
   /**
+   * List of all drawings that have been loaded for the currently selected estimate whether active or inactive
+   */
+  allActiveAndInactiveDrawings$: Observable<Drawing[]>;
+
+  /**
    * List of all drawing overlays that have been loaded for the currently selected estimate
    */
   drawingOverlays$: Observable<DrawingOverlay[]>;
@@ -25,6 +30,8 @@ export abstract class DrawingsApi {
    * Current active drawing scale
    */
    activeDrawingScale$: Observable<Scale>;
+
+   isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
   /**
    * Checks if a drawing with the specified name already exists for the currently selected estimate
@@ -46,4 +53,11 @@ export abstract class DrawingsApi {
    * Update the specified overlay
    */
   abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay);  
+
+  abstract getDrawingsWithAnnotations(estimateId: string); 
+
+   /**
+   * Loads all drawings for the estimate
+   */
+   abstract loadAll(estimateId: string);
 }

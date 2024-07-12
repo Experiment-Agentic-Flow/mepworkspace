@@ -120,7 +120,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly unsubscribe = new Subject<void>();
 
-  readonly activeDrawing$ = this.drawingsFacade.selectedDrawing$;
+  readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   private readonly isDigitalDrawingLoaded$ = combineLatest([
     this.activeDrawing$,
     this.activeCanvasService.loadedDrawingId$,
@@ -339,7 +339,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
-    private drawingsFacade: DrawingsFacade,
     private estimateFacade: EstimatesFacade,
     private exportService: ExportService,
     private linkedViewService: LinkedViewService,
@@ -407,11 +406,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.startSubscriptions();
 
-    this.drawingsFacade.allActiveDrawings$
+    this.drawingsApi.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
-    this.drawingsFacade.allActiveAndInactiveDrawings$
+    this.drawingsApi.allActiveAndInactiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allActiveAndInactiveDrawings) => {
         this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings
@@ -876,9 +875,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   showDrawingCompareDrawingListDialog() {
-    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
+    this.drawingsApi.getDrawingsWithAnnotations(this.selectedEstimateId);
 
-    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
+    this.drawingsApi.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
         take(1)
@@ -1450,7 +1449,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   private prepareAutoRenameCompleted(): void {
     this.autoRenameApi.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
-      this.drawingsFacade.loadAll(this.selectedEstimateId);
+      this.drawingsApi.loadAll(this.selectedEstimateId);
     });
   }
 
@@ -1614,7 +1613,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.hoverInfo = null;
 
     if (event.display) {
-      this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
+      this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if (event.object.groupType === AnnotationGroupType.linkedView) {
           if (!event.object.linkedView?.linkedViewPartnerDrawingId) {
@@ -1655,7 +1654,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   changeDrawing(drawingId) {
-    this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
+    this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
       const drawing = drawings.find((drawing) => drawing.id === drawingId);
       if (drawing) {
         this.displayHoverPanel = false;
