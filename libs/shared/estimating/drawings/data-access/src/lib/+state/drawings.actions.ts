@@ -12,369 +12,369 @@ import { createAction, props } from '@ngrx/store';
 /**
  * This action is dispatched by ngrx on bootstrap
  */
-export const EffectsInit = createAction('@ngrx/effects/init');
+export const effectsInit = createAction('@ngrx/effects/init');
 
-export const DrawingEffectsInit = createAction('[Drawings] Init');
+export const drawingEffectsInit = createAction('[Drawings] Init');
 
-export const LoadDrawings = createAction('[Drawings] Load Drawings', props<{ estimateId: string }>());
+export const loadDrawings = createAction('[Drawings] Load Drawings', props<{ estimateId: string }>());
 
-export const BeginConversion = createAction(
+export const beginConversion = createAction(
   '[Drawings] Begin Conversion',
   props<{ originalFileName: string; estimateId: string; drawingId: string }>()
 );
 
-export const BeginConversionSuccess = createAction(
+export const beginConversionSuccess = createAction(
   '[Drawings] Begin Conversion Success',
   props<{ drawingId: string }>()
 );
 
-export const BeginConversionError = createAction(
+export const beginConversionError = createAction(
   '[Drawings] Begin Conversion Error',
   props<{ error; drawingId: string }>()
 );
 
-export const SaveDocumentToConvert = createAction(
+export const saveDocumentToConvert = createAction(
   '[Drawings] Save Document To Convert',
   props<{ fileName: string; documentToConvert: DocumentToConvert }>()
 );
 
-export const SaveDocumentToConvertError = createAction(
+export const saveDocumentToConvertError = createAction(
   '[Drawings] Save Document To Convert Error',
   props<{ error; fileName: string; estimateId: string; drawingId: string }>()
 );
 
-export const ConvertDrawingError = createAction(
+export const convertDrawingError = createAction(
   '[Drawings] Convert Drawing Error',
   props<{ error; convertId; filename }>()
 );
 
-export const ConvertDrawingSuccess = createAction('[Drawings] Convert Drawing Success', props<{ convertId: string }>());
+export const convertDrawingSuccess = createAction('[Drawings] Convert Drawing Success', props<{ convertId: string }>());
 
-export const DrawingCreated = createAction(
+export const drawingCreated = createAction(
   '[Drawings] Convert Page Success',
   props<{ drawingId: string; estimateId: string; isFileConverted: boolean }>()
 );
 
-export const DrawingsLoadError = createAction('[Drawings] Drawings Load Error', props<{ error: any }>());
+export const drawingsLoadError = createAction('[Drawings] Drawings Load Error', props<{ error: any }>());
 
-export const DrawingsLoaded = createAction('[Drawings] Drawings Loaded', props<{ drawings: Drawing[] }>());
+export const drawingsLoaded = createAction('[Drawings] Drawings Loaded', props<{ drawings: Drawing[] }>());
 
-export const GetDrawingsWithAnnotations = createAction(
+export const getDrawingsWithAnnotations = createAction(
   '[Drawings] Get Drawings With Annotations',
   props<{ estimateId: string }>()
 );
 
-export const GetDrawingsWithAnnotationsSuccess = createAction(
+export const getDrawingsWithAnnotationsSuccess = createAction(
   '[Drawings] Get Drawings With Annotations Success',
   props<{ drawingIds: string[] }>()
 );
 
-export const SetDrawingHasAnnotations = createAction(
+export const setDrawingHasAnnotations = createAction(
   '[Drawings] Set Drawing Has Annotations',
   props<{ drawingId: string }>()
 );
 
-export const SetDrawingHasNoAnnotations = createAction(
+export const setDrawingHasNoAnnotations = createAction(
   '[Drawings] Set Drawing Has No Annotations',
   props<{ drawingId: string }>()
 );
 
-export const GetDrawingsWithAnnotationsError = createAction('[Drawings] Get Drawings With Annotations Error');
+export const getDrawingsWithAnnotationsError = createAction('[Drawings] Get Drawings With Annotations Error');
 
-export const SelectDrawing = createAction('[Drawings] Select Drawing', props<{ drawingId: string }>());
+export const selectDrawing = createAction('[Drawings] Select Drawing', props<{ drawingId: string }>());
 
-export const ClearSelectedDrawing = createAction('[Drawings] Clear Selected Drawing');
+export const clearSelectedDrawing = createAction('[Drawings] Clear Selected Drawing');
 
-export const ClearDrawings = createAction('[Drawings] Clear Drawings');
+export const clearDrawings = createAction('[Drawings] Clear Drawings');
 
-export const DeleteDrawing = createAction('[Drawings] Delete Drawing', props<{ drawingId: string }>());
+export const deleteDrawing = createAction('[Drawings] Delete Drawing', props<{ drawingId: string }>());
 
-export const DeleteDrawingSuccess = createAction('[Drawings] Delete Drawing Success', props<{ drawingId: string }>());
+export const deleteDrawingSuccess = createAction('[Drawings] Delete Drawing Success', props<{ drawingId: string }>());
 
-export const DeleteDrawings = createAction('[Drawings] Delete Drawings', props<{ drawingIds: string[] }>());
+export const deleteDrawings = createAction('[Drawings] Delete Drawings', props<{ drawingIds: string[] }>());
 
-export const DeleteDrawingsError = createAction('[Drawings] Delete Drawings Error');
+export const deleteDrawingsError = createAction('[Drawings] Delete Drawings Error');
 
-export const DeleteDrawingsSuccess = createAction(
+export const deleteDrawingsSuccess = createAction(
   '[Drawings] Delete Drawings Success',
   props<{ drawingIds: string[] }>()
 );
 
-export const NextDrawing = createAction('[Drawings] Display Next Drawing');
+export const nextDrawing = createAction('[Drawings] Display Next Drawing');
 
-export const NextDrawingSuccess = createAction(
+export const nextDrawingSuccess = createAction(
   '[Drawings] Display Next Drawing Success',
   props<{ drawingId: string }>()
 );
 
-export const PreviousDrawing = createAction('[Drawings] Display Previous Drawing');
+export const previousDrawing = createAction('[Drawings] Display Previous Drawing');
 
-export const PreviousDrawingSuccess = createAction(
+export const previousDrawingSuccess = createAction(
   '[Drawings] Display Previous Drawing Success',
   props<{ drawingId: string }>()
 );
 
-export const SelectPreviouslySelectedDrawing = createAction('[Drawings] Select Previously Selected Drawing');
+export const selectPreviouslySelectedDrawing = createAction('[Drawings] Select Previously Selected Drawing');
 
-export const SelectNextSelectedDrawing = createAction('[Drawings] Select Next Selected Drawing');
+export const selectNextSelectedDrawing = createAction('[Drawings] Select Next Selected Drawing');
 
-export const UpdateCustomerForDrawingsOfEstimate = createAction(
+export const updateCustomerForDrawingsOfEstimate = createAction(
   '[Drawings] Update Customer for Drawings of Estimate',
   props<{ estimateId: string }>()
 );
 
-export const UpdateCustomerForDrawingsOfEstimateSuccess = createAction(
+export const updateCustomerForDrawingsOfEstimateSuccess = createAction(
   '[Drawings] Update Customer for Drawings of Estimate Success',
   props<{ estimateId: string; drawingsUpdatedCount: number }>()
 );
 
-export const UpdateCustomerForDrawingsOfEstimateError = createAction(
+export const updateCustomerForDrawingsOfEstimateError = createAction(
   '[Drawings] Update Customer for Drawings of Estimate Error',
   props<{ error: any; estimateId: string }>()
 );
 
-export const EditDrawingName = createAction(
+export const editDrawingName = createAction(
   '[Drawings] Edit Drawing Name',
   props<{ drawingId: string; newName: string; oldName: string }>()
 );
 
-export const EditDrawingNameSuccess = createAction('[Drawings] Edit Drawing Name Success');
+export const editDrawingNameSuccess = createAction('[Drawings] Edit Drawing Name Success');
 
-export const EditDrawingNameError = createAction(
+export const editDrawingNameError = createAction(
   '[Drawings] Edit Drawing Name Error',
   props<{ drawingId: string; oldName: string }>()
 );
 
-export const EditDrawingVersionText = createAction(
+export const editDrawingVersionText = createAction(
   '[Drawings] Edit Drawing Version Text',
   props<{ drawingId: string; newVersionText: string; oldVersionText: string }>()
 );
 
-export const EditDrawingVersionTextSuccess = createAction('[Drawings] Edit Drawing Version Text Success');
+export const editDrawingVersionTextSuccess = createAction('[Drawings] Edit Drawing Version Text Success');
 
-export const EditDrawingVersionTextError = createAction(
+export const editDrawingVersionTextError = createAction(
   '[Drawings] Edit Drawing Version Text Error',
   props<{ drawingId: string; oldVersionText: string }>()
 );
 
-export const CreateDrawingVersion = createAction(
+export const createDrawingVersion = createAction(
   '[Drawings] Create Drawing Version',
   props<{ originalDrawingId: string; revisedDrawingId: string; revisedDrawingMatrix: TransformMatrix }>()
 );
 
-export const CreateDrawingVersionSuccess = createAction('[Drawings] Create Drawing Version Success');
+export const createDrawingVersionSuccess = createAction('[Drawings] Create Drawing Version Success');
 
-export const CreateDrawingVersionError = createAction('[Drawings] Create Drawing Version Error');
+export const createDrawingVersionError = createAction('[Drawings] Create Drawing Version Error');
 
-export const EditDrawingStatus = createAction(
+export const editDrawingStatus = createAction(
   '[Drawings] Edit Drawing Status',
   props<{ drawingId: string; newStatus: number; oldStatus: number }>()
 );
 
-export const OrchestrateCopyAnnotationsToNewDrawingSuccess = createAction(
+export const orchestrateCopyAnnotationsToNewDrawingSuccess = createAction(
   '[Drawings] [Drawings] Orchestrate Copy Annotations Success'
 );
 
-export const OrchestrateCopyAnnotationsToNewDrawingError = createAction(
+export const orchestrateCopyAnnotationsToNewDrawingError = createAction(
   '[Drawings] [Drawings] Orchestrate Copy Annotations Error'
 );
 
-export const OrchestrateCopyAnnotationsToNewDrawing = createAction(
+export const orchestrateCopyAnnotationsToNewDrawing = createAction(
   '[Drawings] Orchestrate Copy Annotations',
   props<{ originalDrawingId: string; revisedDrawingId: string; matrix: TransformMatrix }>()
 );
 
-export const EditDrawingStatusSuccess = createAction('[Drawings] Edit Drawing Status Success');
+export const editDrawingStatusSuccess = createAction('[Drawings] Edit Drawing Status Success');
 
-export const EditDrawingStatusError = createAction(
+export const editDrawingStatusError = createAction(
   '[Drawings] Edit Drawing Status Error',
   props<{ drawingId: string; oldStatus: number }>()
 );
 
-export const EditDrawingOrder = createAction(
+export const editDrawingOrder = createAction(
   '[Drawings] Edit Drawing Order',
   props<{ id: string; newValue: number; oldValue: number }>()
 );
 
-export const EditDrawingOrderSuccess = createAction('[Drawings] Edit Drawing Order Success');
+export const editDrawingOrderSuccess = createAction('[Drawings] Edit Drawing Order Success');
 
-export const EditDrawingOrderError = createAction(
+export const editDrawingOrderError = createAction(
   '[Drawings] Edit Drawing Order Error',
   props<{ id: string; oldValue: number }>()
 );
 
-export const EditDrawingRotation = createAction(
+export const editDrawingRotation = createAction(
   '[Drawings] Edit Drawing Rotation',
   props<{ drawingId: string; newRotation: any; oldRotation: any }>()
 );
 
-export const EditDrawingRotationSuccess = createAction('[Drawings] Edit Drawing Rotation Success');
+export const editDrawingRotationSuccess = createAction('[Drawings] Edit Drawing Rotation Success');
 
-export const EditDrawingRotationError = createAction(
+export const editDrawingRotationError = createAction(
   '[Drawings] Revert Drawing Scale Rotation',
   props<{ drawingId: string; oldRotation: any }>()
 );
 
 //TODO verify that drawing scales should be included with drawings or placed somewhere else...
-export const EditDrawingScale = createAction(
+export const editDrawingScale = createAction(
   '[Drawings] Edit Drawing Scale',
   props<{ drawingId: string; newScale: Scale; oldScaleId: string }>()
 );
 
-export const EditDrawingScaleSuccess = createAction('[Drawings] Edit Drawing Scale Success');
+export const editDrawingScaleSuccess = createAction('[Drawings] Edit Drawing Scale Success');
 
-export const EditDrawingScaleError = createAction(
+export const editDrawingScaleError = createAction(
   '[Drawings] Edit Drawing Scale Error',
   props<{ drawingId: string; oldScaleId: string }>()
 );
 
-export const EditMultipleDrawingsScale = createAction(
+export const editMultipleDrawingsScale = createAction(
   '[Drawings] Edit Multiple Drawings Scale',
   props<{ drawingIds: string[]; newScale: Scale }>()
 );
 
-export const EditMultipleDrawingsScaleSuccess = createAction('[Drawings] Edit Multiple Drawings Scale Success');
+export const editMultipleDrawingsScaleSuccess = createAction('[Drawings] Edit Multiple Drawings Scale Success');
 
-export const EditMultipleDrawingsScaleError = createAction('[Drawings] Edit Multiple Drawings Scale Error');
+export const editMultipleDrawingsScaleError = createAction('[Drawings] Edit Multiple Drawings Scale Error');
 
-export const SaveCalibratedDrawingScale = createAction(
+export const saveCalibratedDrawingScale = createAction(
   '[Drawing Scales] Save Calibrated Drawing Scale',
   props<{ calibratedScale: Scale }>()
 );
 
-export const CalibratedScaleSaved = createAction(
+export const calibratedScaleSaved = createAction(
   '[Drawing Scales] Calibrated Scale Saved',
   props<{ calibratedScale: Scale }>()
 );
 
-export const SaveCalibratedDrawingScaleError = createAction(
+export const saveCalibratedDrawingScaleError = createAction(
   '[Drawing Scales] Revert Calibrated Drawing Scale Error',
   props<{ error: any }>()
 );
 
-export const SaveLegend = createAction('[Drawings] Save Legend', props<{ drawingId: string; legend: Legend }>());
+export const saveLegend = createAction('[Drawings] Save Legend', props<{ drawingId: string; legend: Legend }>());
 
-export const SaveLegendSuccess = createAction(
+export const saveLegendSuccess = createAction(
   '[Drawings] Save Legend Success',
   props<{ drawingId: string; legend: Legend }>()
 );
 
-export const SaveLegendError = createAction(
+export const saveLegendError = createAction(
   '[Drawings] Save Legend Error',
   props<{ error: any; drawingId: string; legend: Legend }>()
 );
 
-export const RestoreDrawing = createAction('[Drawings] Restore Drawing', props<{ drawingId: string }>());
+export const restoreDrawing = createAction('[Drawings] Restore Drawing', props<{ drawingId: string }>());
 
-export const RestoreDrawingSuccess = createAction('[Drawings] Restore Drawing Success', props<{ drawingId: string }>());
+export const restoreDrawingSuccess = createAction('[Drawings] Restore Drawing Success', props<{ drawingId: string }>());
 
-export const RestoreDrawingError = createAction(
+export const restoreDrawingError = createAction(
   '[Drawings] Restore Drawing Error',
   props<{ error: any; drawingId: string }>()
 );
 
-export const SelectDrawingIds = createAction(
+export const selectDrawingIds = createAction(
   '[Drawings] Select Multiple Drawing Ids',
   props<{ drawingIds: string[] }>()
 );
 
-export const ClearSelectedDrawingIds = createAction('[Drawings] Clear Selected Drawing Ids');
+export const clearSelectedDrawingIds = createAction('[Drawings] Clear Selected Drawing Ids');
 
-export const SetCurrentDrawingsSelection = createAction(
+export const setCurrentDrawingsSelection = createAction(
   '[Drawing] Set Current Drawings Selection',
   props<{ currentDrawingsSelection: DrawingsSelection }>()
 );
 
-export const RefreshDrawings = createAction('[Drawings] Refresh Drawings', props<{ estimateId: string }>());
+export const refreshDrawings = createAction('[Drawings] Refresh Drawings', props<{ estimateId: string }>());
 
-export const LowPriorityRefreshDrawings = createAction(
+export const lowPriorityRefreshDrawings = createAction(
   '[Drawings] Low Priority Refresh Drawings',
   props<{ estimateId: string }>()
 );
 
-export const RefreshDrawingsSuccess = createAction(
+export const refreshDrawingsSuccess = createAction(
   '[Drawings] Refresh Drawings Success',
   props<{ drawings: Drawing[] }>()
 );
 
-export const SortDrawings = createAction(
+export const sortDrawings = createAction(
   '[Drawings] Sort Drawings',
   props<{ sortName: keyof Drawing; sortOrder: 'asc' | 'desc' }>()
 );
 
-export const SetDrawingsListFilterText = createAction(
+export const setDrawingsListFilterText = createAction(
   '[Drawings] Set Drawing List Filter Text',
   props<{ text: string }>()
 );
 
-export const SaveDrawingOverlay = createAction('[Drawings] Save Drawing Overlay', props<{ overlay: DrawingOverlay }>());
+export const saveDrawingOverlay = createAction('[Drawings] Save Drawing Overlay', props<{ overlay: DrawingOverlay }>());
 
-export const SaveDrawingOverlaySuccess = createAction(
+export const saveDrawingOverlaySuccess = createAction(
   '[Drawings] Save Drawing Overlay Success',
   props<{ overlay: DrawingOverlay }>()
 );
 
-export const SaveDrawingOverlayError = createAction('[Drawings] Save Drawing Overlay Error', props<{ error }>());
+export const saveDrawingOverlayError = createAction('[Drawings] Save Drawing Overlay Error', props<{ error }>());
 
-export const ReplaceDrawingOverlay = createAction(
+export const replaceDrawingOverlay = createAction(
   '[Drawings] Replace Drawing Overlay',
   props<{ overlay: DrawingOverlay }>()
 );
 
-export const ReplaceDrawingOverlaySuccess = createAction(
+export const replaceDrawingOverlaySuccess = createAction(
   '[Drawings] Replace Drawing Overlay Success',
   props<{ overlay: DrawingOverlay }>()
 );
 
-export const ReplaceDrawingOverlayError = createAction('[Drawings] Replace Drawing Overlay Error', props<{ error }>());
+export const replaceDrawingOverlayError = createAction('[Drawings] Replace Drawing Overlay Error', props<{ error }>());
 
-export const UpdateDrawingOverlay = createAction(
+export const updateDrawingOverlay = createAction(
   '[Drawings] Update Drawing Overlay',
   props<{ overlay: DrawingOverlay }>()
 );
 
-export const UpdateDrawingOverlaySuccess = createAction(
+export const updateDrawingOverlaySuccess = createAction(
   '[Drawings] Update Drawing Overlay Success',
   props<{ overlay: DrawingOverlay }>()
 );
 
-export const UpdateDrawingOverlayError = createAction('[Drawings] Update Drawing Overlay Error', props<{ error }>());
+export const updateDrawingOverlayError = createAction('[Drawings] Update Drawing Overlay Error', props<{ error }>());
 
-export const SaveAndSwapDrawingOverlay = createAction(
+export const saveAndSwapDrawingOverlay = createAction(
   '[Drawings] Copy Annotations Save Drawing Overlay',
   props<{ overlay: DrawingOverlay }>()
 );
 
-export const SaveAndSwapDrawingOverlaySuccess = createAction(
+export const saveAndSwapDrawingOverlaySuccess = createAction(
   '[Drawings] Copy Annotations Save Drawing Overlay Success',
   props<{ overlays: DrawingOverlay[] }>()
 );
 
-export const SaveAndSwapDrawingOverlayError = createAction(
+export const saveAndSwapDrawingOverlayError = createAction(
   '[Drawings] Copy Annotations Save Drawing Overlay Error',
   props<{ error }>()
 );
 
-export const GetDrawingOverlays = createAction('[Drawings] Get Drawing Overlays', props<{ estimateId: string }>());
+export const getDrawingOverlays = createAction('[Drawings] Get Drawing Overlays', props<{ estimateId: string }>());
 
-export const GetDrawingOverlaysSuccess = createAction(
+export const getDrawingOverlaysSuccess = createAction(
   '[Drawings] Get Drawing Overlays Success',
   props<{ overlays: DrawingOverlay[] }>()
 );
 
-export const GetDrawingOverlaysError = createAction('[Drawings] Get Drawing Overlays Error', props<{ error }>());
+export const getDrawingOverlaysError = createAction('[Drawings] Get Drawing Overlays Error', props<{ error: any }>());
 
-export const DeleteDrawingOverlay = createAction(
+export const deleteDrawingOverlay = createAction(
   '[Drawings] Delete Drawing Overlay',
   props<{ drawingOverlayId: string }>()
 );
 
-export const DeleteDrawingOverlaySuccess = createAction(
+export const deleteDrawingOverlaySuccess = createAction(
   '[Drawings] Delete Drawing Overlay Success',
   props<{ drawingOverlayId: string }>()
 );
 
-export const DeleteDrawingOverlayError = createAction(
+export const deleteDrawingOverlayError = createAction(
   '[Drawings] Delete Drawing Overlay Error',
   props<{ error: any }>()
 );
