@@ -53,24 +53,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
 
     #endregion Canvas Toaster Data
 
-    #region Canvas Coordinates
-
-    private static PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
-    private static PointCoords[] lengthDrawCoords = { new(150, 300), new(300, 300) };
-    private static PointCoords[] x150y85 = { new(150, 85) };
-    private static PointCoords[] x250y85 = { new(250, 85) };
-    private static PointCoords[] x300y150 = { new(300, 150) };
-    private static PointCoords[] x300y300 = { new(300, 300) };
-    private static PointCoords[] x300y85 = { new(300, 85) };
-    private static PointCoords[] x500y500 = { new(500, 500) };
-    private static PointCoords[] x85y85 = { new(85, 85) };
-    private static PointCoords[] xyCoordsMerge = { new(200, 85), new(100, 85) };
-    private static PointCoords[] xyPointCoords1Draw = { new(85, 85), new(100, 85) };
-    private static PointCoords[] xyPointCoords2Draw = { new(150, 85), new(200, 85), new(300, 85) };
-    private static RectangleCoords xyRecCoords = new(65, 65, 115, 115);
-
-    #endregion Canvas Coordinates
-
     #region Private Variables
 
     private LC_AssertHelper _assertHelper;
@@ -149,33 +131,37 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator activates add to run by context menu to draw addtional annotations")]
     public void ThenTheEstimatorActivatesAddToRunByContextMenuToDrawAddtionalAnnotations()
     {
+      PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
       _expectedTotalCount = _addToRun;
 
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x150y85[0].X, x150y85[0].Y, "addToRun");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x300y150);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x300y150);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _expectedTotalCount);
     }
 
     [Then(@"the estimator locks the unlinked manual count annotation")]
     public void ThenTheEstimatorLocksTheUnlinkedManualCountAnnotation()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x85y85[0].X, x85y85[0].Y, "lock");
-      _canvasContextMenuHelper.LaunchContextMenu(x85y85[0].X, x85y85[0].Y);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "lock");
+      _canvasContextMenuHelper.LaunchContextMenu(85, 85);
       Assert.Equal(contextMenuOption.unlock, _canvasContextMenuPage.ReturnTextLockedAnnotation());
     }
 
     [When(@"the estimator draws a five point unlinked manual count annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsAFivePointUnlinkedManualCountAnnotationOnDefaultLayerWithDefaultStyle()
     {
+      PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
+      PointCoords[] firstManualCountPoint = { new(85, 85) };
+
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
       _expectedLinkState = _unlinkedState;
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }
 
@@ -186,19 +172,26 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator splits two points from a five point manual counted point group")]
     public void ThenTheEstimatorSplitsTwoPointsFromAFivePointManualCountedPointGroup()
     {
+      PointCoords[] firstManualCountPointGroup1 = { new(85, 85) };
+      PointCoords[] firstManualCountPointGroup2 = { new(250, 85) };
+      RectangleCoords xyRecCoords = new(65, 65, 115, 115);
+
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x85y85[0].X, x85y85[0].Y, "split");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "split");
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPointGroup1);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _expectedTotalCount1);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x250y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPointGroup2);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _expectedTotalCount2);
     }
 
     [When(@"the estimator draws a five point unlinked manual count annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsAFivePointUnlinkedManualCountAnnotationOnCustomLayerWithCustomStyle()
     {
+      PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
+      PointCoords[] firstManualCountPoint = { new(85, 85) };
+
       _expectedStyleData = _customStyleData;
       _expectedLinkState = _unlinkedState;
       _expectedAnnotationType = _typeManualCount;
@@ -208,7 +201,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }
 
@@ -219,16 +212,21 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator merges an unlinked manual count with an unlinked length annotation")]
     public void ThenTheEstimatorMergesAnUnlinkedManualCountWithAnUnlinkedLengthAnnotation()
     {
+      PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
+      PointCoords[] lengthDrawCoords = { new(150, 300), new(300, 300) };
+      PointCoords[] lengthEndPoint = { new(300, 300) };
+      PointCoords[] deselectPoint = { new(500, 500) };
+
       _expectedToasterMessage = _invalidMergeDifferingType;
 
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", lengthDrawCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
       _waitHelper.PowerNap("large");
-      _manualCountHelper.MergeManualCountAnnotation(85, 85, x300y300);
+      _manualCountHelper.MergeManualCountAnnotation(85, 85, lengthEndPoint);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x500y500);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPoint);
       _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
     }
@@ -236,10 +234,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator merges the unlinked count into itself")]
     public void ThenTheEstimatorMergesTheUnlinkedCountIntoItself()
     {
+      PointCoords[] firstManualCountPoint = { new(85, 85) };
+
       _expectedToasterMessage = _invalidMergeOnSameAnnotation;
 
       _waitHelper.PowerNap("large");
-      _manualCountHelper.MergeManualCountAnnotation(x85y85[0].X, x85y85[0].Y, x85y85);
+      _manualCountHelper.MergeManualCountAnnotation(85, 85, firstManualCountPoint);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
     }
@@ -247,23 +247,28 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [When(@"the estimator merges the two separate unlinked manual count annotation groups")]
     public void WhenTheEstimatorMergesTheTwoSeparateUnlinkedManualCountAnnotationGroups()
     {
+      PointCoords[] manualCountGroup1 = { new(85, 85), new(100, 85) };
+      PointCoords[] manualCountGroup2 = { new(150, 85), new(200, 85), new(300, 85) };
+      PointCoords[] manualCountMerge = { new(200, 85), new(100, 85) };
       _expectedStyleData = _defaultStyleData;
       _expectedLinkState = _unlinkedState;
       _expectedAnnotationType = _typeManualCount;
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _manualCountHelper.DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", xyPointCoords1Draw, "UnlinkedManualCount", xyPointCoords2Draw);
-      _manualCountHelper.MergeManualCountAnnotation(x85y85[0].X, x85y85[0].Y, xyCoordsMerge);
+      _manualCountHelper.DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", manualCountGroup1, "UnlinkedManualCount", manualCountGroup2);
+      _manualCountHelper.MergeManualCountAnnotation(85, 85, manualCountMerge);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }
 
     [When(@"the estimator uncounts one point via annotation properties")]
     public void WhenTheEstimatorUncountsOnePointViaAnnotationProperties()
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x150y85);
+      PointCoords[] uncountedPoint = { new(150, 85) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(uncountedPoint);
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x150y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(uncountedPoint);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_uncountUnlinkedManualPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
@@ -288,11 +293,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [When(@"the estimator removes one point via context menu undo while in active draw")]
     public void WhenTheEstimatorRemovesOnePointViaContextMenuUndoWhileInActiveDraw()
     {
+      PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
+      PointCoords[] firstManualCountPoint = { new(85, 85) };
+
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedManualCount", fivePointDrawCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x300y85[0].X, x300y85[0].Y, "undo");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "undo");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
     }
 
     #endregion Scenario : Undo active unlinked manual count draw operation by context menu
@@ -302,21 +310,26 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator unlinks a five point manual count annotation group")]
     public void ThenTheEstimatorUnlinksAFivePointManualCountAnnotationGroup()
     {
+      PointCoords[] firstManualCountPoint = { new(85, 85) };
+
       _debugToolsSidePanelHelper.UnlinkAnnotaton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _unlinkedState, _basicDraw5Points);
     }
 
     [When(@"the estimator links a five point manual count annotation group")]
     public void WhenTheEstimatorLinksAFivePointManualCountAnnotationGroup()
     {
+      PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
+      PointCoords[] firstManualCountPoint = { new(85, 85) };
+
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
-      _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Count", x85y85);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
+      _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Count", firstManualCountPoint);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _linkedState, _basicDraw5Points);
     }
 
@@ -327,10 +340,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator cancels the add to run by annotation toolbar count button")]
     public void ThenTheEstimatorCancelsTheAddToRunByAnnotationToolbarCountButton()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x150y85[0].X, x150y85[0].Y, "addToRun");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x300y150);
+      PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
+      PointCoords[] lastManualCountPoint = { new(250, 85) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedManualCount");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x250y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
       _waitHelper.PowerNap("large");
     }
@@ -338,10 +354,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator cancels the add to run by context menu cancel")]
     public void ThenTheEstimatorCancelsTheAddToRunByContextMenuCancel()
     {
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x150y85[0].X, x150y85[0].Y, "addToRun");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x300y150);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x300y85[0].X, x300y85[0].Y, "cancel");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
+      PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
+      PointCoords[] firstManualCountPoint = { new(85, 85) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "cancel");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(firstManualCountPoint);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
       _waitHelper.PowerNap("large");
     }
@@ -349,17 +368,21 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [When(@"the estimator cancels the add to run by undo")]
     public void WhenTheEstimatorCancelsTheAddToRunByUndo()
     {
+      PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
+      PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
+      PointCoords[] lastManualCountPoint = { new(250, 85) };
+
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
       _expectedLinkState = _unlinkedState;
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x150y85[0].X, x150y85[0].Y, "addToRun");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x300y150);
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x300y85[0].X, x300y85[0].Y, "undo");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x300y85[0].X, x300y85[0].Y, "undo");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x250y85);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "undo");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "undo");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
       _waitHelper.PowerNap("large");
     }
