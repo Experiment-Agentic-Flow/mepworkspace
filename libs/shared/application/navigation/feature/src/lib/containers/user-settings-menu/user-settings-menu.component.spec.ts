@@ -246,4 +246,28 @@ describe('UserSettingsMenuComponent', () => {
     expect(navigationFacade.setGainsightPopover).toHaveBeenCalledWith(false);
     expect(navigationFacade.toggleUserSettingsPopover).toHaveBeenCalled();
   });
+
+  it('should set navSettingsIcons', () => {
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+    component.navSettingsIconsVisible = true;
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    stateService.getNavSettingsIcons = jasmine.createSpy('getNavSettingsIcons', () => <{ path: string; name: string }[]>{});
+
+    component.ngOnInit();
+
+    expect(stateService.getNavSettingsIcons).toHaveBeenCalled();
+  });
+
+  it('should handle iconClick', () => {
+    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    const component = fixture.componentInstance;
+
+    const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
+    stateService.iconClick = jasmine.createSpy('iconClick', () => {});
+
+    component.iconClick('cart');
+
+    expect(stateService.iconClick).toHaveBeenCalled();
+  });
 });

@@ -25,6 +25,8 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../add-family-information-types';
 import { Subscription } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../line-graphics';
+import { CreateServiceTypeDialogConfig } from '../create-service-type';
+import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 
 @Component({
   selector: 'field-fab-family-information',
@@ -79,11 +81,16 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
     { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
   ];
+  public createServiceTypeDialogConfig: CreateServiceTypeDialogConfig;
+  public isCreateServiceTypeDialogOpen = false;
+
+  public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
+  public isDeleteServiceTypeDialogOpen = false;
 
   //#endregion
 
   //#region Private members
-  
+
   private alertHeight = 865;
   private withoutAlertHeight = 815;
   private selectedPath: string = '';
@@ -92,7 +99,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
-  ) {}
+  ) { }
 
   public ngOnInit(): void {
     this.addFamilyInformationFacade.registerControllers();
@@ -198,7 +205,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -444,8 +451,10 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public handleContextMenuItem(item: string): void {
     switch (item) {
       case GlobalConstants.AddServiceMenuItem:
+        this.openCreateServiceTypeDialog();
         break;
       case GlobalConstants.RemoveServiceMenuItem:
+        this.openDeleteServiceTypeDialog();
         break;
       case GlobalConstants.LineGraphicsMenuItem:
         this.openLineGraphicsDialog();
@@ -506,6 +515,70 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
   }
+
+  // #region Create Service Type
+
+  //Set the dialog config for create service type
+  public openCreateServiceTypeDialog(): void {
+    this.createServiceTypeDialogConfig = {
+      serviceTypeName: "",
+      serviceTypes: this.item.serviceTypes.map(x => x.ServiceName),
+      apply: () => this.applyCreateServiceTypeChanges(),
+      close: () => this.closeCreateServiceTypeDialog()
+    };
+    // Open dialog
+    this.isCreateServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyCreateServiceTypeChanges(): void {
+    //apply the changes
+    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
+    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeCreateServiceTypeDialog();
+    //save in the backend the new service type
+    this.addFamilyInformationFacade.saveServiceType(serviceType);
+  }
+
+  //Close the create service type dialog
+  private closeCreateServiceTypeDialog(): void {
+    this.isCreateServiceTypeDialogOpen = false;
+  }
+
+  // #region Remove Service Type
+
+  //Set the dialog config for delete service type
+  public openDeleteServiceTypeDialog(): void {
+    this.deleteServiceTypeDialogConfig = {
+      apply: () => this.applyDeleteServiceTypeChanges(),
+      close: () => this.closeDeleteServiceTypeDialog()
+    };
+    // Open dialog
+    this.isDeleteServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyDeleteServiceTypeChanges(): void {
+    const selectedServiceType = this.item.serviceTypes.find(x => x.ServiceName === this.item.serviceType);
+    if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
+      return;
+    }
+    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeDeleteServiceTypeDialog();
+    //delete in the backend the service type
+    this.addFamilyInformationFacade.deleteServiceType(selectedServiceType);
+
+  }
+
+  //Close the delete service type dialog
+  private closeDeleteServiceTypeDialog(): void {
+    this.isDeleteServiceTypeDialogOpen = false;
+  }
+
 
   // #region Line Graphics
 
