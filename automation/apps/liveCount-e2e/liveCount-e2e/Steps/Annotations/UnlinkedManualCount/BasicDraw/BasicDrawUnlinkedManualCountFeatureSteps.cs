@@ -332,6 +332,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedManualCount");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x250y85);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
+      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator cancels the add to run by context menu cancel")]
@@ -340,8 +341,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x150y85[0].X, x150y85[0].Y, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x300y150);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x300y85[0].X, x300y85[0].Y, "cancel");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x250y85);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x85y85);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator cancels the add to run by undo")]
@@ -359,6 +361,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(x300y85[0].X, x300y85[0].Y, "undo");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(x250y85);
       _manualCountHelper.ManualCounPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
+      _waitHelper.PowerNap("large");
     }
 
     #endregion Scenario: Cancel Add to Run and verify original annotaton properties
