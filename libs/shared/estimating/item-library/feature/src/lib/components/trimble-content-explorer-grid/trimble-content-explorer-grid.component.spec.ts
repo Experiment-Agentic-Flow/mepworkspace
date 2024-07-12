@@ -6,7 +6,6 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';

@@ -9,7 +9,6 @@ import {
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
 import {
   MEPColumnOptions,
   MEPGridComponent,
