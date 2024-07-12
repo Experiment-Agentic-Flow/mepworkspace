@@ -520,7 +520,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
 
     //scale may be null for the first time.
-    this.stateService.currentDrawingScale$
+    this.drawingsApi.activeDrawingScale$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((scale) => (this.currentScale = scale));
 

@@ -22,7 +22,6 @@ import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-t
 })
 export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends StateService {
   selectedSubJob$ = of(<SubJob>{});
-  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );

@@ -227,7 +227,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     } as Drawing;
 
     stateService =  {
-      currentDrawingScale$: EMPTY,
       currentAdderOrElevationValue$: of(null),
       selectDrawing(drawingId: string) {},
       canDeleteLinkedAnnotations() {},
@@ -1071,7 +1070,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
-      stateService.currentDrawingScale$ = of(<any>{ id: 'test-scale-1' });
+      drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1' });
       createComponent();
       expect(component.currentScale).toEqual({ id: 'test-scale-1' });
     });
