@@ -120,11 +120,11 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(InitializeRootPath());
   }
 
-  public downloadMissingFamilies(): boolean {
+  public downloadMissingFamilies(): Observable<boolean> {
     return this.backendService.downloadMissingFamilies();
   }
 
-  public checkIfMissingFamilies(): DownloadFamiliesReturnCodes {
+  public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {
     return this.backendService.checkIfMissingFamilies();
   }
 
