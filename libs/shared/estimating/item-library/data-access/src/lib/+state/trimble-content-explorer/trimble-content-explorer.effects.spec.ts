@@ -1,0 +1,94 @@
+import { TestBed } from "@angular/core/testing";
+import { provideMockActions } from "@ngrx/effects/testing";
+import { MockStore, provideMockStore } from "@ngrx/store/testing";
+import { MockService } from "ng-mocks";
+import { ReplaySubject } from "rxjs";
+import { TrimbleContentExplorerEffects } from "./trimble-content-explorer.effects"
+import { TrimbleContentExplorerService } from "../../service/trimble-content-explorer-service/trimble-content-explorer.service";
+import * as TrimbleContentExplorerActions from "./trimble-content-explorer.actions";
+import { cold, hot } from 'jasmine-marbles';
+import { HttpErrorResponse } from "@angular/common/http";
+
+describe('TrimbleContentExplorerEffects', () => {
+  let actions$: ReplaySubject<any>;
+
+  beforeEach(() => {
+    actions$ = new ReplaySubject(1);
+
+    TestBed.configureTestingModule({
+      providers: [
+        TrimbleContentExplorerEffects,
+        provideMockActions(() => actions$),
+        provideMockStore(),
+        { provide: TrimbleContentExplorerService, useFactory: () => MockService(TrimbleContentExplorerService) },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(MockStore).resetSelectors();
+  });
+
+  describe('getCustomData$', () => {
+    it('should dispatch an action to getCustomDataSuccess when loading custom data is successful', () => {
+      const serviceStub = TestBed.inject(TrimbleContentExplorerService);
+      const subject = TestBed.inject(TrimbleContentExplorerEffects);
+      const mockTopazIds = ['8428', '41516', '41648'];
+      const mockServiceResponse = [
+        {
+          id: '21757',
+          topazId: '32742',
+          discountMultiplier: 20,
+          netPrice: 75,
+          customLabor: 6
+        },
+        {
+          id: '242756',
+          topazId: '04757',
+          discountMultiplier: 2,
+          netPrice: 36,
+          customLabor: 1
+        },
+      ]
+
+      const trimbleContentExplorerServiceResponse = cold('a', { a: mockServiceResponse });
+      const serviceSpy = jest.spyOn(serviceStub, 'getCustomData').mockReturnValue(trimbleContentExplorerServiceResponse);
+      actions$ = hot('-a', {
+        a: TrimbleContentExplorerActions.getCustomData({
+          topazIds: mockTopazIds,
+        }),
+      }) as any;
+
+      expect(subject.getCustomData$).toBeObservable(
+        hot('-a', {
+          a: TrimbleContentExplorerActions.getCustomDataSuccess({
+            customData: mockServiceResponse,
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to getCustomDataFailure when there has been error loading custom data', () => {
+      const serviceStub = TestBed.inject(TrimbleContentExplorerService);
+      const subject = TestBed.inject(TrimbleContentExplorerEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+      const mockTopazIds = ['8428', '41516', '41648'];
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'getCustomData').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: TrimbleContentExplorerActions.getCustomData({
+          topazIds: mockTopazIds,
+        }),
+      }) as any;
+
+      expect(subject.getCustomData$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.getCustomDataFailure({ error: errorResponse }) }));
+    });
+  });
+});
+
