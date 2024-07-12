@@ -82,6 +82,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -357,7 +358,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private authenticateApi: AuthenticateApi,
     private drawingsApi: DrawingsApi,
-    private annotationsApi: AnnotationsApi
+    private annotationsApi: AnnotationsApi,
+    private autocountApi: AutocountApi
 
   ) {
     effect(() => {
@@ -1277,7 +1279,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       },
     ];
 
-    this.stateService.updateSelectedMatches(matchSelections);
+    this.autocountApi.updateSelectedMatches(matchSelections);
   }
 
   private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {

@@ -9,6 +9,5 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract canvasSettings$: Observable<CanvasSettings>;
 
-  abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract canDeleteLinkedAnnotations();
 }
