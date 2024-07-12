@@ -103,6 +103,8 @@ import { StateService } from '../../application-services/state.service';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AutoCountContainerComponent } from '@hcworkspace/shared/estimating/autocount/feature';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 
 jest.mock('lodash/cloneDeep', () => {
@@ -138,6 +140,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let licenseApi: LicenseApi;
   let showRenameCurrentDrawingFormBehaviourSubject = new  Subject<boolean>;
+  let annotationLayersApi: AnnotationLayersApi;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(async () => {
     licenseApi = MockService(LicenseApi, {
@@ -151,6 +155,15 @@ describe('MainGraphicalTakeoffComponent', () => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       showRenameCurrentDrawingForm$: showRenameCurrentDrawingFormBehaviourSubject.asObservable(),
       toggleRenameCurrentDrawingForm: () => {},
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: EMPTY,
+      selectedEstimateId$: EMPTY,
+    });
+
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      layers$: of([]),
     });
 
     annotationSerializer = MockService(AnnotationSerializer);
@@ -205,11 +218,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     } as Drawing;
 
     stateService =  {
-      selectedEstimateId$: EMPTY,
       activeDrawingScale$: EMPTY,
       currentDrawingScale$: EMPTY,
       currentAdderOrElevationValue$: of(null),
-      allLayers$: of([]),
       selectDrawing(drawingId: string) {},
       canDeleteLinkedAnnotations() {},
       setScaleOnDrawing: jest.fn() as any,
@@ -218,7 +229,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
-      selectedEstimate$: EMPTY,
       updateCurrentAdderOrElevationValue(value) {},
       selectedSubJob$: of(undefined),
       userId$: EMPTY,
@@ -432,6 +442,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: LicenseApi, useValue: licenseApi },
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
+
       ],
     }).compileComponents();
   });
@@ -956,7 +969,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set the selected estimate id on ngOnInit', () => {
-      stateService.selectedEstimateId$ = of('Estimate123');
+      estimatesApi.selectedEstimateId$ = of('Estimate123');
 
       createComponent();
 
@@ -1423,13 +1436,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         component.annotationsFacade.getMeasurementReportData = jest.fn();
 
-        stateService.selectedEstimate$ = of(estimate);
-        stateService.selectedEstimateId$ = of(estimate.id);
+        estimatesApi.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimateId$ = of(estimate.id);
         drawingsFacade.allActiveDrawings$ = of([
           { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
           { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
         ] as Drawing[]);
-        stateService.allLayers$ = of([
+        annotationLayersApi.layers$ = of([
           { id: 'layerId1', nodeName: 'Layer1' },
           { id: 'layerId2', nodeName: 'Layer2' },
         ] as LayerNode[]);
@@ -1467,7 +1480,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           measurementSystem: MeasurementSystem.MetricScale,
         };
 
-        stateService.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimate$ = of(estimate);
         component.selectedEstimateName = null;
         component.ngOnInit();
         fixture.detectChanges();
@@ -2065,7 +2078,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('getCurrentRunCallBack', () => {
       it('should update the current annotation group', () => {
         drawingsFacade.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-        stateService.selectedEstimateId$ = of('test-estimate-id');
+        estimatesApi.selectedEstimateId$ = of('test-estimate-id');
         estimatesFacade.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
         const annotations = [
           { id: '123', type: 'circle' },
@@ -2897,8 +2910,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         name: 'estimateName',
         industry: DiscriminatorIndustry.Electrical,
       };
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of(estimate);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -2911,7 +2924,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles');
 
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('estimate-id');
+      estimatesApi.selectedEstimateId$ = of('estimate-id');
 
       createComponent();
 
@@ -2930,7 +2943,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers', () => {
       const layers = new Object() as LayerNode[];
-      stateService.allLayers$ = of(layers);
+      annotationLayersApi.layers$ = of(layers);
 
       createComponent();
 
@@ -2941,7 +2954,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       const layers = [{}, {}] as LayerNode[];
       const allLayersSubject = new Subject<LayerNode[]>();
-      stateService.allLayers$ = allLayersSubject.asObservable();
+      annotationLayersApi.layers$ = allLayersSubject.asObservable();
 
       component.ngOnInit(); // TODO: test without re-initializing
       component.ngOnDestroy();
@@ -3112,7 +3125,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = annotationGroups$;
 
       const allLayers$ = new BehaviorSubject([{ id: 'lid1' }] as LayerNode[]);
-      stateService.allLayers$ = allLayers$;
+      annotationLayersApi.layers$ = allLayers$;
 
       const update = annotationFiltersService.updateAnnotationFilterCategories = jest.fn();
       createComponent();
@@ -4576,7 +4589,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should load renamed drawings when auto rename completed', () => {
-        stateService.selectedEstimateId$ = of('estimate-id-1');
+        estimatesApi.selectedEstimateId$ = of('estimate-id-1');
         const drawingsFacade = TestBed.inject(DrawingsFacade);
         jest.spyOn(drawingsFacade, 'loadAll');
         const autoRenameCompletedSubject = new Subject<any>();
