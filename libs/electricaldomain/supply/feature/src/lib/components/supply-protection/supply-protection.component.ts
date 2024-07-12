@@ -26,7 +26,7 @@ export class SupplyProtectionComponent implements OnInit {
   }>;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    navigationService: ProtectivedeviceSelectorNavigationService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.supplyId = route.parent?.snapshot.paramMap.get('supplyId') ?? '';
     this.locationId = 'output';
@@ -44,6 +44,6 @@ export class SupplyProtectionComponent implements OnInit {
   }
 
   showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
-    return this.protectivedeviceFacade.showPdc(ocpd, rcd);
+    return this.navigationService.showPdc(ocpd, rcd);
   }
 }
