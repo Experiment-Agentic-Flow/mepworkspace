@@ -222,7 +222,7 @@ describe('DockableReceiveController', () => {
 
   it('should call setProcessingConduitRunsAngleError when ProcessingConduitRunsAngleError is called', () => {
     const spy = jest.spyOn(processingService, 'setProcessingConduitRunsAngleError');
-    controller.ProcessingConduitRunsAngleError();
-    expect(spy).toHaveBeenCalledWith(true);
+    controller.ProcessingConduitRunsAngleError(3, 9);
+    expect(spy).toHaveBeenCalledWith(3, 9);
   });
 });

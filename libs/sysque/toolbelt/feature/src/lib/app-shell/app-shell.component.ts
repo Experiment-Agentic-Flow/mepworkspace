@@ -93,20 +93,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public isProcessingInProgress = false;
   public isProcessingNoAccess = false;
-  public processingNoAccessTitle = '';
-  public processingNoAccessBody = '';
   public isProcessingNoActiveDocument = false;
-  public processingNoActiveDocumentTitle = '';
-  public processingNoActiveDocumentBody = '';
   public isProcessingExtendTrimError = false;
-  public processingExtendTrimErrorTitle = '';
-  public processingExtendTrimErrorBody = '';
   public isProcessingConduitRunsBendAngleError = false;
-  public processingConduitRunsBendAngleErrorTitle = '';
-  public processingConduitRunsBendAngleErrorBody = '';
   public isProcessingConduitRunsAngleError = false;
-  public processingConduitRunsAngleErrorTitle = '';
-  public processingConduitRunsAngleErrorBody = '';
+  public maxAngle = 0;
+  public bendAngle = 0;
 
   //#endregion
 
@@ -389,7 +381,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.processingService.setProcessingConduitRunsBendAngleError(false);
         break;
       case 'ProcessingConduitRunsAngleError':
-        this.processingService.setProcessingConduitRunsAngleError(false);
+        this.processingService.setProcessingConduitRunsAngleError(0, 0);
         break;
     }
   }
@@ -535,10 +527,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitRunsBendAngleError'));
 
-    this.processingService.processingConduitRunsBendAngleError$
+    this.processingService.processingConduitRunsAngleError$
       .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitRunsAngleError'));
-
+      .subscribe(([maxAngle, bendAngle]) => {
+        this.maxAngle = maxAngle;
+        this.bendAngle = bendAngle;
+        if(maxAngle !== 0 && bendAngle !== 0){
+          this.setPopupDialogTitleAndBody(true, 'ConduitRunsAngleError')
+        } else {
+          this.setPopupDialogTitleAndBody(false, 'ConduitRunsAngleError')
+        }
+       
+      });
 
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
@@ -665,10 +665,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
           this.isProcessingConduitRunsBendAngleError = true;
           break;
         case 'ConduitRunsAngleError':
-          titleKey = 'ProcessingConduitRunsBendAngleErrorTitle';
-          bodyKey = 'ProcessingConduitRunsAngleErrorBody';
+          this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
+          this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle + 
+            GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+          this.cd.detectChanges();
           this.isProcessingConduitRunsAngleError = true;
-          break;
+          return;
       }
     } else {
       this.isProcessingNoAccess = false;
