@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Inject } from '@angular/core';
 import {
   ActivatedRoute,
   ActivationStart,
@@ -41,13 +41,14 @@ export class LayoutComponent implements OnInit, OnDestroy {
   userName: string;
   userEmail: string;
   defaultDataConfiguration = { topBarElements: undefined, menuType: undefined };
+  @Input() navSettingsIconsVisible = false;
 
   constructor(
     private ipAddressFacade: IpAddressFacade,
     private router: Router,
     private translation: TranslocoService,
     private activatedRoute: ActivatedRoute,
-    private navigationFacade: NavigationFacade
+    private navigationFacade: NavigationFacade,
   ) {
     this.router.events
       .pipe(

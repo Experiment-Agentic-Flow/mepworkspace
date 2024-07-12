@@ -86,8 +86,8 @@ describe('LayersEffects', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -390,6 +390,47 @@ describe('LayersEffects', () => {
       expect(effects.createNode$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     }));
+
+    it('should set layer name to layer Id when layer name is not set', fakeAsync(() => {
+      const layerNode: LayerNode = {
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: null,
+        nodeName: undefined,
+        deleted: false,
+        metadata: <LayerMetadata>{
+          styleReferenceId: 'style-id-1',
+        },
+      };
+
+      const nodeId = 'layerId';
+      const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+        data: {
+          forestId: layerNode.forestId,
+          treeId: layerNode.treeId,
+          id: nodeId,
+          deleted: false,
+          metadata: <LayerMetadata>{
+            styleReferenceId: 'style-id-1',
+          },
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+      const layersService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(layersService, 'createNode').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: undefined, styleId: 'style-id-1' }) });
+
+      const expectedNode: LayerNode = {
+        ...layerNode,
+        id: nodeId,
+        nodeName: nodeId,
+      };
+
+      const expected = hot('-a-|', { a: LayersActions.addLayerNodeSuccess({ node: expectedNode }) });
+
+      expect(effects.createNode$).toBeObservable(expected);
+    }));
   });
 
   describe('editLayerNode$', () => {
@@ -488,6 +529,45 @@ describe('LayersEffects', () => {
       });
 
       effects.editLayerNode$.subscribe((result) => expect(result.type).toEqual('[Layers] Edit Layer Node Failure'));
+    }));
+
+    it('should set layer name to layer Id when layer name is not set', fakeAsync(() => {
+      const layersFacadeStub: LayersFacade = TestBed.inject(LayersFacade);
+      layersFacadeStub.activeForestId$ = of('active-forest-id');
+      layersFacadeStub.activeTreeId$ = of('active-tree-id');
+
+      const layerNode: LayerNode = {
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'nodeId',
+      } as LayerNode;
+
+      const serviceResponse: TC.ServiceResponse<TC.NodeResponse> = <any>{
+        data: {
+          forestId: layerNode.forestId,
+          treeId: layerNode.treeId,
+          id: layerNode.id,
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+      const layersService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(layersService, 'editNode').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', {
+        a: LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'name', styleId: 'style-id-1' }),
+      });
+
+      const expectedNode: LayerNode = {
+        ...layerNode,
+        nodeName: layerNode.id,
+        metadata: {
+          styleReferenceId: 'style-id-1',
+        },
+      };
+
+      const expected = hot('-a-|', { a: LayersActions.editLayerNodeSuccess({ node: expectedNode }) });
+
+      expect(effects.editLayerNode$).toBeObservable(expected);
     }));
   });
 
@@ -594,6 +674,47 @@ describe('LayersEffects', () => {
       actions = hot('-a-|', { a: LayersActions.loadLayerNodes() });
 
       effects.loadLayerNodes$.subscribe((result) => expect(result.type).toEqual('[Layers] Load Layer Nodes Failure'));
+    }));
+
+    it('should set layer name to layer Id when layer name is not set', fakeAsync(() => {
+      const layerNode: LayerNode = {
+        forestId: 'forestId',
+        treeId: 'treeId',
+        id: 'layer-Id',
+        nodeName: undefined,
+        deleted: false,
+        metadata: <LayerMetadata>{
+          styleReferenceId: 'style-id-1',
+        },
+      };
+
+      const serviceResponse: TC.ServiceResponse<TC.ListNodesResponse> = <any>{
+        data: {
+          items: [
+            {
+              ...layerNode,
+            },
+          ],
+        },
+        response: <any>{ ok: true, status: 200, statusText: 'OK' },
+      };
+      const layersService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
+      spyOn(layersService, 'listNodes').and.returnValue(of(serviceResponse));
+
+      actions = hot('-a-|', { a: LayersActions.loadLayerNodes() });
+
+      const expected = hot('-a-|', {
+        a: LayersActions.loadLayerNodesSuccess({
+          layerNodes: [
+            {
+              ...layerNode,
+              nodeName: layerNode.id,
+            },
+          ],
+        }),
+      });
+
+      expect(effects.loadLayerNodes$).toBeObservable(expected);
     }));
   });
 

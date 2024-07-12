@@ -1,106 +1,74 @@
-using liveCount_e2e.TestData.GeneralDrawData;
-using liveCount_e2e.TestData.LinkedLength.AddToRun;
-using liveCount_e2e.TestData.LinkedLength.BasicDraw;
+using liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
 {
   [Binding]
   class AddToRunLinkedLengthFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-    CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
+    #region Private Variables
 
+    private BasicDrawLinkedLengthAnnotationFeatureSteps _basicDrawLinkedLengthAnnotationFeatureSteps;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
- 
+    
+    #endregion Private Variables
+
+    #region Constructor
+
     public AddToRunLinkedLengthFeatureSteps
       (
+      BasicDrawLinkedLengthAnnotationFeatureSteps basicDrawLinkedLengthAnnotationFeatureSteps,
       CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasContextMenuHelper canvasContextMenuHelper,
-      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage
       )
     {
+      _basicDrawLinkedLengthAnnotationFeatureSteps = basicDrawLinkedLengthAnnotationFeatureSteps;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
     }
 
-    [Then(@"the estimator validates the Annotation Properties Side Panel for (.*) linked length increased by add to run")]
-    public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForLinkedLengthIncreasedByAddToRun(string unitOfMeasure)
+    #endregion Constructor
+
+    [Then(@"the estimator validates the Annotation Properties Side Panel for linked length increased by add to run")]
+    public void ThenTheEstimatorValidatesTheAnnotationPropertiesSidePanelForLinkedLengthIncreasedByAddToRun()
     {
-      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultAddToRunData = AddToRunLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-      AddToRunLinkedLengthData expectedAddToRunData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedAddToRunData = AddToRunLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedAddToRunData = AddToRunLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedBasicLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaultAddToRunData.TotalSegments, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaultAddToRunData.TotalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedAddToRunData.TotalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      _basicDrawLinkedLengthAnnotationFeatureSteps.LinkedGeneralPropertiesValidation();
+      _basicDrawLinkedLengthAnnotationFeatureSteps.LinkedLengthIncreasedByAddToRunValidation();
     }
 
     [When(@"the estimator cancels the add to run by undo and selects the annotation")]
     public void WhenTheEstimatorCancelsTheAddToRunByUndoAndSelectsTheAnnotation()
     {
-      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "undo");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      PointCoords[] xyPointCoords = { new(250, 85) };
+     
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "undo");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "undo");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 
     [When(@"the estimator cancels the add to run by annotation toolbar and selects the annotation")]
     public void WhenTheEstimatorCancelsTheAddToRunByAnnotationToolbarAndSelectsTheAnnotation()
     {
-      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      PointCoords[] xyPointCoords = { new(250, 85) };
+
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("UnlinkedLength");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 
     [When(@"the estimator cancels the add to run by context menu cancel and selects the annotation")]
     public void WhenTheEstimatorCancelsTheAddToRunByContextMenuCancelAndSelectsTheAnnotation()
     {
-      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "cancel");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      PointCoords[] xyPointCoords = { new(250, 85) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "cancel");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
   }
 }
