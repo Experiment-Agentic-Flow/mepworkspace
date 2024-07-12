@@ -36,9 +36,9 @@ describe('TrimbleContentExplorerGridComponent', () => {
     applicationSettingsApi.region = signal('US' as Region);
 
     trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
-      getCustomData: () => EMPTY,
+      getExtendedData: () => EMPTY,
     });
-    trimbleContentExplorerFacade.customData$ = of([
+    trimbleContentExplorerFacade.extendedData$ = of([
       {
         id: '21757',
         topazId: '32742',
@@ -592,7 +592,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     }));
 
     it('should return mapped data correctly', fakeAsync(() => {
-      trimbleContentExplorerFacade.customData$ = of([
+      trimbleContentExplorerFacade.extendedData$ = of([
         {
           id: '21757',
           topazId: '587',

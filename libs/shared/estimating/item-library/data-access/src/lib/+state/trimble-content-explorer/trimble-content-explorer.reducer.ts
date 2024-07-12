@@ -1,10 +1,10 @@
-import { Action, createReducer, on } from "@ngrx/store";
+import { Action, createReducer, on } from '@ngrx/store';
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 
 export const TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY = 'trimbleContentExplorer';
 
 export interface TrimbleContentExplorerState {
-  customData: any[];
+  extendedData: any[];
 }
 
 export interface TrimbleContentExplorerPartialState {
@@ -12,14 +12,14 @@ export interface TrimbleContentExplorerPartialState {
 }
 
 export const initialTrimbleContentExplorerState: TrimbleContentExplorerState = {
-  customData: undefined,
+  extendedData: undefined,
 };
 
 const reducer = createReducer(
   initialTrimbleContentExplorerState,
-  on(TrimbleContentExplorerActions.getCustomDataSuccess, (state, action) => ({
+  on(TrimbleContentExplorerActions.getExtendedDataSuccess, (state, action) => ({
     ...state,
-    customData: action.customData,
+    extendedData: action.extendedData,
   }))
 );
 

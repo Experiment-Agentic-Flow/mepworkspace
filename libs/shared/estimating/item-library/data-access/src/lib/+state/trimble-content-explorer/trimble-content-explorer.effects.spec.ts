@@ -1,13 +1,13 @@
-import { HttpErrorResponse } from "@angular/common/http";
-import { TestBed } from "@angular/core/testing";
-import { provideMockActions } from "@ngrx/effects/testing";
-import { MockStore, provideMockStore } from "@ngrx/store/testing";
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
-import { MockService } from "ng-mocks";
-import { ReplaySubject } from "rxjs";
-import { TrimbleContentExplorerService } from "../../service/trimble-content-explorer-service/trimble-content-explorer.service";
-import * as TrimbleContentExplorerActions from "./trimble-content-explorer.actions";
-import { TrimbleContentExplorerEffects } from "./trimble-content-explorer.effects";
+import { MockService } from 'ng-mocks';
+import { ReplaySubject } from 'rxjs';
+import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
+import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
+import { TrimbleContentExplorerEffects } from './trimble-content-explorer.effects';
 
 describe('TrimbleContentExplorerEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -29,8 +29,8 @@ describe('TrimbleContentExplorerEffects', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('getCustomData$', () => {
-    it('should dispatch an action to getCustomDataSuccess when loading custom data is successful', () => {
+  describe('getExtendedData$', () => {
+    it('should dispatch an action to getExtendedDataSuccess when loading custom data is successful', () => {
       const serviceStub = TestBed.inject(TrimbleContentExplorerService);
       const subject = TestBed.inject(TrimbleContentExplorerEffects);
       const mockTopazIds = ['8428', '41516', '41648'];
@@ -53,25 +53,25 @@ describe('TrimbleContentExplorerEffects', () => {
 
       const trimbleContentExplorerServiceResponse = cold('a', { a: mockServiceResponse });
       const serviceSpy = jest
-        .spyOn(serviceStub, 'getCustomData')
+        .spyOn(serviceStub, 'getExtendedData')
         .mockReturnValue(trimbleContentExplorerServiceResponse);
       actions$ = hot('-a', {
-        a: TrimbleContentExplorerActions.getCustomData({
+        a: TrimbleContentExplorerActions.getExtendedData({
           topazIds: mockTopazIds,
         }),
       }) as any;
 
-      expect(subject.getCustomData$).toBeObservable(
+      expect(subject.getExtendedData$).toBeObservable(
         hot('-a', {
-          a: TrimbleContentExplorerActions.getCustomDataSuccess({
-            customData: mockServiceResponse,
+          a: TrimbleContentExplorerActions.getExtendedDataSuccess({
+            extendedData: mockServiceResponse,
           }),
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to getCustomDataFailure when there has been error loading custom data', () => {
+    it('should dispatch an action to getExtendedDataFailure when there has been error loading custom data', () => {
       const serviceStub = TestBed.inject(TrimbleContentExplorerService);
       const subject = TestBed.inject(TrimbleContentExplorerEffects);
       const errorResponse = new HttpErrorResponse({
@@ -82,15 +82,15 @@ describe('TrimbleContentExplorerEffects', () => {
       const mockTopazIds = ['8428', '41516', '41648'];
 
       const listResponse = cold('#', {}, errorResponse);
-      jest.spyOn(serviceStub, 'getCustomData').mockReturnValue(listResponse);
+      jest.spyOn(serviceStub, 'getExtendedData').mockReturnValue(listResponse);
       actions$ = hot('-a', {
-        a: TrimbleContentExplorerActions.getCustomData({
+        a: TrimbleContentExplorerActions.getExtendedData({
           topazIds: mockTopazIds,
         }),
       }) as any;
 
-      expect(subject.getCustomData$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.getCustomDataFailure({ error: errorResponse }) })
+      expect(subject.getExtendedData$).toBeObservable(
+        hot('-a', { a: TrimbleContentExplorerActions.getExtendedDataFailure({ error: errorResponse }) })
       );
     });
   });
