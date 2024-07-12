@@ -69,7 +69,7 @@ describe('DrawingsResolverService', () => {
   it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
-    const drawingsLoaded = new DrawingsLoaded([drawing1]);
+    const drawingsLoaded = DrawingsLoaded({ drawings: [drawing1] });
     actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -84,7 +84,7 @@ describe('DrawingsResolverService', () => {
   it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const drawing1 = { name: 'drawing1', isDigitalDrawing: false } as Drawing;
-    const drawingsLoaded = new DrawingsLoaded([drawing1]);
+    const drawingsLoaded = DrawingsLoaded({ drawings: [drawing1] });
     actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -99,7 +99,7 @@ describe('DrawingsResolverService', () => {
 
   it('should NOT perform any redirects when the router state is blank', () => {
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
-    const drawingsLoaded = new DrawingsLoaded([drawing1]);
+    const drawingsLoaded = DrawingsLoaded({ drawings: [drawing1] });
     actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -118,7 +118,7 @@ describe('DrawingsResolverService', () => {
       extras: { state: { waitForResolver: false } },
     });
 
-    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
+    const drawingsLoaded = DrawingsLoaded({ drawings: [<any>'drawing'] });
     actions$ = hot('a', { a: drawingsLoaded });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -130,7 +130,7 @@ describe('DrawingsResolverService', () => {
   });
 
   it('should NOT perform any redirects when there is an error loading drawings ', () => {
-    const drawingsError = new DrawingsLoadError(Error('error'));
+    const drawingsError = DrawingsLoadError({ error: Error('error') });
     actions$ = hot('a', { a: drawingsError });
 
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });

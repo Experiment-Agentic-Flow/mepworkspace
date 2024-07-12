@@ -331,7 +331,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasAnnotations('test-drawingId'));
+        expect(store.dispatch).toHaveBeenCalledWith(SetDrawingHasAnnotations({ drawingId: 'test-drawingId' }));
       });
 
       it('should not dispatch SetDrawingHasAnnotations when annotations saved are not visible', () => {
@@ -374,7 +374,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new GetDrawingsWithAnnotations('test-estimateId'));
+        expect(store.dispatch).toHaveBeenCalledWith(GetDrawingsWithAnnotations({ estimateId: 'test-estimateId' }));
       });
 
       it('should not dispatch anything when annotations are saved, but drawing is not known and there are no drawings', () => {
@@ -411,7 +411,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasNoAnnotations('test-drawingId'));
+        expect(store.dispatch).toHaveBeenCalledWith(SetDrawingHasNoAnnotations({ drawingId: 'test-drawingId' }));
       });
 
       it('should dispatch SetDrawingHasNoAnnotations when remaining annotations are not visible', () => {
@@ -429,7 +429,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasNoAnnotations('test-drawingId'));
+        expect(store.dispatch).toHaveBeenCalledWith(SetDrawingHasNoAnnotations({ drawingId: 'test-drawingId' }));
       });
 
       it('should not dispatch anything if annotations are deleted on a specific drawing, but drawing is not emptied', () => {
@@ -468,7 +468,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new GetDrawingsWithAnnotations('test-estimateId'));
+        expect(store.dispatch).toHaveBeenCalledWith(GetDrawingsWithAnnotations({ estimateId: 'test-estimateId' }));
       });
 
       it('should not dispatch anything when annotations are deleted, but drawing is not known and there are no drawings', () => {

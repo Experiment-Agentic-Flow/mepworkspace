@@ -20,7 +20,7 @@ describe('UnSyncedDrawingsReducer', () => {
       const state: UnSyncedDrawingsState = {
         currentDrawingsSelection: { type: DrawingsSelectionOptions.folder, id: 'abc', name: 'abc' },
       };
-      const action = new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all });
+      const action = SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } });
       const result: UnSyncedDrawingsState = unSyncedDrawingsReducer(state, action);
 
       expect(result.currentDrawingsSelection).toEqual({ type: DrawingsSelectionOptions.all });
@@ -31,7 +31,7 @@ describe('UnSyncedDrawingsReducer', () => {
       const state: UnSyncedDrawingsState = {
         currentDrawingsSelection: folderValue,
       };
-      const action = new SetCurrentDrawingsSelection(folderValue);
+      const action = SetCurrentDrawingsSelection({ currentDrawingsSelection: folderValue });
       const result: UnSyncedDrawingsState = unSyncedDrawingsReducer(state, action);
 
       expect(result.currentDrawingsSelection).toEqual(folderValue);

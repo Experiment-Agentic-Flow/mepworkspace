@@ -7,11 +7,7 @@ import {
   setActiveStyle,
 } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  DeleteDrawingSuccess,
-  DeleteDrawingsSuccess,
-  DrawingsActionTypes,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DeleteDrawingSuccess, DeleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {
@@ -139,7 +135,7 @@ export class NotificationEffects {
 
   sendDrawingDeleted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawingSuccess>(DrawingsActionTypes.DeleteDrawingSuccess),
+      ofType(DeleteDrawingSuccess),
       mergeMap(({ drawingId }) => {
         return of(
           NotificationsActions.sendMessage({
@@ -153,7 +149,7 @@ export class NotificationEffects {
 
   sendDrawingsDeleted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawingsSuccess>(DrawingsActionTypes.DeleteDrawingsSuccess),
+      ofType(DeleteDrawingsSuccess),
       switchMap(({ drawingIds }) => {
         const actions = [];
         drawingIds.forEach((drawingId) => {

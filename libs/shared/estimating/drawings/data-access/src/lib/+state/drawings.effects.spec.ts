@@ -233,10 +233,14 @@ describe('DrawingsEffects', () => {
       expect(mockStore.dispatch).not.toHaveBeenCalled();
 
       drawingCreatedSubject.next({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did1', 'eid1', false));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingCreated({ drawingId: 'did1', estimateId: 'eid1', isFileConverted: false })
+      );
 
       drawingCreatedSubject.next({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new DrawingCreated('did2', 'eid2', true));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        DrawingCreated({ drawingId: 'did2', estimateId: 'eid2', isFileConverted: true })
+      );
     });
 
     it('should dispatch ConvertDrawingError on conversionError$ notifications', () => {
@@ -250,16 +254,20 @@ describe('DrawingsEffects', () => {
       expect(mockStore.dispatch).not.toHaveBeenCalled();
 
       conversionErrorSubject.next({ drawingId: 'did1', estimateId: 'eid1' });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did1', ''));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ConvertDrawingError({ error: '', convertId: 'did1', filename: '' })
+      );
 
       conversionErrorSubject.next({ drawingId: 'did2', estimateId: 'eid2' });
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new ConvertDrawingError('', 'did2', ''));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ConvertDrawingError({ error: '', convertId: 'did2', filename: '' })
+      );
     });
   });
 
   describe('loadDrawings$', () => {
     it('should return a drawings loaded action with a payload of drawings for the specified id', () => {
-      actions$ = of(new LoadDrawings('estimate-id'));
+      actions$ = of(LoadDrawings({ estimateId: 'estimate-id' }));
 
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
@@ -270,17 +278,15 @@ describe('DrawingsEffects', () => {
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
       expect(emissions).toEqual([
-        new DrawingsLoaded(
-          <any>jasmine.arrayContaining([
+        DrawingsLoaded({ drawings: <any>jasmine.arrayContaining([
             { id: 'A', isDigitalDrawing: false },
             { id: 'B', isDigitalDrawing: false },
-          ])
-        ),
+          ]) }),
       ]);
     });
 
     it('RefreshDrawings - should return a refresh drawings success action with a payload of drawings for the specified id', () => {
-      actions$ = of(new RefreshDrawings('estimate-id'));
+      actions$ = of(RefreshDrawings({ estimateId: 'estimate-id' }));
 
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
@@ -291,17 +297,15 @@ describe('DrawingsEffects', () => {
       const emissions = [];
       subject.loadDrawings$.subscribe((v) => emissions.push(v));
       expect(emissions).toEqual([
-        new RefreshDrawingsSuccess(
-          <any>jasmine.arrayContaining([
+        RefreshDrawingsSuccess({ drawings: <any>jasmine.arrayContaining([
             { id: 'A', isDigitalDrawing: false },
             { id: 'B', isDigitalDrawing: false },
-          ])
-        ),
+          ]) }),
       ]);
     });
 
     it('should append the no drawing placeholder', () => {
-      actions$ = of(new LoadDrawings('estimate-id'));
+      actions$ = of(LoadDrawings({ estimateId: 'estimate-id' }));
       const translocoService: TranslocoService = TestBed.inject(TranslocoService);
       const spy = spyOn(translocoService, 'translate');
 
@@ -316,8 +320,7 @@ describe('DrawingsEffects', () => {
 
       expect(spy).toHaveBeenCalled();
       expect(emissions).toEqual([
-        new DrawingsLoaded(
-          <any>jasmine.arrayContaining([
+        DrawingsLoaded({ drawings: <any>jasmine.arrayContaining([
             {
               id: 'estimate-id',
               estimateId: 'estimate-id',
@@ -327,13 +330,12 @@ describe('DrawingsEffects', () => {
 
               order: 1000000,
             },
-          ])
-        ),
+          ]) }),
       ]);
     });
 
     it('should handle errors by returning a drawings load error action and notify the user', () => {
-      actions$ = hot('-a-|', { a: new LoadDrawings('estimate-id') });
+      actions$ = hot('-a-|', { a: LoadDrawings({ estimateId: 'estimate-id' }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       drawingsServiceStub.getDrawingsForEstimate = () => throwError('error loading drawings');
@@ -345,7 +347,9 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.loadDrawings$).toBeObservable(hot('-a-|', { a: new DrawingsLoadError('error loading drawings') }));
+      expect(subject.loadDrawings$).toBeObservable(
+        hot('-a-|', { a: DrawingsLoadError({ error: 'error loading drawings' }) })
+      );
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -365,11 +369,11 @@ describe('DrawingsEffects', () => {
         emittedAction = action;
       });
 
-      actionsSubject.next(new LowPriorityRefreshDrawings(estimateId));
+      actionsSubject.next(LowPriorityRefreshDrawings({ estimateId: estimateId }));
 
       tick(4000);
 
-      expect(emittedAction).toEqual(new RefreshDrawings(estimateId));
+      expect(emittedAction).toEqual(RefreshDrawings({ estimateId: estimateId }));
     }));
   });
 
@@ -380,11 +384,13 @@ describe('DrawingsEffects', () => {
         cold('-a|', { a: { drawingsUpdatedCount: 1 } })
       );
 
-      actions$ = hot('-a', { a: new UpdateCustomerForDrawingsOfEstimate('estimate-id') });
+      actions$ = hot('-a', { a: UpdateCustomerForDrawingsOfEstimate({ estimateId: 'estimate-id' }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.updateCustomerForDrawingsOfEstimate$).toBeObservable(
-        hot('--a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('estimate-id', 1) })
+        hot('--a', {
+          a: UpdateCustomerForDrawingsOfEstimateSuccess({ estimateId: 'estimate-id', drawingsUpdatedCount: 1 }),
+        })
       );
     });
 
@@ -392,11 +398,11 @@ describe('DrawingsEffects', () => {
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateCustomerForDrawingsOfEstimate').and.returnValue(cold('-#', {}, '😢'));
 
-      actions$ = hot('-a', { a: new UpdateCustomerForDrawingsOfEstimate('estimate-id') });
+      actions$ = hot('-a', { a: UpdateCustomerForDrawingsOfEstimate({ estimateId: 'estimate-id' }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.updateCustomerForDrawingsOfEstimate$).toBeObservable(
-        hot('--a', { a: new UpdateCustomerForDrawingsOfEstimateError('😢', 'estimate-id') })
+        hot('--a', { a: UpdateCustomerForDrawingsOfEstimateError({ error: '😢', estimateId: 'estimate-id' }) })
       );
     });
   });
@@ -409,7 +415,7 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
 
-      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
+      actions$ = hot('-a', { a: SaveAndSwapDrawingOverlay({ overlay: mockOverlay }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -420,7 +426,7 @@ describe('DrawingsEffects', () => {
       });
 
       expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
-        hot('--a', { a: new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: 'abc123' }]) })
+        hot('--a', { a: SaveAndSwapDrawingOverlaySuccess({ overlays: <any>[{ id: 'abc123' }] }) })
       );
     });
 
@@ -442,7 +448,7 @@ describe('DrawingsEffects', () => {
         spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
         spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
 
-        actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
+        actions$ = hot('-a', { a: SaveAndSwapDrawingOverlay({ overlay: mockOverlay }) });
 
         const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -453,7 +459,7 @@ describe('DrawingsEffects', () => {
         });
 
         expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
-          hot('--a', { a: new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: 'abc123' }]) })
+          hot('--a', { a: SaveAndSwapDrawingOverlaySuccess({ overlays: <any>[{ id: 'abc123' }] }) })
         );
       });
     });
@@ -477,7 +483,7 @@ describe('DrawingsEffects', () => {
         spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
         spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
 
-        actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
+        actions$ = hot('-a', { a: SaveAndSwapDrawingOverlay({ overlay: mockOverlay }) });
 
         const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -488,7 +494,7 @@ describe('DrawingsEffects', () => {
         });
 
         expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
-          hot('--a', { a: new SaveAndSwapDrawingOverlayError('😢') })
+          hot('--a', { a: SaveAndSwapDrawingOverlayError({ error: '😢' }) })
         );
       });
     });
@@ -500,11 +506,11 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('-#', {}, '😢'));
       spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-a|', { a: [{ id: 'abc123' }] }));
 
-      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
+      actions$ = hot('-a', { a: SaveAndSwapDrawingOverlay({ overlay: mockOverlay }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
-        hot('--a', { a: new SaveAndSwapDrawingOverlayError('😢') })
+        hot('--a', { a: SaveAndSwapDrawingOverlayError({ error: '😢' }) })
       );
     });
 
@@ -515,11 +521,11 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsServiceStub, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
       spyOn(drawingsServiceStub, 'swapDrawingOverlay').and.returnValue(cold('-#', {}, '😢'));
 
-      actions$ = hot('-a', { a: new SaveAndSwapDrawingOverlay(mockOverlay) });
+      actions$ = hot('-a', { a: SaveAndSwapDrawingOverlay({ overlay: mockOverlay }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.saveAndSwapDrawingOverlay$).toBeObservable(
-        hot('--a', { a: new SaveAndSwapDrawingOverlayError('😢') })
+        hot('--a', { a: SaveAndSwapDrawingOverlayError({ error: '😢' }) })
       );
     });
   });
@@ -538,14 +544,18 @@ describe('DrawingsEffects', () => {
       };
 
       actions$ = hot('-a-|', {
-        a: new SaveDocumentToConvert('file-name', documentToConvert),
+        a: SaveDocumentToConvert({ fileName: 'file-name', documentToConvert }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.saveDocumentToConvert$).toBeObservable(
         hot('-a-|', {
-          a: new BeginConversion('file-name', documentToConvert.estimateId, documentToConvert.documentId),
+          a: BeginConversion({
+            originalFileName: 'file-name',
+            estimateId: documentToConvert.estimateId,
+            drawingId: documentToConvert.documentId,
+          }),
         })
       );
     });
@@ -560,19 +570,19 @@ describe('DrawingsEffects', () => {
       };
 
       actions$ = hot('-a-|', {
-        a: new SaveDocumentToConvert('file-name', documentToConvert),
+        a: SaveDocumentToConvert({ fileName: 'file-name', documentToConvert }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.saveDocumentToConvert$).toBeObservable(
         hot('-a-|', {
-          a: new SaveDocumentToConvertError(
-            'sad thing',
-            'file-name',
-            documentToConvert.estimateId,
-            documentToConvert.documentId
-          ),
+          a: SaveDocumentToConvertError({
+            error: 'sad thing',
+            fileName: 'file-name',
+            estimateId: documentToConvert.estimateId,
+            drawingId: documentToConvert.documentId,
+          }),
         })
       );
     });
@@ -583,26 +593,30 @@ describe('DrawingsEffects', () => {
       spyOn(trimbleConversionService, 'begin').and.callFake(() => {
         return of({});
       });
-      actions$ = hot('-a-|', { a: new BeginConversion('file-name', 'estimate-id', 'drawing-id') });
+      actions$ = hot('-a-|', {
+        a: BeginConversion({ originalFileName: 'file-name', estimateId: 'estimate-id', drawingId: 'drawing-id' }),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.beginConversion$).toBeObservable(
         hot('-a-|', {
-          a: new BeginConversionSuccess('drawing-id'),
+          a: BeginConversionSuccess({ drawingId: 'drawing-id' }),
         })
       );
     });
 
     it('should dispatch BeginConversionError on error', () => {
       spyOn(trimbleConversionService, 'begin').and.returnValue(cold('#', {}, 'sad thing'));
-      actions$ = hot('-a-|', { a: new BeginConversion('file-name', 'estimate-id', 'drawing-id') });
+      actions$ = hot('-a-|', {
+        a: BeginConversion({ originalFileName: 'file-name', estimateId: 'estimate-id', drawingId: 'drawing-id' }),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.beginConversion$).toBeObservable(
         hot('-a-|', {
-          a: new BeginConversionError('sad thing', 'drawing-id'),
+          a: BeginConversionError({ error: 'sad thing', drawingId: 'drawing-id' }),
         })
       );
     });
@@ -613,7 +627,9 @@ describe('DrawingsEffects', () => {
       spyOn(trimbleConversionService, 'begin').and.callFake(() => {
         return of({});
       });
-      actions$ = hot('-a-|', { a: new DrawingCreated('drawing-id', 'not-estimate-id', false) });
+      actions$ = hot('-a-|', {
+        a: DrawingCreated({ drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: false }),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -624,13 +640,15 @@ describe('DrawingsEffects', () => {
       spyOn(trimbleConversionService, 'begin').and.callFake(() => {
         return of({});
       });
-      actions$ = hot('-a-|', { a: new DrawingCreated('drawing-id', 'estimate-id', false) });
+      actions$ = hot('-a-|', {
+        a: DrawingCreated({ drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: false }),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.drawingCreated$).toBeObservable(
         hot('-a-|', {
-          a: new LowPriorityRefreshDrawings('estimate-id'),
+          a: LowPriorityRefreshDrawings({ estimateId: 'estimate-id' }),
         })
       );
     });
@@ -639,13 +657,15 @@ describe('DrawingsEffects', () => {
       spyOn(trimbleConversionService, 'begin').and.callFake(() => {
         return of({});
       });
-      actions$ = hot('-a-|', { a: new DrawingCreated('drawing-id', 'not-estimate-id', true) });
+      actions$ = hot('-a-|', {
+        a: DrawingCreated({ drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: true }),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.drawingCreated$).toBeObservable(
         hot('-a-|', {
-          a: new ConvertDrawingSuccess(null),
+          a: ConvertDrawingSuccess({ convertId: null }),
         })
       );
     });
@@ -654,14 +674,16 @@ describe('DrawingsEffects', () => {
       spyOn(trimbleConversionService, 'begin').and.callFake(() => {
         return of({});
       });
-      actions$ = hot('-a---|', { a: new DrawingCreated('drawing-id', 'estimate-id', true) });
+      actions$ = hot('-a---|', {
+        a: DrawingCreated({ drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: true }),
+      });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.drawingCreated$).toBeObservable(
         hot('-(ab)|', {
-          a: new LowPriorityRefreshDrawings('estimate-id'),
-          b: new ConvertDrawingSuccess(null),
+          a: LowPriorityRefreshDrawings({ estimateId: 'estimate-id' }),
+          b: ConvertDrawingSuccess({ convertId: null }),
         })
       );
     });
@@ -669,7 +691,7 @@ describe('DrawingsEffects', () => {
 
   describe('deleteDrawing', () => {
     it('should call the service to delete the drawing', () => {
-      actions$ = hot('a', { a: new DeleteDrawing('drawing-id') });
+      actions$ = hot('a', { a: DeleteDrawing({ drawingId: 'drawing-id' }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const drawingServiceSpy = spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(cold('a|', {}));
@@ -682,20 +704,20 @@ describe('DrawingsEffects', () => {
     });
 
     it('should emit a DeleteDrawingSuccess action on success', () => {
-      actions$ = hot('a', { a: new DeleteDrawing('drawing-id') });
+      actions$ = hot('a', { a: DeleteDrawing({ drawingId: 'drawing-id' }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawing$).toBeObservable(hot('a', { a: new DeleteDrawingSuccess('drawing-id') }));
+      expect(subject.deleteDrawing$).toBeObservable(hot('a', { a: DeleteDrawingSuccess({ drawingId: 'drawing-id' }) }));
     });
 
     it('should call the toast service on failure', () => {
       const store = TestBed.inject(MockStore);
       store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
 
-      actions$ = of(new DeleteDrawing('drawing-id'));
+      actions$ = of(DeleteDrawing({ drawingId: 'drawing-id' }));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(throwError('error'));
@@ -720,7 +742,7 @@ describe('DrawingsEffects', () => {
     it('should generate DeleteDrawingsError on failure', () => {
       const store = TestBed.inject(MockStore);
 
-      actions$ = of(new DeleteDrawing('drawing-id'));
+      actions$ = of(DeleteDrawing({ drawingId: 'drawing-id' }));
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'deleteDrawing').and.returnValue(throwError('error'));
 
@@ -731,13 +753,13 @@ describe('DrawingsEffects', () => {
         () => {}
       );
 
-      expect(emits[0]).toEqual(new DeleteDrawingsError());
+      expect(emits[0]).toEqual(DeleteDrawingsError());
     });
   });
 
   describe('deleteDrawings', () => {
     it('should call the service to delete the drawings', () => {
-      actions$ = hot('a', { a: new DeleteDrawings(['drawing-id']) });
+      actions$ = hot('a', { a: DeleteDrawings({ drawingIds: ['drawing-id'] }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const drawingServiceSpy = spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(of(['drawing-id']));
@@ -749,20 +771,22 @@ describe('DrawingsEffects', () => {
     });
 
     it('should emit a DeleteDrawingsSuccess action on success', () => {
-      actions$ = hot('a', { a: new DeleteDrawings(['drawing-id']) });
+      actions$ = hot('a', { a: DeleteDrawings({ drawingIds: ['drawing-id'] }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(of(['drawing-id']));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawings$).toBeObservable(hot('a', { a: new DeleteDrawingsSuccess(['drawing-id']) }));
+      expect(subject.deleteDrawings$).toBeObservable(
+        hot('a', { a: DeleteDrawingsSuccess({ drawingIds: ['drawing-id'] }) })
+      );
     });
 
     it('should call the toast service on failure', () => {
       const store = TestBed.inject(MockStore);
       store.setState({ drawings: { activeEstimateId: 'estimate-id' } });
 
-      actions$ = of(new DeleteDrawings(['drawing-id']));
+      actions$ = of(DeleteDrawings({ drawingIds: ['drawing-id'] }));
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'deleteDrawings').and.returnValue(throwError('error'));
@@ -787,7 +811,7 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingName$', () => {
     it('should call updateDrawing with correct params', () => {
-      actions$ = hot('a', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
+      actions$ = hot('a', { a: EditDrawingName({ drawingId: 'drawingId', newName: 'new name', oldName: 'old name' }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('a|', {}));
@@ -800,19 +824,21 @@ describe('DrawingsEffects', () => {
     });
 
     it('should return a RevertDrawingName action on error', () => {
-      actions$ = hot('a', { a: new EditDrawingName('drawingId', 'new name', 'old name') });
+      actions$ = hot('a', { a: EditDrawingName({ drawingId: 'drawingId', newName: 'new name', oldName: 'old name' }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingName$).toBeObservable(
-        hot('a', { a: new EditDrawingNameError('drawingId', 'old name') })
+        hot('a', { a: EditDrawingNameError({ drawingId: 'drawingId', oldName: 'old name' }) })
       );
     });
 
     it('should call the toast service on failure', () => {
-      actions$ = hot('a', { a: new EditDrawingName('drawing-id', 'new name', 'old name') });
+      actions$ = hot('a', {
+        a: EditDrawingName({ drawingId: 'drawing-id', newName: 'new name', oldName: 'old name' }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingName').and.returnValue(cold('#|', 'error'));
@@ -838,7 +864,13 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingVersionText$', () => {
     it('should call updateDrawing with correct params', () => {
-      actions$ = hot('a', { a: new EditDrawingVersionText('drawingId', 'new versionText', 'old versionText') });
+      actions$ = hot('a', {
+        a: EditDrawingVersionText({
+          drawingId: 'drawingId',
+          newVersionText: 'new versionText',
+          oldVersionText: 'old versionText',
+        }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingVersionText').and.returnValue(cold('a|', {}));
@@ -851,19 +883,31 @@ describe('DrawingsEffects', () => {
     });
 
     it('should return a RevertDrawingVersionText action on error', () => {
-      actions$ = hot('a', { a: new EditDrawingVersionText('drawingId', 'new versionText', 'old versionText') });
+      actions$ = hot('a', {
+        a: EditDrawingVersionText({
+          drawingId: 'drawingId',
+          newVersionText: 'new versionText',
+          oldVersionText: 'old versionText',
+        }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingVersionText').and.returnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.editDrawingVersionText$).toBeObservable(
-        hot('a', { a: new EditDrawingVersionTextError('drawingId', 'old versionText') })
+        hot('a', { a: EditDrawingVersionTextError({ drawingId: 'drawingId', oldVersionText: 'old versionText' }) })
       );
     });
 
     it('should call the toast service on failure', () => {
-      actions$ = hot('a', { a: new EditDrawingVersionText('drawing-id', 'new versionText', 'old versionText') });
+      actions$ = hot('a', {
+        a: EditDrawingVersionText({
+          drawingId: 'drawing-id',
+          newVersionText: 'new versionText',
+          oldVersionText: 'old versionText',
+        }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingVersionText').and.returnValue(cold('#|', 'error'));
@@ -889,19 +933,19 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingOrder$', () => {
     it('it should call the drawings service to update the order with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingOrder('drawing-a', 2, 1) });
+      actions$ = hot('a', { a: EditDrawingOrder({ id: 'drawing-a', newValue: 2, oldValue: 1 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingOrder').and.returnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: new EditDrawingOrderSuccess() }));
+      expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: EditDrawingOrderSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingOrder('drawing-a', 2, 1) });
+      actions$ = hot('a', { a: EditDrawingOrder({ id: 'drawing-a', newValue: 2, oldValue: 1 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingOrder').and.returnValue(cold('#', {}));
@@ -913,7 +957,9 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingOrder$).toBeObservable(hot('a', { a: new EditDrawingOrderError('drawing-a', 1) }));
+      expect(subject.editDrawingOrder$).toBeObservable(
+        hot('a', { a: EditDrawingOrderError({ id: 'drawing-a', oldValue: 1 }) })
+      );
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
@@ -921,13 +967,15 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingScale$', () => {
     it('it should call the drawings service to update the scale with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2' }, '1') });
+      actions$ = hot('a', {
+        a: EditDrawingScale({ drawingId: 'drawing-a', newScale: <Scale>{ id: '2' }, oldScaleId: '1' }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleSuccess() }));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: EditDrawingScaleSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', <Scale>{ id: '2' });
     });
 
@@ -940,19 +988,25 @@ describe('DrawingsEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: new EditDrawingScale('drawing-a', scaleInfo, '1'),
+        a: EditDrawingScale({ drawingId: 'drawing-a', newScale: scaleInfo, oldScaleId: '1' }),
       });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleSuccess() }));
+      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: EditDrawingScaleSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', scaleInfo);
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2', name: 'new scale' }, '1') });
+      actions$ = hot('a', {
+        a: EditDrawingScale({
+          drawingId: 'drawing-a',
+          newScale: <Scale>{ id: '2', name: 'new scale' },
+          oldScaleId: '1',
+        }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('#', {}));
@@ -964,13 +1018,21 @@ describe('DrawingsEffects', () => {
       const translocoSpy = spyOn(translocoService, 'translate');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
+      expect(subject.editDrawingScale$).toBeObservable(
+        hot('a', { a: EditDrawingScaleError({ drawingId: 'drawing-a', oldScaleId: '1' }) })
+      );
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
     });
 
     it('it should show a toast error when an error occurs. The error should include the scale name', () => {
-      actions$ = hot('a', { a: new EditDrawingScale('drawing-a', <Scale>{ id: '2', name: 'new scale' }, '1') });
+      actions$ = hot('a', {
+        a: EditDrawingScale({
+          drawingId: 'drawing-a',
+          newScale: <Scale>{ id: '2', name: 'new scale' },
+          oldScaleId: '1',
+        }),
+      });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingFullScale').and.returnValue(cold('#', {}));
@@ -979,51 +1041,51 @@ describe('DrawingsEffects', () => {
       const toastSpy = spyOn(toastServiceStub, 'error');
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editDrawingScale$).toBeObservable(hot('a', { a: new EditDrawingScaleError('drawing-a', '1') }));
+      expect(subject.editDrawingScale$).toBeObservable(
+        hot('a', { a: EditDrawingScaleError({ drawingId: 'drawing-a', oldScaleId: '1' }) })
+      );
       expect(toastSpy).toHaveBeenCalledWith('drawings.editDrawingScalenew scale');
     });
   });
 
   describe('editMultipleDrawingsScale$', () => {
     it('should call the drawings service with drawing ids and scale and return success action', () => {
-      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], <Scale>{ id: '2' }) });
+      actions$ = hot('a', { a: EditMultipleDrawingsScale({ drawingIds: ['d1', 'd2'], newScale: <Scale>{ id: '2' } }) });
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(
         cold('a|', {})
       );
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editMultipleDrawingsScale$).toBeObservable(
-        hot('a', { a: new EditMultipleDrawingsScaleSuccess() })
-      );
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', { a: EditMultipleDrawingsScaleSuccess() }));
       expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'] as string[], { id: '2' } as Scale);
     });
 
     it('should call the drawings service with drawing ids and scale and return error action when the service fails', () => {
-      actions$ = hot('a', { a: new EditMultipleDrawingsScale(['d1', 'd2'], <Scale>{ id: '2' }) });
+      actions$ = hot('a', { a: EditMultipleDrawingsScale({ drawingIds: ['d1', 'd2'], newScale: <Scale>{ id: '2' } }) });
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const editScaleSpy = spyOn(drawingsServiceStub, 'updateMultipleDrawingsFullScale').and.returnValue(
         throwError('')
       );
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', { a: new EditMultipleDrawingsScaleError() }));
+      expect(subject.editMultipleDrawingsScale$).toBeObservable(hot('a', { a: EditMultipleDrawingsScaleError() }));
       expect(editScaleSpy).toHaveBeenCalledWith(['d1', 'd2'] as string[], { id: '2' } as Scale);
     });
   });
 
   describe('editDrawingRotation$', () => {
     it('it should call the drawings service to update the rotation with the correct values', () => {
-      actions$ = hot('a', { a: new EditDrawingRotation('drawing-a', 2, 1) });
+      actions$ = hot('a', { a: EditDrawingRotation({ drawingId: 'drawing-a', newRotation: 2, oldRotation: 1 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingRotation').and.returnValue(cold('a|', {}));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingRotation$).toBeObservable(hot('a', { a: new EditDrawingRotationSuccess() }));
+      expect(subject.editDrawingRotation$).toBeObservable(hot('a', { a: EditDrawingRotationSuccess() }));
       expect(updateSpy).toHaveBeenCalledWith('drawing-a', 2);
     });
 
     it('it should call the toast service when an error occurs and emit an error action with the drawing id and previous value', () => {
-      actions$ = hot('a', { a: new EditDrawingRotation('drawing-a', 2, 1) });
+      actions$ = hot('a', { a: EditDrawingRotation({ drawingId: 'drawing-a', newRotation: 2, oldRotation: 1 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingRotation').and.returnValue(cold('#', {}));
@@ -1036,7 +1098,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.editDrawingRotation$).toBeObservable(
-        hot('a', { a: new EditDrawingRotationError('drawing-a', 1) })
+        hot('a', { a: EditDrawingRotationError({ drawingId: 'drawing-a', oldRotation: 1 }) })
       );
       expect(toastSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
@@ -1048,7 +1110,7 @@ describe('DrawingsEffects', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const scaleStub: Scale = <Scale>{ id: 'abc123', drawingId: 'drawing-id' };
       const saveSpy = spyOn(drawingService, 'updateDrawingFullScale').and.returnValue(cold('a|', {}));
-      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
+      actions$ = hot('a', { a: SaveCalibratedDrawingScale({ calibratedScale: scaleStub }) });
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.saveCalibratedDrawingScale$.subscribe();
       getTestScheduler().flush();
@@ -1064,10 +1126,10 @@ describe('DrawingsEffects', () => {
       const expected = 'error saving drawing scales';
       drawingService.updateDrawingFullScale = () => throwError(expected);
 
-      actions$ = hot('a', { a: new SaveCalibratedDrawingScale(scaleStub) });
+      actions$ = hot('a', { a: SaveCalibratedDrawingScale({ calibratedScale: scaleStub }) });
 
       expect(subject.saveCalibratedDrawingScale$).toBeObservable(
-        hot('a', { a: new SaveCalibratedDrawingScaleError(expected) })
+        hot('a', { a: SaveCalibratedDrawingScaleError({ error: expected }) })
       );
     });
   });
@@ -1077,26 +1139,26 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsService, 'saveLegend').and.callFake(() => {
         return of({});
       });
-      actions$ = hot('-a-|', { a: new SaveLegend('drawing-id', { active: true } as Legend) });
+      actions$ = hot('-a-|', { a: SaveLegend({ drawingId: 'drawing-id', legend: { active: true } as Legend }) });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.saveLegend$).toBeObservable(
         hot('-a-|', {
-          a: new SaveLegendSuccess('drawing-id', { active: true } as Legend),
+          a: SaveLegendSuccess({ drawingId: 'drawing-id', legend: { active: true } as Legend }),
         })
       );
     });
 
     it('should dispatch SaveDocumentToConvertError on error', () => {
       spyOn(drawingsService, 'saveLegend').and.returnValue(cold('#', {}, '😢'));
-      actions$ = hot('-a-|', { a: new SaveLegend('drawing-id', { active: true } as Legend) });
+      actions$ = hot('-a-|', { a: SaveLegend({ drawingId: 'drawing-id', legend: { active: true } as Legend }) });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.saveLegend$).toBeObservable(
         hot('-a-|', {
-          a: new SaveLegendError('😢', 'drawing-id', { active: true } as Legend),
+          a: SaveLegendError({ error: '😢', drawingId: 'drawing-id', legend: { active: true } as Legend }),
         })
       );
     });
@@ -1104,7 +1166,7 @@ describe('DrawingsEffects', () => {
 
   describe('editDrawingStatus$', () => {
     it('should call updateDrawing with correct params', () => {
-      actions$ = hot('a', { a: new EditDrawingStatus('drawingId', 1, 2) });
+      actions$ = hot('a', { a: EditDrawingStatus({ drawingId: 'drawingId', newStatus: 1, oldStatus: 2 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingStatus').and.returnValue(cold('a|', {}));
@@ -1117,17 +1179,19 @@ describe('DrawingsEffects', () => {
     });
 
     it('should return a RevertDrawingStatus action on error', () => {
-      actions$ = hot('a', { a: new EditDrawingStatus('drawingId', 1, 2) });
+      actions$ = hot('a', { a: EditDrawingStatus({ drawingId: 'drawingId', newStatus: 1, oldStatus: 2 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingStatus').and.returnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingStatus$).toBeObservable(hot('a', { a: new EditDrawingStatusError('drawingId', 2) }));
+      expect(subject.editDrawingStatus$).toBeObservable(
+        hot('a', { a: EditDrawingStatusError({ drawingId: 'drawingId', oldStatus: 2 }) })
+      );
     });
 
     it('should call the toast service on failure', () => {
-      actions$ = hot('a', { a: new EditDrawingStatus('drawing-id', 1, 2) });
+      actions$ = hot('a', { a: EditDrawingStatus({ drawingId: 'drawing-id', newStatus: 1, oldStatus: 2 }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'updateDrawingStatus').and.returnValue(cold('#|', 'error'));
@@ -1155,7 +1219,7 @@ describe('DrawingsEffects', () => {
     it('should call getDrawingsWithAnnotations and dispatch getDrawingsWithAnnotationsSuccess() action when service result is valid', () => {
       const mockDrawingIdsHasAnnotations: string[] = ['1', '2'];
 
-      actions$ = hot('a', { a: new GetDrawingsWithAnnotations('estimateId') });
+      actions$ = hot('a', { a: GetDrawingsWithAnnotations({ estimateId: 'estimateId' }) });
 
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
 
@@ -1166,14 +1230,14 @@ describe('DrawingsEffects', () => {
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(effects.getDrawingsWithAnnotations$).toBeObservable(
-        hot('a', { a: new GetDrawingsWithAnnotationsSuccess(mockDrawingIdsHasAnnotations) })
+        hot('a', { a: GetDrawingsWithAnnotationsSuccess({ drawingIds: mockDrawingIdsHasAnnotations }) })
       );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call getDrawingsWithAnnotations() method and dispatch getDrawingsWithAnnotationsError when the service errors', () => {
-      actions$ = hot('a', { a: new GetDrawingsWithAnnotations('estimateId') });
+      actions$ = hot('a', { a: GetDrawingsWithAnnotations({ estimateId: 'estimateId' }) });
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
 
       const serviceSpy = spyOn(drawingsService, 'getDrawingsWithAnnotations').and.returnValue(
@@ -1181,9 +1245,7 @@ describe('DrawingsEffects', () => {
       );
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(effects.getDrawingsWithAnnotations$).toBeObservable(
-        hot('a', { a: new GetDrawingsWithAnnotationsError() })
-      );
+      expect(effects.getDrawingsWithAnnotations$).toBeObservable(hot('a', { a: GetDrawingsWithAnnotationsError() }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -1192,7 +1254,11 @@ describe('DrawingsEffects', () => {
   describe('orchestrateCopyAnnotationsToNewDrawing$', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawing and dispatch OrchestrateCopyAnnotationsToNewDrawingSuccess() action when service result is valid', () => {
       actions$ = hot('a', {
-        a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: OrchestrateCopyAnnotationsToNewDrawing({
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        }),
       });
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(of('Result'));
@@ -1200,14 +1266,18 @@ describe('DrawingsEffects', () => {
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawingSuccess() })
+        hot('a', { a: OrchestrateCopyAnnotationsToNewDrawingSuccess() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call orchestrateCopyAnnotationsToNewDrawing() method and dispatch OrchestrateCopyAnnotationsToNewDrawingError when the service errors', () => {
       actions$ = hot('a', {
-        a: new OrchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: OrchestrateCopyAnnotationsToNewDrawing({
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        }),
       });
       const drawingsService: DrawingsService = TestBed.inject(DrawingsService);
       const serviceSpy = spyOn(drawingsService, 'orchestrateCopyAnnotationsToNewDrawing').and.returnValue(
@@ -1216,7 +1286,7 @@ describe('DrawingsEffects', () => {
       const effects: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(effects.orchestrateCopyAnnotationsToNewDrawing$).toBeObservable(
-        hot('a', { a: new OrchestrateCopyAnnotationsToNewDrawingError() })
+        hot('a', { a: OrchestrateCopyAnnotationsToNewDrawingError() })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -1231,13 +1301,17 @@ describe('DrawingsEffects', () => {
 
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
-      const mockLoadDrawingAction = new LoadDrawings('estimate-id');
+      const mockLoadDrawingAction = LoadDrawings({ estimateId: 'estimate-id' });
 
       actions$ = hot('a', {
-        a: new CreateDrawingVersion('orig_id', 'rev_id', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: CreateDrawingVersion({
+          originalDrawingId: 'orig_id',
+          revisedDrawingId: 'rev_id',
+          revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        }),
       });
 
-      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: new CreateDrawingVersionSuccess() }));
+      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: CreateDrawingVersionSuccess() }));
       expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', {
         a: 1,
         b: 2,
@@ -1257,10 +1331,14 @@ describe('DrawingsEffects', () => {
         throwError('swap drawing error')
       );
       actions$ = hot('a', {
-        a: new CreateDrawingVersion('orig_id', 'rev_id', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }),
+        a: CreateDrawingVersion({
+          originalDrawingId: 'orig_id',
+          revisedDrawingId: 'rev_id',
+          revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        }),
       });
 
-      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: new CreateDrawingVersionError() }));
+      expect(effects.createDrawingVersion$).toBeObservable(hot('a', { a: CreateDrawingVersionError() }));
 
       expect(serviceSpy).toHaveBeenCalledWith('orig_id', 'rev_id', {
         a: 1,
@@ -1279,26 +1357,26 @@ describe('DrawingsEffects', () => {
       spyOn(drawingsService, 'restoreDrawing').and.callFake(() => {
         return of(true);
       });
-      actions$ = hot('-a-|', { a: new RestoreDrawing('drawing-id') });
+      actions$ = hot('-a-|', { a: RestoreDrawing({ drawingId: 'drawing-id' }) });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.restoreDrawing$).toBeObservable(
         hot('-a-|', {
-          a: new RestoreDrawingSuccess('drawing-id'),
+          a: RestoreDrawingSuccess({ drawingId: 'drawing-id' }),
         })
       );
     });
 
     it('should dispatch RestoreDrawingError on error', () => {
       spyOn(drawingsService, 'restoreDrawing').and.returnValue(cold('#', {}, '😢'));
-      actions$ = hot('-a-|', { a: new RestoreDrawing('drawing-id') });
+      actions$ = hot('-a-|', { a: RestoreDrawing({ drawingId: 'drawing-id' }) });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.restoreDrawing$).toBeObservable(
         hot('-a-|', {
-          a: new RestoreDrawingError('😢', 'drawing-id'),
+          a: RestoreDrawingError({ error: '😢', drawingId: 'drawing-id' }),
         })
       );
     });
@@ -1306,13 +1384,13 @@ describe('DrawingsEffects', () => {
 
   describe('restoreDrawingSuccess$', () => {
     it('should dispatch RefreshDrawings', () => {
-      actions$ = hot('-a-|', { a: new RestoreDrawingSuccess('drawing-id') });
+      actions$ = hot('-a-|', { a: RestoreDrawingSuccess({ drawingId: 'drawing-id' }) });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(drawingsEffects.restoreDrawingSuccess$).toBeObservable(
         hot('-a-|', {
-          a: new RefreshDrawings('estimate-id'),
+          a: RefreshDrawings({ estimateId: 'estimate-id' }),
         })
       );
     });
@@ -1322,11 +1400,11 @@ describe('DrawingsEffects', () => {
     it('should return the next available drawing from the drawing list ', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedId$ = of('drawing-1');
-      actions$ = hot('a', { a: new NextDrawing() });
+      actions$ = hot('a', { a: NextDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.nextDrawing$).toBeObservable(
         hot('a', {
-          a: new NextDrawingSuccess('drawing-2'),
+          a: NextDrawingSuccess({ drawingId: 'drawing-2' }),
         })
       );
     });
@@ -1334,11 +1412,11 @@ describe('DrawingsEffects', () => {
     it('should return the first drawing from the drawing list if it reaches the last drawing ', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedId$ = of('drawing-3');
-      actions$ = hot('a', { a: new NextDrawing() });
+      actions$ = hot('a', { a: NextDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.nextDrawing$).toBeObservable(
         hot('a', {
-          a: new NextDrawingSuccess('drawing-1'),
+          a: NextDrawingSuccess({ drawingId: 'drawing-1' }),
         })
       );
     });
@@ -1347,7 +1425,7 @@ describe('DrawingsEffects', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
-      actions$ = hot('a', { a: new NextDrawing() });
+      actions$ = hot('a', { a: NextDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.nextDrawing$).toBeObservable(hot('-', {}));
     });
@@ -1357,11 +1435,11 @@ describe('DrawingsEffects', () => {
     it('should return the previous drawing from the drawing list', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedId$ = of('drawing-3');
-      actions$ = hot('a', { a: new PreviousDrawing() });
+      actions$ = hot('a', { a: PreviousDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.previousDrawing$).toBeObservable(
         hot('a', {
-          a: new PreviousDrawingSuccess('drawing-2'),
+          a: PreviousDrawingSuccess({ drawingId: 'drawing-2' }),
         })
       );
     });
@@ -1369,11 +1447,11 @@ describe('DrawingsEffects', () => {
     it('should return the last drawing from the drawing list if it reaches the first drawing', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedId$ = of('drawing-1');
-      actions$ = hot('a', { a: new PreviousDrawing() });
+      actions$ = hot('a', { a: PreviousDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.previousDrawing$).toBeObservable(
         hot('a', {
-          a: new PreviousDrawingSuccess('drawing-3'),
+          a: PreviousDrawingSuccess({ drawingId: 'drawing-3' }),
         })
       );
     });
@@ -1382,7 +1460,7 @@ describe('DrawingsEffects', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.currentActiveDrawings$ = of([]);
       drawingFacade.selectedId$ = of('drawing-1');
-      actions$ = hot('a', { a: new PreviousDrawing() });
+      actions$ = hot('a', { a: PreviousDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.previousDrawing$).toBeObservable(hot('-', {}));
     });
@@ -1390,11 +1468,11 @@ describe('DrawingsEffects', () => {
     it('should return the first drawing from the list if selected drawing is not from the drawings list', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.selectedId$ = of('drawing-not-from-list');
-      actions$ = hot('a', { a: new PreviousDrawing() });
+      actions$ = hot('a', { a: PreviousDrawing() });
       const drawingsEffects = TestBed.inject(DrawingsEffects);
       expect(drawingsEffects.previousDrawing$).toBeObservable(
         hot('a', {
-          a: new PreviousDrawingSuccess('drawing-1'),
+          a: PreviousDrawingSuccess({ drawingId: 'drawing-1' }),
         })
       );
     });
@@ -1405,7 +1483,7 @@ describe('DrawingsEffects', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
       const saveSpy = spyOn(drawingService, 'saveDrawingOverlay').and.returnValue(cold('a|', {}));
-      actions$ = hot('a', { a: new SaveDrawingOverlay(mockOverlay) });
+      actions$ = hot('a', { a: SaveDrawingOverlay({ overlay: mockOverlay }) });
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.saveDrawingOverlay$.subscribe();
       getTestScheduler().flush();
@@ -1421,9 +1499,9 @@ describe('DrawingsEffects', () => {
       const expected = 'error saving drawing scales';
       drawingService.saveDrawingOverlay = () => throwError(expected);
 
-      actions$ = hot('a', { a: new SaveDrawingOverlay(mockOverlay) });
+      actions$ = hot('a', { a: SaveDrawingOverlay({ overlay: mockOverlay }) });
 
-      expect(subject.saveDrawingOverlay$).toBeObservable(hot('a', { a: new SaveDrawingOverlayError(expected) }));
+      expect(subject.saveDrawingOverlay$).toBeObservable(hot('a', { a: SaveDrawingOverlayError({ error: expected }) }));
     });
   });
 
@@ -1432,7 +1510,7 @@ describe('DrawingsEffects', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
       const saveSpy = spyOn(drawingService, 'replaceDrawingOverlay').and.returnValue(cold('a|', {}));
-      actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
+      actions$ = hot('a', { a: ReplaceDrawingOverlay({ overlay: mockOverlay }) });
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.replaceDrawingOverlay$.subscribe();
       getTestScheduler().flush();
@@ -1448,9 +1526,11 @@ describe('DrawingsEffects', () => {
       const expected = 'error saving drawing scales';
       drawingService.replaceDrawingOverlay = () => throwError(expected);
 
-      actions$ = hot('a', { a: new ReplaceDrawingOverlay(mockOverlay) });
+      actions$ = hot('a', { a: ReplaceDrawingOverlay({ overlay: mockOverlay }) });
 
-      expect(subject.replaceDrawingOverlay$).toBeObservable(hot('a', { a: new ReplaceDrawingOverlayError(expected) }));
+      expect(subject.replaceDrawingOverlay$).toBeObservable(
+        hot('a', { a: ReplaceDrawingOverlayError({ error: expected }) })
+      );
     });
   });
 
@@ -1459,7 +1539,7 @@ describe('DrawingsEffects', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const mockOverlay: DrawingOverlay = <DrawingOverlay>{ id: 'abc123', estimateId: 'estimate-id' };
       const saveSpy = spyOn(drawingService, 'updateDrawingOverlay').and.returnValue(cold('a|', {}));
-      actions$ = hot('a', { a: new UpdateDrawingOverlay(mockOverlay) });
+      actions$ = hot('a', { a: UpdateDrawingOverlay({ overlay: mockOverlay }) });
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.updateDrawingOverlay$.subscribe();
       getTestScheduler().flush();
@@ -1475,9 +1555,11 @@ describe('DrawingsEffects', () => {
       const expected = 'error saving drawing scales';
       drawingService.updateDrawingOverlay = () => throwError(expected);
 
-      actions$ = hot('a', { a: new UpdateDrawingOverlay(mockOverlay) });
+      actions$ = hot('a', { a: UpdateDrawingOverlay({ overlay: mockOverlay }) });
 
-      expect(subject.updateDrawingOverlay$).toBeObservable(hot('a', { a: new UpdateDrawingOverlayError(expected) }));
+      expect(subject.updateDrawingOverlay$).toBeObservable(
+        hot('a', { a: UpdateDrawingOverlayError({ error: expected }) })
+      );
     });
   });
 
@@ -1485,7 +1567,7 @@ describe('DrawingsEffects', () => {
     it('should call getDrawingOverlays() with estimateId from action', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
       const saveSpy = spyOn(drawingService, 'getDrawingOverlays').and.returnValue(cold('a|', []));
-      actions$ = hot('a', { a: new GetDrawingOverlays('test-id') });
+      actions$ = hot('a', { a: GetDrawingOverlays({ estimateId: 'test-id' }) });
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       subject.getDrawingOverlays$.subscribe();
       getTestScheduler().flush();
@@ -1500,15 +1582,15 @@ describe('DrawingsEffects', () => {
       const expected = 'error gettting drawing overlays';
       drawingService.getDrawingOverlays = () => throwError(expected);
 
-      actions$ = hot('a', { a: new GetDrawingOverlays('test-id') });
+      actions$ = hot('a', { a: GetDrawingOverlays({ estimateId: 'test-id' }) });
 
-      expect(subject.getDrawingOverlays$).toBeObservable(hot('a', { a: new GetDrawingOverlaysError(expected) }));
+      expect(subject.getDrawingOverlays$).toBeObservable(hot('a', { a: GetDrawingOverlaysError({ error: expected }) }));
     });
   });
 
   describe('deleteDrawingOverlay$', () => {
     it('should call the service to delete the drawing overlay and emit a DeleteDrawingOverlaySuccess action on success and show a success toast', () => {
-      actions$ = hot('a', { a: new DeleteDrawingOverlay('drawing-overlay-id') });
+      actions$ = hot('a', { a: DeleteDrawingOverlay({ drawingOverlayId: 'drawing-overlay-id' }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'deleteDrawingOverlay').and.returnValue(cold('a|', {}));
@@ -1517,7 +1599,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
       expect(subject.deleteDrawingOverlay$).toBeObservable(
-        hot('a', { a: new DeleteDrawingOverlaySuccess('drawing-overlay-id') })
+        hot('a', { a: DeleteDrawingOverlaySuccess({ drawingOverlayId: 'drawing-overlay-id' }) })
       );
 
       expect(toastServiceStub.success).toHaveBeenCalledWith('drawings.deleteDrawingOverlaySuccess');
@@ -1525,7 +1607,7 @@ describe('DrawingsEffects', () => {
     });
 
     it('should emit a DeleteDrawingOverlayError action on failure and show an error toast', () => {
-      actions$ = hot('a', { a: new DeleteDrawingOverlay('drawing-overlay-id') });
+      actions$ = hot('a', { a: DeleteDrawingOverlay({ drawingOverlayId: 'drawing-overlay-id' }) });
 
       const drawingsServiceStub = TestBed.inject(DrawingsService);
       spyOn(drawingsServiceStub, 'deleteDrawingOverlay').and.returnValue(throwError('error'));
@@ -1533,7 +1615,9 @@ describe('DrawingsEffects', () => {
       spyOn(toastServiceStub, 'error').and.callThrough();
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-      expect(subject.deleteDrawingOverlay$).toBeObservable(hot('a', { a: new DeleteDrawingOverlayError('error') }));
+      expect(subject.deleteDrawingOverlay$).toBeObservable(
+        hot('a', { a: DeleteDrawingOverlayError({ error: 'error' }) })
+      );
 
       expect(toastServiceStub.error).toHaveBeenCalledWith('drawings.deleteDrawingOverlayError');
       expect(drawingsServiceStub.deleteDrawingOverlay).toHaveBeenCalledWith('drawing-overlay-id');
@@ -1568,7 +1652,7 @@ describe('DrawingsEffects', () => {
         },
       ]);
 
-      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
+      actions$ = hot('-a', { a: SelectDrawing({ drawingId: 'drawing1' }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
@@ -1606,12 +1690,14 @@ describe('DrawingsEffects', () => {
         },
       ]);
 
-      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
+      actions$ = hot('-a', { a: SelectDrawing({ drawingId: 'drawing1' }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(
-        hot('-a', { a: new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }) })
+        hot('-a', {
+          a: SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } }),
+        })
       );
     });
 
@@ -1666,16 +1752,18 @@ describe('DrawingsEffects', () => {
         },
       ]);
 
-      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
+      actions$ = hot('-a', { a: SelectDrawing({ drawingId: 'drawing1' }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(
         hot('-a', {
-          a: new SetCurrentDrawingsSelection({
-            type: DrawingsSelectionOptions.folder,
-            name: 'Folder1',
-            id: 'folder-id-1',
+          a: SetCurrentDrawingsSelection({
+            currentDrawingsSelection: {
+              type: DrawingsSelectionOptions.folder,
+              name: 'Folder1',
+              id: 'folder-id-1',
+            },
           }),
         })
       );
@@ -1722,12 +1810,14 @@ describe('DrawingsEffects', () => {
         },
       ]);
 
-      actions$ = hot('-a', { a: new SelectDrawing('drawing1') });
+      actions$ = hot('-a', { a: SelectDrawing({ drawingId: 'drawing1' }) });
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       expect(subject.changeSelectedFolderWhenSelectedDrawingIsChanged$).toBeObservable(
-        hot('-a', { a: new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }) })
+        hot('-a', {
+          a: SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } }),
+        })
       );
     });
   });
