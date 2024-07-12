@@ -636,10 +636,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen()
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _tradeServiceHelper.SearchForContent(source, catalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
 

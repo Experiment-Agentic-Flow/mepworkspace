@@ -170,13 +170,23 @@ namespace liveCount_e2e.Hooks
     {
       try
       {
+        var fileNameBuilder = new StringBuilder();
+
         string scenarioTitle = _scenarioContext.ScenarioInfo.Title
           .Replace(' ', '_')
           .Replace("/", string.Empty);
-        string imperialOrMetricValue = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().LastOrDefault().Value.ToString()
-          .Replace(" ", string.Empty)
-          .Replace("/", string.Empty);
-        string fileName = $"{scenarioTitle}_{imperialOrMetricValue}.png";
+        fileNameBuilder.Append(scenarioTitle);
+
+        fileNameBuilder.Append('_');
+        var scenarioArguments = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>()
+          .Select(argument => argument.Value?.ToString())
+          .Where(text => !string.IsNullOrWhiteSpace(text))
+          .Select(text => text.Replace(" ", string.Empty).Replace("/", string.Empty));
+        fileNameBuilder.AppendJoin('_', scenarioArguments);
+
+        fileNameBuilder.Append(".png");
+
+        var fileName = fileNameBuilder.ToString();
 
         Screenshot ss = ((ITakesScreenshot)_webDriverManager.WebDriver).GetScreenshot();
         ss.SaveAsFile(fileName);

@@ -240,7 +240,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   get selectedDrawings(): Drawing[] {
-    return this.drawings.filter(d => this.selectedDrawingIds.includes(d.id));
+    return this.drawings.filter((d) => this.selectedDrawingIds.includes(d.id));
   }
 
   createGridRowDrawings(

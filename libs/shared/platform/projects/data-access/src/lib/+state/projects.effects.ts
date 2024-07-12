@@ -255,6 +255,9 @@ export class ProjectsEffects implements OnInitEffects {
             if (error.error.errorcode === 'USER_NOT_IN_PROJECT') {
               return of(ProjectsActions.setProjectWithoutAccess(action.projectId));
             }
+            if (error.error.errorcode === 'PROJECT_DELETED') {
+              return of(ProjectsActions.handleDeletedProject(action.projectId));
+            }
             return of(ProjectsActions.getProjectFailure({ errorMessage: error, projectId: action.projectId }));
           })
         );

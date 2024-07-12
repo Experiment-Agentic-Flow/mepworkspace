@@ -65,7 +65,9 @@ export const deleteProjectError = createAction('[Projects] Delete Project Error'
 
 export const selectProject = createAction('[Projects] Select Project', (projectId: string) => ({ projectId }));
 
-export const setProjectWithoutAccess = createAction('[Projects] Set Project Without Access', (projectId: string) => ({ projectId }));
+export const setProjectWithoutAccess = createAction('[Projects] Set Project Without Access', (projectId: string) => ({
+  projectId,
+}));
 
 export const resetSelectedProject = createAction('[Projects] Reset Selected Project');
 
@@ -99,11 +101,18 @@ export const getProject = createAction('[Projects] Get Project', (projectId: str
 
 export const getProjectSuccess = createAction('[Projects] Get Project Success', props<{ project: ProjectResponse }>());
 
-export const getProjectFailure = createAction('[Projects] Get Project Failure', props<{ errorMessage: any ; projectId: string}>());
+export const getProjectFailure = createAction(
+  '[Projects] Get Project Failure',
+  props<{ errorMessage: any; projectId: string }>()
+);
+
+export const handleDeletedProject = createAction('[Projects] Handle Deleted Project', (projectId: string) => ({
+  projectId,
+}));
 
 export const createAddress = createAction(
   '[Projects] Create Address',
-  props<{ createAddressRequest: AddressRequest, projectId: string }>()
+  props<{ createAddressRequest: AddressRequest; projectId: string }>()
 );
 
 export const createAddressSuccess = createAction('[Projects] Create Address Success', props<{ addressId: string }>());
@@ -121,7 +130,7 @@ export const loadAddressFailure = createAction('[Projects] Load Address Failure'
 
 export const updateAddress = createAction(
   '[Projects] Update Address',
-  props<{ uuid: string; updateAddressRequest: AddressRequest, projectId: string }>()
+  props<{ uuid: string; updateAddressRequest: AddressRequest; projectId: string }>()
 );
 
 export const updateAddressSuccess = createAction('[Projects] Update Address Success', props<{ addressId: string }>());
