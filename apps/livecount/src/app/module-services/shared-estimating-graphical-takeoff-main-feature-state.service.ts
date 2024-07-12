@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   CanvasSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -17,7 +15,6 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   );
  
   constructor(
-    private autocountFacade: AutocountFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService  ) {
     super();
   }
