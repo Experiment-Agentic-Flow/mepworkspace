@@ -213,7 +213,7 @@ describe('OrchestrationEffects', () => {
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.selectNextEstimate$).toBeObservable(
-        hot('a', { a: new UpdateCustomerForDrawingsOfEstimate('test-estimateId') })
+        hot('a', { a: UpdateCustomerForDrawingsOfEstimate({ estimateId: 'test-estimateId' }) })
       );
     });
   });
@@ -221,18 +221,22 @@ describe('OrchestrationEffects', () => {
   describe('updateCustomerForDrawingsOfEstimateSuccess$', () => {
     it('should refresh drawings if at least one drawing was updated for the selected estimate', () => {
       estimatesFacade.selectedEstimate$ = of({ id: 'test-estimateId' } as Estimate);
-      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 1) });
+      actions$ = hot('a', {
+        a: UpdateCustomerForDrawingsOfEstimateSuccess({ estimateId: 'test-estimateId', drawingsUpdatedCount: 1 }),
+      });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.updateCustomerForDrawingsOfEstimateSuccess$).toBeObservable(
-        hot('a', { a: new RefreshDrawings('test-estimateId') })
+        hot('a', { a: RefreshDrawings({ estimateId: 'test-estimateId' }) })
       );
     });
 
     it('should not refresh drawings if no drawings were updated', () => {
       estimatesFacade.selectedEstimate$ = of({ id: 'test-estimateId' } as Estimate);
-      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 0) });
+      actions$ = hot('a', {
+        a: UpdateCustomerForDrawingsOfEstimateSuccess({ estimateId: 'test-estimateId', drawingsUpdatedCount: 0 }),
+      });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
@@ -241,7 +245,9 @@ describe('OrchestrationEffects', () => {
 
     it('should not refresh drawings if no estimate is selected', () => {
       estimatesFacade.selectedEstimate$ = of(null);
-      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 1) });
+      actions$ = hot('a', {
+        a: UpdateCustomerForDrawingsOfEstimateSuccess({ estimateId: 'test-estimateId', drawingsUpdatedCount: 1 }),
+      });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
@@ -250,7 +256,9 @@ describe('OrchestrationEffects', () => {
 
     it('should not refresh drawings if selected estimate is different', () => {
       estimatesFacade.selectedEstimate$ = of({ id: 'NOT-test-estimateId' } as Estimate);
-      actions$ = hot('a', { a: new UpdateCustomerForDrawingsOfEstimateSuccess('test-estimateId', 1) });
+      actions$ = hot('a', {
+        a: UpdateCustomerForDrawingsOfEstimateSuccess({ estimateId: 'test-estimateId', drawingsUpdatedCount: 1 }),
+      });
 
       const subject = TestBed.inject(OrchestrationEffects);
 
