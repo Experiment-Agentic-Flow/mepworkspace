@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ImportItemsFacade,
   UploadFile,
   ImportItemsStatus,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 
 @Component({
   selector: 'mep-import-items',
@@ -17,25 +17,21 @@ export class ImportItemsComponent {
   @Output() popupClosed: EventEmitter<boolean> = new EventEmitter();
 
   selectedFile: UploadFile;
-  importStatusMessageKey$: Observable<string>;
   invalidFileFormat = false;
+  isFileProcessing: Signal<boolean>;
+  importStatusMessageKey: Signal<string>;
 
   constructor(private importItemFacade: ImportItemsFacade) {
+    this.isFileProcessing = toSignal(
+      this.importItemFacade.importStatus$.pipe(map((status) => status > ImportItemsStatus.fileUploadCompleted))
+    );
+
     this.importItemFacade.selectedFile$.pipe(takeUntilDestroyed()).subscribe((file) => {
       this.selectedFile = file;
     });
 
-    this.importStatusMessageKey$ = this.importItemFacade.importStatus$.pipe(
-      map((status) => {
-        switch (status) {
-          case ImportItemsStatus.fileUploadCompleted:
-          case ImportItemsStatus.fileExtractionInProgress:
-          case ImportItemsStatus.fileExtractionCompleted:
-            return 'uploadingFile.messageProcessing';
-          default:
-            return 'uploadingFile.messageUploading';
-        }
-      })
+    this.importStatusMessageKey = computed(() =>
+      this.isFileProcessing() ? 'uploadingFile.messageProcessing' : 'uploadingFile.messageUploading'
     );
   }
 
@@ -55,5 +51,9 @@ export class ImportItemsComponent {
 
   cancelFileUpload() {
     this.importItemFacade.fileUploadCancelled();
+  }
+
+  retryImport() {
+    this.importItemFacade.retryImport();
   }
 }
