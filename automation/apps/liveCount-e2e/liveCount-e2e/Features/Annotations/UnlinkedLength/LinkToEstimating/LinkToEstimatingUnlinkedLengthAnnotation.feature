@@ -9,8 +9,7 @@ Scenario: Link an unlinked length annotation
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   And the estimator links the unlinked length annotation to estimating
   And the estimator selects the annotation
-  Then the estimator validates the linked three segment length Annotation Properties Side Panel for <unitOfMeasure>    
-
+  Then the estimator validates the linked three segment length Annotation Properties Side Panel
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Imperial (feet, inches)      | 

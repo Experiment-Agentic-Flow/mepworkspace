@@ -16,7 +16,8 @@
     },
     "percentComplete": "{{percent}}% des travaux sont terminés",
     "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
-    "errorUploading": "Erreur de téléchargement. Veuillez réessayer"
+    "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
+    "errorProcessing": "Erreur de traitement du fichier"
   },
   "columns": {
     "description": {

@@ -11,7 +11,6 @@ import { ImportItemsEffects, ngrxSignalr } from './import-items.effects';
 import * as ImportItemsSelectors from './import-items.selectors';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
 import { BlockBlobClient } from '@azure/storage-blob';
-import { cold } from 'jest-marbles';
 import { UploadFile } from '../models/upload-file.model';
 import { delay } from 'rxjs/operators';
 
@@ -58,29 +57,31 @@ describe('ImportItemsEffects', () => {
 
   describe('createSignalRHubOnImportStarted$', () => {
     const selectedFile = createSelectedFile();
-    [ImportItemsActions.startImport({ file: selectedFile.file }), ImportItemsActions.retryImport].forEach((testAction) => {
-      it('should dispatch a createSignalRHub action when startImport action is recieved', () => {
-        jest.spyOn(ngrxSignalr, 'createSignalRHub');
-        const subject = TestBed.inject(ImportItemsEffects);
-        const emits = [];
-        const store = TestBed.inject(MockStore);
-        
-        store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-        subject.createSignalRHubOnImportStarted$.subscribe((result) => emits.push(result));
+    [ImportItemsActions.startImport({ file: selectedFile.file }), ImportItemsActions.retryImport].forEach(
+      (testAction) => {
+        it('should dispatch a createSignalRHub action when startImport action is recieved', () => {
+          jest.spyOn(ngrxSignalr, 'createSignalRHub');
+          const subject = TestBed.inject(ImportItemsEffects);
+          const emits = [];
+          const store = TestBed.inject(MockStore);
 
-        const expectedHubConnection = {
-          url: `${importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
-          hubName: importItemsSignalrBaseConfig.hubName,
-          automaticReconnect: true,
-        };
+          store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
+          subject.createSignalRHubOnImportStarted$.subscribe((result) => emits.push(result));
 
-        // Act
-        actions$.next(testAction);
+          const expectedHubConnection = {
+            url: `${importItemsSignalrBaseConfig.url}?groupId=${selectedFile.id}`,
+            hubName: importItemsSignalrBaseConfig.hubName,
+            automaticReconnect: true,
+          };
 
-        // Assert
-        expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
-      });
-    });
+          // Act
+          actions$.next(testAction);
+
+          // Assert
+          expect(emits[0]).toEqual(ngrxSignalr.createSignalRHub(expectedHubConnection));
+        });
+      }
+    );
   });
 
   describe('listenToImportEvents$', () => {
@@ -108,6 +109,10 @@ describe('ImportItemsEffects', () => {
       {
         importStatus: ImportItemsStatus.fileExtractionCompleted,
         action: ImportItemsActions.fileExtractionCompleted(),
+      },
+      {
+        importStatus: ImportItemsStatus.fileExtractionFailed,
+        action: ImportItemsActions.fileExtractionFailed(),
       },
     ].forEach((input) => {
       it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
@@ -162,25 +167,24 @@ describe('ImportItemsEffects', () => {
   });
 
   describe('hubConnectionLost$', () => {
-    [signalrReconnecting, signalrError].forEach(testAction => {
+    [signalrReconnecting, signalrError].forEach((testAction) => {
       it('should dispatch a hub connection lost action when connection to the import signalr hub is lost', () => {
         const subject = TestBed.inject(ImportItemsEffects);
         const store = TestBed.inject(MockStore);
         const selectedFile = createSelectedFile();
         store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
-  
+
         const emits = [];
         subject.hubConnectionLost$.subscribe((result) => emits.push(result));
-        
+
         const props = { hubName: importItemsSignalrBaseConfig.hubName } as any;
         // Act
         actions$.next(testAction(props));
-  
+
         // Assert
         expect(emits[0]).toEqual(ImportItemsActions.importHubConnectionLost());
       });
     });
-    
 
     it('should NOT dispatch a hub connection lost action when connection to the other signalr hub is lost', () => {
       const subject = TestBed.inject(ImportItemsEffects);
@@ -194,7 +198,7 @@ describe('ImportItemsEffects', () => {
       // Act
       actions$.next(
         signalrError({
-          hubName: 'other hub'
+          hubName: 'other hub',
         } as any)
       );
 
@@ -273,7 +277,7 @@ describe('ImportItemsEffects', () => {
   });
 
   describe('uploadFileWithProgress$', () => {
-    it('should start upload file to azure blob storage and emit progress change action', () => {
+    it('should start upload file to azure blob storage and emit progress change action', fakeAsync(() => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
       const selectedFile = createSelectedFile();
@@ -281,59 +285,75 @@ describe('ImportItemsEffects', () => {
 
       const blockBlobClient = {
         uploadData: jest.fn().mockImplementation((_, options) => {
-          options.onProgress({ loadedBytes: 10 * 1024 * 1024 });
+          return new Promise<void>((resolve) => {
+            options.onProgress({ loadedBytes: 10 * 1024 * 1024 });
+          });
         }),
       };
       (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
 
-      actions$ = cold('-a', { a: ImportItemsActions.startImportSuccess({ url: 'url' }) }) as any;
+      const emits = [];
+      subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
 
-      subject.uploadFileWithProgress$.subscribe(() => {
-        expect(blockBlobClient.uploadData).toHaveBeenCalled();
-        expect(store.dispatch).toHaveBeenCalledWith(
-          ImportItemsActions.fileUploadProgressChanged({
-            loadedBytes: 10 * 1024 * 1024,
-            bytesTotal: selectedFile.file.size,
-          })
-        );
-      });
-    });
+      actions$.next(ImportItemsActions.startImportSuccess({ url: 'url' }));
+      tick(100);
 
-    it('should emit a upload success action when the upload completes', () => {
+      expect(blockBlobClient.uploadData).toHaveBeenCalled();
+      expect(emits[0]).toEqual(
+        ImportItemsActions.fileUploadProgressChanged({
+          loadedBytes: 10 * 1024 * 1024,
+          bytesTotal: selectedFile.file.size,
+        })
+      );
+    }));
+
+    it('should emit a upload success action when the upload completes', fakeAsync(() => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
       const selectedFile = createSelectedFile();
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
       const blockBlobClient = {
-        uploadData: jest.fn().mockReturnValue(Promise.resolve())
+        uploadData: jest.fn().mockImplementation((_, options) => {
+          return new Promise<void>((resolve) => {
+            resolve();
+          });
+        }),
       };
       (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
 
-      actions$ = cold('-a', { a: ImportItemsActions.startImportSuccess({ url: 'url' }) }) as any;
+      const emits = [];
+      subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
 
-      subject.uploadFileWithProgress$.subscribe((action) => {
-        expect(action).toEqual(ImportItemsActions.fileUploadSuccess());
-      });
-    });
+      actions$.next(ImportItemsActions.startImportSuccess({ url: 'url' }));
+      tick(100);
 
-    it('should emit a upload failure action when the upload errors', () => {
+      expect(emits[0]).toEqual(ImportItemsActions.fileUploadSuccess());
+    }));
+
+    it('should emit a upload failure action when the upload errors', fakeAsync(() => {
       const subject = TestBed.inject(ImportItemsEffects);
       const store = TestBed.inject(MockStore);
       const selectedFile = createSelectedFile();
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
       const blockBlobClient = {
-        uploadData: jest.fn().mockReturnValue(Promise.reject())
+        uploadData: jest.fn().mockImplementation((_, options) => {
+          return new Promise<void>((resolve, reject) => {
+            reject();
+          });
+        }),
       };
       (BlockBlobClient as jest.Mock).mockImplementation(() => blockBlobClient);
 
-      actions$ = cold('-a', { a: ImportItemsActions.startImportSuccess({ url: 'url' }) }) as any;
+      const emits = [];
+      subject.uploadFileWithProgress$.subscribe((action) => emits.push(action));
 
-      subject.uploadFileWithProgress$.subscribe((action) => {
-        expect(action).toEqual(ImportItemsActions.fileUploadFailed());
-      });
-    });
+      actions$.next(ImportItemsActions.startImportSuccess({ url: 'url' }));
+      tick(100);
+
+      expect(emits[0]).toEqual(ImportItemsActions.fileUploadFailed());
+    }));
   });
 
   describe('stopSignalRHubOnFileUploadCancelled$', () => {

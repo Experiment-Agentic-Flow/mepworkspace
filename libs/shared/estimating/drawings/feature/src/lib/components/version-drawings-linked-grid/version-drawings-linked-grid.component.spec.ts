@@ -6,7 +6,7 @@ import { By } from '@angular/platform-browser';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsLinkedGridConfig } from './configuration/version-drawings-linked-grid.config';
 import { VersionDrawingsLinkedGridComponent } from './version-drawings-linked-grid.component';
-import { CellHoverChangedEvent, FocusedRowChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { SimpleChange, SimpleChanges } from '@angular/core';
 
 describe('VersionDrawingsLinkedGridComponent', () => {

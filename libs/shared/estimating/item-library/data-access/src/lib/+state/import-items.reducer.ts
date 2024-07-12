@@ -138,6 +138,14 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.fileExtractionCompleted,
     },
   })),
+  on(ImportItemsActions.fileExtractionFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.fileExtractionFailed,
+      hasError: true
+    },
+  })),
 );
 
 export function importItemsReducer(state: ImportItemsState | undefined, action: Action) {
