@@ -8,7 +8,6 @@ import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract selectedSubJob$: Observable<SubJob>; 
-  abstract currentDrawingScale$: Observable<any>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentAdderOrElevationValue$: Observable<number>;  
 
