@@ -107,6 +107,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 
 
 jest.mock('lodash/cloneDeep', () => {
@@ -145,6 +146,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let authenticateApi: AuthenticateApi;
   let drawingsApi: DrawingsApi;
   let annotationsApi: AnnotationsApi;
+  let autocountApi: AutocountApi;
 
   beforeEach(async () => {
     licenseApi = MockService(LicenseApi, {
@@ -178,6 +180,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsApi = MockService(AnnotationsApi, {
       currentAdderOrElevationValue$: of(null),
       updateCurrentAdderOrElevationValue(value) {},
+    });
+
+    autocountApi = MockService(AutocountApi, {
+      updateSelectedMatches(matches: MatchSelection[]) {},
     });
    
 
@@ -238,7 +244,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
-      updateSelectedMatches(matches: MatchSelection[]) {},
     };
 
     scalesService = <any>{
@@ -452,6 +457,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AutocountApi, useValue: autocountApi },
 
       ],
     }).compileComponents();
@@ -3907,7 +3913,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should updateSelectedMatches', () => {
-      stateService.updateSelectedMatches = jest.fn();
+      autocountApi.updateSelectedMatches = jest.fn();
       const target: any = {
         searchId: 'search-Id1',
         className: 'match1',
@@ -3925,7 +3931,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         data: { target },
       } as CanvasCallback);
 
-      expect(stateService.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
+      expect(autocountApi.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
     });
   });
 

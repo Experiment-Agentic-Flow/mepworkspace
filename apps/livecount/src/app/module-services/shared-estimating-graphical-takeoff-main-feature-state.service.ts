@@ -21,9 +21,6 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService  ) {
     super();
   }
-  
-  updateSelectedMatches = (matchSelections: MatchSelection[]) =>
-    this.autocountFacade.updateSelectedMatches(matchSelections);
 
   canDeleteLinkedAnnotations = () => false;
 }
