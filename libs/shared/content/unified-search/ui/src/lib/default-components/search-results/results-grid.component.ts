@@ -9,7 +9,6 @@ import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import cloneDeep from 'lodash/cloneDeep';
 import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
-import { getCurrencySymbol } from '@angular/common';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -53,8 +52,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
-    const currency = this.applicationSettingsApi.getCurrencyBasedOnRegion();
-    this.gridOptions.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
+    this.gridOptions.currencySymbol = this.applicationSettingsApi.getCurrencyBasedOnRegion();
 
     this.gridDataSource = new DataSource(
       new CustomStore({

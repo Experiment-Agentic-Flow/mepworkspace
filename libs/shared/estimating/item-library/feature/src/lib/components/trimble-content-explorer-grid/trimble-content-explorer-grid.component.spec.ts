@@ -1,9 +1,7 @@
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
@@ -14,7 +12,6 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -35,7 +32,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
       getCurrencyBasedOnRegion() {
-        return Currency.USD
+        return '$'
       }
     });
 
@@ -519,9 +516,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
-
-      applicationSettingsApi.region = signal('US' as Region);
-
       component.resultsGrid = {
         dxGrid: {
           pager: {

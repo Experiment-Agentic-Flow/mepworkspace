@@ -37,7 +37,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
-import { getCurrencySymbol } from '@angular/common';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -155,8 +154,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
-    const currency = this.applicationSettingsApi.getCurrencyBasedOnRegion();
-    this.gridOptions.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
+    this.gridOptions.currencySymbol = this.applicationSettingsApi.getCurrencyBasedOnRegion();
 
     this.gridOptions.onSelectionChanged = (e) => {
       this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
