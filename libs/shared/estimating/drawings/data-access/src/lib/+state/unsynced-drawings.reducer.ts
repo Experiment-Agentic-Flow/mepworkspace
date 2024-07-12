@@ -1,7 +1,7 @@
 import { DrawingsSelection, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import isEqual from 'lodash/isEqual';
-import { SetCurrentDrawingsSelection } from './drawings.actions';
+import { setCurrentDrawingsSelection } from './drawings.actions';
 
 export const UNSYNCED_DRAWINGS_FEATURE_KEY = 'unSyncedDrawings';
 
@@ -15,7 +15,7 @@ export const initialUnSyncedDrawingsState: UnSyncedDrawingsState = {
 
 const reducer = createReducer(
   initialUnSyncedDrawingsState,
-  on(SetCurrentDrawingsSelection, (state, action) => {
+  on(setCurrentDrawingsSelection, (state, action) => {
     if (isEqual(state.currentDrawingsSelection, action.currentDrawingsSelection)) {
       return state;
     }
