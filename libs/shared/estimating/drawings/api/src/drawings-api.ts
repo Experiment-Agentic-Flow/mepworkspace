@@ -60,4 +60,10 @@ export abstract class DrawingsApi {
    * Loads all drawings for the estimate
    */
    abstract loadAll(estimateId: string);
+
+   abstract setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void;
+
+  abstract  selectDrawing(drawingId: string): void;
+
+  abstract  saveCalibratedDrawingScale(calibratedScale: Scale): void;
 }
