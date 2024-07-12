@@ -113,7 +113,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateActions.clearSelectedEstimate),
       map(() => {
-        return DrawingsActions.ClearDrawings();
+        return DrawingsActions.clearDrawings();
       })
     )
   );

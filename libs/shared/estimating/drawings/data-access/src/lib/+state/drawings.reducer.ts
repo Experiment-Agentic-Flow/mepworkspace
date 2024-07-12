@@ -3,59 +3,59 @@ import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings
 import { Action, createReducer, on } from '@ngrx/store';
 import isEqual from 'lodash/isEqual';
 import {
-  BeginConversionError,
-  CalibratedScaleSaved,
-  ClearDrawings,
-  ClearSelectedDrawing,
-  ClearSelectedDrawingIds,
-  ConvertDrawingError,
-  ConvertDrawingSuccess,
-  CreateDrawingVersion,
-  CreateDrawingVersionError,
-  CreateDrawingVersionSuccess,
-  DeleteDrawingOverlaySuccess,
-  DeleteDrawingSuccess,
-  DeleteDrawingsSuccess,
-  DrawingsLoaded,
-  EditDrawingName,
-  EditDrawingNameError,
-  EditDrawingOrder,
-  EditDrawingOrderError,
-  EditDrawingRotation,
-  EditDrawingRotationError,
-  EditDrawingScale,
-  EditDrawingScaleError,
-  EditDrawingStatus,
-  EditDrawingStatusError,
-  EditDrawingVersionText,
-  EditDrawingVersionTextError,
-  EditMultipleDrawingsScale,
-  EditMultipleDrawingsScaleError,
-  EditMultipleDrawingsScaleSuccess,
-  EffectsInit,
-  GetDrawingOverlaysError,
-  GetDrawingOverlaysSuccess,
-  GetDrawingsWithAnnotations,
-  GetDrawingsWithAnnotationsSuccess,
-  LoadDrawings,
-  NextDrawingSuccess,
-  PreviousDrawingSuccess,
-  RefreshDrawingsSuccess,
-  ReplaceDrawingOverlaySuccess,
-  SaveAndSwapDrawingOverlaySuccess,
-  SaveDocumentToConvert,
-  SaveDocumentToConvertError,
-  SaveDrawingOverlaySuccess,
-  SaveLegend,
-  SelectDrawing,
-  SelectDrawingIds,
-  SelectNextSelectedDrawing,
-  SelectPreviouslySelectedDrawing,
-  SetDrawingHasAnnotations,
-  SetDrawingHasNoAnnotations,
-  SetDrawingsListFilterText,
-  SortDrawings,
-  UpdateDrawingOverlaySuccess,
+  beginConversionError,
+  calibratedScaleSaved,
+  clearDrawings,
+  clearSelectedDrawing,
+  clearSelectedDrawingIds,
+  convertDrawingError,
+  convertDrawingSuccess,
+  createDrawingVersion,
+  createDrawingVersionError,
+  createDrawingVersionSuccess,
+  deleteDrawingOverlaySuccess,
+  deleteDrawingSuccess,
+  deleteDrawingsSuccess,
+  drawingsLoaded,
+  editDrawingName,
+  editDrawingNameError,
+  editDrawingOrder,
+  editDrawingOrderError,
+  editDrawingRotation,
+  editDrawingRotationError,
+  editDrawingScale,
+  editDrawingScaleError,
+  editDrawingStatus,
+  editDrawingStatusError,
+  editDrawingVersionText,
+  editDrawingVersionTextError,
+  editMultipleDrawingsScale,
+  editMultipleDrawingsScaleError,
+  editMultipleDrawingsScaleSuccess,
+  effectsInit,
+  getDrawingOverlaysError,
+  getDrawingOverlaysSuccess,
+  getDrawingsWithAnnotations,
+  getDrawingsWithAnnotationsSuccess,
+  loadDrawings,
+  nextDrawingSuccess,
+  previousDrawingSuccess,
+  refreshDrawingsSuccess,
+  replaceDrawingOverlaySuccess,
+  saveAndSwapDrawingOverlaySuccess,
+  saveDocumentToConvert,
+  saveDocumentToConvertError,
+  saveDrawingOverlaySuccess,
+  saveLegend,
+  selectDrawing,
+  selectDrawingIds,
+  selectNextSelectedDrawing,
+  selectPreviouslySelectedDrawing,
+  setDrawingHasAnnotations,
+  setDrawingHasNoAnnotations,
+  setDrawingsListFilterText,
+  sortDrawings,
+  updateDrawingOverlaySuccess,
 } from './drawings.actions';
 
 export const DRAWINGS_FEATURE_KEY = 'drawings';
@@ -107,7 +107,7 @@ export const initialState: DrawingsState = {
 
 const reducer = createReducer(
   initialState,
-  on(EffectsInit, (state) => {
+  on(effectsInit, (state) => {
     // Remove any converting items when ngrx bootstraps
     // (otherwise stale data may be restored from local storage)
     state = { ...state, busy: false, convertingList: [] };
@@ -122,7 +122,7 @@ const reducer = createReducer(
 
     return state;
   }),
-  on(SaveDocumentToConvert, (state, action) => ({
+  on(saveDocumentToConvert, (state, action) => ({
     ...state,
     convertingList: [
       ...state.convertingList,
@@ -134,11 +134,11 @@ const reducer = createReducer(
       },
     ],
   })),
-  on(SaveDocumentToConvertError, BeginConversionError, (state, action) => ({
+  on(saveDocumentToConvertError, beginConversionError, (state, action) => ({
     ...state,
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.drawingId),
   })),
-  on(ConvertDrawingSuccess, (state, action) => {
+  on(convertDrawingSuccess, (state, action) => {
     if (action.convertId === null) {
       // don't know which file was converted so just remove the first one
       const convertingList = [...state.convertingList];
@@ -155,18 +155,18 @@ const reducer = createReducer(
     }
     return state;
   }),
-  on(ConvertDrawingError, (state, action) => ({
+  on(convertDrawingError, (state, action) => ({
     ...state,
     convertingList: state.convertingList.filter((drawing) => drawing.id !== action.convertId),
   })),
-  on(LoadDrawings, (state) => ({
+  on(loadDrawings, (state) => ({
     ...state,
     drawingsList: [],
     selectedDrawingScaleId: null,
     selectedDrawingIds: [],
     loaded: false,
   })),
-  on(RefreshDrawingsSuccess, (state, action) => {
+  on(refreshDrawingsSuccess, (state, action) => {
     const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
       return {
         drawingId,
@@ -193,7 +193,7 @@ const reducer = createReducer(
       loaded: true,
     };
   }),
-  on(DrawingsLoaded, (state, action) => {
+  on(drawingsLoaded, (state, action) => {
     //filter the drawings that are already added from converting drawings
     const drawingPaths = action.drawings.map((drawing) => drawing.imagePath || drawing.pngPath);
     const convertingList = state.convertingList.filter((c) =>
@@ -222,7 +222,7 @@ const reducer = createReducer(
       loaded: true,
     };
   }),
-  on(SelectDrawing, (state, action) => {
+  on(selectDrawing, (state, action) => {
     const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
       state.selectedId,
       action.drawingId,
@@ -237,12 +237,12 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(ClearSelectedDrawing, (state, action) => ({
+  on(clearSelectedDrawing, (state, action) => ({
     ...state,
     selectedId: null,
     selectedDrawingScaleId: null,
   })),
-  on(ClearDrawings, (state) => ({
+  on(clearDrawings, (state) => ({
     ...state,
     drawingsList: [],
     previousSelectedIds: [],
@@ -252,7 +252,7 @@ const reducer = createReducer(
     loaded: false,
     selectedId: null,
   })),
-  on(DeleteDrawingSuccess, (state, action) => {
+  on(deleteDrawingSuccess, (state, action) => {
     const drawingsList = state.drawingsList.filter((d) => d.id !== action.drawingId);
     const previousSelectedIds = state.previousSelectedIds.filter((d) => d !== action.drawingId);
     const nextSelectedIds = state.nextSelectedIds.filter((d) => d !== action.drawingId);
@@ -264,7 +264,7 @@ const reducer = createReducer(
       selectedId: getDigitalDrawingIdOrDefault(drawingsList),
     };
   }),
-  on(DeleteDrawingsSuccess, (state, action) => {
+  on(deleteDrawingsSuccess, (state, action) => {
     const drawingsList = state.drawingsList.filter((d) => !action.drawingIds.includes(d.id));
     const previousSelectedIds = state.previousSelectedIds.filter((d) => !action.drawingIds.includes(d));
     const nextSelectedIds = state.nextSelectedIds.filter((d) => !action.drawingIds.includes(d));
@@ -276,7 +276,7 @@ const reducer = createReducer(
       selectedId: getDigitalDrawingIdOrDefault(drawingsList),
     };
   }),
-  on(NextDrawingSuccess, PreviousDrawingSuccess, (state, action) => {
+  on(nextDrawingSuccess, previousDrawingSuccess, (state, action) => {
     const currentDrawingId = state.selectedId;
     const idToSelect = action.drawingId;
     const { previousSelectedIds, nextSelectedIds } = getUpdatedSelectedIds(
@@ -292,7 +292,7 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(SelectPreviouslySelectedDrawing, (state) => {
+  on(selectPreviouslySelectedDrawing, (state) => {
     if (state.previousSelectedIds.length === 0) {
       return state;
     }
@@ -308,7 +308,7 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(SelectNextSelectedDrawing, (state, action) => {
+  on(selectNextSelectedDrawing, (state, action) => {
     if (state.nextSelectedIds.length === 0) {
       return state;
     }
@@ -324,60 +324,60 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(CreateDrawingVersion, (state) => ({
+  on(createDrawingVersion, (state) => ({
     ...state,
     isDrawingSwapComplete: false,
     isDrawingSwapError: false,
   })),
-  on(CreateDrawingVersionSuccess, (state) => ({
+  on(createDrawingVersionSuccess, (state) => ({
     ...state,
     isDrawingSwapComplete: true,
   })),
-  on(CreateDrawingVersionError, (state) => ({
+  on(createDrawingVersionError, (state) => ({
     ...state,
     isDrawingSwapError: true,
   })),
-  on(EditDrawingName, (state, action) => ({
+  on(editDrawingName, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.newName),
   })),
-  on(EditDrawingNameError, (state, action) => ({
+  on(editDrawingNameError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.oldName),
   })),
-  on(EditDrawingVersionText, (state, action) => ({
+  on(editDrawingVersionText, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.newVersionText),
   })),
-  on(EditDrawingVersionTextError, (state, action) => ({
+  on(editDrawingVersionTextError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.oldVersionText),
   })),
-  on(EditDrawingStatus, (state, action) => ({
+  on(editDrawingStatus, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'status', action.newStatus),
   })),
-  on(EditDrawingStatusError, (state, action) => ({
+  on(editDrawingStatusError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'status', action.oldStatus),
   })),
-  on(EditDrawingOrder, (state, action) => ({
+  on(editDrawingOrder, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.id, 'order', action.newValue),
   })),
-  on(EditDrawingOrderError, (state, action) => ({
+  on(editDrawingOrderError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.id, 'order', action.oldValue),
   })),
-  on(EditDrawingRotation, (state, action) => ({
+  on(editDrawingRotation, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.newRotation),
   })),
-  on(EditDrawingRotationError, (state, action) => ({
+  on(editDrawingRotationError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation),
   })),
-  on(EditDrawingScale, (state, action) => {
+  on(editDrawingScale, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,
@@ -392,7 +392,7 @@ const reducer = createReducer(
       drawingsList: setProperties(state.drawingsList, changes),
     };
   }),
-  on(EditMultipleDrawingsScale, (state, action) => {
+  on(editMultipleDrawingsScale, (state, action) => {
     const changes = action.drawingIds.map((drawingId) => {
       return {
         drawingId,
@@ -408,15 +408,15 @@ const reducer = createReducer(
       busy: true,
     };
   }),
-  on(EditMultipleDrawingsScaleSuccess, EditMultipleDrawingsScaleError, (state) => ({
+  on(editMultipleDrawingsScaleSuccess, editMultipleDrawingsScaleError, (state) => ({
     ...state,
     busy: false,
   })),
-  on(EditDrawingScaleError, (state, action) => ({
+  on(editDrawingScaleError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.oldScaleId),
   })),
-  on(CalibratedScaleSaved, (state, action) => {
+  on(calibratedScaleSaved, (state, action) => {
     const oldScales = state.scales.filter((d) => d.drawingId !== state.selectedId);
     const newScalesList = [...oldScales, action.calibratedScale];
     return {
@@ -425,7 +425,7 @@ const reducer = createReducer(
       selectedDrawingScaleId: action.calibratedScale.id,
     };
   }),
-  on(SaveLegend, (state, action) => {
+  on(saveLegend, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,
@@ -438,20 +438,20 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(SelectDrawingIds, (state, action) => ({
+  on(selectDrawingIds, (state, action) => ({
     ...state,
     selectedDrawingIds: action.drawingIds,
   })),
-  on(ClearSelectedDrawingIds, (state, action) => ({
+  on(clearSelectedDrawingIds, (state, action) => ({
     ...state,
     selectedDrawingScaleId: null,
     selectedDrawingIds: [],
   })),
-  on(GetDrawingsWithAnnotations, (state, action) => ({
+  on(getDrawingsWithAnnotations, (state, action) => ({
     ...state,
     isLoadDrawingsWithAnnotationsSuccess: false,
   })),
-  on(GetDrawingsWithAnnotationsSuccess, (state, action) => {
+  on(getDrawingsWithAnnotationsSuccess, (state, action) => {
     const idsOfDrawingsWithAnnotations = action.drawingIds;
 
     const drawingsList: Drawing[] = state.drawingsList.map((drawing) => {
@@ -470,7 +470,7 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(SetDrawingHasAnnotations, (state, action) => {
+  on(setDrawingHasAnnotations, (state, action) => {
     const idsOfDrawingsWithAnnotations = state.idsOfDrawingsWithAnnotations
       ? [...state.idsOfDrawingsWithAnnotations]
       : [];
@@ -495,7 +495,7 @@ const reducer = createReducer(
     }
     return state;
   }),
-  on(SetDrawingHasNoAnnotations, (state, action) => {
+  on(setDrawingHasNoAnnotations, (state, action) => {
     if (state.idsOfDrawingsWithAnnotations && state.idsOfDrawingsWithAnnotations.includes(action.drawingId)) {
       const idsOfDrawingsWithAnnotations = state.idsOfDrawingsWithAnnotations.filter(
         (existingId) => existingId !== action.drawingId
@@ -518,18 +518,18 @@ const reducer = createReducer(
     }
     return state;
   }),
-  on(SetDrawingsListFilterText, (state, action) => ({
+  on(setDrawingsListFilterText, (state, action) => ({
     ...state,
     drawingsListFilterText: action.text || '',
   })),
-  on(SortDrawings, (state, action) => ({
+  on(sortDrawings, (state, action) => ({
     ...state,
     activeSort: {
       sortBy: action.sortName,
       sortOrder: action.sortOrder,
     },
   })),
-  on(SaveDrawingOverlaySuccess, (state, action) => {
+  on(saveDrawingOverlaySuccess, (state, action) => {
     const overlayList = [...state.drawingOverlayList, action.overlay];
 
     state = {
@@ -538,7 +538,7 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(ReplaceDrawingOverlaySuccess, (state, action) => {
+  on(replaceDrawingOverlaySuccess, (state, action) => {
     const overlayList = [...state.drawingOverlayList];
 
     const filteredArray = overlayList.filter((overlay) => {
@@ -554,7 +554,7 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(UpdateDrawingOverlaySuccess, (state, action) => {
+  on(updateDrawingOverlaySuccess, (state, action) => {
     const overlayList = [...state.drawingOverlayList];
     const id = action.overlay.id;
 
@@ -572,15 +572,15 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(GetDrawingOverlaysSuccess, (state, action) => ({
+  on(getDrawingOverlaysSuccess, (state, action) => ({
     ...state,
     drawingOverlayList: action.overlays,
   })),
-  on(SaveAndSwapDrawingOverlaySuccess, (state, action) => ({
+  on(saveAndSwapDrawingOverlaySuccess, (state, action) => ({
     ...state,
     drawingOverlayList: action.overlays,
   })),
-  on(DeleteDrawingOverlaySuccess, (state, action) => {
+  on(deleteDrawingOverlaySuccess, (state, action) => {
     const drawingOverlaysList = state.drawingOverlayList.filter((overlay) => overlay.id !== action.drawingOverlayId);
     state = {
       ...state,
@@ -588,7 +588,7 @@ const reducer = createReducer(
     };
     return state;
   }),
-  on(GetDrawingOverlaysError, (state, action) => ({
+  on(getDrawingOverlaysError, (state, action) => ({
     ...state,
     drawingOverlayList: [],
   }))
