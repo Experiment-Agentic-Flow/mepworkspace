@@ -297,7 +297,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         }
       });
   }
-  
+
   private drawResultsToReviewOnDrawing() {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
@@ -329,7 +329,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         } else {
           this.isDrawingEmpty().subscribe((isEmpty) => {
             if (!isEmpty) {
-              this.store.dispatch(new SetDrawingHasAnnotations(saved.drawingId));
+              this.store.dispatch(SetDrawingHasAnnotations({ drawingId: saved.drawingId }));
             }
           });
         }
@@ -350,7 +350,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         } else {
           this.isDrawingEmpty().subscribe((isEmpty) => {
             if (isEmpty) {
-              this.store.dispatch(new SetDrawingHasNoAnnotations(deleted.drawingId));
+              this.store.dispatch(SetDrawingHasNoAnnotations({ drawingId: deleted.drawingId }));
             }
           });
         }
@@ -371,7 +371,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
       const estimateId = drawings[0]?.estimateId;
       if (estimateId) {
-        this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
+        this.store.dispatch(GetDrawingsWithAnnotations({ estimateId }));
       }
     });
   }

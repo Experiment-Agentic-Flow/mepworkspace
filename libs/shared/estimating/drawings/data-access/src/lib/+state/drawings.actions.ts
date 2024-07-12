@@ -7,764 +7,374 @@ import {
   Legend,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { Action } from '@ngrx/store';
-
-export enum DrawingsActionTypes {
-  // This action is dispatched by ngrx on boostrap
-  EffectsInit = '@ngrx/effects/init',
-  DrawingEffectsInit = '[Drawings] Init',
-  LoadDrawings = '[Drawings] Load Drawings',
-  BeginConversion = '[Drawings] Begin Conversion',
-  BeginConversionError = '[Drawings] Begin Conversion Error',
-  BeginConversionSuccess = '[Drawings] Begin Conversion Success',
-  SaveDocumentToConvert = '[Drawings] Save Document To Convert',
-  SaveDocumentToConvertError = '[Drawings] Save Document To Convert Error',
-  ConvertDrawingError = '[Drawings] Convert Drawing Error',
-  ConvertDrawingSuccess = '[Drawings] Convert Drawing Success',
-  DrawingCreated = '[Drawings] Convert Page Success',
-  DrawingLoaded = '[Drawings] Drawing Loaded',
-  DrawingsLoaded = '[Drawings] Drawings Loaded',
-  DrawingsLoadError = '[Drawings] Drawings Load Error',
-  SelectDrawing = '[Drawings] Select Drawing',
-  ClearSelectedDrawing = '[Drawings] Clear Selected Drawing',
-  ClearDrawings = '[Drawings] Clear Drawings',
-  DeleteDrawing = '[Drawings] Delete Drawing',
-  DrawingDeleted = '[Drawings] Drawing Deleted',
-  DeleteDrawingError = '[Drawings] Delete Drawing Error',
-  DeleteDrawingSuccess = '[Drawings] Delete Drawing Success',
-  DeleteDrawings = '[Drawings] Delete Drawings',
-  DeleteDrawingsError = '[Drawings] Delete Drawings Error',
-  DeleteDrawingsSuccess = '[Drawings] Delete Drawings Success',
-
-  NextDrawing = '[Drawings] Display Next Drawing',
-  NextDrawingSuccess = '[Drawings] Display Next Drawing Success',
-  PreviousDrawing = '[Drawings] Display Previous Drawing',
-  PreviousDrawingSuccess = '[Drawings] Display Previous Drawing Success',
-  SelectPreviouslySelectedDrawing = '[Drawings] Select Previously Selected Drawing',
-  SelectNextSelectedDrawing = '[Drawings] Select Next Selected Drawing',
-
-  UpdateCustomerForDrawingsOfEstimate = '[Drawings] Update Customer for Drawings of Estimate',
-  UpdateCustomerForDrawingsOfEstimateSuccess = '[Drawings] Update Customer for Drawings of Estimate Success',
-  UpdateCustomerForDrawingsOfEstimateError = '[Drawings] Update Customer for Drawings of Estimate Error',
-
-  CreateDrawingVersion = '[Drawings] Create Drawing Version',
-  CreateDrawingVersionSuccess = '[Drawings] Create Drawing Version Success',
-  CreateDrawingVersionError = '[Drawings] Create Drawing Version Error',
-  EditDrawingName = '[Drawings] Edit Drawing Name',
-  EditDrawingNameSuccess = '[Drawings] Edit Drawing Name Success',
-  EditDrawingNameError = '[Drawings] Edit Drawing Name Error',
-  EditDrawingVersionText = '[Drawings] Edit Drawing Version Text',
-  EditDrawingVersionTextSuccess = '[Drawings] Edit Drawing Version Text Success',
-  EditDrawingVersionTextError = '[Drawings] Edit Drawing Version Text Error',
-  EditDrawingScale = '[Drawings] Edit Drawing Scale',
-  EditDrawingScaleSuccess = '[Drawings] Edit Drawing Scale Success',
-  EditDrawingScaleError = '[Drawings] Edit Drawing Scale Error',
-  EditMultipleDrawingsScale = '[Drawings] Edit Multiple Drawings Scale',
-  EditMultipleDrawingsScaleSuccess = '[Drawings] Edit Multiple Drawings Scale Success',
-  EditMultipleDrawingsScaleError = '[Drawings] Edit Multiple Drawings Scale Error',
-  EditDrawingOrder = '[Drawings] Edit Drawing Order',
-  EditDrawingOrderSuccess = '[Drawings] Edit Drawing Order Success',
-  EditDrawingOrderError = '[Drawings] Edit Drawing Order Error',
-  EditDrawingRotation = '[Drawings] Edit Drawing Rotation',
-  EditDrawingRotationSuccess = '[Drawings] Edit Drawing Rotation Success',
-  EditDrawingRotationError = '[Drawings] Revert Drawing Scale Rotation',
-  SelectDrawingIds = '[Drawings] Select Multiple Drawing Ids',
-  ClearSelectedDrawingIds = '[Drawings] Clear Selected Drawing Ids',
-  SetCurrentDrawingsSelection = '[Drawing] Set Current Drawings Selection',
-
-  // Drawing Scales TODO verify this goes here and not somewhere else
-  SaveCalibratedDrawingScale = '[Drawing Scales] Save Calibrated Drawing Scale',
-  CalibratedScaleSaved = '[Drawing Scales] Calibrated Scale Saved',
-  SaveCalibratedDrawingScaleError = '[Drawing Scales] Revert Calibrated Drawing Scale Error',
-
-  SaveLegend = '[Drawings] Save Legend',
-  SaveLegendSuccess = '[Drawings] Save Legend Success',
-  SaveLegendError = '[Drawings] Save Legend Error',
-
-  RestoreDrawing = '[Drawings] Restore Drawing',
-  RestoreDrawingSuccess = '[Drawings] Restore Drawing Success',
-  RestoreDrawingError = '[Drawings] Restore Drawing Error',
-
-  ActiveEstimateChanged = '[Drawings] Active Estimate Changed',
-
-  EditDrawingStatus = '[Drawings] Edit Drawing Status',
-  EditDrawingStatusSuccess = '[Drawings] Edit Drawing Status Success',
-  EditDrawingStatusError = '[Drawings] Edit Drawing Status Error',
-
-  RefreshDrawings = '[Drawings] Refresh Drawings',
-  LowPriorityRefreshDrawings = '[Drawings] Low Priority Refresh Drawings',
-  RefreshDrawingsSuccess = '[Drawings] Refresh Drawings Success',
-
-  GetDrawingsWithAnnotations = '[Drawings] Get Drawings With Annotations',
-  GetDrawingsWithAnnotationsSuccess = '[Drawings] Get Drawings With Annotations Success',
-  GetDrawingsWithAnnotationsError = '[Drawings] Get Drawings With Annotations Error',
-
-  SetDrawingHasAnnotations = '[Drawings] Set Drawing Has Annotations',
-  SetDrawingHasNoAnnotations = '[Drawings] Set Drawing Has No Annotations',
-
-  SortDrawings = '[Drawings] Sort Drawings',
-
-  SetDrawingsListFilterText = '[Drawings] Set Drawing List Filter Text',
-
-  SaveDrawingOverlay = '[Drawings] Save Drawing Overlay',
-  SaveDrawingOverlaySuccess = '[Drawings] Save Drawing Overlay Success',
-  SaveDrawingOverlayError = '[Drawings] Save Drawing Overlay Error',
-
-  ReplaceDrawingOverlay = '[Drawings] Replace Drawing Overlay',
-  ReplaceDrawingOverlaySuccess = '[Drawings] Replace Drawing Overlay Success',
-  ReplaceDrawingOverlayError = '[Drawings] Replace Drawing Overlay Error',
-
-  UpdateDrawingOverlay = '[Drawings] Update Drawing Overlay',
-  UpdateDrawingOverlaySuccess = '[Drawings] Update Drawing Overlay Success',
-  UpdateDrawingOverlayError = '[Drawings] Update Drawing Overlay Error',
-
-  SaveAndSwapDrawingOverlay = '[Drawings] Copy Annotations Save Drawing Overlay',
-  SaveAndSwapDrawingOverlaySuccess = '[Drawings] Copy Annotations Save Drawing Overlay Success',
-  SaveAndSwapDrawingOverlayError = '[Drawings] Copy Annotations Save Drawing Overlay Error',
-
-  GetDrawingOverlays = '[Drawings] Get Drawing Overlays',
-  GetDrawingOverlaysSuccess = '[Drawings] Get Drawing Overlays Success',
-  GetDrawingOverlaysError = '[Drawings] Get Drawing Overlays Error',
-
-  DeleteDrawingOverlay = '[Drawings] Delete Drawing Overlay',
-  DeleteDrawingOverlaySuccess = '[Drawings] Delete Drawing Overlay Success',
-  DeleteDrawingOverlayError = '[Drawings] Delete Drawing Overlay Error',
-
-  OrchestrateCopyAnnotationsToNewDrawing = '[Drawings] Orchestrate Copy Annotations',
-  OrchestrateCopyAnnotationsToNewDrawingSuccess = '[Drawings] [Drawings] Orchestrate Copy Annotations Success',
-  OrchestrateCopyAnnotationsToNewDrawingError = '[Drawings] [Drawings] Orchestrate Copy Annotations Error',
-}
-
-// This action is dispatched by ngrx on boostrap
-export class EffectsInit implements Action {
-  readonly type = DrawingsActionTypes.EffectsInit;
-}
-
-export class LoadDrawings implements Action {
-  readonly type = DrawingsActionTypes.LoadDrawings;
-  constructor(public estimateId: string) {}
-}
-
-export class BeginConversion implements Action {
-  readonly type = DrawingsActionTypes.BeginConversion;
-  constructor(public originalFileName: string, public estimateId: string, public drawingId: string) {}
-}
-
-export class BeginConversionSuccess implements Action {
-  readonly type = DrawingsActionTypes.BeginConversionSuccess;
-  constructor(public drawingId: string) {}
-}
-
-export class BeginConversionError implements Action {
-  readonly type = DrawingsActionTypes.BeginConversionError;
-  constructor(public error, public drawingId: string) {}
-}
-
-export class SaveDocumentToConvert implements Action {
-  readonly type = DrawingsActionTypes.SaveDocumentToConvert;
-  constructor(public fileName: string, public documentToConvert: DocumentToConvert) {}
-}
-
-export class SaveDocumentToConvertError implements Action {
-  readonly type = DrawingsActionTypes.SaveDocumentToConvertError;
-  constructor(public error, public fileName: string, public estimateId: string, public drawingId: string) {}
-}
-
-export class ConvertDrawingError implements Action {
-  readonly type = DrawingsActionTypes.ConvertDrawingError;
-  constructor(public error, public convertId, public filename) {}
-}
-
-export class ConvertDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.ConvertDrawingSuccess;
-
-  constructor(public convertId: string) {}
-}
-
-export class DrawingCreated implements Action {
-  readonly type = DrawingsActionTypes.DrawingCreated;
-  constructor(public drawingId: string, public estimateId: string, public isFileConverted: boolean) {}
-}
-
-export class DrawingsLoadError implements Action {
-  readonly type = DrawingsActionTypes.DrawingsLoadError;
-  constructor(public payload: any) {}
-}
-
-export class DrawingsLoaded implements Action {
-  readonly type = DrawingsActionTypes.DrawingsLoaded;
-  constructor(public payload: Drawing[]) {}
-}
-export class GetDrawingsWithAnnotations implements Action {
-  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotations;
-  constructor(public payload: string) {}
-}
-export class GetDrawingsWithAnnotationsSuccess implements Action {
-  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsSuccess;
-  constructor(public drawingIds: string[]) {}
-}
-
-export class SetDrawingHasAnnotations implements Action {
-  readonly type = DrawingsActionTypes.SetDrawingHasAnnotations;
-  constructor(public drawingId: string) {}
-}
-
-export class SetDrawingHasNoAnnotations implements Action {
-  readonly type = DrawingsActionTypes.SetDrawingHasNoAnnotations;
-  constructor(public drawingId: string) {}
-}
-
-export class GetDrawingsWithAnnotationsError implements Action {
-  readonly type = DrawingsActionTypes.GetDrawingsWithAnnotationsError;
-  constructor() {}
-}
-
-export class SelectDrawing implements Action {
-  readonly type = DrawingsActionTypes.SelectDrawing;
-  constructor(public drawingId: string) {}
-}
-
-export class ClearSelectedDrawing implements Action {
-  readonly type = DrawingsActionTypes.ClearSelectedDrawing;
-  constructor() {}
-}
-
-export class ClearDrawings implements Action {
-  readonly type = DrawingsActionTypes.ClearDrawings;
-  constructor() {}
-}
-
-export class DeleteDrawing implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawing;
-  constructor(public drawingId: string) {}
-}
-
-export class DeleteDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawingSuccess;
-  constructor(public drawingId: string) {}
-}
-export class DeleteDrawings implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawings;
-  constructor(public drawingIds: string[]) {}
-}
-export class DeleteDrawingsError implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawingsError;
-  constructor() {}
-}
-
-export class DeleteDrawingsSuccess implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawingsSuccess;
-  constructor(public drawingIds: string[]) {}
-}
-
-export class NextDrawing implements Action {
-  readonly type = DrawingsActionTypes.NextDrawing;
-  constructor() {}
-}
-
-export class NextDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.NextDrawingSuccess;
-  constructor(public drawingId: string) {}
-}
-
-export class PreviousDrawing implements Action {
-  readonly type = DrawingsActionTypes.PreviousDrawing;
-}
-export class SelectPreviouslySelectedDrawing implements Action {
-  readonly type = DrawingsActionTypes.SelectPreviouslySelectedDrawing;
-  constructor() {}
-}
-
-export class SelectNextSelectedDrawing implements Action {
-  readonly type = DrawingsActionTypes.SelectNextSelectedDrawing;
-  constructor() {}
-}
-
-export class PreviousDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.PreviousDrawingSuccess;
-  constructor(public drawingId: string) {}
-}
-
-export class UpdateCustomerForDrawingsOfEstimate implements Action {
-  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimate;
-  constructor(public estimateId: string) {}
-}
-
-export class UpdateCustomerForDrawingsOfEstimateSuccess implements Action {
-  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateSuccess;
-  constructor(public estimateId: string, public drawingsUpdatedCount: number) {}
-}
-
-export class UpdateCustomerForDrawingsOfEstimateError implements Action {
-  readonly type = DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateError;
-  constructor(public error: any, public estimateId: string) {}
-}
-
-export class EditDrawingName implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingName;
-  constructor(public drawingId: string, public newName: string, public oldName: string) {}
-}
-
-export class EditDrawingNameSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingNameSuccess;
-  constructor() {}
-}
-
-export class EditDrawingNameError implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingNameError;
-  constructor(public drawingId: string, public oldName: string) {}
-}
-
-export class EditDrawingVersionText implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingVersionText;
-  constructor(public drawingId: string, public newVersionText: string, public oldVersionText: string) {}
-}
-
-export class EditDrawingVersionTextSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingVersionTextSuccess;
-  constructor() {}
-}
-
-export class EditDrawingVersionTextError implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingVersionTextError;
-  constructor(public drawingId: string, public oldVersionText: string) {}
-}
-
-export class CreateDrawingVersion implements Action {
-  readonly type = DrawingsActionTypes.CreateDrawingVersion;
-  constructor(
-    public originalDrawingId: string,
-    public revisedDrawingId: string,
-    public revisedDrawingMatrix: TransformMatrix
-  ) {}
-}
-
-export class CreateDrawingVersionSuccess implements Action {
-  readonly type = DrawingsActionTypes.CreateDrawingVersionSuccess;
-  constructor() {}
-}
-
-export class CreateDrawingVersionError implements Action {
-  readonly type = DrawingsActionTypes.CreateDrawingVersionError;
-  constructor() {}
-}
-
-export class EditDrawingStatus implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingStatus;
-  constructor(public drawingId: string, public newStatus: number, public oldStatus: number) {}
-}
-
-export class OrchestrateCopyAnnotationsToNewDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawingSuccess;
-  constructor() {}
-}
-
-export class OrchestrateCopyAnnotationsToNewDrawingError implements Action {
-  readonly type = DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawingError;
-  constructor() {}
-}
-
-export class OrchestrateCopyAnnotationsToNewDrawing implements Action {
-  readonly type = DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawing;
-  constructor(public originalDrawingId: string, public revisedDrawingId: string, public matrix: TransformMatrix) {}
-}
-
-export class EditDrawingStatusSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingStatusSuccess;
-  constructor() {}
-}
-export class EditDrawingStatusError implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingStatusError;
-  constructor(public drawingId: string, public oldStatus: number) {}
-}
-
-export class EditDrawingOrder implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingOrder;
-  constructor(public id: string, public newValue: number, public oldValue: number) {}
-}
-export class EditDrawingOrderSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingOrderSuccess;
-  constructor() {}
-}
-
-export class EditDrawingOrderError implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingOrderError;
-  constructor(public id: string, public oldValue: number) {}
-}
-
-export class EditDrawingRotation implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingRotation;
-  constructor(public drawingId: string, public newRotation: any, public oldRotation: any) {}
-}
-
-export class EditDrawingRotationSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingRotationSuccess;
-  constructor() {}
-}
-
-export class EditDrawingRotationError implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingRotationError;
-  constructor(public drawingId: string, public oldRotation: any) {}
-}
+import { createAction, props } from '@ngrx/store';
+
+/**
+ * This action is dispatched by ngrx on bootstrap
+ */
+export const EffectsInit = createAction('@ngrx/effects/init');
+
+export const DrawingEffectsInit = createAction('[Drawings] Init');
+
+export const LoadDrawings = createAction('[Drawings] Load Drawings', props<{ estimateId: string }>());
+
+export const BeginConversion = createAction(
+  '[Drawings] Begin Conversion',
+  props<{ originalFileName: string; estimateId: string; drawingId: string }>()
+);
+
+export const BeginConversionSuccess = createAction(
+  '[Drawings] Begin Conversion Success',
+  props<{ drawingId: string }>()
+);
+
+export const BeginConversionError = createAction(
+  '[Drawings] Begin Conversion Error',
+  props<{ error; drawingId: string }>()
+);
+
+export const SaveDocumentToConvert = createAction(
+  '[Drawings] Save Document To Convert',
+  props<{ fileName: string; documentToConvert: DocumentToConvert }>()
+);
+
+export const SaveDocumentToConvertError = createAction(
+  '[Drawings] Save Document To Convert Error',
+  props<{ error; fileName: string; estimateId: string; drawingId: string }>()
+);
+
+export const ConvertDrawingError = createAction(
+  '[Drawings] Convert Drawing Error',
+  props<{ error; convertId; filename }>()
+);
+
+export const ConvertDrawingSuccess = createAction('[Drawings] Convert Drawing Success', props<{ convertId: string }>());
+
+export const DrawingCreated = createAction(
+  '[Drawings] Convert Page Success',
+  props<{ drawingId: string; estimateId: string; isFileConverted: boolean }>()
+);
+
+export const DrawingsLoadError = createAction('[Drawings] Drawings Load Error', props<{ error: any }>());
+
+export const DrawingsLoaded = createAction('[Drawings] Drawings Loaded', props<{ drawings: Drawing[] }>());
+
+export const GetDrawingsWithAnnotations = createAction(
+  '[Drawings] Get Drawings With Annotations',
+  props<{ estimateId: string }>()
+);
+
+export const GetDrawingsWithAnnotationsSuccess = createAction(
+  '[Drawings] Get Drawings With Annotations Success',
+  props<{ drawingIds: string[] }>()
+);
+
+export const SetDrawingHasAnnotations = createAction(
+  '[Drawings] Set Drawing Has Annotations',
+  props<{ drawingId: string }>()
+);
+
+export const SetDrawingHasNoAnnotations = createAction(
+  '[Drawings] Set Drawing Has No Annotations',
+  props<{ drawingId: string }>()
+);
+
+export const GetDrawingsWithAnnotationsError = createAction('[Drawings] Get Drawings With Annotations Error');
+
+export const SelectDrawing = createAction('[Drawings] Select Drawing', props<{ drawingId: string }>());
+
+export const ClearSelectedDrawing = createAction('[Drawings] Clear Selected Drawing');
+
+export const ClearDrawings = createAction('[Drawings] Clear Drawings');
+
+export const DeleteDrawing = createAction('[Drawings] Delete Drawing', props<{ drawingId: string }>());
+
+export const DeleteDrawingSuccess = createAction('[Drawings] Delete Drawing Success', props<{ drawingId: string }>());
+
+export const DeleteDrawings = createAction('[Drawings] Delete Drawings', props<{ drawingIds: string[] }>());
+
+export const DeleteDrawingsError = createAction('[Drawings] Delete Drawings Error');
+
+export const DeleteDrawingsSuccess = createAction(
+  '[Drawings] Delete Drawings Success',
+  props<{ drawingIds: string[] }>()
+);
+
+export const NextDrawing = createAction('[Drawings] Display Next Drawing');
+
+export const NextDrawingSuccess = createAction(
+  '[Drawings] Display Next Drawing Success',
+  props<{ drawingId: string }>()
+);
+
+export const PreviousDrawing = createAction('[Drawings] Display Previous Drawing');
+
+export const PreviousDrawingSuccess = createAction(
+  '[Drawings] Display Previous Drawing Success',
+  props<{ drawingId: string }>()
+);
+
+export const SelectPreviouslySelectedDrawing = createAction('[Drawings] Select Previously Selected Drawing');
+
+export const SelectNextSelectedDrawing = createAction('[Drawings] Select Next Selected Drawing');
+
+export const UpdateCustomerForDrawingsOfEstimate = createAction(
+  '[Drawings] Update Customer for Drawings of Estimate',
+  props<{ estimateId: string }>()
+);
+
+export const UpdateCustomerForDrawingsOfEstimateSuccess = createAction(
+  '[Drawings] Update Customer for Drawings of Estimate Success',
+  props<{ estimateId: string; drawingsUpdatedCount: number }>()
+);
+
+export const UpdateCustomerForDrawingsOfEstimateError = createAction(
+  '[Drawings] Update Customer for Drawings of Estimate Error',
+  props<{ error: any; estimateId: string }>()
+);
+
+export const EditDrawingName = createAction(
+  '[Drawings] Edit Drawing Name',
+  props<{ drawingId: string; newName: string; oldName: string }>()
+);
+
+export const EditDrawingNameSuccess = createAction('[Drawings] Edit Drawing Name Success');
+
+export const EditDrawingNameError = createAction(
+  '[Drawings] Edit Drawing Name Error',
+  props<{ drawingId: string; oldName: string }>()
+);
+
+export const EditDrawingVersionText = createAction(
+  '[Drawings] Edit Drawing Version Text',
+  props<{ drawingId: string; newVersionText: string; oldVersionText: string }>()
+);
+
+export const EditDrawingVersionTextSuccess = createAction('[Drawings] Edit Drawing Version Text Success');
+
+export const EditDrawingVersionTextError = createAction(
+  '[Drawings] Edit Drawing Version Text Error',
+  props<{ drawingId: string; oldVersionText: string }>()
+);
+
+export const CreateDrawingVersion = createAction(
+  '[Drawings] Create Drawing Version',
+  props<{ originalDrawingId: string; revisedDrawingId: string; revisedDrawingMatrix: TransformMatrix }>()
+);
+
+export const CreateDrawingVersionSuccess = createAction('[Drawings] Create Drawing Version Success');
+
+export const CreateDrawingVersionError = createAction('[Drawings] Create Drawing Version Error');
+
+export const EditDrawingStatus = createAction(
+  '[Drawings] Edit Drawing Status',
+  props<{ drawingId: string; newStatus: number; oldStatus: number }>()
+);
+
+export const OrchestrateCopyAnnotationsToNewDrawingSuccess = createAction(
+  '[Drawings] [Drawings] Orchestrate Copy Annotations Success'
+);
+
+export const OrchestrateCopyAnnotationsToNewDrawingError = createAction(
+  '[Drawings] [Drawings] Orchestrate Copy Annotations Error'
+);
+
+export const OrchestrateCopyAnnotationsToNewDrawing = createAction(
+  '[Drawings] Orchestrate Copy Annotations',
+  props<{ originalDrawingId: string; revisedDrawingId: string; matrix: TransformMatrix }>()
+);
+
+export const EditDrawingStatusSuccess = createAction('[Drawings] Edit Drawing Status Success');
+
+export const EditDrawingStatusError = createAction(
+  '[Drawings] Edit Drawing Status Error',
+  props<{ drawingId: string; oldStatus: number }>()
+);
+
+export const EditDrawingOrder = createAction(
+  '[Drawings] Edit Drawing Order',
+  props<{ id: string; newValue: number; oldValue: number }>()
+);
+
+export const EditDrawingOrderSuccess = createAction('[Drawings] Edit Drawing Order Success');
+
+export const EditDrawingOrderError = createAction(
+  '[Drawings] Edit Drawing Order Error',
+  props<{ id: string; oldValue: number }>()
+);
+
+export const EditDrawingRotation = createAction(
+  '[Drawings] Edit Drawing Rotation',
+  props<{ drawingId: string; newRotation: any; oldRotation: any }>()
+);
+
+export const EditDrawingRotationSuccess = createAction('[Drawings] Edit Drawing Rotation Success');
+
+export const EditDrawingRotationError = createAction(
+  '[Drawings] Revert Drawing Scale Rotation',
+  props<{ drawingId: string; oldRotation: any }>()
+);
 
 //TODO verify that drawing scales should be included with drawings or placed somewhere else...
-export class EditDrawingScale implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingScale;
-  constructor(public drawingId: string, public newScale: Scale, public oldScaleId: string) {}
-}
+export const EditDrawingScale = createAction(
+  '[Drawings] Edit Drawing Scale',
+  props<{ drawingId: string; newScale: Scale; oldScaleId: string }>()
+);
 
-export class EditDrawingScaleSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingScaleSuccess;
-  constructor() {}
-}
+export const EditDrawingScaleSuccess = createAction('[Drawings] Edit Drawing Scale Success');
 
-export class EditDrawingScaleError implements Action {
-  readonly type = DrawingsActionTypes.EditDrawingScaleError;
-  constructor(public drawingId: string, public oldScaleId: string) {}
-}
+export const EditDrawingScaleError = createAction(
+  '[Drawings] Edit Drawing Scale Error',
+  props<{ drawingId: string; oldScaleId: string }>()
+);
 
-export class EditMultipleDrawingsScale implements Action {
-  readonly type = DrawingsActionTypes.EditMultipleDrawingsScale;
-  constructor(public drawingIds: string[], public newScale: Scale) {}
-}
+export const EditMultipleDrawingsScale = createAction(
+  '[Drawings] Edit Multiple Drawings Scale',
+  props<{ drawingIds: string[]; newScale: Scale }>()
+);
 
-export class EditMultipleDrawingsScaleSuccess implements Action {
-  readonly type = DrawingsActionTypes.EditMultipleDrawingsScaleSuccess;
-  constructor() {}
-}
+export const EditMultipleDrawingsScaleSuccess = createAction('[Drawings] Edit Multiple Drawings Scale Success');
 
-export class EditMultipleDrawingsScaleError implements Action {
-  readonly type = DrawingsActionTypes.EditMultipleDrawingsScaleError;
-  constructor() {}
-}
+export const EditMultipleDrawingsScaleError = createAction('[Drawings] Edit Multiple Drawings Scale Error');
 
-export class SaveCalibratedDrawingScale implements Action {
-  readonly type = DrawingsActionTypes.SaveCalibratedDrawingScale;
-  constructor(public calibratedScale: Scale) {}
-}
+export const SaveCalibratedDrawingScale = createAction(
+  '[Drawing Scales] Save Calibrated Drawing Scale',
+  props<{ calibratedScale: Scale }>()
+);
 
-export class CalibratedScaleSaved implements Action {
-  readonly type = DrawingsActionTypes.CalibratedScaleSaved;
-  constructor(public calibratedScale: Scale) {}
-}
+export const CalibratedScaleSaved = createAction(
+  '[Drawing Scales] Calibrated Scale Saved',
+  props<{ calibratedScale: Scale }>()
+);
 
-export class SaveCalibratedDrawingScaleError implements Action {
-  readonly type = DrawingsActionTypes.SaveCalibratedDrawingScaleError;
-  constructor(public payload: any) {}
-}
+export const SaveCalibratedDrawingScaleError = createAction(
+  '[Drawing Scales] Revert Calibrated Drawing Scale Error',
+  props<{ error: any }>()
+);
 
-export class SaveLegend implements Action {
-  readonly type = DrawingsActionTypes.SaveLegend;
-  constructor(public drawingId: string, public legend: Legend) {}
-}
+export const SaveLegend = createAction('[Drawings] Save Legend', props<{ drawingId: string; legend: Legend }>());
 
-export class SaveLegendSuccess implements Action {
-  readonly type = DrawingsActionTypes.SaveLegendSuccess;
-  constructor(public drawingId: string, public legend: Legend) {}
-}
+export const SaveLegendSuccess = createAction(
+  '[Drawings] Save Legend Success',
+  props<{ drawingId: string; legend: Legend }>()
+);
 
-export class SaveLegendError implements Action {
-  readonly type = DrawingsActionTypes.SaveLegendError;
-  constructor(public error: any, public drawingId: string, public legend: Legend) {}
-}
+export const SaveLegendError = createAction(
+  '[Drawings] Save Legend Error',
+  props<{ error: any; drawingId: string; legend: Legend }>()
+);
 
-export class RestoreDrawing implements Action {
-  readonly type = DrawingsActionTypes.RestoreDrawing;
-  constructor(public drawingId: string) {}
-}
+export const RestoreDrawing = createAction('[Drawings] Restore Drawing', props<{ drawingId: string }>());
 
-export class RestoreDrawingSuccess implements Action {
-  readonly type = DrawingsActionTypes.RestoreDrawingSuccess;
-  constructor(public drawingId: string) {}
-}
+export const RestoreDrawingSuccess = createAction('[Drawings] Restore Drawing Success', props<{ drawingId: string }>());
 
-export class RestoreDrawingError implements Action {
-  readonly type = DrawingsActionTypes.RestoreDrawingError;
-  constructor(public error: any, public drawingId: string) {}
-}
+export const RestoreDrawingError = createAction(
+  '[Drawings] Restore Drawing Error',
+  props<{ error: any; drawingId: string }>()
+);
 
-export class SelectDrawingIds implements Action {
-  readonly type = DrawingsActionTypes.SelectDrawingIds;
-  constructor(public drawingIds: string[]) {}
-}
+export const SelectDrawingIds = createAction(
+  '[Drawings] Select Multiple Drawing Ids',
+  props<{ drawingIds: string[] }>()
+);
 
-export class ClearSelectedDrawingIds implements Action {
-  readonly type = DrawingsActionTypes.ClearSelectedDrawingIds;
-  constructor() {}
-}
+export const ClearSelectedDrawingIds = createAction('[Drawings] Clear Selected Drawing Ids');
 
-export class SetCurrentDrawingsSelection implements Action {
-  readonly type = DrawingsActionTypes.SetCurrentDrawingsSelection;
-  constructor(public currentDrawingsSelection: DrawingsSelection) {}
-}
+export const SetCurrentDrawingsSelection = createAction(
+  '[Drawing] Set Current Drawings Selection',
+  props<{ currentDrawingsSelection: DrawingsSelection }>()
+);
 
-export class RefreshDrawings implements Action {
-  readonly type = DrawingsActionTypes.RefreshDrawings;
-  constructor(public estimateId: string) {}
-}
+export const RefreshDrawings = createAction('[Drawings] Refresh Drawings', props<{ estimateId: string }>());
 
-export class LowPriorityRefreshDrawings implements Action {
-  readonly type = DrawingsActionTypes.LowPriorityRefreshDrawings;
-  constructor(public estimateId: string) {}
-}
+export const LowPriorityRefreshDrawings = createAction(
+  '[Drawings] Low Priority Refresh Drawings',
+  props<{ estimateId: string }>()
+);
 
-export class RefreshDrawingsSuccess implements Action {
-  readonly type = DrawingsActionTypes.RefreshDrawingsSuccess;
-  constructor(public payload: Drawing[]) {}
-}
+export const RefreshDrawingsSuccess = createAction(
+  '[Drawings] Refresh Drawings Success',
+  props<{ drawings: Drawing[] }>()
+);
 
-export class SortDrawings implements Action {
-  readonly type = DrawingsActionTypes.SortDrawings;
-  constructor(public sortName: keyof Drawing, public sortOrder: 'asc' | 'desc') {}
-}
+export const SortDrawings = createAction(
+  '[Drawings] Sort Drawings',
+  props<{ sortName: keyof Drawing; sortOrder: 'asc' | 'desc' }>()
+);
 
-export class SetDrawingsListFilterText implements Action {
-  readonly type = DrawingsActionTypes.SetDrawingsListFilterText;
-  constructor(public text: string) {}
-}
+export const SetDrawingsListFilterText = createAction(
+  '[Drawings] Set Drawing List Filter Text',
+  props<{ text: string }>()
+);
 
-export class SaveDrawingOverlay implements Action {
-  readonly type = DrawingsActionTypes.SaveDrawingOverlay;
-  constructor(public overlay: DrawingOverlay) {}
-}
+export const SaveDrawingOverlay = createAction('[Drawings] Save Drawing Overlay', props<{ overlay: DrawingOverlay }>());
 
-export class SaveDrawingOverlaySuccess implements Action {
-  readonly type = DrawingsActionTypes.SaveDrawingOverlaySuccess;
-  constructor(public overlay: DrawingOverlay) {}
-}
+export const SaveDrawingOverlaySuccess = createAction(
+  '[Drawings] Save Drawing Overlay Success',
+  props<{ overlay: DrawingOverlay }>()
+);
 
-export class SaveDrawingOverlayError implements Action {
-  readonly type = DrawingsActionTypes.SaveDrawingOverlayError;
-  constructor(public error) {}
-}
+export const SaveDrawingOverlayError = createAction('[Drawings] Save Drawing Overlay Error', props<{ error }>());
 
-export class ReplaceDrawingOverlay implements Action {
-  readonly type = DrawingsActionTypes.ReplaceDrawingOverlay;
-  constructor(public overlay: DrawingOverlay) {}
-}
+export const ReplaceDrawingOverlay = createAction(
+  '[Drawings] Replace Drawing Overlay',
+  props<{ overlay: DrawingOverlay }>()
+);
 
-export class ReplaceDrawingOverlaySuccess implements Action {
-  readonly type = DrawingsActionTypes.ReplaceDrawingOverlaySuccess;
-  constructor(public overlay: DrawingOverlay) {}
-}
+export const ReplaceDrawingOverlaySuccess = createAction(
+  '[Drawings] Replace Drawing Overlay Success',
+  props<{ overlay: DrawingOverlay }>()
+);
 
-export class ReplaceDrawingOverlayError implements Action {
-  readonly type = DrawingsActionTypes.ReplaceDrawingOverlayError;
-  constructor(public error) {}
-}
+export const ReplaceDrawingOverlayError = createAction('[Drawings] Replace Drawing Overlay Error', props<{ error }>());
 
-export class UpdateDrawingOverlay implements Action {
-  readonly type = DrawingsActionTypes.UpdateDrawingOverlay;
-  constructor(public overlay: DrawingOverlay) {}
-}
+export const UpdateDrawingOverlay = createAction(
+  '[Drawings] Update Drawing Overlay',
+  props<{ overlay: DrawingOverlay }>()
+);
 
-export class UpdateDrawingOverlaySuccess implements Action {
-  readonly type = DrawingsActionTypes.UpdateDrawingOverlaySuccess;
-  constructor(public overlay: DrawingOverlay) {}
-}
+export const UpdateDrawingOverlaySuccess = createAction(
+  '[Drawings] Update Drawing Overlay Success',
+  props<{ overlay: DrawingOverlay }>()
+);
 
-export class UpdateDrawingOverlayError implements Action {
-  readonly type = DrawingsActionTypes.UpdateDrawingOverlayError;
-  constructor(public error) {}
-}
+export const UpdateDrawingOverlayError = createAction('[Drawings] Update Drawing Overlay Error', props<{ error }>());
 
-export class SaveAndSwapDrawingOverlay implements Action {
-  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlay;
-  constructor(public overlay: DrawingOverlay) {}
-}
+export const SaveAndSwapDrawingOverlay = createAction(
+  '[Drawings] Copy Annotations Save Drawing Overlay',
+  props<{ overlay: DrawingOverlay }>()
+);
 
-export class SaveAndSwapDrawingOverlaySuccess implements Action {
-  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlaySuccess;
-  constructor(public overlays: DrawingOverlay[]) {}
-}
+export const SaveAndSwapDrawingOverlaySuccess = createAction(
+  '[Drawings] Copy Annotations Save Drawing Overlay Success',
+  props<{ overlays: DrawingOverlay[] }>()
+);
 
-export class SaveAndSwapDrawingOverlayError implements Action {
-  readonly type = DrawingsActionTypes.SaveAndSwapDrawingOverlayError;
-  constructor(public error) {}
-}
+export const SaveAndSwapDrawingOverlayError = createAction(
+  '[Drawings] Copy Annotations Save Drawing Overlay Error',
+  props<{ error }>()
+);
 
-export class GetDrawingOverlays implements Action {
-  readonly type = DrawingsActionTypes.GetDrawingOverlays;
-  constructor(public estimateId: string) {}
-}
+export const GetDrawingOverlays = createAction('[Drawings] Get Drawing Overlays', props<{ estimateId: string }>());
 
-export class GetDrawingOverlaysSuccess implements Action {
-  readonly type = DrawingsActionTypes.GetDrawingOverlaysSuccess;
-  constructor(public overlays: DrawingOverlay[]) {}
-}
+export const GetDrawingOverlaysSuccess = createAction(
+  '[Drawings] Get Drawing Overlays Success',
+  props<{ overlays: DrawingOverlay[] }>()
+);
 
-export class GetDrawingOverlaysError implements Action {
-  readonly type = DrawingsActionTypes.GetDrawingOverlaysError;
-  constructor(public error) {}
-}
+export const GetDrawingOverlaysError = createAction('[Drawings] Get Drawing Overlays Error', props<{ error }>());
 
-export class DeleteDrawingOverlay implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawingOverlay;
-  constructor(public drawingOverlayId: string) {}
-}
-export class DeleteDrawingOverlaySuccess implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawingOverlaySuccess;
-  constructor(public drawingOverlayId: string) {}
-}
+export const DeleteDrawingOverlay = createAction(
+  '[Drawings] Delete Drawing Overlay',
+  props<{ drawingOverlayId: string }>()
+);
 
-export class DeleteDrawingOverlayError implements Action {
-  readonly type = DrawingsActionTypes.DeleteDrawingOverlayError;
-  constructor(public error) {}
-}
+export const DeleteDrawingOverlaySuccess = createAction(
+  '[Drawings] Delete Drawing Overlay Success',
+  props<{ drawingOverlayId: string }>()
+);
 
-export type DrawingsAction =
-  | EffectsInit
-  | LoadDrawings
-  | DrawingsLoaded
-  | DrawingsLoadError
-  | BeginConversion
-  | BeginConversionError
-  | SaveDocumentToConvert
-  | SaveDocumentToConvertError
-  | ConvertDrawingError
-  | ConvertDrawingSuccess
-  | DrawingCreated
-  | SelectDrawing
-  | ClearSelectedDrawing
-  | ClearDrawings
-  | DeleteDrawing
-  | DeleteDrawingSuccess
-  | DeleteDrawings
-  | DeleteDrawingsSuccess
-  | DeleteDrawingsError
-  | NextDrawing
-  | NextDrawingSuccess
-  | PreviousDrawing
-  | PreviousDrawingSuccess
-  | SelectPreviouslySelectedDrawing
-  | SelectNextSelectedDrawing
-  | CreateDrawingVersion
-  | CreateDrawingVersionSuccess
-  | CreateDrawingVersionError
-  | EditDrawingName
-  | EditDrawingNameSuccess
-  | EditDrawingNameError
-  | EditDrawingVersionText
-  | EditDrawingVersionTextSuccess
-  | EditDrawingVersionTextError
-  | EditDrawingStatus
-  | EditDrawingStatusSuccess
-  | EditDrawingStatusError
-  | EditDrawingOrder
-  | EditDrawingOrderSuccess
-  | EditDrawingOrderError
-  | EditDrawingScale
-  | EditDrawingScaleSuccess
-  | EditDrawingScaleError
-  | EditDrawingRotation
-  | EditDrawingRotationSuccess
-  | EditDrawingRotationError
-  | EditMultipleDrawingsScale
-  | EditMultipleDrawingsScaleSuccess
-  | EditMultipleDrawingsScaleError
-  | SetCurrentDrawingsSelection
-  | GetDrawingsWithAnnotations
-  | GetDrawingsWithAnnotationsSuccess
-  | GetDrawingsWithAnnotationsError
-  | SetDrawingHasAnnotations
-  | SetDrawingHasNoAnnotations
-  | SaveCalibratedDrawingScale
-  | CalibratedScaleSaved
-  | SaveCalibratedDrawingScaleError
-  | SelectDrawingIds
-  | ClearSelectedDrawingIds
-  | SaveLegend
-  | SaveLegendSuccess
-  | SaveLegendError
-  | RefreshDrawings
-  | LowPriorityRefreshDrawings
-  | RefreshDrawingsSuccess
-  | SortDrawings
-  | RestoreDrawing
-  | RestoreDrawingSuccess
-  | RestoreDrawingError
-  | SetDrawingsListFilterText
-  | SaveDrawingOverlay
-  | SaveDrawingOverlaySuccess
-  | SaveDrawingOverlayError
-  | ReplaceDrawingOverlay
-  | ReplaceDrawingOverlaySuccess
-  | ReplaceDrawingOverlayError
-  | UpdateDrawingOverlay
-  | UpdateDrawingOverlaySuccess
-  | UpdateDrawingOverlayError
-  | SaveAndSwapDrawingOverlay
-  | SaveAndSwapDrawingOverlaySuccess
-  | SaveAndSwapDrawingOverlayError
-  | GetDrawingOverlays
-  | GetDrawingOverlaysSuccess
-  | GetDrawingOverlaysError
-  | DeleteDrawingOverlay
-  | DeleteDrawingOverlaySuccess
-  | DeleteDrawingOverlayError
-  | OrchestrateCopyAnnotationsToNewDrawing
-  | OrchestrateCopyAnnotationsToNewDrawingSuccess
-  | OrchestrateCopyAnnotationsToNewDrawingError;
-
-export const fromDrawingsActions = {
-  LoadDrawings,
-
-  ConvertDrawingError,
-  ConvertDrawingSuccess,
-
-  DrawingsLoaded,
-  DrawingsLoadError,
-
-  SelectDrawing,
-  SelectDrawingIds,
-  ClearSelectedDrawing,
-  ClearDrawings,
-
-  DeleteDrawing,
-  DeleteDrawingSuccess,
-
-  NextDrawing,
-  NextDrawingSuccess,
-  PreviousDrawing,
-  PreviousDrawingSuccess,
-  SelectPreviouslySelectedDrawing,
-  SelectNextSelectedDrawing,
-
-  EditDrawingName,
-  EditDrawingNameSuccess,
-  EditDrawingNameError,
-
-  CreateDrawingVersion,
-  CreateDrawingVersionSuccess,
-  CreateDrawingVersionError,
-
-  EditDrawingStatus,
-  EditDrawingStatusSuccess,
-  EditDrawingStatusError,
-
-  EditDrawingOrder,
-  EditDrawingOrderSuccess,
-  EditDrawingOrderError,
-
-  EditDrawingRotation,
-  EditDrawingRotationSuccess,
-  EditDrawingRotationError,
-
-  EditDrawingScale,
-  EditDrawingScaleError,
-  EditMultipleDrawingsScale,
-  EditMultipleDrawingsScaleSuccess,
-  EditMultipleDrawingsScaleError,
-  SaveCalibratedDrawingScale,
-  CalibratedScaleSaved,
-  SaveCalibratedDrawingScaleError,
-
-  SetCurrentDrawingsSelection,
-
-  RefreshDrawings,
-  LowPriorityRefreshDrawings,
-  RefreshDrawingsSuccess,
-  SortDrawings,
-
-  SetDrawingsListFilterText,
-};
+export const DeleteDrawingOverlayError = createAction(
+  '[Drawings] Delete Drawing Overlay Error',
+  props<{ error: any }>()
+);

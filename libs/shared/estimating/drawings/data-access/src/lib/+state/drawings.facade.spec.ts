@@ -284,9 +284,9 @@ describe('DrawingsFacade', () => {
 
       subject.loadAll(estimateId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LoadDrawings({ estimateId }));
       expect(mockStore.dispatch).not.toHaveBeenCalledWith(
-        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+        SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } })
       );
     });
 
@@ -306,9 +306,9 @@ describe('DrawingsFacade', () => {
       subject.loadAll(estimateId);
 
       expect(mockStore.dispatch).toHaveBeenCalledTimes(2);
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new LoadDrawings(estimateId));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(LoadDrawings({ estimateId }));
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all })
+        SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } })
       );
     });
   });
@@ -321,7 +321,7 @@ describe('DrawingsFacade', () => {
 
       subject.refreshDrawings('estimate-id-test');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new RefreshDrawings('estimate-id-test'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(RefreshDrawings({ estimateId: 'estimate-id-test' }));
     });
   });
 
@@ -372,7 +372,9 @@ describe('DrawingsFacade', () => {
       };
       subject.saveDocumentToConvert('file-name', documentToConvert);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveDocumentToConvert('file-name', documentToConvert));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        SaveDocumentToConvert({ fileName: 'file-name', documentToConvert })
+      );
     });
   });
 
@@ -384,7 +386,7 @@ describe('DrawingsFacade', () => {
 
       subject.deleteDrawing('drawing-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawing('drawing-id'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(DeleteDrawing({ drawingId: 'drawing-id' }));
     });
   });
 
@@ -396,7 +398,7 @@ describe('DrawingsFacade', () => {
 
       subject.deleteDrawings(['drawing-id']);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawings(['drawing-id']));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(DeleteDrawings({ drawingIds: ['drawing-id'] }));
     });
   });
 
@@ -408,7 +410,7 @@ describe('DrawingsFacade', () => {
 
       subject.nextDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new NextDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(NextDrawing());
     });
   });
 
@@ -420,7 +422,7 @@ describe('DrawingsFacade', () => {
 
       subject.previousDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new PreviousDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(PreviousDrawing());
     });
   });
 
@@ -432,7 +434,7 @@ describe('DrawingsFacade', () => {
 
       subject.selectPreviouslySelectedDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectPreviouslySelectedDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(SelectPreviouslySelectedDrawing());
     });
   });
 
@@ -444,7 +446,7 @@ describe('DrawingsFacade', () => {
 
       subject.selectNextSelectedDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectNextSelectedDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(SelectNextSelectedDrawing());
     });
   });
 
@@ -454,9 +456,11 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.editDrawingName('drawing-id', 'new name', 'old name');
+      subject.editDrawingName('drawing-id', 'name', 'old name');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingName('drawing-id', 'new name', 'old name'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        EditDrawingName({ drawingId: 'drawing-id', newName: 'name', oldName: 'old name' })
+      );
     });
   });
 
@@ -466,10 +470,14 @@ describe('DrawingsFacade', () => {
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.editDrawingVersionText('drawing-id', 'new versionText', 'old versionText');
+      subject.editDrawingVersionText('drawing-id', 'versionText', 'old versionText');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new EditDrawingVersionText('drawing-id', 'new versionText', 'old versionText')
+        EditDrawingVersionText({
+          drawingId: 'drawing-id',
+          newVersionText: 'versionText',
+          oldVersionText: 'old versionText',
+        })
       );
     });
   });
@@ -482,7 +490,7 @@ describe('DrawingsFacade', () => {
 
       subject.editDrawingOrder('drawing-id', 2, 1);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingOrder('drawing-id', 2, 1));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(EditDrawingOrder({ id: 'drawing-id', newValue: 2, oldValue: 1 }));
     });
   });
 
@@ -494,7 +502,7 @@ describe('DrawingsFacade', () => {
 
       subject.selectDrawing('abc123');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawing('abc123'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(SelectDrawing({ drawingId: 'abc123' }));
     });
   });
 
@@ -506,7 +514,7 @@ describe('DrawingsFacade', () => {
 
       subject.clearSelectedDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new ClearSelectedDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(ClearSelectedDrawing());
     });
   });
 
@@ -519,7 +527,7 @@ describe('DrawingsFacade', () => {
       subject.editDrawingRotation('drawing-id', 'new-rotation', 'old-rotation');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new EditDrawingRotation('drawing-id', 'new-rotation', 'old-rotation')
+        EditDrawingRotation({ drawingId: 'drawing-id', newRotation: 'new-rotation', oldRotation: 'old-rotation' })
       );
     });
   });
@@ -533,7 +541,7 @@ describe('DrawingsFacade', () => {
       subject.editDrawingScale('drawing-id', <Scale>{ id: 'new-scale' }, 'old-scale');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new EditDrawingScale('drawing-id', <Scale>{ id: 'new-scale' }, 'old-scale')
+        EditDrawingScale({ drawingId: 'drawing-id', newScale: <Scale>{ id: 'new-scale' }, oldScaleId: 'old-scale' })
       );
     });
   });
@@ -547,7 +555,7 @@ describe('DrawingsFacade', () => {
       subject.editMultipleDrawingsScale(['d-1', 'd-2'], <Scale>{ id: 'new-scale' });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new EditMultipleDrawingsScale(['d-1', 'd-2'], <Scale>{ id: 'new-scale' })
+        EditMultipleDrawingsScale({ drawingIds: ['d-1', 'd-2'], newScale: <Scale>{ id: 'new-scale' } })
       );
     });
   });
@@ -561,7 +569,11 @@ describe('DrawingsFacade', () => {
       subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new OrchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+        OrchestrateCopyAnnotationsToNewDrawing({
+          originalDrawingId: 'drawing1',
+          revisedDrawingId: 'drawing2',
+          matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        })
       );
     });
   });
@@ -574,7 +586,9 @@ describe('DrawingsFacade', () => {
 
       subject.editDrawingStatus('drawing-id', 1, 2);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new EditDrawingStatus('drawing-id', 1, 2));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        EditDrawingStatus({ drawingId: 'drawing-id', newStatus: 1, oldStatus: 2 })
+      );
     });
   });
 
@@ -587,7 +601,11 @@ describe('DrawingsFacade', () => {
       subject.createDrawingVersion('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new CreateDrawingVersion('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+        CreateDrawingVersion({
+          originalDrawingId: 'orig_1234',
+          revisedDrawingId: 'rev_5647',
+          revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        })
       );
     });
   });
@@ -600,7 +618,9 @@ describe('DrawingsFacade', () => {
 
       subject.saveCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveCalibratedDrawingScale(<Scale>{ id: 'scale-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        SaveCalibratedDrawingScale({ calibratedScale: <Scale>{ id: 'scale-id' } })
+      );
     });
   });
 
@@ -612,7 +632,9 @@ describe('DrawingsFacade', () => {
 
       subject.saveLegend('drawing-id', { active: true } as Legend);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveLegend('drawing-id', { active: true } as Legend));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        SaveLegend({ drawingId: 'drawing-id', legend: { active: true } as Legend })
+      );
     });
   });
 
@@ -720,7 +742,9 @@ describe('DrawingsFacade', () => {
 
       subject.setSelectedDrawingIds(['drawing-id-1', 'drawing-id-2']);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SelectDrawingIds(['drawing-id-1', 'drawing-id-2']));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        SelectDrawingIds({ drawingIds: ['drawing-id-1', 'drawing-id-2'] })
+      );
     });
 
     describe('clearSelectedDrawingIds', () => {
@@ -731,12 +755,12 @@ describe('DrawingsFacade', () => {
 
         subject.clearSelectedDrawingIds();
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(new ClearSelectedDrawingIds());
+        expect(mockStore.dispatch).toHaveBeenCalledWith(ClearSelectedDrawingIds());
       });
     });
 
     it('should provide all drawing Ids', () => {
-      const drawingIds: string[] = new Array<string>();
+      const drawingIds: string[] = Array<string>();
       drawingIds.push('drawing-id-1');
 
       const store = TestBed.inject(MockStore);
@@ -756,7 +780,7 @@ describe('DrawingsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       subject.getDrawingsWithAnnotations('estimateId');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new GetDrawingsWithAnnotations('estimateId'));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GetDrawingsWithAnnotations({ estimateId: 'estimateId' }));
     });
   });
 
@@ -768,7 +792,7 @@ describe('DrawingsFacade', () => {
 
       subject.restoreDrawing('drawing-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new RestoreDrawing('drawing-id'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(RestoreDrawing({ drawingId: 'drawing-id' }));
     });
   });
 
@@ -778,7 +802,7 @@ describe('DrawingsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       subject.sortDrawings('scale', 'asc');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(new SortDrawings('scale', 'asc'));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(SortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
     });
   });
 
@@ -790,7 +814,7 @@ describe('DrawingsFacade', () => {
 
       subject.setDrawingsListFilterText('text');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SetDrawingsListFilterText('text'));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(SetDrawingsListFilterText({ text: 'text' }));
     });
   });
 
@@ -803,7 +827,9 @@ describe('DrawingsFacade', () => {
 
       subject.saveDrawingOverlay(mockOverlay, false);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new SaveDrawingOverlay({ name: 'Test ' } as DrawingOverlay));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        SaveDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+      );
     });
 
     it('should dispatch a SaveAndSwapDrawingOverlay action if onCopyAnnotations is true', () => {
@@ -815,7 +841,7 @@ describe('DrawingsFacade', () => {
       subject.saveDrawingOverlay(mockOverlay, true);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SaveAndSwapDrawingOverlay({ name: 'Test ' } as DrawingOverlay)
+        SaveAndSwapDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
       );
     });
   });
@@ -829,7 +855,9 @@ describe('DrawingsFacade', () => {
 
       subject.replaceDrawingOverlay(mockOverlay);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new ReplaceDrawingOverlay({ name: 'Test ' } as DrawingOverlay));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        ReplaceDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+      );
     });
   });
 
@@ -842,7 +870,9 @@ describe('DrawingsFacade', () => {
 
       subject.updateDrawingOverlay(mockOverlay);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new UpdateDrawingOverlay({ name: 'Test ' } as DrawingOverlay));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        UpdateDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+      );
     });
   });
 
@@ -851,11 +881,11 @@ describe('DrawingsFacade', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      const mockid = 'test-id';
+      const estimateId = 'test-id';
 
-      subject.getDrawingOverlays(mockid);
+      subject.getDrawingOverlays(estimateId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new GetDrawingOverlays(mockid));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(GetDrawingOverlays({ estimateId }));
     });
   });
 
@@ -864,11 +894,11 @@ describe('DrawingsFacade', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      const mockid = 'test-id';
+      const drawingOverlayId = 'test-id';
 
-      subject.deleteDrawingOverlay(mockid);
+      subject.deleteDrawingOverlay(drawingOverlayId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new DeleteDrawingOverlay(mockid));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(DeleteDrawingOverlay({ drawingOverlayId }));
     });
   });
 
@@ -881,7 +911,7 @@ describe('DrawingsFacade', () => {
       subject.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged })
+        SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
       );
     });
   });
