@@ -27,17 +27,17 @@ describe('HangersConfigService', () => {
   }));
 
   describe('getEstimate', () => {
-    it('should return null', () => {
+    it('should return null', async () => {
       const subject = TestBed.inject(ClientController);
-      const res = subject.getTransferStatus();
+      const res = await subject.getTransferStatus();
       expect(res).toEqual(null);
     });
   });
 
   describe('getSessionid', () => {
-    it('should return null', () => {
+    it('should return null', async () => {
       const subject = TestBed.inject(ClientController);
-      const res = subject.getSessionId();
+      const res = await subject.getSessionId();
       expect(res).toEqual(null);
     });
   });
@@ -55,12 +55,12 @@ describe('HangersConfigService', () => {
   });
 
   describe('applyModel', () => {
-    it('should send Request', () => {
+    it('should send Request', async () => {
       const subject = TestBed.inject(ClientController);
       const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-      const spyMessageService = spyOn(messageService, 'sendRequest');
+      const spyMessageService = spyOn(messageService, 'sendRequestAsync');
 
-      subject.applyModel();
+      await subject.applyModel();
 
       expect(spyMessageService).toHaveBeenCalledTimes(1);
     });

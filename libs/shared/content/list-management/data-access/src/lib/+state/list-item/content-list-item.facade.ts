@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
-import { Store } from '@ngrx/store';
-import * as ListItemActions from './content-list-item.actions';
 import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
-import { getIsAddItemSpinnerVisible } from './content-list-item.selectors';
+import * as ListItemActions from './content-list-item.actions';
+import { getCustomData, getIsAddItemSpinnerVisible } from './content-list-item.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListItemFacade {
@@ -69,5 +69,5 @@ export class ContentListItemFacade {
     this.store.dispatch(ListItemActions.loadItems({ listId }));
   }
 
-  constructor(private actions$: Actions, private store: Store) {}
+  constructor(private actions$: Actions, private store: Store) { }
 }

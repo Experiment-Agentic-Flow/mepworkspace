@@ -24,8 +24,13 @@ describe('DrawingsLinkedGridColumnDefinition', () => {
     const cases = [
       {
         propertyName: 'linkedNames',
-        expected: { dataField: 'drawingNamesTooltip', width: '100%' },
+        expected: { dataField: 'drawingNamesTooltip', width: '85%' },
       },
+      {
+        propertyName: 'unlink',
+        expected: { dataField: 'showUnlinkButton', width: '15%' },
+      },
+
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {

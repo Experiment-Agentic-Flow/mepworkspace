@@ -10,6 +10,7 @@ import {
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
+import { Subject, switchMap, take, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'import-systems',
@@ -20,7 +21,7 @@ export class ImportSystemsComponent implements OnInit {
   @Output() close = new EventEmitter();
 
   //#region Public members
-  
+
   public componentTitle = GlobalConstants.ImportSystemTitle;
   public alertMessage = GlobalConstants.CheckSystemName;
   public alertType = AlertType.WarningError;
@@ -46,6 +47,7 @@ export class ImportSystemsComponent implements OnInit {
   private duplicateDialogWidth = 780;
   private nonDuplicateDialogHeight = 560;
   private nonDuplicateDialogWidth = 350;
+  private readonly closed$ = new Subject<void>();
 
   //#endregion
 
@@ -57,38 +59,59 @@ export class ImportSystemsComponent implements OnInit {
 
   //#region Public methods
 
+  public ngOnDestroy(): void {
+    this.closed$.next();
+    this.closed$.complete();
+  }
+
   /**
    * Angular lifecycle method that is called after the component is initialized.
    * This method is used for initialization logic.
    */
   public ngOnInit(): void {
     this.filePath = this.facade.getLocalStorageForImportSystemsFile();
-    this.systemsList = this.facade.getAllImportSystems(this.filePath);
-    this.configurationSystems = this.facade.getSystemsFromConfiguration();
+    this.facade
+      .getAllImportSystems(this.filePath)
+      .pipe(
+        takeUntil(this.closed$),
+        switchMap((response) => {
+          this.systemsList = response;
+          return this.facade.getSystemsFromConfiguration();
+        }),
+        takeUntil(this.closed$)
+      )
+      .subscribe((response) => {
+        this.configurationSystems = response;
+        //Initialize the systems dictionaries and errors
+        this.systemsList.forEach((system) => {
+          this.systemsDictionary[system] = '';
+          this.systemsErrors[system] = '';
+        });
+        this.systemsList
+          .filter((system) =>
+            this.configurationSystems ? this.configurationSystems.map((s) => s).includes(system) : false
+          )
+          .forEach((system) => {
+            this.duplicateSystemsDictionary[system] = '';
+          });
 
-    //Initialize the systems dictionaries and errors
-    this.systemsList.forEach((system) => {
-      this.systemsDictionary[system] = '';
-      this.systemsErrors[system] = '';
-    });
-    this.systemsList
-      .filter((system) => this.configurationSystems.map((s) => s).includes(system))
-      .forEach((system) => {
-        this.duplicateSystemsDictionary[system] = '';
+        this.areDuplicates = this.keys(this.duplicateSystemsDictionary).length > 0;
+        this.showAlert = this.areDuplicates;
+
+        //Resize window depending on if existing duplicate systems
+        if (this.areDuplicates) {
+          this.facade.windowResize(this.duplicateDialogHeight, this.duplicateDialogWidth);
+        } else {
+          this.facade.windowResize(this.nonDuplicateDialogHeight, this.nonDuplicateDialogWidth);
+        }
+
+        //Enable Import button if no duplicate systems
+        this.inputCompleted = !this.areDuplicates;
       });
+  }
 
-    this.areDuplicates = this.keys(this.duplicateSystemsDictionary).length > 0;
-    this.showAlert = this.areDuplicates;
-
-    //Resize window depending on if existing duplicate systems
-    if (this.areDuplicates) {
-      this.facade.windowResize(this.duplicateDialogHeight, this.duplicateDialogWidth);
-    } else {
-      this.facade.windowResize(this.nonDuplicateDialogHeight, this.nonDuplicateDialogWidth);
-    }
-
-    //Enable Import button if no duplicate systems
-    this.inputCompleted = !this.areDuplicates;
+  public setConfigurationSystems(value: string[]): void {
+    this.configurationSystems = value;
   }
 
   /**
@@ -239,17 +262,22 @@ export class ImportSystemsComponent implements OnInit {
    */
   private importSystemsLogic(): void {
     //Import the systems to the configuration
-    const result = this.facade.importSystemsLogic(this.systemsDictionary, this.filePath);
-
-    if (result === SystemManagerExportReturnCodes.ImportSuccess) {
-      //If the import is successful, close the window
-      localStorage.removeItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS);
-      localStorage.setItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS, 'true');
-      this.closeWindow();
-    } else {
-      //If the import fails, show an error message
-      this.showFailImportAlert();
-    }
+    let result;
+    this.facade
+      .importSystemsLogic(this.systemsDictionary, this.filePath)
+      .pipe(take(1))
+      .subscribe((response) => {
+        result = response;
+        if (result === SystemManagerExportReturnCodes.ImportSuccess) {
+          //If the import is successful, close the window
+          localStorage.removeItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS);
+          localStorage.setItem(GlobalConstants.IMPORT_SYSTEMS_SUCCESS, 'true');
+          this.closeWindow();
+        } else {
+          //If the import fails, show an error message
+          this.showFailImportAlert();
+        }
+      });
   }
 
   //#endregion
