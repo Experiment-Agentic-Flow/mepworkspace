@@ -162,7 +162,10 @@ export const createDrawingVersion = createAction(
   props<{ originalDrawingId: string; revisedDrawingId: string; revisedDrawingMatrix: TransformMatrix }>()
 );
 
-export const createDrawingVersionSuccess = createAction('[Drawings] Create Drawing Version Success');
+export const createDrawingVersionSuccess = createAction(
+  '[Drawings] Create Drawing Version Success',
+  props<{ activeVersionId: string; inactiveVersionId: string }>()
+);
 
 export const createDrawingVersionError = createAction('[Drawings] Create Drawing Version Error');
 

@@ -1067,7 +1067,10 @@ describe('Drawings Reducer', () => {
   describe('createDrawingVersionSuccess', () => {
     it('should set isDrawingSwapComplete to be true', () => {
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: false };
-      const action = createDrawingVersionSuccess();
+      const action = createDrawingVersionSuccess({
+        activeVersionId: 'a',
+        inactiveVersionId: 'b',
+      });
 
       const result: DrawingsState = drawingsReducer(state, action);
 
