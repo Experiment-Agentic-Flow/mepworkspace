@@ -26,8 +26,7 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
-  currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
-  activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+  currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;  
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

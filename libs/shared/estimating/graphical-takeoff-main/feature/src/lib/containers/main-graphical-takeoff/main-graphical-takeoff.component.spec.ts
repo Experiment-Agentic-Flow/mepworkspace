@@ -106,6 +106,7 @@ import { AutoCountContainerComponent } from '@hcworkspace/shared/estimating/auto
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 
 jest.mock('lodash/cloneDeep', () => {
@@ -144,6 +145,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let annotationLayersApi: AnnotationLayersApi;
   let estimatesApi: EstimatesApi;
   let authenticateApi: AuthenticateApi;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
     licenseApi = MockService(LicenseApi, {
@@ -171,6 +173,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     authenticateApi = MockService(AuthenticateApi, {
       userId$: EMPTY,
       userName$: EMPTY,
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      activeDrawingScale$: EMPTY,
     });
 
     annotationSerializer = MockService(AnnotationSerializer);
@@ -225,7 +231,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     } as Drawing;
 
     stateService =  {
-      activeDrawingScale$: EMPTY,
       currentDrawingScale$: EMPTY,
       currentAdderOrElevationValue$: of(null),
       selectDrawing(drawingId: string) {},
@@ -450,7 +455,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
-
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     }).compileComponents();
   });
@@ -1104,7 +1109,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
-      stateService.activeDrawingScale$ = of(null);
+      drawingsApi.activeDrawingScale$ = of(null);
 
       createComponent();
 
@@ -1653,7 +1658,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call cancelMerge when the activeDrawingScale emits', () => {
-      stateService.activeDrawingScale$ = of(undefined);
+      drawingsApi.activeDrawingScale$ = of(undefined);
 
       createComponent();
       jest.spyOn(component, 'cancelMerge');
@@ -1664,7 +1669,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call cancelSplit when the activeDrawingScale emits', () => {
-      stateService.activeDrawingScale$ = of(undefined);
+      drawingsApi.activeDrawingScale$ = of(undefined);
 
       createComponent();
       jest.spyOn(component, 'cancelSplit');
