@@ -1,12 +1,10 @@
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
+  //Unable to remove as differrent implementations in the different applications
   abstract canvasSettings$: Observable<CanvasSettings>;
 
   abstract canDeleteLinkedAnnotations();

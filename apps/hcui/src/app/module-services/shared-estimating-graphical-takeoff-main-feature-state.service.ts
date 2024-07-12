@@ -19,7 +19,6 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   );
 
   constructor(
-    private autocountFacade: AutocountFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService  ) {
     super();
   }
