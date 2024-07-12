@@ -16,6 +16,7 @@ import { Observable, Subject, of, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
@@ -97,7 +98,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   restoreAnnotationGroupInCanvas$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas),
+        ofType(
+          SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas,
+          SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas
+        ),
         withLatestFrom(this.annotationsFacade.annotationGroups$),
         map(([action, annotationGroups]) => {
           const group = annotationGroups.find((group) => group.id === action.groupId);
@@ -297,7 +301,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         }
       });
   }
-  
+
   private drawResultsToReviewOnDrawing() {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
