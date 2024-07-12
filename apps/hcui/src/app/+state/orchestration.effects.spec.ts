@@ -424,7 +424,7 @@ describe('Orchestration effects', () => {
 
     const effect = TestBed.inject(OrchestrationEffects);
 
-    expect(effect.clearDrawings$).toBeObservable(hot('a', { a: DrawingsActions.ClearDrawings() }));
+    expect(effect.clearDrawings$).toBeObservable(hot('a', { a: DrawingsActions.clearDrawings() }));
   });
 
   it(`should dispatch ${LayersActions.initializeEstimateTree},

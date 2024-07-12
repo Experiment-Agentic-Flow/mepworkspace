@@ -5,9 +5,9 @@ import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   DrawingsFacade,
-  GetDrawingsWithAnnotations,
-  SetDrawingHasAnnotations,
-  SetDrawingHasNoAnnotations,
+  getDrawingsWithAnnotations,
+  setDrawingHasAnnotations,
+  setDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
@@ -329,7 +329,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         } else {
           this.isDrawingEmpty().subscribe((isEmpty) => {
             if (!isEmpty) {
-              this.store.dispatch(SetDrawingHasAnnotations({ drawingId: saved.drawingId }));
+              this.store.dispatch(setDrawingHasAnnotations({ drawingId: saved.drawingId }));
             }
           });
         }
@@ -350,7 +350,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         } else {
           this.isDrawingEmpty().subscribe((isEmpty) => {
             if (isEmpty) {
-              this.store.dispatch(SetDrawingHasNoAnnotations({ drawingId: deleted.drawingId }));
+              this.store.dispatch(setDrawingHasNoAnnotations({ drawingId: deleted.drawingId }));
             }
           });
         }
@@ -371,7 +371,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
       const estimateId = drawings[0]?.estimateId;
       if (estimateId) {
-        this.store.dispatch(GetDrawingsWithAnnotations({ estimateId }));
+        this.store.dispatch(getDrawingsWithAnnotations({ estimateId }));
       }
     });
   }

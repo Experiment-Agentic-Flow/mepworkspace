@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { deleteDrawingsSuccess, deleteDrawingSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { createAction, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -293,7 +293,7 @@ describe('NotificationEffects', () => {
 
   describe('sendDrawingDeleted$', () => {
     it('should send setDrawingDeleted message', () => {
-      actions$ = hot('-a-|', { a: DeleteDrawingSuccess({ drawingId: 'test-drawing-id' }) });
+      actions$ = hot('-a-|', { a: deleteDrawingSuccess({ drawingId: 'test-drawing-id' }) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.sendDrawingDeleted$).toBeObservable(
@@ -311,7 +311,7 @@ describe('NotificationEffects', () => {
     it('should send multiple setDrawingDeleted messages', () => {
       const drawingIds = ['drawing-Id-1', 'drawing-Id-2', 'drawing-Id-3'];
 
-      actions$ = hot('-a-----|', { a: DeleteDrawingsSuccess({ drawingIds }) });
+      actions$ = hot('-a-----|', { a: deleteDrawingsSuccess({ drawingIds }) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.sendDrawingsDeleted$).toBeObservable(

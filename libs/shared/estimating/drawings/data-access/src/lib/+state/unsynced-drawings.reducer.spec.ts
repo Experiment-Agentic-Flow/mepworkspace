@@ -1,5 +1,5 @@
 import { DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
-import { SetCurrentDrawingsSelection } from './drawings.actions';
+import { setCurrentDrawingsSelection } from './drawings.actions';
 import {
   UnSyncedDrawingsState,
   initialUnSyncedDrawingsState,
@@ -15,12 +15,12 @@ describe('UnSyncedDrawingsReducer', () => {
     expect(result).toBe(initialUnSyncedDrawingsState);
   });
 
-  describe('SetCurrentDrawingsSelection', () => {
+  describe('setCurrentDrawingsSelection', () => {
     it('should set selected value of connect folder', () => {
       const state: UnSyncedDrawingsState = {
         currentDrawingsSelection: { type: DrawingsSelectionOptions.folder, id: 'abc', name: 'abc' },
       };
-      const action = SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } });
+      const action = setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } });
       const result: UnSyncedDrawingsState = unSyncedDrawingsReducer(state, action);
 
       expect(result.currentDrawingsSelection).toEqual({ type: DrawingsSelectionOptions.all });
@@ -31,7 +31,7 @@ describe('UnSyncedDrawingsReducer', () => {
       const state: UnSyncedDrawingsState = {
         currentDrawingsSelection: folderValue,
       };
-      const action = SetCurrentDrawingsSelection({ currentDrawingsSelection: folderValue });
+      const action = setCurrentDrawingsSelection({ currentDrawingsSelection: folderValue });
       const result: UnSyncedDrawingsState = unSyncedDrawingsReducer(state, action);
 
       expect(result.currentDrawingsSelection).toEqual(folderValue);

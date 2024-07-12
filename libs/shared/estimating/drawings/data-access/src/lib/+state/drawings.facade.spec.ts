@@ -15,41 +15,41 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
-  ClearSelectedDrawing,
-  ClearSelectedDrawingIds,
-  CreateDrawingVersion,
-  DeleteDrawing,
-  DeleteDrawingOverlay,
-  DeleteDrawings,
-  EditDrawingName,
-  EditDrawingOrder,
-  EditDrawingRotation,
-  EditDrawingScale,
-  EditDrawingStatus,
-  EditDrawingVersionText,
-  EditMultipleDrawingsScale,
-  GetDrawingOverlays,
-  GetDrawingsWithAnnotations,
-  LoadDrawings,
-  NextDrawing,
-  OrchestrateCopyAnnotationsToNewDrawing,
-  PreviousDrawing,
-  RefreshDrawings,
-  ReplaceDrawingOverlay,
-  RestoreDrawing,
-  SaveAndSwapDrawingOverlay,
-  SaveCalibratedDrawingScale,
-  SaveDocumentToConvert,
-  SaveDrawingOverlay,
-  SaveLegend,
-  SelectDrawing,
-  SelectDrawingIds,
-  SelectNextSelectedDrawing,
-  SelectPreviouslySelectedDrawing,
-  SetCurrentDrawingsSelection,
-  SetDrawingsListFilterText,
-  SortDrawings,
-  UpdateDrawingOverlay,
+  clearSelectedDrawing,
+  clearSelectedDrawingIds,
+  createDrawingVersion,
+  deleteDrawing,
+  deleteDrawingOverlay,
+  deleteDrawings,
+  editDrawingName,
+  editDrawingOrder,
+  editDrawingRotation,
+  editDrawingScale,
+  editDrawingStatus,
+  editDrawingVersionText,
+  editMultipleDrawingsScale,
+  getDrawingOverlays,
+  getDrawingsWithAnnotations,
+  loadDrawings,
+  nextDrawing,
+  orchestrateCopyAnnotationsToNewDrawing,
+  previousDrawing,
+  refreshDrawings,
+  replaceDrawingOverlay,
+  restoreDrawing,
+  saveAndSwapDrawingOverlay,
+  saveCalibratedDrawingScale,
+  saveDocumentToConvert,
+  saveDrawingOverlay,
+  saveLegend,
+  selectDrawing,
+  selectDrawingIds,
+  selectNextSelectedDrawing,
+  selectPreviouslySelectedDrawing,
+  setCurrentDrawingsSelection,
+  setDrawingsListFilterText,
+  sortDrawings,
+  updateDrawingOverlay,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
@@ -284,13 +284,13 @@ describe('DrawingsFacade', () => {
 
       subject.loadAll(estimateId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(LoadDrawings({ estimateId }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(loadDrawings({ estimateId }));
       expect(mockStore.dispatch).not.toHaveBeenCalledWith(
-        SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } })
+        setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } })
       );
     });
 
-    it('should dispatch the SetCurrentDrawingsSelection action when the specified estimate id is different from the previous one', () => {
+    it('should dispatch the setCurrentDrawingsSelection action when the specified estimate id is different from the previous one', () => {
       const mockStore = TestBed.inject(MockStore);
       const previousEstimateId = 'previous-estimate-id';
       const estimateId = 'estimate-id';
@@ -306,9 +306,9 @@ describe('DrawingsFacade', () => {
       subject.loadAll(estimateId);
 
       expect(mockStore.dispatch).toHaveBeenCalledTimes(2);
-      expect(mockStore.dispatch).toHaveBeenCalledWith(LoadDrawings({ estimateId }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(loadDrawings({ estimateId }));
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } })
+        setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } })
       );
     });
   });
@@ -321,7 +321,7 @@ describe('DrawingsFacade', () => {
 
       subject.refreshDrawings('estimate-id-test');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(RefreshDrawings({ estimateId: 'estimate-id-test' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(refreshDrawings({ estimateId: 'estimate-id-test' }));
     });
   });
 
@@ -359,7 +359,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('saveDocumentToConvert', () => {
-    it('should dispatch SaveDocumentToConvert', () => {
+    it('should dispatch saveDocumentToConvert', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -373,85 +373,85 @@ describe('DrawingsFacade', () => {
       subject.saveDocumentToConvert('file-name', documentToConvert);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SaveDocumentToConvert({ fileName: 'file-name', documentToConvert })
+        saveDocumentToConvert({ fileName: 'file-name', documentToConvert })
       );
     });
   });
 
   describe('deleteDrawing', () => {
-    it('should dispatch a DeleteDrawing action', () => {
+    it('should dispatch a deleteDrawing action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.deleteDrawing('drawing-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(DeleteDrawing({ drawingId: 'drawing-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(deleteDrawing({ drawingId: 'drawing-id' }));
     });
   });
 
   describe('deleteDrawings', () => {
-    it('should dispatch a DeleteDrawings action', () => {
+    it('should dispatch a deleteDrawings action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.deleteDrawings(['drawing-id']);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(DeleteDrawings({ drawingIds: ['drawing-id'] }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(deleteDrawings({ drawingIds: ['drawing-id'] }));
     });
   });
 
-  describe('NextDrawing', () => {
-    it('should dispatch NextDrawing', () => {
+  describe('nextDrawing', () => {
+    it('should dispatch nextDrawing', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.nextDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(NextDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(nextDrawing());
     });
   });
 
-  describe('PreviousDrawing', () => {
-    it('should dispatch PreviousDrawing', () => {
+  describe('previousDrawing', () => {
+    it('should dispatch previousDrawing', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.previousDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(PreviousDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(previousDrawing());
     });
   });
 
-  describe('SelectPreviouslySelectedDrawing', () => {
-    it('should dispatch SelectPreviouslySelectedDrawing', () => {
+  describe('selectPreviouslySelectedDrawing', () => {
+    it('should dispatch selectPreviouslySelectedDrawing', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.selectPreviouslySelectedDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SelectPreviouslySelectedDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(selectPreviouslySelectedDrawing());
     });
   });
 
-  describe('SelectNextSelectedDrawing', () => {
-    it('should dispatch SelectNextSelectedDrawing', () => {
+  describe('selectNextSelectedDrawing', () => {
+    it('should dispatch selectNextSelectedDrawing', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.selectNextSelectedDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SelectNextSelectedDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(selectNextSelectedDrawing());
     });
   });
 
   describe('editDrawingName', () => {
-    it('should dispatch an EditDrawingName action', () => {
+    it('should dispatch an editDrawingName action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -459,13 +459,13 @@ describe('DrawingsFacade', () => {
       subject.editDrawingName('drawing-id', 'name', 'old name');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        EditDrawingName({ drawingId: 'drawing-id', newName: 'name', oldName: 'old name' })
+        editDrawingName({ drawingId: 'drawing-id', newName: 'name', oldName: 'old name' })
       );
     });
   });
 
   describe('editDrawingVersionText', () => {
-    it('should dispatch an EditDrawingVersionText action', () => {
+    it('should dispatch an editDrawingVersionText action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -473,7 +473,7 @@ describe('DrawingsFacade', () => {
       subject.editDrawingVersionText('drawing-id', 'versionText', 'old versionText');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        EditDrawingVersionText({
+        editDrawingVersionText({
           drawingId: 'drawing-id',
           newVersionText: 'versionText',
           oldVersionText: 'old versionText',
@@ -483,43 +483,43 @@ describe('DrawingsFacade', () => {
   });
 
   describe('editDrawingOrder', () => {
-    it('should dispatch an EditDrawingOrder action', () => {
+    it('should dispatch an editDrawingOrder action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.editDrawingOrder('drawing-id', 2, 1);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(EditDrawingOrder({ id: 'drawing-id', newValue: 2, oldValue: 1 }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(editDrawingOrder({ id: 'drawing-id', newValue: 2, oldValue: 1 }));
     });
   });
 
   describe('selectDrawing', () => {
-    it('should dispatch a SelectDrawing action', () => {
+    it('should dispatch a selectDrawing action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.selectDrawing('abc123');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SelectDrawing({ drawingId: 'abc123' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(selectDrawing({ drawingId: 'abc123' }));
     });
   });
 
   describe('clearSelectedDrawing', () => {
-    it('should dispatch a ClearSelectedDrawing action', () => {
+    it('should dispatch a clearSelectedDrawing action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.clearSelectedDrawing();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(ClearSelectedDrawing());
+      expect(mockStore.dispatch).toHaveBeenCalledWith(clearSelectedDrawing());
     });
   });
 
   describe('editDrawingRotation', () => {
-    it('should dispatch a EditDrawingRotation action', () => {
+    it('should dispatch a editDrawingRotation action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -527,13 +527,13 @@ describe('DrawingsFacade', () => {
       subject.editDrawingRotation('drawing-id', 'new-rotation', 'old-rotation');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        EditDrawingRotation({ drawingId: 'drawing-id', newRotation: 'new-rotation', oldRotation: 'old-rotation' })
+        editDrawingRotation({ drawingId: 'drawing-id', newRotation: 'new-rotation', oldRotation: 'old-rotation' })
       );
     });
   });
 
   describe('editDrawingScale', () => {
-    it('should dispatch a EditDrawingScale action', () => {
+    it('should dispatch a editDrawingScale action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -541,13 +541,13 @@ describe('DrawingsFacade', () => {
       subject.editDrawingScale('drawing-id', <Scale>{ id: 'new-scale' }, 'old-scale');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        EditDrawingScale({ drawingId: 'drawing-id', newScale: <Scale>{ id: 'new-scale' }, oldScaleId: 'old-scale' })
+        editDrawingScale({ drawingId: 'drawing-id', newScale: <Scale>{ id: 'new-scale' }, oldScaleId: 'old-scale' })
       );
     });
   });
 
   describe('editMultipleDrawingsScale', () => {
-    it('should dispatch a EditMultipleDrawingsScale action', () => {
+    it('should dispatch a editMultipleDrawingsScale action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -555,13 +555,13 @@ describe('DrawingsFacade', () => {
       subject.editMultipleDrawingsScale(['d-1', 'd-2'], <Scale>{ id: 'new-scale' });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        EditMultipleDrawingsScale({ drawingIds: ['d-1', 'd-2'], newScale: <Scale>{ id: 'new-scale' } })
+        editMultipleDrawingsScale({ drawingIds: ['d-1', 'd-2'], newScale: <Scale>{ id: 'new-scale' } })
       );
     });
   });
 
   describe('orchestrateCopyAnnotations', () => {
-    it('should dispatch a OrchestrateCopyAnnotationsToNewDrawing action', () => {
+    it('should dispatch a orchestrateCopyAnnotationsToNewDrawing action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -569,7 +569,7 @@ describe('DrawingsFacade', () => {
       subject.orchestrateCopyAnnotations('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        OrchestrateCopyAnnotationsToNewDrawing({
+        orchestrateCopyAnnotationsToNewDrawing({
           originalDrawingId: 'drawing1',
           revisedDrawingId: 'drawing2',
           matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
@@ -579,7 +579,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('editDrawingStatus', () => {
-    it('should dispatch a EditDrawingStatus action', () => {
+    it('should dispatch a editDrawingStatus action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -587,7 +587,7 @@ describe('DrawingsFacade', () => {
       subject.editDrawingStatus('drawing-id', 1, 2);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        EditDrawingStatus({ drawingId: 'drawing-id', newStatus: 1, oldStatus: 2 })
+        editDrawingStatus({ drawingId: 'drawing-id', newStatus: 1, oldStatus: 2 })
       );
     });
   });
@@ -601,7 +601,7 @@ describe('DrawingsFacade', () => {
       subject.createDrawingVersion('orig_1234', 'rev_5647', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        CreateDrawingVersion({
+        createDrawingVersion({
           originalDrawingId: 'orig_1234',
           revisedDrawingId: 'rev_5647',
           revisedDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
@@ -611,7 +611,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('saveCalibratedDrawingScale', () => {
-    it('should dispatch a SaveCalibratedDrawingScale action', () => {
+    it('should dispatch a saveCalibratedDrawingScale action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -619,13 +619,13 @@ describe('DrawingsFacade', () => {
       subject.saveCalibratedDrawingScale(<Scale>{ id: 'scale-id' });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SaveCalibratedDrawingScale({ calibratedScale: <Scale>{ id: 'scale-id' } })
+        saveCalibratedDrawingScale({ calibratedScale: <Scale>{ id: 'scale-id' } })
       );
     });
   });
 
   describe('saveLegend', () => {
-    it('should dispatch SaveLegend', () => {
+    it('should dispatch saveLegend', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -633,7 +633,7 @@ describe('DrawingsFacade', () => {
       subject.saveLegend('drawing-id', { active: true } as Legend);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SaveLegend({ drawingId: 'drawing-id', legend: { active: true } as Legend })
+        saveLegend({ drawingId: 'drawing-id', legend: { active: true } as Legend })
       );
     });
   });
@@ -743,7 +743,7 @@ describe('DrawingsFacade', () => {
       subject.setSelectedDrawingIds(['drawing-id-1', 'drawing-id-2']);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SelectDrawingIds({ drawingIds: ['drawing-id-1', 'drawing-id-2'] })
+        selectDrawingIds({ drawingIds: ['drawing-id-1', 'drawing-id-2'] })
       );
     });
 
@@ -755,7 +755,7 @@ describe('DrawingsFacade', () => {
 
         subject.clearSelectedDrawingIds();
 
-        expect(mockStore.dispatch).toHaveBeenCalledWith(ClearSelectedDrawingIds());
+        expect(mockStore.dispatch).toHaveBeenCalledWith(clearSelectedDrawingIds());
       });
     });
 
@@ -780,19 +780,19 @@ describe('DrawingsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       subject.getDrawingsWithAnnotations('estimateId');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(GetDrawingsWithAnnotations({ estimateId: 'estimateId' }));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(getDrawingsWithAnnotations({ estimateId: 'estimateId' }));
     });
   });
 
   describe('restoreDrawing', () => {
-    it('should dispatch RestoreDrawing', () => {
+    it('should dispatch restoreDrawing', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.restoreDrawing('drawing-id');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(RestoreDrawing({ drawingId: 'drawing-id' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(restoreDrawing({ drawingId: 'drawing-id' }));
     });
   });
 
@@ -802,24 +802,24 @@ describe('DrawingsFacade', () => {
       const dispatchSpy = spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(DrawingsFacade);
       subject.sortDrawings('scale', 'asc');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(SortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
+      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(sortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
     });
   });
 
   describe('setDrawingsListFilterText', () => {
-    it('should dispatch SetDrawingsListFilterText action', () => {
+    it('should dispatch setDrawingsListFilterText action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
       subject.setDrawingsListFilterText('text');
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SetDrawingsListFilterText({ text: 'text' }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(setDrawingsListFilterText({ text: 'text' }));
     });
   });
 
   describe('saveDrawingOverlay', () => {
-    it('should dispatch SaveDrawingOverlay action if onCopyAnnotations is false', () => {
+    it('should dispatch saveDrawingOverlay action if onCopyAnnotations is false', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -828,11 +828,11 @@ describe('DrawingsFacade', () => {
       subject.saveDrawingOverlay(mockOverlay, false);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SaveDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+        saveDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
       );
     });
 
-    it('should dispatch a SaveAndSwapDrawingOverlay action if onCopyAnnotations is true', () => {
+    it('should dispatch a saveAndSwapDrawingOverlay action if onCopyAnnotations is true', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -841,13 +841,13 @@ describe('DrawingsFacade', () => {
       subject.saveDrawingOverlay(mockOverlay, true);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SaveAndSwapDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+        saveAndSwapDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
       );
     });
   });
 
   describe('replaceDrawingOverlay', () => {
-    it('should dispatch a ReplaceDrawingOverlay action', () => {
+    it('should dispatch a replaceDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -856,13 +856,13 @@ describe('DrawingsFacade', () => {
       subject.replaceDrawingOverlay(mockOverlay);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        ReplaceDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+        replaceDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
       );
     });
   });
 
   describe('updateDrawingOverlay', () => {
-    it('should dispatch a UpdateDrawingOverlay action', () => {
+    it('should dispatch a updateDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -871,13 +871,13 @@ describe('DrawingsFacade', () => {
       subject.updateDrawingOverlay(mockOverlay);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        UpdateDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+        updateDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
       );
     });
   });
 
   describe('getDrawingOverlays', () => {
-    it('should dispatch GetDrawingOverlays action', () => {
+    it('should dispatch getDrawingOverlays action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -885,7 +885,7 @@ describe('DrawingsFacade', () => {
 
       subject.getDrawingOverlays(estimateId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(GetDrawingOverlays({ estimateId }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(getDrawingOverlays({ estimateId }));
     });
   });
 
@@ -898,7 +898,7 @@ describe('DrawingsFacade', () => {
 
       subject.deleteDrawingOverlay(drawingOverlayId);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(DeleteDrawingOverlay({ drawingOverlayId }));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(deleteDrawingOverlay({ drawingOverlayId }));
     });
   });
 
@@ -911,7 +911,7 @@ describe('DrawingsFacade', () => {
       subject.setCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged });
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        SetCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
+        setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
       );
     });
   });
