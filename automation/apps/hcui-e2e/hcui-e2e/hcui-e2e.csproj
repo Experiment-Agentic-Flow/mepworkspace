@@ -136,6 +136,9 @@
     <None Update="TestData\FavoritesLists\FavoritesLists.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\MySuppliers.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\SearchReplaceAssertion\SearchReplaceMultipleInstance.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
