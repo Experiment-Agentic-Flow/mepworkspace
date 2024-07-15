@@ -29,8 +29,8 @@ import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common
 export class JunctionBoxFamilyInformation implements OnInit {
   public alertType = AlertType.Warning;
   public warningMessage = '';
-  public title: string = '';
-  public image: string = '';
+  public title = '';
+  public image = '';
   public propertiesListItems: PropertiesListItemsVM[] = [];
   public isadditionalWireLengthVisible: boolean = true;
   public additionalWireLengthSpinButtons: boolean = true;
@@ -40,15 +40,15 @@ export class JunctionBoxFamilyInformation implements OnInit {
   public isSupportDisciplineVisible: boolean = false;
   public supportDisciplineLabel: string;
   public supportDiscipline: string;
-  public instanceDescriptionLabel: string = '';
-  public instanceDescription: string = '';
-  public typeDescriptionLabel: string = '';
-  public typeDescription: string = '';
+  public instanceDescriptionLabel = '';
+  public instanceDescription = '';
+  public typeDescriptionLabel = '';
+  public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
   public item: IFamilyInformationItem;
   private alertHeight = 885;
   private withoutAlertHeight = 815;
-  public isProjectDataBtnDisabled: boolean = false;
+  public isProjectDataBtnDisabled = false;
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
@@ -110,7 +110,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
       {
         label: GlobalConstants.ADDED_WIRE_LENGTH_LABEL,
         value: Number(this.item.addedWireLength),
-        isMetric: this.isMetric(),
+        isMetric: this.isMetric,
         height: '30',
         width: '122',
       },
@@ -252,7 +252,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
 
   //#endregion
 
-  private isMetric(): boolean {
+  private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
