@@ -5,7 +5,8 @@ import { VersionDrawingsLinkedGridConfig } from './configuration/version-drawing
 import { VersionDrawingsLinkedGridColumnDefinition } from './configuration/version-drawings-linked-grid-column-definition';
 import { LinkedDrawingsCellTemplateComponent } from './templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 import { VersionDrawingsLinkedGridExtensionMethods } from './configuration/version-drawings-linked-grid-extension-methods';
-import { CellHoverChangedEvent, FocusedRowChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-version-drawings-linked-grid',
@@ -25,7 +26,8 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
 
   constructor(
-    private gridConfig: VersionDrawingsLinkedGridConfig
+    private gridConfig: VersionDrawingsLinkedGridConfig,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
@@ -62,6 +64,7 @@ export class VersionDrawingsLinkedGridComponent implements OnInit, OnChanges {
     this.gridOptions.selection.showRowSelector = true;       
     this.gridOptions.selectedRowKeys = [];
     this.gridOptions.showColumnLines = false;
+    this.gridOptions.noDataText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.linkedDrawingsEmptyText');
     this.gridOptions.showColumnHeaders = false; // we draw our own header so the search panel can be between header and grid
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.items = []; 
