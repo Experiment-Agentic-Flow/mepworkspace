@@ -20,11 +20,13 @@ import {
   applyChangesForLineGraphics,
   applyDeleteServiceTypeChanges,
   applyCreateServiceTypeChanges,
+  convertKickHandAndMachineBendStringToSysqueSizeRangeVM,
+  convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction } from "./add-family-information-actions";
@@ -91,6 +93,14 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
     return convertSysqueSizeRangeVMToHandAndMachineBendString(data, offsetType);
+  }
+
+  public convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[] {
+    return convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data);
+  }
+
+  public convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM {
+    return convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data);
   }
 
   public convertFeetToMm(feet: number): number {
