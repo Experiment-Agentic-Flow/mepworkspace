@@ -100,15 +100,18 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   private testCalculationLabel = "";
 
   getFormulaForCalculator() {
-    const formulaForCalculator = new Formula();
-    formulaForCalculator.id = this.assembly.id;
-    formulaForCalculator.formulaDefinition = this.assembly.formulaDefinition;
-    formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assembly.formulaMetaData);
-    formulaForCalculator.unit = this.assembly.unit;
-    formulaForCalculator.variables = this.assembly.variables ? [...this.assembly.variables] : [];
-    
-    formulaForCalculator.name = this.testCalculationLabel;
-    return formulaForCalculator;
+    if (this.assembly){
+      const formulaForCalculator = new Formula();
+      formulaForCalculator.id = this.assembly.id;
+      formulaForCalculator.formulaDefinition = this.assembly.formulaDefinition;
+      formulaForCalculator.formulaMetaData = new FormulaMetaData(this.assembly.formulaMetaData);
+      formulaForCalculator.unit = this.assembly.unit;
+      formulaForCalculator.variables = this.assembly.variables ? [...this.assembly.variables] : [];
+      
+      formulaForCalculator.name = this.testCalculationLabel;
+      return formulaForCalculator;
+    }
+    return null;
   }
 
 
