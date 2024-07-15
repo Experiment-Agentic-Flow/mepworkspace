@@ -22,22 +22,22 @@ import { HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachi
 export class KickHandAndMachineBendFamilyInformation {
   public alertType = AlertType.Warning;
   public warningMessage = '';
-  public title: string = '';
-  public image: string = '';
+  public title = '';
+  public image = '';
   public propertiesListItems: PropertiesListItemsVM[] = [];
-  public areConnectorsVisible: boolean = false;
+  public areConnectorsVisible = false;
   public connectorsTitle: string;
   public connectorsItems: SysqueDropdownConnectorsVM[] = [];
-  public fileName: string = '';
-  public isSupportDisciplineVisible: boolean = false;
-  public instanceDescriptionLabel: string = '';
-  public instanceDescription: string = '';
-  public typeDescriptionLabel: string = '';
-  public typeDescription: string = '';
+  public fileName = '';
+  public isSupportDisciplineVisible = false;
+  public instanceDescriptionLabel = '';
+  public instanceDescription = '';
+  public typeDescriptionLabel = '';
+  public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
-  public tabImage: string = '';
-  public diagram: string = '';
+  public tabImage= '';
+  public diagram = '';
   public item: IFamilyInformationItem;
   private alertHeight = 815;
   private withoutAlertHeight = 765;
@@ -96,7 +96,7 @@ export class KickHandAndMachineBendFamilyInformation {
         isEditable: false
       }];
 
-    if (this.isElectricalTypeItems()) {
+    if (this.isElectricalTypeItems) {
       this.propertiesListItems.push(
         {
           label: GlobalConstants.MATERIAL_LABEL,
@@ -258,15 +258,15 @@ export class KickHandAndMachineBendFamilyInformation {
 
   //#endregion
 
-  private isElectricalTypeItems(): boolean {
+  private get isElectricalTypeItems(): boolean {
     return this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
   }
 
-  private isAddDefaultItem(): boolean {
+  private get isAddDefaultItem(): boolean {
     return this.item.itemType === GlobalConstants.ADD_DEFAULT_ITEM;
   }
 
-  private isMetric(): boolean {
+  private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
@@ -290,7 +290,7 @@ export class KickHandAndMachineBendFamilyInformation {
     item.width = data.Width;
     item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
-    if (this.isAddDefaultItem()) {
+    if (this.isAddDefaultItem) {
       item.isEquipment = data.IsEquipment;
       item.offsetType = data.OffsetType;
       item.fittingType = data.FittingType;
