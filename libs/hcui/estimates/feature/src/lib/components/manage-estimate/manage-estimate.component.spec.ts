@@ -408,48 +408,38 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Labor Units', () => {
-    it('should show Labor Units control for UK license and featureFlagMultipleLaborColumns is true', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(true);
-      licenseApi.getFeatureFlagStatus = () => of(true);
 
-      initComponent();
-      component.isPopUpVisible = true;
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      spyOn(component, 'setDefaultValues');
-      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
-      spyOn(component, 'setAllowedLaborUnits');
+    [{
+      isMultipleLabor: true,
+      isUkLicence: true
+    },
+    {
+      isMultipleLabor: false,
+      isUkLicence: false
+    },
+    ].forEach((testCase) =>
+      it(`should show Labor Units control when UK license is ${testCase.isUkLicence} and featureFlagMultipleLaborColumns is ${testCase.isMultipleLabor}`, () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isUkLicense$ = of(testCase.isUkLicence);
+        licenseApi.getFeatureFlagStatus = () => of(testCase.isMultipleLabor);
 
-      fixture.detectChanges();
+        initComponent();
+        component.isPopUpVisible = true;
+        component.estimateViewModel = {} as HcuiEstimateViewModel;
+        spyOn(component, 'setDefaultValues');
+        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        spyOn(component, 'setAllowedLaborUnits');
 
-      const compiled = fixture.debugElement.nativeElement;
-      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-      const content: any = popupInstance.instance.content();
-      const element = content.querySelector('#laborUnits');
-      expect(element).not.toBeNull();
-    });
+        fixture.detectChanges();
 
-    it('should show Labor Units control for US license', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.isUkLicense$ = of(false);
-      initComponent();
-      component.estimateViewModel = {
-        name: 'testEstimate',
-        laborUnits: LaborUnits.TrimbleLabor,
-      } as HcuiEstimateViewModel;
-      component.isPopUpVisible = true;
-      spyOn(component, 'setDefaultValues');
-      spyOn(component, 'mapViewModelToFormFields');
-      spyOn(component, 'setAllowedLaborUnits');
-      fixture.detectChanges();
+        const compiled = fixture.debugElement.nativeElement;
+        const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+        const content: any = popupInstance.instance.content();
+        const element = content.querySelector('#laborUnits');
+        expect(element).not.toBeNull();
+      }));
 
-      const compiled = fixture.debugElement.nativeElement;
-      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
-      const content: HTMLElement = popupInstance.instance.content();
-      const element = content.querySelector('#laborUnits');
-      expect(element).not.toBeNull();
-    });
-
+      
     it('should not show Labor Units control for UK license and featureFlagMultipleLaborColumns is false', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
