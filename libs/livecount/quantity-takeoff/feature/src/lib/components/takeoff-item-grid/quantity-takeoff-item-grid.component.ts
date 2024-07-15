@@ -22,8 +22,8 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, takeUntil } from 'rxjs/operators';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { filter, map, startWith, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Subject, of } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -32,6 +32,14 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { Guid } from 'guid-typescript';
+import { formatDate } from '@angular/common';
+import { Workbook } from 'exceljs';
+import { exportDataGrid } from 'devextreme/excel_exporter';
+import saveAs from 'file-saver';
+import { featureScopeName } from '../../transloco.scope';
+
+type fileSaverType = { saveAs: Function };
+type excelExporterType = { exportDataGrid };
 
 @Component({
   selector: 'mep-quantity-takeoff-item-grid',
@@ -47,6 +55,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
+  private isTakeoffItemsAvailable = new BehaviorSubject<boolean>(false);
   private unsubscribe$ = new Subject<void>();
   private isColumnFilterActive = false;
   takeoffItems: DataSource;
@@ -72,6 +81,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   elementRowSelected: boolean;
   scrollLeft: number;
 
+  fileSaver: fileSaverType = { saveAs };
+  excelExporter: excelExporterType = { exportDataGrid };
+
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
@@ -84,7 +96,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
@@ -133,6 +145,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
           this.hasAnnotation = false;
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
+          this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
           this.updateVisibleAndHiddenList();
         }
       });
@@ -414,27 +427,86 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
-        tooltipText: this.translocoService.translate(
-          'quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
-        ),
+        tooltipText: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
       },
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteItemButton',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
-        tooltipText: this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteItem'),
+        tooltipText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteItem'),
         itemClicked: () => {
           this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
         },
       },
       {
+        ...defaultCustomButtonToolbarItem,
+        id: 'downloadTakeoffDataButton',
+        disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
+        itemClicked: () => {
+          this.downloadTakeoffItems();
+        },
+        iconOnly: true,
+        templateCssClass: 'ticons ticons-file_download',
+        tooltipText: this.translocoService.translate(featureScopeName + '.downloadTakeoffData.tooltip'),
+      },
+      {
         ...defaultCreateToolbarItem,
         id: 'addTakeoffButton',
-        text: this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffButtonText'),
+        text: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(),
       },
     ];
+  }
+
+  downloadTakeoffItems() {
+    this.exportDataGrid();
+  }
+
+  exportDataGrid() {
+    const workbook = new Workbook();
+    const worksheet = workbook.addWorksheet();
+
+    this.excelExporter
+      .exportDataGrid({
+        component: this.mepGrid.dxGrid.instance,
+        worksheet,
+        customizeCell: (options: any) => {
+          this.customizeExcelCell(options);
+        },
+        selectedRowsOnly: false,
+      })
+      .then(() => {
+        worksheet.spliceRows(1, 0, [this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')]);
+        worksheet.getCell('A1').alignment = { horizontal: 'center' };
+        worksheet.getCell('A1').font = { italic: true, bold: true };
+        worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
+        worksheet.views = [{ state: 'frozen', ySplit: 2 }];
+        
+        let fileName =  `${this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')} ${formatDate(
+              new Date(),
+              'yyyy-MM-dd-HH-mm',
+              'en'
+            )}.xlsx`;
+
+        workbook.xlsx.writeBuffer().then((buffer) => {
+          this.fileSaver.saveAs(
+            new Blob([buffer], { type: 'application/octet-stream' }),
+            fileName
+          );
+        });
+      });
+  }
+
+  customizeExcelCell(options: any): any {
+    if (options.gridCell.rowType === 'data') {
+      switch (options.gridCell.column.dataField) {
+        case 'itemType':
+        case 'jobModelId':
+          options.excelCell.value = this.gridConfig.getCustomCellDisplayValue(options.gridCell);
+          break;
+      }
+    }
   }
 
   onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {

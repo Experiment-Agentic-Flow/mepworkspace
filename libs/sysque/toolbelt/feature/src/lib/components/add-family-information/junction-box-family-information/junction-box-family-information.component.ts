@@ -202,7 +202,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
 
   public doneClick(): void {
     new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
-    //dispatch saveJunctionBoxFamilyInformationInXml - call the backend to save the information in the xml file
+    //dispatch saveFamilyInformationInXml - call the backend to save the information in the xml file
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
   }
 

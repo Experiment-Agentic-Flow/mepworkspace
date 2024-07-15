@@ -1,0 +1,27 @@
+@import 'trimbleThemes/theme.scss';
+
+//Text Only Primary button 
+.btn-primary-text-only {
+  background-color: transparent;
+  color: $col_blue_light;
+  padding: 4px 8px 4px 8px;
+  height: 24px;
+  font-size: $font-size-12;
+
+  &:hover:enabled {
+    background-color: $col_blue_pale;
+    color: $col_blue_light;
+
+  }
+  &:hover:disabled {
+    background-color: transparent;
+    color: $col_blue_light;
+  }
+}
+
+.deleteIcon {
+  margin: -10px;
+  padding: 10px 2px;
+  cursor: pointer;
+  color: #8C8B96;
+}
