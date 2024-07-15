@@ -38,6 +38,9 @@ import {
   loadDrawings,
   nextDrawingSuccess,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
   saveAndSwapDrawingOverlaySuccess,
@@ -1247,14 +1250,14 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('RealignDrawingOverlay', () => {
+  describe('realignDrawingOverlay', () => {
     it('should set drawingsRealigned to false from state', () => {
-      const action = new RealignDrawingOverlay({
+      const action = realignDrawingOverlay({ overlay: {
         id: '789',
         name: 'fake_new',
         initialDrawingId: 'DRAW_1',
         revisedDrawingId: 'DRAW_2',
-      } as DrawingOverlay);
+      } as DrawingOverlay});
       const state: DrawingsState = <DrawingsState>{
         drawingsRealigned: true
       };
@@ -1264,14 +1267,9 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('RealignDrawingOverlayError', () => {
+  describe('realignDrawingOverlayError', () => {
     it('should set drawingsRealigned to false from state', () => {
-      const action = new RealignDrawingOverlayError({
-        id: '789',
-        name: 'fake_new',
-        initialDrawingId: 'DRAW_1',
-        revisedDrawingId: 'DRAW_2',
-      } as DrawingOverlay);
+      const action = realignDrawingOverlayError({ error: 'err' });
       const state: DrawingsState = <DrawingsState>{
         drawingsRealigned: true
       };
@@ -1281,14 +1279,14 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('RealignDrawingOverlaySuccess', () => {
+  describe('realignDrawingOverlaySuccess', () => {
     it('should set drawingsRealigned to true from state', () => {
-      const action = new RealignDrawingOverlaySuccess({
+      const action = realignDrawingOverlaySuccess({ overlay: {
         id: '789',
         name: 'fake_new',
         initialDrawingId: 'DRAW_1',
         revisedDrawingId: 'DRAW_2',
-      } as DrawingOverlay);
+      } as DrawingOverlay});
       const state: DrawingsState = <DrawingsState>{
         drawingsRealigned: false
       };

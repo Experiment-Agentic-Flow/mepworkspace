@@ -1715,7 +1715,7 @@ describe('CompareDrawingsComponent', () => {
       const stateService = TestBed.inject(StateService);
 
       const existingOverlay1 = {
-        id: null,
+        id: 'testId',
         name: 'Test Overlay',
         estimateId: 'EST_123',
         initialDrawingId: '123456',
@@ -1773,19 +1773,9 @@ describe('CompareDrawingsComponent', () => {
       component.onRealignDrawingOverlay();
 
       const realignedOverlayResult = {
-        id: null,
-        name: 'Test Overlay',
-        estimateId: 'EST_123',
-        initialDrawingId: '123456',
-        initialDrawingPath: 'PNG_Path_Original',
+        id: 'testId',
         initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        initialDrawingColor: '#A10000',
-        initialDrawingTransparency: 0,
-        revisedDrawingId: '5779877',
-        revisedDrawingPath: 'PNG_Path_Revised',
         revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        revisedDrawingColor: '#012394',
-        revisedDrawingTransparency: 35,
       };
 
       expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(realignedOverlayResult);
@@ -1796,7 +1786,7 @@ describe('CompareDrawingsComponent', () => {
       const stateService = TestBed.inject(StateService);
 
       const existingOverlay1 = {
-        id: null,
+        id: 'testId',
         name: 'Test Overlay',
         estimateId: 'EST_123',
         initialDrawingId: '123456',
@@ -1854,19 +1844,9 @@ describe('CompareDrawingsComponent', () => {
       component.onRealignDrawingOverlay();
 
       const realignedOverlayResult = {
-        id: null,
-        name: 'Test Overlay',
-        estimateId: 'EST_123',
-        initialDrawingId: '123456',
-        initialDrawingPath: 'PNG_Path_Original',
+        id: 'testId',
         initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        initialDrawingColor: '#A10000',
-        initialDrawingTransparency: 0,
-        revisedDrawingId: '5779877',
-        revisedDrawingPath: 'PNG_Path_Revised',
         revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-        revisedDrawingColor: '#012394',
-        revisedDrawingTransparency: 35,
       };
 
       expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(realignedOverlayResult);

@@ -319,6 +319,21 @@ export const saveDrawingOverlaySuccess = createAction(
 
 export const saveDrawingOverlayError = createAction('[Drawings] Save Drawing Overlay Error', props<{ error }>());
 
+export const realignDrawingOverlay = createAction(
+  '[Drawings] Realign Drawing Overlay',
+  props<{ overlay: Partial<DrawingOverlay> }>()
+);
+
+export const realignDrawingOverlaySuccess = createAction(
+  '[Drawings] Realign Drawing Overlay Success',
+  props<{ overlay: DrawingOverlay }>()
+);
+
+export const realignDrawingOverlayError = createAction(
+  '[Drawings] Realign Drawing Overlay Error',
+  props<{ error }>()
+);
+
 export const replaceDrawingOverlay = createAction(
   '[Drawings] Replace Drawing Overlay',
   props<{ overlay: DrawingOverlay }>()

@@ -79,6 +79,9 @@ import {
   orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawings,
   refreshDrawingsSuccess,
   replaceDrawingOverlay,
@@ -578,20 +581,19 @@ export class DrawingsEffects implements OnInitEffects {
 
   realignDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<RealignDrawingOverlay>(DrawingsActionTypes.RealignDrawingOverlay),
+      ofType(realignDrawingOverlay),
       switchMap((action) => {
         return this.drawingService.realignDrawingOverlay(
-          action.overlay.initialDrawingMatrix,
-          action.overlay.revisedDrawingMatrix,
+          action.overlay,
           action.overlay.id
         ).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-            return new RealignDrawingOverlaySuccess(data);
+            return realignDrawingOverlaySuccess({ overlay: data });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-            return of(new SaveDrawingOverlayError(err));
+            return of(realignDrawingOverlayError({ error }));
           })
         );
       })

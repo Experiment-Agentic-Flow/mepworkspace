@@ -34,6 +34,7 @@ import {
   nextDrawing,
   orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
+  realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
   restoreDrawing,
@@ -285,8 +286,8 @@ export class DrawingsFacade {
     }
   }
 
-  realignDrawingOverlay(overlay: DrawingOverlay) {
-    this.store.dispatch(new RealignDrawingOverlay(overlay));
+  realignDrawingOverlay(overlay: Partial<DrawingOverlay>) {
+    this.store.dispatch(realignDrawingOverlay({ overlay }));
   }
 
   replaceDrawingOverlay(overlay: DrawingOverlay) {

@@ -48,7 +48,7 @@ export abstract class DrawingsApi {
   /**
    * Realign the drawing overlay
    */
-    abstract realignDrawingOverlay(drawingOverlay: DrawingOverlay);
+    abstract realignDrawingOverlay(drawingOverlay: Partial<DrawingOverlay>);
 
   /**
    * Update the specified overlay
