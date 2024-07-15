@@ -10,12 +10,14 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DrawingsFacade,
-  GetDrawingsWithAnnotations,
-  SetDrawingHasAnnotations,
-  SetDrawingHasNoAnnotations,
+  getDrawingsWithAnnotations,
+  setDrawingHasAnnotations,
+  setDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -30,7 +32,6 @@ import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
@@ -314,7 +315,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
     });
 
     describe('updateDrawingHasAnnotationsOnAnnotationsSaved', () => {
-      it('should dispatch SetDrawingHasAnnotations when annotations are saved on a specific drawing', () => {
+      it('should dispatch setDrawingHasAnnotations when annotations are saved on a specific drawing', () => {
         annotationsFacade.annotationGroups$ = of([
           { annotations: [{ visible: true } as Annotation] } as AnnotationGroup,
         ]);
@@ -331,10 +332,10 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasAnnotations('test-drawingId'));
+        expect(store.dispatch).toHaveBeenCalledWith(setDrawingHasAnnotations({ drawingId: 'test-drawingId' }));
       });
 
-      it('should not dispatch SetDrawingHasAnnotations when annotations saved are not visible', () => {
+      it('should not dispatch setDrawingHasAnnotations when annotations saved are not visible', () => {
         annotationsFacade.annotationGroups$ = of([
           { annotations: [{ visible: false } as Annotation] } as AnnotationGroup,
         ]);
@@ -354,7 +355,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         expect(store.dispatch).not.toHaveBeenCalled();
       });
 
-      it('should dispatch GetDrawingsWithAnnotations when annotations are saved, but drawing is not known', () => {
+      it('should dispatch getDrawingsWithAnnotations when annotations are saved, but drawing is not known', () => {
         annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsSaved$ = from([
           null,
@@ -374,7 +375,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new GetDrawingsWithAnnotations('test-estimateId'));
+        expect(store.dispatch).toHaveBeenCalledWith(getDrawingsWithAnnotations({ estimateId: 'test-estimateId' }));
       });
 
       it('should not dispatch anything when annotations are saved, but drawing is not known and there are no drawings', () => {
@@ -398,7 +399,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
     });
 
     describe('updateDrawingHasAnnotationsOnAnnotationsDeleted', () => {
-      it('should dispatch SetDrawingHasNoAnnotations when annotations are deleted on a specific drawing and it is emptied', () => {
+      it('should dispatch setDrawingHasNoAnnotations when annotations are deleted on a specific drawing and it is emptied', () => {
         annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
@@ -411,10 +412,10 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasNoAnnotations('test-drawingId'));
+        expect(store.dispatch).toHaveBeenCalledWith(setDrawingHasNoAnnotations({ drawingId: 'test-drawingId' }));
       });
 
-      it('should dispatch SetDrawingHasNoAnnotations when remaining annotations are not visible', () => {
+      it('should dispatch setDrawingHasNoAnnotations when remaining annotations are not visible', () => {
         annotationsFacade.annotationGroups$ = of([
           { annotations: [{ visible: false } as Annotation] } as AnnotationGroup,
         ]);
@@ -429,7 +430,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new SetDrawingHasNoAnnotations('test-drawingId'));
+        expect(store.dispatch).toHaveBeenCalledWith(setDrawingHasNoAnnotations({ drawingId: 'test-drawingId' }));
       });
 
       it('should not dispatch anything if annotations are deleted on a specific drawing, but drawing is not emptied', () => {
@@ -450,7 +451,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         expect(store.dispatch).not.toHaveBeenCalled();
       });
 
-      it('should dispatch GetDrawingsWithAnnotations when annotations are deleted, but drawing is not known', () => {
+      it('should dispatch getDrawingsWithAnnotations when annotations are deleted, but drawing is not known', () => {
         annotationsFacade.annotationGroups$ = of([{} as AnnotationGroup]);
         annotationsFacade.annotationsDeleted$ = from([
           null,
@@ -468,7 +469,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(store.dispatch).toHaveBeenCalledWith(new GetDrawingsWithAnnotations('test-estimateId'));
+        expect(store.dispatch).toHaveBeenCalledWith(getDrawingsWithAnnotations({ estimateId: 'test-estimateId' }));
       });
 
       it('should not dispatch anything when annotations are deleted, but drawing is not known and there are no drawings', () => {
@@ -490,34 +491,39 @@ describe('SharedGraphicalTakeoffEffects', () => {
     });
   });
 
-  it('restoreAnnotationGroupInCanvas$ should call restoreAnnotationGroup method', () => {
-    const annotationGroupId = 'test-group-id';
+  [
+    SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas,
+    SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas,
+  ].forEach((annotationAction) => {
+    it('restoreAnnotationGroupInCanvas$ should call restoreAnnotationGroup method', () => {
+      const annotationGroupId = 'test-group-id';
 
-    const annotationGroup1 = {
-      id: annotationGroupId,
-      estimateLineItemId: 'test-takeoff-id',
-      annotations: [],
-    } as AnnotationGroup;
+      const annotationGroup1 = {
+        id: annotationGroupId,
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
 
-    const annotationGroup2 = {
-      id: 'groupId2',
-      estimateLineItemId: 'takeoffId2',
-      annotations: [],
-    } as AnnotationGroup;
+      const annotationGroup2 = {
+        id: 'groupId2',
+        estimateLineItemId: 'takeoffId2',
+        annotations: [],
+      } as AnnotationGroup;
 
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationGroups$ = of([annotationGroup1, annotationGroup2]);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.annotationGroups$ = of([annotationGroup1, annotationGroup2]);
 
-    actions = hot('a', {
-      a: SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+      actions = hot('a', {
+        a: annotationAction({ groupId: annotationGroupId }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      effects.restoreAnnotationGroupInCanvas$.subscribe();
+      getTestScheduler().flush();
+
+      expect(canvasManager.restoreAnnotationGroup).toHaveBeenCalledWith(annotationGroup1);
     });
-
-    effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-
-    effects.restoreAnnotationGroupInCanvas$.subscribe();
-    getTestScheduler().flush();
-
-    expect(canvasManager.restoreAnnotationGroup).toHaveBeenCalledWith(annotationGroup1);
   });
 
   it('deleteAnnotationGroupByIdError$ should dispatch restoreAnnotationGroupInCanvas', () => {

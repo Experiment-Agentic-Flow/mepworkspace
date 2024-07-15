@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class EstimateDetailsAndTotalsSection {
@@ -81,29 +82,22 @@ export class EstimateDetailsAndTotalsSection {
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.globalFinalMarkupsAndTotal'),
       },
       projectSubTotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(projectSubTotal, 'decimal', undefined, {
-          minimumFractionDigits: 2 
-        }),
+        cellValue: projectSubTotal,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.projectSubTotal') +
         ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+        cellFormat: CellFormat.TwoDecimalsWithComma,
       },
       totalLabourHours: {
-        cellValue: this.translocoLocaleService.localizeNumber(totalDirectLaborHours, 'decimal', undefined, {
-          minimumFractionDigits: 3,
-          maximumFractionDigits: 3,
-        }),
+        cellValue: totalDirectLaborHours,
         translatedHeader: this.translocoService.translate('estimateExport.finalPricing.totalDirectLabourHours'),
+        cellFormat: CellFormat.ThreeDecimalsWithComma,
       },
       projectTotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.footerProjectTotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.footerProjectTotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.projectTotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
+          cellFormat: CellFormat.TwoDecimalsWithComma,
       },
     } as FinalPricingSheetTemplate;
     return data;
