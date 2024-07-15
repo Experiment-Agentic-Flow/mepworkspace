@@ -18,18 +18,18 @@ export class VersionDrawingsFacade {
     private store: Store<any>
   ) {}
 
-  createVersionDrawingHubConnection(drawingId: string, userId: string) {
+  createVersionDrawingHubConnection(estimateId: string) {
     const hub = {
-      url: `${this.versionDrawingSagaHub.url}?drawingId=${drawingId}&userId=${userId}`,
+      url: `${this.versionDrawingSagaHub.url}?estimateId=${estimateId}`,
       hubName: this.versionDrawingSagaHub.hubName,
       automaticReconnect: true,
     };
     this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
   }
 
-  disconnectVersionDrawingHub(drawingId: string, userId: string) {
+  disconnectVersionDrawingHub(estimateId: string) {
     const hub = {
-      url: `${this.versionDrawingSagaHub.url}?drawingId=${drawingId}&userId=${userId}`,
+      url: `${this.versionDrawingSagaHub.url}?estimateId=${estimateId}`,
       hubName: this.versionDrawingSagaHub.hubName,
     };
     this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));

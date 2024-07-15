@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { DrawingsEffects } from './+state/drawings.effects';

@@ -56,11 +56,11 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
   }  
 
-  createVersionDrawingHubConnection(drawingId: string, userId: string) {
-    this.versionDrawingFacade.createVersionDrawingHubConnection(drawingId, userId);
+  createVersionDrawingHubConnection(estimateId: string) {
+    this.versionDrawingFacade.createVersionDrawingHubConnection(estimateId);
   }
 
-  disconnectVersionDrawingHub(drawingId: string, userId: string) {
-    this.versionDrawingFacade.disconnectVersionDrawingHub(drawingId, userId);
+  disconnectVersionDrawingHub(estimateId: string) {
+    this.versionDrawingFacade.disconnectVersionDrawingHub(estimateId);
   }
 }
