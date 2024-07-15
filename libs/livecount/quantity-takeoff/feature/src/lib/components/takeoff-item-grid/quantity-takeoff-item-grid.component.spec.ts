@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
@@ -7,7 +7,11 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { OriginType, QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  QuantityTakeoffItem,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -48,15 +52,15 @@ describe('TakeoffItemGridComponent', () => {
     isTakeoffItemDeleted$: EMPTY,
     getCurrentGridState$: EMPTY,
     isGridEdited$: EMPTY,
-    resetIsTakeoffManagerLoaded: () => {},
+    resetIsTakeoffManagerLoaded: () => { },
     rowSelected: () => {
       return of(undefined);
     },
     deleteQuantityTakeoffItem: () => {
       return of(undefined);
     },
-    setCurrentGridState: () => {},
-    setGridEdited: () => {},
+    setCurrentGridState: () => { },
+    setGridEdited: () => { },
   });
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
@@ -73,12 +77,12 @@ describe('TakeoffItemGridComponent', () => {
     createdView$: EMPTY,
     isGridViewUpdated$: EMPTY,
     columnOptions$: EMPTY,
-    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => {},
-    getAllMepGridViews: () => {},
-    saveMepGridView: () => {},
-    updateMepGridView: (viewSettingsGroupKey: string, view: any) => {},
-    loadSelectedViewGridConfig: () => {},
-    setIsGridUpdated: () => {},
+    deleteAnnotationGroupsByQuantityTakeoffIds: (takeoffIds: string[]) => { },
+    getAllMepGridViews: () => { },
+    saveMepGridView: () => { },
+    updateMepGridView: (viewSettingsGroupKey: string, view: any) => { },
+    loadSelectedViewGridConfig: () => { },
+    setIsGridUpdated: () => { },
   });
 
   const quantityTakeoffFacadeStub = MockService(QuantityTakeoffFacade, {
@@ -136,9 +140,25 @@ describe('TakeoffItemGridComponent', () => {
     });
     dataSource.load();
 
-    getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration').and.returnValue(
-      dataSource
-    );
+    let parentRow = { id: '1', itemDescription: 'item', itemType: 'window', origin: OriginType.manual, estimateId: '1' };
+    let anotherDataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: [parentRow],
+      }),
+    });
+    anotherDataSource.load();
+
+
+    getDataSourceConfigurationSpy = spyOn(quantityTakeoffService, 'getDataSourceConfiguration').and.callFake((reqOption) => {
+      switch (reqOption.filterOptions.estimateId) {
+        case '1':
+          return dataSource;
+        default:
+          return anotherDataSource;
+      }
+    });
+
     quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
@@ -197,6 +217,7 @@ describe('TakeoffItemGridComponent', () => {
           beginCustomLoading: jasmine.createSpy('beginCustomLoading'),
           endCustomLoading: jasmine.createSpy('endCustomLoading'),
         }),
+        deselectAll: jasmine.createSpy('deselectAll'),
         columnOption: jasmine.createSpy('columnOption').and.returnValue({
           columns: [
             {
@@ -314,6 +335,7 @@ describe('TakeoffItemGridComponent', () => {
   describe('onGridRowSelectionChange', () => {
     it('should updated the selected row data on change', () => {
       createComponent();
+      component.isRowSelected = true;
       fixture.detectChanges();
 
       let facade = TestBed.inject(QuantityTakeoffManagerFacade);
@@ -325,7 +347,7 @@ describe('TakeoffItemGridComponent', () => {
         origin: OriginType.manual,
         estimateId: '1',
       };
-      component.gridOptions.onSelectionChanged({ selectedRowsData: row } as any);
+      component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys:[] ,selectedRowsData: row } as any);
 
       expect(spy).toHaveBeenCalledWith(row);
     });
@@ -535,6 +557,11 @@ describe('TakeoffItemGridComponent', () => {
           totalCount() {
             return 0;
           },
+          getScrollable() {
+            return {
+              on() { return; },
+            };
+          }
         },
       };
 
@@ -580,7 +607,7 @@ describe('TakeoffItemGridComponent', () => {
           columnOption: jasmine.createSpy('columnOption'),
         },
       };
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '123456' }] });
+      component.gridOptions.onSelectionChanged(<any>{currentDeselectedRowKeys:[], selectedRowsData: [{ id: '123456' }] });
       let row1 = {
         id: '123456',
         itemDescription: 'desc',
@@ -612,11 +639,11 @@ describe('TakeoffItemGridComponent', () => {
   describe('deleteButton', () => {
     it('should be disabled if no rows are selected', () => {
       createComponent();
-
+      component.isRowSelected = true;
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{ currentDeselectedRowKeys:[], selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
@@ -646,7 +673,7 @@ describe('TakeoffItemGridComponent', () => {
       let buttonIsDisabled = true;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{}] });
+      component.gridOptions.onSelectionChanged(<any>{ currentDeselectedRowKeys:[], selectedRowsData: [{}] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeFalsy();
@@ -1118,7 +1145,7 @@ describe('TakeoffItemGridComponent', () => {
       ]);
       expect(component.isColumnOptionsChangesPending).toBeTruthy();
     });
-    
+
     it('should apply the hidden columns settings for 3D Model properties on Apply changes', () => {
       createComponent();
       expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
@@ -1238,7 +1265,6 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
-  
   it('On selecting Takeoff Item Row, the selected row must be emitted', () => {
     createComponent();
     const selectedTakeoffRowSpy = spyOn(component.selectedTakeoffRow, 'emit');
@@ -1300,14 +1326,268 @@ describe('TakeoffItemGridComponent', () => {
 
     it('should be disabled if no rows are selected', () => {
       createComponent();
-
+      component.isRowSelected = true;
       let buttonIsDisabled = false;
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffElementButton');
       item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
+      component.gridOptions.onSelectionChanged(<any>{currentDeselectedRowKeys:[], selectedRowsData: [] });
       fixture.detectChanges();
 
       expect(buttonIsDisabled).toBeTruthy();
     });
+  });
+
+  describe('deSelecting the rows', () => {
+    it('should not clear the Takeoff Item selection if the user has clicked Takeoff Item itself', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: null,
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(0);
+    });
+
+    it('should clear the Takeoff Item selection if the user has clicked Takeoff Element', () => {
+      createComponent();
+      fixture.detectChanges();
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+        parentId: '2',
+      };
+      quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
+      component.ngOnInit();
+
+      expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('validGridStateUpdate', () => {
+    it('should return false if isRowSelected is true', () => {
+      createComponent();
+      component.isRowSelected = true;
+      expect(component.validGridStateUpdate()).toBeFalsy();
+      expect(component.isRowSelected).toBeFalsy();
+    });
+    it('should return false if elementRowSelected is true', () => {
+      createComponent();
+      component.elementRowSelected = true;
+      expect(component.validGridStateUpdate()).toBeFalsy();
+      expect(component.elementRowSelected).toBeFalsy();
+    });
+  });
+
+  describe('on grid horizontal Scroll', () => {
+    it('should update scrollLeft on scroll', fakeAsync(() => {
+      createComponent();
+      fixture.detectChanges();
+      
+      const mockScrollable = {
+        scrollLeft: jasmine.createSpy().and.returnValue(100), 
+        on: (eventName: string, callback: () => void) => {
+          if (eventName === 'scroll') {
+            callback();
+          }
+        }
+      };
+      const mockEvent = {
+        component: {
+          element() {
+            return {};
+          },
+          totalCount() {
+            return 0;
+          },
+          getScrollable: () => mockScrollable
+        },
+      };
+
+      component.currentGridStateInfo = {
+        columns: [
+          {
+            visibleIndex: 2,
+            dataField: 'itemType',
+            name: 'itemType',
+            dataType: 'string',
+            visible: true,
+            fixed: true,
+            visibleWidth: '16',
+          },
+        ],
+        filterValue: null,
+        pageIndex: 0,
+        pageSize: 50,
+        searchText: '',
+      } as any;
+      
+      component.mepGrid.gridOptions.onContentReady(mockEvent as any);
+      tick();
+  
+      expect(component.scrollLeft).toBe(100);
+    }));
+  });
+
+  describe('exportDataGrid', () => {
+    it('should download the takeoff data', fakeAsync(() => {
+      createComponent();
+      component.mepGrid.dxGrid = <any>{ instance: {}, remoteOperations: { filtering: true } };
+
+      const saveAsSpy = spyOn(component.fileSaver, 'saveAs');
+      const exportDataGridSpy = spyOn(component.excelExporter, 'exportDataGrid').and.returnValue(
+        Promise.resolve(true)
+      );
+
+      component.exportDataGrid();
+      flush();
+
+      expect(exportDataGridSpy).toHaveBeenCalledTimes(1);
+      expect(exportDataGridSpy).toHaveBeenCalledWith(
+        jasmine.objectContaining({
+          component: component.mepGrid.dxGrid.instance,
+          selectedRowsOnly: false,
+        })
+      );
+      expect(saveAsSpy).toHaveBeenCalledTimes(1);
+    }));
+  });
+
+  describe('Download Takeoff Data', () => {
+    it('should disable download takeoff data button if there are no takeoff items', () => {
+      createComponent();
+      let buttonIsDisabled = false;    
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton');
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+      fixture.detectChanges();
+
+      expect(buttonIsDisabled).toBeTruthy();
+    });
+
+    it('should not disable download takeoff data button if there are takeoff items', () => {
+      createComponent();
+      let buttonIsDisabled = true;
+
+      stateService.selectedEstimateId$ = of('2');
+      quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
+      component.ngOnInit();
+
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton');
+      item.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+      expect(buttonIsDisabled).toBeFalsy();
+    });
+
+    it('should call downloadTakeoffItems when download button clicked', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      let spyExportDataGrid = spyOn(component, 'exportDataGrid');
+      component.gridOptions.toolbarOptions.items.find((x) => x.id === 'downloadTakeoffDataButton').itemClicked({});
+      expect(spyExportDataGrid).toHaveBeenCalled();
+    });
+  })
+
+  describe('customizeExcelCell', () => {
+    describe('- on gridCell rowType - ', () => {
+      it('should not modify excelCell value if rowType is not data', () => {
+        createComponent();
+        const mockGridCell = {
+          rowType: 'header'
+        };
+        const mockOptions = {
+          gridCell: mockGridCell,
+          excelCell: {
+            value: 'Initial Value'
+          }
+        };
+
+        component.customizeExcelCell(mockOptions);
+        expect(mockOptions.excelCell.value).toBe('Initial Value');
+      });
+
+      describe('- on gridCell rowType - data', () => {
+        describe('- on column.dataField - ', () => {
+          it('should not modify excelCell value if column.dataField is neither itemType nor jobModelID', () => {
+            createComponent();
+            const mockGridCell = {
+              rowType: 'data',
+              column: {
+                dataField: 'itemDescription'
+              }
+            };
+            const mockOptions = {
+              gridCell: mockGridCell,
+              excelCell: {
+                value: 'M_RPC Beetle'
+              }
+            };
+
+            component.customizeExcelCell(mockOptions);
+            expect(mockOptions.excelCell.value).toBe('M_RPC Beetle');
+          });
+
+          it('should modify excelCell value if column.dataField is itemType', () => {
+            createComponent();
+            const mockGridCell = {
+              rowType: 'data',
+              column: {
+                dataField: 'itemType'
+              },
+              value: 'objectType'
+            };
+            const mockOptions = {
+              gridCell: mockGridCell,
+              excelCell: {
+                value: 'objectType'
+              }
+            };
+
+            const transloco = TestBed.inject(TranslocoService);
+            transloco.translate = <T>() => {
+              return <any>'Object';
+            };
+
+            component.customizeExcelCell(mockOptions);
+            expect(mockOptions.excelCell.value).toBe('Object');
+          });
+
+          it('should modify excelCell value if column.dataField is jobModelID', () => {
+            createComponent();
+            const mockGridCell = {
+              rowType: 'data',
+              column: {
+                dataField: 'jobModelId'
+              },
+              data: {
+                jobModelId: '1-1',
+              },
+            };
+            const mockOptions = {
+              gridCell: mockGridCell,
+              excelCell: { value: '1-1' }
+            };
+
+            stateServiceStub.getAllDocumentNames = () => {
+              return [{ id: '1-1', name: 'Document 1' }];
+            };
+
+            component.customizeExcelCell(mockOptions);
+            expect(mockOptions.excelCell.value).toBe('Document 1');
+          });
+        });
+      });
+    })
   });
 });

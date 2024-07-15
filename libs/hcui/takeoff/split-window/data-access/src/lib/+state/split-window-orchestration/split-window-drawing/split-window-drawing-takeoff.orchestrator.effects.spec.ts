@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingTakeoffOrchestratorEffects } from './split-window-drawing-takeoff.orchestrator.effects';
 
 describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
@@ -23,15 +23,15 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   });
 
   describe('broadcastSetCurrentAnnotationGroup$', () => {
-    it('should call AnnotationAction.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
+    it('should call AnnotationCommands.setCurrentAnnotationGroup on broadcastSetCurrentAnnotationGroup action ', () => {
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup({
+        a: SplitWindowBroadcastActions.broadcastSetCurrentAnnotationGroup({
           currentAnnotation: null,
         }),
       });
 
       const expected = hot('a', {
-        a: AnnotationActions.setCurrentAnnotationGroup(null),
+        a: AnnotationCommands.setCurrentAnnotationGroup(null),
       });
 
       expect(effects.broadcastSetCurrentAnnotationGroup$).toBeObservable(expected);
@@ -41,7 +41,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   describe('broadcastCommitTakeoff$', () => {
     it('should call CoreTakeoffAction.commitTakeoff on broadcastCommitTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(),
+        a: SplitWindowBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(),
       });
 
       const expected = hot('a', {
@@ -55,7 +55,7 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
   describe('broadcastCancelTakeoff$', () => {
     it('should call CoreTakeoffActions.cancelTakeoff on broadcastCancelTakeoffFromSplitDrawing action ', () => {
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing(),
+        a: SplitWindowBroadcastActions.broadcastCancelTakeoffFromSplitDrawing(),
       });
 
       const expected = hot('a', {
@@ -63,6 +63,22 @@ describe('SplitWindowDrawingTakeoffOrchestratorEffects', () => {
       });
 
       expect(effects.broadcastCancelTakeoff$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastTakeoffCreated$', () => {
+    it('should call AnnotationCommands.syncSavedAnnotationGroup on broadcastTakeoffCreated action ', () => {
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastTakeoffCreated({
+          annotationGroup: null,
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncSavedAnnotationGroup(null),
+      });
+
+      expect(effects.broadcastTakeoffCreated$).toBeObservable(expected);
     });
   });
 });
