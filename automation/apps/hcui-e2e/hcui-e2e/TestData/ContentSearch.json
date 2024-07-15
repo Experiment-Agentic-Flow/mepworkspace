@@ -826,5 +826,28 @@
     "Source": "Trade Service",
     "TotalPrice": "6.95",
     "Area": "Area 1"
+  },
+
+  // Search and Takeoff a count based Trade Service item in Fullscreen Takeoff to get supplier pricing with Alternates on
+  {
+    "SearchString": "H23",
+    "CatalogNumber": "H23",
+    "DiscountMultiplier": "",
+    "Manufacturer": "ERICO",
+    "ItemDescription": "Square Box Mounting Bracket to 2-1/2 or 3-1/2\" Stud",
+    "Drawing": "No drawing",
+    "Labor": "5.000",
+    "MeasureType": "Count Based",
+    "NetPrice": "146.28",
+    "Origin": "Manual",
+    "Price": "146.28",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "Count": "10.00",
+    "TotalLabor": "0.500",
+    "Size": "No Size",
+    "Source": "Trade Service",
+    "TotalPrice": "14.63",
+    "Area": "Area 1"
   }
 ]

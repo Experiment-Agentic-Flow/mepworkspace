@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.SupplierPricing;
 using MEP.automation.core.Pages;
+using Microsoft.VisualStudio.TestPlatform.CommunicationUtilities.ObjectModel;
 
 namespace hcui_e2e.Helpers.SupplierPricing
 {
@@ -16,18 +17,38 @@ namespace hcui_e2e.Helpers.SupplierPricing
       _spinner = spinner;
     }
 
-    public void SelectTheSuppliersAndGetThePrices()
+    public void SelectTheSuppliersAndGetThePrices(bool alternates = true)
+    {
+      ValidatePricingPageState();
+
+      if (!alternates)
+      {
+        _pricingPage.ClickAlternatesONButton();
+        _pricingPage.IsAlternatesOFFVisible();
+      }
+
+      _pricingPage.SelectAllSuppliers();
+      ExecuteGetPricesProcess();
+    }
+
+    private void ValidatePricingPageState()
     {
       _pricingPage.IsGetPricesButtonEnabled();
       _pricingPage.IsCancelButtonEnabled();
       _pricingPage.IsAlternatesTitleVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _pricingPage.ClickAlternatesONButton();
-      _pricingPage.IsAlternatesOFFVisible();
-      _pricingPage.SelectAllSuppliers();
+    }
+
+    private void ExecuteGetPricesProcess()
+    {
       _pricingPage.ClickGetPricesButton();
       _pricingPage.IsGetPricesButtonEnabled();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      VerifyPricingProcessOverlay();
+    }
+
+    private void VerifyPricingProcessOverlay()
+    {
       _pricingPage.IsStatusInformationHeadingVisible();
       _pricingPage.IsProgressMessageVisible();
       _pricingPage.IsRunningPricesOverlayVisible();
@@ -36,9 +57,21 @@ namespace hcui_e2e.Helpers.SupplierPricing
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void GetTheLowestPricesAndApplySelection()
+    public void GetTheLowestPricesAndApplySelection(bool alternates = true)
     {
       _pricingResult.ClickSearchBox();
+      _pricingResult.IsLowestPriceIconVisible();
+
+      if (!alternates)
+      {
+        _pricingResult.IsAlternateIconVisible();
+      }
+
+      SelectAndApplyLowestPrice();
+    }
+
+    private void SelectAndApplyLowestPrice()
+    {
       _pricingResult.ClickSelectLowestPriceButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _pricingResult.IsSelectedPriceCountVisible();
