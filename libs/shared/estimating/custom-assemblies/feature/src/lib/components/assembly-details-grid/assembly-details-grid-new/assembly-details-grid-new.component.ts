@@ -75,16 +75,15 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
           this.idOfLastRemainingLengthOrCountItem = firstLengthOrCountItems[0].id;
         }
 
-        this.mepGrid?.dxGrid?.instance?.selectRows(this.currentSelection, true);
+        this.mepGrid?.dxGrid?.instance?.selectRows([], false);
 
-        //Create a copy of the assemblyItems in the state
+        // Create a copy of the assemblyItems in the state
         this.assemblyItems = cloneDeep(assemblyItems);
         this.gridOptions.dataSource = this.assemblyItems;
 
-        if (!this.selectedRow.value) {
-          //emit an undefined to force reevaluate the tooltip for disabled delete button
-          this.selectedRow.next(undefined);
-        }
+        // Unselect the row to avoid corner cases where the assembly "type" is changed but the user can still delete (or not) the row
+        // because the toolbar is not updated
+        this.selectedRow.next(undefined);
       });
   }
 
@@ -125,8 +124,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
 
   private configureDelete() {
     this.selectedRow$.pipe(
-      takeUntil(this.unsubscribe$),
-      distinctUntilChanged())
+      takeUntil(this.unsubscribe$))
       .subscribe((row) => {
         let tooltipTextKey: string;
         let isButtonDisabled = true;
@@ -168,7 +166,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
   };
 
   onSelectionChanged(e) {
-    this.currentSelection = e.selectedRowsData;
+    //this.currentSelection = e.selectedRowsData;
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 

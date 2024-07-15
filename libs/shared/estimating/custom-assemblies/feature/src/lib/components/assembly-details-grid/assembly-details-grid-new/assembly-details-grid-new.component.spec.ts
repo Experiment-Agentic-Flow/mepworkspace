@@ -220,7 +220,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
-    it('should reselect the dataGrid current selection', () => {
+    it('should unselect the dataGrid current selection on grid change', () => {
       const expectedSelection = [{ data: 'Some' }];
       const assemblyItems = new Subject<AssemblyItemUi[]>();
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
@@ -242,7 +242,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
 
       assemblyItems.next([{} as AssemblyItemUi]);
 
-      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenNthCalledWith(1, expectedSelection, true);
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenNthCalledWith(1, [], false);
     });
 
     it('should provide default tooltip of delete button when NO rows in grid', () => {
