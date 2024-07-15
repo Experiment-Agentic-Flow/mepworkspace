@@ -1,8 +1,15 @@
 @import 'trimbleThemes/theme.scss';
 
 #files-table {
-  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
   border-left: 1px solid $col_neutral_gray_2;
+  height: 100%;
+
+  dx-scroll-view {
+    flex: 1;
+    max-width: 500px;
+  }
 }
 
 #all-files-checkbox,
@@ -14,14 +21,7 @@
 }
 
 #file-view-container {
-  height: 360px;
   display: flex;
-
-  dx-scroll-view {
-    flex: 1;
-    max-width: 500px;
-  }
-
   mep-infographic-compact {
     margin: auto;
   }
