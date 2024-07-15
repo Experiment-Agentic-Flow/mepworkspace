@@ -43,14 +43,14 @@ export class SingleLineDiagramComponent  implements OnInit {
 
     this.projectFacade.fetchedProject$.pipe().subscribe((project => {
       if (project !== undefined && project !== null && 
-        project.Components !== null && project.Components !== undefined && 
-        project.Connections !== null && project.Connections !== undefined) {
+        project.components !== null && project.components !== undefined && 
+        project.connections !== null && project.connections !== undefined) {
           this.viewComponents = [];
-          Object.entries(project.Components).forEach(([key, value]) => this.viewComponents.push(value as ViewComponent));
+          Object.entries(project.components).forEach(([key, value]) => this.viewComponents.push(value as ViewComponent));
           
           let factory = new ComponentViewFactory();
           let views = this.viewComponents.map(p => factory.createComponentView(p));
-          let positioner = new ComponentPositioner(views, project.Connections!);
+          let positioner = new ComponentPositioner(views, project.connections!);
           positioner.positionComponents();
           this.components$ = of(views);
           this.draw(views);
