@@ -1,5 +1,4 @@
 export * from './lib/+state/annotations.actions';
-export * from './lib/+state/annotations-broadcast.actions';
 export * from './lib/+state/annotations.facade';
 export * from './lib/+state/annotations.reducer';
 export * from './lib/application-services/state.service';
