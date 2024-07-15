@@ -20,6 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { allowedNodeEnvironmentFlags } from 'process';
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
@@ -943,7 +944,7 @@ describe('ManageEstimateComponent', () => {
 
       it('should not call setAllowedLaborUnits for uk licence and featureFlagMultipleLaborColumns false ', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);       
+        stateServiceStub.isUkLicense$ = of(true);
 
         initComponent();
         component.estimateViewModel = {
@@ -961,14 +962,14 @@ describe('ManageEstimateComponent', () => {
         component.onShowing();
 
         expect(setAllowedLaborUnitsSpy).not.toHaveBeenCalled();
-        
+
         expect(component.allowedLaborUnits).toEqual([])
       });
 
       it('should call setAllowedLaborUnits for uk licence and featureFlagMultipleLaborColumns true ', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);  
-       licenseApi.getFeatureFlagStatus = () => of(true);     
+        stateServiceStub.isUkLicense$ = of(true);
+        licenseApi.getFeatureFlagStatus = () => of(true);
 
         initComponent();
         component.estimateViewModel = {
@@ -980,15 +981,15 @@ describe('ManageEstimateComponent', () => {
         component.isNewEstimate = false;
 
         spyOn(component, 'mapViewModelToFormFields').and.returnValue();
-        
-        const laborList =  [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3];
-        const setAllowedLaborUnitsSpy = spyOn(component, 'setAllowedLaborUnits').and.callFake(()=> component.allowedLaborUnits = laborList);
+
+        const laborList = [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3];
+        const setAllowedLaborUnitsSpy = spyOn(component, 'setAllowedLaborUnits').and.callFake(() => component.allowedLaborUnits = laborList);
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
 
         expect(setAllowedLaborUnitsSpy).toHaveBeenCalledTimes(1);
-        
+
         expect(component.allowedLaborUnits).toBe(laborList)
       });
     });
@@ -2330,39 +2331,39 @@ describe('ManageEstimateComponent', () => {
       expect(component.allowedLaborUnits).not.toContain('MCAA Labor');
     }));
 
-    it('should show Trimble Labor/ Labour 1,Labour 2 and Labour 3 as options in Labor Units if TruEst_DEV_MultipleLaborColumns is true', () => {
-      const expected = DiscriminatorIndustry.Mechanical;
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: expected });
+    [
+      {
+        isUkLicense: true,
+        region: "US",
+        industry: DiscriminatorIndustry.Electrical,
+        allowedLabors: [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3]
+      },
+      {
+        isUkLicense: false,
+        region: "UK",
+        industry: DiscriminatorIndustry.Mechanical,
+        allowedLabors: [LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3]
+      }
 
-      stateServiceStub.isUkLicense$ = of(false);
-      licenseApi.getFeatureFlagStatus = () => of(true);
-      initComponent();
+    ].forEach((testCase) => {
 
-      component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, true);
+      it('should show Trimble Labor/ Labour 1,Labour 2 and Labour 3 as options in Labor Units if TruEst_DEV_MultipleLaborColumns is true', () => {
+        const expected = DiscriminatorIndustry.Mechanical;
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: testCase.region, industry: expected });
 
-      expect(component.allowedLaborUnits.length).toBe(4);
-      expect(component.allowedLaborUnits).toContain('Trimble Labor');
-      expect(component.allowedLaborUnits).toContain('Labor 2');
-      expect(component.allowedLaborUnits).toContain('Labor 3');
+        stateServiceStub.isUkLicense$ = of(testCase.isUkLicense);
+        licenseApi.getFeatureFlagStatus = () => of(true);
+        initComponent();
+
+        component.setAllowedLaborUnits(testCase.industry, true);
+
+        expect(component.allowedLaborUnits.length).toBe(testCase.allowedLabors.length);
+        expect(component.allowedLaborUnits).toEqual(testCase.allowedLabors);
+
+      });
     });
 
-    it('should show Trimble Labor/ Labour 1,Labour 2 and Labour 3 as options in Labor Units if TruEst_DEV_MultipleLaborColumns is true and isUkLicence is true and Electrical', () => {
-      const expected = DiscriminatorIndustry.Mechanical;
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'UK', industry: expected });
-
-      stateServiceStub.isUkLicense$ = of(true);
-      licenseApi.getFeatureFlagStatus = () => of(true);
-      initComponent();
-
-      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
-
-      expect(component.allowedLaborUnits.length).toBe(3);
-      expect(component.allowedLaborUnits).toContain('Trimble Labor');
-      expect(component.allowedLaborUnits).toContain('Labor 2');
-      expect(component.allowedLaborUnits).toContain('Labor 3');
-    })
   });
 
   describe('MCAA', () => {
