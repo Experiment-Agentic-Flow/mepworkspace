@@ -288,9 +288,11 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.mapViewModelToFormFields();
     }
 
-    this.isUkLicense
-      ? (this.allowedLaborUnits = [])
-      : this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
+    if (this.isUkLicense && !this.featureFlagMultipleLaborColumns) {
+      this.allowedLaborUnits = [];
+    } else {
+      this.setAllowedLaborUnits(this.currentIndustry?.type, this.isNewEstimate);
+    }
   }
 
   onShown() {
@@ -483,9 +485,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       if (laborUnit === LaborUnits.MCAALabor) {
         if (isCreate) {
-          return this.isMechanicalNA;
+          return this.isMechanicalNA && !this.isUkLicense;
         } else {
-          return industry === DiscriminatorIndustry.Mechanical;
+          return industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
         }
       }
 
@@ -494,9 +496,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       }
 
       if (this.isNECALabor(laborUnit)) {
-        return industry === DiscriminatorIndustry.Electrical && isCreate;
+        return industry === DiscriminatorIndustry.Electrical && isCreate && !this.isUkLicense;
       }
-
       return true;
     });
   }

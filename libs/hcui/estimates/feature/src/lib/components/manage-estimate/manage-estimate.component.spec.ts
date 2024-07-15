@@ -407,9 +407,10 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('Labor Units', () => {
-    it('should not show Labor Units control for UK license', () => {
+    it('should show Labor Units control for UK license and featureFlagMultipleLaborColumns is true', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
+      licenseApi.getFeatureFlagStatus = () => of(true);
 
       initComponent();
       component.isPopUpVisible = true;
@@ -424,7 +425,7 @@ describe('ManageEstimateComponent', () => {
       const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
       const content: any = popupInstance.instance.content();
       const element = content.querySelector('#laborUnits');
-      expect(element).toBeNull();
+      expect(element).not.toBeNull();
     });
 
     it('should show Labor Units control for US license', () => {
@@ -446,6 +447,26 @@ describe('ManageEstimateComponent', () => {
       const content: HTMLElement = popupInstance.instance.content();
       const element = content.querySelector('#laborUnits');
       expect(element).not.toBeNull();
+    });
+
+    it('should not show Labor Units control for UK license and featureFlagMultipleLaborColumns is false', () => {
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.isUkLicense$ = of(true);
+
+      initComponent();
+      component.isPopUpVisible = true;
+      component.estimateViewModel = {} as HcuiEstimateViewModel;
+      spyOn(component, 'setDefaultValues');
+      spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+      spyOn(component, 'setAllowedLaborUnits');
+
+      fixture.detectChanges();
+
+      const compiled = fixture.debugElement.nativeElement;
+      const popupInstance = <DxPopupComponent>getDebugNode(compiled.querySelector('.dx-popup')).componentInstance;
+      const content: any = popupInstance.instance.content();
+      const element = content.querySelector('#laborUnits');
+      expect(element).toBeNull();
     });
 
     it('should isNECALabor', () => {
@@ -918,6 +939,57 @@ describe('ManageEstimateComponent', () => {
         component.onShowing();
 
         expect(setAllowedLaborUnitsSpy).toHaveBeenCalledTimes(1);
+      });
+
+      it('should not call setAllowedLaborUnits for uk licence and featureFlagMultipleLaborColumns false ', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isUkLicense$ = of(true);       
+
+        initComponent();
+        component.estimateViewModel = {
+          name: 'testEstimate',
+          estimateid: 'testId',
+          laborUnits: LaborUnits.TrimbleLabor,
+        } as HcuiEstimateViewModel;
+        component.isPopUpVisible = true;
+        component.isNewEstimate = false;
+
+        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        const setAllowedLaborUnitsSpy = spyOn(component, 'setAllowedLaborUnits');
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+
+        component.onShowing();
+
+        expect(setAllowedLaborUnitsSpy).not.toHaveBeenCalled();
+        
+        expect(component.allowedLaborUnits).toEqual([])
+      });
+
+      it('should call setAllowedLaborUnits for uk licence and featureFlagMultipleLaborColumns true ', () => {
+        const stateServiceStub: StateService = TestBed.inject(StateService);
+        stateServiceStub.isUkLicense$ = of(true);  
+       licenseApi.getFeatureFlagStatus = () => of(true);     
+
+        initComponent();
+        component.estimateViewModel = {
+          name: 'testEstimate',
+          estimateid: 'testId',
+          laborUnits: LaborUnits.TrimbleLabor,
+        } as HcuiEstimateViewModel;
+        component.isPopUpVisible = true;
+        component.isNewEstimate = false;
+
+        spyOn(component, 'mapViewModelToFormFields').and.returnValue();
+        
+        const laborList =  [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3];
+        const setAllowedLaborUnitsSpy = spyOn(component, 'setAllowedLaborUnits').and.callFake(()=> component.allowedLaborUnits = laborList);
+        component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
+
+        component.onShowing();
+
+        expect(setAllowedLaborUnitsSpy).toHaveBeenCalledTimes(1);
+        
+        expect(component.allowedLaborUnits).toBe(laborList)
       });
     });
 
@@ -2270,6 +2342,23 @@ describe('ManageEstimateComponent', () => {
       component.setAllowedLaborUnits(DiscriminatorIndustry.Mechanical, true);
 
       expect(component.allowedLaborUnits.length).toBe(4);
+      expect(component.allowedLaborUnits).toContain('Trimble Labor');
+      expect(component.allowedLaborUnits).toContain('Labor 2');
+      expect(component.allowedLaborUnits).toContain('Labor 3');
+    });
+
+    it('should show Trimble Labor/ Labour 1,Labour 2 and Labour 3 as options in Labor Units if TruEst_DEV_MultipleLaborColumns is true and isUkLicence is true and Electrical', () => {
+      const expected = DiscriminatorIndustry.Mechanical;
+      const stateServiceStub: StateService = TestBed.inject(StateService);
+      stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'UK', industry: expected });
+
+      stateServiceStub.isUkLicense$ = of(true);
+      licenseApi.getFeatureFlagStatus = () => of(true);
+      initComponent();
+
+      component.setAllowedLaborUnits(DiscriminatorIndustry.Electrical, true);
+
+      expect(component.allowedLaborUnits.length).toBe(3);
       expect(component.allowedLaborUnits).toContain('Trimble Labor');
       expect(component.allowedLaborUnits).toContain('Labor 2');
       expect(component.allowedLaborUnits).toContain('Labor 3');
