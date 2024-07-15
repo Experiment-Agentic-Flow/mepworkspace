@@ -1,11 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import {
-  DrawingsActionTypes,
-  DrawingsFacade,
-  DrawingsLoaded,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, drawingsLoadError, drawingsLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable, merge, of, throwError } from 'rxjs';
 import { filter, switchMap, take } from 'rxjs/operators';
@@ -47,9 +43,9 @@ export class DrawingsResolver {
     }
 
     const success$ = this.actions$.pipe(
-      ofType<DrawingsLoaded>(DrawingsActionTypes.DrawingsLoaded),
+      ofType(drawingsLoaded),
       switchMap((action) => {
-        if (action.payload.filter((x) => x.isDigitalDrawing).length > 0) {
+        if (action.drawings.filter((x) => x.isDigitalDrawing).length > 0) {
           this.router.navigate(['estimate-takeoff']);
         } else {
           this.router.navigate(['graphical-takeoff']);
@@ -58,7 +54,7 @@ export class DrawingsResolver {
       })
     );
 
-    const error$ = merge(this.actions$.pipe(ofType(DrawingsActionTypes.DrawingsLoadError))).pipe(
+    const error$ = merge(this.actions$.pipe(ofType(drawingsLoadError))).pipe(
       switchMap((drawingsError) => throwError(drawingsError))
     );
 
