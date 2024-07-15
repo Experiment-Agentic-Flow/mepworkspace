@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';

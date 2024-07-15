@@ -40,7 +40,7 @@ import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     TypicalsWorkBreakdownQuantityComponent,
-    TypicalItemsComponent,,
+    TypicalItemsComponent,
   ],
   providers: [
     {
