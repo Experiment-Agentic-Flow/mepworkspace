@@ -50,7 +50,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   enableAutoCountTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
   );
-  enableAddImageTool$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_AddImageToDrawing));
   enableDebugTool$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.LC_DebugTools || environment.features.debugTools)
   );
