@@ -44,7 +44,6 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
@@ -54,7 +53,6 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazUserPricing: boolean;
   TruEst_LC_DrawingVersioningSaga: boolean;
   TruEst_LC_RealignDrawings: boolean;
-
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -112,7 +110,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_LC_AddImageToDrawing: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
   TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
@@ -181,7 +178,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
-  TruEst_LC_AddImageToDrawing: false,
   TruEst_LC_BatchDrawingVersioning: false,
   TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,

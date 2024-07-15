@@ -3,8 +3,6 @@ import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { NavigationServiceAction, Ocpd, ProtectiveDevice } from '../../../../../../common/data-access/src/lib/common.models';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
 
@@ -12,7 +10,6 @@ describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
   let fixture: ComponentFixture<ProtectivedeviceCombinationComponent>;
   let protectivedeviceFacadeStub: ProtectivedeviceFacade;
-  let navigationService: ProtectivedeviceSelectorNavigationService;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = MockService(ProtectivedeviceFacade);
@@ -24,13 +21,12 @@ describe('ProtectivedeviceCombinationComponent', () => {
         })
       ],
       providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
-      provideMockStore(),
-        ProtectivedeviceSelectorNavigationService]
+      provideMockStore()]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProtectivedeviceCombinationComponent);
     component = fixture.componentInstance;
-    navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+
     fixture.detectChanges();
   });
 
@@ -38,40 +34,17 @@ describe('ProtectivedeviceCombinationComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should ngOnInit -> handleNavigationAction', () => {
+    // Remark:
+    // The logic inside the handleNavigationAction method is thoroughly tested in the protectivedevice.facade.spec.ts file.
+    // This test is mainly created to call component.ngOnInit -> handleNavigationAction.
+    component.ngOnInit()
+  });
+
   it('should showPdc', () => {
-    let showPdc = component.showPdc(undefined, undefined);
-    expect(showPdc).toBe(false);
-
-    showPdc = component.showPdc(null, undefined);
-    expect(showPdc).toBe(false);
-
-    let ocpd = {} as Ocpd;
-    // ocpd.isMandatory is undefined;
-    showPdc = component.showPdc(ocpd, undefined);
-    expect(showPdc).toBe(false);
-
-    ocpd.isMandatory = true;
-    // ocpd.protectiveDevice is undefined;
-    showPdc = component.showPdc(ocpd, undefined);
-    expect(showPdc).toBe(false);
-
-    ocpd.protectiveDevice = {} as ProtectiveDevice;
-    showPdc = component.showPdc(ocpd, undefined);
-    expect(showPdc).toBe(false);
-    
-    ocpd.protectiveDevice = {} as ProtectiveDevice;
-    let rcd = {} as ProtectiveDevice;
-    navigationService.action = NavigationServiceAction.Cancel;
-    showPdc = component.showPdc(ocpd, rcd);
-    expect(showPdc).toBe(true);
-
-    navigationService.action = NavigationServiceAction.Select;
-    navigationService.selectionDetailsRetrieved = false;
-    showPdc = component.showPdc(ocpd, rcd);
-    expect(showPdc).toBe(false);
-
-    navigationService.selectionDetailsRetrieved = true;
-    showPdc = component.showPdc(ocpd, rcd);
-    expect(showPdc).toBe(true);
+    // Remark:
+    // The logic inside the showPdc method is thoroughly tested in the protectivedevice.facade.spec.ts file.
+    // This test is mainly created to call component.showPdc.
+    component.showPdc(undefined, undefined);
   });
 });
