@@ -1,9 +1,9 @@
-import { Inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import * as TypicalsActions from './typicals.actions';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, switchMap } from 'rxjs/operators';
 import { TypicalsService } from '../services/typicals.service';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
@@ -12,7 +12,6 @@ export class TypicalsEffects {
     private actions$: Actions<TypicalsActions.TypicalsActionsUnion>,
     private typicalsService: TypicalsService,
     private translocoService: TranslocoService,
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
     private toastService: MepToastService
   ) {}
 
