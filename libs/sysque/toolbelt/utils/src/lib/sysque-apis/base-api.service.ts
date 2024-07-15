@@ -33,7 +33,7 @@ export class BaseApiService implements OnDestroy {
   }
 
   public getAccessToken(): Observable<string> {
-    return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetValideAccessToken'));
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetValidAccessToken'));
   }
 
   public initHeaders() {
