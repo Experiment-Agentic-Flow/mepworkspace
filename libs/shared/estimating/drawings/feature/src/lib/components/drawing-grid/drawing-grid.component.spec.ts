@@ -1713,8 +1713,8 @@ describe('DrawingGridComponent', () => {
       it('should trigger the Version Drawings modal when clicked', () => {
         stateService.featureBatchDrawingVersioning$ = of(true);
         createComponent();
-        
-        component.drawings = [{id: '1'} as GridRowDrawing, {id: '2'} as GridRowDrawing];
+
+        component.drawings = [{ id: '1' } as GridRowDrawing, { id: '2' } as GridRowDrawing];
         component.mepGrid = <any>{
           dxGrid: <any>{
             instance: <any>{

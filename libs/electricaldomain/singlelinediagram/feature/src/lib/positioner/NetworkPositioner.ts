@@ -60,13 +60,13 @@ export class NetworkPositioner {
     let networkComponents: NetworkComponent[] = this.network.Components.map(p => new NetworkComponent(p));
     let componentDictionary = Object.assign({}, ...networkComponents.map((x) => ({ [x.component.getId()]: x })));
     this.network.Connections.forEach(connection => {
-      var c1 = componentDictionary[connection.Component1Id] as NetworkComponent;
-      var c2 = componentDictionary[connection.Component2Id] as NetworkComponent;
-      if (c1.component.isInputConnector(connection.Component1ConnectorId) && c2.component.isOutputConnector(connection.Component2ConnectorId)) {
+      var c1 = componentDictionary[connection.component1Id] as NetworkComponent;
+      var c2 = componentDictionary[connection.component2Id] as NetworkComponent;
+      if (c1.component.isInputConnector(connection.component1ConnectorId) && c2.component.isOutputConnector(connection.component2ConnectorId)) {
         c1.addUpstream(c2);
         c2.addDownstream(c1);
       }
-      else if (c1.component.isOutputConnector(connection.Component1ConnectorId) && c2.component.isInputConnector(connection.Component2ConnectorId)) {
+      else if (c1.component.isOutputConnector(connection.component1ConnectorId) && c2.component.isInputConnector(connection.component2ConnectorId)) {
         c1.addDownstream(c2);
         c2.addUpstream(c1);
       }

@@ -46,7 +46,7 @@ describe('BaseApiService', () => {
 
     const result = await firstValueFrom(service.getAccessToken());
 
-    expect(sendRequestSpy).toHaveBeenCalledWith('GetValideAccessToken');
+    expect(sendRequestSpy).toHaveBeenCalledWith('GetValidAccessToken');
     expect(result).toEqual(mockAccessToken);
   });
 

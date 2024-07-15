@@ -10,10 +10,10 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.LinkToEstimating
   [Binding]
   internal class LinkToEstimatingUnlinkedLengthAnnotationFeatureSteps
   {
-    //Coordinate Data
-    CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
+
+    //Coordinate Data
+    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
 
     public LinkToEstimatingUnlinkedLengthAnnotationFeatureSteps
     (
@@ -26,11 +26,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.LinkToEstimating
     [When(@"the estimator links the unlinked length annotation to estimating")]
     public void WhenTheEstimatorLinksTheUnlinkedLengthAnnotationToEstimating()
     {
-      int[] xyCoords = {
-        xy85CanvasCoordinates.xCoord,
-        xy85CanvasCoordinates.yCoord
-      };
-      _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Length", xyCoords);
+      PointCoords[] xyPointCoords = { new(85, 85) };
+      _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Length", xyPointCoords);
     }
   }
-  }
+}

@@ -177,6 +177,16 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
             })
           );
           break;
+        case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
+          createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+          this.store.dispatch(
+            sendPopupRoutingAction({
+              route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+              width: sysquePopupConfig.width,
+              height: sysquePopupConfig.height,
+            })
+          );
+          break;
       default:
         break;
     }

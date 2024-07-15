@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 /* This effects are used dispatch actions when broadcast actions are dispatched from split window drawing module in separate window scenario
  * in order to keep the state in sync between main application and split window drawing module
@@ -17,7 +17,7 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
    */
   broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup),
+      ofType(SplitWindowBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup),
       map((action) => {
         const itemIds = action.payload.itemIds;
         const annotationDetails = action.payload.annotationDetails;
@@ -31,9 +31,9 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
 
   broadcastSaveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups),
+      ofType(SplitWindowBroadcastActions.broadcastSaveAnnotationGroups),
       map((action) => {
-        return AnnotationActions.saveAnnotationGroups(action.payload);
+        return AnnotationCommands.saveAnnotationGroups(action.payload);
       })
     )
   );
