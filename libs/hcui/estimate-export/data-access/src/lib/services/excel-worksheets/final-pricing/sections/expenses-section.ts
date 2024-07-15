@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class ExpensesSection {
@@ -22,10 +23,9 @@ export class ExpensesSection {
  
       if (expense.adjustedTotal) { 
         const quantityText = this.translocoLocaleService.localizeNumber(expense.quantity, 'decimal');
-        const totalText = this.translocoLocaleService.localizeNumber(expense.adjustedTotal, 'decimal', undefined, { minimumFractionDigits: 2 });
         const params = { description: expense.generalExpense, quantity: quantityText };
         const generalExpenseHeader = this.translocoService.translate('estimateExport.finalPricing.generalExpenseHeader', params);
-        const childRow = { cellValue: totalText, translatedHeader: generalExpenseHeader }; 
+        const childRow = { cellValue: expense.adjustedTotal, translatedHeader: generalExpenseHeader, cellFormat: CellFormat.TwoDecimalsWithComma }; 
  
         childRows.push(childRow); 
       } 
@@ -41,28 +41,20 @@ export class ExpensesSection {
         deleteRow: deleteMe                
       },
       expenses_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.generalExpensePricing.total,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.generalExpensePricing.total,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       expenses_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.generalExpensePricing.subtotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.generalExpensePricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-          deleteRow: deleteMe
+        deleteRow: deleteMe, 
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       expenses_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(

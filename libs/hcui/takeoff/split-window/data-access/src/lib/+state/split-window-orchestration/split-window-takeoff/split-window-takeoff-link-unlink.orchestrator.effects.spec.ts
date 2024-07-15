@@ -1,16 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { MockService } from 'ng-mocks';
-import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
-import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
-import { BehaviorSubject } from 'rxjs';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import { getTestScheduler, hot } from 'jasmine-marbles';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
+import { SplitWindowBroadcastActions} from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
+import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './split-window-takeoff-link-unlink.orchestrator.effects';
 
 describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   let actions$;
@@ -54,7 +53,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem }),
+        a: SplitWindowBroadcastActions.broadcastLinkLineItemAnnotation({ linkItem }),
       });
 
       const expected = hot('a', {
@@ -84,7 +83,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastLinkAnnotation({
+        SplitWindowBroadcastActions.broadcastLinkAnnotation({
           selectedLineItemId,
           itemDescription,
           lineItemType: AnnotationGroupType.manualCountTakeoff,
@@ -125,7 +124,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed()
+        SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationFailed()
       );
     });
 
@@ -146,7 +145,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('linkLineItemAnnotationSuccess$', () => {
-    it('should publish broadcastLinkAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish broadcastLinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const linkInformation = {
@@ -164,15 +163,15 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-          linkInformation.estimateLineItemId,
-          linkInformation.annotationGroupId,
-          linkInformation.itemDescription
-        )
+        SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
+          estimateLineItemId: linkInformation.estimateLineItemId,
+          annotationGroupId: linkInformation.annotationGroupId,
+          itemDescription: linkInformation.itemDescription
+        })
       );
     });
 
-    it(`should NOT publish broadcastLinkAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish broadcastLinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const linkInformation = {
@@ -194,7 +193,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('unlinkAnnotationSuccess$', () => {
-    it('should publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
+    it('should publish broadcastUnlinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const estimateLineItemId = 'estimateLineItemId';
@@ -207,11 +206,13 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess([{ takeoffId: estimateLineItemId }])
+        SplitWindowBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
+          estimateLineItemId: estimateLineItemId,
+        })
       );
     });
 
-    it(`should NOT publish AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish broadcastUnlinkLineItemAnnotationSuccess via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       const estimateLineItemId = 'estimateLineItemId';
@@ -229,7 +230,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('unlinkAnnotationFailed$', () => {
-    it('should publish SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when the isWindowDrawingDetached', () => {
+    it('should publish SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when the isWindowDrawingDetached', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       const unlinkErrorInformation = { errorMessage: 'error message' };
@@ -243,11 +244,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       getTestScheduler().flush();
 
       expect(broadcastService.publish).toHaveBeenCalledOnceWith(
-        SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed()
+        SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed()
       );
     });
 
-    it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
+    it(`should NOT publish SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed via broadcastService when isWindowDrawingDetached is false`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
       const unlinkErrorInformation = { errorMessage: 'error message' };
       actions$ = hot('a', {
@@ -264,11 +265,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
   });
 
   describe('toggleTakeoff$', () => {
-    it('should return EstimateTakeoffActions.toggleTakeoff when SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isWindowDrawingDetached is true', () => {
+    it('should return EstimateTakeoffActions.toggleTakeoff when SplitWindowBroadcastActions.broadcastCancelLinkAnnotation emit and isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+        a: SplitWindowBroadcastActions.broadcastCancelLinkAnnotation(),
       });
 
       const expected = hot('a', {
@@ -278,11 +279,11 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
       expect(effects.enableTakeoff$).toBeObservable(expected);
     });
 
-    it('should not emit EstimateTakeoffActions.enableTakeoff when SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation emit and isWindowDrawingDetached is false', () => {
+    it('should not emit EstimateTakeoffActions.enableTakeoff when SplitWindowBroadcastActions.broadcastCancelLinkAnnotation emit and isWindowDrawingDetached is false', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
       actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation(),
+        a: SplitWindowBroadcastActions.broadcastCancelLinkAnnotation(),
       });
 
       const emits = [];
