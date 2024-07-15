@@ -22,8 +22,8 @@ describe('ProjectFacade', () => {
   let store: Store<TestSchema>;
   const createProjectEntity = (id: string, name = '', prjid = ''): Project => ({
     id: prjid,
-    Name: name || `name-${id}`,
-    Components: {},
+    name: name || `name-${id}`,
+    components: {},
   });
 
   describe('used in NgModule', () => {

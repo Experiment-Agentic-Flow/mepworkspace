@@ -308,6 +308,7 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         angle: 90,
+        globalCompositeOperation: 'source-over'
       });
     });
 
@@ -334,6 +335,7 @@ describe('Active Canvas', () => {
         stroke: 'red',
         originX: 'center',
         originY: 'center',
+        globalCompositeOperation: 'source-over',
       });
     });
   });
@@ -547,6 +549,7 @@ describe('Active Canvas', () => {
         originY: 'center',
         angle: 90,
         opacity: 0.5,
+        globalCompositeOperation: 'multiply',
       });
       expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
     });
@@ -576,6 +579,7 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         opacity: 0.4,
+        globalCompositeOperation: 'multiply',
       });
       expect(ActiveCanvas.applyColorToImage).not.toHaveBeenCalled();
     });
@@ -605,6 +609,7 @@ describe('Active Canvas', () => {
         originX: 'center',
         originY: 'center',
         opacity: 0.4,
+        globalCompositeOperation: 'multiply',
       });
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(mockImage, '#A12345');
     });
