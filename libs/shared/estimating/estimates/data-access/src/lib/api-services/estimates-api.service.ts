@@ -3,6 +3,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
 /**
  * `EstimatesApiService`
@@ -16,8 +17,10 @@ import { estimatesQuery } from '../+state/estimates.selectors';
 })
 export class EstimatesApiService implements EstimatesApi {
   selectedEstimateId$: Observable<string>;
+  selectedEstimate$: Observable<Estimate>;
 
   constructor(store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
+    this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
   }
 }

@@ -254,7 +254,7 @@ describe('AddFittingPanelFrameComponent', () => {
 
   it('should disable category menu item if selected category is in electricalCategoryNames', () => {
     const event = { value: 'category', event: {} };
-    const fittingsList = ['fitting1', 'fitting2'];
+    const fittingList = ['fitting1', 'fitting2'];
     component.addFittingState = {
       selectedSystem: 'system',
       selectedCategory: 'category',
@@ -278,16 +278,14 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
-
-    component.onCategoryChanged(event);
-
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(of(fittingList));
+    component.onCategoryChanged(event);  
     expect(component.categoryMenuItems[1].disabled).toBe(true);
   });
 
   it('should not disable category menu item if selected category is not in electricalCategoryNames', () => {
     const event = { value: 'newCategory', event: {} };
-    const fittingsList = ['fitting1', 'fitting2'];
+    const fittingList = ['fitting1', 'fitting2'];
     component.addFittingState = {
       selectedSystem: 'system',
       selectedCategory: 'categoryTest',
@@ -311,10 +309,8 @@ describe('AddFittingPanelFrameComponent', () => {
     component.categoryMenuItems = [{}, { disabled: false }, { disabled: false }];
     component.electricalCategoryNames = ['category'];
     component.updateState = jest.fn();
-    mockFacade.notifyGetFittingsListAction.mockReturnValue(fittingsList);
-
+    mockFacade.notifyGetFittingsListAction.mockReturnValue(of(fittingList));
     component.onCategoryChanged(event);
-
     expect(component.categoryMenuItems[1].disabled).toBe(false);
   });
 
@@ -1100,11 +1096,11 @@ describe('AddFittingPanelFrameComponent', () => {
     const viewChild = { resetStyle: jest.fn() } as any;
     component.categoryScope = viewChild;
     const emitSpy = jest.spyOn(component.showDuplicateError, 'emit');
-    jest.spyOn(mockFacade, 'checkForDuplicateItems').mockReturnValue(replaceResponse);
+  
+    jest.spyOn(mockFacade, 'notifyGetFittingsListAction').mockReturnValue(of([]));
+    jest.spyOn(mockFacade, 'checkForDuplicateItems').mockReturnValue(of(replaceResponse));
     component.copiedItemInfo = new PastedItemsInfo();
-
     component.checkForDuplicateItems();
-
     expect(component.warningMsg).toBe("'Test Name'already exists. Do you want to replace?");
     expect(emitSpy).toHaveBeenCalledWith(replaceResponse);
   });

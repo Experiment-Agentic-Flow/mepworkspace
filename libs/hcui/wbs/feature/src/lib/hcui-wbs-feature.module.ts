@@ -40,13 +40,8 @@ export const companyWbsRoutes: Route[] = [
     path: '',
     component: CompanyWbsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, ],
     data: {
-      featureFlagGuard: {
-        name: 'TruEst_DEV_NewCompanyWBSPage',
-        redirectTo: 'mycontent',
-        useDefaultRedirect: false,
-      },
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
       breadcrumb: {
@@ -64,13 +59,8 @@ export const companyWbsRoutes: Route[] = [
     path: ':companyWbsCategory',
     component: CompanyTagsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
-      featureFlagGuard: {
-        name: 'TruEst_DEV_NewCompanyWBSPage',
-        redirectTo: 'mycontent',
-        useDefaultRedirect: false,
-      },
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
       breadcrumb: {

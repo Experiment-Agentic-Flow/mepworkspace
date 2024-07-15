@@ -354,11 +354,6 @@ export const updateAnnotationStylesSuccess = createAction(
 
 export const updateAnnotationStylesFailure = createAction('[Annotations] Update Annotation Styles Failure');
 
-export const saveAnnotationGroupBySagaSuccess = createAction(
-  '[Annotations] Save Annotations Group By Saga Success',
-  (payload: AnnotationGroup) => ({ payload })
-);
-
 export const updateAnnotationProperties = createAction(
   '[Annotations] Update Annotation Properties',
   (payload: AnnotationPropertiesToUpdate) => ({ payload })
@@ -513,7 +508,6 @@ const allAnnotationActions = union({
   updateAnnotationStyles,
   updateAnnotationStylesSuccess,
   updateAnnotationStylesFailure,
-  saveAnnotationGroupBySagaSuccess,
   pinAnnotationDetailsPanel,
   toggleAnnotationDetailsPanel,
   updateLinkedViewAnnotationSuccess,

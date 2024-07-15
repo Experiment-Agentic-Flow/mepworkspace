@@ -163,6 +163,12 @@ describe('ManageModeComponent', () => {
     expect(executePasteLogicSpy).toHaveBeenCalled();
   });
 
+  it('should remove event listener on ngOnDestroy', () => {
+    const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener');
+    component.ngOnDestroy();
+    expect(removeEventListenerSpy).toHaveBeenCalledWith(GlobalConstants.STORAGE, expect.any(Function));
+  });
+
   it('should update local storage, set duplicateItemList, pasteItems, and replaceAll when duplicateItemList is null', () => {
     // Arrange
     const event: PastedItemsInfo[] = [

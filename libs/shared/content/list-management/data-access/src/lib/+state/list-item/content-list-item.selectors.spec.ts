@@ -26,4 +26,19 @@ describe('ContentListItem Selectors', () => {
 
     expect(result).toBeTruthy();
   });
+
+  it("getCustomData should return the 'customData", () => {
+    const mockStateData = [{
+      id: '242756',
+      topazId: '04757',
+      discountMultiplier: 2,
+      netPrice: 36,
+      customLabor: 1
+    }]
+    contentListItemState.customData = mockStateData;
+
+    const result = ContentListItemSelectors.getCustomData(storeState);
+
+    expect(result).toEqual(mockStateData);
+  });
 });

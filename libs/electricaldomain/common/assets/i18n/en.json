@@ -3,10 +3,12 @@
         "currentDevice": "Current Device",
         "on": "On",
         "changeDevice": "Change Device",
-        "auto": "Auto"
+        "auto": "Auto",
+        "rcdCannotBeSelected": "The selected Overcurrent Protection Device is combined with earth fault protection function."
     },
     "protection": {
-        "overcurrentProtectiveDevice": "Overcurrent Protective Device"
+        "overcurrentProtectiveDevice": "Overcurrent Protective Device",
+        "residualCurrentDevice": "Residual Current Device (RCD)"
     },
     "pageNotFound": {
         "title": "Page not found",
