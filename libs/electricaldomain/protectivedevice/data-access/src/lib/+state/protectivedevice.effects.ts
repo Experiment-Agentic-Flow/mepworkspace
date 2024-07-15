@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Actions, act, createEffect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
@@ -57,7 +57,6 @@ export class ProtectivedeviceEffects {
         this.navigationService$.selectionDetailsRetrieved = false;
         return this.protectivedeviceService$.getDevice(action.getDeviceRequest).pipe(
           map((response: DeviceData) => {
-            // console.log("response: " + response);
             this.navigationService$.selectionDetailsRetrieved = true;
             return ProtectivedeviceActions.getDeviceSuccess(
               { getDeviceResponse: response, deviceType: action.deviceType, isAutoRating: action.isAutoRating, rating: action.rating });

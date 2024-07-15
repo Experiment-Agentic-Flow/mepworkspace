@@ -1,3 +1,4 @@
+import { AnnotationCommands, AnnotationCommandsUnion } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   Annotation,
   AnnotationGroup,
@@ -10,7 +11,6 @@ import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Guid } from 'guid-typescript';
 import cloneDeep from 'lodash/cloneDeep';
-import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
 import {
   AnnotationActionsUnion,
   annotationsError,
@@ -47,7 +47,6 @@ import {
   pinAnnotationDetailsPanel,
   resetCurrentAnnotationGroup,
   resetDrawingCompareMatrix,
-  saveAnnotationGroupBySagaSuccess,
   saveAnnotationGroupsSuccess,
   saveLinkedViewAnnotationsSuccess,
   saveNonTakeoffAnnotationsSuccess,
@@ -161,9 +160,10 @@ export interface AnnotationsPartialState {
 
 export function annotationsReducer(
   state: AnnotationsState = initialState,
-  action: AnnotationActionsUnion | AnnotationBroadcastActions.AnnotationBroadcastActionsUnion
+  action: AnnotationActionsUnion | AnnotationCommandsUnion
 ): AnnotationsState {
   switch (action.type) {
+    case AnnotationCommands.setCurrentAnnotationGroup.type:
     case setCurrentAnnotationGroup.type: {
       state = { ...state, currentAnnotation: action.group };
       break;
@@ -194,8 +194,7 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupSuccess.type:
-    case saveAnnotationGroupBySagaSuccess.type:
-    case AnnotationBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess.type:
+    case AnnotationCommands.syncSavedAnnotationGroup.type:
     case saveNonTakeoffAnnotationsSuccess.type: {
       const savedGroup = 'payload' in action ? action.payload : action.group;
 
@@ -345,7 +344,10 @@ export function annotationsReducer(
         } else {
           savedGroupIds.push(saveObject.annotationGroup.id);
 
-          annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+          //Only show linked view annotations for the current drawing
+          if (saveObject.annotationGroup.drawingId === state.drawingId) {
+            annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
+          }
         }
       });
 
@@ -744,7 +746,7 @@ export function annotationsReducer(
     }
     case unlinkAnnotationSuccess.type:
     case unlinkTakeoffsSuccess.type:
-    case AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess.type: {
+    case AnnotationCommands.syncUnlinkedAnnotationGroup.type: {
       const annotationsGroups = [...state.annotationGroups];
 
       annotationsGroups.forEach((annotationGroup) => {
@@ -784,7 +786,7 @@ export function annotationsReducer(
     }
 
     case linkAnnotationSuccess.type:
-    case AnnotationBroadcastActions.broadcastLinkAnnotationSuccess.type: {
+    case AnnotationCommands.syncLinkedAnnotationGroup.type: {
       const annotationGroups = [...state.annotationGroups];
       const linkedAnnotationGroup = annotationGroups.find(
         (annotationGroup) => annotationGroup.id === action.annotationGroupId
@@ -881,7 +883,7 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
-    case AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess.type: {
+    case AnnotationCommands.syncDeletedAnnotationGroup.type: {
       const annotationGroups = state.annotationGroups.filter((group) => {
         if (group.id === action.deletedAnnotationGroupId) {
           return false;

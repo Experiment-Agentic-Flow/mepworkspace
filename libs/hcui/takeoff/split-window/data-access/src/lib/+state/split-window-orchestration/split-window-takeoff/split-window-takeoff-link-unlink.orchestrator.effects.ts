@@ -1,12 +1,11 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
@@ -27,7 +26,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastLinkAnnotation({
+            SplitWindowBroadcastActions.broadcastLinkAnnotation({
               selectedLineItemId: action.selectedLineItemId,
               itemDescription: action.itemDescription,
               lineItemType: action.lineItemType,
@@ -42,7 +41,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
   //which will start the sage for link annotation in the main application
   broadcastLinkLineItemAnnotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotation),
+      ofType(SplitWindowBroadcastActions.broadcastLinkLineItemAnnotation),
       map((action) => {
         return TakeoffOrchestratorActions.linkLineItemAnnotation({
           linkItem: action.payload.linkItem,
@@ -51,9 +50,11 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     )
   );
 
-  //the link annotation success action from main application will be intercepted here and broadcast an annotation action to the split window drawing if we are in split mode
+  //the link annotation success action from main application will be intercepted here
+  //and broadcast an action to split window drawing if we are in split mode
+  //the broadcast action will be mapped with a command action from annotations
   //this is because the split window drawing is detached from the main application
-  //and we need to update the annotations' state in the split window drawing
+  //and we need to update/sync the annotations' state in the split window drawing
   linkLineItemAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -61,11 +62,11 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          const bcAction = AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-            action.linkInformation.estimateLineItemId,
-            action.linkInformation.annotationGroupId,
-            action.linkInformation.itemDescription
-          );
+          const bcAction = SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
+            estimateLineItemId: action.linkInformation.estimateLineItemId,
+            annotationGroupId: action.linkInformation.annotationGroupId,
+            itemDescription: action.linkInformation.itemDescription,
+          });
           this.broadcastService.publish(bcAction);
         })
       ),
@@ -82,15 +83,17 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastLinkLineItemAnnotationFailed());
+          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationFailed());
         })
       ),
     { dispatch: false }
   );
 
-  //the unlink annotation action from main application will be intercepted here and broadcast an action to the split window drawing application if we are in split mode
+  //the unlink annotation action from main application will be intercepted here
+  //and broadcast an action to the split window drawing application if we are in split mode
   //this is because the split window drawing is detached from the main application
-  //and we need to unlink the annotation in the split window drawing (update annotations state in the split window drawing application)
+  //and we need to unlink the annotation in the split window drawing (update annotations
+  //state in the split window drawing application by using an annotation command)
   unlinkAnnotationSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -99,9 +102,9 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess([
-              { takeoffId: action.unlinkInformation.estimateLineItemId },
-            ])
+            SplitWindowBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
+              estimateLineItemId: action.unlinkInformation.estimateLineItemId,
+            })
           );
         })
       ),
@@ -115,7 +118,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastUnlinkAnnotationFailed());
+          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastUnlinkAnnotationFailed());
         })
       ),
     { dispatch: false }
@@ -125,7 +128,7 @@ export class SplitWindowTakeoffLinkUnlinkOrchestratorEffects {
     this.actions$.pipe(
       ofType(
         TakeoffOrchestratorActions.linkLineItemAnnotationSuccess,
-        SplitWindowDrawingBroadcastActions.broadcastCancelLinkAnnotation
+        SplitWindowBroadcastActions.broadcastCancelLinkAnnotation
       ),
       withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
       filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),

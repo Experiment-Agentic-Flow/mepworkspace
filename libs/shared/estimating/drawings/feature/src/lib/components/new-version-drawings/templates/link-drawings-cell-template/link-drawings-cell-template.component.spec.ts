@@ -7,11 +7,9 @@ import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { LinkDrawingsCellTemplateComponent } from './link-drawings-cell-template.component';
 import { NewVersionDrawingsGridExtensionMethods } from '../../configuration/new-version-drawings-grid-extension-methods';
 
-
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-link-drawings-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
-    </mep-link-drawings-cell-template>
+    <mep-link-drawings-cell-template></mep-link-drawings-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
@@ -32,16 +30,13 @@ describe('LinkDrawingsCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTooltipModule
+        DxDataGridModule,
+        DxTooltipModule,
       ],
-      declarations: [
-        LinkDrawingsCellTemplateComponent,
-        DxTemplateTestDoubleDirective,
-        WrapperComponent,
-      ],
+      declarations: [LinkDrawingsCellTemplateComponent, DxTemplateTestDoubleDirective, WrapperComponent],
     }).compileComponents();
   });
 
@@ -56,12 +51,12 @@ describe('LinkDrawingsCellTemplateComponent', () => {
   });
 
   it('should show the link button if cell data showLinkButton is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);   
+    const fixture = TestBed.createComponent(WrapperComponent);
     fixture.componentInstance.extensionMethods = <NewVersionDrawingsGridExtensionMethods>{
       linkDrawingsClicked: () => {},
     };
     const component = fixture.componentInstance;
-    const dataSourceRow = {showLinkButton: true};
+    const dataSourceRow = { showLinkButton: true };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -80,12 +75,12 @@ describe('LinkDrawingsCellTemplateComponent', () => {
   }));
 
   it('should not show the link button if cell data showLinkButton is false', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);   
+    const fixture = TestBed.createComponent(WrapperComponent);
     fixture.componentInstance.extensionMethods = <NewVersionDrawingsGridExtensionMethods>{
       linkDrawingsClicked: () => {},
     };
     const component = fixture.componentInstance;
-    const dataSourceRow = {showLinkButton: false};
+    const dataSourceRow = { showLinkButton: false };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -105,17 +100,16 @@ describe('LinkDrawingsCellTemplateComponent', () => {
 
   describe('linkDrawingsClicked', () => {
     it('should call the linkDrawingsClicked extension method when the button is clicked ', fakeAsync(() => {
-      const fixture = TestBed.createComponent(LinkDrawingsCellTemplateComponent);   
+      const fixture = TestBed.createComponent(LinkDrawingsCellTemplateComponent);
       fixture.componentInstance.extensionMethods = <NewVersionDrawingsGridExtensionMethods>{
         linkDrawingsClicked: () => {},
       };
-      const component = fixture.componentInstance;   
-      spyOn(<any>component.extensionMethods, 'linkDrawingsClicked');   
+      const component = fixture.componentInstance;
+      spyOn(<any>component.extensionMethods, 'linkDrawingsClicked');
 
-      component.linkDrawingsClicked({id: '123'});
+      component.linkDrawingsClicked({ id: '123', name: '123' });
 
-      expect(component.extensionMethods.linkDrawingsClicked).toHaveBeenCalledWith({data: {id: '123'}});
+      expect(component.extensionMethods.linkDrawingsClicked).toHaveBeenCalledWith({ data: { id: '123', name: '123' } });
     }));
   });
-  
 });

@@ -74,7 +74,9 @@
     "selectNewVersions": "Sélectionnez de nouvelles versions",
     "linkedDrawingsHeader": "Dessins liés",
     "linkedDrawingsEmptyText": "Les dessins liés s'afficheront ici.",
-    "link": "Lier"
+    "linkButton": "Lier",
+    "linkButtonTooltip": "Lier la version actuelle du dessin sélectionné à la nouvelle version du dessin sélectionné",
+    "unlinkButtonTooltip": "Supprimer le lien"       
   },
   "noDrawingList": {
     "title": "Il n'y a aucun dessin à afficher!",
@@ -183,12 +185,13 @@
     "messageRight": "you need to associate this job with a Trimble Connect project."
   },
   "runAIOnDrawings": {
-    "runAI": "Exécuter l'IA",
+    "runAI": "Exécuter l'IA (Bêta)",
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
     "runAIProcesses": "Exécuter des processus d'IA",
     "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
     "receptacleRecognition": "Reconnaissance des prises",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
-    "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé"
+    "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
+    "beta": "Bêta"
   }
 }

@@ -4,6 +4,7 @@ import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
+import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
 
 describe('AddModelsComponent', () => {
   let component: AddModelsComponent;
@@ -69,9 +70,9 @@ describe('AddModelsComponent', () => {
 
   it('should toggle map quantities modal', () => {
     createComponent();
-    component.mapQuantitiesModalVisible = true;
+    component.isMapQuantitiesModalVisible = true;
     component.toggleMapQuantitiesModal();
-    expect(component.mapQuantitiesModalVisible).toBeFalse();
+    expect(component.isMapQuantitiesModalVisible).toBeFalse();
     expect(component.close.emit).toHaveBeenCalled();
   });
 
@@ -171,24 +172,28 @@ describe('AddModelsComponent', () => {
   it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
     createComponent();
     component.isSelectToiBuilderPropertiesModalVisible = false;
-    component.continueToMapQuantities(['Class,Tekla Common', 'Weight,Tekla Quantity']);
-    expect(component.mapQuantitiesModalVisible).toBeTrue();
+    component.continueToMapQuantities([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string'}]);
+    expect(component.isMapQuantitiesModalVisible).toBeTrue();
     expect(component.close.emit).toHaveBeenCalled();
   });
 
   it('should exit on clicking cancel button on map quantities modal', () => {
     createComponent();
-    component.mapQuantitiesModalVisible = true;
+    component.isMapQuantitiesModalVisible = true;
     component.toggleMapQuantitiesModal();
-    expect(component.mapQuantitiesModalVisible).toBeFalse();
+    expect(component.isMapQuantitiesModalVisible).toBeFalse();
     expect(component.close.emit).toHaveBeenCalled();
   });
 
   it('should continue to TOI builder properties  modal on click of continue button in map quantities modal', () => {
     createComponent();
-    component.mapQuantitiesModalVisible = false;
-    component.continueToAddToiBuilderProperties();
+    const quantityMappings = [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}];
+    component.isSelectToiBuilderPropertiesModalVisible = false;
+    component.isMapQuantitiesModalVisible = true;
+    component.continueToAddToiBuilderProperties(quantityMappings);
+    expect(component.isMapQuantitiesModalVisible).toBeFalse();
     expect(component.isSelectToiBuilderPropertiesModalVisible).toBeTrue();
+    expect(component.mappedQuantities).toEqual(quantityMappings);
     expect(component.close.emit).toHaveBeenCalled();
   });
 

@@ -3,6 +3,7 @@ export enum SnackbarNames {
   ManualAlignStepOne = 'manualAlignStepOne',
   ManualAlignStepTwo = 'manualAlignStepTwo',
   ManualAlignmentSuccess = 'manualAlignmentSuccess',
+  RealignSuccess = 'RealignSuccess',
   LinkedViewFirstStep = 'linkedViewFirstStep',
   LinkedViewSecondStep = 'linkedViewSecondStep',
   AnnotationLink = 'annotationLink',

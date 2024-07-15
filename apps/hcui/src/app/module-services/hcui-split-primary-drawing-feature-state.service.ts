@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { PrimaryDrawingStateService } from '@hcworkspace/hcui/takeoff/split-window/feature';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';

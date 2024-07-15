@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../common.models';
-import { DeviceUseCase } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationServiceAction, Ocpd, ProtectiveDevice } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
@@ -23,5 +22,20 @@ export class ProtectivedeviceSelectorNavigationService {
     this.action = NavigationServiceAction.NoAction;
     this.selectionDetailsRetrieved = false;
     this.deviceUseCase = null;
+  }
+
+  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
+    if (ocpd !== undefined && ocpd !== null &&
+      ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined &&
+      rcd !== undefined) {
+      if (this.action === NavigationServiceAction.Select) {
+        if (this.selectionDetailsRetrieved) {
+          this.action = NavigationServiceAction.Cancel;
+        }
+        return this.selectionDetailsRetrieved;
+      }
+      return true;
+    }
+    return false;
   }
 }

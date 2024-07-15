@@ -27,6 +27,8 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { IFamilyInformationItem } from '../add-family-information-types';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { LineGraphicsDialogConfig } from '../line-graphics';
+import { CreateServiceTypeDialogConfig } from '../create-service-type';
+import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 
 @Component({
   selector: 'cable-tray-family-information',
@@ -39,18 +41,18 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public alertType = AlertType.Warning;
   public warningMessage = '';
-  public title: string = '';
-  public image: string = '';
+  public title = '';
+  public image = '';
   public propertiesListItems: PropertiesListItemsVM[] = [];
-  public isLengthVisible: boolean = false;
-  public lengthSpinButtons: boolean = true;
+  public isLengthVisible = false;
+  public lengthSpinButtons = true;
   public lengthItems: SysqueNumberBoxVM[] = [];
-  public isServiceTypeVisible: boolean = true;
-  public serviceTypeName: string = '';
+  public isServiceTypeVisible = true;
+  public serviceTypeName = '';
   public serviceTypeData: string[] = [];
-  public serviceTypePlaceholder: string = 'Service Type';
-  public angleSpinButtons: boolean = true;
-  public isAngleVisible: boolean = false;
+  public serviceTypePlaceholder = 'Service Type';
+  public angleSpinButtons = true;
+  public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
   public areConnectorsVisible: boolean = false;
   public connectorsTitle: string;
@@ -58,14 +60,14 @@ export class CableTrayFamilyInformation implements OnInit {
   public isSupportDisciplineVisible: boolean = false;
   public supportDisciplineLabel: string;
   public supportDiscipline: string;
-  public instanceDescriptionLabel: string = '';
-  public instanceDescription: string = '';
-  public typeDescriptionLabel: string = '';
-  public typeDescription: string = '';
+  public instanceDescriptionLabel = '';
+  public instanceDescription = '';
+  public typeDescriptionLabel = '';
+  public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
-  public isHangerVisible: boolean = true;
+  public isHangerVisible = true;
   public hangerButtonInfo: SysqueSwitchButtonVM;
-  public isWallTypeVisible: boolean = false;
+  public isWallTypeVisible = false;
   public wallTypeButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
   public item: IFamilyInformationItem;
@@ -77,6 +79,11 @@ export class CableTrayFamilyInformation implements OnInit {
     { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
     { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
   ];
+  public createServiceTypeDialogConfig: CreateServiceTypeDialogConfig;
+  public isCreateServiceTypeDialogOpen = false;
+
+  public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
+  public isDeleteServiceTypeDialogOpen = false;
 
   //#endregion
 
@@ -153,12 +160,12 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   private lengthInit(): void {
-    this.isLengthVisible = this.isElectricalTypeItems();
+    this.isLengthVisible = this.isElectricalTypeItems;
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)): Number(this.item.length),
-        isMetric: this.isMetric(),
+        value: this.isMetric ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)) : Number(this.item.length),
+        isMetric: this.isMetric,
         height: '30',
         width: '124',
       },
@@ -167,15 +174,15 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
-    this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
+    this.isServiceTypeVisible = this.isElectricalTypeItems;
+    this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
 
   private angleInit(): void {
     this.isAngleVisible =
-      this.isAddDefaultItem() &&
+      this.isAddDefaultItem &&
       !(
         this.item.fittingType.includes(GlobalConstants.UNION) ||
         this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
@@ -205,7 +212,7 @@ export class CableTrayFamilyInformation implements OnInit {
     this.populateConnectorsItems(connectorsCount, connectors, selectedConnectors);
   }
 
-  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[] , selectedConnectors: string[]) {
+  private populateConnectorsItems(connectorsCount: number, connectors: connectorDescription[], selectedConnectors: string[]) {
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
@@ -242,7 +249,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   private wallTypeInit(): void {
-    this.isWallTypeVisible = this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.isWall);
+    this.isWallTypeVisible = this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.isWall);
     this.wallTypeButtonInfo = {
       title: GlobalConstants.WALL_TYPE_LABEL,
       enabled: this.item.isWall,
@@ -306,7 +313,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = this.isMetric() ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
+    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -377,8 +384,8 @@ export class CableTrayFamilyInformation implements OnInit {
       }
       const response = JSON.parse(event.newValue);
       if (response == AddFamilyInformationReturnCodes.Success) {
-        this.addFamilyInformationFacade.sendClosePopupAction();
         this.addFamilyInformationFacade.updateItem(this.item);
+        this.addFamilyInformationFacade.sendClosePopupAction();
       } else if (response == AddFamilyInformationReturnCodes.InvalidFamilies) {
         this.showAlert(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN, AlertType.Warning);
       } else if (response == AddFamilyInformationReturnCodes.IdError) {
@@ -416,8 +423,10 @@ export class CableTrayFamilyInformation implements OnInit {
   public handleContextMenuItem(item: string): void {
     switch (item) {
       case GlobalConstants.AddServiceMenuItem:
+        this.openCreateServiceTypeDialog();
         break;
       case GlobalConstants.RemoveServiceMenuItem:
+        this.openDeleteServiceTypeDialog();
         break;
       case GlobalConstants.LineGraphicsMenuItem:
         this.openLineGraphicsDialog();
@@ -425,7 +434,7 @@ export class CableTrayFamilyInformation implements OnInit {
     }
   }
 
-  //#region alert
+  //#region Alert
   private showAlert(message: string, alertType: AlertType): void {
     this.addFamilyInformationFacade.windowResize(this.alertHeight);
     this.warningMessage = message;
@@ -444,15 +453,15 @@ export class CableTrayFamilyInformation implements OnInit {
 
   //#endregion
 
-  private isElectricalTypeItems(): boolean {
+  private get isElectricalTypeItems(): boolean {
     return this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
   }
 
-  private isAddDefaultItem(): boolean {
+  private get isAddDefaultItem(): boolean {
     return this.item.itemType === GlobalConstants.ADD_DEFAULT_ITEM;
   }
 
-  private isMetric(): boolean {
+  private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
@@ -461,7 +470,7 @@ export class CableTrayFamilyInformation implements OnInit {
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;
     item.partType = data.PartType;
-    if (this.isAddDefaultItem()) {
+    if (this.isAddDefaultItem) {
       item.fittingType = data.FittingType;
     }
     item.angle = data.Angle ?? item.angle;
@@ -478,6 +487,69 @@ export class CableTrayFamilyInformation implements OnInit {
     item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
     this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
+  }
+
+  // #region Create Service Type
+
+  //Set the dialog config for create service type
+  public openCreateServiceTypeDialog(): void {
+    this.createServiceTypeDialogConfig = {
+      serviceTypeName: "",
+      serviceTypes: this.item.serviceTypes.map(x => x.ServiceName),
+      apply: () => this.applyCreateServiceTypeChanges(),
+      close: () => this.closeCreateServiceTypeDialog()
+    };
+    // Open dialog
+    this.isCreateServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyCreateServiceTypeChanges(): void {
+    //apply the changes
+    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
+    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeCreateServiceTypeDialog();
+    //save in the backend the new service type
+    this.addFamilyInformationFacade.saveServiceType(serviceType);
+  }
+
+  //Close the create service type dialog
+  private closeCreateServiceTypeDialog(): void {
+    this.isCreateServiceTypeDialogOpen = false;
+  }
+
+  // #region Remove Service Type
+
+  //Set the dialog config for delete service type
+  public openDeleteServiceTypeDialog(): void {
+    this.deleteServiceTypeDialogConfig = {
+      apply: () => this.applyDeleteServiceTypeChanges(),
+      close: () => this.closeDeleteServiceTypeDialog()
+    };
+    // Open dialog
+    this.isDeleteServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyDeleteServiceTypeChanges(): void {
+    const selectedServiceType = this.item.serviceTypes.find(x => x.ServiceName === this.item.serviceType);
+    if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
+      return;
+    }
+    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeDeleteServiceTypeDialog();
+    //delete in the backend the service type
+    this.addFamilyInformationFacade.deleteServiceType(selectedServiceType);
+
+  }
+
+  //Close the delete service type dialog
+  private closeDeleteServiceTypeDialog(): void {
+    this.isDeleteServiceTypeDialogOpen = false;
   }
 
   // #region Line Graphics

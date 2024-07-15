@@ -126,7 +126,7 @@ namespace hcui_e2e.Helpers.Common
       ProjectHelper projectHelper, TakeoffOptionsPage takeoffOptionsPage,
       Spinners spinners, WaitHelper waitHelper, UserSettingsHelper userSettingsHelper,
       Takeoff.Assemblies.AssembliesHelper assembliesHelper, EstimateAssembliesHelper estimateAssembliesHelper, FavoritesHelper favoritesHelper,
-      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage,EstimateWBSHelper estimateWbsHelper
+      ScenarioContext scenarioContext, LeftHandNavigationPanelPage leftHandNavigationPanelPage, EstimateWBSHelper estimateWbsHelper
       )
     {
       _assembliesHelper = assembliesHelper;
@@ -285,8 +285,10 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToChangeTheCanvasScaleInGraphicalTakeoff()
     {
       _auditTrailPage.ClickAuditTrailLink();
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _hcuiDrawingHelper.ClickCanvasScaleDropdownSelectScale(0, scale.oneSixteenthToOne);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void CommonStepsToContextMenuCommit()
@@ -634,10 +636,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen()
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _tradeServiceHelper.SearchForContent(source, catalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
 
@@ -1192,6 +1194,7 @@ namespace hcui_e2e.Helpers.Common
       return new string(Enumerable.Repeat(chars, length)
         .Select(s => s[random.Next(s.Length)]).ToArray());
     }
+
     public void CommonStepsToCreateCompanyWBSProjectAndEstimate()
     {
       SelectMenuFromMyContent("Work Breakdown");

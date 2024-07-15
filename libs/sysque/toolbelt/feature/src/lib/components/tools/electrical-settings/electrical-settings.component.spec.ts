@@ -321,7 +321,8 @@ describe('ElectricalSettingsComponent', () => {
     const item = { optionMenu: 'test-lala', modifiers: 't1', key1: 't2', key2: 't3' };
     component.selectedValueMap[item.modifiers] = item;
     mockElectricalSettingsFacade.getInvalidShortcuts.mockReturnValue(of([{ returnCodes: 'Success', settingName: 'Test' }]));
-
+    mockElectricalSettingsFacade.getFittings.mockReturnValue(of([]));
+    
     component.onApplyClick();
 
     expect(component.isRevertButtonClicked).toBe(false);
@@ -343,7 +344,7 @@ describe('ElectricalSettingsComponent', () => {
     component.isNominalSize = true;
     const spy1 = jest.spyOn(mockElectricalSettingsFacade, 'getLocalStorage').mockReturnValue(new SysqueElectricalState());
     const spy2 = jest.spyOn(mockElectricalSettingsFacade, 'updateLocalStorage');
-    const spy3 = jest.spyOn(mockElectricalSettingsFacade, 'getFittings').mockReturnValue([]);
+    const spy3 = mockElectricalSettingsFacade.getFittings.mockReturnValue(of([]));
 
     component.onApplyClick();
 

@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { ElectricaldomainDistributionBoardDataAccessModule } from './electricaldomain-distributionboard-data-access.module';
 
 describe('ElectricaldomainDistributionBoardDataAccessModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [ElectricaldomainDistributionBoardDataAccessModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //
@@ -14,6 +14,5 @@ describe('ElectricaldomainDistributionBoardDataAccessModule', () => {
   //     It does NOT check for correct instantiation of the module.
   it('should have a module definition', () => {
     expect(ElectricaldomainDistributionBoardDataAccessModule).toBeDefined();
-    
   });
 });

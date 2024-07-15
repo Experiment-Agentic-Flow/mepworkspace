@@ -17,7 +17,7 @@ describe('Assemblies Selectors', () => {
 
   beforeEach(() => {
     storeState = {
-      assemblies_new: { ...initialState }, // TODO replace with assemblies after flag removal
+      assemblies: { ...initialState }, 
     };
   });
 
@@ -35,7 +35,7 @@ describe('Assemblies Selectors', () => {
         { id: '123', description: 'List1' },
         { id: '1234', description: 'List2' },
       ] as ContentList[];
-      storeState.assemblies_new.lists = expectedLists;
+      storeState.assemblies.lists = expectedLists;
       const result = assembliesQuery.getAllLists(storeState);
 
       expect(result).toEqual(expectedLists);
@@ -53,7 +53,7 @@ describe('Assemblies Selectors', () => {
 
     it("should return the selected categories array", () => {
       const expectedSelectedCategories: ListCategories = { rootIdentifier: "123" };
-      storeState.assemblies_new.selectedCategories = expectedSelectedCategories;
+      storeState.assemblies.selectedCategories = expectedSelectedCategories;
       const result = assembliesQuery.getSelectedCategories(storeState);
 
       expect(result).toEqual(expectedSelectedCategories);
@@ -85,7 +85,7 @@ describe('Assemblies Selectors', () => {
         priceUnit: 1,
         laborUnit: 1
       }]
-      storeState.assemblies_new.trackingAssemblyItems = trackingAssemblyItems;
+      storeState.assemblies.trackingAssemblyItems = trackingAssemblyItems;
       const result = assembliesQuery.getTrackingAssemblyItems(storeState);
 
       expect(result).toEqual(trackingAssemblyItems);
@@ -125,14 +125,14 @@ describe('Assemblies Selectors', () => {
         laborUnit: 1
       },
     ];
-    storeState.assemblies_new.assemblyItems = items;
+    storeState.assemblies.assemblyItems = items;
     const result = assembliesQuery.getAssemblyItems(storeState);
 
     expect(result).toEqual(items);
   });
   it("getSelectedList should return the 'selectedList'", () => {
     const expectedItem = { id: '1234', description: 'List1' } as ContentList;
-    storeState.assemblies_new.selectedList = expectedItem;
+    storeState.assemblies.selectedList = expectedItem;
 
     const result = assembliesQuery.getSelectedList(storeState);
 
@@ -141,7 +141,7 @@ describe('Assemblies Selectors', () => {
 
   it("getSelectedAssembly should return the 'selectedAssembly'", () => {
     const expectedItem = { id: '123456' } as Assembly;
-    storeState.assemblies_new.selectedAssembly = expectedItem;
+    storeState.assemblies.selectedAssembly = expectedItem;
 
     const result = assembliesQuery.getSelectedAssembly(storeState);
 
@@ -150,7 +150,7 @@ describe('Assemblies Selectors', () => {
 
   it("getError should return the 'error'", () => {
     const expectedItem = {};
-    storeState.assemblies_new.error = {};
+    storeState.assemblies.error = {};
 
     const result = assembliesQuery.getError(storeState);
 
@@ -159,7 +159,7 @@ describe('Assemblies Selectors', () => {
 
   it("getSaveListStatus should return the 'error'", () => {
     const expectedItem = ListStatusMode.Pending;
-    storeState.assemblies_new.saveListStatus = ListStatusMode.Pending;
+    storeState.assemblies.saveListStatus = ListStatusMode.Pending;
 
     const result = assembliesQuery.getSaveListStatus(storeState);
 
@@ -168,7 +168,7 @@ describe('Assemblies Selectors', () => {
 
   it("getIsSpinnerVisible should return the 'isSpinnerVisible'", () => {
     const expectedItem = true;
-    storeState.assemblies_new.isSpinnerVisible = expectedItem;
+    storeState.assemblies.isSpinnerVisible = expectedItem;
 
     const result = assembliesQuery.getIsSpinnerVisible(storeState);
 
@@ -178,7 +178,7 @@ describe('Assemblies Selectors', () => {
   describe('getExpandedListsKeys ', () => {
     it('should get expanded lists keys', () => {
       const expandedListsKeys = ['1', '2', '3'];
-      storeState.assemblies_new.expandedListsKeys = expandedListsKeys;
+      storeState.assemblies.expandedListsKeys = expandedListsKeys;
 
       const result = assembliesQuery.getExpandedListsKeys(storeState);
       expect(result).toEqual(expandedListsKeys);
@@ -199,7 +199,7 @@ describe('Assemblies Selectors', () => {
         { id: '851826', description: 'Drum Assembly' },
         { id: '476952', description: 'Cable Assembly' },
       ] as Assembly[];
-      storeState.assemblies_new.assemblies = expectedAssemblies;
+      storeState.assemblies.assemblies = expectedAssemblies;
       const result = assembliesQuery.getAllAssemblies(storeState);
 
       expect(result).toEqual(expectedAssemblies);
@@ -215,7 +215,7 @@ describe('Assemblies Selectors', () => {
 
     [true, false].forEach((value) => {
       it("should return the 'assemblies' array", () => {
-        storeState.assemblies_new.assembliesLoaded = value;
+        storeState.assemblies.assembliesLoaded = value;
         const result = assembliesQuery.getAssembliesLoadedStatus(storeState);
 
         expect(result).toEqual(value);

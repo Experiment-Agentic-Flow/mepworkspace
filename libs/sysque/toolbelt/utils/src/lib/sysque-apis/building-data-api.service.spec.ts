@@ -74,7 +74,7 @@ describe('BuildingDataApiService', () => {
     baseApiService.createBasicHeaders = jest.fn().mockReturnValue('123');
     baseApiService.post = jest.fn().mockReturnValue(mockResponse);
     
-    massageService.sendRequest = jest.fn().mockReturnValue('123');
+    massageService.sendRequestAsync = jest.fn().mockReturnValue('123');
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
