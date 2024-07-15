@@ -97,24 +97,20 @@ describe('DrawingService', () => {
       });
     });
 
-    describe('swapDrawings', () => {
+    describe('createDrawingVersion', () => {
       it('should send a patch request to swap drawing1 with drawing2 and changing the name if drawing 1 ', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject
-          .swapDrawings('drawing-1', 'drawing-2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
-          .subscribe();
+        subject.createDrawingVersion('drawing-1', 'drawing-2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }).subscribe();
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/versions`);
         expect(req.request.method).toEqual('POST');
-        expect(req.request.body).toEqual(
-          {
-            originalDrawingId: 'drawing-1',
-            revisedDrawingId: 'drawing-2',
-            revisedDrawingTransformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
-          }
-        );
+        expect(req.request.body).toEqual({
+          originalDrawingId: 'drawing-1',
+          revisedDrawingId: 'drawing-2',
+          revisedDrawingTransformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        });
 
         req.flush([]);
       });

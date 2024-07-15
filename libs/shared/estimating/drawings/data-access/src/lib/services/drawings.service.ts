@@ -24,7 +24,9 @@ export class DrawingsService {
   ) {}
 
   getDrawingsForEstimate(estimateId: string, includePreviousVersions = true): Observable<Drawing[]> {
-    return this.httpClient.get<Drawing[]>(`${this.drawingsBaseUri}/drawing/list/${estimateId}?includePreviousVersions=`+ includePreviousVersions);
+    return this.httpClient.get<Drawing[]>(
+      `${this.drawingsBaseUri}/drawing/list/${estimateId}?includePreviousVersions=${includePreviousVersions}`
+    );
   }
 
   saveDocumentToConvert(documentToConvert: DocumentToConvert) {
@@ -65,18 +67,16 @@ export class DrawingsService {
     ]);
   }
 
-  swapDrawings(
+  createDrawingVersion(
     originalDrawingId: string,
     revisedDrawingId: string,
-    revisedDrawingMatrix: TransformMatrix
+    revisedDrawingTransformMatrix: TransformMatrix
   ) {
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`,
-      {
-      originalDrawingId: originalDrawingId,
-      revisedDrawingId: revisedDrawingId,
-      revisedDrawingTransformMatrix: revisedDrawingMatrix
-      }
-    );
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, {
+      originalDrawingId,
+      revisedDrawingId,
+      revisedDrawingTransformMatrix,
+    });
   }
 
   getDrawingsWithAnnotations(estimateId: string) {
@@ -86,13 +86,11 @@ export class DrawingsService {
   orchestrateCopyAnnotationsToNewDrawing(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
     var matrixAsString = `${matrix.a},${matrix.b},${matrix.c},${matrix.d},${matrix.tx},${matrix.ty}`;
 
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/drawingcompare/orchestrate`,
-        {
-          originalDrawingId: originalDrawingId,
-          revisedDrawingId: revisedDrawingId,
-          transformMatrix: matrixAsString
-        }
-    );
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/drawingcompare/orchestrate`, {
+      originalDrawingId: originalDrawingId,
+      revisedDrawingId: revisedDrawingId,
+      transformMatrix: matrixAsString,
+    });
   }
 
   updateDrawingOrder(drawingId: string, newOrder: number) {

@@ -27,7 +27,7 @@ export class ExportProcessor {
   private readonly ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private readonly ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
-  private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
+  private readonly OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
 
   constructor(
     private annotationObjectLoader: AnnotationObjectLoader,
@@ -221,7 +221,7 @@ export class ExportProcessor {
 
           ActiveCanvas.applyColorToImage(image, revisedDrawingColor || this.OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR);
           ActiveCanvas.removeWhiteFromImage(image);
-          ActiveCanvas.applyImageOptions(image, revisedDrawingMatrix, 0, revisedOpacity);
+          ActiveCanvas.applyImageOptions(image, revisedDrawingMatrix, 0, revisedOpacity, 'multiply');
 
           resolve(image);
         },

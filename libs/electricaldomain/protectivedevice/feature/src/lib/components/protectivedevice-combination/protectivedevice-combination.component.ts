@@ -62,6 +62,6 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   }
 
   showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
-    return this.protectivedeviceFacade.showPdc(ocpd, rcd);
+    return this.navigationService.showPdc(ocpd, rcd);
   }
 }

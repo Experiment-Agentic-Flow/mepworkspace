@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
-import { Actions, createEffect, ofType, OnInitEffects } from '@ngrx/effects';
+import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { NEVER, of } from 'rxjs';
 import {
@@ -10,7 +10,6 @@ import {
   concatMap,
   filter,
   map,
-  mapTo,
   mergeMap,
   sampleTime,
   switchMap,
@@ -23,93 +22,92 @@ import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { TrimbleNotificationsService } from '../services/trimble-notifications.service';
 import {
-  BeginConversion,
-  BeginConversionError,
-  BeginConversionSuccess,
-  CalibratedScaleSaved,
-  ConvertDrawingError,
-  ConvertDrawingSuccess,
-  DeleteDrawing,
-  DeleteDrawingOverlay,
-  DeleteDrawingOverlayError,
-  DeleteDrawingOverlaySuccess,
-  DeleteDrawings,
-  DeleteDrawingsError,
-  DeleteDrawingsSuccess,
-  DeleteDrawingSuccess,
-  DrawingCreated,
-  DrawingsActionTypes,
-  DrawingsLoaded,
-  DrawingsLoadError,
-  EditDrawingName,
-  EditDrawingNameError,
-  EditDrawingNameSuccess,
-  EditDrawingVersionText,
-  EditDrawingVersionTextError,
-  EditDrawingVersionTextSuccess,
-  EditDrawingOrder,
-  EditDrawingOrderError,
-  EditDrawingOrderSuccess,
-  EditDrawingRotation,
-  EditDrawingRotationError,
-  EditDrawingRotationSuccess,
-  EditDrawingScale,
-  EditDrawingScaleError,
-  EditDrawingScaleSuccess,
-  EditDrawingStatus,
-  EditDrawingStatusError,
-  EditDrawingStatusSuccess,
-  EditMultipleDrawingsScale,
-  EditMultipleDrawingsScaleError,
-  EditMultipleDrawingsScaleSuccess,
-  GetDrawingOverlays,
-  GetDrawingOverlaysError,
-  GetDrawingOverlaysSuccess,
-  GetDrawingsWithAnnotations,
-  GetDrawingsWithAnnotationsError,
-  GetDrawingsWithAnnotationsSuccess,
-  LoadDrawings,
-  LowPriorityRefreshDrawings,
-  NextDrawing,
-  NextDrawingSuccess,
-  PreviousDrawing,
-  PreviousDrawingSuccess,
-  RefreshDrawings,
-  RefreshDrawingsSuccess,
-  ReplaceDrawingOverlay,
-  ReplaceDrawingOverlayError,
-  ReplaceDrawingOverlaySuccess,
-  RestoreDrawing,
-  RestoreDrawingError,
-  RestoreDrawingSuccess,
-  SaveAndSwapDrawingOverlay,
-  SaveAndSwapDrawingOverlayError,
-  SaveAndSwapDrawingOverlaySuccess,
-  SaveCalibratedDrawingScale,
-  SaveCalibratedDrawingScaleError,
-  SaveDocumentToConvertError,
-  SaveDrawingOverlay,
-  SaveDrawingOverlayError,
-  SaveDrawingOverlaySuccess,
-  RealignDrawingOverlay,
-  RealignDrawingOverlayError,
-  RealignDrawingOverlaySuccess,
-  SaveLegend,
-  SaveLegendError,
-  SaveLegendSuccess,
-  SetCurrentDrawingsSelection,
-  SwapDrawings,
-  SwapDrawingsError,
-  SwapDrawingsSuccess,
-  UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateError,
-  UpdateCustomerForDrawingsOfEstimateSuccess,
-  UpdateDrawingOverlay,
-  UpdateDrawingOverlayError,
-  UpdateDrawingOverlaySuccess,
-  OrchestrateCopyAnnotationsToNewDrawing,
-  OrchestrateCopyAnnotationsToNewDrawingSuccess,
-  OrchestrateCopyAnnotationsToNewDrawingError,
+  beginConversion,
+  beginConversionError,
+  beginConversionSuccess,
+  calibratedScaleSaved,
+  convertDrawingError,
+  convertDrawingSuccess,
+  createDrawingVersion,
+  createDrawingVersionError,
+  createDrawingVersionSuccess,
+  deleteDrawing,
+  deleteDrawingOverlay,
+  deleteDrawingOverlayError,
+  deleteDrawingOverlaySuccess,
+  deleteDrawingSuccess,
+  deleteDrawings,
+  deleteDrawingsError,
+  deleteDrawingsSuccess,
+  drawingCreated,
+  drawingEffectsInit,
+  drawingsLoadError,
+  drawingsLoaded,
+  editDrawingName,
+  editDrawingNameError,
+  editDrawingNameSuccess,
+  editDrawingOrder,
+  editDrawingOrderError,
+  editDrawingOrderSuccess,
+  editDrawingRotation,
+  editDrawingRotationError,
+  editDrawingRotationSuccess,
+  editDrawingScale,
+  editDrawingScaleError,
+  editDrawingScaleSuccess,
+  editDrawingStatus,
+  editDrawingStatusError,
+  editDrawingStatusSuccess,
+  editDrawingVersionText,
+  editDrawingVersionTextError,
+  editDrawingVersionTextSuccess,
+  editMultipleDrawingsScale,
+  editMultipleDrawingsScaleError,
+  editMultipleDrawingsScaleSuccess,
+  getDrawingOverlays,
+  getDrawingOverlaysError,
+  getDrawingOverlaysSuccess,
+  getDrawingsWithAnnotations,
+  getDrawingsWithAnnotationsError,
+  getDrawingsWithAnnotationsSuccess,
+  loadDrawings,
+  lowPriorityRefreshDrawings,
+  nextDrawing,
+  nextDrawingSuccess,
+  orchestrateCopyAnnotationsToNewDrawing,
+  orchestrateCopyAnnotationsToNewDrawingError,
+  orchestrateCopyAnnotationsToNewDrawingSuccess,
+  previousDrawing,
+  previousDrawingSuccess,
+  refreshDrawings,
+  refreshDrawingsSuccess,
+  replaceDrawingOverlay,
+  replaceDrawingOverlayError,
+  replaceDrawingOverlaySuccess,
+  restoreDrawing,
+  restoreDrawingError,
+  restoreDrawingSuccess,
+  saveAndSwapDrawingOverlay,
+  saveAndSwapDrawingOverlayError,
+  saveAndSwapDrawingOverlaySuccess,
+  saveCalibratedDrawingScale,
+  saveCalibratedDrawingScaleError,
+  saveDocumentToConvert,
+  saveDocumentToConvertError,
+  saveDrawingOverlay,
+  saveDrawingOverlayError,
+  saveDrawingOverlaySuccess,
+  saveLegend,
+  saveLegendError,
+  saveLegendSuccess,
+  selectDrawing,
+  setCurrentDrawingsSelection,
+  updateCustomerForDrawingsOfEstimate,
+  updateCustomerForDrawingsOfEstimateError,
+  updateCustomerForDrawingsOfEstimateSuccess,
+  updateDrawingOverlay,
+  updateDrawingOverlayError,
+  updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 
@@ -131,17 +129,17 @@ export class DrawingsEffects implements OnInitEffects {
 
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<LoadDrawings | RefreshDrawings>(DrawingsActionTypes.LoadDrawings, DrawingsActionTypes.RefreshDrawings),
+      ofType(loadDrawings, refreshDrawings),
       withLatestFrom(this.stateService.isNoDrawingRequired$),
       switchMap(([action, isNoDrawingRequired]) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
-          map((data) => {
-            data = data.map((d) => {
+          map((drawings) => {
+            drawings = drawings.map((d) => {
               d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
               return d;
             });
             if (isNoDrawingRequired) {
-              data.push(<any>{
+              drawings.push(<any>{
                 id: action.estimateId,
                 estimateId: action.estimateId,
                 name: this.translocoService.translate('ticksheet.noDrawing'),
@@ -150,15 +148,15 @@ export class DrawingsEffects implements OnInitEffects {
                 order: 1000000,
               });
             }
-            if (action.type === DrawingsActionTypes.LoadDrawings) {
-              return new DrawingsLoaded(data);
+            if (action.type === loadDrawings.type) {
+              return drawingsLoaded({ drawings });
             } else {
-              return new RefreshDrawingsSuccess(data);
+              return refreshDrawingsSuccess({ drawings });
             }
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.loadDrawings'));
-            return of(new DrawingsLoadError(error));
+            return of(drawingsLoadError({ error }));
           })
         )
       )
@@ -167,25 +165,28 @@ export class DrawingsEffects implements OnInitEffects {
 
   lowPriorityLoadDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<LowPriorityRefreshDrawings>(DrawingsActionTypes.LowPriorityRefreshDrawings),
+      ofType(lowPriorityRefreshDrawings),
       sampleTime(4000),
       switchMap((action) => {
-        return of(new RefreshDrawings(action.estimateId));
+        return of(refreshDrawings({ estimateId: action.estimateId }));
       })
     )
   );
 
   updateCustomerForDrawingsOfEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<UpdateCustomerForDrawingsOfEstimate>(DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimate),
-      switchMap((action) => {
-        return this.drawingService.updateCustomerForDrawingsOfEstimate(action.estimateId).pipe(
-          map((result) => {
-            return new UpdateCustomerForDrawingsOfEstimateSuccess(action.estimateId, result.drawingsUpdatedCount);
+      ofType(updateCustomerForDrawingsOfEstimate),
+      switchMap(({ estimateId }) => {
+        return this.drawingService.updateCustomerForDrawingsOfEstimate(estimateId).pipe(
+          map(({ drawingsUpdatedCount }) => {
+            return updateCustomerForDrawingsOfEstimateSuccess({
+              estimateId,
+              drawingsUpdatedCount,
+            });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(new UpdateCustomerForDrawingsOfEstimateError(error, action.estimateId));
+            return of(updateCustomerForDrawingsOfEstimateError({ error, estimateId }));
           })
         );
       })
@@ -194,25 +195,25 @@ export class DrawingsEffects implements OnInitEffects {
 
   saveDocumentToConvert$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsActionTypes.SaveDocumentToConvert),
+      ofType(saveDocumentToConvert),
       mergeMap((action: { fileName: string; documentToConvert: DocumentToConvert }) => {
         return this.drawingService.saveDocumentToConvert(action.documentToConvert).pipe(
           map(() => {
-            return new BeginConversion(
-              action.fileName,
-              action.documentToConvert.estimateId,
-              action.documentToConvert.documentId
-            );
+            return beginConversion({
+              originalFileName: action.fileName,
+              estimateId: action.documentToConvert.estimateId,
+              drawingId: action.documentToConvert.documentId,
+            });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
             return of(
-              new SaveDocumentToConvertError(
+              saveDocumentToConvertError({
                 error,
-                action.fileName,
-                action.documentToConvert.estimateId,
-                action.documentToConvert.documentId
-              )
+                fileName: action.fileName,
+                estimateId: action.documentToConvert.estimateId,
+                drawingId: action.documentToConvert.documentId,
+              })
             );
           })
         );
@@ -222,15 +223,15 @@ export class DrawingsEffects implements OnInitEffects {
 
   beginConversion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsActionTypes.BeginConversion),
-      mergeMap((action: { originalFileName: string; estimateId: string; drawingId: string }) => {
-        return this.trimbleConversionService.begin(action.drawingId, action.estimateId, action.originalFileName).pipe(
+      ofType(beginConversion),
+      mergeMap(({ originalFileName, estimateId, drawingId }) => {
+        return this.trimbleConversionService.begin(drawingId, estimateId, originalFileName).pipe(
           map(() => {
-            return new BeginConversionSuccess(action.drawingId);
+            return beginConversionSuccess({ drawingId });
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-            return of(new BeginConversionError(error, action.drawingId));
+            return of(beginConversionError({ error, drawingId }));
           })
         );
       })
@@ -239,15 +240,15 @@ export class DrawingsEffects implements OnInitEffects {
 
   drawingCreated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DrawingCreated>(DrawingsActionTypes.DrawingCreated),
+      ofType(drawingCreated),
       withLatestFrom(this.stateService.selectedEstimateId$),
       mergeMap(([action, selectedEstimateId]) => {
-        const result: (LowPriorityRefreshDrawings | ConvertDrawingSuccess)[] = [];
+        const result: (ReturnType<typeof lowPriorityRefreshDrawings> | ReturnType<typeof convertDrawingSuccess>)[] = [];
         if (selectedEstimateId === action.estimateId) {
-          result.push(new LowPriorityRefreshDrawings(action.estimateId));
+          result.push(lowPriorityRefreshDrawings({ estimateId: action.estimateId }));
         }
         if (action.isFileConverted) {
-          result.push(new ConvertDrawingSuccess(null));
+          result.push(convertDrawingSuccess({ convertId: null }));
         }
         return result;
       })
@@ -257,7 +258,7 @@ export class DrawingsEffects implements OnInitEffects {
   convertDrawingError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType<ConvertDrawingError>(DrawingsActionTypes.ConvertDrawingError),
+        ofType(convertDrawingError),
         tap((action) => {
           this.toastService.error(this.translocoService.translate('drawings.convertDrawing') + action.filename);
         })
@@ -267,51 +268,56 @@ export class DrawingsEffects implements OnInitEffects {
 
   deleteDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawing>(DrawingsActionTypes.DeleteDrawing),
+      ofType(deleteDrawing),
       concatMap((action) =>
-        this.drawingService.deleteDrawing(action.drawingId).pipe(map(() => new DeleteDrawingSuccess(action.drawingId)))
+        this.drawingService
+          .deleteDrawing(action.drawingId)
+          .pipe(map(() => deleteDrawingSuccess({ drawingId: action.drawingId })))
       ),
       catchError((err) => {
         this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
-        return of(new DeleteDrawingsError());
+        return of(deleteDrawingsError());
       })
     )
   );
 
   deleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawings>(DrawingsActionTypes.DeleteDrawings),
+      ofType(deleteDrawings),
       concatMap((action) =>
-        this.drawingService.deleteDrawings(action.drawingIds).pipe(map(() => new DeleteDrawingsSuccess(action.drawingIds)))
+        this.drawingService
+          .deleteDrawings(action.drawingIds)
+          .pipe(map(() => deleteDrawingsSuccess({ drawingIds: action.drawingIds })))
       ),
-      catchError((err) => {
+      catchError(() => {
         this.toastService.error(this.translocoService.translate('drawings.deleteDrawingError'));
-        return of(new DeleteDrawingsError());
+        return of(deleteDrawingsError());
       })
     )
   );
 
-  // Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after a delete.  But there are others listening for
-  // for DeleteDrawingsSuccess and DeleteDrawingSuccess so contiue to to produce those.
+  /**
+   * Because of previous-version drawings, a delete can cause changes to other drawings.  So should load drawings after
+   * a delete. But there are others listening for for deleteDrawingsSuccess and deleteDrawingSuccess so continue to
+   * produce those.
+   */
   loadAfterDeleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawingSuccess | DeleteDrawingsSuccess | DeleteDrawingsError>(DrawingsActionTypes.DeleteDrawingSuccess, DrawingsActionTypes.DeleteDrawingsSuccess, DrawingsActionTypes.DeleteDrawingsError),
+      ofType(deleteDrawingSuccess, deleteDrawingsSuccess, deleteDrawingsError),
       withLatestFrom(this.stateService.selectedEstimateId$),
-      map(([action, selectedEstimateId]) =>
-        new LoadDrawings(selectedEstimateId)
-      )
+      map(([_action, selectedEstimateId]) => loadDrawings({ estimateId: selectedEstimateId }))
     )
   );
 
   editDrawingName$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingName>(DrawingsActionTypes.EditDrawingName),
-      concatMap((action) => {
-        return this.drawingService.updateDrawingName(action.drawingId, action.newName).pipe(
-          mapTo(new EditDrawingNameSuccess()),
+      ofType(editDrawingName),
+      concatMap(({ drawingId, newName, oldName }) => {
+        return this.drawingService.updateDrawingName(drawingId, newName).pipe(
+          map(() => editDrawingNameSuccess()),
           catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + action.newName);
-            return of(new EditDrawingNameError(action.drawingId, action.oldName));
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + newName);
+            return of(editDrawingNameError({ drawingId, oldName }));
           })
         );
       })
@@ -320,54 +326,55 @@ export class DrawingsEffects implements OnInitEffects {
 
   editDrawingVersionText$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingVersionText>(DrawingsActionTypes.EditDrawingVersionText),
-      concatMap((action) => {
-        return this.drawingService.updateDrawingVersionText(action.drawingId, action.newVersionText).pipe(
-          mapTo(new EditDrawingVersionTextSuccess()),
-          catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', { versionText: action.newVersionText }));
-            return of(new EditDrawingVersionTextError(action.drawingId, action.oldVersionText));
+      ofType(editDrawingVersionText),
+      concatMap(({ drawingId, newVersionText, oldVersionText }) => {
+        return this.drawingService.updateDrawingVersionText(drawingId, newVersionText).pipe(
+          map(() => editDrawingVersionTextSuccess()),
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', {
+                versionText: newVersionText,
+              })
+            );
+            return of(editDrawingVersionTextError({ drawingId, oldVersionText }));
           })
         );
       })
     )
   );
 
-  swapDrawings$ = createEffect(() =>
+  createDrawingVersion$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<SwapDrawings>(DrawingsActionTypes.SwapDrawings),
+      ofType(createDrawingVersion),
       withLatestFrom(this.stateService.selectedEstimateId$),
-      concatMap(([action, selectedEstimateId]) => {
-        return this.drawingService
-          .swapDrawings(
-            action.originalDrawingId,
-            action.revisedDrawingId,
-            action.revisedDrawingMatrix
-          )
-          .pipe(
-            map((data) => {
-              this.store.dispatch(new LoadDrawings(selectedEstimateId));
-              return new SwapDrawingsSuccess();
-            }),
-            catchError((error) => {
-              this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
-              return of(new SwapDrawingsError());
-            })
-          );
+      concatMap(([{ originalDrawingId, revisedDrawingId, revisedDrawingMatrix }, selectedEstimateId]) => {
+        return this.drawingService.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix).pipe(
+          map(() => {
+            this.store.dispatch(loadDrawings({ estimateId: selectedEstimateId }));
+            return createDrawingVersionSuccess({
+              activeVersionId: originalDrawingId,
+              inactiveVersionId: revisedDrawingId,
+            });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawings.convertDrawing'));
+            return of(createDrawingVersionError());
+          })
+        );
       })
     )
   );
 
   getDrawingsWithAnnotations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<GetDrawingsWithAnnotations>(DrawingsActionTypes.GetDrawingsWithAnnotations),
+      ofType(getDrawingsWithAnnotations),
       concatMap((action) => {
-        return this.drawingService.getDrawingsWithAnnotations(action.payload).pipe(
+        return this.drawingService.getDrawingsWithAnnotations(action.estimateId).pipe(
           map((drawingIds: string[]) => {
-            return new GetDrawingsWithAnnotationsSuccess(drawingIds);
+            return getDrawingsWithAnnotationsSuccess({ drawingIds });
           }),
           catchError((_) => {
-            return of(new GetDrawingsWithAnnotationsError());
+            return of(getDrawingsWithAnnotationsError());
           })
         );
       })
@@ -376,32 +383,33 @@ export class DrawingsEffects implements OnInitEffects {
 
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<OrchestrateCopyAnnotationsToNewDrawing>(DrawingsActionTypes.OrchestrateCopyAnnotationsToNewDrawing),
+      ofType(orchestrateCopyAnnotationsToNewDrawing),
       concatMap((action) => {
-        return this.drawingService.orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix).pipe(
-          map((returnString: string) => {
-            return new OrchestrateCopyAnnotationsToNewDrawingSuccess();
-          }),
-          catchError((_) => {
-            return of(new OrchestrateCopyAnnotationsToNewDrawingError());
-          })
-        );
+        return this.drawingService
+          .orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix)
+          .pipe(
+            map(() => {
+              return orchestrateCopyAnnotationsToNewDrawingSuccess();
+            }),
+            catchError(() => {
+              return of(orchestrateCopyAnnotationsToNewDrawingError());
+            })
+          );
       })
     )
   );
 
   editDrawingStatus$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingStatus>(DrawingsActionTypes.EditDrawingStatus),
-      concatMap((action) => {
-        return this.drawingService.updateDrawingStatus(action.drawingId, action.newStatus).pipe(
-          mapTo(new EditDrawingStatusSuccess()),
-          catchError((err) => {
+      ofType(editDrawingStatus),
+      concatMap(({ drawingId, newStatus, oldStatus }) => {
+        return this.drawingService.updateDrawingStatus(drawingId, newStatus).pipe(
+          map(() => editDrawingStatusSuccess()),
+          catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawingsFeature.newDrawingList.editDrawingStatusError') +
-                action.newStatus
+              this.translocoService.translate('drawingsFeature.newDrawingList.editDrawingStatusError') + newStatus
             );
-            return of(new EditDrawingStatusError(action.drawingId, action.oldStatus));
+            return of(editDrawingStatusError({ drawingId, oldStatus }));
           })
         );
       })
@@ -410,13 +418,13 @@ export class DrawingsEffects implements OnInitEffects {
 
   editDrawingOrder$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingOrder>(DrawingsActionTypes.EditDrawingOrder),
-      concatMap((action) => {
-        return this.drawingService.updateDrawingOrder(action.id, action.newValue).pipe(
-          mapTo(new EditDrawingOrderSuccess()),
-          catchError((err) => {
+      ofType(editDrawingOrder),
+      concatMap(({ id, newValue, oldValue }) => {
+        return this.drawingService.updateDrawingOrder(id, newValue).pipe(
+          map(() => editDrawingOrderSuccess()),
+          catchError(() => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingOrder'));
-            return of(new EditDrawingOrderError(action.id, action.oldValue));
+            return of(editDrawingOrderError({ id, oldValue }));
           })
         );
       })
@@ -425,15 +433,13 @@ export class DrawingsEffects implements OnInitEffects {
 
   editDrawingScale$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingScale>(DrawingsActionTypes.EditDrawingScale),
-      concatMap((action) => {
-        return this.drawingService.updateDrawingFullScale(action.drawingId, action.newScale).pipe(
-          mapTo(new EditDrawingScaleSuccess()),
-          catchError((err) => {
-            this.toastService.error(
-              this.translocoService.translate('drawings.editDrawingScale') + action.newScale.name
-            );
-            return of(new EditDrawingScaleError(action.drawingId, action.oldScaleId));
+      ofType(editDrawingScale),
+      concatMap(({ drawingId, newScale, oldScaleId }) => {
+        return this.drawingService.updateDrawingFullScale(drawingId, newScale).pipe(
+          map(() => editDrawingScaleSuccess()),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + newScale.name);
+            return of(editDrawingScaleError({ drawingId, oldScaleId }));
           })
         );
       })
@@ -442,11 +448,11 @@ export class DrawingsEffects implements OnInitEffects {
 
   editMultipleDrawingsScale$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditMultipleDrawingsScale>(DrawingsActionTypes.EditMultipleDrawingsScale),
+      ofType(editMultipleDrawingsScale),
       concatMap((action) => {
         return this.drawingService.updateMultipleDrawingsFullScale(action.drawingIds, action.newScale).pipe(
-          map(() => new EditMultipleDrawingsScaleSuccess()),
-          catchError((_) => of(new EditMultipleDrawingsScaleError()))
+          map(() => editMultipleDrawingsScaleSuccess()),
+          catchError((_) => of(editMultipleDrawingsScaleError()))
         );
       })
     )
@@ -454,15 +460,13 @@ export class DrawingsEffects implements OnInitEffects {
 
   editDrawingRotation$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<EditDrawingRotation>(DrawingsActionTypes.EditDrawingRotation),
-      concatMap((action) => {
-        return this.drawingService.updateDrawingRotation(action.drawingId, action.newRotation).pipe(
-          mapTo(new EditDrawingRotationSuccess()),
-          catchError((err) => {
-            this.toastService.error(
-              this.translocoService.translate('drawings.editDrawingRotation') + action.newRotation
-            );
-            return of(new EditDrawingRotationError(action.drawingId, action.oldRotation));
+      ofType(editDrawingRotation),
+      concatMap(({ drawingId, newRotation, oldRotation }) => {
+        return this.drawingService.updateDrawingRotation(drawingId, newRotation).pipe(
+          map(() => editDrawingRotationSuccess()),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingRotation') + newRotation);
+            return of(editDrawingRotationError({ drawingId, oldRotation }));
           })
         );
       })
@@ -471,28 +475,26 @@ export class DrawingsEffects implements OnInitEffects {
 
   saveCalibratedDrawingScale$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<SaveCalibratedDrawingScale>(DrawingsActionTypes.SaveCalibratedDrawingScale),
-      concatMap((action) => {
-        return this.drawingService
-          .updateDrawingFullScale(action.calibratedScale.drawingId, action.calibratedScale)
-          .pipe(
-            map((data) => new CalibratedScaleSaved(action.calibratedScale)),
-            catchError((error) => of(new SaveCalibratedDrawingScaleError(error)))
-          );
+      ofType(saveCalibratedDrawingScale),
+      concatMap(({ calibratedScale }) => {
+        return this.drawingService.updateDrawingFullScale(calibratedScale.drawingId, calibratedScale).pipe(
+          map(() => calibratedScaleSaved({ calibratedScale })),
+          catchError((error) => of(saveCalibratedDrawingScaleError({ error: error })))
+        );
       })
     )
   );
 
   saveLegend$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<SaveLegend>(DrawingsActionTypes.SaveLegend),
-      switchMap((action) => {
-        return this.drawingService.saveLegend(action.drawingId, action.legend).pipe(
+      ofType(saveLegend),
+      switchMap(({ drawingId, legend }) => {
+        return this.drawingService.saveLegend(drawingId, legend).pipe(
           map(() => {
-            return new SaveLegendSuccess(action.drawingId, action.legend);
+            return saveLegendSuccess({ drawingId, legend });
           }),
           catchError((error) => {
-            return of(new SaveLegendError(error, action.drawingId, action.legend));
+            return of(saveLegendError({ error, drawingId, legend }));
           })
         );
       })
@@ -501,14 +503,14 @@ export class DrawingsEffects implements OnInitEffects {
 
   restoreDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<RestoreDrawing>(DrawingsActionTypes.RestoreDrawing),
-      switchMap((action) => {
-        return this.drawingService.restoreDrawing(action.drawingId).pipe(
+      ofType(restoreDrawing),
+      switchMap(({ drawingId }) => {
+        return this.drawingService.restoreDrawing(drawingId).pipe(
           map(() => {
-            return new RestoreDrawingSuccess(action.drawingId);
+            return restoreDrawingSuccess({ drawingId });
           }),
           catchError((error) => {
-            return of(new RestoreDrawingError(error, action.drawingId));
+            return of(restoreDrawingError({ error, drawingId }));
           })
         );
       })
@@ -517,57 +519,57 @@ export class DrawingsEffects implements OnInitEffects {
 
   restoreDrawingSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<RestoreDrawingSuccess>(DrawingsActionTypes.RestoreDrawingSuccess),
+      ofType(restoreDrawingSuccess),
       withLatestFrom(this.stateService.selectedEstimateId$),
       map(([_action, selectedEstimateId]) => {
-        return new RefreshDrawings(selectedEstimateId);
+        return refreshDrawings({ estimateId: selectedEstimateId });
       })
     )
   );
 
   nextDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<NextDrawing>(DrawingsActionTypes.NextDrawing),
+      ofType(nextDrawing),
       withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
         const nextDrawingId = drawingIndex == drawings.length - 1 ? drawings[0].id : drawings[drawingIndex + 1].id;
-        return of(new NextDrawingSuccess(nextDrawingId));
+        return of(nextDrawingSuccess({ drawingId: nextDrawingId }));
       })
     )
   );
 
   previousDrawing$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<PreviousDrawing>(DrawingsActionTypes.PreviousDrawing),
+      ofType(previousDrawing),
       withLatestFrom(this.drawingFacade.currentActiveDrawings$, this.drawingFacade.selectedId$),
       filter(([, drawings]) => drawings.length > 0),
       switchMap(([_, drawings, selectedDrawingId]) => {
         const drawingIndex = drawings.findIndex((drawing) => drawing.id === selectedDrawingId);
         if (drawingIndex == -1) {
           const firstDrawingId = drawings[0].id;
-          return of(new PreviousDrawingSuccess(firstDrawingId));
+          return of(previousDrawingSuccess({ drawingId: firstDrawingId }));
         }
 
         const previousDrawingId = drawingIndex == 0 ? drawings[drawings.length - 1].id : drawings[drawingIndex - 1].id;
-        return of(new PreviousDrawingSuccess(previousDrawingId));
+        return of(previousDrawingSuccess({ drawingId: previousDrawingId }));
       })
     )
   );
 
   saveDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<SaveDrawingOverlay>(DrawingsActionTypes.SaveDrawingOverlay),
+      ofType(saveDrawingOverlay),
       switchMap((action) => {
         return this.drawingService.saveDrawingOverlay(action.overlay).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-            return new SaveDrawingOverlaySuccess(data);
+            return saveDrawingOverlaySuccess({ overlay: data });
           }),
-          catchError((err) => {
+          catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-            return of(new SaveDrawingOverlayError(err));
+            return of(saveDrawingOverlayError({ error }));
           })
         );
       })
@@ -587,9 +589,9 @@ export class DrawingsEffects implements OnInitEffects {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
             return new RealignDrawingOverlaySuccess(data);
           }),
-          catchError((err) => {
+          catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-            return of(new RealignDrawingOverlayError(err));
+            return of(new SaveDrawingOverlayError(err));
           })
         );
       })
@@ -598,16 +600,16 @@ export class DrawingsEffects implements OnInitEffects {
 
   replaceDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<ReplaceDrawingOverlay>(DrawingsActionTypes.ReplaceDrawingOverlay),
+      ofType(replaceDrawingOverlay),
       switchMap((action) => {
         return this.drawingService.replaceDrawingOverlay(action.overlay).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-            return new ReplaceDrawingOverlaySuccess(data);
+            return replaceDrawingOverlaySuccess({ overlay: data });
           }),
-          catchError((err) => {
+          catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-            return of(new ReplaceDrawingOverlayError(err));
+            return of(replaceDrawingOverlayError({ error }));
           })
         );
       })
@@ -618,15 +620,15 @@ export class DrawingsEffects implements OnInitEffects {
   // on success, and the service just finds the overlay by id and updates it (writes over it)
   updateDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<UpdateDrawingOverlay>(DrawingsActionTypes.UpdateDrawingOverlay),
+      ofType(updateDrawingOverlay),
       switchMap((action) => {
         return this.drawingService.updateDrawingOverlay(action.overlay).pipe(
           map((data) => {
-            return new UpdateDrawingOverlaySuccess(data);
+            return updateDrawingOverlaySuccess({ overlay: data });
           }),
-          catchError((err) => {
+          catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-            return of(new UpdateDrawingOverlayError(err));
+            return of(updateDrawingOverlayError({ error }));
           })
         );
       })
@@ -635,7 +637,7 @@ export class DrawingsEffects implements OnInitEffects {
 
   saveAndSwapDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<SaveAndSwapDrawingOverlay>(DrawingsActionTypes.SaveAndSwapDrawingOverlay),
+      ofType(saveAndSwapDrawingOverlay),
       withLatestFrom(this.drawingFacade.drawingOverlays$),
       concatMap((action) => {
         const overlayExists = action[1].some((overlay) => {
@@ -650,16 +652,17 @@ export class DrawingsEffects implements OnInitEffects {
             switchMap(() => {
               return this.drawingService.saveDrawingOverlay(action[0].overlay);
             }),
+            // TODO: why twice?
             switchMap(() => {
               return this.drawingService.swapDrawingOverlay(action[0].overlay);
             }),
             map((data) => {
               this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-              return new SaveAndSwapDrawingOverlaySuccess(data);
+              return saveAndSwapDrawingOverlaySuccess({ overlays: data });
             }),
-            catchError((err) => {
+            catchError((error) => {
               this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-              return of(new SaveAndSwapDrawingOverlayError(err));
+              return of(saveAndSwapDrawingOverlayError({ error }));
             })
           );
         } else {
@@ -669,11 +672,11 @@ export class DrawingsEffects implements OnInitEffects {
             }),
             map((data) => {
               this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
-              return new SaveAndSwapDrawingOverlaySuccess(data);
+              return saveAndSwapDrawingOverlaySuccess({ overlays: data });
             }),
-            catchError((err) => {
+            catchError((error) => {
               this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
-              return of(new SaveAndSwapDrawingOverlayError(err));
+              return of(saveAndSwapDrawingOverlayError({ error }));
             })
           );
         }
@@ -683,14 +686,14 @@ export class DrawingsEffects implements OnInitEffects {
 
   getDrawingOverlays$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<GetDrawingOverlays>(DrawingsActionTypes.GetDrawingOverlays),
+      ofType(getDrawingOverlays),
       switchMap((action) => {
         return this.drawingService.getDrawingOverlays(action.estimateId).pipe(
           map((data) => {
-            return new GetDrawingOverlaysSuccess(data);
+            return getDrawingOverlaysSuccess({ overlays: data });
           }),
-          catchError((err) => {
-            return of(new GetDrawingOverlaysError(err));
+          catchError((error) => {
+            return of(getDrawingOverlaysError({ error }));
           })
         );
       })
@@ -699,16 +702,16 @@ export class DrawingsEffects implements OnInitEffects {
 
   deleteDrawingOverlay$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawingOverlay>(DrawingsActionTypes.DeleteDrawingOverlay),
-      switchMap((action) => {
-        return this.drawingService.deleteDrawingOverlay(action.drawingOverlayId).pipe(
+      ofType(deleteDrawingOverlay),
+      switchMap(({ drawingOverlayId }) => {
+        return this.drawingService.deleteDrawingOverlay(drawingOverlayId).pipe(
           map((data) => {
             this.toastService.success(this.translocoService.translate('drawings.deleteDrawingOverlaySuccess'));
-            return new DeleteDrawingOverlaySuccess(action.drawingOverlayId);
+            return deleteDrawingOverlaySuccess({ drawingOverlayId });
           }),
-          catchError((err) => {
+          catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.deleteDrawingOverlayError'));
-            return of(new DeleteDrawingOverlayError(err));
+            return of(deleteDrawingOverlayError({ error }));
           })
         );
       })
@@ -717,7 +720,7 @@ export class DrawingsEffects implements OnInitEffects {
 
   changeSelectedFolderWhenSelectedDrawingIsChanged$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(DrawingsActionTypes.SelectDrawing),
+      ofType(selectDrawing),
       withLatestFrom(
         this.drawingFacade.selectedDrawing$,
         this.drawingFacade.currentDrawingsSelection$,
@@ -729,7 +732,9 @@ export class DrawingsEffects implements OnInitEffects {
         }
 
         if (!selectedDrawing?.connectFileId) {
-          return of(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.unmanaged }));
+          return of(
+            setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
+          );
         }
 
         const drawingFile = drawingsFilesAndFolders.find((x) => x.id === selectedDrawing.connectFileId);
@@ -738,7 +743,7 @@ export class DrawingsEffects implements OnInitEffects {
           ? { type: DrawingsSelectionOptions.folder, id: drawingParentFolder.id, name: drawingParentFolder.name }
           : { type: DrawingsSelectionOptions.unmanaged as const };
 
-        return of(new SetCurrentDrawingsSelection(newCurrentDrawingsSelectionValue));
+        return of(setCurrentDrawingsSelection({ currentDrawingsSelection: newCurrentDrawingsSelectionValue }));
       })
     )
   );
@@ -746,12 +751,18 @@ export class DrawingsEffects implements OnInitEffects {
   ngrxOnInitEffects() {
     this.trimbleNotificationsService.startConnection();
     this.trimbleNotificationsService.drawingCreated$.subscribe((args) => {
-      this.store.dispatch(new DrawingCreated(args.drawingId, args.estimateId, args.isFileConverted));
+      this.store.dispatch(
+        drawingCreated({
+          drawingId: args.drawingId,
+          estimateId: args.estimateId,
+          isFileConverted: args.isFileConverted,
+        })
+      );
     });
     this.trimbleNotificationsService.conversionError$.subscribe((args) => {
-      this.store.dispatch(new ConvertDrawingError('', args.drawingId, ''));
+      this.store.dispatch(convertDrawingError({ error: '', convertId: args.drawingId, filename: '' }));
     });
 
-    return { type: DrawingsActionTypes.DrawingEffectsInit };
+    return drawingEffectsInit();
   }
 }
