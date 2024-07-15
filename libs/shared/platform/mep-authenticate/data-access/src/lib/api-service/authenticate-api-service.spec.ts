@@ -40,4 +40,18 @@ describe('AuthenticateApiService', () => {
     });
   });
 
+  describe('accessToken$', () => {
+    it('should provide the accessToken', () => {
+      let expectedToken ='expectedToken';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(mepAuthenticateQuery.getAccessToken, expectedToken);
+
+      const subject = TestBed.inject(AuthenticateApiService);
+      let accessTokenResult;
+      subject.accessToken$.subscribe((userId) => (accessTokenResult = userId));
+
+      expect(accessTokenResult).toEqual(expectedToken);
+    });
+  });
+
 });

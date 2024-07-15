@@ -1,9 +1,10 @@
-import { forwardRef } from '@angular/core';
+import { forwardRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SelectProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
@@ -19,6 +20,8 @@ import { ManageJobComponent } from './manage-job.component';
 describe('ManageJobComponent', () => {
   let component: ManageJobComponent;
   let fixture: ComponentFixture<ManageJobComponent>;
+
+  let applicationSettingsApi: ApplicationSettingsApi;
   let stateService: StateService;
   let livecountJobsFacade: LivecountJobsFacade;
 
@@ -45,6 +48,12 @@ describe('ManageJobComponent', () => {
     });
     spyOnAllFunctions(livecountJobsFacade);
 
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      get region() {
+        return signal('US' as const);
+      },
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         DevextremeTestDoublesModule,
@@ -66,6 +75,7 @@ describe('ManageJobComponent', () => {
         MockComponent(DxiToolbarItemComponent),
       ],
       providers: [
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: StateService, useValue: stateService },
         { provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade },
         {
@@ -111,10 +121,21 @@ describe('ManageJobComponent', () => {
       expect(component.jobForm.controls.name.value).toEqual('');
     });
 
-    it('should set measurementSystem control to first measurement system key', () => {
-      const component = createComponent();
+    [
+      { region: 'US' as const, measurementSystem: MeasurementSystem.UsScale, canSelectMeasurementUnits: true },
+      { region: 'CA' as const, measurementSystem: MeasurementSystem.UsScale, canSelectMeasurementUnits: true },
+      { region: 'UK' as const, measurementSystem: MeasurementSystem.MetricScale, canSelectMeasurementUnits: false },
+      { region: 'NL' as const, measurementSystem: MeasurementSystem.MetricScale, canSelectMeasurementUnits: false },
+      { region: 'BE' as const, measurementSystem: MeasurementSystem.MetricScale, canSelectMeasurementUnits: false },
+    ].forEach((testData) => {
+      it(`should set measurementSystem to "${testData.measurementSystem}" when region is ${testData.region}`, () => {
+        spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal(testData.region));
 
-      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
+        const component = createComponent();
+
+        expect(component.jobForm.controls.measurementSystem.value).toEqual(testData.measurementSystem);
+        expect(component.canSelectMeasurementUnits()).toBe(testData.canSelectMeasurementUnits);
+      });
     });
   });
 
@@ -177,7 +198,7 @@ describe('ManageJobComponent', () => {
 
       expect(component.selectedProjectId).toEqual(NO_PROJECT);
       expect(component.selectedProject).toEqual(component.createNewProjectOption);
-      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
     });
 
     it('should set the selected project from the projects list when project id is different from NO_PROJECT', () => {
@@ -192,7 +213,7 @@ describe('ManageJobComponent', () => {
 
       expect(component.selectedProjectId).toEqual('project-id');
       expect(component.selectedProject).toEqual({ id: 'project-id', name: 'project-name' } as ProjectResponse);
-      expect(component.jobForm.controls.measurementSystem.value).toEqual(component.MeasurementSystemKeys[0]);
+      expect(component.jobForm.controls.measurementSystem.value).toEqual(MeasurementSystem.UsScale);
     });
   });
 
@@ -209,7 +230,7 @@ describe('ManageJobComponent', () => {
     it('should call createEstimate on state service', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.isNoProjectSelected = true;
 
@@ -225,7 +246,7 @@ describe('ManageJobComponent', () => {
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
 
       component.onSubmit();
 
@@ -238,7 +259,7 @@ describe('ManageJobComponent', () => {
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
 
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
 
       component.onSubmit();
 
@@ -257,7 +278,7 @@ describe('ManageJobComponent', () => {
     it('should manage job creation after creating a new project', () => {
       const component = createComponent();
       component.jobForm.controls.name.setValue('test');
-      component.jobForm.controls.measurementSystem.setValue(component.MeasurementSystemKeys[0]);
+      component.jobForm.controls.measurementSystem.setValue(MeasurementSystem.UsScale);
       component.currentIndustry = { name: 'test', type: DiscriminatorIndustry.Mechanical };
       component.selectedProject = component.createNewProjectOption;
 
@@ -265,13 +286,13 @@ describe('ManageJobComponent', () => {
 
       const estimate = {
         name: 'test',
-        measurementSystem: 'UsScale',
+        measurementSystem: MeasurementSystem.UsScale,
         projectId: undefined,
         industry: DiscriminatorIndustry.Mechanical,
         version: 2,
-      };
+      } as Estimate;
 
-      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate as Estimate);
+      expect(livecountJobsFacade.manageJobWithNewProject).toHaveBeenCalledOnceWith(estimate);
     });
   });
 

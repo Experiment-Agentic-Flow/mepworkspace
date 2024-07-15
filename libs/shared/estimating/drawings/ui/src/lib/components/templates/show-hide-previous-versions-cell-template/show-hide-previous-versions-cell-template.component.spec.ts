@@ -8,7 +8,7 @@ import { DxDataGridModule } from 'devextreme-angular';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-show-hide-previous-versions-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied"> </mep-show-hide-previous-versions-cell-template>
+    <mep-show-hide-previous-versions-cell-template></mep-show-hide-previous-versions-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
@@ -36,10 +36,10 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule
+        DxDataGridModule,
       ],
       declarations: [
         ShowHidePreviousVersionsCellTemplateComponent,
@@ -60,22 +60,21 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  
   it('should show the show Previous Versions link if expanded is false', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const cellData = {
       previousVersions: {
         expanded: false,
         hasPreviousDrawings: true,
-      }
+      },
     };
 
     const component = fixture.componentInstance;
     component.dataSource = [cellData];
     component.columns = [
       {
-        dataField: 'previousVersions',      
-        name: 'previousVersions',  
+        dataField: 'previousVersions',
+        name: 'previousVersions',
         cellTemplate: 'showHidePreviousVersionsCelltemplate',
       },
     ];
@@ -83,8 +82,12 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const showCellTemplate = fixture.debugElement.nativeElement.querySelector('#showPreviousVersions') as HTMLDivElement;
-    const hideCellTemplate = fixture.debugElement.nativeElement.querySelector('#hidePreviousVersions') as HTMLDivElement;
+    const showCellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '#showPreviousVersions'
+    ) as HTMLDivElement;
+    const hideCellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '#hidePreviousVersions'
+    ) as HTMLDivElement;
 
     expect(showCellTemplate).toBeTruthy();
     expect(hideCellTemplate).toBeFalsy();
@@ -96,15 +99,15 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
       previousVersions: {
         expanded: true,
         hasPreviousDrawings: true,
-      }
+      },
     };
 
     const component = fixture.componentInstance;
     component.dataSource = [cellData];
     component.columns = [
       {
-        dataField: 'previousVersions',      
-        name: 'previousVersions',  
+        dataField: 'previousVersions',
+        name: 'previousVersions',
         cellTemplate: 'showHidePreviousVersionsCelltemplate',
       },
     ];
@@ -112,8 +115,12 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const showCellTemplate = fixture.debugElement.nativeElement.querySelector('#showPreviousVersions') as HTMLDivElement;
-    const hideCellTemplate = fixture.debugElement.nativeElement.querySelector('#hidePreviousVersions') as HTMLDivElement;
+    const showCellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '#showPreviousVersions'
+    ) as HTMLDivElement;
+    const hideCellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '#hidePreviousVersions'
+    ) as HTMLDivElement;
 
     expect(showCellTemplate).toBeFalsy();
     expect(hideCellTemplate).toBeTruthy();
@@ -125,15 +132,15 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
       previousVersions: {
         expanded: true,
         hasPreviousDrawings: false,
-      }
+      },
     };
 
     const component = fixture.componentInstance;
     component.dataSource = [cellData];
     component.columns = [
       {
-        dataField: 'previousVersions',      
-        name: 'previousVersions',  
+        dataField: 'previousVersions',
+        name: 'previousVersions',
         cellTemplate: 'showHidePreviousVersionsCelltemplate',
       },
     ];
@@ -141,9 +148,13 @@ describe('ShowHidePreviousVersionsCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const showCellTemplate = fixture.debugElement.nativeElement.querySelector('#showPreviousVersions') as HTMLDivElement;
-    const hideCellTemplate = fixture.debugElement.nativeElement.querySelector('#hidePreviousVersions') as HTMLDivElement;
-   
+    const showCellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '#showPreviousVersions'
+    ) as HTMLDivElement;
+    const hideCellTemplate = fixture.debugElement.nativeElement.querySelector(
+      '#hidePreviousVersions'
+    ) as HTMLDivElement;
+
     expect(showCellTemplate).toBeFalsy();
     expect(hideCellTemplate).toBeFalsy();
   }));

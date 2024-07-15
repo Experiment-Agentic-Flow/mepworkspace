@@ -3,7 +3,8 @@
     "createNewTypicals": "Créer un typique",
     "create": "Créer",
     "cancel": "Annuler",
-    "closeButtonTooltip": "Fermer"
+    "closeButtonTooltip": "Fermer",
+    "typicalsNameLabel": "Nom"
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Subdivision et quantité",

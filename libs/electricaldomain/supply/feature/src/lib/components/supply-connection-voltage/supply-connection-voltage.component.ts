@@ -9,7 +9,7 @@ import { SupplyConnectionTypeComponent } from '../supply-connection-type/supply-
 import { SupplySpecificPhaseComponent } from '../supply-specific-phase/supply-specific-phase.component';
 import { SupplyVoltageComponent } from '../supply-voltage/supply-voltage.component';
 import { SupplyPhaseConductorSizingComponent } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
-import { SupplyVoltagedropSettingComponent } from '../supply-voltagedropsetting/supply-voltagedrop-setting.component';
+import { SupplyVoltagedropSettingComponent } from '../supply-voltagedrop-setting/supply-voltagedrop-setting.component';
 import { SupplyParallelSuppliesComponent } from '../supply-parallel-supplies/supply-parallel-supplies.component';
 
 @Component({
