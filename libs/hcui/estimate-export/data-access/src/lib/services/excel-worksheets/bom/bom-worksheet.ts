@@ -7,6 +7,7 @@ import { BomSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { Bom } from '../../../models/bom.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../models/cell-format.enum';
 
 @Injectable()
 export class BomWorksheet {
@@ -36,17 +37,23 @@ export class BomWorksheet {
     const quantityValues = [bomData.quantity.translatedHeader, ...bomData.quantity.values];
     worksheet.getColumn('C').values = quantityValues;
     worksheet.getColumn('C').width = bomData.quantity.translatedHeader.length + additionalWidth;
-
+    worksheet.getColumn('C').eachCell((cell) => {
+      cell.style = { ...cell.style, numFmt: bomData.quantity.cellFormat };
+    });
     const totalPriceValues = [bomData.totalPrice.translatedHeader, ...bomData.totalPrice.values];
     const totalPriceColumnIndex = 'D';
     worksheet.getColumn(totalPriceColumnIndex).values = totalPriceValues;
     worksheet.getColumn(totalPriceColumnIndex).width = bomData.totalPrice.translatedHeader.length + additionalWidth;
-
+    worksheet.getColumn(totalPriceColumnIndex).eachCell((cell) => {
+      cell.style = { ...cell.style, numFmt: bomData.totalPrice.cellFormat };
+    });
     const totalLaborValues = [bomData.totalLabor.translatedHeader, ...bomData.totalFactoredLabor.values];
     const totalLaborColumnIndex = 'E';
     worksheet.getColumn(totalLaborColumnIndex).values = totalLaborValues;
     worksheet.getColumn(totalLaborColumnIndex).width = bomData.totalLabor.translatedHeader.length + additionalWidth;
-
+    worksheet.getColumn(totalLaborColumnIndex).eachCell((cell) => {
+      cell.style = { ...cell.style, numFmt: bomData.totalLabor.cellFormat };
+    });
     columnsToDelete.forEach((columnNumber, index) => {
       worksheet.spliceColumns(columnNumber - index, 1);
     });
@@ -86,41 +93,25 @@ export class BomWorksheet {
         translatedHeader: this.translocoService.translate('estimateExport.bom.vendor'),
       },
       quantity: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.quantity, 'decimal', undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.quantity),
+        cellFormat: CellFormat.TwoDecimals,
         translatedHeader: this.translocoService.translate('estimateExport.bom.quantity'),
       },
       price: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.price, 'decimal', undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.price),
+        cellFormat: CellFormat.TwoDecimals,
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.price') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
       discountMultiplier: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.discountMultiplier, 'decimal', undefined, {
-            minimumFractionDigits: 3,
-            maximumFractionDigits: 3,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.discountMultiplier),
+        cellFormat: CellFormat.ThreeDecimals,
         translatedHeader: this.translocoService.translate('estimateExport.bom.discountMultiplier'),
       },
       netPrice: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.netPrice, 'decimal', undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.netPrice),
+        cellFormat: CellFormat.TwoDecimals,
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.netPrice') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
@@ -134,45 +125,29 @@ export class BomWorksheet {
         translatedHeader: this.translocoService.translate('estimateExport.bom.laborUnit'),
       },
       labor: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.labor, 'decimal', undefined, {
-            minimumFractionDigits: 3,
-            maximumFractionDigits: 3,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.labor),
+        cellFormat: CellFormat.ThreeDecimals,
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.labor') +
           ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
       },
       totalPrice: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.totalPrice, 'decimal', undefined, {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.totalPrice),
+        cellFormat: CellFormat.TwoDecimals,
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.totalPrice') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')})`,
       },
       totalLabor: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.totalLabor, 'decimal', undefined, {
-            minimumFractionDigits: 3,
-            maximumFractionDigits: 3,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.totalLabor),
+        cellFormat: CellFormat.ThreeDecimals,
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.totalLabor') +
           ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,
       },
       totalFactoredLabor: {
-        values: bomList.map((bomElement) =>
-          this.translocoLocaleService.localizeNumber(bomElement.totalLabor * globalLaborFactor, 'decimal', undefined, {
-            minimumFractionDigits: 3,
-            maximumFractionDigits: 3,
-          })
-        ),
+        values: bomList.map((bomElement) => bomElement.totalLabor * globalLaborFactor),
+        cellFormat: CellFormat.ThreeDecimals,
         translatedHeader:
           this.translocoService.translate('estimateExport.bom.totalLabor') +
           ` (${this.translocoService.translate('estimateExport.bom.hrs')})`,

@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MockComponent } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsSelectionGridConfig } from './configuration/version-drawings-selection-grid.config';
@@ -132,6 +130,16 @@ describe('VersionDrawingsSelectionGridComponent', () => {
       component.ngOnChanges({ drawings: { previousValue: [], currentValue: component.drawings } } as any);
 
       expect(mepGrid.gridOptions.dataSource).toEqual([{} as Drawing]);
+    });
+
+    it('should initiallySelected', () => {
+      let drawings = [{id: '1'}, { id: '2'}] as Drawing[];
+      spyOn(component, 'selectRow').and.callThrough();
+      component.drawings = drawings;
+      component.initiallySelected = drawings[1];
+      component.ngOnChanges({ initiallySelected: { previousValue: undefined, currentValue: component.initiallySelected } } as any);
+
+      expect(component.selectRow).toHaveBeenCalled();
     });
   });
 });
