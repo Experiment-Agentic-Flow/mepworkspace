@@ -85,4 +85,15 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(undefined);
     });
   });
+
+  it('should show success toast message on typicalCreateSuccess action', () => {
+    actions$ = of(TypicalsActions.typicalCreateSuccess);
+
+    const toastService = TestBed.inject(MepToastService);
+    jest.spyOn(toastService, 'success');
+
+    effects.typicalCreateSuccess$.subscribe();
+
+    expect(toastService.success).toHaveBeenCalled();
+  });
 });
