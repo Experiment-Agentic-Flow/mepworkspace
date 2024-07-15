@@ -101,7 +101,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.translocoService.translate(`${featureScopeName}.noDataText`);;
+    this.gridOptions.noDataText = this.translocoService.translate(`${featureScopeName}.noDataText`);
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;
 
