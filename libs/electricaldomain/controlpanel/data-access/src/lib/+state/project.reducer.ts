@@ -75,7 +75,7 @@ const reducer = createReducer(
     return ({...state,
           project: {
             ...state.project,
-            Components: components
+            components: components
           }
         });
   }),
