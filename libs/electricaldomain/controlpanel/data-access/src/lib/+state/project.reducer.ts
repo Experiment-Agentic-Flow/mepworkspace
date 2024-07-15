@@ -66,7 +66,7 @@ const reducer = createReducer(
     
     let components: IViewComponentDictionary = {};
     if (state.project != null){
-      Object.entries(state.project.Components).forEach(([key, value]) => {
+      Object.entries(state.project.components).forEach(([key, value]) => {
         if (key != componentId){
           components[key] = value as ViewComponent;
         }
