@@ -22,6 +22,10 @@
       "delete": "Supprimer",
       "continue": "Continuer",
       "applyFields": "Appliquer les champs",
+      "deleteModel":{
+        "deleteModelAndTakeoffItems": "Supprimer des éléments de modèle et de relevé",
+        "deleteModelAndTakeoffItemsMessage": "La suppression d'un modèle supprimera également tous les éléments de relevé associés dans votre projet. <br/> <br/> Etes-vous sûr de vouloir supprimer le modèle et les éléments de relevé ? Ça ne peut pas être annulé. <br/> <br/>"
+      },
       "selectItemTypes":{
         "title": "Sélectionnez les types d'éléments",
         "description": "Sélectionnez <b>les types d'éléments</b> à utiliser dans votre métré."

@@ -7,11 +7,8 @@ namespace hcui_e2e.Pages.Summary
 {
   public class SummaryPage : BasePageModel
   {
-    private WaitHelper _waitHelper;
-
     public SummaryPage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
     {
-      _waitHelper = waitHelper;
     }
 
     #region By locators
@@ -65,10 +62,22 @@ namespace hcui_e2e.Pages.Summary
     private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
     private By byInputGridCellSupplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
     private By _byGetSupplierPricesButton = By.Id("summary-get-supplier-prices");
+    private By _bySelectRowCheckBox = By.CssSelector("[aria-label =\"Select row\"] .dx-checkbox-container");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
 
     #endregion By locators
 
     #region Methods
+
+    public void IsNetPriceSupplierPriced(string supplierPricedMessage) => ActionsHelper.IsElementVisible(By.CssSelector("div[title='" + supplierPricedMessage + "']"));
+
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byGreenToastMessage, toastmessage);
+
+    public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
+
+    public void ClickGetSupplierPricesButton() => ActionsHelper.Click(_byGetSupplierPricesButton);
+
+    public void ClickRowCheckBox() => ActionsHelper.Click(_bySelectRowCheckBox);
 
     public void ClickClearEmptyItemLink() => ActionsHelper.Click(_byClearEmptyItem);
 
@@ -301,6 +310,7 @@ namespace hcui_e2e.Pages.Summary
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 
     public void WaitForSummaryToolBarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryToolBar);
+
     #endregion Methods
   }
 }

@@ -5,9 +5,9 @@ import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   DrawingsFacade,
-  GetDrawingsWithAnnotations,
-  SetDrawingHasAnnotations,
-  SetDrawingHasNoAnnotations,
+  getDrawingsWithAnnotations,
+  setDrawingHasAnnotations,
+  setDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
@@ -16,6 +16,7 @@ import { Observable, Subject, of, zip } from 'rxjs';
 import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { ActiveCanvasService } from '../framework/+state/active.canvas.service';
@@ -97,7 +98,10 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
   restoreAnnotationGroupInCanvas$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas),
+        ofType(
+          SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas,
+          SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas
+        ),
         withLatestFrom(this.annotationsFacade.annotationGroups$),
         map(([action, annotationGroups]) => {
           const group = annotationGroups.find((group) => group.id === action.groupId);
@@ -297,7 +301,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         }
       });
   }
-  
+
   private drawResultsToReviewOnDrawing() {
     this.autocountFacade.resultsToReviewOnDrawing$
       .pipe(takeUntil(this.unsubscribe$))
@@ -329,7 +333,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         } else {
           this.isDrawingEmpty().subscribe((isEmpty) => {
             if (!isEmpty) {
-              this.store.dispatch(new SetDrawingHasAnnotations(saved.drawingId));
+              this.store.dispatch(setDrawingHasAnnotations({ drawingId: saved.drawingId }));
             }
           });
         }
@@ -350,7 +354,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         } else {
           this.isDrawingEmpty().subscribe((isEmpty) => {
             if (isEmpty) {
-              this.store.dispatch(new SetDrawingHasNoAnnotations(deleted.drawingId));
+              this.store.dispatch(setDrawingHasNoAnnotations({ drawingId: deleted.drawingId }));
             }
           });
         }
@@ -371,7 +375,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
       const estimateId = drawings[0]?.estimateId;
       if (estimateId) {
-        this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
+        this.store.dispatch(getDrawingsWithAnnotations({ estimateId }));
       }
     });
   }

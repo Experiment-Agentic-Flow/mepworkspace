@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
-import { Diversity, DiversityMode, ViewDistributionBoard } from './distributionboard.models';
-import { ElectricalConnectionType, Phase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DiversityMode, ViewDistributionBoard } from './distributionboard.models';
+import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class DistributionBoardFacade {
@@ -14,8 +14,6 @@ export class DistributionBoardFacade {
   dbId$ = this.store.pipe(select(DistributionBoardSelectors.dbId));
   distributionBoard$ = this.store.pipe(select(DistributionBoardSelectors.distributionBoard));
   isLoaded$ = this.store.pipe(select(DistributionBoardSelectors.isLoaded));
-  phase$ = this.store.pipe(select(DistributionBoardSelectors.phase));
-  phaseOptions$ = this.store.pipe(select(DistributionBoardSelectors.phaseOptions));
   applyEnabled$ = this.store.pipe(select(DistributionBoardSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(DistributionBoardSelectors.isApplying));
   noOfWays$ = this.store.pipe(select(DistributionBoardSelectors.noOfWays));
@@ -32,14 +30,6 @@ export class DistributionBoardFacade {
 
   applyDbChanges(projectId: string, dbId: string, distributionBoard: ViewDistributionBoard): void {
     this.store.dispatch(DistributionBoardActions.applyDbChanges({projectId, dbId, distributionBoard}));
-  }
-
-  /**
-   * @deprecated #Remove this method.
-   * @param phase 
-   */
-  updatePhase(phase: Phase) : void {
-    this.store.dispatch(DistributionBoardActions.setPhase({phase}));
   }
 
   updateConnectionType(connectionType: ElectricalConnectionType){

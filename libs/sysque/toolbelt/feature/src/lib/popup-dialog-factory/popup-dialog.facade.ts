@@ -31,6 +31,8 @@ import {
   AddNewProjectParameterDialogCreator,
   FittingPrioritizationDialogCreator,
   HandAndMachineBendFamilyInformationDialogCreator,
+  SysQueGaugeDialogCreator,
+  KickHandAndMachineBendFamilyInformationDialogCreator
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -83,6 +85,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new FieldFabFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG:
       return create(new HandAndMachineBendFamilyInformationDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG:
+      return create(new KickHandAndMachineBendFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.SYSTEM_MANAGER_DIALOG:
       return create(new SystemManagerDialogCreator(), sysquePopupConfig);
     case GlobalConstants.PROJECT_DATA_DIALOG:
@@ -95,6 +99,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new AddNewProjectParameterDialogCreator(), sysquePopupConfig);
     case GlobalConstants.CHANGE_PRIORITY_DIALOG:
       return create(new FittingPrioritizationDialogCreator(), sysquePopupConfig);
+      case GlobalConstants.SYSQUE_GAUGE_DIALOG:
+      return create(new SysQueGaugeDialogCreator(), sysquePopupConfig);
 
     default:
       return null;

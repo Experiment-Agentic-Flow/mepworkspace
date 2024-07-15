@@ -1,6 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
+import { CompareDrawingsToolbarComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -21,7 +22,6 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
-import { CompareDrawingsToolbarComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
@@ -65,7 +65,7 @@ describe('CompareDrawingsComponent', () => {
       },
     };
     stateServiceMock = <any>{
-      swapDrawings() {},
+      createDrawingVersion() {},
       selectDrawing() {},
       selectedEstimateId$: of('selectedEstimate'),
       featureDrawingVersioningSagaEnabled$: of(false),
@@ -155,7 +155,11 @@ describe('CompareDrawingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    const testCases: { hasAnnotationsOriginal: boolean, hasAnnotationsRevised: boolean, canCopyAllAnnotations: boolean}[] = [
+    const testCases: {
+      hasAnnotationsOriginal: boolean;
+      hasAnnotationsRevised: boolean;
+      canCopyAllAnnotations: boolean;
+    }[] = [
       { hasAnnotationsOriginal: false, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
       { hasAnnotationsOriginal: false, hasAnnotationsRevised: true, canCopyAllAnnotations: false },
       { hasAnnotationsOriginal: true, hasAnnotationsRevised: false, canCopyAllAnnotations: true },
@@ -358,6 +362,7 @@ describe('CompareDrawingsComponent', () => {
         const drawingCompareConfig = <any>{
           originalDrawing: { id: '123456' },
           revisedDrawing: { id: '5779877' },
+          realignMode: false,
         };
 
         annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
@@ -367,6 +372,30 @@ describe('CompareDrawingsComponent', () => {
         component.ngOnInit();
 
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).toHaveBeenCalledWith(true);
+        expect(drawingCompareSnackbarService.toggleRealignSuccess).not.toHaveBeenCalledWith(true);
+      });
+
+      it('should display a snackbar for realign success', () => {
+        const canvasManager = TestBed.inject(CanvasManager);
+        const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+        const returnedMatrix = {};
+
+        const drawingCompareConfig = <any>{
+          originalDrawing: { id: '123456' },
+          revisedDrawing: { id: '5779877' },
+          realignMode: true,
+        };
+
+        spyOn(canvasManager, 'loadDrawingsForCompare').and.returnValue(Promise.resolve());
+        annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
+        component.drawingCompareConfig = drawingCompareConfig;
+        component.drawingCompareMode = DrawingCompareMode.manual;
+
+        component.ngOnInit();
+
+        expect(drawingCompareSnackbarService.toggleRealignSuccess).toHaveBeenCalledWith(true);
+        expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalledWith(true);
       });
 
       it('should NOT display a snackbar if not valid drawing compare mode', () => {
@@ -389,6 +418,7 @@ describe('CompareDrawingsComponent', () => {
 
         expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
         expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
+        expect(drawingCompareSnackbarService.toggleRealignSuccess).not.toHaveBeenCalled();
       });
     });
 
@@ -413,6 +443,7 @@ describe('CompareDrawingsComponent', () => {
 
       expect(drawingCompareSnackbarService.toggleAutoAlignSuccess).not.toHaveBeenCalled();
       expect(drawingCompareSnackbarService.toggleManualAlignSuccess).not.toHaveBeenCalled();
+      expect(drawingCompareSnackbarService.toggleRealignSuccess).not.toHaveBeenCalled();
     });
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
@@ -469,7 +500,7 @@ describe('CompareDrawingsComponent', () => {
       fixture.whenStable().then(() => {
         expect(manualAlignSpy).toHaveBeenCalled();
         expect(component.currentMatrix).toEqual(resultMatrix);
-      })
+      });
 
       expect(component.isInManualAlignMode).toBe(true);
       expect(canvasManager.loadDrawingsForCompare).toHaveBeenCalledWith(drawingCompareConfig, resultMatrix);
@@ -602,7 +633,7 @@ describe('CompareDrawingsComponent', () => {
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
         realignMode: false,
-      } as DrawingCompareConfig
+      } as DrawingCompareConfig;
 
       component.drawingCompareConfig = drawingConfig;
       component.drawingCompareMode = DrawingCompareMode.manual;
@@ -637,7 +668,7 @@ describe('CompareDrawingsComponent', () => {
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
         realignMode: true,
-      } as DrawingCompareConfig
+      } as DrawingCompareConfig;
 
       component.drawingCompareConfig = drawingConfig;
       component.drawingCompareMode = DrawingCompareMode.manual;
@@ -957,7 +988,7 @@ describe('CompareDrawingsComponent', () => {
 
         const expectedOverlay = {
           id: null,
-          name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
+          name: 'Original_Drawing' + ' ' + component.versus + ' ' + 'Revised_drawing',
           estimateId: 'Est_56789',
           initialDrawingId: 'orig_1234',
           initialDrawingPath: 'http://test_original_imagePath',
@@ -987,7 +1018,7 @@ describe('CompareDrawingsComponent', () => {
             stateService.isDrawingsLoaded$ = of(false);
             stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
             spyOn(stateService, 'saveDrawingOverlay');
-            spyOn(stateService, 'swapDrawings');
+            spyOn(stateService, 'createDrawingVersion');
 
             const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
             spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(true) });
@@ -1019,7 +1050,7 @@ describe('CompareDrawingsComponent', () => {
 
             const expectedOverlay = {
               id: null,
-              name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
+              name: 'Original_Drawing' + ' ' + component.versus + ' ' + 'Revised_drawing',
               estimateId: 'Est_56789',
               initialDrawingId: 'orig_1234',
               initialDrawingPath: 'http://test_original_imagePath',
@@ -1046,11 +1077,14 @@ describe('CompareDrawingsComponent', () => {
             });
 
             expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(expectedOverlay, true);
-            expect(stateService.swapDrawings).toHaveBeenCalledWith(
-              'orig_1234',
-              'rev_5678',
-              { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 }
-            );
+            expect(stateService.createDrawingVersion).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
+              a: 7,
+              b: 8,
+              c: 9,
+              d: 10,
+              tx: 11,
+              ty: 12,
+            });
             expect(annotationsFacade.cloneAndUnlinkAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678');
             expect(component.toggleSpinner.emit).toHaveBeenCalledWith(true);
           });
@@ -1068,7 +1102,7 @@ describe('CompareDrawingsComponent', () => {
             stateService.isDrawingsLoaded$ = of(false);
             stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
             spyOn(stateService, 'saveDrawingOverlay');
-            spyOn(stateService, 'swapDrawings');
+            spyOn(stateService, 'createDrawingVersion');
 
             const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
             spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(false) });
@@ -1098,7 +1132,7 @@ describe('CompareDrawingsComponent', () => {
             component.onCopyAllAnnotations();
 
             expect(stateService.saveDrawingOverlay).not.toHaveBeenCalled();
-            expect(stateService.swapDrawings).not.toHaveBeenCalled();
+            expect(stateService.createDrawingVersion).not.toHaveBeenCalled();
 
             expect(annotationsFacade.cloneAndUnlinkAnnotations).not.toHaveBeenCalled();
             expect(component.toggleSpinner.emit).not.toHaveBeenCalled();
@@ -1134,7 +1168,7 @@ describe('CompareDrawingsComponent', () => {
 
           const expectedOverlay = {
             id: null,
-            name: 'Original_Drawing' +  ' ' + component.versus + ' ' + 'Revised_drawing',
+            name: 'Original_Drawing' + ' ' + component.versus + ' ' + 'Revised_drawing',
             estimateId: 'Est_56789',
             initialDrawingId: 'orig_1234',
             initialDrawingPath: 'http://test_original_pngPath',
@@ -1152,7 +1186,7 @@ describe('CompareDrawingsComponent', () => {
         });
       });
     });
-    it('should call stateService.swapDrawings() with original drawing id, revised drawing id, the current transform matrix', () => {
+    it('should call stateService.createDrawingVersion() with original drawing id, revised drawing id, the current transform matrix', () => {
       const stateService = TestBed.inject(StateService);
       stateService.isDrawingsLoaded$ = of(false);
       stateService.drawingOverlays$ = of([]);
@@ -1163,15 +1197,11 @@ describe('CompareDrawingsComponent', () => {
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
       };
-      const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
+      const swapDrawingsSpy = spyOn(stateService, 'createDrawingVersion');
 
       component.onCopyAllAnnotations();
 
-      expect(swapDrawingsSpy).toHaveBeenCalledWith(
-        'orig_1234',
-        'rev_5678',
-        returnedMatrix
-      );
+      expect(swapDrawingsSpy).toHaveBeenCalledWith('orig_1234', 'rev_5678', returnedMatrix);
     });
 
     it('should call annotationsFacade.cloneAndUnlinkAnnotations() with original drawing id and revised drawing id', () => {
@@ -1233,11 +1263,11 @@ describe('CompareDrawingsComponent', () => {
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
         component.drawingCompareConfig = <any>{
-          originalDrawing: { id: originalDrawingId, name: 'Original'},
+          originalDrawing: { id: originalDrawingId, name: 'Original' },
           revisedDrawing: { id: revisedDrawingId, name: 'Revised' },
         };
         component.currentMatrix = currentMatrix;
-        const swapDrawingsSpy = spyOn(stateService, 'swapDrawings');
+        const swapDrawingsSpy = spyOn(stateService, 'createDrawingVersion');
         const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
         component.onCopyAllAnnotations();
@@ -1271,13 +1301,13 @@ describe('CompareDrawingsComponent', () => {
 
     it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id
     and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.featureDrawingVersioningSagaEnabled$ = of(true);
-    const fixture = TestBed.createComponent(CompareDrawingsComponent);
-    const component = fixture.componentInstance;
-    component.estimateId = 'Est_56789';
-    component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
-    component.drawingCompareConfig = <any>{
+      const stateService = TestBed.inject(StateService);
+      stateService.featureDrawingVersioningSagaEnabled$ = of(true);
+      const fixture = TestBed.createComponent(CompareDrawingsComponent);
+      const component = fixture.componentInstance;
+      component.estimateId = 'Est_56789';
+      component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+      component.drawingCompareConfig = <any>{
         originalDrawing: {
           id: 'orig_1234',
           name: 'Original_Drawing',
@@ -1291,14 +1321,21 @@ describe('CompareDrawingsComponent', () => {
           imagePath: null,
           pngPath: 'http://test_revised_pngPath',
         },
-    };
-    spyOn(stateService, 'orchestrateCopyAnnotations');
-    fixture.detectChanges();
+      };
+      spyOn(stateService, 'orchestrateCopyAnnotations');
+      fixture.detectChanges();
 
-    component.onCopyAllAnnotations();
+      component.onCopyAllAnnotations();
 
-    expect(stateService.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234','rev_5678',{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 });
-  });
+      expect(stateService.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
+        a: 7,
+        b: 8,
+        c: 9,
+        d: 10,
+        tx: 11,
+        ty: 12,
+      });
+    });
 
     it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {
       const stateService = TestBed.inject(StateService);

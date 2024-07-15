@@ -33,7 +33,7 @@
             [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
             [class.invalid]="showErrorForWhitespaceInvalidJobName || showErrorForInvalidCharactersInJobName"
             mepClearButton
-            (ngModelChange)="onNameChanged($event)"
+            (ngModelChange)="onNameChanged()"
           />
           <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidJobName">
             {{ t('mepEstimates.estimates.nameRequired') }}
@@ -61,30 +61,38 @@
           </ng-select>
         </div>
 
+        @if (canSelectMeasurementUnits()) {
         <div class="form-group">
           <label class="theme-input-label theme-input-required-asterisk">{{
             t('mepEstimates.estimates.measurementUnits')
           }}</label>
 
-          <div class="theme-radio-input" *ngFor="let choice of MeasurementSystemKeys">
+          <div class="theme-radio-input">
             <input
-              [id]="choice"
+              id="UsScale"
               type="radio"
-              [value]="choice"
+              [value]="MeasurementSystem.UsScale"
               formControlName="measurementSystem"
               [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
             />
-            <label class="theme-radio-label" [for]="choice">{{
-              t('mepEstimates.estimates.measurementUnitTypes.' + choice)
+            <label class="theme-radio-label" for="UsScale">{{
+              t('mepEstimates.estimates.measurementUnitTypes.UsScale')
             }}</label>
           </div>
-          <label
-            class="theme-input-error-message"
-            *ngIf="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
-          >
-            {{ t('mepEstimates.estimates.unitsRequired') }}
-          </label>
+          <div class="theme-radio-input">
+            <input
+              id="MetricScale"
+              type="radio"
+              [value]="MeasurementSystem.MetricScale"
+              formControlName="measurementSystem"
+              [class.invalid]="isSubmitted && jobForm?.controls.measurementSystem.errors?.required"
+            />
+            <label class="theme-radio-label" for="MetricScale">{{
+              t('mepEstimates.estimates.measurementUnitTypes.MetricScale')
+            }}</label>
+          </div>
         </div>
+        }
 
         <div class="form-group" *ngIf="isNoProjectSelected">
           <label class="theme-input-label">{{ t('mepEstimates.projectPlaceholder') }}</label>
@@ -94,19 +102,16 @@
             (selectionChanged)="onSelectionChanged($event)"
           ></mep-select-project>
         </div>
+
+        <footer>
+          <button class="theme-button-secondary" id="btnCancelNewJob" (click)="closePopUp()">
+            {{ t('mepEstimates.cancel') }}
+          </button>
+          <button class="theme-button-primary" id="btnCreateJob" form="jobForm" type="submit">
+            {{ t('mepEstimates.estimates.create') }}
+          </button>
+        </footer>
       </form>
     </div>
-
-    <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-secondary" id="btnCancelNewJob" (click)="closePopUp()">
-        {{ t('mepEstimates.cancel') }}
-      </button>
-    </dxi-toolbar-item>
-
-    <dxi-toolbar-item toolbar="bottom" location="after">
-      <button class="theme-button-primary" id="btnCreateJob" form="jobForm" type="submit">
-        {{ t('mepEstimates.estimates.create') }}
-      </button>
-    </dxi-toolbar-item>
   </dx-popup>
 </div>

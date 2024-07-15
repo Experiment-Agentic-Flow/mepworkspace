@@ -8,7 +8,7 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { Router } from '@angular/router';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { BehaviorSubject, Observable, Subject, of } from 'rxjs';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { filter, takeUntil } from 'rxjs/operators';
 
@@ -121,7 +121,7 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   toggleAddModelModal() {
     this.isAddModelsModalVisible = !this.isAddModelsModalVisible;
-  }  
+  }
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
@@ -195,7 +195,21 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   deleteModels() {
     const selectedModels = this.mepGrid.dxGrid?.instance?.getSelectedRowsData() as Model3D[];
-    const deleteDialog = this.dialogService.deleteConfirmation();
+
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${featureScopeName}.newModelList.deleteModel.deleteModelAndTakeoffItems`),
+      message: this.translocoService.translate(
+        "modelsFeature.newModelList.deleteModel.deleteModelAndTakeoffItemsMessage"
+      ),
+      primaryButtonText: this.translocoService.translate(
+        `${featureScopeName}.newModelList.deleteModel.deleteModelAndTakeoffItems`
+      ),
+      secondaryButtonText: this.translocoService.translate(`${featureScopeName}.newModelList.cancel`),
+      dialogWidth: '480px',
+      useInnerHTML: true,
+    });
+
+    const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {

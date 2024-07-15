@@ -97,13 +97,13 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
-      subject.updateReferenceId('referenceId', 'instanceId');
+      subject.updateReferenceId('referenceId', 'jobModelId');
 
       const action = dispatchSpy.calls.first().args[0];
       expect(action).toEqual(
         QuantityTakeoffItemDetailsAction.updateQuantityTakeoffItemFileIds({
           referenceId: 'referenceId',
-          instanceId: 'instanceId',
+          jobModelId: 'jobModelId',
         })
       );
     });

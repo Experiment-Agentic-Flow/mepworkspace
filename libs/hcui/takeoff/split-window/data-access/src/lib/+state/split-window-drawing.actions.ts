@@ -82,3 +82,25 @@ export const selectAnnotationByEstimateLineItemId = createAction(
   props<{ selectedLineItemId: string }>()
 );
 
+export const SplitWindowActions = {
+  splitWindowDrawing,
+  combineWindowDrawing,
+  setIsWindowDrawingDetached,
+  linkLineItemAnnotation,
+  linkLineItemAnnotationCompleted,
+  updateScale,
+  startDeleteTakeoff,
+  deleteTakeoffCompleted,
+  setCurrentAnnotationGroup,
+  commitTakeoff,
+  cancelTakeoff,
+  updateLineItemByChangingAnnotationGroup,
+  cancelLinkAnnotation,
+  toggleTakeoffOnDrawingCompare,
+  saveAnnotationGroups,
+  setIsWindowDrawingLoaded,
+  setIsWindowDrawingDisabled,
+  selectAnnotationByEstimateLineItemId,
+};
+
+
