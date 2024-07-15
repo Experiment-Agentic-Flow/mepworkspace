@@ -1,5 +1,8 @@
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -14,13 +17,12 @@ export abstract class StateService {
   abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
-  abstract currentActiveDrawings$: Observable<Drawing[]>; 
+  abstract currentActiveDrawings$: Observable<Drawing[]>;
   abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableAreaTool$: Observable<boolean>;
   abstract enableAutoCountTool$: Observable<boolean>;
-  abstract enableAddImageTool$: Observable<boolean>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
@@ -51,7 +53,7 @@ export abstract class StateService {
   abstract setActiveLayer(layerId: string): void;
   abstract setActiveStyle(styleId: string): void;
   abstract setDrawingsListFilterText(filteredText: string);
-  abstract swapDrawings(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
+  abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
   abstract renameDrawing(drawingId: string, newName: string, oldName: string);
   abstract orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix);

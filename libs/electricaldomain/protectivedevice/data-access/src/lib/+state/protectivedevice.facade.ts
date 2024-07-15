@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import { CircuitProtectionDeviceType, NavigationServiceAction, Ocpd, ProtectiveDevice, Regulation } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, NavigationServiceAction, Ocpd, ProjectSettingsRegulation, ProtectiveDevice, Regulation } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetCombinationRequest, GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
@@ -38,14 +38,14 @@ export class ProtectivedeviceFacade {
         return;
       case NavigationServiceAction.Select:
         const getDeviceRequest = {
-          regulation: Regulation.UkAmendment2,
+          regulation: ProjectSettingsRegulation,
           id: this.navigationService.deviceDataId!
         };
         this.getDevice(getDeviceRequest, this.navigationService.deviceType!, this.navigationService.isAutoRating!, this.navigationService.rating!);
         break;
       default:
         const getCombinationRequest = {
-          regulation: Regulation.UkAmendment2,
+          regulation: ProjectSettingsRegulation,
           projectId,
           ownerId,
           locationId,
@@ -54,20 +54,5 @@ export class ProtectivedeviceFacade {
         this.navigationService.action = NavigationServiceAction.Cancel;
         break;
     }
-  }
-
-  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
-    if (ocpd !== undefined && ocpd !== null &&
-      ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined &&
-      rcd !== undefined) {
-      if (this.navigationService.action === NavigationServiceAction.Select) {
-        if (this.navigationService.selectionDetailsRetrieved) {
-          this.navigationService.action = NavigationServiceAction.Cancel;
-        }
-        return this.navigationService.selectionDetailsRetrieved;
-      }
-      return true;
-    }
-    return false;
   }
 }
