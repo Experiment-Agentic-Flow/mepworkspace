@@ -29,7 +29,6 @@ import {
   CompareDrawingsComponent,
   DrawingCanvasSnackbarService,
   LinkedViewService,
-  MainGraphicalTakeoffComponent,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
@@ -54,6 +53,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
