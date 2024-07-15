@@ -25,14 +25,13 @@ describe('ReportService', () => {
   });
 
   it('should return the report config when getQuotationEmbedConfig is called', () => {
-    const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
+
     let response: ConfigResponse;
-    const subject = TestBed.inject(ReportService);
-    subject.getQuotationEmbedConfig().subscribe(config => {
+    service.getQuotationEmbedConfig().subscribe(config => {
       response = config;
     });
 
-    const req = httpTestController.expectOne({
+    const req = httpMock.expectOne({
       url: 'http://service/estimatedata/reports/quotationEmbedConfig',
       method: 'GET',
     });
