@@ -27,7 +27,7 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
 
   getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[] > {
     if (itemIds == null || itemIds.length == 0) return of([]);
-    this.contentListManagerService.getItemsByIds(itemIds).pipe(
+    return this.contentListManagerService.getItemsByIds(itemIds).pipe(
       map((contentListItemResponse:ContentListItemsByIdsResponse) => {
         
         if(!contentListItemResponse|| contentListItemResponse.itemCount === 0)
