@@ -28,6 +28,7 @@ export class GlobalConstants {
   public static JUNCTION_BOX_FAMILY_INFORMATION_DIALOG = 'Junction Box Family Information';
   public static FIELD_FAB_FAMILY_INFORMATION_DIALOG = 'Field Fab Family Information';
   public static HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG = 'Hand and Machine Bend Family Information';
+  public static KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG = 'Kick Hand and Machine Bend Family Information';
   public static SYSTEM_MANAGER_DIALOG = 'System Manager';
   public static ELECTRICAL_SETTINGS_DIALOG = 'Electrical Settings';
   public static ADD_NEW_PROJECT_DIALOG = 'Add New Project';
@@ -827,6 +828,17 @@ export class GlobalConstants {
   public static ProcessingNoActiveDocumentBody = 'There\'s no active document in Revit';
   public static ProcessingCableTrayFittings = 'cable tray fitting(s)';
   public static ProcessingCableTrays = 'cable tray(s)';
+  public static ProcessingConduitFittings = 'conduit fitting(s)';
+  public static ProcessingConduits = 'conduit(s)';
+  public static ProcessingFieldFabConduits = 'Fab conduit(s)';
+  public static ProcessingExtendTrimErrorTitle = 'Extend/Trim';
+  public static ProcessingExtendTrimErrorBody = 'We\'re unable to process the fitting(s) because it is trying to connect to two different service types.';
+  public static ProcessingConduitRunsBendAngleErrorTitle = 'Information';
+  public static ProcessingConduitRunsBendAngleErrorBody = 'The conduit runs currently being processed exceed the maximum' +
+  ' bend angle and/or the maximum percent fill. Please run the maximum bend angle command and percent fill command from the' +
+  ' Tool Menu on each run to determine which run(s) has an error.';
+  public static ProcessingConduitRunsAngleErrorBody = 'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
+  public static ProcessingConduitRunsAngleErrorBodyCurrentRun = ', Current run = ';
 
   //#endregion
 }
@@ -859,6 +871,7 @@ export const dialogMap = new Map<string, string>([
   ['junction-box-family-information-dialog', GlobalConstants.JUNCTION_BOX_FAMILY_INFORMATION_DIALOG],
   ['field-fab-family-information-dialog', GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG],
   ['hand-and-machine-bend-family-information-dialog', GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
+  ['kick-hand-and-machine-bend-family-information-dialog', GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG],
   ['system-manager-dialog', GlobalConstants.SYSTEM_MANAGER_DIALOG],
   ['add-new-project-dialog', GlobalConstants.ADD_NEW_PROJECT_DIALOG],
   ['project-data-dialog', GlobalConstants.PROJECT_DATA_DIALOG],
