@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { DrawingsFacade, DrawingsLoaded, DrawingsLoadError } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, drawingsLoaded, drawingsLoadError } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
@@ -69,8 +69,7 @@ describe('DrawingsResolverService', () => {
   it('should redirect to graphical take-off when physical drawings exist', fakeAsync(() => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
-    const drawingsLoaded = new DrawingsLoaded([drawing1]);
-    actions$ = hot('a', { a: drawingsLoaded });
+    actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
@@ -84,13 +83,11 @@ describe('DrawingsResolverService', () => {
   it('should redirect to fullscreen takeoff when no physical drawings exist', () => {
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
     const drawing1 = { name: 'drawing1', isDigitalDrawing: false } as Drawing;
-    const drawingsLoaded = new DrawingsLoaded([drawing1]);
-    actions$ = hot('a', { a: drawingsLoaded });
+    actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
 
-    const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('(a|)', { a: true });
 
     expect(subject.resolve()).toBeObservable(expected$);
@@ -99,13 +96,10 @@ describe('DrawingsResolverService', () => {
 
   it('should NOT perform any redirects when the router state is blank', () => {
     const drawing1 = { name: 'drawing1', isDigitalDrawing: true } as Drawing;
-    const drawingsLoaded = new DrawingsLoaded([drawing1]);
-    actions$ = hot('a', { a: drawingsLoaded });
+    actions$ = hot('a', { a: drawingsLoaded({ drawings: [drawing1] }) });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-
-    const route: ActivatedRouteSnapshot = <any>{};
 
     const expected$ = hot('(a|)', { a: true });
     expect(subject.resolve()).toBeObservable(expected$);
@@ -118,19 +112,16 @@ describe('DrawingsResolverService', () => {
       extras: { state: { waitForResolver: false } },
     });
 
-    const drawingsLoaded = new DrawingsLoaded([<any>'drawing']);
-    actions$ = hot('a', { a: drawingsLoaded });
+    actions$ = hot('a', { a: drawingsLoaded({ drawings: [<any>'drawing'] }) });
 
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
-
-    const route: ActivatedRouteSnapshot = <any>{};
 
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('should NOT perform any redirects when there is an error loading drawings ', () => {
-    const drawingsError = new DrawingsLoadError(Error('error'));
+    const drawingsError = drawingsLoadError({ error: Error('error') });
     actions$ = hot('a', { a: drawingsError });
 
     (router.getCurrentNavigation as jasmine.Spy).and.returnValue(<any>{ extras: { state: { waitForResolver: true } } });
@@ -138,7 +129,6 @@ describe('DrawingsResolverService', () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     spyOnProperty(drawingsFacade, 'loaded$').and.returnValue(hot('a', { a: true }));
 
-    const route: ActivatedRouteSnapshot = <any>{};
     const expected$ = hot('#', null, drawingsError);
     expect(subject.resolve()).toBeObservable(expected$);
     expect(router.navigate).not.toHaveBeenCalled();

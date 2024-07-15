@@ -8,8 +8,7 @@ import { LinkedDrawingsCellTemplateComponent } from './linked-drawings-cell-temp
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-link-drawings-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
-    </mep-link-drawings-cell-template>
+    <mep-link-drawings-cell-template></mep-link-drawings-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
@@ -30,16 +29,13 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTooltipModule
+        DxDataGridModule,
+        DxTooltipModule,
       ],
-      declarations: [
-        LinkedDrawingsCellTemplateComponent,
-        DxTemplateTestDoubleDirective,
-        WrapperComponent,
-      ],
+      declarations: [LinkedDrawingsCellTemplateComponent, DxTemplateTestDoubleDirective, WrapperComponent],
     }).compileComponents();
   });
 
@@ -54,9 +50,9 @@ describe('LinkedDrawingsCellTemplateComponent', () => {
   });
 
   it('should show the linkedDrawings', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);   
+    const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const dataSourceRow = {currentDrawing: { name: '123'}, newDrawing: { name: '456'}};
+    const dataSourceRow = { currentDrawing: { name: '123' }, newDrawing: { name: '456' } };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {

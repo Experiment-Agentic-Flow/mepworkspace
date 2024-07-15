@@ -12,18 +12,14 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
-import {
-  SummaryActionTypes,
-} from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { SummaryActionTypes } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { loadContacts as ContactsLoadContactsAction } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
-import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -31,10 +27,9 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private toastService: ToastService,
-    private translocoService: TranslocoService,
     private wbsFacade: WbsFacade,
-    private estimatesFacade: HcuiEstimatesFacade  ) { }
+    private estimatesFacade: HcuiEstimatesFacade
+  ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
     () =>
@@ -118,7 +113,7 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateActions.clearSelectedEstimate),
       map(() => {
-        return new DrawingsActions.ClearDrawings();
+        return DrawingsActions.clearDrawings();
       })
     )
   );
@@ -157,14 +152,14 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
       withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
-      filter(([,, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
+      filter(([, , pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
       mergeMap(([action, pendingEstimate]) => {
         const newPendingEstimate = { ...pendingEstimate };
         newPendingEstimate.projectId = action.payload.id;
         pendingEstimate = newPendingEstimate;
         return [
           ProjectsActions.selectProject(action.payload.id),
-          EstimateActions.createEstimate({ estimate: pendingEstimate })
+          EstimateActions.createEstimate({ estimate: pendingEstimate }),
         ];
       })
     )
@@ -173,11 +168,8 @@ export class OrchestrationEffects {
   editEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
-      withLatestFrom(
-        this.estimatesFacade.pendingEstimate$,
-        this.estimatesFacade.pendingEstimateMode$,
-      ),
-      filter(([,, pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
+      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
+      filter(([, , pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
       map(([action, pendingEstimate]) => {
         pendingEstimate = { ...pendingEstimate, projectId: action.payload.id };
 
@@ -197,7 +189,7 @@ export class OrchestrationEffects {
           LayersActions.initializeEstimateTree(),
           AnnotationsActions.updateCurrentAdderOrElevationValue(null),
           ItemManagerActions.clearSelectedFavorite(),
-          ProjectsActions.selectProject(action.createEstimateInformation.estimate.projectId)
+          ProjectsActions.selectProject(action.createEstimateInformation.estimate.projectId),
         ];
       })
     )
@@ -231,6 +223,4 @@ export class OrchestrationEffects {
         return estimate;
       });
   }
-
-
 }

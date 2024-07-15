@@ -565,11 +565,11 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('Swap Drawings', () => {
-    it('should call drawingsFacade.swapDrawings', () => {
+    it('should call drawingsFacade.createDrawingVersion', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-      subject.swapDrawings('orig_id_1234', 'rev_id_1234', {
+      subject.createDrawingVersion('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,
@@ -578,7 +578,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         ty: 6,
       });
 
-      expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
+      expect(drawingFacade.createDrawingVersion).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,
