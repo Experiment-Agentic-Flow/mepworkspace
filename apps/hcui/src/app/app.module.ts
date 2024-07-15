@@ -321,10 +321,7 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
-import { ReportsStateService } from './module-services/reports-state.service';
-import {
-  StateService as ReportsStateServiceInterface,
-} from '@hcworkspace/hcui/shared/reports/feature';
+
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -493,8 +490,7 @@ import {
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
-    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-    { provide:ReportsStateServiceInterface, useExisting: ReportsStateService }
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService }
   ],
   imports: [
     AppEndpointModule,
