@@ -27,7 +27,7 @@ export class AddFittingPopupFacade implements IAddFittingPopupFacade {
     this.store.dispatch(setManageModeAction({ mode: value }));
   }
 
-  public sendClosePopupAction(arg0: boolean) {
+  public sendClosePopupAction() {
     this.stateManager.saveChanges(GlobalConstants.Fitting2Docked);
     this.store.dispatch(sendClosePopupAction());
   }

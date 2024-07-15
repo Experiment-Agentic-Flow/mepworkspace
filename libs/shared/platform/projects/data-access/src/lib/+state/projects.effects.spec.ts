@@ -6,7 +6,7 @@ import { AddressRequest, AddressResponse, SaveProjectConfig } from '@hcworkspace
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, ReplaySubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, ReplaySubject, of, throwError } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProfilesService } from '../services/profiles.service';
@@ -14,6 +14,7 @@ import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
+import { cold, hot } from 'jasmine-marbles';
 
 describe('ProjectsEffects', () => {
   let service: ProjectsService;
@@ -664,6 +665,20 @@ describe('ProjectsEffects', () => {
 
       expect(service.getProject).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.setProjectWithoutAccess('proj1'));
+    });
+
+    it('should dispatch handleDeletedProject when the error indicates that the project has been deleted in Connect', () => {
+      effects = TestBed.inject(ProjectsEffects);
+      const service = TestBed.inject(ProjectsService);
+      const error = { error: { errorcode: 'PROJECT_DELETED' } };
+      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError(error));
+
+      let result;
+      effects.getProject$.subscribe((action) => (result = action));
+      actions$.next(ProjectsActions.getProject('proj1'));
+
+      expect(service.getProject).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.handleDeletedProject('proj1'));
     });
   });
 

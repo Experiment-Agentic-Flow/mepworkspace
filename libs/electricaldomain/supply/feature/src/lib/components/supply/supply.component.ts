@@ -2,9 +2,9 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { Observable, of } from 'rxjs';
 import { Store } from '@ngrx/store';
-import { NumberOptions, Phase, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions, TnEarthingSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { NumberOptions, SelectionOptions, SystemEarthing, PhaseConductorSizingMode, VoltageDropSettingsOptions, FaultLevelOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -38,7 +38,6 @@ export class SupplyComponent implements OnInit {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
-    this.phaseOptions = {} as SelectionOptions<Phase>;
     this.frequencyOptions = {} as SelectionOptions<number>;
     this.isLoaded$ = of(false);
     this.systemEarthingOptions = {} as SelectionOptions<SystemEarthing>;
@@ -67,7 +66,6 @@ export class SupplyComponent implements OnInit {
 
   supply: ViewSupply;
   supplyEntity: SupplyEntity;
-  phaseOptions: SelectionOptions<Phase> | undefined;
   frequencyOptions: SelectionOptions<number> | undefined;
   isLoaded$: Observable<boolean>;
   nominalThreePhaseVoltageOptions: NumberOptions | undefined;
