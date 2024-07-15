@@ -52,7 +52,7 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   }
 
-  realignDrawingOverlay(drawingOverlay: DrawingOverlay) {
+  realignDrawingOverlay(drawingOverlay: Partial<DrawingOverlay>) {
     this.drawingsFacade.realignDrawingOverlay(drawingOverlay);
   }
 

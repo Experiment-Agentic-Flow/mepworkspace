@@ -318,10 +318,10 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
       if (existingOverlay) {
         const realignedOverlay = {
-          ...existingOverlay,
+          id: existingOverlay.id,
           initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
           revisedDrawingMatrix: this.currentMatrix,
-        };
+        } as Partial<DrawingOverlay>;
 
         this.drawingsApi.realignDrawingOverlay(realignedOverlay);
         this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {

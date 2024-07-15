@@ -523,9 +523,13 @@ describe('DrawingService', () => {
 
       const initialDrawingMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const revisedDrawingMatrix = <TransformMatrix>{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+      const partialOverlay = <Partial<DrawingOverlay>>{
+        initialDrawingMatrix: initialDrawingMatrix,
+        revisedDrawingMatrix: revisedDrawingMatrix
+      }
 
       const subject: DrawingsService = TestBed.inject(DrawingsService);
-      subject.realignDrawingOverlay(initialDrawingMatrix, revisedDrawingMatrix, 'overlay-id').subscribe((overlay) => {});
+      subject.realignDrawingOverlay(partialOverlay, 'overlay-id').subscribe((overlay) => {});
 
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/overlay-id`);
       expect(req.request.method).toEqual('PATCH');

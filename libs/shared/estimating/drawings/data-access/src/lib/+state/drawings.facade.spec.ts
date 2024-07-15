@@ -34,6 +34,7 @@ import {
   nextDrawing,
   orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
+  realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
   restoreDrawing,
@@ -861,7 +862,7 @@ describe('DrawingsFacade', () => {
   });
 
   describe('realignDrawingOverlay', () => {
-    it('should dispatch a RealignDrawingOverlay action', () => {
+    it('should dispatch a realignDrawingOverlay action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jasmine.createSpy('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
@@ -869,7 +870,9 @@ describe('DrawingsFacade', () => {
 
       subject.realignDrawingOverlay(mockOverlay);
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(new RealignDrawingOverlay({ name: 'Test ' } as DrawingOverlay));
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        realignDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay})
+      );
     });
   });
 

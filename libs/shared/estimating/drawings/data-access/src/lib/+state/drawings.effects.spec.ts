@@ -78,6 +78,8 @@ import {
   orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
   refreshDrawings,
   refreshDrawingsSuccess,
   replaceDrawingOverlay,
@@ -1510,6 +1512,43 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: saveDrawingOverlay({ overlay: mockOverlay }) });
 
       expect(subject.saveDrawingOverlay$).toBeObservable(hot('a', { a: saveDrawingOverlayError({ error: expected }) }));
+    });
+  });
+
+  describe('realignDrawingOverlay$', () => {
+    it('should call realignDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: Partial<DrawingOverlay>= <Partial<DrawingOverlay>>{
+        initialDrawingMatrix: {},
+        revisedDrawingMatrix: {},
+        id: 'abc123'
+      };
+      const realignSpy = spyOn(drawingService, 'realignDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: realignDrawingOverlay({ overlay: mockOverlay }) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.realignDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(realignSpy).toHaveBeenCalledWith(mockOverlay, 'abc123');
+      expect(subject.realignDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a realignDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{
+        initialDrawingMatrix: {},
+        revisedDrawingMatrix: {},
+        id: 'abc123'
+      };
+      const err = 'error saving drawing realign overlay';
+      drawingService.realignDrawingOverlay = () => throwError(() => err);
+
+      actions$ = hot('a', { a: realignDrawingOverlay({ overlay: mockOverlay }) });
+
+      expect(subject.realignDrawingOverlay$).toBeObservable(
+        hot('a', { a: realignDrawingOverlayError({error: err}) })
+      );
     });
   });
 

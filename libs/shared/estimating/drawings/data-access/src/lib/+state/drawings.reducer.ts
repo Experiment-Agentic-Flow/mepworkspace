@@ -40,6 +40,9 @@ import {
   loadDrawings,
   nextDrawingSuccess,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
   saveAndSwapDrawingOverlaySuccess,
@@ -593,7 +596,21 @@ const reducer = createReducer(
   on(getDrawingOverlaysError, (state, action) => ({
     ...state,
     drawingOverlayList: [],
-  }))
+  })),
+  on(realignDrawingOverlay, realignDrawingOverlayError, (state, action) => {
+    state = {
+      ...state,
+      drawingsRealigned: false,
+    };
+    return state;
+  }),
+  on(realignDrawingOverlaySuccess, (state, action) => {
+    state = {
+      ...state,
+      drawingsRealigned: true,
+    };
+    return state;
+  })
 );
 
 export function drawingsReducer(state: DrawingsState | undefined, action: Action) {
