@@ -99,4 +99,28 @@ export class DockableReceiveController {
   public ProcessingCableTrays(numberOfCableTrays: number): void {
     this.processingService.setProcessingCableTrays(numberOfCableTrays);
   }
+
+  public ProcessingConduitFittings(numberOfFittings: number): void {
+    this.processingService.setProcessingConduitFittings(numberOfFittings);
+  }
+
+  public ProcessingConduits(numberOfCableTrays: number): void {
+    this.processingService.setProcessingConduits(numberOfCableTrays);
+  }
+
+  public ProcessingFieldFabConduits(numberOfCableTrays: number): void {
+    this.processingService.setProcessingFieldFabConduits(numberOfCableTrays);
+  }
+
+  public ProcessingExtendTrimError(): void {
+    this.processingService.setProcessingExtendTrimError(true);
+  }
+
+  public ProcessingConduitRunsBendAngleError(): void {
+    this.processingService.setProcessingConduitRunsBendAngleError(true);
+  }
+
+  public ProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
+    this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
+  }
 }

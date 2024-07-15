@@ -215,17 +215,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     );
   });
 
-  describe('enableAddImageTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddImageToDrawing: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAddImageTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -419,11 +408,11 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('Swap Drawings', () => {
-    it('should call drawingsFacade.swapDrawings', () => {
+    it('should call drawingsFacade.createDrawingVersion', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-      subject.swapDrawings('orig_id_1234', 'rev_id_1234', {
+      subject.createDrawingVersion('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,
@@ -432,7 +421,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         ty: 6,
       });
 
-      expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
+      expect(drawingFacade.createDrawingVersion).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,

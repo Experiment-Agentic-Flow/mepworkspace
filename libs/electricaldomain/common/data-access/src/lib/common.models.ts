@@ -329,6 +329,7 @@ export enum RegulatoryAuthority{
     VDE,
     UKAMD2
 }
+export const ProjectSettingsRegulatoryAuthority = RegulatoryAuthority.UKAMD2;
 
 export enum Regulation {
     Uk,
@@ -340,6 +341,7 @@ export enum Regulation {
     Iec,
     Vde
 }
+export const ProjectSettingsRegulation = Regulation.UkAmendment2;
 
 export interface ButtonStatus{
     isApplyEnabled: boolean;
