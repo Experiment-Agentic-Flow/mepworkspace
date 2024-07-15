@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output, ViewChild, WritableSignal, signal } from '@angular/core';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import cloneDeep from 'lodash/cloneDeep';
@@ -41,7 +41,6 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
   deleteIsDisabledSignal : WritableSignal<boolean> = signal(true);
 
   private assemblyItems: AssemblyItemUi[] = [];
-  private currentSelection: AssemblyItemUi[];
 
   defaultAllowedBaseValues: CalculationBaseTypeCombination = CalculationBaseTypeCombination.All;
 
@@ -124,6 +123,7 @@ export class AssemblyDetailsGridNewComponent implements OnInit, OnDestroy {
 
   private configureDelete() {
     this.selectedRow$.pipe(
+      distinctUntilChanged(),
       takeUntil(this.unsubscribe$))
       .subscribe((row) => {
         let tooltipTextKey: string;
