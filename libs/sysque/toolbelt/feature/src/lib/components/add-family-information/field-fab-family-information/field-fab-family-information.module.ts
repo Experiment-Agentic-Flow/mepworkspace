@@ -18,6 +18,8 @@ import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
 import { RouterModule, Routes } from '@angular/router';
 import { LineGraphicsModule } from '../line-graphics';
 import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CreateServiceTypeModule } from '../create-service-type';
+import { DeleteServiceTypeModule } from '../delete-service-type';
 
 const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', component: FieldFabFamilyInformation }];
 
@@ -37,6 +39,8 @@ const routes: Routes = [{ path: 'dialog/field-fab-family-information-dialog', co
     DxTabPanelModule,
     SysqueAlertModule,
     LineGraphicsModule,
+    CreateServiceTypeModule,
+    DeleteServiceTypeModule,
     SysqueContextMenuModule,
     RouterModule.forChild(routes)
   ],

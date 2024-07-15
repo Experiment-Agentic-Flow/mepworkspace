@@ -57,6 +57,9 @@ export class FinalPricingWorksheet {
             const valueCell = worksheet.getCell('B' + rowNumber);
             headerCell.value = dataCell.translatedHeader;
             valueCell.value = dataCell.cellValue;
+            if(dataCell.cellFormat){
+              valueCell.style = { ...valueCell.style, numFmt: dataCell.cellFormat };
+            }
 
             //calculate the width for each column
             columnHeaderWidth =
@@ -99,7 +102,11 @@ export class FinalPricingWorksheet {
         insert[key].childRows.forEach(childRow => {
           rowNum = rowNum + 1;
           worksheet.spliceRows(rowNum, 0, [childRow.translatedHeader, childRow.cellValue]);
-          worksheet.getCell('B' + rowNum).alignment = { horizontal: 'right' };
+          const valueCell = worksheet.getCell('B' + rowNum);
+          valueCell.alignment = { horizontal: 'right' };
+          if(childRow.cellFormat){
+            valueCell.style = { ...valueCell.style, numFmt: childRow.cellFormat };
+          }
         });
       }
       headerCell.removeName(headerCell.name);
@@ -111,6 +118,7 @@ export class FinalPricingWorksheet {
     worksheet.getRow('1').height = 41;
    
     worksheet.name = this.translocoService.translate('estimateExport.finalPricing.finalPricingSheet');
+    
     return worksheet;
   }
 
