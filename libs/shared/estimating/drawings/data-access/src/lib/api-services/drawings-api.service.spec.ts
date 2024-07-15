@@ -7,6 +7,7 @@ import { DrawingsService } from '../services/drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
 
 describe('DrawingsApiService', () => {
   let actions$: ReplaySubject<any>;
@@ -65,6 +66,30 @@ describe('DrawingsApiService', () => {
 
       expect(drawingExists).toBeTruthy();
       expect(drawingService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');
+    });
+  });
+
+  describe('createVersionDrawingHubConnection', () => {
+    it('should call versionDrawingFacade function', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingFacade, 'createVersionDrawingHubConnection');
+
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.createVersionDrawingHubConnection('estimate-id');
+
+      expect(versionDrawingFacade.createVersionDrawingHubConnection).toHaveBeenCalledWith('estimate-id');
+    });
+  });
+
+  describe('disconnectVersionDrawingHub', () => {
+    it('should call versionDrawingFacade function', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingFacade, 'disconnectVersionDrawingHub');
+
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.disconnectVersionDrawingHub('estimate-id');
+
+      expect(versionDrawingFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
     });
   });
 });
