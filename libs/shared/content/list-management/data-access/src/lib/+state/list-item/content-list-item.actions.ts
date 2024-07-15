@@ -67,3 +67,13 @@ export const loadItemsFailure = createAction(
   '[Content List Management] Load Items Failure',
   props<{ listId: string }>()
 );
+
+export const loadCustomDataSuccess = createAction(
+  '[Content List Management] Load Custom Data Success',
+  props<{ customData: any[] }>()
+);
+
+export const loadCustomDataFailure = createAction(
+  '[Content List Management] Load Custom Data Failure',
+  props<{ error: any }>()
+);

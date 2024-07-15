@@ -25,7 +25,9 @@ export class DrawingsService {
   ) {}
 
   getDrawingsForEstimate(estimateId: string, includePreviousVersions = true): Observable<Drawing[]> {
-    return this.httpClient.get<Drawing[]>(`${this.drawingsBaseUri}/drawing/list/${estimateId}?includePreviousVersions=`+ includePreviousVersions);
+    return this.httpClient.get<Drawing[]>(
+      `${this.drawingsBaseUri}/drawing/list/${estimateId}?includePreviousVersions=${includePreviousVersions}`
+    );
   }
 
   saveDocumentToConvert(documentToConvert: DocumentToConvert) {
@@ -66,18 +68,16 @@ export class DrawingsService {
     ]);
   }
 
-  swapDrawings(
+  createDrawingVersion(
     originalDrawingId: string,
     revisedDrawingId: string,
-    revisedDrawingMatrix: TransformMatrix
+    revisedDrawingTransformMatrix: TransformMatrix
   ) {
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, 
-      { 
-      originalDrawingId: originalDrawingId, 
-      revisedDrawingId: revisedDrawingId, 
-      revisedDrawingTransformMatrix: revisedDrawingMatrix
-      }
-    );
+    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/versions`, {
+      originalDrawingId,
+      revisedDrawingId,
+      revisedDrawingTransformMatrix,
+    });
   }
 
   getDrawingsWithAnnotations(estimateId: string) {

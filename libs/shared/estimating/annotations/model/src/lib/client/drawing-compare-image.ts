@@ -24,6 +24,7 @@ export class ImageOptions {
   originY = 'center';
   name: ImageName;
   angle: number;
+  globalCompositeOperation = 'multiply';
 }
 
 export enum ImageName {
@@ -52,6 +53,6 @@ export class RevisedImageConfig extends ImageConfig {
   constructor(top: number, left: number, url: string, transformMatrix: TransformMatrix) {
     super(top, left, url, transformMatrix);
     this.options.name = ImageName.revised;
-    this.options.opacity = 0.65;
+    this.options.opacity = 1;
   }
 }
