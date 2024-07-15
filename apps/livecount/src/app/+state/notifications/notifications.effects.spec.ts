@@ -1,26 +1,27 @@
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DeleteDrawingsSuccess, DeleteDrawingSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { setLayerStyle, setLayerStyleSuccess } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import {
   createCompanyStyleForNewLayerSuccess,
   createJobStyleForNewLayerSuccess,
   setActiveStyle,
 } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { createAction, Store } from '@ngrx/store';
+import { Store, createAction } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { hubNotFound, ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED } from 'ngrx-signalr';
+import { ISignalRHub, SIGNALR_CONNECTED, SIGNALR_HUB_UNSTARTED, hubNotFound } from 'ngrx-signalr';
 import { Observable, of } from 'rxjs';
 import { NOTIFICATION_COMMANDS } from './models/notification-commands';
 import { ReceivedNotificationMessage, SentNotificationMessage } from './models/notification-message';
 import * as NotificationsActions from './notifications.actions';
-import { ngrxSignalr, NotificationEffects, notificationsSettings } from './notifications.effects';
+import { NotificationEffects, ngrxSignalr, notificationsSettings } from './notifications.effects';
 import { NotificationsHandler } from './notifications.handler';
 import { NotificationsSender } from './notifications.sender';
 
@@ -293,7 +294,7 @@ describe('NotificationEffects', () => {
 
   describe('sendDrawingDeleted$', () => {
     it('should send setDrawingDeleted message', () => {
-      actions$ = hot('-a-|', { a: new DeleteDrawingSuccess('test-drawing-id') });
+      actions$ = hot('-a-|', { a: deleteDrawingSuccess({ drawingId: 'test-drawing-id' }) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.sendDrawingDeleted$).toBeObservable(
@@ -311,7 +312,7 @@ describe('NotificationEffects', () => {
     it('should send multiple setDrawingDeleted messages', () => {
       const drawingIds = ['drawing-Id-1', 'drawing-Id-2', 'drawing-Id-3'];
 
-      actions$ = hot('-a-----|', { a: new DeleteDrawingsSuccess(drawingIds) });
+      actions$ = hot('-a-----|', { a: deleteDrawingsSuccess({ drawingIds }) });
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.sendDrawingsDeleted$).toBeObservable(
@@ -327,6 +328,28 @@ describe('NotificationEffects', () => {
           d: NotificationsActions.sendMessage({
             action: NOTIFICATION_COMMANDS.setDrawingDeleted,
             actionParams: { drawingId: drawingIds[2], deleted: true, message: '' },
+          }),
+        })
+      );
+    });
+  });
+
+  describe('sendDrawingDeletedForInactiveVersion$', () => {
+    it('should send setDrawingDeleted with drawing version that became inactive', () => {
+      actions$ = hot('a', {
+        a: DrawingsEvents.drawingVersionCreated({ activeVersionId: 'active-id', inactiveVersionId: 'inactive-id' }),
+      });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.sendDrawingDeletedForInactiveVersion$).toBeObservable(
+        hot('a', {
+          a: NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: {
+              drawingId: 'inactive-id',
+              deleted: true,
+              message: 'Drawing became an inactive version after drawing compare.',
+            },
           }),
         })
       );

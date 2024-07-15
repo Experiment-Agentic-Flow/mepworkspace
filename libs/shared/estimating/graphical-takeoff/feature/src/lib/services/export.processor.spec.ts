@@ -564,8 +564,7 @@ describe('ExportProcessor', () => {
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
         overlayImage,
         mockOverlay.revisedDrawingMatrix,
-        0,
-        expectedOpacity
+        0
       );
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(overlayImage, mockOverlay.revisedDrawingColor);
       expect(ActiveCanvas.removeWhiteFromImage).toHaveBeenCalledWith(overlayImage);
@@ -573,8 +572,7 @@ describe('ExportProcessor', () => {
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
         backgroundImage,
         mockOverlay.initialDrawingMatrix,
-        0,
-        expectedOpacity
+        0
       );
       expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, mockOverlay.initialDrawingColor);
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
@@ -664,14 +662,12 @@ describe('ExportProcessor', () => {
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
         overlayImage,
         mockOverlay.revisedDrawingMatrix,
-        0,
-        expectedRevisedDrawingOpacity
+        0
       );
       expect(ActiveCanvas.applyImageOptions).toHaveBeenCalledWith(
         backgroundImage,
         mockOverlay.initialDrawingMatrix,
-        0,
-        expectedInitialDrawingOpacity
+        0
       );
     });
 
@@ -706,7 +702,7 @@ describe('ExportProcessor', () => {
         revisedDrawingTransparency: undefined,
       };
 
-      let expectedRevisedDrawingOpacity = 0.65;
+      let expectedRevisedDrawingOpacity = 1;
 
       spyOn(ActiveCanvas, 'applyImageOptions');
 
@@ -718,7 +714,8 @@ describe('ExportProcessor', () => {
         overlayImage,
         mockOverlay.revisedDrawingMatrix,
         0,
-        expectedRevisedDrawingOpacity
+        expectedRevisedDrawingOpacity,
+        'multiply'
       );
     });
 

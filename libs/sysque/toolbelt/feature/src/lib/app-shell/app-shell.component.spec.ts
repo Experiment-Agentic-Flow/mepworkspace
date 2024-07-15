@@ -40,7 +40,6 @@ describe('AppShellComponent', () => {
   let copyPasteService = new SysQueCopyPasteService();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
-  facade.sendRequest = jest.fn();
   facade.getProcessStatus = jest.fn();
   facade.selectProcessFitting = jest.fn().mockReturnValue(of({ value: false }));
   facade.getLocalStorage = jest.fn().mockReturnValue(of({}));
@@ -58,7 +57,7 @@ describe('AppShellComponent', () => {
     getStorage: jest.fn().mockReturnValue('Please select at least one CableTray.'),
     onDoneAction: jest.fn(),
     dispatchShowSysquePopupAction: jest.fn(),
-    checkIfMissingFamilies: jest.fn().mockReturnValue(DownloadFamiliesReturnCodes.Download),
+    checkIfMissingFamilies: jest.fn().mockReturnValue(of(DownloadFamiliesReturnCodes.Download)),
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
@@ -151,6 +150,30 @@ describe('AppShellComponent', () => {
       return EMPTY;
     },
     setProcessingCableTrays: jest.fn(),
+    get processingConduitFittings$() {
+      return EMPTY;
+    },
+    setProcessingConduitFittings: jest.fn(),
+    get processingConduits$() {
+      return EMPTY;
+    },
+    setProcessingConduits: jest.fn(),
+    get processingFieldFabConduits$() {
+      return EMPTY;
+    },
+    setProcessingFieldFabConduits: jest.fn(),
+    get processingExtendTrimError$() {
+      return EMPTY;
+    },
+    setProcessingExtendTrimError: jest.fn(),
+    get processingConduitRunsBendAngleError$() {
+      return EMPTY;
+    },
+    setProcessingConduitRunsBendAngleError: jest.fn(),
+    get processingConduitRunsAngleError$() {
+      return EMPTY;
+    },
+    setProcessingConduitRunsAngleError: jest.fn(),
   });
 
   beforeEach(async () => {
@@ -189,12 +212,14 @@ describe('AppShellComponent', () => {
   });
 
   it('should create', () => {
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies')
     expect(component).toBeTruthy();
   });
 
   it('should call ngAfterViewInit', () => {
     const spy1 = jest.spyOn(component, 'ngAfterViewInit');
     const spy2 = jest.spyOn(component, 'checkIfMissingFamilies');
+    jest.spyOn(appShellFacade, 'checkIfMissingFamilies')
 
     component.ngAfterViewInit();
 
@@ -447,6 +472,118 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
+  it('should update isProcessingExtendTrimError to true when processingExtendTrimError$ emits true', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingExtendTrimError$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isProcessingExtendTrimError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ProcessingExtendTrimErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingExtendTrimErrorBody);
+  });
+
+  it('should not update isProcessingExtendTrimError when processingExtendTrimError$ emits false', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingExtendTrimError$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isProcessingExtendTrimError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update isProcessingConduitRunsBendAngleError to true when processingConduitRunsBendAngleError$ emits true', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitRunsBendAngleError$', {
+      get: jest.fn(() => of(true)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isProcessingConduitRunsBendAngleError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingConduitRunsBendAngleErrorBody);
+  });
+
+  it('should not update isProcessingConduitRunsBendAngleError when processingConduitRunsBendAngleError$ emits false', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitRunsBendAngleError$', {
+      get: jest.fn(() => of(false)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isProcessingConduitRunsBendAngleError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should update maxAngle, bendAngle and isProcessingConduitRunsAngleError with correct values when processingConduitRunsAngleError$ emits number greater than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitRunsAngleError$', {
+      get: jest.fn(() => of([2, 3])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.maxAngle).toBe(2);
+    expect(component.bendAngle).toBe(3);
+    expect(component.isProcessingConduitRunsAngleError).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingConduitRunsAngleErrorBody + 2 + GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + 3 + '.');
+  });
+
+  it('should not update maxAngle, bendAngle and isProcessingConduitRunsAngleError when processingConduitRunsAngleError$ emits 0 numbers', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitRunsAngleError$', {
+      get: jest.fn(() => of([0, 0])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.maxAngle).toBe(0);
+    expect(component.bendAngle).toBe(0);
+    expect(component.isProcessingConduitRunsAngleError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
   it('should update processingBody when processingCableTrayFittings$ emits a value bigger than 0', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
@@ -515,6 +652,108 @@ describe('AppShellComponent', () => {
     expect(component.progressBarTitle).toBe('');
   });
 
+  it('should update processingBody when processingConduitFittings$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitFittings$', {
+      get: jest.fn(() => of(2)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe(GlobalConstants.ProcessingTitle + ' ' + 2 + ' ' + GlobalConstants.ProcessingConduitFittings);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
+  });
+
+  it('should reset processingBody when processingConduitFittings$ emits a 0 value', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitFittings$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
+  it('should update processingBody when processingConduits$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduits$', {
+      get: jest.fn(() => of(3)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe(GlobalConstants.ProcessingTitle + ' ' + 3 + ' ' + GlobalConstants.ProcessingConduits);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
+  });
+
+  it('should reset processingBody when processingConduits$ emits a 0 value', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduits$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
+  it('should update processingBody when processingFieldFabConduits$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingFieldFabConduits$', {
+      get: jest.fn(() => of(3)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe(GlobalConstants.ProcessingTitle + ' ' + 3 + ' ' + GlobalConstants.ProcessingFieldFabConduits);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
+  });
+
+  it('should reset processingBody when processingFieldFabConduits$ emits a 0 value', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingFieldFabConduits$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
   it('should set processEnabled, alertType, alertName, and alertMessage when emitProcessEnable is called', () => {
     component.emitProcessEnable(true);
     expect(component.processEnabled).toBe(true);
@@ -564,7 +803,7 @@ describe('AppShellComponent', () => {
   it('should set areMissing to true and isError to false on checkIfMissingFamilies when families are missing', () => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
 
     component.checkIfMissingFamilies();
 
@@ -578,7 +817,7 @@ describe('AppShellComponent', () => {
   it('should call checkIfMissingFamilies return error', () => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(DownloadFamiliesReturnCodes.Error);
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Error));
 
     component.checkIfMissingFamilies();
 
@@ -592,7 +831,7 @@ describe('AppShellComponent', () => {
   it('should set isLoading, showClose, alertType, alertMessage, and downloadProgress on onConfirmationClick', fakeAsync(() => {
     const spy = jest
       .spyOn(component.facade, 'checkIfMissingFamilies')
-      .mockReturnValue(DownloadFamiliesReturnCodes.Download);
+      .mockReturnValue(of(DownloadFamiliesReturnCodes.Download));
 
     component.checkIfMissingFamilies();
     component.onConfirmationClick();
@@ -1142,6 +1381,72 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.isProcessingNoActiveDocument).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should hide the message popup and clear the dialog properties on okClickPopupMessage(ProcessingExtendTrimError)', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingExtendTrimError$', {
+      get: jest.fn(() => of(false)),
+    });
+    component.isProcessingExtendTrimError = true;
+    component.popupDialogTitle = 'Title';
+    component.popupDialogBody = 'Body';
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.okClickPopupMessage('ProcessingExtendTrimError');
+
+    // Assert
+    expect(component.isProcessingExtendTrimError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should hide the message popup and clear the dialog properties on okClickPopupMessage(ProcessingConduitRunsBendAngleError)', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitRunsBendAngleError$', {
+      get: jest.fn(() => of(false)),
+    });
+    component.isProcessingConduitRunsBendAngleError = true;
+    component.popupDialogTitle = 'Title';
+    component.popupDialogBody = 'Body';
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.okClickPopupMessage('ProcessingConduitRunsBendAngleError');
+
+    // Assert
+    expect(component.isProcessingConduitRunsBendAngleError).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should hide the message popup and clear the dialog properties on okClickPopupMessage(ProcessingConduitRunsAngleError)', () => {
+    // Arrange
+    const mockProcessingService = TestBed.inject(ProcessingService);
+    Object.defineProperty(mockProcessingService, 'processingConduitRunsAngleError$', {
+      get: jest.fn(() => of(false)),
+    });
+    component.isProcessingConduitRunsAngleError = true;
+    component.popupDialogTitle = 'Title';
+    component.popupDialogBody = 'Body';
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.okClickPopupMessage('ProcessingConduitRunsAngleError');
+
+    // Assert
+    expect(component.isProcessingConduitRunsAngleError).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });

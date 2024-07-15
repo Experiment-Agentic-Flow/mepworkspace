@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 /* This effects are used dispatch actions when broadcast actions are dispatched from split window drawing module in separate window scenario
  * in order to keep the state in sync between main application and split window drawing module
@@ -17,9 +17,9 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
    */
   broadcastSetCurrentAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastSetCurrentAnnotationGroup),
+      ofType(SplitWindowBroadcastActions.broadcastSetCurrentAnnotationGroup),
       map((action) => {
-        return AnnotationsActions.setCurrentAnnotationGroup(action.payload.currentAnnotation);
+        return AnnotationCommands.setCurrentAnnotationGroup(action.payload.currentAnnotation);
       })
     )
   );
@@ -29,7 +29,7 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
    */
   broadcastCommitTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
+      ofType(SplitWindowBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
       map(() => {
         return CoreTakeoffAction.commitTakeoff();
       })
@@ -41,9 +41,18 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
    */
   broadcastCancelTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
+      ofType(SplitWindowBroadcastActions.broadcastCancelTakeoffFromSplitDrawing),
       map(() => {
         return CoreTakeoffAction.cancelTakeoff();
+      })
+    )
+  );
+
+  broadcastTakeoffCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowBroadcastActions.broadcastTakeoffCreated),
+      map((action) => {
+        return AnnotationCommands.syncSavedAnnotationGroup(action.annotationGroup);
       })
     )
   );
