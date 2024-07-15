@@ -223,8 +223,13 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem = clonedItems[lengthItemsIndices[0]].assemblyItemId;
     }
 
-    if (gridNeedsRefresh && this.mepGrid?.dxGrid?.instance) {
-      this.mepGrid.dxGrid.instance.refresh();
+    if (this.mepGrid?.dxGrid?.instance) {
+      // Unselect the row on any change. This makes sure the toolbar is updated correctly.
+      // It can also be done only when the grid needs refresh, but it might get confusing for the user when the row in unselected and when it is not.
+      this.mepGrid.dxGrid.instance.selectRows([], false);
+      if (gridNeedsRefresh) {
+        this.mepGrid.dxGrid.instance.refresh();
+      }
     }
   }
 

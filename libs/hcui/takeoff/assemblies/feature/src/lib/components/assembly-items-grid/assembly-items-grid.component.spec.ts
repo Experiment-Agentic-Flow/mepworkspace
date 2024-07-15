@@ -167,6 +167,7 @@ describe('AssemblyItemsGridComponent', () => {
             return [{ name: 'measureType' }];
           },
           refresh: () => {},
+          selectRows: () => {}
         },
         dataSource: [],
       };
@@ -229,6 +230,7 @@ describe('AssemblyItemsGridComponent', () => {
             return [{ name: 'measureType' }];
           },
           refresh: () => {},
+          selectRows: () => {},
         },
         dataSource: [{ id: '1' }, { id: '2' }],
       };
@@ -258,6 +260,7 @@ describe('AssemblyItemsGridComponent', () => {
             return [{ name: 'measureType' }];
           },
           refresh: () => {},
+          selectRows: () => {},
         },
         dataSource: [],
       };
@@ -284,6 +287,7 @@ describe('AssemblyItemsGridComponent', () => {
             return [{ name: 'measureType' }];
           },
           refresh: () => {},
+          selectRows: () => {},
         },
         dataSource: [],
       };
@@ -332,7 +336,6 @@ describe('AssemblyItemsGridComponent', () => {
 
   describe('configureDeleteTooltipText()', () => {
     it('should provide a translated tooltip of listCannotBeEmpty while list has only one item and any row is selected', () => {
-      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
       assemblyItemsSubject.next(<any>[{ id: '1' }]);
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -344,6 +347,7 @@ describe('AssemblyItemsGridComponent', () => {
             return [{ name: 'measureType' }];
           },
           refresh: () => {},
+          selectRows: () => {},
         },
         dataSource: [],
       };
@@ -993,12 +997,17 @@ describe('AssemblyItemsGridComponent', () => {
         const component = fixture.componentInstance;
         fixture.detectChanges();
 
-        let refreshWasCalled = false;
+        let refreshWasCalled = false;        
+        let selectRowsWasCalled = false;
+
         const dxGridMock = {
           instance: {
             refresh: () => {
               refreshWasCalled = true
             },
+            selectRows: () => {
+              selectRowsWasCalled = true;
+            }
           },
         };
 
@@ -1018,6 +1027,7 @@ describe('AssemblyItemsGridComponent', () => {
         expect(component.itemsPropertiesCache.idOfLastRemainingLengthOrCountItem).toBe(testCase.expectedItemsPropertiesCache.idOfLastRemainingLengthOrCountItem);
         const expectedRefreshWasCalled = testCase.refreshWasCalled ?? true; // If the property is missing then we expect that the grid will be refreshed
         expect(refreshWasCalled).toBe(expectedRefreshWasCalled);
+        expect(selectRowsWasCalled).toBe(true);
 
         const actualIndicesOfDisabledCalculationBase = component.itemsPropertiesCache.items.map((item, index) => item.isCalculationBaseDisabled ? index : -1).filter((index) => index !== -1);  
         expect(actualIndicesOfDisabledCalculationBase).toEqual(testCase.expectedIndicesOfDisabledCalculationBase);
