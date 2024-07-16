@@ -79,7 +79,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"the footer is updated to show the total price")]
     public void ThenTheFooterIsUpdatedToShowTheTotalPrice()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(closeoutDataList[0].EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
       Assert.Equal(closeoutDataList[0].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }
@@ -87,7 +87,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"the footer should show the new edited total price")]
     public void ThenTheFooterShouldShowTheNewEditedTotalPrice()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(closeoutDataList[2].EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
       Assert.Equal(closeoutDataList[2].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }
@@ -95,7 +95,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"the item should be deleted from grid with footer price updated")]
     public void ThenTheItemShouldBeDeletedFromGridWithFooterPriceUpdated()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(2, _rentalEquipmentPage.ReturnNoOfRowsInGrid());
       Assert.Equal(closeoutDataList[4].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }
