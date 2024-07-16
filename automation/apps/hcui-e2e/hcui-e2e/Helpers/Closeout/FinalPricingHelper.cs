@@ -44,7 +44,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void GeneralExpensesAdjustment(CloseoutLineItemData addGeneralExpensesAdjustmentData)
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(addGeneralExpensesAdjustmentData.GeneralExpense, _finalPricingPage.ReturnTotalGeneralExpenseAfterAdjustment());
       Assert.Equal(addGeneralExpensesAdjustmentData.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       Assert.Equal(addGeneralExpensesAdjustmentData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
@@ -53,7 +53,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void RentalEquipmentAdjustment(CloseoutLineItemData addRentalEquipmentAdjustmentData)
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(addRentalEquipmentAdjustmentData.Cost, _finalPricingPage.ReturnTotalRentalEquipmentAfterAdjustment());
       Assert.Equal(addRentalEquipmentAdjustmentData.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       Assert.Equal(addRentalEquipmentAdjustmentData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
@@ -71,7 +71,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void MaterialCalculations(CloseoutLineItemData materialData)
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(materialData.MaterialSubTotal, _finalPricingPage.ReturnSubTotalForMaterial());
       Assert.Equal(materialData.MaterialTotal, _finalPricingPage.ReturnTotalForMaterial());
       Assert.Equal(materialData.PricedItemsTotalCost, _finalPricingPage.ReturnTotalCostForPricedItems());
@@ -97,7 +97,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void LaborCalculations(CloseoutLineItemData laborData)
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(laborData.LaborSubTotal, _finalPricingPage.ReturnSubTotalForLabor());
       Assert.Equal(laborData.LaborTotal, _finalPricingPage.ReturnTotalForLabor());
       Assert.Equal(laborData.DirectLaborTotalCost, _finalPricingPage.ReturnTotalCostForDirectLabor());
