@@ -37,8 +37,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   subscriptions: Subscription[] = []
 
   selectedDevice: ProtectiveDevice | null | undefined;
-  currentSelectionDevice: SelectionDevice | null | undefined;
-  currentlySelectedDevice: DeviceData | undefined;
+  currentlySelectedDevice: SelectionDevice | null | undefined;
   deviceId: DeviceDataId | undefined;
 
   totalItems: number | undefined;
@@ -109,7 +108,16 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   initialize(): void {
     let subscription0$ = this.protectivedeviceFacade.getCurrentlySelectedDevice$.pipe().subscribe(currentlySelectedDeviceResponse => {
-      this.currentlySelectedDevice = currentlySelectedDeviceResponse;
+      let currentlySelectedDeviceRatings = new Array<number>;
+      // Auto Rating is true when the value "-1" is used for the rating.
+      currentlySelectedDeviceRatings.push(-1);
+      currentlySelectedDeviceRatings = currentlySelectedDeviceRatings.concat(currentlySelectedDeviceResponse!.ratings!);
+
+      this.currentlySelectedDevice = {
+        deviceData: currentlySelectedDeviceResponse!,
+        rating: this.selectedDevice?.rating!,
+        ratings: currentlySelectedDeviceRatings!
+      }
     });
 
     this.subscriptions.push(subscription0$);
