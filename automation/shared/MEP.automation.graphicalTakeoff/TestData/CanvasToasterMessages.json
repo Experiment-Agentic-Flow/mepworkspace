@@ -30,5 +30,9 @@
   {
     // Download Measurement Summary
     "toasterMessage": "The measurement summary has successfully been downloaded"
+  },
+  {
+    // Delete Continuation Point in a multi-point annotation
+    "toasterMessage": "You cannot delete a linked point to a run on another drawing"
   }
 ]
