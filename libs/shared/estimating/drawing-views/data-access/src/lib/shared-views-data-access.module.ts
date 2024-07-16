@@ -15,7 +15,10 @@ import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/ap
     StoreModule.forFeature(fromViews.VIEWS_FEATURE_KEY, fromViews.reducer),
     EffectsModule.forFeature([ViewsEffects]),
   ],
-  providers: [ViewsFacade, { provide: DrawingViewsApi, useExisting: DrawingViewsApiService }], //will most likely not need this anymore
+  providers: [
+    ViewsFacade, 
+    { provide: DrawingViewsApi, useExisting: DrawingViewsApiService }
+  ], 
 })
 export class SharedViewsDataAccessModule {
   static forRoot(config: ViewsConfig): ModuleWithProviders<SharedViewsDataAccessModule> {
