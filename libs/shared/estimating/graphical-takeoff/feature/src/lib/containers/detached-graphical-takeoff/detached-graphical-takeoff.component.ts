@@ -30,7 +30,6 @@ import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeof
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
-  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   activeDrawing: Drawing = null;
   activeAnnotations: UngroupedAnnotation[] = null;
@@ -197,9 +196,8 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.showViewsPanel = false;
   }
 
-  onCancelCurrentTakeoff(id) {
+  onPinnedViewSelected(id) {
     this.drawingViewerStore.updateSelectedDrawing(id);
-    this.cancelCurrentTakeoff.emit();
   }
 
   onFilterAndViewsPanelClosed() {

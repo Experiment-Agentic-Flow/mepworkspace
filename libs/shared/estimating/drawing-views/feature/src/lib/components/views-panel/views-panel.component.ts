@@ -15,7 +15,7 @@ import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-
 export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() drawingId: string;
   @Input() estimateJobId: string;
-  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
+  @Output() pinnedViewSelected: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('viewsListSection') viewsListSection;
 
   unsubscribe = new Subject<void>();
@@ -155,8 +155,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   selectPinnedView(view: View) {
     this.selectedPinnedView = view;
     this.canvasManager.setDrawingView(this.selectedPinnedView.drawingId, this.selectedPinnedView.viewport);
-    if (this.drawingId !== this.selectedPinnedView.drawingId) {
-      this.cancelCurrentTakeoff.emit(this.selectedPinnedView.drawingId);
-    }
+    this.pinnedViewSelected.emit(this.selectedPinnedView.drawingId);
   }
 }
