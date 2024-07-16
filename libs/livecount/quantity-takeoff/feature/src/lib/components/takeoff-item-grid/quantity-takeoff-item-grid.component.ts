@@ -429,7 +429,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'),
+        tooltipText: this.translocoService.translate(
+          featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
+        ),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
       },
       {
@@ -484,18 +486,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         worksheet.getCell('A1').font = { italic: true, bold: true };
         worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
         worksheet.views = [{ state: 'frozen', ySplit: 2 }];
-        
-        let fileName =  `${this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')} ${formatDate(
-              new Date(),
-              'yyyy-MM-dd-HH-mm',
-              'en'
-            )}.xlsx`;
+
+        let fileName = `${this.translocoService.translate(
+          featureScopeName + '.downloadTakeoffData.label'
+        )} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}.xlsx`;
 
         workbook.xlsx.writeBuffer().then((buffer) => {
-          this.fileSaver.saveAs(
-            new Blob([buffer], { type: 'application/octet-stream' }),
-            fileName
-          );
+          this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
         });
       });
   }
@@ -770,8 +767,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   deleteTakeoffItem() {
+    let deleteItem = { ...this.selectedRow };
+    deleteItem.properties = [];
     if (!!this.selectedRow.parentId) {
-      this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow);
+      this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
     } else {
       const dialogOptions = createDialogOptions({
         title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
@@ -786,7 +785,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
       deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
         if (deleteConfirmed) {
-          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow);
+          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
         }
       });
     }
