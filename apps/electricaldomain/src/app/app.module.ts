@@ -81,7 +81,7 @@ import { AppEndpointModule } from './app-endpoint.module';
     {
       provide: ENVIRONMENT_REGION,
       useFactory: () => env.environment.region,
-    }
+    },
     { provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
     RedirectGuard,
     WebViewService,
