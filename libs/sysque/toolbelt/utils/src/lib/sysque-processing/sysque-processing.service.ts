@@ -15,14 +15,12 @@ export class ProcessingService {
   private processingNoActiveDocumentSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingCableTrayFittingsSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private processingCableTraysSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
-  private selectionMismatchCodeCheckingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
   public initializeProcessing$: Observable<boolean> = this.initializeProcessingSubject.asObservable();
   public processingWorksharingNoAccess$: Observable<boolean> = this.processingWorksharingNoAccessSubject.asObservable();
   public processingNoActiveDocument$: Observable<boolean> = this.processingNoActiveDocumentSubject.asObservable();
   public processingCableTrayFittings$: Observable<number> = this.processingCableTrayFittingsSubject.asObservable();
   public processingCableTrays$: Observable<number> = this.processingCableTraysSubject.asObservable();
-  public selectionMismatchCodeChecking$: Observable<boolean> = this.selectionMismatchCodeCheckingSubject.asObservable();
 
   public setInitializeProcessing(value: boolean): void {
     this.initializeProcessingSubject.next(value);    
@@ -62,13 +60,5 @@ export class ProcessingService {
 
   public getProcessingCableTrays(): number {
     return this.processingCableTraysSubject.getValue();
-  }
-
-  public setSelectionMismatchCodeChecking(value: boolean): void {
-    this.selectionMismatchCodeCheckingSubject.next(value);    
-  }
-
-  public getSelectionMismatchCodeChecking(): boolean {
-    return this.selectionMismatchCodeCheckingSubject.getValue();
   }
 }
