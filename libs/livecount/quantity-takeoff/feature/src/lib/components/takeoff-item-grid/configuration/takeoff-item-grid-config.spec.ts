@@ -284,4 +284,15 @@ describe('TakeoffItemGridConfig', () => {
       expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
     });
   });
+
+  describe('getPropertiesColumnConfiguration ', () => {
+    it('should get property colun configuration from cofiguration file ', () => {
+      let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const configSpy = spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
+      gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
+
+      expect(configSpy).toHaveBeenCalledOnceWith('Family Name, other');
+    });
+  });
 });
