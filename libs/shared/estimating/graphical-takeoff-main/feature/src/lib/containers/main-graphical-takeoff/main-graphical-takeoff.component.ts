@@ -92,6 +92,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -142,9 +143,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   allDrawings: Drawing[];
   allActiveAndInactiveDrawings: Drawing[];
   showDrawingsPanel = false;
-  canRotate$ = combineLatest([this.annotationsFacade.annotationGroups$, this.activeDrawing$]).pipe(
-    map(([annotationGroups, activeDrawing]) => {
-      return Boolean(!annotationGroups.length && activeDrawing && !activeDrawing.transformMatrix);
+
+  canRotate$ = combineLatest([
+    this.annotationsFacade.annotationGroups$,
+    this.activeDrawing$,
+    this.drawingViewsApi.allViews$,
+  ]).pipe(
+    map(([annotationGroups, activeDrawing, drawingViews]) => {
+      return Boolean(
+        !annotationGroups.length &&
+          activeDrawing &&
+          !activeDrawing.transformMatrix &&
+          !drawingViews.some((view) => view.drawingId === this.activeDrawing.id)
+      );
     })
   );
 
@@ -367,7 +378,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
+    private drawingViewsApi: DrawingViewsApi
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -455,6 +467,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameCompleted();
     this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
+
+    this.drawingViewsApi.loadViewsForEstimate(this.selectedEstimateId);
   }
 
   ngAfterViewInit(): void {

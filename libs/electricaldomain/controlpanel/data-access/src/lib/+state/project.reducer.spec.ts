@@ -53,7 +53,7 @@ describe('Supply Reducer', () => {
 function createProject(projectId: string) : Project{
   return {
     id: projectId,
-    Components: {}
+    components: {}
   }
 }
 

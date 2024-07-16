@@ -5,4 +5,5 @@ export enum ImportItemsStatus {
     collectionExtracted = 3,
     fileExtractionCompleted = 4,
     fileExtractionFailed = 5,
+    dataMigrationInProgress = 6,
 }

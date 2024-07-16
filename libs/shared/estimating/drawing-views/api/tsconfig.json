@@ -8,6 +8,6 @@
   ],
   "extends": "../../../../../tsconfig.base.json",
   "compilerOptions": {
-    "target": "es2022",
-  },
+    "target": "es2020"
+  }
 }
