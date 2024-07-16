@@ -28,6 +28,7 @@ describe('ApplyIdEffects', () => {
   backendService.validateSelection = jest.fn(() => of(ApplyConduitIdReturnCodes.ValidSelection));
   backendService.applyButtonClick = jest.fn(() => of(ApplyConduitIdReturnCodes.Success));
   backendService.changeDialogDimensions = jest.fn(() => of('ok'));
+  backendService.sendClosePopupAction = jest.fn();
 
   beforeEach(() => {
     TestBed.configureTestingModule({

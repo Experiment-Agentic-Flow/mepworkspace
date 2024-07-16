@@ -120,8 +120,8 @@ describe('ApplyIdComponent', () => {
 
   it('should emit the close event and set the visible property to false', () => {
     // Arrange
-    jest.spyOn(component.close, 'emit');
     createComponent();
+    jest.spyOn(component.close, 'emit');
 
     // Act
     component.closeWindow();
