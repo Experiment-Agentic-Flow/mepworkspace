@@ -63,6 +63,7 @@ namespace hcui_e2e.Pages.Closeout
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byLumpSumTxtBox);
       ActionsHelper.SendKeys(_byLumpSumTxtBox, lumpSum + Keys.Tab);
+      WaitHelper.PowerNap("medium");
     }
 
     public void EnterMarkup(string markup)
@@ -70,6 +71,7 @@ namespace hcui_e2e.Pages.Closeout
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byMarkupTxtBox);
       ActionsHelper.SendKeys(_byMarkupTxtBox, markup + Keys.Tab);
+      WaitHelper.PowerNap("medium");
     }
 
     public void EnterOverhead(string overhead)
@@ -77,6 +79,7 @@ namespace hcui_e2e.Pages.Closeout
       WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byOverheadTxtBox);
       ActionsHelper.SendKeys(_byOverheadTxtBox, overhead + Keys.Tab);
+      WaitHelper.PowerNap("large");
     }
 
     public void EnterSubContractorGroupName(string groupName)
