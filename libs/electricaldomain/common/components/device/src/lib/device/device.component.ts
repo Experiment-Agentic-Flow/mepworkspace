@@ -28,7 +28,7 @@ export class DeviceComponent {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
   @Input({ required: true }) deviceType!: CircuitProtectionDeviceType;
   @Input({ required: true }) isDeviceMandatory!: boolean;
-  @Input({ required: true }) device!: ProtectiveDevice | null | undefined;
+  @Input({ required: true }) device!: ProtectiveDevice | null;
   @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
   @Input({ required: false }) ocpdHasRcd: boolean | undefined;
 

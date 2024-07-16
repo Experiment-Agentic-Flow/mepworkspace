@@ -1,10 +1,11 @@
 import { Action } from '@ngrx/store';
 import { CircuitProtectionDeviceType } from '../../../../../common/data-access/src/lib/common.models';
-import { getCombinationSuccess, getDeviceSuccess, getFilteredSuccess } from './protectivedevice.actions'; // Import the necessary module or file
+import { getCombinationSuccess, getCurrentlySelectedDeviceSuccess, getDeviceSuccess, getFilteredSuccess } from './protectivedevice.actions'; // Import the necessary module or file
 import {
   initialProtectivedeviceState,
   protectivedeviceReducer
 } from './protectivedevice.reducer';
+import { getFilteredResponse, ocpd, rcd } from './protectivedevice.selectors';
 
 describe('Protectivedevice Reducer', () => {
 
@@ -452,5 +453,40 @@ describe('Protectivedevice Reducer', () => {
 
       expect(result).toEqual(expectedResult);
     });
+  });
+  describe('getCurrentlySelectedDeviceSuccess action', () => {
+      it('should update currentlySelectedDevice in the state with the getCurrentlySelectedDeviceSuccess data', () => {
+
+          initialProtectivedeviceState.ocpd = undefined;
+          initialProtectivedeviceState.rcd = undefined;  
+          initialProtectivedeviceState.getFilteredResponse = undefined;
+
+          initialProtectivedeviceState.currentlySelectedDeviceData = undefined;
+
+          let getDeviceResponse = {
+              id: {
+                  manufacturer: "m1",
+                  family: "f1",
+                  type: "t1",
+                  protection: "p1"
+              },
+              category: "c1",
+              manufacturer: "m1_display",
+              family: "f1_display",
+              type: "t1_display",
+              protection: "p1_display",
+              ratings: [1, 2, 3, 4],
+              hasRcd: true
+          };
+  
+          const action = getCurrentlySelectedDeviceSuccess({ getDeviceResponse: getDeviceResponse});
+          const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+          let expectedResult = {
+              loaded: true,
+              currentlySelectedDeviceData: getDeviceResponse
+          };
+  
+          expect(result).toEqual(expectedResult);
+      });
   });
 });
