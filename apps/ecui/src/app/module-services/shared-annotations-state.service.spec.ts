@@ -54,7 +54,7 @@ describe('SharedAnnotationStateService', () => {
     queryDrawings() {},
     setSelectedDrawingIds() {},
     clearSelectedDrawingIds() {},
-    swapDrawings() {},
+    createDrawingVersion() {},
     saveDrawingOverlay() {},
     getDrawingOverlays() {},
     deleteDrawingOverlay() {},
