@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentList, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { ContentListItem } from 'libs/shared/content/list-management/model/src/lib/content-list-item.model';
 
@@ -32,6 +32,10 @@ export class ContentListManagerService {
 
   getItem(itemId: string): Observable<ContentListItem> {
     return this.httpClient.get<ContentListItem>(`${this.listManagementBaseURI}/contentlist/items/${itemId}`);
+  }
+
+  getItemsByIds(itemIds: string[]): Observable<ContentListItemsByIdsResponse> {
+    return this.httpClient.post<ContentListItemsByIdsResponse>(`${this.listManagementBaseURI}/contentlist/items`, itemIds);
   }
 
   loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
