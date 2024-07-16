@@ -242,12 +242,13 @@ export class GlobalConstants {
   public static YES = 'Yes';
   public static NO = 'No';
 
-  public static SAVE_JUNCTION_BOX_FAMILY_INFORMATION_IN_XML: string = 'SaveJunctionBoxFamilyInformationInXml';
   public static GET_ADD_FAMILY_INFORMATION_METHOD_NAME = 'GetAddFamilyInformation';
   public static GET_ADD_FAMILY_INFORMATION_DIALOG_TYPE = 'GetAddFamilyInformationDialogType';
   public static SAVE_FAMILY_INFORMATION_IN_XML = 'SaveFamilyInformationInXml';
   public static GET_PDF_LOCATION_PATH_METHOD_NAME = 'GetPdfLocationPath';
   public static OPEN_PDF_FILE_METHOD_NAME = 'OpenPdfFile';
+  public static SAVE_SERVICE_TYPE = 'SaveServiceType';
+  public static DELETE_SERVICE_TYPE = 'DeleteServiceType';
 
   public static FAMILY_INFORMATION_ITEM = 'familyInformationItem';
   public static EDIT_FAMILY_INFORMATION_ITEM = 'editFamilyInformationItem';
