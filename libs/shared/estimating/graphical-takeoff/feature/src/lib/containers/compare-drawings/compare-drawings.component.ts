@@ -70,6 +70,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
+      this.drawingsApi.createVersionDrawingHubConnection(this.estimateId);
     });
 
     this.stateService.featureDrawingVersioningSagaEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
@@ -125,10 +126,9 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           }
         }
       });
-      this.stateService.userId$.subscribe(userId => {
-        this.userId = userId;
-        this.drawingsApi.createVersionDrawingHubConnection(this.drawingCompareConfig.originalDrawing.id, userId);
-      });
+      // this.stateService.userId$.subscribe(userId => {
+      //   this.userId = userId;
+      // });
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
@@ -475,6 +475,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.drawingsApi.disconnectVersionDrawingHub(this.drawingCompareConfig.originalDrawing.id, this.userId);
+    this.drawingsApi.disconnectVersionDrawingHub(this.estimateId);
   }
 }

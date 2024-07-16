@@ -14,12 +14,14 @@ describe('DrawingsApiService', () => {
   beforeEach(() => {
     const drawingsService = MockService(DrawingsService);
     const drawingsFacade = MockService(DrawingsFacade);
+    const versionDrawingFacade = MockService(VersionDrawingsFacade);
     const estimatesApi = MockService(EstimatesApi, {});
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         DrawingsApiService,
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: VersionDrawingsFacade, useValue: versionDrawingFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: DrawingsService, useValue: drawingsService },
       ],
