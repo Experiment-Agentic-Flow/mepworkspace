@@ -1,6 +1,18 @@
 import { Inject, Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, of, filter, map, merge, withLatestFrom, catchError, timeout, Observable, mergeMap, debounceTime } from 'rxjs';
+import {
+  switchMap,
+  of,
+  filter,
+  map,
+  merge,
+  withLatestFrom,
+  catchError,
+  timeout,
+  Observable,
+  mergeMap,
+  debounceTime,
+} from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
   HubAction,
@@ -30,7 +42,7 @@ export const ngrxSignalr = {
   signalrHubUnstarted,
   signalrConnected,
   signalrError,
-  signalrReconnecting
+  signalrReconnecting,
 };
 
 @Injectable()
@@ -49,8 +61,8 @@ export class ImportItemsEffects {
       filter((action) => {
         return action.hubName === this.importItemsSignalrBaseConfig.hubName;
       }),
-      map(_ => {
-        return ImportItemsActions.importHubConnectionLost()
+      map((_) => {
+        return ImportItemsActions.importHubConnectionLost();
       })
     )
   );
@@ -89,7 +101,9 @@ export class ImportItemsEffects {
               case ImportItemsStatus.fileExtractionCompleted:
                 return ImportItemsActions.fileExtractionCompleted();
               case ImportItemsStatus.fileExtractionFailed:
-                  return ImportItemsActions.fileExtractionFailed();
+                return ImportItemsActions.fileExtractionFailed();
+              case ImportItemsStatus.dataMigrationInProgress:
+                return ImportItemsActions.dataMigrationInProgress();
               default:
                 return { type: 'NO_ACTION' };
             }
@@ -137,18 +151,18 @@ export class ImportItemsEffects {
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       mergeMap(([action, selectedFile]) => {
         return this.createUploadObservable(action.url, selectedFile.file).pipe(
-          map(event => {
+          map((event) => {
             if (event.success) {
               // Disptaching success action for traceability over function
-              return ImportItemsActions.fileUploadSuccess()
+              return ImportItemsActions.fileUploadSuccess();
             }
             return ImportItemsActions.fileUploadProgressChanged({
               loadedBytes: event.loadedBytes,
               bytesTotal: event.totalBytes,
             });
           }),
-          catchError(_ => {
-            return of(ImportItemsActions.fileUploadFailed())
+          catchError((_) => {
+            return of(ImportItemsActions.fileUploadFailed());
           })
         );
       })
@@ -185,23 +199,26 @@ export class ImportItemsEffects {
   );
 
   createUploadObservable(uploadUrl: string, file: File): Observable<any> {
-    const upload$ = new Observable(observer => {
+    const upload$ = new Observable((observer) => {
       const blobClient = new BlockBlobClient(uploadUrl);
-      blobClient.uploadData(file, {
-        maxSingleShotSize: 10 * 1024 * 1024, // 10MB
-        blockSize: 4 * 1024 * 1024, // 4MB
-        onProgress: (progress) => {
-          observer.next({
-            loadedBytes: progress.loadedBytes,
-            totalBytes: file.size,
-          });
-        }
-      }).then(() => {
-        observer.next({ success: true });
-        observer.complete();
-      }).catch(error => {
-        observer.error(error);
-      });
+      blobClient
+        .uploadData(file, {
+          maxSingleShotSize: 10 * 1024 * 1024, // 10MB
+          blockSize: 4 * 1024 * 1024, // 4MB
+          onProgress: (progress) => {
+            observer.next({
+              loadedBytes: progress.loadedBytes,
+              totalBytes: file.size,
+            });
+          },
+        })
+        .then(() => {
+          observer.next({ success: true });
+          observer.complete();
+        })
+        .catch((error) => {
+          observer.error(error);
+        });
     });
 
     // Azure client will notify a progress change before the actual failure

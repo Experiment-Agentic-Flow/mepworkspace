@@ -1,6 +1,6 @@
 import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
@@ -19,16 +19,15 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { OrchestrationEffects } from './orchestration.effects';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('Orchestration effects', () => {
   let actions$: Observable<any> = <any>{};
@@ -52,8 +51,6 @@ describe('Orchestration effects', () => {
         return EMPTY;
       },
     });
-
-    const toastServiceStub = MockService(ToastService);
 
     const wbsFacadeStub: WbsFacade = <any>{
       getRegionalWbsReferenceDataByTierAndIndustry() {},
@@ -79,7 +76,6 @@ describe('Orchestration effects', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
-        { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
@@ -389,7 +385,7 @@ describe('Orchestration effects', () => {
           and ${ItemManagerActions.clearSelectedFavorite} actions on ${EstimateActions.selectEstimateSuccess}`, () => {
       actions$ = hot('a', {
         a: EstimateActions.selectEstimateSuccess({
-          estimate: <Estimate>{ id: 'some-id' }
+          estimate: <Estimate>{ id: 'some-id' },
         }),
       });
 
@@ -428,7 +424,7 @@ describe('Orchestration effects', () => {
 
     const effect = TestBed.inject(OrchestrationEffects);
 
-    expect(effect.clearDrawings$).toBeObservable(hot('a', { a: new DrawingsActions.ClearDrawings() }));
+    expect(effect.clearDrawings$).toBeObservable(hot('a', { a: DrawingsActions.clearDrawings() }));
   });
 
   it(`should dispatch ${LayersActions.initializeEstimateTree},

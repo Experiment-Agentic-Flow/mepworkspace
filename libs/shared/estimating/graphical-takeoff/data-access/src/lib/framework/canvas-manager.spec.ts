@@ -1377,13 +1377,13 @@ describe('CanvasManager', () => {
         overlayColor: '#rd1234',
       });
 
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous', globalCompositeOperation: 'multiply' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         0,
         '#rd1234',
-        0.65
+        1
       );
 
       const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
@@ -1438,7 +1438,7 @@ describe('CanvasManager', () => {
       });
 
       expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous' });
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous', globalCompositeOperation: 'multiply' });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
@@ -1489,7 +1489,7 @@ describe('CanvasManager', () => {
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         0,
         '#012394',
-        0.65
+        1
       );
 
       const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
@@ -3900,7 +3900,7 @@ describe('CanvasManager', () => {
       } as fabric.Image;
       const revisedImg = {
         ...originalImg,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       };
 
@@ -3935,7 +3935,7 @@ describe('CanvasManager', () => {
       expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
       expect(loadImageSpy.calls.all()[1].args[0].transformMatrix).toEqual(transformMatrix);
       expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
-      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(0.65);
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(1);
 
       expect(applyColorSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
       expect(applyColorSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
@@ -3989,7 +3989,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         width: 2900,
         height: 1800,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       } as fabric.Image;
 
@@ -4021,7 +4021,7 @@ describe('CanvasManager', () => {
       expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
       expect(loadImageSpy.calls.all()[1].args[0].transformMatrix).toEqual(transformMatrix);
       expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
-      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(0.65);
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(1);
 
       expect(applyColorSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
       expect(applyColorSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
@@ -4073,7 +4073,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         width: 2900,
         height: 2500,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       };
 
@@ -4133,7 +4133,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         width: 2300,
         height: 1800,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       };
 
@@ -4193,7 +4193,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         width: 2300,
         height: 1800,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       } as fabric.Image;
 
@@ -4226,7 +4226,7 @@ describe('CanvasManager', () => {
       expect(loadImageSpy.calls.all()[1].args[0].url).toEqual('blah://location/of/image2.svg');
       expect(loadImageSpy.calls.all()[1].args[0].transformMatrix).toEqual(transformMatrix);
       expect(loadImageSpy.calls.all()[1].args[0].options.name).toEqual('revised');
-      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(0.65);
+      expect(loadImageSpy.calls.all()[1].args[0].options.opacity).toEqual(1);
 
       expect(applyColorSpy.calls.all()[0].args).toEqual([<any>originalImg, '#A10000']);
       expect(applyColorSpy.calls.all()[1].args).toEqual([<any>revisedImg, '#012394']);
@@ -4273,7 +4273,7 @@ describe('CanvasManager', () => {
       const revisedImg = {
         ...originalImg,
         width: 100,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       } as fabric.Image;
 
@@ -4329,7 +4329,7 @@ describe('CanvasManager', () => {
       const revisedImg = {
         ...originalImg,
         width: 0,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       };
       spyOn(canvasManager, 'resetDrawingCompare');
@@ -4428,7 +4428,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         width: 4000,
         height: 1800,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       } as fabric.Image;
 
@@ -4479,7 +4479,7 @@ describe('CanvasManager', () => {
         originY: 'center',
         width: 2300,
         height: 1800,
-        opacity: 0.65,
+        opacity: 1,
         name: 'revised',
       };
 
@@ -5421,7 +5421,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0.65,
+        opacity: 1,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5451,7 +5451,7 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0.65,
+        opacity: 1,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
@@ -5481,14 +5481,14 @@ describe('CanvasManager', () => {
         height: 4096,
         originX: 'center',
         originY: 'center',
-        opacity: 0.65,
+        opacity: 1,
       } as fabric.Image;
       ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
 
       canvasManager.hideImage(false);
 
       expect(backgroundImage.opacity).toEqual(0);
-      expect(overlayImage.opacity).toEqual(0.65);
+      expect(overlayImage.opacity).toEqual(1);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
     });
 
