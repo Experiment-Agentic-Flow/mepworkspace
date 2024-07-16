@@ -98,7 +98,10 @@
   "deleteTakeoff":{
     "deleteItem":"Delete Item",
     "deleteSuccessful":"Successfully deleted",
-    "deleteFailed":"Failed to delete"
+    "deleteFailed":"Failed to delete",
+    "deleteTakeoffHeader":"Permanently Delete Item?",
+    "deleteTakeoffMessage":"This action will delete the Takeoff Item together with the belonging Takeoff Element(s) and any linked annotations.<br> Are you sure you want to proceed?",
+    "delete":"Yes, Delete"
   },
   "takeoffManager":{
     "noDataClearFiltersText": "There are no items to display. Clear the filters."

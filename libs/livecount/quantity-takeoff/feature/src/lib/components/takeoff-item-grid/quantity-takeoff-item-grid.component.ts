@@ -37,6 +37,7 @@ import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -95,8 +96,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
-    private toastService: MepToastService
-  ) { }
+    private toastService: MepToastService,
+    private dialogService: MepDialogService
+  ) {}
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
@@ -436,7 +438,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
         tooltipText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteItem'),
         itemClicked: () => {
-          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
+          this.deleteTakeoffItem();
         },
       },
       {
@@ -765,5 +767,28 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     return this.mepGrid.dxGrid?.instance
       .getVisibleColumns()
       .filter((column) => column.name !== this.gridConfig.rowSelector && column.type !== this.gridConfig.detailExpand);
+  }
+
+  deleteTakeoffItem() {
+    if (!!this.selectedRow.parentId) {
+      this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow);
+    } else {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
+        message: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'),
+        primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
+        secondaryButtonText: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffPanel.cancel'),
+        dialogWidth: '316px',
+        useInnerHTML: true,
+      });
+
+      const deleteDialog = this.dialogService.customDialog(dialogOptions);
+
+      deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+        if (deleteConfirmed) {
+          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow);
+        }
+      });
+    }
   }
 }
