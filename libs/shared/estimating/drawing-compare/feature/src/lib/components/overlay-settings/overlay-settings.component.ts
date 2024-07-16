@@ -9,7 +9,7 @@ import { Subject } from "rxjs";
 })
 export class OverlaySettingsComponent implements OnChanges, OnDestroy {
   readonly activeTransparencyDefault = 0;
-  readonly overlayTransparencyDefault = 35; // equivalent to the default 0.65 opacity
+  readonly overlayTransparencyDefault = 1; // equivalent to full opacity
   readonly activeColorDefault = '#A10000';
   readonly overlayColorDefault = '#012394';
   readonly disabledColor = '#CBCDD6';

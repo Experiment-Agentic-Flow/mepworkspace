@@ -39,7 +39,7 @@ describe('DrawingCompareProcessor', () => {
       expect(revisedImageConfig.color).toBe('#012394');
       expect(revisedImageConfig.url).toBe(drawingsConfig.revisedDrawing.imagePath);
       expect(revisedImageConfig.transformMatrix).toEqual(transformMatrix);
-      expect(revisedImageConfig.options.opacity).toBe(0.65);
+      expect(revisedImageConfig.options.opacity).toBe(1);
       expect(revisedImageConfig.options.name).toBe('revised');
       expect(revisedImageConfig.options.top).toBe(0);
       expect(revisedImageConfig.options.left).toBe(0);
@@ -292,7 +292,7 @@ describe('DrawingCompareProcessor', () => {
 
     it('should find the specified image in the canvas objects and set it to hidden', () => {
       const originalImage = <any>{ opacity: 1, name: ImageName.original };
-      const revisedImage = <any>{ opacity: 0.65, name: ImageName.revised };
+      const revisedImage = <any>{ opacity: 1, name: ImageName.revised };
       (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
 
       drawingCompareProcessor.hideImage(ImageName.original);
@@ -317,7 +317,7 @@ describe('DrawingCompareProcessor', () => {
     it('should find the specified annotations in the canvas objects and set them to hidden', () => {
       const objects = [
         { opacity: 1, name: ManualAlignStep.step1 },
-        { opacity: 0.65, name: ManualAlignStep.step2 },
+        { opacity: 1, name: ManualAlignStep.step2 },
       ];
       (ActiveCanvas.foregroundCanvas.getObjects as jasmine.Spy).and.returnValue(objects);
 
@@ -325,7 +325,7 @@ describe('DrawingCompareProcessor', () => {
 
       expect(ActiveCanvas.foregroundCanvas.getObjects).toHaveBeenCalled();
       expect(objects[0].opacity).toBe(0);
-      expect(objects[1].opacity).toBe(0.65);
+      expect(objects[1].opacity).toBe(1);
     });
   });
 
@@ -391,7 +391,7 @@ describe('DrawingCompareProcessor', () => {
 
     it('should remove and dispose of all images that were added during manual alignment', () => {
       const objects = [
-        { opacity: 0.65, name: ImageName.revised, dispose: jasmine.createSpy('dispose') as any },
+        { opacity: 1, name: ImageName.revised, dispose: jasmine.createSpy('dispose') as any },
         { opacity: 0, name: ImageName.revisedNoTransformations, dispose: jasmine.createSpy('dispose') as any },
         { opacity: 1, name: ImageName.original, dispose: jasmine.createSpy('dispose') as any },
       ] as fabric.Image[];
@@ -420,7 +420,7 @@ describe('DrawingCompareProcessor', () => {
   describe('getImageObject()', () => {
     it('should find the specified image in the canvas objects and return it', () => {
       const originalImage = <any>{ opacity: 1, name: ImageName.original };
-      const revisedImage = <any>{ opacity: 0.65, name: ImageName.revised };
+      const revisedImage = <any>{ opacity: 1, name: ImageName.revised };
       (ActiveCanvas.backgroundCanvas.getObjects as jasmine.Spy).and.returnValue([originalImage, revisedImage]);
 
       const result = drawingCompareProcessor.getImageObject(ImageName.original);
