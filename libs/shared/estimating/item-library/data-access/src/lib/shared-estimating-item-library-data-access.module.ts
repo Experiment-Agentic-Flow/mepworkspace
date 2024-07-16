@@ -1,12 +1,14 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { StoreModule } from '@ngrx/store';
+import { NgModule } from '@angular/core';
+import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
 import { EffectsModule } from '@ngrx/effects';
-import * as fromImportItems from './+state/import-items.reducer';
+import { StoreModule } from '@ngrx/store';
+import { SignalREffects } from 'ngrx-signalr-core';
 import { ImportItemsEffects } from './+state/import-items.effects';
 import { ImportItemsFacade } from './+state/import-items.facade';
-import { SignalREffects } from 'ngrx-signalr-core';
-import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
+import * as fromImportItems from './+state/import-items.reducer';
+import { TrimbleContentExplorerEffects } from './+state/trimble-content-explorer/trimble-content-explorer.effects';
+import * as fromContentExplorer from './+state/trimble-content-explorer/trimble-content-explorer.reducer';
 
 @NgModule({
   imports: [
@@ -14,6 +16,8 @@ import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estim
     StoreModule.forFeature(fromImportItems.IMPORT_ITEMS_FEATURE_KEY, fromImportItems.importItemsReducer),
     EffectsModule.forFeature([ImportItemsEffects, SignalREffects]),
     SharedEstimatingItemLibraryUtilModule,
+    StoreModule.forFeature(fromContentExplorer.TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY, fromContentExplorer.trimbleContentExplorerReducer),
+    EffectsModule.forFeature([TrimbleContentExplorerEffects]),
   ],
   providers: [ImportItemsFacade],
 })

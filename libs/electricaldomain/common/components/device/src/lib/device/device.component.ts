@@ -133,7 +133,6 @@ export class DeviceComponent {
   }
 
   changeDevice(): void {
-    this.navigationService.deviceCallerPath = `/pd/combination/${this.projectId}/${this.ownerId}/${this.locationId}`;
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
     this.router.navigate(['/pd/selector']);
