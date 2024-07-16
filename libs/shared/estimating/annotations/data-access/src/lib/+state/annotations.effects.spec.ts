@@ -617,12 +617,18 @@ describe('AnnotationEffects', () => {
 
       const expected = [
         {
-          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[0].annotationGroup,
+            user: { id: 'abc42', name: 'weasley' },
+          },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
         {
-          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[1].annotationGroup,
+            user: { id: 'abc42', name: 'weasley' },
+          },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
@@ -634,7 +640,7 @@ describe('AnnotationEffects', () => {
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -685,7 +691,7 @@ describe('AnnotationEffects', () => {
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 

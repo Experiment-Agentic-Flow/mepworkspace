@@ -83,12 +83,24 @@ namespace liveCount_e2e.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void LinkAnnotationToEstimating(string takeoffMode, int[] xyCoords)
+    public void LinkAnnotationToEstimating(string takeoffMode, PointCoords[] xyPointCoords)
     {
       LaunchDebugToolsAndSetDrawMode(takeoffMode);
       _debugToolsSidePanelPage.ClickLinkExistingTakeoffAnnotationButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _debugToolsSidePanelPage.ClickLinkExistingTakeoffAnnotationButton();
+    }
+
+    public void UnlinkAnnotaton()
+    {
+      _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _debugToolsSidePanelPage.ClearTakeoffIdField();
+      _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
+      _debugToolsSidePanelPage.ClickSelectTakeoffButton();
+      _debugToolsSidePanelPage.ClickUnlinkTakeoffAnnotationButton();
+      _waitHelper.PowerNap("medium");
+      _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _waitHelper.PowerNap("large");
     }
   }
 }

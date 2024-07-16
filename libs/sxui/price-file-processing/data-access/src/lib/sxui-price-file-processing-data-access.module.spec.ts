@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SxuiPriceFileProcessingDataAccessModule } from './sxui-price-file-processing-data-access.module';
 
 describe('SxuiPriceFileProcessingDataAccessModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SxuiPriceFileProcessingDataAccessModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //

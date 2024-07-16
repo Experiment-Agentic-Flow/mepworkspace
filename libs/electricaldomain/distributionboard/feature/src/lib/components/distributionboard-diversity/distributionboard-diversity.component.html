@@ -1,4 +1,4 @@
-<div class="common-content-area" *ngIf="{setting: diversity | async, opts: diversityOptions | async} as dbdiversity">
+<div class="common-content-area" *ngIf="{setting: diversity$ | async, opts: diversityOptions$ | async} as dbdiversity">
     <div class="diversitymode-section"
         *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.opts !== undefined && dbdiversity.opts !== null &&
     dbdiversity.setting.diversityMode !== undefined && dbdiversity.setting.diversityMode !== null && dbdiversity.opts.diversityMode.available === true">
@@ -15,13 +15,13 @@
 
     <div class="diversityheader-section" *ngIf="dbdiversity.setting !== undefined && dbdiversity.setting !== null && dbdiversity.setting.diversityMode !== undefined
         && dbdiversity.setting.diversityMode !== null">
-        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!)">
             <label class="common-content-area-section-header-text">L1</label>
         </div>
-        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)">
+        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!)">
             <label class="common-content-area-section-header-text">L2</label>
         </div>
-        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)">
+        <div *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!)">
             <label class="common-content-area-section-header-text">L3</label>
         </div>
     </div>
@@ -34,41 +34,41 @@
             </div>
 
             <!--L1-->
-            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!)">
                 <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfValid(manualDiversityL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!) === false}">
+                    [ngClass]="{'error' : checkIfValid(manualDiversityL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!) === false}">
                     <input #manualDiversityL1 id="manualDiversityL1" inputmode="numeric" type="number" maxlength="10"
-                        name="manualDiversityL1" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[1]].manualDiversity!, dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!.decimalPlaces)"
+                        name="manualDiversityL1" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!.decimalPlaces)"
                         (change)="onUpdateManualDiversityL1($event, dbdiversity.setting, dbdiversity.opts!)" />
                 </div>
-                <label *ngIf="!checkIfValid(manualDiversityL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!)"
-                    class="sub-text error">{{getDiversityError('Manual Diversity L1', dbdiversity.opts!.boardDiversities![Phase[1]].manualDiversity!)}}</label>
+                <label *ngIf="!checkIfValid(manualDiversityL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!)"
+                    class="sub-text error">{{getDiversityError('Manual Diversity L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!)}}</label>
             </div>
 
             <!--L2-->
-            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)"
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!)"
                 [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
                 <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfValid(manualDiversityL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!) === false }">
+                    [ngClass]="{'error' : checkIfValid(manualDiversityL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!) === false }">
                     <input #manualDiversityL2 id="manualDiversityL2" inputmode="numeric" type="number" maxlength="10"
-                        name="manualDiversityL2" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[2]].manualDiversity!, dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!.decimalPlaces)"
+                        name="manualDiversityL2" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!.decimalPlaces)"
                         (change)="onUpdateManualDiversityL2($event, dbdiversity.setting, dbdiversity.opts!)" />
                 </div>
-                <label *ngIf="!checkIfValid(manualDiversityL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!)"
-                    class="sub-text error">{{getDiversityError('Manual Diversity L2', dbdiversity.opts!.boardDiversities![Phase[2]].manualDiversity!)}}</label>
+                <label *ngIf="!checkIfValid(manualDiversityL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!)"
+                    class="sub-text error">{{getDiversityError('Manual Diversity L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!)}}</label>
             </div>
 
             <!--L3-->
-            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)"
+            <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!)"
                 [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
                 <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfValid(manualDiversityL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!) === false}">
+                    [ngClass]="{'error' : checkIfValid(manualDiversityL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!) === false}">
                     <input #manualDiversityL3 id="manualDiversityL3" inputmode="numeric" type="number" maxlength="10"
-                        name="manualDiversityL3" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[3]].manualDiversity!, dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!.decimalPlaces)"
+                        name="manualDiversityL3" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!.decimalPlaces)"
                         (change)="onUpdateManualDiversityL3($event, dbdiversity.setting, dbdiversity.opts!)" />
                 </div>
-                <label *ngIf="!checkIfValid(manualDiversityL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!)"
-                    class="sub-text error">{{getDiversityError('Manual Diversity L3', dbdiversity.opts!.boardDiversities![Phase[3]].manualDiversity!)}}</label>
+                <label *ngIf="!checkIfValid(manualDiversityL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!)"
+                    class="sub-text error">{{getDiversityError('Manual Diversity L3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!)}}</label>
             </div>
         </div>
     </div>
@@ -83,41 +83,41 @@
         </div>
 
         <!--L1-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!)">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(loadCurrentL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!) === false}">
+                [ngClass]="{'error' : checkIfValid(loadCurrentL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!) === false}">
                 <input #loadCurrentL1 id="loadCurrentL1" inputmode="numeric" type="number" maxlength="10"
-                    name="loadCurrentL1" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[1]].loadCurrent!, dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!.decimalPlaces)"
+                    name="loadCurrentL1" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!.decimalPlaces)"
                     (change)="onUpdateLoadCurrentL1($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
-            <label *ngIf="!checkIfValid(loadCurrentL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!)"
-                class="sub-text error">{{getDiversityError('Load Current L1', dbdiversity.opts!.boardDiversities![Phase[1]].loadCurrent!)}}</label>
+            <label *ngIf="!checkIfValid(loadCurrentL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)"
+                class="sub-text error">{{getDiversityError('Load Current L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)}}</label>
         </div>
 
         <!--L2-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)"
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!)"
             [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(loadCurrentL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!) === false }">
+                [ngClass]="{'error' : checkIfValid(loadCurrentL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!) === false }">
                 <input #loadCurrentL2 id="loadCurrentL2" inputmode="numeric" type="number" maxlength="10"
-                    name="loadCurrentL2" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[2]].loadCurrent!, dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!.decimalPlaces)"
+                    name="loadCurrentL2" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseB.loadCurrent!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB.loadCurrent!.decimalPlaces)"
                     (change)="onUpdateLoadCurrentL2($event, dbdiversity.setting, dbdiversity.opts!)"/>
             </div>
-            <label *ngIf="!checkIfValid(loadCurrentL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!)"
-                class="sub-text error">{{getDiversityError('Load Current L2', dbdiversity.opts!.boardDiversities![Phase[2]].loadCurrent!)}}</label>
+            <label *ngIf="!checkIfValid(loadCurrentL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB.loadCurrent!)"
+                class="sub-text error">{{getDiversityError('Load Current L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB.loadCurrent!)}}</label>
         </div>
 
         <!--L3-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)"
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!)"
             [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(loadCurrentL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!) === false}">
+                [ngClass]="{'error' : checkIfValid(loadCurrentL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!) === false}">
                 <input #loadCurrentL3 id="loadCurrentL3" inputmode="numeric" type="number" maxlength="10"
-                    name="loadCurrentL3" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[3]].loadCurrent!, dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!.decimalPlaces)"
+                    name="loadCurrentL3" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!.decimalPlaces)"
                     (change)="onUpdateLoadCurrentL3($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
-            <label *ngIf="!checkIfValid(loadCurrentL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!)"
-                class="sub-text error">{{getDiversityError('Load Current L3', dbdiversity.opts!.boardDiversities![Phase[3]].loadCurrent!)}}</label>
+            <label *ngIf="!checkIfValid(loadCurrentL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.loadCurrent!)"
+                class="sub-text error">{{getDiversityError('Load Current L3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!)}}</label>
         </div>
     </div>
 
@@ -128,41 +128,41 @@
         </div>
 
         <!--L1-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!)">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(powerFactorL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].powerFactor!) === false}">
+                [ngClass]="{'error' : checkIfValid(powerFactorL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!) === false}">
                 <input #powerFactorL1 id="powerFactorL1" inputmode="numeric" type="number" maxlength="10"
-                    name="powerFactorL1" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[1]].powerFactor!, dbdiversity.opts!.boardDiversities![Phase[1]].powerFactor!.decimalPlaces)"
+                    name="powerFactorL1" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!.decimalPlaces)"
                     (change)="onUpdatepowerFactorL1($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
-            <label *ngIf="!checkIfValid(powerFactorL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].powerFactor!)"
-                class="sub-text error">{{getDiversityError('Power Factor L1', dbdiversity.opts!.boardDiversities![Phase[1]].powerFactor!)}}</label>
+            <label *ngIf="!checkIfValid(powerFactorL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)"
+                class="sub-text error">{{getDiversityError('Power Factor L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)}}</label>
         </div>
 
         <!--L2-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)"
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!)"
             [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(powerFactorL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].powerFactor!) === false }">
+                [ngClass]="{'error' : checkIfValid(powerFactorL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!) === false }">
                 <input #powerFactorL2 id="powerFactorL2" inputmode="numeric" type="number" maxlength="10"
-                    name="powerFactorL2" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[2]].powerFactor!, dbdiversity.opts!.boardDiversities![Phase[2]].powerFactor!.decimalPlaces)"
+                    name="powerFactorL2" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!.decimalPlaces)"
                     (change)="onUpdatepowerFactorL2($event, dbdiversity.setting, dbdiversity.opts!)"/>
             </div>
-            <label *ngIf="!checkIfValid(powerFactorL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].powerFactor!)"
-                class="sub-text error">{{getDiversityError('Power Factor L2', dbdiversity.opts!.boardDiversities![Phase[2]].powerFactor!)}}</label>
+            <label *ngIf="!checkIfValid(powerFactorL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!)"
+                class="sub-text error">{{getDiversityError('Power Factor L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!)}}</label>
         </div>
 
         <!--L3-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)"
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!)"
             [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(powerFactorL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].powerFactor!) === false}">
+                [ngClass]="{'error' : checkIfValid(powerFactorL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!) === false}">
                 <input #powerFactorL3 id="powerFactorL3" inputmode="numeric" type="number" maxlength="10"
-                    name="powerFactorL3" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[3]].powerFactor!, dbdiversity.opts!.boardDiversities![Phase[3]].powerFactor!.decimalPlaces)"
+                    name="powerFactorL3" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!.decimalPlaces)"
                     (change)="onUpdatepowerFactorL3($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
-            <label *ngIf="!checkIfValid(powerFactorL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].powerFactor!)"
-                class="sub-text error">{{getDiversityError('Power Factor L3', dbdiversity.opts!.boardDiversities![Phase[3]].powerFactor!)}}</label>
+            <label *ngIf="!checkIfValid(powerFactorL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!)"
+                class="sub-text error">{{getDiversityError('Power Factor L3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!)}}</label>
         </div>
     </div>
 
@@ -173,41 +173,41 @@
         </div>
 
         <!--L1-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[1], dbdiversity.opts!)">
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!)">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(thirdHarmonicL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].thirdHarmonic!) === false}">
+                [ngClass]="{'error' : checkIfValid(thirdHarmonicL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!) === false}">
                 <input #thirdHarmonicL1 id="thirdHarmonicL1" inputmode="numeric" type="number" maxlength="10"
-                    name="thirdHarmonicL1" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[1]].thirdHarmonic!, dbdiversity.opts!.boardDiversities![Phase[1]].thirdHarmonic!.decimalPlaces)"
+                    name="thirdHarmonicL1" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!.decimalPlaces)"
                     (change)="onUpdateThirdHarmonicL1($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
-            <label *ngIf="!checkIfValid(thirdHarmonicL1.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[1]].thirdHarmonic!)"
-                class="sub-text error">{{getDiversityError('3rd Harmonic L1', dbdiversity.opts!.boardDiversities![Phase[1]].thirdHarmonic!)}}</label>
+            <label *ngIf="!checkIfValid(thirdHarmonicL1.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)"
+                class="sub-text error">{{getDiversityError('3rd Harmonic L1', dbdiversity.opts!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)}}</label>
         </div>
 
         <!--L2-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[2], dbdiversity.opts!)"
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!)"
             [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(thirdHarmonicL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].thirdHarmonic!) === false }">
+                [ngClass]="{'error' : checkIfValid(thirdHarmonicL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!) === false }">
                 <input #thirdHarmonicL2 id="thirdHarmonicL2" inputmode="numeric" type="number" maxlength="10"
-                    name="thirdHarmonicL2" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[2]].thirdHarmonic!, dbdiversity.opts!.boardDiversities![Phase[2]].thirdHarmonic!.decimalPlaces)"
+                    name="thirdHarmonicL2" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!.decimalPlaces)"
                     (change)="onUpdateThirdHarmonicL2($event, dbdiversity.setting, dbdiversity.opts!)"/>
             </div>
-            <label *ngIf="!checkIfValid(thirdHarmonicL2.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[2]].thirdHarmonic!)"
-                class="sub-text error">{{getDiversityError('3rd Harmonic L2', dbdiversity.opts!.boardDiversities![Phase[2]].thirdHarmonic!)}}</label>
+            <label *ngIf="!checkIfValid(thirdHarmonicL2.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!)"
+                class="sub-text error">{{getDiversityError('3rd Harmonic L2', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!)}}</label>
         </div>
 
         <!--L3-->
-        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, Phase[3], dbdiversity.opts!)"
+        <div class="modus-text-input" style="width:170px;" *ngIf="showL1L2L3(dbdiversity.setting!.diversityMode, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC!)"
             [ngClass]="{'disabled' : disableL2andL3(dbdiversity.setting!, dbdiversity.opts!)}">
             <div class="input-container medium"
-                [ngClass]="{'error' : checkIfValid(thirdHarmonicL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].thirdHarmonic!) === false}">
+                [ngClass]="{'error' : checkIfValid(thirdHarmonicL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!) === false}">
                 <input #thirdHarmonicL3 id="thirdHarmonicL3" inputmode="numeric" type="number" maxlength="10"
-                    name="thirdHarmonicL3" [value]="uiDiversity(dbdiversity.setting!.boardDiversities![Phase[3]].thirdHarmonic!, dbdiversity.opts!.boardDiversities![Phase[3]].thirdHarmonic!.decimalPlaces)"
+                    name="thirdHarmonicL3" [value]="uiDiversity(dbdiversity.setting!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!.decimalPlaces)"
                     (change)="onUpdateThirdHarmonicL3($event, dbdiversity.setting, dbdiversity.opts!)" />
             </div>
-            <label *ngIf="!checkIfValid(thirdHarmonicL3.valueAsNumber, dbdiversity.opts!.boardDiversities![Phase[3]].thirdHarmonic!)"
-                class="sub-text error">{{getDiversityError('3rd HarmonicL3', dbdiversity.opts!.boardDiversities![Phase[3]].thirdHarmonic!)}}</label>
+            <label *ngIf="!checkIfValid(thirdHarmonicL3.valueAsNumber, dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!)"
+                class="sub-text error">{{getDiversityError('3rd HarmonicL3', dbdiversity.opts!.diversityBreakdownByPhase!.singlePhaseC.thirdHarmonic!)}}</label>
         </div>
     </div>
 

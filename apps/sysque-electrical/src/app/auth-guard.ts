@@ -1,6 +1,10 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { Observable } from 'rxjs';
+import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
+import { Observable, from, map, of, switchMap } from 'rxjs';
 import jwt_decode from 'jwt-decode';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
@@ -9,44 +13,41 @@ export class AuthGuard {
   constructor(private router: Router, private messageHandler: DotNetRequestMessageService) {}
 
   canActivate(next: ActivatedRouteSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> {
-  
-    console.log(next);
-    
     const token = next.queryParams['accesstoken'];
-    if (
-      token &&
-      this.checkExpProp(token) &&
-      this.checkTokenExpiration(token) &&
-      this.messageHandler.sendRequest('ValidateAccesstoken', [token])
-    ) {
-      localStorage.setItem('token', token);
-      return true;
-    } 
-    
-    var tempToken = localStorage.getItem('token');
-    if (tempToken && this.checkExpProp(tempToken)) {
-       var newToken = this.messageHandler.sendRequest('GetValideAccessToken');
-       localStorage.setItem('token', newToken);
-
-        return true;
-    }
-     
-      this.router.navigate(['/no-access']);      return false;
-    }
+    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync('ValidateAccessToken', [token])).pipe(
+      switchMap((response) => {
+        if (token && this.checkExpProp(token) && this.checkTokenExpiration(token) && response) {
+          localStorage.setItem('token', token);
+          return of(true);
+        }
   
+        var tempToken = localStorage.getItem('token');
+        if (tempToken && this.checkExpProp(tempToken)) {
+          return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetValidAccessToken')).pipe(
+            map((response) => {
+              localStorage.setItem('token', response);
+              return true;
+            })
+          );
+        }
+  
+        this.router.navigate(['/no-access']);
+        return of(false);
+      }))
+  }
+
   checkTokenExpiration(token: string) {
     console.dir(token);
-    
+
     const tokenExpiration = new Date(jwt_decode(token)['exp'] * 1000);
     const currentTimeStamp = new Date();
     return tokenExpiration > currentTimeStamp;
   }
 
-  checkExpProp(token:string) {
+  checkExpProp(token: string) {
     try {
       return jwt_decode(token)['exp'] !== undefined;
-    } 
-    catch (error) {
+    } catch (error) {
       return false;
     }
   }

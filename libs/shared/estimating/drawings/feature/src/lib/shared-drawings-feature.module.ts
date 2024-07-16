@@ -65,6 +65,7 @@ import { VersionDrawingsSelectionGridComponent } from './components/version-draw
 import { VersionDrawingsLinkedGridComponent } from './components/version-drawings-linked-grid/version-drawings-linked-grid.component';
 import { LinkDrawingsCellTemplateComponent } from './components/new-version-drawings/templates/link-drawings-cell-template/link-drawings-cell-template.component';
 import { LinkedDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
+import { UnlinkDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/unlink-drawings-cell-template/unlink-drawings-cell-template.component';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -136,6 +137,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     AutomateSearchCategoryComponent,
     LinkDrawingsCellTemplateComponent,
     LinkedDrawingsCellTemplateComponent,
+    UnlinkDrawingsCellTemplateComponent
   ],
   exports: [
     DrawingRotationComponent,
