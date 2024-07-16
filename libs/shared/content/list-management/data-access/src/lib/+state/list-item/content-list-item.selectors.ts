@@ -4,3 +4,5 @@ import { getContentListManagementState } from '../content-list-management.reduce
 export const getListItemState = createSelector(getContentListManagementState, (state) => state.listItems);
 
 export const getIsAddItemSpinnerVisible = createSelector(getListItemState, (state) => state.isAddItemSpinnerVisible);
+
+export const getCustomData = createSelector(getListItemState, (state) => state.customData);
