@@ -35,6 +35,7 @@ export class ItemLibraryListItemResolver implements ContentListItemResolver {
     };
 
     //If the multiple labor FF is enabled set the labor2 and labor3 to 0.0
+    //TODO - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the labors declarations above
     if (this.featureMultipleLaborColumns) {
       item.itemProps['labor2Hours'] = 0.0;
       item.itemProps['labor3Hours'] = 0.0;
