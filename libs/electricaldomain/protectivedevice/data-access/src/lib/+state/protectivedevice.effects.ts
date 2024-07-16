@@ -70,4 +70,25 @@ export class ProtectivedeviceEffects {
       })
     )
   );
+
+  getCurrentlySelectedDevice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.getCurrentlySelectedDevice),
+      switchMap((action) => {
+        this.navigationService$.selectionDetailsRetrieved = false;
+        return this.protectivedeviceService$.getDevice(action.getDeviceRequest).pipe(
+          map((response: DeviceData) => {
+            this.navigationService$.selectionDetailsRetrieved = true;
+            return ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess(
+              { getDeviceResponse: response });
+          }),
+          catchError((error) => {
+            console.log(error.error.errors);
+            alert(error.message);
+            return of(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

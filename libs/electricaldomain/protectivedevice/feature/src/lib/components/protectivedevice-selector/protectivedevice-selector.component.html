@@ -57,6 +57,61 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div *ngIf="isSelectedItemVisible()" class="selected-item-content-area"
+                            style="margin-left:50px;">
+                            <div>
+                                <h4>Current Selection:</h4>
+                            </div>
+                            <!-- *ngIf="isSelectedItemVisible()" -->
+                            <modus-card id="selectedItem" height="150px" width="1200px" show-card-border="true"
+                                show-shadow-on-hover="true">
+                                <h3 style="padding-left:25px;"> {{t('pd.selector.manufacturer')}}: {{this.currentlySelectedDevice.manufacturer}}</h3>
+                                
+                                <div class="table" style="padding:10px;">
+                                    <!-- 1st row -->
+                                    <div class="row">
+                                        <!-- 1st column -->
+                                        <div class="col" style="padding-left:45px;">
+                                            <h4>{{t('pd.selector.family')}}: {{this.currentlySelectedDevice.family}}</h4>
+                                        </div>
+                                        <!-- 2nd column -->
+                                        <div class="col" style="padding-left:45px;">
+                                            <h4>{{t('pd.selector.type')}}: {{this.currentlySelectedDevice.type}}</h4>
+                                        </div>
+                                        <!-- 3rd column -->
+                                        <div class="col" style="padding-left:45px;">
+                                            <h4>{{t('pd.selector.protection')}}: {{this.currentlySelectedDevice.protection}}</h4>
+                                        </div>
+                                        <!-- 4th column -->
+                                        <div class="col" style="padding-left:45px;">
+                                            <h4>{{t('pd.selector.rating')}}:</h4>
+                                        </div>
+                                        <!-- 5th column -->
+                                        <div class="col" style="padding-left:45px;">
+                                            <div class="dropdown-input-container" style="width:120px;">
+                                                <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
+                                                    [(ngModel)]="this.selectedDevice.rating">
+                                                    <mat-option class="dropdown-input-text dropdown-option-notick"
+                                                        *ngFor="let rating of this.currentlySelectedDevice.ratings" [value]="rating">
+                                                        {{ getRatingDisplayValue(rating) }}
+                                                    </mat-option>
+                                                </mat-select>
+                                            </div>
+                                        </div> 
+                                        <!-- 6th column -->
+                                        <div class="col" style="padding-left:45px;">
+                                            <modus-button id="select" color="primary" (click)="select(this.currentSelectionDevice)">
+                                                {{t('pd.general.select')}}
+                                            </modus-button>
+                                        </div> 
+
+                                    </div>
+                                </div>
+
+                            </modus-card>
+                        </div>
+
                         <div *ngFor="let item of selectionItems" style="margin-left:50px; margin-top:25px;">
                             <modus-card id="selectionItem" height="150px" width="1200px" show-card-border="true"
                                 show-shadow-on-hover="true">

@@ -15,6 +15,7 @@ export class ProtectivedeviceFacade {
    */
   loaded$ = this.store.pipe(select(ProtectivedeviceSelectors.loaded));
   getFilteredResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getFilteredResponse));
+  getCurrentlySelectedDevice$ = this.store.pipe(select(ProtectivedeviceSelectors.getCurrentlySelectedDeviceResponse));
   ocpd$ = this.store.pipe(select(ProtectivedeviceSelectors.ocpd));
   rcd$ = this.store.pipe(select(ProtectivedeviceSelectors.rcd));
 
@@ -28,5 +29,9 @@ export class ProtectivedeviceFacade {
 
   getDevice(getDeviceRequest: GetDeviceRequest, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
     this.store.dispatch(ProtectivedeviceActions.getDevice({ getDeviceRequest, deviceType, isAutoRating, rating}));
+  }
+
+  getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {
+    this.store.dispatch(ProtectivedeviceActions.getCurrentlySelectedDevice({ getDeviceRequest }));
   }
 }

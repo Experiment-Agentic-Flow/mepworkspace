@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationServiceAction } from '../common.models';
+import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
@@ -7,6 +7,7 @@ import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationSer
 export class ProtectivedeviceSelectorNavigationService {
   deviceCallerPath: string;
   deviceType: CircuitProtectionDeviceType | undefined;
+  selectedDevice: ProtectiveDevice | null | undefined;
 
   deviceDataId: DeviceDataId | undefined;
   isAutoRating: boolean | undefined;
