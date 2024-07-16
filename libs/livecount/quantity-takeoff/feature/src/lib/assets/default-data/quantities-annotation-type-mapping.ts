@@ -3,7 +3,10 @@ import { QuantityNames } from './quantity-names';
 
 @Injectable({ providedIn: 'root' })
 export class QuantitiesAnnotationTypeMapping {
-  countTypeQuantities = [QuantityNames.count, QuantityNames.holeCount];
+  countTypeQuantities = [
+    QuantityNames.count,
+    QuantityNames.holeCount
+  ];
 
   lengthTypeQuantities = [
     QuantityNames.width,
@@ -32,5 +35,10 @@ export class QuantitiesAnnotationTypeMapping {
     QuantityNames.perimeter,
     QuantityNames.edgePerimeter,
     QuantityNames.holePerimeter
-  ]
+  ];
+
+  volumeTypeQuantities = [
+    QuantityNames.netVolume,
+    QuantityNames.grossVolume
+  ];
 }
