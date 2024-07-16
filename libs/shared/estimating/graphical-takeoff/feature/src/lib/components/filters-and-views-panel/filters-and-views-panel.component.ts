@@ -12,9 +12,9 @@ export class FiltersAndViewsPanelComponent {
   @Input() showViews = false;
   @Input() showDrawings = false;
 
-  @Output() cancelTakeoff: EventEmitter<any> = new EventEmitter<{ id: string }>();
+  @Output() pinnedViewSelected: EventEmitter<any> = new EventEmitter<{ id: string }>();
 
-  onCancelCurrentTakeoff(id) {
-    this.cancelTakeoff.emit(id);
+  onPinnedViewSelected(id) {
+    this.pinnedViewSelected.emit(id);
   }
 }
