@@ -516,6 +516,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('loadViewsForEstimate', () => {
+    it('should load the views for the estimate on init', () => {     
+      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+      spyOn(drawingViewsApi, "loadViewsForEstimate");
+      createComponent();
+
+      expect(drawingViewsApi.loadViewsForEstimate).toHaveBeenCalled();
+    });
+  });
+
   describe('resetAnnotations', () => {
     it('should reset annotations for the drawing if there is an active drawing on init', () => {
       drawingsFacade.selectedDrawing$ = of({ id: '1234', isDigitalDrawing: true } as Drawing);
