@@ -117,5 +117,6 @@
   "downloadTakeoffData": {
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
-  }
+  },
+  "varies": "Varies"
 }
