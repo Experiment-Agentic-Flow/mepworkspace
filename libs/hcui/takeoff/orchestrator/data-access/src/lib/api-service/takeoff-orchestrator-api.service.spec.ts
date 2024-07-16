@@ -27,9 +27,9 @@ describe('TakeoffOrchestratorApiService', () => {
 
   describe('createTakeoffHubConnection', () => {
     it('should dispatch a createSignalRHub() action', () => {
-      spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+      jest.spyOn(ngrxSignalr, 'createSignalRHub');
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn(() => 'dispatch');
       const api = TestBed.inject(TakeoffOrchestratorApiService);
   
       const estimateId = '112';
@@ -49,18 +49,18 @@ describe('TakeoffOrchestratorApiService', () => {
   describe('disconnectTakeoffHub', () => {
     it('should dispatch a stopSignalRHub() action and call off for events', () => {
       const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE);
-      spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+      jest.spyOn(ngrxSignalr, 'stopSignalRHub');
   
       const hub: ISignalRHub = <any>{
-        off: jasmine.createSpy('hub').and.callThrough(),
+        off: jest.fn(() => 'hub')
       };
-
-      spyOn(ngrxSignalr, 'findHub').and.callFake(() => {
+      
+      jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(() => {
         return hub;
       });
   
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jasmine.createSpy('dispatch');
+      storeMock.dispatch = jest.fn(() => 'dispatch');
       const api = TestBed.inject(TakeoffOrchestratorApiService);
   
       const estimateId = '112';
