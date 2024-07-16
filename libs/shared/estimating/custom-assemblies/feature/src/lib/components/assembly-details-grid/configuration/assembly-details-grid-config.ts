@@ -10,7 +10,7 @@ export class AssemblyDetailsGridConfig {
   options: MEPGridOptions;
   optionsNew: MEPGridOptions;
 
-  constructor(private columnDefinitions: AssemblyDetailsGridColumnDefinition) {
+  constructor(public columnDefinitions: AssemblyDetailsGridColumnDefinition) {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
     });

@@ -53,7 +53,7 @@ import {
   SavedOverlaysService,
 } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
@@ -121,6 +121,7 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -383,6 +384,13 @@ describe('MainGraphicalTakeoffComponent', () => {
         isDisabled: false,
       }),
     });
+
+    const drawingViewsApi = MockService(DrawingViewsApi, {
+      allViews$: of([]),
+      loaded$: EMPTY,
+      loadViewsForEstimate: () => {},
+    });
+
     spyOnAllFunctions(annotationFiltersService);
     jest.spyOn(annotationFiltersService, 'filterAnnotationGroups').mockImplementation((groups) => [...groups]);
 
@@ -543,6 +551,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalled();
       expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([false]);
       expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loadViewsForEstimate', () => {
+    it('should load the views for the estimate on init', () => {     
+      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+      spyOn(drawingViewsApi, "loadViewsForEstimate");
+      createComponent();
+
+      expect(drawingViewsApi.loadViewsForEstimate).toHaveBeenCalled();
     });
   });
 
@@ -1095,11 +1113,16 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('canRotate$', () => {
-    it('should only be true when there are no annotations and a drawing is selected and not resulted from compare', async () => {
+    it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
       annotationsFacade.annotationGroups$ = annotationGroups$;
+
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
       drawingsApi.selectedDrawing$ = selectedDrawing$;
+
+      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+      const allViews$ = new BehaviorSubject<View[]>([]);
+      drawingViewsApi.allViews$ = allViews$;
 
       createComponent();
       expect(await firstValueFrom(component.canRotate$)).toBe(true);
@@ -1114,6 +1137,22 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       annotationGroups$.next([]);
       selectedDrawing$.next(null);
+      expect(await firstValueFrom(component.canRotate$)).toBe(false);
+
+      annotationGroups$.next([]);
+      selectedDrawing$.next({ id: 'drawingId' } as Drawing);
+      allViews$.next([
+        {
+          id: 'mockViewId1',
+          name: 'MockView1',
+          drawingId: 'drawingId',
+        },
+        {
+          id: 'mockViewId2',
+          name: 'MockView2',
+          drawingId: 'drawingId',
+        },
+      ] as View[]);
       expect(await firstValueFrom(component.canRotate$)).toBe(false);
     });
   });
