@@ -1,22 +1,26 @@
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService } from 'ng-mocks';
-import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
-import { Action } from '@ngrx/store';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import {  
+  AnnotationGroupSaveObject,
+  CrudOperation,
+  UnlinkTakeoffId,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { AnnotationsBroadcastEffects } from './annotations-broadcast.effects';
-import * as AnnotationActions from './annotations.actions';
-import * as AnnotationBroadcastActions from './annotations-broadcast.actions';
-import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Action } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
+import { getTestScheduler, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
+import * as AnnotationActions from '../annotations.actions';
 
-describe('AnnotationsBroadcastEffects', () => {
+describe('ConsumeAnnotationCommandsEffects', () => {
   let actions$: Observable<Action>;
-  let effects: AnnotationsBroadcastEffects;
+  let effects: ConsumeAnnotationCommandsEffects;
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
@@ -41,11 +45,11 @@ describe('AnnotationsBroadcastEffects', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
-        })
+          },
+        }),
       ],
       providers: [
-        AnnotationsBroadcastEffects,
+        ConsumeAnnotationCommandsEffects,
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
@@ -54,26 +58,25 @@ describe('AnnotationsBroadcastEffects', () => {
         provideMockActions(() => actions$),
       ],
     });
-    effects = TestBed.inject(AnnotationsBroadcastEffects);
+    effects = TestBed.inject(ConsumeAnnotationCommandsEffects);
   });
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
   });
 
-
-  describe('broadcastDeleteTakeoffSuccess$', () => {
-    it('should show delete success toast message on broadcastDeleteTakeoffSuccess action', () => {
+  describe('syncDeletedAnnotationGroup$', () => {
+    it('should show delete success toast message on syncDeletedAnnotationGroup action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
       const deletedAnnotationGroupId = 'test-id';
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastDeleteTakeoffSuccess(deletedAnnotationGroupId),
+        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
       });
 
-      effects.broadcastDeleteTakeoffSuccess$.subscribe();
+      effects.syncDeletedAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
@@ -88,14 +91,14 @@ describe('AnnotationsBroadcastEffects', () => {
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
 
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
+        a: AnnotationCommands.syncLinkedAnnotationGroup(
           'test-estimateLineItemId',
           'test-annotationGroupId',
           'test-description'
         ),
       });
 
-      effects.broadcastedLinkAnnotationSuccess$.subscribe();
+      effects.syncLinkedAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
@@ -104,7 +107,7 @@ describe('AnnotationsBroadcastEffects', () => {
   });
 
   describe('broadcastedUnlinkAnnotationSuccess$', () => {
-    it('should show unlink annotation success toast message on AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess action', () => {
+    it('should show unlink annotation success toast message on AnnotationCommands.syncUnlinkedAnnotationGroup action', () => {
       const successMessage = 'unlink annotation success message';
       const args = 'sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink';
       const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
@@ -113,14 +116,39 @@ describe('AnnotationsBroadcastEffects', () => {
         { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
       ];
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastUnlinkAnnotationSuccess(unlinkTakeoffIds),
+        a: AnnotationCommands.syncUnlinkedAnnotationGroup(unlinkTakeoffIds),
       });
 
-      effects.broadcastedUnlinkAnnotationSuccess$.subscribe();
+      effects.syncUnlinkedAnnotationGroup$.subscribe();
       getTestScheduler().flush();
 
       expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
       expect(translateSpy).toHaveBeenCalledOnceWith(args);
+    });
+  });
+
+  describe('saveAnnotationGroups$', () => {
+    it('should dispatch saveAnnotationGroups action from AnnotationCommands', () => {
+      const annotationGroupSaveObject = [
+        {
+          annotationGroup: { user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+        },
+        {
+          annotationGroup: { user: { id: '', name: '' } },
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[];
+
+      actions$ = hot('a', {
+        a: AnnotationCommands.saveAnnotationGroups(annotationGroupSaveObject),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationActions.saveAnnotationGroups(annotationGroupSaveObject),
+      });
+
+      expect(effects.saveAnnotationGroups$).toBeObservable(expected);
     });
   });
 });

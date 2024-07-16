@@ -1,9 +1,7 @@
 using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Helpers.Takeoff.Assemblies;
 using hcui_e2e.Helpers.Takeoff.EstimateAssemblies;
-using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Helpers.Takeoff.Library.TradeService;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
@@ -34,7 +32,7 @@ namespace hcui_e2e.Steps.ContentSearch
     private ContentSearchPage _contentSearchPage;
     private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
     private EstimateLineItemData _countBasedTradeServiceContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[1];
-    private EstimateHelper _estimateHelper;
+    private List<EstimateLineItemData> _searchAndtakeoffitems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private ProjectHelper _projectHelper;
     private string _scenarioRegionIndustry;
     private EstimateLineItemData chContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[3];
@@ -60,7 +58,6 @@ namespace hcui_e2e.Steps.ContentSearch
     private EstimateLineItemData _naElecNECADifficultCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[31];
     private EstimateLineItemData _naElecNECAVeryDifficultCountBasedTradeServiceItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[32];
     private EstimateAssembliesHelper _estimateAssembliesHelper;
-    private EstimateItemsHelper _estimateItemsHelper;
     private EstimateLineItemData naElecdrilldownitem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[25];
     private Spinners _spinner;
     private int[] xyCoordsToScrollRight = { 0, 0, 500, 0 };
@@ -72,15 +69,13 @@ namespace hcui_e2e.Steps.ContentSearch
       NavigationMenuPage navigationMenuPage,
       TradeServiceHelper tradeServiceHelper,
       EstimateAssembliesHelper estimateAssembliesHelper,
-      ProjectHelper projectHelper, EstimateHelper estimateHelper,
-      EstimateItemsHelper estimateItemsHelper,
+      ProjectHelper projectHelper,
       ScenarioContext scenarioContext, Spinners spinner)
     {
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
       _contentSearchPage = contentSearchPage;
-      _estimateHelper = estimateHelper;
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _spinner = spinner;
@@ -88,7 +83,6 @@ namespace hcui_e2e.Steps.ContentSearch
       _assembliesHelper = assembliesHelper;
       _tradeServiceHelper = tradeServiceHelper;
       _estimateAssembliesHelper = estimateAssembliesHelper;
-      _estimateItemsHelper = estimateItemsHelper;
     }
 
     [Given(@"the estimator creates a project, estimate and clicks the takeoff without drawings button")]
@@ -497,7 +491,13 @@ namespace hcui_e2e.Steps.ContentSearch
     [Given(@"the estimator takeoff a count based Trade Service item in Fullscreen Takeoff")]
     public void GivenTheEstimatorTakeoffACountBasedTradeServiceItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+    }
+
+    [Given(@"the estimator takes off a count based Trade Service item in Fullscreen Takeoff to get supplier pricing")]
+    public void GivenTheEstimatorTakesOffACountBasedTradeServiceItemInFullscreenTakeoffToGetSupplierPricing()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[36].Source, _searchAndtakeoffitems[36].CatalogNumber);
     }
 
     [Given(@"the estimator takeoff a length based Trade Service item in Fullscreen Takeoff")]

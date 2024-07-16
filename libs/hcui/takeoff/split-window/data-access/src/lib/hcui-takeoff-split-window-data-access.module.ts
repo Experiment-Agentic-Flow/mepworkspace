@@ -10,7 +10,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { SplitWindowDrawingBroadcastEffects } from './+state/split-window-drawing-broadcast.effects';
 import { featureScopeFactory } from './transloco.scope';
 import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-delete.orchestrator.effects';
+import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-delete.orchestrator.effects';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-link-unlink.orchestrator.effects';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-link-unlink.orchestrator.effects';
 import { SplitWindowTakeOffOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff.orchestrator.effects';
@@ -19,6 +19,7 @@ import { SplitWindowUpdateOrchestratorEffects } from './+state/split-window-orch
 import { SplitWindowDrawingUpdateOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-update.orchestrator.effects';
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
 import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
+import { SplitWindowDrawingDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-delete.orchestrator.effects';
 
 @NgModule({
   imports: [
@@ -37,6 +38,7 @@ import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-
       SplitWindowDrawingUpdateOrchestratorEffects,
       SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
       SplitWindowAuditTrailOrchestratorEffects,
+      SplitWindowDrawingDeleteOrchestratorEffects
     ]),
   ],
   providers: [

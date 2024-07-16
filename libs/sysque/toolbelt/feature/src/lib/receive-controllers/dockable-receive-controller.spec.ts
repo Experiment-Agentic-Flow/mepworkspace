@@ -30,6 +30,12 @@ describe('DockableReceiveController', () => {
     setProcessingNoActiveDocument: jest.fn(),
     setProcessingCableTrayFittings: jest.fn(),
     setProcessingCableTrays: jest.fn(),
+    setProcessingConduitFittings: jest.fn(),
+    setProcessingConduits: jest.fn(),
+    setProcessingFieldFabConduits: jest.fn(),
+    setProcessingExtendTrimError: jest.fn(),
+    setProcessingConduitRunsBendAngleError: jest.fn(),
+    setProcessingConduitRunsAngleError: jest.fn(),
   });
 
   beforeEach(() => {
@@ -100,6 +106,15 @@ describe('DockableReceiveController', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     controller.HandAndMachineBendFamilyInformationResult(response);
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  });
+
+  it('should update the family information response in local storage', () => {
+    const response = {} as FamilyInformationItem;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.KickHandAndMachineBendFamilyInformationResult(response);
 
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
@@ -182,5 +197,41 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(processingService, 'setProcessingCableTrays');
     controller.ProcessingCableTrays(3);
     expect(spy).toHaveBeenCalledWith(3);
+  });
+
+  it('should call setProcessingConduitFittings with the value of ProcessingConduitFittings when it is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingConduitFittings');
+    controller.ProcessingConduitFittings(6);
+    expect(spy).toHaveBeenCalledWith(6);
+  });
+
+  it('should call setProcessingConduits with the value of ProcessingConduits when it is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingConduits');
+    controller.ProcessingConduits(8);
+    expect(spy).toHaveBeenCalledWith(8);
+  });
+
+  it('should call setProcessingFieldFabConduits with the value of ProcessingFieldFabConduits when it is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingFieldFabConduits');
+    controller.ProcessingFieldFabConduits(9);
+    expect(spy).toHaveBeenCalledWith(9);
+  });
+
+  it('should call setProcessingExtendTrimError when ProcessingExtendTrimError is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingExtendTrimError');
+    controller.ProcessingExtendTrimError();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setProcessingConduitRunsBendAngleError when ProcessingConduitRunsBendAngleError is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingConduitRunsBendAngleError');
+    controller.ProcessingConduitRunsBendAngleError();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setProcessingConduitRunsAngleError when ProcessingConduitRunsAngleError is called', () => {
+    const spy = jest.spyOn(processingService, 'setProcessingConduitRunsAngleError');
+    controller.ProcessingConduitRunsAngleError(3, 9);
+    expect(spy).toHaveBeenCalledWith(3, 9);
   });
 });
