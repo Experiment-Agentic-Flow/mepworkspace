@@ -48,10 +48,10 @@ export abstract class DrawingsApi {
   /**
    * Create a hub connection for versioning a drawing
    */
-  abstract createVersionDrawingHubConnection(drawingId: string, userId: string);  
+  abstract createVersionDrawingHubConnection(estimateId: string);  
 
   /**
    * Disconnect from the version drawing hub
    */
-  abstract disconnectVersionDrawingHub(drawingId: string, userId: string);
+  abstract disconnectVersionDrawingHub(estimateId: string);
 }

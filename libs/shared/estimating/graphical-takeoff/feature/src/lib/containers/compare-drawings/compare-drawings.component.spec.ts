@@ -25,6 +25,7 @@ import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-lay
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('CompareDrawingsComponent', () => {
   let component: CompareDrawingsComponent;
@@ -37,6 +38,7 @@ describe('CompareDrawingsComponent', () => {
   let resetMatrixSpy;
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
+  let drawingsApiMock: DrawingsApi;
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
@@ -76,6 +78,12 @@ describe('CompareDrawingsComponent', () => {
 
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
+    drawingsApiMock = MockService(DrawingsApi, {
+      createVersionDrawingHubConnection(estimateId: string) {},
+      disconnectVersionDrawingHub(estimateId: string) {},
+    });
+    spyOn(drawingsApiMock, 'createVersionDrawingHubConnection');
+
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
 
@@ -109,6 +117,7 @@ describe('CompareDrawingsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceMock },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
+        { provide: DrawingsApi, useFactory: () => drawingsApiMock },
       ],
     }).compileComponents();
   });
@@ -116,6 +125,7 @@ describe('CompareDrawingsComponent', () => {
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
     annotationsFacade.isDrawingAlignError$ = of(false);
+    
     fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
@@ -151,6 +161,10 @@ describe('CompareDrawingsComponent', () => {
           hotkey: KEY_BINDING_ACTION.undo,
         },
       ]);
+    });
+
+    it('should connect to the signalR hub', () => {
+      expect(drawingsApiMock.createVersionDrawingHubConnection).toHaveBeenCalledWith('selectedEstimate');
     });
   });
 
@@ -1707,6 +1721,16 @@ describe('CompareDrawingsComponent', () => {
       const subSpy = spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect from the signalR hub', () => {
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      spyOn(drawingsApi, 'disconnectVersionDrawingHub');
+
+      component.estimateId = 'estimate-id';
+
+      component.ngOnDestroy();
+      expect(drawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
     });
   });
 });
