@@ -489,6 +489,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AutocountApi, useValue: autocountApi },
+        { provide: DrawingViewsApi, useValue: drawingViewsApi}
       ],
     }).compileComponents();
   });
@@ -557,7 +558,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('loadViewsForEstimate', () => {
     it('should load the views for the estimate on init', () => {     
       const drawingViewsApi = TestBed.inject(DrawingViewsApi);
-      spyOn(drawingViewsApi, "loadViewsForEstimate");
+      jest.spyOn(drawingViewsApi, "loadViewsForEstimate");
       createComponent();
 
       expect(drawingViewsApi.loadViewsForEstimate).toHaveBeenCalled();
