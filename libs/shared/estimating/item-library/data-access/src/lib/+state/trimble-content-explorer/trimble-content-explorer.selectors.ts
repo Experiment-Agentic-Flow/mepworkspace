@@ -2,14 +2,16 @@ import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY, TrimbleContentExplorerState } from './trimble-content-explorer.reducer';
 
 // Lookup the 'Estimates' feature state managed by NgRx
-const getTrimbleContentExpolorerState = createFeatureSelector<TrimbleContentExplorerState>(
+const getTrimbleContentExplorerState = createFeatureSelector<TrimbleContentExplorerState>(
   TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY
 );
 
 const getExtendedData = createSelector(
-  getTrimbleContentExpolorerState,
+  getTrimbleContentExplorerState,
   (state: TrimbleContentExplorerState) => state.extendedData
 );
+
+export const getListId = createSelector(getTrimbleContentExplorerState, (state) => state.listId);
 
 export const trimbleContentExpolorerQuery = {
   getExtendedData,

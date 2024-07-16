@@ -5,6 +5,7 @@ export const TRIMBLE_CONTENT_EXPLORER_FEATURE_KEY = 'trimbleContentExplorer';
 
 export interface TrimbleContentExplorerState {
   extendedData: any[];
+  listId: string;
 }
 
 export interface TrimbleContentExplorerPartialState {
@@ -13,6 +14,7 @@ export interface TrimbleContentExplorerPartialState {
 
 export const initialTrimbleContentExplorerState: TrimbleContentExplorerState = {
   extendedData: undefined,
+  listId: undefined,
 };
 
 const reducer = createReducer(
@@ -20,7 +22,15 @@ const reducer = createReducer(
   on(TrimbleContentExplorerActions.getExtendedDataSuccess, (state, action) => ({
     ...state,
     extendedData: action.extendedData,
-  }))
+  })),
+  on(TrimbleContentExplorerActions.loadListIdSuccess, (state, action) => ({
+    ...state,
+    listId: action.ListId,
+  })),
+  on(TrimbleContentExplorerActions.getExtendedData, (state) => ({
+    ...state,
+    extendedData: undefined,
+  })),
 );
 
 export function trimbleContentExplorerReducer(state: TrimbleContentExplorerState | undefined, action: Action) {
