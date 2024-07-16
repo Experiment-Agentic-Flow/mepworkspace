@@ -14,7 +14,7 @@ export class AuthGuard {
 
   canActivate(next: ActivatedRouteSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> {
     const token = next.queryParams['accesstoken'];
-    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync('ValidateAccesstoken', [token])).pipe(
+    return from<Promise<boolean>>(this.messageHandler.sendRequestAsync('ValidateAccessToken', [token])).pipe(
       switchMap((response) => {
         if (token && this.checkExpProp(token) && this.checkTokenExpiration(token) && response) {
           localStorage.setItem('token', token);

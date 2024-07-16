@@ -52,7 +52,6 @@ import {
   ApplicationSettingsDataAccessStateService
 } from "./module-services/application-settings-data-access-state.service";
 import { applicationSettingsConfig } from "./module-configs/application-settings.config";
-import { SxmobileProjectsFeatureModule } from "./components/projects/sxmobile-projects-feature.module";
 import {
   LoginOrchestrationEffects
 } from "./+state/login-orchestration/login-orchestration.effects";
@@ -66,6 +65,8 @@ import {
   SharedUserInterfaceMepNavigationBreadcrumbsModule
 } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
+import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
+import { SxmobileProjectsFeatureModule } from "@hcworkspace/sxmobile/projects/feature";
 import { AppEndpointModule } from "./app-endpoint.module";
 
 @NgModule({
@@ -103,11 +104,12 @@ import { AppEndpointModule } from "./app-endpoint.module";
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
-    SxmobileProjectsFeatureModule,
     !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
-    SharedPlatformGainsightUtilModule
+    SharedPlatformGainsightUtilModule,
+    SxmobileProjectsDataAccessModule,
+    SxmobileProjectsFeatureModule,
   ],
   providers: [
     {

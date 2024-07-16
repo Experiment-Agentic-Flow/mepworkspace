@@ -87,12 +87,12 @@ describe('AuthGuard', () => {
     const result = authGuard.canActivate(next as unknown as ActivatedRouteSnapshot);
     if (result instanceof Observable) {
       result.subscribe(res => {
-        expect(spy).toHaveBeenCalledWith('ValidateAccesstoken', [token]);
+        expect(spy).toHaveBeenCalledWith('ValidateAccessToken', [token]);
         expect(res).toBe(true);
         done();
       });
     } else {
-      expect(spy).toHaveBeenCalledWith('ValidateAccesstoken', [token]);
+      expect(spy).toHaveBeenCalledWith('ValidateAccessToken', [token]);
       expect(result).toBe(true);
       done();
     }
@@ -111,10 +111,10 @@ describe('AuthGuard', () => {
     const result = authGuard.canActivate(next as unknown as ActivatedRouteSnapshot);
     if (result instanceof Observable) {
       const finalResult = await firstValueFrom(result);
-      expect(spy).toHaveBeenCalledWith('ValidateAccesstoken', [exceptedToken]);
+      expect(spy).toHaveBeenCalledWith('ValidateAccessToken', [exceptedToken]);
       expect(finalResult).toBe(true);
     } else {
-      expect(spy).toHaveBeenCalledWith('ValidateAccesstoken', [exceptedToken]);
+      expect(spy).toHaveBeenCalledWith('ValidateAccessToken', [exceptedToken]);
       expect(result).toBe(true);
     }
   });

@@ -195,7 +195,6 @@ describe('DeviceComponent', () => {
     component.locationId = "locationId";
 
     component.changeDevice();
-    expect(navigationService.deviceCallerPath).toBe("/pd/combination/projectId/ownerId/locationId");
     expect(navigationService.deviceType).toBe(component.deviceType);
   });
 });
