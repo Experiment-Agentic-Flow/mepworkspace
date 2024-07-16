@@ -15,3 +15,7 @@ export const getDevice = createAction('[Protective Device Get Device]',
 export const getDeviceSuccess = createAction('Protective Device Get Success',
     props<{ getDeviceResponse: DeviceData, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number }>());
 export const getDeviceFailure = createAction('Protective Device Get Device Failure', props<{ error: any }>());
+
+export const getCurrentlySelectedDevice = createAction('[Protective Device Get Currently Selected Device]', props<{ getDeviceRequest: GetDeviceRequest }>());
+export const getCurrentlySelectedDeviceSuccess = createAction('Protective Device Get Currently Selected Device Success', props<{ getDeviceResponse: DeviceData }>());
+export const getCurrentlySelectedDeviceFailure = createAction('Protective Device Get Currently Selected Device Failure', props<{ error: any }>());
