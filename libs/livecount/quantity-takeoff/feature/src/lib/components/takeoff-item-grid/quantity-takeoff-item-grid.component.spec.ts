@@ -28,6 +28,7 @@ import { TakeoffItemGridColumnDefinition } from './configuration/takeoff-item-gr
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
 import CustomStore from 'devextreme/data/custom_store';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('TakeoffItemGridComponent', () => {
   let component: TakeoffItemGridComponent;
@@ -38,6 +39,7 @@ describe('TakeoffItemGridComponent', () => {
   let stateService: StateService;
   let quantityTakeoffService: QuantityTakeoffService;
   let getDataSourceConfigurationSpy;
+  let mepDialogService: MepDialogService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
     getUpdatedItemType$: EMPTY,
@@ -90,6 +92,7 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   beforeEach(async () => {
+    mepDialogService = MockService(MepDialogService);
     await TestBed.configureTestingModule({
       imports: [
         NgSelectModule,
@@ -110,6 +113,7 @@ describe('TakeoffItemGridComponent', () => {
         { provide: QuantityTakeoffFacade, useFactory: () => quantityTakeoffFacadeStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
+        { provide: MepDialogService, useValue: mepDialogService },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],
@@ -626,12 +630,15 @@ describe('TakeoffItemGridComponent', () => {
       component.takeoffItems = dataSource;
       component.gridOptions.columns = [];
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       takeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
       const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       fixture.detectChanges();
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.itemClicked(undefined);
       fixture.detectChanges();
+
+      expect(mepDialogService.customDialog).toHaveBeenCalled();
       expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
     });
   });
