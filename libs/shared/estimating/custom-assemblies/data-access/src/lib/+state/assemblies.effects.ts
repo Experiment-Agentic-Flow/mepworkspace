@@ -282,7 +282,10 @@ export class AssembliesEffects {
 
         const contentItemResponse = this.customAssembliesService.getContentListItemsDetails(contentListManagerItemsIds).pipe(
           map((contentItems) => {
-            if (contentItems.length === 0) { return []; }
+            if (contentItems.length === 0)
+            { 
+              return []; 
+            }
             const modifiedItems = contentListManagerItems.map((item) => {
               const matchingContentItem = contentItems.find((contentItem) => contentItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
