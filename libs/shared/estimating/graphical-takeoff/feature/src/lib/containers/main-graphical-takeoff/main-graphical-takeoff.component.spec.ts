@@ -115,7 +115,8 @@ import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -306,6 +307,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         order: 3,
         isDigitalDrawing: true,
       },
+      {
+        id: 'mockDrawingId5',
+        name: 'MockSVGDrawing5',
+        order: 5,
+        isDigitalDrawing: true,
+      },
     ] as Drawing[])),
       (drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY);
     drawingsFacade.selectedDrawing$ = new BehaviorSubject(drawing);
@@ -339,6 +346,13 @@ describe('MainGraphicalTakeoffComponent', () => {
         isDisabled: false,
       }),
     });
+
+    const drawingViewsApi = MockService(DrawingViewsApi, {
+      allViews$: of([]),
+      loaded$: EMPTY,
+      loadViewsForEstimate: () => {},
+    });
+
     spyOnAllFunctions(annotationFiltersService);
     (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.callFake((groups) => [...groups]);
 
@@ -432,6 +446,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        { provide: DrawingViewsApi, useValue: drawingViewsApi },
       ],
     }).compileComponents();
 
@@ -498,6 +513,16 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(canvasManager.cancelRun).toHaveBeenCalled();
       expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleManageSymbolPoints, false);
       expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loadViewsForEstimate', () => {
+    it('should load the views for the estimate on init', () => {     
+      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+      spyOn(drawingViewsApi, "loadViewsForEstimate");
+      createComponent();
+
+      expect(drawingViewsApi.loadViewsForEstimate).toHaveBeenCalled();
     });
   });
 
@@ -1049,11 +1074,16 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('canRotate$', () => {
-    it('should only be true when there are no annotations and a drawing is selected and not resulted from compare', async () => {
+    it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
       annotationsFacade.annotationGroups$ = annotationGroups$;
+
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
       drawingsFacade.selectedDrawing$ = selectedDrawing$;
+
+      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+      const allViews$ = new BehaviorSubject<View[]>([]);
+      drawingViewsApi.allViews$ = allViews$;
 
       createComponent();
       expect(await firstValueFrom(component.canRotate$)).toBeTrue();
@@ -1068,6 +1098,22 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       annotationGroups$.next([]);
       selectedDrawing$.next(null);
+      expect(await firstValueFrom(component.canRotate$)).toBeFalse();
+
+      annotationGroups$.next([]);
+      selectedDrawing$.next({ id: 'drawingId' } as Drawing);
+      allViews$.next([
+        {
+          id: 'mockViewId1',
+          name: 'MockView1',
+          drawingId: 'drawingId',
+        },
+        {
+          id: 'mockViewId2',
+          name: 'MockView2',
+          drawingId: 'drawingId',
+        },
+      ] as View[]);
       expect(await firstValueFrom(component.canRotate$)).toBeFalse();
     });
   });
@@ -3780,8 +3826,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as Drawing;
 
       const drawing2 = {
-          id: 'def',
-          scaleId: '456',
+        id: 'def',
+        scaleId: '456',
       } as Drawing;
 
       const drawing3 = {
@@ -3800,7 +3846,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         realignMode: true,
       };
 
-      component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3]
+      component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3];
       component.realignDrawings(overlay);
 
       expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
