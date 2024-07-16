@@ -1,15 +1,15 @@
 import { Injectable, inject } from '@angular/core';
-import { createEffect, Actions, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 
-import * as CableActions from './cable.actions';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import * as CableActions from './cable.actions';
 
-import { CableService } from '../services/cable.services';
-import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CsCalculationRequest, CiCalculationRequest, Cpc } from './cable.models';
-import { ApplyResponse, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
-import { CableFacade } from './cable.facade';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { ApplyResponse, ProjectSettingsRegulatoryAuthority, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
+import { CableService } from '../services/cable.services';
+import { CableFacade } from './cable.facade';
+import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';
 
 @Injectable()
 export class CableEffects {
@@ -154,7 +154,7 @@ this.actions$.pipe(
 
       // console.log("depthOfLay: " +  cable?.inGroundProperties?.depthOfLay!);
       // //TODO add real RegulatoryAuthority
-      // console.log("regulatoryAuthority: " + RegulatoryAuthority.UKAMD2);
+      // console.log("regulatoryAuthority: " + ProjectSettingsRegulatoryAuthority);
       // console.log("cableTypeId: " +  cable?.cableType?.id!);
       // console.log("installationMethodId: " +  cable?.installationMethod?.id!);
       // console.log("cablePhase: " +  cable?.phase!);
@@ -164,7 +164,7 @@ this.actions$.pipe(
       cdCalculationRequest = {
         depthOfLay: cable?.inGroundProperties?.depthOfLay!,
         //TODO add real RegulatoryAuthority
-        regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+        regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
         connectionType: cable?.connectionType!,
@@ -210,7 +210,7 @@ this.actions$.pipe(
 
       // console.log("soilThermalResistivity: " +  cable?.inGroundProperties?.soilThermalResistivity!);
       // //TODO add real RegulatoryAuthority
-      // console.log("regulatoryAuthority: " + RegulatoryAuthority.UKAMD2);
+      // console.log("regulatoryAuthority: " + ProjectSettingsRegulatoryAuthority);
       // console.log("cableTypeId: " +  cable?.cableType?.id!);
       // console.log("installationMethodId: " +  cable?.installationMethod?.id!);
       // console.log("cablePhase: " +  cable?.phase!);
@@ -220,7 +220,7 @@ this.actions$.pipe(
       csCalculationRequest = {
         thermalResistivity: cable?.inGroundProperties?.soilThermalResistivity!,
         //TODO add real RegulatoryAuthority
-        regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+        regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
         connectionType: cable?.connectionType!,
@@ -325,7 +325,7 @@ getCalculatedCa$ = createEffect(() =>
         request =
         {
           //TODO add real RegulatoryAuthority
-          regulatoryAuthority: RegulatoryAuthority.UKAMD2,
+          regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
           cableTypeId: cable?.cableType?.id as number,
           connectionType: cable?.connectionType,
           installationMethodId: cable?.installationMethod?.id,

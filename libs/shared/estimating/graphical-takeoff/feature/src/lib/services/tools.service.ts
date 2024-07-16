@@ -1,44 +1,39 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Annotation, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { takeWhile } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ToolsProvider } from './tools.provider';
-import { combineLatest } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ToolsService implements OnDestroy {
+export class ToolsService {
   private enableAutoCountTool = false;
   private enableAreaTool = false;
   private enableAddImageTool = false;
   private enableDebugTool = false;
   private enableAddersAndElevations = false;
-  alive = true;
 
-  constructor(private toolsProvider: ToolsProvider, stateService: StateService) {
-    stateService.enableAutoCountTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAutoCountTool) => {
+  constructor(
+    private toolsProvider: ToolsProvider,
+    stateService: StateService
+  ) {
+    stateService.enableAutoCountTool$.pipe(takeUntilDestroyed()).subscribe((enableAutoCountTool) => {
       this.enableAutoCountTool = enableAutoCountTool;
     });
-    stateService.enableAreaTool$.pipe(takeWhile(() => this.alive)).subscribe((enableAreaTool) => {
+    stateService.enableAreaTool$.pipe(takeUntilDestroyed()).subscribe((enableAreaTool) => {
       this.enableAreaTool = enableAreaTool;
     });
-    combineLatest([stateService.enableAddImageTool$, stateService.enableTrimbleConnectProjects$])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([enableAddImageTool, enableTrimbleConnectProjects]) => {
-        this.enableAddImageTool = enableAddImageTool && enableTrimbleConnectProjects;
-      });
-    stateService.enableDebugTool$.pipe(takeWhile(() => this.alive)).subscribe((enableDebugTool) => {
+    stateService.enableTrimbleConnectProjects$.pipe(takeUntilDestroyed()).subscribe((enableTrimbleConnectProjects) => {
+      this.enableAddImageTool = enableTrimbleConnectProjects;
+    });
+    stateService.enableDebugTool$.pipe(takeUntilDestroyed()).subscribe((enableDebugTool) => {
       this.enableDebugTool = enableDebugTool;
     });
-    stateService.enableAddersElevation$.pipe(takeWhile(() => this.alive)).subscribe((enableAddersElevation) => {
+    stateService.enableAddersElevation$.pipe(takeUntilDestroyed()).subscribe((enableAddersElevation) => {
       this.enableAddersAndElevations = enableAddersElevation;
     });
-  }
-
-  ngOnDestroy() {
-    this.alive = false;
   }
 
   getNavigationTools() {

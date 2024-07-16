@@ -48,7 +48,7 @@ describe('CreateServiceTypeComponent', () => {
   );
   it('should call applyChanges', () => {
     // Arrange
-    jest.spyOn(component, 'ValidateServiceTypeName').mockReturnValue(true);
+    jest.spyOn(component, 'validateServiceTypeName').mockReturnValue(true);
     component.currentServiceType = 'ServiceType';
     // Act
     component.applyChanges();
@@ -57,7 +57,7 @@ describe('CreateServiceTypeComponent', () => {
     expect(component.config.serviceTypeName).toBe('ServiceType');
   });
 
-  it('should call ValidateServiceTypeName with empty current service type', () => {
+  it('should call validateServiceTypeName with empty current service type', () => {
     // Arrange
     component.currentServiceType = '';
 
@@ -65,12 +65,12 @@ describe('CreateServiceTypeComponent', () => {
     component.applyChanges();
 
     // Assert
-    expect(component.ValidateServiceTypeName()).toBe(false);
+    expect(component.validateServiceTypeName()).toBe(false);
     expect(component.warningMessage).toBe('Service type name cannot be empty.');
 
   });
 
-  it('should call ValidateServiceTypeName with invalid current service type', () => {
+  it('should call validateServiceTypeName with invalid current service type', () => {
     // Arrange
     component.currentServiceType = '123';
 
@@ -78,12 +78,12 @@ describe('CreateServiceTypeComponent', () => {
     component.applyChanges();
 
     // Assert
-    expect(component.ValidateServiceTypeName()).toBe(false);
+    expect(component.validateServiceTypeName()).toBe(false);
     expect(component.warningMessage).toBe('Name must start with alphabet.');
 
   });
 
-  it('should call ValidateServiceTypeName with existing service type', () => {
+  it('should call validateServiceTypeName with existing service type', () => {
     // Arrange
     component.currentServiceType = 'ServiceType';
 
@@ -91,7 +91,7 @@ describe('CreateServiceTypeComponent', () => {
     component.applyChanges();
 
     // Assert
-    expect(component.ValidateServiceTypeName()).toBe(false);
+    expect(component.validateServiceTypeName()).toBe(false);
     expect(component.warningMessage).toBe('Service type name already exists.');
 
   });

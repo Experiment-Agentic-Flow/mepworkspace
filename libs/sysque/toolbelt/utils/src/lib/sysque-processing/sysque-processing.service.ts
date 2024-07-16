@@ -15,12 +15,24 @@ export class ProcessingService {
   private processingNoActiveDocumentSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private processingCableTrayFittingsSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private processingCableTraysSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private processingConduitFittingsSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private processingConduitsSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private processingFieldFabConduitsSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private processingExtendTrimErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private processingConduitRunsBendAngleErrorSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private processingConduitRunsAngleErrorSubject: BehaviorSubject<number[]> = new BehaviorSubject<number[]>([0, 0]);
 
   public initializeProcessing$: Observable<boolean> = this.initializeProcessingSubject.asObservable();
   public processingWorksharingNoAccess$: Observable<boolean> = this.processingWorksharingNoAccessSubject.asObservable();
   public processingNoActiveDocument$: Observable<boolean> = this.processingNoActiveDocumentSubject.asObservable();
   public processingCableTrayFittings$: Observable<number> = this.processingCableTrayFittingsSubject.asObservable();
   public processingCableTrays$: Observable<number> = this.processingCableTraysSubject.asObservable();
+  public processingConduitFittings$: Observable<number> = this.processingConduitFittingsSubject.asObservable();
+  public processingConduits$: Observable<number> = this.processingConduitsSubject.asObservable();
+  public processingFieldFabConduits$: Observable<number> = this.processingFieldFabConduitsSubject.asObservable();
+  public processingExtendTrimError$: Observable<boolean> = this.processingExtendTrimErrorSubject.asObservable();
+  public processingConduitRunsBendAngleError$: Observable<boolean> = this.processingConduitRunsBendAngleErrorSubject.asObservable();
+  public processingConduitRunsAngleError$: Observable<number[]> = this.processingConduitRunsAngleErrorSubject.asObservable();
 
   public setInitializeProcessing(value: boolean): void {
     this.initializeProcessingSubject.next(value);    
@@ -60,5 +72,53 @@ export class ProcessingService {
 
   public getProcessingCableTrays(): number {
     return this.processingCableTraysSubject.getValue();
+  }
+
+  public setProcessingConduitFittings(value: number): void {
+    this.processingConduitFittingsSubject.next(value);    
+  }
+
+  public getProcessingConduitFittings(): number {
+    return this.processingConduitFittingsSubject.getValue();
+  }
+
+  public setProcessingConduits(value: number): void {
+    this.processingConduitsSubject.next(value);    
+  }
+
+  public getProcessingConduits(): number {
+    return this.processingConduitsSubject.getValue();
+  }
+  
+  public setProcessingFieldFabConduits(value: number): void {
+    this.processingFieldFabConduitsSubject.next(value);    
+  }
+
+  public getProcessingFieldFabConduits(): number {
+    return this.processingFieldFabConduitsSubject.getValue();
+  }
+
+  public setProcessingExtendTrimError(value: boolean): void {
+    this.processingExtendTrimErrorSubject.next(value);    
+  }
+
+  public getProcessingExtendTrimError(): boolean {
+    return this.processingExtendTrimErrorSubject.getValue();
+  }
+
+  public setProcessingConduitRunsBendAngleError(value: boolean): void {
+    this.processingConduitRunsBendAngleErrorSubject.next(value);    
+  }
+
+  public getProcessingConduitRunsBendAngleError(): boolean {
+    return this.processingConduitRunsBendAngleErrorSubject.getValue();
+  }
+
+  public setProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
+    this.processingConduitRunsAngleErrorSubject.next([maxAngle, bendAngle]);    
+  }
+
+  public getProcessingConduitRunsAngleError(): number[] {
+    return this.processingConduitRunsAngleErrorSubject.getValue();
   }
 }
