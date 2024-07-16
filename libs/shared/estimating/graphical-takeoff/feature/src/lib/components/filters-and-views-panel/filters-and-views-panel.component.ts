@@ -12,9 +12,4 @@ export class FiltersAndViewsPanelComponent {
   @Input() showViews = false;
   @Input() showDrawings = false;
 
-  @Output() pinnedViewSelected: EventEmitter<any> = new EventEmitter<{ id: string }>();
-
-  onPinnedViewSelected(id) {
-    this.pinnedViewSelected.emit(id);
-  }
 }
