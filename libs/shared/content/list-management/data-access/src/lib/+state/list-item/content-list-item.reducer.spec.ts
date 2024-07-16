@@ -1,13 +1,12 @@
 import * as ContentListItemActions from './content-list-item.actions';
-import { ContentListItemState } from './content-list-item.reducer';
-import { contentListItemReducer } from './content-list-item.reducer';
+import { contentListItemReducer, ContentListItemState } from './content-list-item.reducer';
 
 describe('ContentListItem Reducer', () => {
   let initialState: ContentListItemState;
 
   beforeEach(() => {
     initialState = {
-      isAddItemSpinnerVisible: false,
+      isAddItemSpinnerVisible: false
     };
   });
   describe('itemSelectedToAdd', () => {

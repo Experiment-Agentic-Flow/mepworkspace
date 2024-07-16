@@ -7,7 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
-import { DeviceDataId, DeviceUseCase, FilterOption, FilterOptions, NavigationServiceAction, ProtectiveDevice, Regulation } from '../../../../../../common/data-access/src/lib/common.models';
+import { DeviceUseCase, FilterOption, FilterOptions, NavigationServiceAction, ProjectSettingsRegulation } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
@@ -88,7 +88,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     let getFilteredRequest = {
-      regulation: Regulation.UkAmendment2,
+      regulation: ProjectSettingsRegulation,
       pageIndex: 0,
       pageSize: 100,
       useCase: this.getUseCase()
@@ -176,7 +176,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       this.selectedProtectionOpts = [];
 
       let getFilteredRequest = {
-        regulation: Regulation.UkAmendment2,
+        regulation: ProjectSettingsRegulation,
         pageIndex: 0,
         pageSize: 100,
         useCase: this.getUseCase()
@@ -262,7 +262,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.action = PdSelectorAction.ShowMore;
 
     let getFilteredRequest = {
-      regulation: Regulation.UkAmendment2,
+      regulation: ProjectSettingsRegulation,
       pageIndex: this.lastAddedPage! + 1,
       pageSize: 100,
       categories: this.selectedCategoryOpts,
@@ -313,7 +313,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     }
 
     let getFilteredRequest = {
-      regulation: Regulation.UkAmendment2,
+      regulation: ProjectSettingsRegulation,
       pageIndex: this.lastAddedPage,
       pageSize: 100,
       categories: this.selectedCategoryOpts,
