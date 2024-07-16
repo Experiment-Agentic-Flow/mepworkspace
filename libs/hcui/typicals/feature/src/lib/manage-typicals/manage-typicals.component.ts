@@ -11,7 +11,7 @@ import {
   Output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -21,7 +21,6 @@ import { Observable, Subject, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 
 @Component({
@@ -70,8 +69,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   constructor(
     private router: Router,
     private typicalsFacade: TypicalsFacade,
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[],
-    private toastService: MepToastService
+    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {}
 
   ngOnInit(): void {

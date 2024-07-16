@@ -3,24 +3,22 @@ import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
   let fixture: ComponentFixture<ManageTypicalsComponent>;
-  let typicalCreateSuccess = new Subject<any>();
 
   beforeEach(async () => {
     const router: Router = {
       navigate: () => { },
     } as any;
 
-    const typicalsFacadeStub = <any>{
-      typicalCreateSuccess$: typicalCreateSuccess.asObservable(),
+    const typicalsFacadeStub = {
+      typicalCreateSuccess$: of(false),
       createTypical() {},
     };
-
 
     await TestBed.configureTestingModule({
       imports: [
@@ -38,7 +36,7 @@ describe('ManageTypicalsComponent', () => {
         { provide: Router, useFactory: () => router },
         {
           provide: TypicalsFacade,
-          useFactory: () => typicalsFacadeStub,
+          useFactory: () => typicalsFacadeStub
         },
       ]
     })
@@ -109,16 +107,12 @@ describe('ManageTypicalsComponent', () => {
 
     it('should call closePopUp when typicalCreateSuccess true', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      typicalsFacade.typicalCreateSuccess$ = <any> of(true);
+      const closePopUpSpy = spyOn(component, 'closePopUp');
 
-      typicalCreateSuccess.next({ response: true });
-      const emits = [];
-      typicalsFacade.typicalCreateSuccess$.subscribe((e)=> emits.push(e));
-
-      const closePopupSpy = spyOn(component, 'closePopUp').and.callThrough();
       component.createTypicals();
 
-      expect(emits[0]).toBeTruthy();
-      expect(component.closePopUp).toHaveBeenCalled();
+      expect(closePopUpSpy).toHaveBeenCalled();
     });
   });
 });
