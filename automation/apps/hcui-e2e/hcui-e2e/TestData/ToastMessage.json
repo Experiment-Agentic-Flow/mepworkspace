@@ -50,5 +50,10 @@
   //Green Toast Message after successfully editing an item
   {
     "Message": "Item was successfully saved"
+  },
+  //Green Toast Message after Prices have been updated
+  {
+    "Message": "Prices have been updated"
   }
+
 ]

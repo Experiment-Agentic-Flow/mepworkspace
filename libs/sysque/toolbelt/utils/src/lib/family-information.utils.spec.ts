@@ -20,9 +20,11 @@ import {
   applyChangesForLineGraphics,
   applyCreateServiceTypeChanges,
   applyDeleteServiceTypeChanges,
+  convertKickHandAndMachineBendStringToSysqueSizeRangeVM,
+  convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
 } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, KickHandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
 import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
 import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
 
@@ -228,6 +230,25 @@ describe('Family Information Utils', () => {
 
     // Act & Assert
     expect(convertSysqueSizeRangeVMToHandAndMachineBendString(input, 'stub machine bend')).toEqual(expectedOutput);
+  });
+
+  it('should convert a KickHandAndMachineBendSizeRangeVM to SysqueSizeRangeVM array for stub', () => {
+    const input = new KickHandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '5,5*');
+    const expectedOutput: SysqueSizeRangeItemsVM[] = [
+      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 },
+      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 }
+    ];
+
+    expect(convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input)).toEqual(expectedOutput);
+  });
+
+  it('should convert a SysqueSizeRangeVM array to a KickHandAndMachineBendSizeRangeVM for stub', () => {
+    const input: SysqueSizeRangeItemsVM[] = [
+      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 },
+      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 }
+    ];
+    const expectedOutput = new KickHandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '5,5*');
+    expect(convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(input)).toEqual(expectedOutput);
   });
 
   it('should return junctionBox connectors', () => {

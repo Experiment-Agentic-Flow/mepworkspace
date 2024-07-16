@@ -93,11 +93,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public isProcessingInProgress = false;
   public isProcessingNoAccess = false;
-  public processingNoAccessTitle = '';
-  public processingNoAccessBody = '';
   public isProcessingNoActiveDocument = false;
-  public processingNoActiveDocumentTitle = '';
-  public processingNoActiveDocumentBody = '';
+  public isProcessingExtendTrimError = false;
+  public isProcessingConduitRunsBendAngleError = false;
+  public isProcessingConduitRunsAngleError = false;
+  public maxAngle = 0;
+  public bendAngle = 0;
 
   //#endregion
 
@@ -146,7 +147,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public shouldDisplayPopup(): boolean {
     return (
       this.isProcessingNoAccess || this.isProcessingNoActiveDocument ||
-      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound
+      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound || this.isProcessingExtendTrimError ||
+      this.isProcessingConduitRunsBendAngleError || this.isProcessingConduitRunsAngleError
     );
   }
 
@@ -162,6 +164,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
     } 
     if (this.isDuplicateTypeNotFound) {
       return 'NoDuplicateType';
+    }
+    if (this.isProcessingExtendTrimError) {
+      return 'ProcessingExtendTrimError';
+    }
+    if (this.isProcessingConduitRunsBendAngleError) {
+      return 'ProcessingConduitRunsBendAngleError';
+    }
+    if (this.isProcessingConduitRunsAngleError) {
+      return 'ProcessingConduitRunsAngleError';
     }
   }
 
@@ -363,6 +374,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case 'ProcessingNoActiveDocument':
         this.processingService.setProcessingNoActiveDocument(false);
         break;
+      case 'ProcessingExtendTrimError':
+        this.processingService.setProcessingExtendTrimError(false);
+        break;
+      case 'ProcessingConduitRunsBendAngleError':
+        this.processingService.setProcessingConduitRunsBendAngleError(false);
+        break;
+      case 'ProcessingConduitRunsAngleError':
+        this.processingService.setProcessingConduitRunsAngleError(0, 0);
+        break;
     }
   }
 
@@ -499,6 +519,27 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoActiveDocument'));
 
+    this.processingService.processingExtendTrimError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ExtendTrimError'));
+
+    this.processingService.processingConduitRunsBendAngleError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitRunsBendAngleError'));
+
+    this.processingService.processingConduitRunsAngleError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe(([maxAngle, bendAngle]) => {
+        this.maxAngle = maxAngle;
+        this.bendAngle = bendAngle;
+        if(maxAngle !== 0 && bendAngle !== 0){
+          this.setPopupDialogTitleAndBody(true, 'ConduitRunsAngleError')
+        } else {
+          this.setPopupDialogTitleAndBody(false, 'ConduitRunsAngleError')
+        }
+       
+      });
+
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
       if (value) {
@@ -508,7 +549,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
-
       this.cd.detectChanges();
     });
 
@@ -521,7 +561,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
-
       this.cd.detectChanges();
     });
 
@@ -534,7 +573,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
-
       this.cd.detectChanges();
     });
 
@@ -547,14 +585,49 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
+      this.cd.detectChanges();
+    });
 
+    this.processingService.processingConduitFittings$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingConduitFittings;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+    });
+
+    this.processingService.processingConduits$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingConduits;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+    });
+
+    this.processingService.processingFieldFabConduits$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingFieldFabConduits;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
       this.cd.detectChanges();
     });
   }
 
   private setPopupDialogTitleAndBody(
     value: boolean,
-    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary'
+    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'ExtendTrimError' | 'ConduitRunsBendAngleError' | 'ConduitRunsAngleError'
   ): void {
     let titleKey = '';
     let bodyKey = '';
@@ -581,12 +654,32 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'WorksharingSyncNecessaryBody';
           this.isWorksharingSyncNecessary = true;
           break;
+        case 'ExtendTrimError':
+          titleKey = 'ProcessingExtendTrimErrorTitle';
+          bodyKey = 'ProcessingExtendTrimErrorBody';
+          this.isProcessingExtendTrimError = true;
+          break;
+        case 'ConduitRunsBendAngleError':
+          titleKey = 'ProcessingConduitRunsBendAngleErrorTitle';
+          bodyKey = 'ProcessingConduitRunsBendAngleErrorBody';
+          this.isProcessingConduitRunsBendAngleError = true;
+          break;
+        case 'ConduitRunsAngleError':
+          this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
+          this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle + 
+            GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+          this.cd.detectChanges();
+          this.isProcessingConduitRunsAngleError = true;
+          return;
       }
     } else {
       this.isProcessingNoAccess = false;
       this.isProcessingNoActiveDocument = false;
       this.isDuplicateTypeNotFound = false;
       this.isWorksharingSyncNecessary = false;
+      this.isProcessingExtendTrimError = false;
+      this.isProcessingConduitRunsBendAngleError = false;
+      this.isProcessingConduitRunsAngleError = false;
     }
 
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';

@@ -38,39 +38,39 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public alertType = AlertType.Warning;
   public warningMessage = '';
-  public title: string = '';
-  public image: string = '';
+  public title = '';
+  public image = '';
   public propertiesListItems: PropertiesListItemsVM[] = [];
-  public isLengthVisible: boolean = false;
-  public lengthSpinButtons: boolean = true;
+  public isLengthVisible = false;
+  public lengthSpinButtons = true;
   public lengthItems: SysqueNumberBoxVM[] = [];
   public isServiceTypeVisible: boolean = true;
-  public serviceTypeName: string = '';
+  public serviceTypeName = '';
   public serviceTypeData: string[] = [];
-  public serviceTypePlaceholder: string = 'Service Type';
-  public angleSpinButtons: boolean = true;
-  public isAngleVisible: boolean = false;
+  public serviceTypePlaceholder = 'Service Type';
+  public angleSpinButtons = true;
+  public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
-  public isPanelCircuitVisible: boolean = false;
+  public isPanelCircuitVisible = false;
   public panelCircuitButtonInfo: SysqueSwitchButtonVM;
-  public areConnectorsVisible: boolean = false;
+  public areConnectorsVisible = false;
   public connectorsTitle: string;
   public connectorsItems: SysqueDropdownConnectorsVM[] = [];
-  public fileName: string = '';
-  public isSupportDisciplineVisible: boolean = false;
+  public fileName = '';
+  public isSupportDisciplineVisible = false;
   public supportDisciplineLabel: string;
   public supportDiscipline: string;
-  public instanceDescriptionLabel: string = '';
-  public instanceDescription: string = '';
-  public typeDescriptionLabel: string = '';
-  public typeDescription: string = '';
+  public instanceDescriptionLabel = '';
+  public instanceDescription = '';
+  public typeDescriptionLabel = '';
+  public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
-  public isHangerVisible: boolean = true;
+  public isHangerVisible = true;
   public hangerButtonInfo: SysqueSwitchButtonVM;
-  public isFieldFabConduitVisible: boolean = true;
+  public isFieldFabConduitVisible = true;
   public fieldFabConduitButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
-  public diagram: string = '';
+  public diagram = '';
   public selectedPathSubscription: Subscription;
   public openPdfSubscription: Subscription;
   public item: IFamilyInformationItem;
@@ -164,7 +164,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       },
     ];
 
-    if (this.isElectricalTypeItems()) {
+    if (this.isElectricalTypeItems) {
       this.propertiesListItems.push({
         label: GlobalConstants.MATERIAL_LABEL,
         value: this.item.material,
@@ -188,14 +188,14 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   private lengthInit(): void {
-    this.isLengthVisible = this.isElectricalTypeItems();
+    this.isLengthVisible = this.isElectricalTypeItems;
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric()
+        value: this.isMetric
           ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length))
           : Number(this.item.length),
-        isMetric: this.isMetric(),
+        isMetric: this.isMetric,
         height: '30',
         width: '124',
       },
@@ -204,7 +204,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
-    this.isServiceTypeVisible = this.isElectricalTypeItems();
+    this.isServiceTypeVisible = this.isElectricalTypeItems;
     this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
@@ -212,18 +212,18 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   private angleInit(): void {
     this.isAngleVisible =
-      (this.isAddDefaultItem() &&
+      (this.isAddDefaultItem &&
         !(
           this.item.fittingType.includes(GlobalConstants.UNION) ||
           this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
           this.item.fittingType.includes(GlobalConstants.NORMAL) ||
           (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')
         )) ||
-      this.isElectricalTypeItems();
+      this.isElectricalTypeItems;
     this.angleItems = [
       {
         label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
-        value: this.isAddDefaultItem() === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
+        value: this.isAddDefaultItem === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
         height: '30',
         width: '124',
@@ -286,7 +286,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   private panelCircuitInit(): void {
     this.isPanelCircuitVisible =
-      this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.panelCircuitChecked);
+      this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.panelCircuitChecked);
     this.panelCircuitButtonInfo = {
       title: GlobalConstants.PANEL_CIRCUIT_LABEL,
       enabled: this.item.panelCircuitChecked,
@@ -340,7 +340,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = this.isMetric()
+    this.item.length = this.isMetric
       ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString()
       : $event.value;
   }
@@ -481,15 +481,15 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   //#endregion
 
-  private isElectricalTypeItems(): boolean {
+  private get isElectricalTypeItems(): boolean {
     return this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
   }
 
-  private isAddDefaultItem(): boolean {
+  private get isAddDefaultItem(): boolean {
     return this.item.itemType === GlobalConstants.ADD_DEFAULT_ITEM;
   }
 
-  private isMetric(): boolean {
+  private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
@@ -498,7 +498,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;
     item.partType = data.PartType;
-    if (this.isAddDefaultItem()) {
+    if (this.isAddDefaultItem) {
       item.fittingType = data.FittingType;
       item.isEquipment = data.IsEquipment;
     }
