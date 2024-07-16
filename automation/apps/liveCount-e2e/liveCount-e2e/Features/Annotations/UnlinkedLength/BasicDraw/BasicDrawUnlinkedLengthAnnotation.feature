@@ -8,8 +8,7 @@ Scenario: Draw a 3 segment unlinked length annotation using default layer and st
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment unlinked length annotation on default layer with default style 
   And the estimator selects the annotation
-  Then the estimator validates the unlinked three segment length Annotation Properties Side Panel for <unitOfMeasure> 
-
+  Then the estimator validates the unlinked three segment length Annotation Properties Side Panel
       Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Metric (centimeters, meters) |
@@ -21,8 +20,7 @@ Scenario: Draw a 3 segment unlinked length annotation using custom layer and sty
   And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws a three segment unlinked length annotation on custom layer with custom style 
   And the estimator selects the annotation
-  Then the estimator validates the unlinked three segment length Annotation Properties Side Panel for <unitOfMeasure> 
-  And the estimator deletes the custom style 
+  Then the estimator validates the unlinked three segment length Annotation Properties Side Panel
 
       Examples: 
     | regionIndustry | unitOfMeasure                | 

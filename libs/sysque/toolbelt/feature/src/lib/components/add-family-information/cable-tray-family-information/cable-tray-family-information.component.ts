@@ -41,18 +41,18 @@ export class CableTrayFamilyInformation implements OnInit {
 
   public alertType = AlertType.Warning;
   public warningMessage = '';
-  public title: string = '';
-  public image: string = '';
+  public title = '';
+  public image = '';
   public propertiesListItems: PropertiesListItemsVM[] = [];
-  public isLengthVisible: boolean = false;
-  public lengthSpinButtons: boolean = true;
+  public isLengthVisible = false;
+  public lengthSpinButtons = true;
   public lengthItems: SysqueNumberBoxVM[] = [];
-  public isServiceTypeVisible: boolean = true;
-  public serviceTypeName: string = '';
+  public isServiceTypeVisible = true;
+  public serviceTypeName = '';
   public serviceTypeData: string[] = [];
-  public serviceTypePlaceholder: string = 'Service Type';
-  public angleSpinButtons: boolean = true;
-  public isAngleVisible: boolean = false;
+  public serviceTypePlaceholder = 'Service Type';
+  public angleSpinButtons = true;
+  public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
   public areConnectorsVisible: boolean = false;
   public connectorsTitle: string;
@@ -60,14 +60,14 @@ export class CableTrayFamilyInformation implements OnInit {
   public isSupportDisciplineVisible: boolean = false;
   public supportDisciplineLabel: string;
   public supportDiscipline: string;
-  public instanceDescriptionLabel: string = '';
-  public instanceDescription: string = '';
-  public typeDescriptionLabel: string = '';
-  public typeDescription: string = '';
+  public instanceDescriptionLabel = '';
+  public instanceDescription = '';
+  public typeDescriptionLabel = '';
+  public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
-  public isHangerVisible: boolean = true;
+  public isHangerVisible = true;
   public hangerButtonInfo: SysqueSwitchButtonVM;
-  public isWallTypeVisible: boolean = false;
+  public isWallTypeVisible = false;
   public wallTypeButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
   public item: IFamilyInformationItem;
@@ -160,12 +160,12 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   private lengthInit(): void {
-    this.isLengthVisible = this.isElectricalTypeItems();
+    this.isLengthVisible = this.isElectricalTypeItems;
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric() ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)) : Number(this.item.length),
-        isMetric: this.isMetric(),
+        value: this.isMetric ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length)) : Number(this.item.length),
+        isMetric: this.isMetric,
         height: '30',
         width: '124',
       },
@@ -174,7 +174,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
-    this.isServiceTypeVisible = this.isElectricalTypeItems();
+    this.isServiceTypeVisible = this.isElectricalTypeItems;
     this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
@@ -182,7 +182,7 @@ export class CableTrayFamilyInformation implements OnInit {
 
   private angleInit(): void {
     this.isAngleVisible =
-      this.isAddDefaultItem() &&
+      this.isAddDefaultItem &&
       !(
         this.item.fittingType.includes(GlobalConstants.UNION) ||
         this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
@@ -249,7 +249,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   private wallTypeInit(): void {
-    this.isWallTypeVisible = this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.isWall);
+    this.isWallTypeVisible = this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.isWall);
     this.wallTypeButtonInfo = {
       title: GlobalConstants.WALL_TYPE_LABEL,
       enabled: this.item.isWall,
@@ -313,7 +313,7 @@ export class CableTrayFamilyInformation implements OnInit {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = this.isMetric() ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
+    this.item.length = this.isMetric ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString() : $event.value;
   }
 
   public onServiceTypeValueChanges($event: string): void {
@@ -453,15 +453,15 @@ export class CableTrayFamilyInformation implements OnInit {
 
   //#endregion
 
-  private isElectricalTypeItems(): boolean {
+  private get isElectricalTypeItems(): boolean {
     return this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
   }
 
-  private isAddDefaultItem(): boolean {
+  private get isAddDefaultItem(): boolean {
     return this.item.itemType === GlobalConstants.ADD_DEFAULT_ITEM;
   }
 
-  private isMetric(): boolean {
+  private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
@@ -470,7 +470,7 @@ export class CableTrayFamilyInformation implements OnInit {
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;
     item.partType = data.PartType;
-    if (this.isAddDefaultItem()) {
+    if (this.isAddDefaultItem) {
       item.fittingType = data.FittingType;
     }
     item.angle = data.Angle ?? item.angle;

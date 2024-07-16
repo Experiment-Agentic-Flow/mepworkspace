@@ -6,7 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { NewVersionDrawingsGridExtensionMethods } from './configuration/new-version-drawings-grid-extension-methods';
 import { ExtendedDrawing } from '../../models/extended-drawing';
-import { CellHoverChangedEvent, FocusedRowChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-new-version-drawings-grid',
@@ -51,7 +51,7 @@ export class NewVersionDrawingsGridComponent implements OnInit, OnChanges {
         this.focusedRow.showLinkButton = allowLinking;
       if (this.hoveredRow)
         this.hoveredRow.showLinkButton = allowLinking;
-    }       
+    }
   }
 
   private configureGridOptions() {
