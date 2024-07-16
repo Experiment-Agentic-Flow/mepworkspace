@@ -21,9 +21,10 @@ import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, filter, first } from 'rxjs';
+import { BehaviorSubject, filter, first, map, Observable, Observer, raceWith, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { TrimbleContentListItem, TrimbleContentProps } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -80,6 +81,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   }
 
   ngOnInit(): void {
+    this.trimbleContentExplorerFacade.loadList();
     this.gridOptions = cloneDeep(this.config.gridOptions);
     this.gridOptions.currencySymbol = this.currencySymbol;
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
@@ -108,6 +110,26 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         },
         onLoaded: () => {
           this.isPageLoading = false;
+        },
+        update: (key, values: Partial<TrimbleContentProps>) => {
+          const foundItem = this.gridDataSource.items().find((item) => item.id === key);
+          if(foundItem.customLabor === foundItem.laborHours && foundItem.discountMultiplier === 1 && foundItem.netPrice === foundItem.unitPrice){
+            this.trimbleContentExplorerFacade.createExtendedDataItem({
+              sourceIdentifier: key,
+              description: foundItem.itemDescription,
+              itemProps: values
+            });
+          } else {
+            if(values.netPrice){
+              values.discountMultiplier = null;
+            } else if (values.discountMultiplier) {
+              values.netPrice = null;
+            }
+            this.trimbleContentExplorerFacade.updateExtendedData(foundItem.extendedDataId, values);
+          }
+          const success$ = this.trimbleContentExplorerFacade.itemSavedSuccess$;
+          const failure$ = this.trimbleContentExplorerFacade.itemSavedFailure$;
+          return this.convertToPromise(success$, failure$);
         },
       })
     );
@@ -264,8 +286,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
-          takeUntilDestroyed(this.destroyRef),
-          filter((extendedData) => extendedData != null)
+          filter((extendedData) => !!extendedData),
+          first()
         )
         .subscribe((extendedData) => {
           const contentListItemsMap = this.createMapOfCustomItems(extendedData);
@@ -275,9 +297,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
             return {
               ...item,
-              discountMultiplier: foundExtendedAttributesItem?.discountMultiplier ?? 1,
-              netPrice: foundExtendedAttributesItem?.netPrice ?? item.unitPrice,
-              customLabor: foundExtendedAttributesItem?.customLabor ?? item.laborHours,
+              discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
+              netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
+              customLabor: foundExtendedAttributesItem?.itemProps.customLabor ?? item.laborHours,
+              extendedDataId: foundExtendedAttributesItem?.id,
             };
           });
 
@@ -286,11 +309,27 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  private createMapOfCustomItems(items): Map<string, any> {
-    const map = new Map<string, any>();
+  private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {
+    const map = new Map<string, TrimbleContentListItem>();
     items.forEach((item) => {
-      map.set(item.topazId, item);
+      map.set(item.sourceIdentifier, item);
     });
     return map;
+  }
+  
+  private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
+    return new Promise((resolve, reject) => {
+      const observer: Observer<any> = {
+        next: (item: T) => resolve(item),
+        error: (e) => reject(e),
+        complete: () => {},
+      };
+      const failureWithError$ = failure$.pipe(
+        map(() => {
+          throw new Error('Failure');
+        })
+      );
+      success$.pipe(raceWith(failureWithError$), first()).subscribe(observer);
+    });
   }
 }

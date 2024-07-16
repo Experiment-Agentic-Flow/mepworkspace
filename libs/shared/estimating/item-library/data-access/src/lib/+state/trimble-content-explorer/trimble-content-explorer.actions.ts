@@ -1,4 +1,5 @@
-import { createAction, props } from '@ngrx/store';
+import { createAction, props } from "@ngrx/store";
+import { TrimbleContentListItemCreation, TrimbleContentProps } from "../../models/trimble-content-list-item.model";
 
 export const getExtendedData = createAction(
   '[Trimble Content Explorer] Get Extended Data',
@@ -12,5 +13,38 @@ export const getExtendedDataSuccess = createAction(
 
 export const getExtendedDataFailure = createAction(
   '[Trimble Content Explorer] Get Extended Data Failure',
+  props<{ error: any }>()
+);
+
+export const updateExtendedData = createAction(
+  '[Trimble Content Explorer] Update Extended Data',
+  props<{ itemId: string, itemProps: Partial<TrimbleContentProps> }>()
+);
+
+export const createExtendedDataItem = createAction(
+  '[Trimble Content Explorer] Create Extended Data Item',
+  props<{ item: TrimbleContentListItemCreation }>()
+);
+
+export const itemSavedSuccess = createAction(
+  '[Trimble Content Explorer] Item Saved Success'
+);
+
+export const itemSavedFailure = createAction(
+  '[Trimble Content Explorer] Item Saved Failure',
+  props<{ error: any }>()
+);
+
+export const loadList = createAction(
+  '[Trimble Content Explorer] Load List'
+);
+
+export const loadListIdSuccess = createAction(
+  '[Trimble Content Explorer] Load List Id Success',
+  props<{ ListId: string }>()
+);
+
+export const loadListIdFailure = createAction(
+  '[Trimble Content Explorer] Load List Id Failure',
   props<{ error: any }>()
 );
