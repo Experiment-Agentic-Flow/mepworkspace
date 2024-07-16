@@ -10,10 +10,11 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
+import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService
+    private processingService: ProcessingService,private dockableMessagesService: DockableMessagesService
   ) {}
 
   public UpdateSelectionChangesStatus(response: boolean): void {
@@ -101,6 +102,6 @@ export class DockableReceiveController {
   }
 
   public SelectionMismatchCodeChecking(): void{
-    this.processingService.setSelectionMismatchCodeChecking(true);
+    this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
   }
 }

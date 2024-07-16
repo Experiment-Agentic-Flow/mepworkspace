@@ -33,6 +33,7 @@ import { Item } from '../../../../data-access/src/lib/domain/item';
 import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../../toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
+import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -116,6 +117,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     public copyPasteService: SysQueCopyPasteService,
     private worksharingService: WorksharingService,
     private processingService: ProcessingService,
+    private dockableMessagesService: DockableMessagesService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
@@ -147,7 +149,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public shouldDisplayPopup(): boolean {
     return (
       this.isProcessingNoAccess || this.isProcessingNoActiveDocument ||
-      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound
+      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound || this.isSelectionMismatchCodeChecking
     );
   }
 
@@ -368,7 +370,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.processingService.setProcessingNoActiveDocument(false);
         break;
       case 'SelectionMismatchCodeChecking':
-        this.processingService.setSelectionMismatchCodeChecking(false);
+        this.dockableMessagesService.setSelectionMismatchCodeChecking(false);
         break;
     }
   }
@@ -506,7 +508,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoActiveDocument'));
 
-    this.processingService.selectionMismatchCodeChecking$
+    this.dockableMessagesService.selectionMismatchCodeChecking$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchCodeChecking'));
 

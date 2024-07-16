@@ -35,6 +35,7 @@ import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { WorksharingService } from '../../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 
 @Injectable({
   providedIn: 'root',
@@ -47,9 +48,11 @@ export class AppShellFacade implements IAppShellFacade {
     public backendService: BackendService,
     private worksharingService: WorksharingService,
     private processingService: ProcessingService,
+    private dockableMessagesService: DockableMessagesService,
+
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService,this.dockableMessagesService)
     );
   }
 
