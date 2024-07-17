@@ -15,6 +15,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { EcuiTakeoffCalculatorComponent } from './components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './containers/graphical-takeoff/ecui-graphical-takeoff.component';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -27,7 +28,6 @@ export const graphicalTakeoffRoutes: Route[] = [
   imports: [CommonModule,
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedAnnotationsFeatureModule,
-    SharedEstimatingGraphicalTakeoffFeatureModule,
     SharedEstimatingDrawingCompareFeatureModule,
     SharedLayersFeatureModule,
     SharedLegacyUiModule,
@@ -37,7 +37,8 @@ export const graphicalTakeoffRoutes: Route[] = [
     TranslocoModule,
     TranslocoLocaleModule,
     UiCommonModule,
-    TwineSharedComponentsModule
+    TwineSharedComponentsModule,
+    SharedEstimatingGraphicalTakeoffMainFeatureModule
   ],
   declarations: [EcuiGraphicalTakeoffComponent, EcuiTakeoffCalculatorComponent],
   exports: [RouterModule],
