@@ -28,6 +28,9 @@ import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 class FeatureMenuItem {
   text: string;

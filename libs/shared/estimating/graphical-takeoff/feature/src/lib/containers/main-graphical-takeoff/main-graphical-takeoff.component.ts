@@ -81,7 +81,8 @@ import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snac
 import { ExportService } from '../../services/export.service';
 import { LinkedViewService } from '../../services/linked-view.service';
 import { ToolsProvider } from '../../services/tools.provider';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -132,9 +133,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   allDrawings: Drawing[];
   allActiveAndInactiveDrawings: Drawing[];
   showDrawingsPanel = false;
-  canRotate$ = combineLatest([this.annotationsFacade.annotationGroups$, this.activeDrawing$]).pipe(
-    map(([annotationGroups, activeDrawing]) => {
-      return Boolean(!annotationGroups.length && activeDrawing && !activeDrawing.transformMatrix);
+
+  canRotate$ = combineLatest([
+    this.annotationsFacade.annotationGroups$,
+    this.activeDrawing$,
+    this.drawingViewsApi.allViews$,
+  ]).pipe(
+    map(([annotationGroups, activeDrawing, drawingViews]) => {
+      return Boolean(
+        !annotationGroups.length &&
+          activeDrawing &&
+          !activeDrawing.transformMatrix &&
+          !drawingViews.some((view) => view.drawingId === this.activeDrawing.id)
+      );
     })
   );
 
@@ -353,7 +364,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
+    private drawingViewsApi: DrawingViewsApi
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -408,7 +420,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.drawingsFacade.allActiveAndInactiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allActiveAndInactiveDrawings) => {
-        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings
+        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
       });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
@@ -440,6 +452,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameCompleted();
     this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+
+    this.drawingViewsApi.loadViewsForEstimate(this.selectedEstimateId);
   }
 
   ngAfterViewInit(): void {
@@ -1581,23 +1595,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare,
-        realignMode: false
+        realignMode: false,
       };
       this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }
   }
 
   realignDrawings(overlay: DrawingOverlay) {
-    const initialDrawing = this.allActiveAndInactiveDrawings
-      .find((drawing) => drawing.id === overlay.initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings
-      .find((drawing) => drawing.id === overlay.revisedDrawingId);
+    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
 
     if (initialDrawing && revisedDrawing) {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: initialDrawing,
         revisedDrawing: revisedDrawing,
-        realignMode: true
+        realignMode: true,
       };
       this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }

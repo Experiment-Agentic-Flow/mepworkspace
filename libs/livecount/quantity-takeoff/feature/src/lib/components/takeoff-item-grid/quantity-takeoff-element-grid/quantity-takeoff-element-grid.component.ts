@@ -8,7 +8,7 @@ import {
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 
@@ -21,25 +21,19 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
-  rowSelector: string = 'rowSelector';
   private _gridState: any;
-
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
   @Input() id: any;
   @Input() selectedEstimateId: string;
-  parentGridScrollValue: any;
-  @Input() set gridState(state: any) {
-    this._gridState = state;
-    this.setGridState();
-  }
-
+  @Input() gridState: any;
   @Input() set scrollLeft(value: number) {
     this.parentGridScrollValue = value;
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
+  isRowSelected: boolean;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -48,11 +42,31 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   ngOnInit(): void {
     this.setUpGridOptions();
+
+    this.quantityTakeoffManagerFacade.selectedRowItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((row) => {
+      if (row && row[0]) {
+        if (!row[0].parentId) {
+          this.elementGrid.dxGrid?.instance?.deselectAll();
+        } else if (
+          row[0].parentId !== null && this.selectedRow &&
+          this.selectedRow?.parentId !== null &&
+          this.selectedRow?.parentId !== row[0].parentId //different takeoff element selected
+        ) {
+          this.elementGrid.dxGrid?.instance?.deselectRows([this.selectedRow.id]);
+        }
+        this.selectedRow = row[0];
+      }
+    });
+  }
+
+  ngOnChanges(changes: any) {
+    this._gridState = changes.gridState.currentValue;
+    this.setGridState();
   }
 
   ngAfterViewInit(): void {
     this.setGridState();
-    this.elementGrid.dxGrid?.instance.columnOption(this.rowSelector, 'fixed', true);
+    this.elementGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
     this.elementGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
   }
 
@@ -62,7 +76,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this._gridState);
-    this.elementGrid.dxGrid?.instance.refresh();
     this._gridState?.columns.forEach((col) => {
       this.elementGrid.dxGrid?.instance.columnOption(col.dataField, 'width', col.visibleWidth);
     });
@@ -107,8 +120,13 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private onSelectionChanged(e) {
-    this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
-    this.selectedRows.next(e.selectedRowsData || []);
+    if (this.isRowSelected) {
+      // item grid selection changed and element grid selection cleared.
+      this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData);
+      this.selectedRows.next(e.selectedRowsData || []);
+      this.selectedRow = e.selectedRowsData[0];
+      this.isRowSelected = false;
+    }
   }
 
   private onContentReady(e) {
@@ -119,7 +137,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     if (event) {
       let data = event.data;
       let column = event.column?.name;
-
+      this.isRowSelected = column === this.gridConfig.rowSelector;
       if (data) {
         let cellData = data[column];
         //emitted empty string in order to deselect the selected annotation on clicking away from the cell

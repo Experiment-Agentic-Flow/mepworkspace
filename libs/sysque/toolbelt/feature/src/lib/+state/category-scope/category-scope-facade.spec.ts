@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -41,7 +41,7 @@ describe('CategoryScopeFacade', () => {
       enableDisableFitting: jest.fn(),
       deleteItem: jest.fn(),
       messageHandler: {
-        sendRequest: jest.fn(),
+        sendRequestAsync: jest.fn(),
       },
     };
 
@@ -469,7 +469,7 @@ describe('CategoryScopeFacade', () => {
     expect(backendServiceMock.deleteItem).toHaveBeenCalled();
   });
 
-  it('should send request in backend service when getFittings is called', () => {
+  it('should send request in backend service when getFittings is called', (done) => {
     const result: Item = {
       descriptionInstance: '',
       descriptionType: '',
@@ -521,12 +521,16 @@ describe('CategoryScopeFacade', () => {
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest').mockReturnValue(mockResult);
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
 
-    const expectedResult: Item[] = facade.getFittings(systemName, categoryName);
-
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-    expect(expectedResult).toEqual(mockResult);
+    facade.getFittings(systemName, categoryName).subscribe({
+      next: (result) => {
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+        expect(result).toEqual(mockResult);
+        done();
+      },
+      error: done
+    });
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
@@ -536,7 +540,7 @@ describe('CategoryScopeFacade', () => {
       itemName: 'item',
     };
 
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequest');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
 
     facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
 
@@ -682,6 +686,49 @@ describe('CategoryScopeFacade', () => {
     // Assert
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
   });
+
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1280,
+      height: 765,
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
+      route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+      width: sysquePopupConfig.width,
+      height: sysquePopupConfig.height,
+    });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1280,
+      height: 765,
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
+      route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+      width: sysquePopupConfig.width,
+      height: sysquePopupConfig.height,
+    });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+  });
+
 
   it('getAddFamilyInformationDialogType', () => {
     // Arrange

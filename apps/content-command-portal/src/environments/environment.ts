@@ -28,6 +28,8 @@ export const environment = {
   showAuthDebug: true,
   tosVersion: '2',
   warningBeforeLogoutLengthInMilliseconds: 300000,
+  type: 'dev',
+  region: 'NA',
 
   // Authorization
   // eslint-disable-next-line max-len
