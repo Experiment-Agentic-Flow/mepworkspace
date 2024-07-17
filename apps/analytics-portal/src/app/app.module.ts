@@ -172,6 +172,5 @@ import { CustomerSelectComponent } from './reports/contractor/customer-select.co
     ProfilesService,
   ],
   bootstrap: [AppComponent],
-  exports: [SpinnerComponent],
 })
 export class AppModule {}
