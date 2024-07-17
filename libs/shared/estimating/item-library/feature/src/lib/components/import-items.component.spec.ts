@@ -214,6 +214,7 @@ describe('ImportItemsComponent', () => {
       ImportItemsStatus.fileExtractionInProgress,
       ImportItemsStatus.collectionExtracted,
       ImportItemsStatus.fileExtractionFailed,
+      ImportItemsStatus.dataMigrationInProgress,
     ].forEach((importStatus) => {
       it(`should show message for processing the file step for import status: ${importStatus}`, () => {
         const importItemsFacade = TestBed.inject(ImportItemsFacade);

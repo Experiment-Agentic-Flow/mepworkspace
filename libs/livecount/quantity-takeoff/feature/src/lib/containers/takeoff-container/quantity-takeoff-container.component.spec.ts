@@ -13,7 +13,6 @@ import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  MainGraphicalTakeoffComponent,
   StateService as SharedGraphicalTakeoffFeatureStateService,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -28,6 +27,7 @@ import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 describe('TakeoffContainerComponent', () => {
   let autocountFacade: AutocountFacade;

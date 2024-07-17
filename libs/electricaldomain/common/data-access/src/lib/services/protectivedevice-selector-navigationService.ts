@@ -7,6 +7,7 @@ import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationSer
 export class ProtectivedeviceSelectorNavigationService {
   deviceCallerPath: string;
   deviceType: CircuitProtectionDeviceType | undefined;
+  selectedDevice: ProtectiveDevice | null | undefined;
 
   deviceDataId: DeviceDataId | undefined;
   isAutoRating: boolean | undefined;
