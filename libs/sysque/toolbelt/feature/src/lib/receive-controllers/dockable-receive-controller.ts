@@ -101,7 +101,43 @@ export class DockableReceiveController {
     this.processingService.setProcessingCableTrays(numberOfCableTrays);
   }
 
-  public SelectionMismatchCodeChecking(): void{
+  public SelectionMismatchCableTray(): void{
     this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
+  }
+
+  public SelectionMismatchConduits(): void{
+    this.dockableMessagesService.setSelectionMismatchConduits(true);
+  }
+
+  public SpecificationMissing(): void{
+    this.dockableMessagesService.setSpecificationMissing(true);
+  }
+
+  public SelectionMismatchEquipment(): void{
+    this.dockableMessagesService.setSelectionMismatchEquipment(true);
+  }
+
+  public FamilyNotExists(): void{
+    this.dockableMessagesService.setFamilyNotExists(true);
+  }
+
+  public ConduitSelectionNominalSize(): void{
+    this.dockableMessagesService.setConduitSelectionNominalSize(true);
+  }
+
+  public SystemSelectionRequired(): void{
+    this.dockableMessagesService.setSystemSelectionRequired(true);
+  }
+
+  public FittingsOrStraightsSelectionRequired(): void{
+    this.dockableMessagesService.setFittingsOrStraightsSelectionRequired(true);
+  }
+  
+  public InvalidSelection(): void{
+    this.dockableMessagesService.setInvalidSelection(true);
+  }
+
+  public StructureSelectionMissing(): void{
+    this.dockableMessagesService.setStructureSelectionMissing(true);
   }
 }
