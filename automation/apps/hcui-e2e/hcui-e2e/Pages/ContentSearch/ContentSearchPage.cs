@@ -29,12 +29,18 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFavoritesFirstItem = By.CssSelector(".dx-treelist-text-content");
     private By _byFavoritesTakeoff = By.Id("favoritesTakeoff");
     private By _byFirstDataRowAssembliesName = By.CssSelector("[data-test-field='name']");
+    private By _byFirstDataRowEstimateAssembliesCreatedDate = By.CssSelector("[data-test-field='createdDate']");
+    private By _byFirstDataRowEstimateAssembliesDescription = By.CssSelector("[data-test-field='itemDescription']");
+    private By _byFirstDataRowEstimateAssembliesModifiedDate = By.CssSelector("[data-test-field='lastUpdatedDate']");
     private By _byFirstDataTestRow = By.CssSelector("[data-test-row='0']");
     private By _byFirstDataTestRowGraphicalAssembly = By.CssSelector("[data-test-field='name']");
     private By _byFirstDataTestRowGraphicalLibrary = By.CssSelector("[data-test-field='itemDescription']");
     private By _byFirstDataTestRowGraphicalItemLibrary = By.CssSelector("[data-test-field='description']");
     private By _byFirstDataTestRowGraphicalMyContent = By.CssSelector("[data-test-field='description']");
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
+    private By _byHowManyCell = By.CssSelector("#assemblyItemsGrid div[data-test-field=\"quantity\"]");
+    private By _byHowManyTxtCell = By.CssSelector("#assemblyItemsGrid .dx-texteditor-input");
+    private By _byHowOftenCell = By.CssSelector("#assemblyItemsGrid div[data-test-field=\"frequency\"]");
     private By _byItemDescription = By.CssSelector("div[data-test-info-text='itemDescription']");
     private By _byItemType = By.Id("measureType");
     private By _bylaborUnit = By.CssSelector("div[data-test-field='laborQuantity']");
@@ -173,6 +179,14 @@ namespace hcui_e2e.Pages.ContentSearch
       ActionsHelper.SendKeys(_byCountTxtBox, data, 0);
     }
 
+    public void ReplaceDataInHowMany(string data)
+    {
+      ActionsHelper.Click(_byHowManyCell);
+      ActionsHelper.Clear(_byHowManyTxtCell);
+      ActionsHelper.SendKeys(_byHowManyTxtCell, data + Keys.Enter + Keys.Tab);
+      ActionsHelper.Click(_byHowOftenCell);
+    }
+
     public void ReplaceDataInLengthTextbox(string data)
     {
       ActionsHelper.Clear(_byLengthTxtBox);
@@ -184,6 +198,12 @@ namespace hcui_e2e.Pages.ContentSearch
     public string ReturnTextForAssemblyDescription() => ActionsHelper.ReturnAttributeValue(_byDescription, "title");
 
     public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byFirstDataRowAssembliesName);
+
+    public string ReturnTextForEstimateAssembliesCreatedDate() => ActionsHelper.ReturnText(_byFirstDataRowEstimateAssembliesCreatedDate);
+
+    public string ReturnTextForEstimateAssembliesDescription() => ActionsHelper.ReturnText(_byFirstDataRowEstimateAssembliesDescription);
+
+    public string ReturnTextForEstimateAssembliesModifiedDate() => ActionsHelper.ReturnText(_byFirstDataRowEstimateAssembliesModifiedDate);
 
     public void SelectAssemblySource(string contentSource) => ActionsHelper.ClickOnEqualText(_byAllAssemblySourcesDisplayed, contentSource);
 
