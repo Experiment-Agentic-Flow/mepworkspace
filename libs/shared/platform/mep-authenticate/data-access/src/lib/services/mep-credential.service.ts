@@ -6,6 +6,7 @@ import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data
 import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
 import { Router } from '@angular/router';
+import { AUTHORIZATION_BASE_URI, AUTHENTICATION_BASE_URI } from '@hcworkspace/shared-platform-mep-authenticate-tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +22,8 @@ export class MepCredentialService {
   constructor(
     protected router: Router,
     @Inject(MepAuthenticateDataAccessConfig) private env: MepAuthenticateDataAccessConfig,
+    @Inject(AUTHORIZATION_BASE_URI) private authorizationBaseURI,
+    @Inject(AUTHENTICATION_BASE_URI) private authenticationBaseURI,
     private http: HttpClient
   ) {
     this.tpaasUrl = env.tpaasUrl;
@@ -33,7 +36,7 @@ export class MepCredentialService {
 
   public loginAuthViaTpaas(code: string, product: string): Observable<SessionToken> {
     return this.http
-      .post<SessionToken>(this.env.authenticationURI + '/authentication/' + code + '/' + product, null, {
+      .post<SessionToken>(this.authenticationBaseURI + '/v3/authentication/' + code + '/' + product, null, {
         headers: new HttpHeaders(),
       })
       .pipe(
@@ -46,7 +49,7 @@ export class MepCredentialService {
 
   public getSession(accessToken: string): Observable<SessionResponse> {
     return this.http
-      .get<SessionResponse>(`${this.env.authorizationURI}/session`, {
+      .get<SessionResponse>(`${this.authorizationBaseURI}/session`, {
         headers: new HttpHeaders().set('Authorization', `Bearer ${accessToken}`),
       })
       .pipe(catchError(() => of(null)));
@@ -57,14 +60,14 @@ export class MepCredentialService {
    */
   public refreshAuthorizationSession(newToken: string, oldToken: string) {
     return this.http
-      .post<SessionResponse>(`${this.env.authorizationURI}/session/refresh/${oldToken}`, null, {
+      .post<SessionResponse>(`${this.authorizationBaseURI}/session/refresh/${oldToken}`, null, {
         headers: new HttpHeaders().set('Authorization', `Bearer ${newToken}`).set('content-type', 'application/json'),
       })
       .pipe(catchError(() => of(null)));
   }
 
   public isSessionValid(): Observable<SessionToken> {
-    return this.http.get<SessionToken>(this.env.authorizationURI + '/session').pipe(
+    return this.http.get<SessionToken>(this.authorizationBaseURI + '/session').pipe(
       catchError((err) => {
         return of(null);
       })
@@ -73,12 +76,12 @@ export class MepCredentialService {
 
   public logout(uuid: string): Observable<boolean> {
     return this.http
-      .delete<boolean>(this.env.authenticationURI + '/authentication/' + uuid)
+      .delete<boolean>(this.authenticationBaseURI + '/v3/authentication/' + uuid)
       .pipe(catchError(this.handleError()));
   }
 
   public refreshToken(token: string): Observable<SessionToken> {
-    return this.http.post<SessionToken>(`${this.env.authenticationURI}/authentication/refresh/${token}`, null);
+    return this.http.post<SessionToken>(`${this.authenticationBaseURI}/v3/authentication/refresh/${token}`, null);
   }
 
   private handleError() {

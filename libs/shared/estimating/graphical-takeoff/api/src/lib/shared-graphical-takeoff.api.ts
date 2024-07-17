@@ -34,6 +34,16 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract readonly loadedDrawingId$: Observable<string>;
 
   /**
+   * Emits the value of whether the rename current drawing form should be shown.
+   */
+  abstract readonly showRenameCurrentDrawingForm$: Observable<boolean>; 
+  
+  /**
+   * Emits the value of whether migrating company styles is in progress.
+   */
+  abstract readonly isMigratingCompanyStylesInProgress$: Observable<boolean>;  
+
+  /**
    * Sets the value of next takeoff, starting a new takeoff process where either:
    * - a takeoff annotation tool is active for the user to draw a new annotation group;
    * - or, the user is in the process of selecting an existing annotation group to be linked with takeoff.
@@ -100,6 +110,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * TODO: Should this be removed leaving just cancelRun?
    */
   abstract resetActiveTool(): void;
+
+  /**
+   * Hides and shows the rename current drawing form.
+   */
+    abstract toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean): void;
 }
 
 /**

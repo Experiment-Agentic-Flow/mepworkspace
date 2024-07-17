@@ -1,72 +1,21 @@
-import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { TakeoffOrchestratorFacade, ngrxSignalr } from './takeoff-orchestrator.facade';
+import { TakeoffOrchestratorFacade } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { ISignalRHub } from 'ngrx-signalr-core';
 import { EMPTY, of } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
 
 describe('Service: TakeoffOrchestrator', () => {
-  const takeoffOrchestratorHubConfigStub = {
-    takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
-  };
-
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorFacade,
         provideMockStore(),
-        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
-  });
-
-  it('createTakeoffHubConnection() should dispatch a createSignalRHub() action', () => {
-    jest.spyOn(ngrxSignalr, 'createSignalRHub');
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-
-    const estimateId = '112';
-    const userId = 'userId112';
-    subject.createTakeoffHubConnection(estimateId, userId);
-
-    const expectedHubConnection = {
-      hubName: takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.hubName,
-      url: `${takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
-      automaticReconnect: true,
-    };
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
-  });
-
-  it('disconnectTakeoffHub() should dispatch a stopSignalRHub() action and call off for events', () => {
-    const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE);
-    jest.spyOn(ngrxSignalr, 'stopSignalRHub');
-
-    const hub: ISignalRHub = <any>{
-      off: jest.fn(() => 'hub'),
-    };
-    jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(() => {
-      return hub;
-    });
-
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-
-    const estimateId = '112';
-    const userId = 'userId112';
-    subject.disconnectTakeoffHub(estimateId, userId);
-
-    const expectedHubConnection = {
-      hubName: takeoffOrchestratorConfig.hubName,
-      url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}&userId=${userId}`,
-    };
-    expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
   });
 
   it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {

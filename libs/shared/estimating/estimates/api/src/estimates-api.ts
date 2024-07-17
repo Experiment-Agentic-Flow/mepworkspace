@@ -1,6 +1,6 @@
 
 import { Observable } from 'rxjs';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 /**
  * `EstimatesApi` - Defines state and operations that are exposed as part of the libraries public interface
  */
@@ -10,4 +10,5 @@ export abstract class EstimatesApi {
    * */
   selectedEstimateId$: Observable<string>;
   selectedEstimate$: Observable<Estimate>;
+  selectedSubJob$: Observable<SubJob>;
 }
