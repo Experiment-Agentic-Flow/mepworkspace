@@ -41,6 +41,17 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.nextTakeoff$).toBe(sharedGraphicalTakeoffFacade.nextTakeoff$);
   });
 
+  it('showRenameCurrentDrawingForm$ should be sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.showRenameCurrentDrawingForm$).toBe(sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$);
+  });
+
+  it('isMigratingCompanyStylesInProgress$ should be sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isMigratingCompanyStylesInProgress$).toBe(sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$);
+  });
+
+
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.activeTool$).toBe(activeCanvasService.activeTool$);
@@ -156,5 +167,13 @@ describe('SharedGraphicalTakeoffApiService', () => {
     api.resetActiveTool();
 
     expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
+  });
+
+  it('toggleRenameCurrentDrawingForm should call facade', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.toggleRenameCurrentDrawingForm(true);
+
+    expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
   });
 });

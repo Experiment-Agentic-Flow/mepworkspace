@@ -34,6 +34,7 @@
     "assemblyItemFrequencyValidationRangeMessage": "This value must be a number greater than 0",
     "assemblyItemCountValidationRangeMessage": "This value must be a number greater than or equal to 0",
     "assemblyMustContainCountAndLengthItems": "Assembly must contain both length and count based items",
+    "assemblyMustNotContainOnlyAbsoluteItems": "Last non-Absolute item cannot be deleted",
     "assemblyItemListCannotBeEmpty": "Assembly item list cannot be empty"
   },
   "assemblyItemSearch": {
