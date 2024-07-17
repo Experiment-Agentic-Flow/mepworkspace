@@ -5,8 +5,6 @@ export const environment: IEnvironment = {
   applicationHome: 'projects',
   applicationId: 'sxmobile',
   applicationName: 'SupplierXchange Mobile',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: '648ec034-8748-4b50-acf4-e14acc2f63ff',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',

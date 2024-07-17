@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ListManagementCommand } from '@hcworkspace/shared/list-management/api';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
@@ -114,22 +113,6 @@ export class ContentListItemEffects {
           })
         )
       )
-    )
-  );
-
-  loadCustomData$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ListManagementCommand.loadCustomData),
-      switchMap((action) => {
-        return this.contentListManagementService.loadCustomData(action.topazIds).pipe(
-          map((customData: any[]) => {
-            return ListItemActions.loadCustomDataSuccess({ customData });
-          }),
-          catchError((error) => {
-            return of(ListItemActions.loadCustomDataFailure({ error }));
-          })
-        );
-      })
     )
   );
 }

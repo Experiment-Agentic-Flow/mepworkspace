@@ -7,6 +7,10 @@ import { DISTRIBUTOR_INTEGRATION_BASE_URI } from '@hcworkspace/sxui/procurement-
 import { CONTRACTOR_BASE_URI, DISTRIBUTOR_FILE_BASE_URI } from '@hcworkspace/sxui/manage-contractors/tokens';
 import { PROCUREMENT_ORDER_BASE_URI } from '@hcworkspace/sxui/orders/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
+import {
+  AUTHORIZATION_HOST_URI_OVERRIDE,
+  AUTHENTICATION_HOST_URI_OVERRIDE,
+} from '@hcworkspace/shared-platform-mep-authenticate-tokens';
 
 @NgModule({
   providers: [
@@ -24,6 +28,8 @@ import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/appl
     //{ provide: PROCUREMENT_ORDER_BASE_URI, useValue: 'http://localhost:52104' },
     //{ provide: DISTRIBUTOR_FILE_BASE_URI, useValue: 'https://localhost:2592' },
     //{ provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
+    //{ provide: AUTHORIZATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
+    //{ provide: AUTHENTICATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:57642' },
   ],
 })
 export class AppEndpointModule {}
