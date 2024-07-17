@@ -1,11 +1,14 @@
 import { CommonModule, getCurrencySymbol } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   ISearchResultsPanelComponent,
   PageChangeParams,
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
+import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -18,10 +21,9 @@ import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, filter, take } from 'rxjs';
+import { BehaviorSubject, filter, first } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api"
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -65,11 +67,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   enableMultiSelect = false;
   selectedItems = [];
 
-
   constructor(
     private translocoService: TranslocoService,
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
-    private applicationSettingsApi: ApplicationSettingsApi
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
+    private destroyRef: DestroyRef
   ) {
     let region = this.applicationSettingsApi.region();
     let currency = this.getCurrencyBasedOnRegion(region);
@@ -95,26 +98,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
           }
 
-          const data = this.results$
-            .pipe(
-              filter(
-                (result) =>
-                  // always propagate data when dealing with full dataset i.e client side paging
-                  this.paginationMode === 'client' ||
-                  // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
-                  result.pageNumber === pageToLoad ||
-                  pageToLoad === 1
-              ),
-              take(1)
-            )
-            .toPromise()
-            .then((result) => {
-              return {
-                data: [...result.data],
-                totalCount: result.totalCount,
-              };
-            });
-
+          const data = this.loadResults(pageToLoad).then((result) => {
+            return {
+              data: cloneDeep(result.data),
+              totalCount: result.totalCount,
+            };
+          });
           return data;
         },
         onLoaded: () => {
@@ -239,5 +228,69 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       default:
         return Currency.USD;
     }
+  }
+
+  private loadResults(pageToLoad: number): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.results$.pipe(first()).subscribe((result) => {
+        // always propagate data when dealing with full dataset i.e client side paging
+        this.paginationMode === 'client' ||
+          // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
+          result.pageNumber === pageToLoad ||
+          pageToLoad === 1;
+
+        if (!result.data?.length) {
+          return resolve({
+            data: [],
+            totalCount: 0,
+          });
+        }
+
+        this.setCustomProperties(result.data).then((data) => {
+          return resolve({
+            data: data,
+            totalCount: result.totalCount,
+          });
+        });
+      });
+    });
+  }
+
+  private setCustomProperties(topazData: any[]): Promise<any> {
+    const ids = topazData.map((item) => item.id);
+
+    this.trimbleContentExplorerFacade.getExtendedData(ids);
+
+    return new Promise((resolve, reject) => {
+      this.trimbleContentExplorerFacade.extendedData$
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          filter((extendedData) => extendedData != null)
+        )
+        .subscribe((extendedData) => {
+          const contentListItemsMap = this.createMapOfCustomItems(extendedData);
+
+          const data = topazData.map((item) => {
+            const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+
+            return {
+              ...item,
+              discountMultiplier: foundExtendedAttributesItem?.discountMultiplier ?? 1,
+              netPrice: foundExtendedAttributesItem?.netPrice ?? item.unitPrice,
+              customLabor: foundExtendedAttributesItem?.customLabor ?? item.laborHours,
+            };
+          });
+
+          return resolve(data);
+        });
+    });
+  }
+
+  private createMapOfCustomItems(items): Map<string, any> {
+    const map = new Map<string, any>();
+    items.forEach((item) => {
+      map.set(item.topazId, item);
+    });
+    return map;
   }
 }

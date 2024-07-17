@@ -5,6 +5,9 @@
 import { Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'hcworkspace-root',
@@ -19,13 +22,13 @@ export class AppComponent implements OnInit {
     private messageHandler: DotNetRequestMessageService
   ) {}
 
-  ngOnInit(): void {
-    let language = this.getUILanguage()
+  async ngOnInit(): Promise<void> {
+    let language = await this.getUILanguage()
     this.translocoService.setActiveLang(language);
   }
 
-  getUILanguage(): string {
-    let language = this.messageHandler.sendRequest('GetUILanguage');
+  async getUILanguage(): Promise<string> {
+    let language = await this.messageHandler.sendRequestAsync<string>('GetUILanguage');
     switch(language) {
       case 'en-en':
         language = 'en';

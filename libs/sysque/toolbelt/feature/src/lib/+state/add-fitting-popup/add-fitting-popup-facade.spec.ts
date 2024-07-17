@@ -52,7 +52,7 @@ describe('AddFittingPopupFacade', () => {
 
         it('should dispatch sendClosePopupAction action', () => {
             const dispatchSpy = jest.spyOn(store, 'dispatch');
-            facade.sendClosePopupAction(true);
+            facade.sendClosePopupAction();
             expect(dispatchSpy).toHaveBeenCalledWith(sendClosePopupAction());
         });
 

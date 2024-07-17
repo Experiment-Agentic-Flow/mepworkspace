@@ -2,15 +2,15 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+import { CONVERT_OPTIONS_FACADE_TOKEN, IConvertOptionsFacade } from '../../../../../../data-access/src/lib/domain/facades-models/convert-options-facade-interface';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConvertOptionsComponent } from './convert-options.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import { DxButtonModule, DxPopupModule, DxTemplateModule } from 'devextreme-angular';
-import { ConvertSystemInfo } from '../../../models/convertsystemInfo';
-import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
-import { ConvertOptionReturnCodes } from '../../../models/placecoupling-return-codes';
+import { ConvertSystemInfo } from '../../../models/convert-system-info';
+import { ConvertOptionReturnCodes } from '../../../models/place-coupling-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { ConvertOptionState } from '../../../models/convert-option-state';
@@ -20,26 +20,36 @@ import { of } from 'rxjs';
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
-  let convertSystemInfo: ConvertSystemInfo;
-  let localStorageService: LocalStorageService;
+  let facade: IConvertOptionsFacade;
   let mockActivatedRoute;
+
+  facade = {} as IConvertOptionsFacade;
+  facade.changeDialogSizes = jest.fn();
+  facade.saveData = jest.fn();
+  facade.updateRetianvalue = jest.fn();
+  facade.updateIsIgnoreValue = jest.fn();
+  facade.getInitialData = jest.fn().mockReturnValue(new ConvertSystemInfo());
+  facade.closeWindow = jest.fn();
+  facade.validateSelection = jest.fn().mockReturnValue(ConvertOptionReturnCodes.Success);
+  facade.registerControllers = jest.fn();
+  facade.updateLocalStorage = jest.fn();
+  facade.getLocalStorage = jest.fn().mockReturnValue('test');
 
   beforeEach(async () => {
     mockActivatedRoute = {
-      data: of({})
+      data: of({}),
     };
     await TestBed.configureTestingModule({
       declarations: [ConvertOptionsComponent, SysqueAlertComponent],
       imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
-      providers: [
-        LocalStorageService,
-        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+      providers: [ 
+        { provide: CONVERT_OPTIONS_FACADE_TOKEN, useValue: facade },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConvertOptionsComponent);
-    localStorageService = TestBed.inject(LocalStorageService);
     component = fixture.componentInstance;
     const data = new ConvertOptions();
     component.dockedState == new SysqueElectricalState();
@@ -49,205 +59,305 @@ describe('ConvertOptionsComponent', () => {
   });
 
   it('should set componentTitle from route data', () => {
+    // Arrange
     const testTitle = 'Test Title';
     mockActivatedRoute.data = of({ componentTitle: testTitle });
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.componentTitle).toEqual(testTitle);
   });
 
   it('should create the component', () => {
-    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    // Arrange
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+
+    // Assert
     expect(component).toBeTruthy();
   });
 
   it('should show alert window', () => {
+    // Act
     component.showAlert();
-    expect(component.warningMessage).toBe(
-      '<span>To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion</span>'
-    );
+
+    // Assert
+    expect(component.warningMessage).toBe('<span>' + GlobalConstants.WarningToAvoidLossOfCustomData + '</span>');
   });
 
   it('should get update retain checkbox state', () => {
+    // Act
     component.onRetainValueChanged({ detail: true });
+    jest.spyOn(facade, 'updateRetianvalue');
+
+    // Assert
     expect(component.isRetain).toBe(true);
   });
 
   it('should get update ignore checkbox state', () => {
+    // Act
     component.onIgonreValueChanged({ detail: true });
+    jest.spyOn(facade, 'updateRetianvalue');
+
+    // Assert
     expect(component.isIgnore).toBe(true);
   });
 
   it('should show button content as Place', () => {
+    // Arrange
     fixture.detectChanges();
     component.componentTitle = GlobalConstants.CONVERT_OPTION_TITLE;
+
+    // Act
     component.getButtonContent();
+
+    // Assert
     expect(component.btnContent).toBe(GlobalConstants.Place);
   });
 
   it('should initialize data', () => {
+    // Arrange
+    const convertSystemInfo = new ConvertSystemInfo();
     component.convertSystemInfo = new ConvertSystemInfo();
-    component.convertSystemInfo.SystemName = 'Test System';
-    component.convertSystemInfo.IsIgnoreChecked = true;
-    (component.convertSystemInfo.IsRetainChecked = false), (component.convertSystemInfo.ShowLabel = true);
+    component.convertSystemInfo.systemName = 'Test System';
+    component.convertSystemInfo.isIgnoreChecked = true;
+    (component.convertSystemInfo.isRetainChecked = false), (component.convertSystemInfo.showLabel = true);
     component.dockedState = new SysqueElectricalState();
 
     component.dockedState.selectedSystem = 'Test System';
 
-    jest.spyOn(component.messageHandler, 'sendRequest').mockReturnValue({ convertSystemInfo });
-    const setItemSpy = jest.spyOn(component.localStorageService, 'updateStorage');
-    component.localStorageService.updateStorage(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
+    jest.spyOn(facade, 'getInitialData').mockReturnValue(convertSystemInfo);
+    const setItemSpy = jest.spyOn(facade, 'updateLocalStorage');
+    component.facade.updateLocalStorage(GlobalConstants.CONVERT_SYSTEM_RESPONSE, '');
 
+    // Act
     component.initializeData();
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.CONVERTSYSTEM_RESPONSE, '');
 
-    component.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
-    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    // Assert
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.CONVERT_SYSTEM_RESPONSE, '');
 
-    component.localStorageService.updateStorage(GlobalConstants.MSG_TITLE, '');
+    component.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
+    expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
+
+    component.facade.updateLocalStorage(GlobalConstants.MSG_TITLE, '');
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, '');
 
-    component.localStorageService.updateStorage(GlobalConstants.MSG_CONTENT, '');
+    component.facade.updateLocalStorage(GlobalConstants.MSG_CONTENT, '');
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, '');
   });
 
   it('should show the alert  message for not selected fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.NoSelection),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
-    expect(component.msgcontent).toEqual('Please Select at least one FabConduit.');
+
+    // Assert
+    expect(component.msgcontent).toEqual(GlobalConstants.SelectAtLeastOneFabConduit);
   });
 
   it('should show the alert  message for not supported fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.NoFittingSupport),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
-    expect(component.msgcontent).toEqual('Some Fittings do not support Convert System functionality.');
+
+    // Assert
+    expect(component.msgcontent).toEqual(GlobalConstants.FittingsDoNotSupportConvertSystem);
   });
 
   it('should show the alert  message for conduit type required fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.ConduitTypeRequired),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
-    expect(component.msgcontent).toEqual('This Fab Conduit Type is not Available.');
+
+    // Assert
+    expect(component.msgcontent).toEqual(GlobalConstants.FabConduitTypeNotAvailable);
   });
 
   it('should show the alert  message for no selection cabletray fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.NoSelectionCt),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
-    expect(component.msgcontent).toEqual('Please select at least one CableTray.');
+
+    // Assert
+    expect(component.msgcontent).toEqual(GlobalConstants.SelectAtLeastOneCableTray);
   });
 
   it('should show the alert  message for cableTray type required fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.CableTrayTypeRequired),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
-    expect(component.msgcontent).toEqual('This CableTray Type is not Available.');
+
+    // Assert
+    expect(component.msgcontent).toEqual(GlobalConstants.CableTrayTypeNotAvailable);
   });
 
   it('should show the alert  message for cableTray size mismatch fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.CableTraySizeMismatch),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
-    expect(component.msgcontent).toEqual('CableTray Size not found for the Selected System.');
+
+    // Assert
+    expect(component.msgcontent).toEqual(GlobalConstants.CableTraySizeNotFound);
   });
 
   it('should show the alert  message for cableTray size mismatch fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.Success),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
+
+    // Assert
     expect(component.msgcontent).toEqual('');
   });
 
   it('should show the alert  message for cableTray size mismatch fitting', () => {
-    const event = new StorageEvent('storage', {
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.MSG_CONTENT,
       newValue: JSON.stringify(ConvertOptionReturnCodes.None),
     });
+
+    // Act
     component.showAlertForConvertSystem(event);
+
+    // Assert
     expect(component.msgcontent).toEqual('');
   });
 
   it('should handle storage event for PlaceCouplingResponse', () => {
-    const event = new StorageEvent('storage', {
-      key: GlobalConstants.PLACECOUPLING_RESPONSE,
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.PLACE_COUPLING_RESPONSE,
       newValue: JSON.stringify(ConvertOptionReturnCodes.CableTraySizeMismatch),
     });
+    component.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
+    jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue('test');
 
-    component.localStorageService.updateStorage(GlobalConstants.PLACECOUPLING_RESPONSE, '');
+    // Act
     component.handleStorageEvent(event);
-    expect(component.msgcontent).toEqual('CableTray Size not found for the Selected System.');
+
+    // Assert
+    expect(component.msgcontent).toEqual(GlobalConstants.CableTraySizeNotFound);
   });
 
   it('should handle storage event for PlaceCouplingResponse', () => {
-    const event = new StorageEvent('storage', {
-      key: GlobalConstants.PLACECOUPLING_RESPONSE,
+    // Arrange
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.PLACE_COUPLING_RESPONSE,
       newValue: JSON.stringify(''),
     });
+    component.facade.updateLocalStorage(GlobalConstants.PLACE_COUPLING_RESPONSE, '');
+    jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue('test');
 
-    component.localStorageService.updateStorage('PlaceCouplingResponse', '');
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(component.msgcontent).toEqual('');
   });
 
   it('should update response for other cases', () => {
+    // Arrange
     const response = {};
+    jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue('test');
     jest.spyOn(component, 'initializeData');
+
+    // Act
     component.updateResponse(response);
+
+    // Assert
     expect(component.initializeData).toHaveBeenCalled();
   });
 
   it('should update response for NoSelection', () => {
+    // Arrange
     const response = ConvertOptionReturnCodes.NoSelection;
-    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.CONVERT_OPTION_TITLE);
-    const getItemSpy = jest.spyOn(component.localStorageService, 'getStorage');
-    const setItemSpy = jest.spyOn(component.localStorageService, 'updateStorage');
+    const setItemSpy = jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(GlobalConstants.CONVERT_OPTION_TITLE);
+
+    // Act
     component.updateResponse(response);
+
+    // Assert
     expect(component.componentAlertTitle).toEqual(
-      component.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE)
+      component.facade.getLocalStorage(GlobalConstants.CONVERT_OPTION_TITLE)
     );
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Please Select at least one System.');
   });
 
   it('should update response for IsWireMeshAndClearance', () => {
+    // Arrange
     const response = ConvertOptionReturnCodes.IsWireMeshAndClearance;
-    component.localStorageService.getStorage = jest.fn().mockReturnValue(GlobalConstants.CONVERT_OPTION_TITLE);
-    const getItemSpy = jest.spyOn(component.localStorageService, 'getStorage');
-    const setItemSpy = jest.spyOn(component.localStorageService, 'updateStorage');
+    const setItemSpy = jest.spyOn(facade, 'updateLocalStorage');
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(GlobalConstants.CONVERT_OPTION_TITLE);
+
+    // Act
     component.updateResponse(response);
+
+    // Assert
     expect(component.componentAlertTitle).toEqual(
-      component.localStorageService.getStorage(GlobalConstants.CONVERT_OPTION_TITLE)
+      component.facade.getLocalStorage(GlobalConstants.CONVERT_OPTION_TITLE)
     );
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_TITLE, component.componentAlertTitle);
     expect(setItemSpy).toHaveBeenCalledWith(GlobalConstants.MSG_CONTENT, 'Selected structure does not support.');
   });
 
   it('should update response for other cases', () => {
+    // Arrange
     const response = 'other response';
     component.initializeData = jest.fn();
+
+    // Act
     component.updateResponse(response);
+
+    // Assert
     expect(component.initializeData).toHaveBeenCalled();
   });
 
   it('should get dockable variables', () => {
+    // Arrange
     const state = new SysqueElectricalState();
-    component.localStorageService.updateStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
-    component.localStorageService.getStorage = jest.fn().mockReturnValue(state);
+    component.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+    component.facade.getLocalStorage = jest.fn().mockReturnValue(state);
     component.dockedState = state;
     (component.dockedState.selectedSystem = 'Test System'),
       (component.dockedState.cableTrayNumberText = [
@@ -266,8 +376,10 @@ describe('ConvertOptionsComponent', () => {
       (component.dockedState.wirefillSpec = 'Spec 1'),
       (component.dockedState.selectedCategory = 'Category 1');
 
-    component.GetDockableVariables();
+    // Act
+    component.getDockableVariables();
 
+    // Assert
     expect(component.convertOptionState.selectedSystem).toEqual('Test System');
     expect(component.convertOptionState.cableTrayNumberText).toEqual([
       { value: 1, label: 'Left', isMetric: false },
@@ -284,5 +396,43 @@ describe('ConvertOptionsComponent', () => {
     expect(component.convertOptionState.projectName).toEqual('Project 1');
     expect(component.convertOptionState.wirefillSpec).toEqual('Spec 1');
     expect(component.convertOptionState.selectedCategory).toEqual('Category 1');
+  });
+
+  it('should save data', () => {
+    // Arrange
+    const convertSystemInfo = new ConvertSystemInfo();
+    convertSystemInfo.systemName = 'Test System';
+    convertSystemInfo.isIgnoreChecked = true;
+    convertSystemInfo.isRetainChecked = false;
+    convertSystemInfo.isCouplingAlignment = true;
+    convertSystemInfo.showLabel = false;
+
+    component.systemName = 'Test System';
+    component.isIgnore = true;
+    component.isRetain = false;
+    component.selectedAlignment = GlobalConstants.AlignedCouplingButton;
+
+    jest.spyOn(facade, 'saveData');
+    jest.spyOn(facade, 'closeWindow');
+
+    // Act
+    component.saveData();
+
+    // Assert
+    expect(facade.saveData).toHaveBeenCalledWith(convertSystemInfo);
+    expect(facade.closeWindow).toHaveBeenCalled();
+  });
+
+  it('should change alignment', () => {
+    // Arrange
+    const event = { value: GlobalConstants.AlignedCouplingButton };
+
+    component.selectedAlignment = GlobalConstants.OptimizedCouplingButton;
+
+    // Act
+    component.alignmentChange(event);
+
+    // Assert
+    expect(component.selectedAlignment).toBe(GlobalConstants.AlignedCouplingButton);
   });
 });

@@ -21,10 +21,58 @@ import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authentica
 import { TERMS_CONFIG_COMMON_TAG } from "@hcworkspace/shared/platform/terms-of-service/tokens";
 import { metaReducers, reducers } from './+state/app.reducer';
 import { ServiceWorkerModule } from '@angular/service-worker';
+import {
+  NAVIGATION_STATE_SERVICE,
+  SharedApplicationNavigationFeatureModule
+} from "@hcworkspace/shared/application/navigation/feature";
+import { SharedApplicationNavigationDataAccessModule } from "@hcworkspace/shared/application/navigation/data-access";
+import { navigationConfig } from "./module-configs/navigation.config";
+import { NavigationStateService } from './module-services/navigation-state.service';
+import { SharedMepLicenseFeatureModule } from "@hcworkspace/shared/platform/mep-license/feature";
+import { SharedMepLicenseDataAccessModule } from "@hcworkspace/shared/platform/mep-license/data-access";
+import { mepLicenseConfig } from "./module-configs/mep-license.config";
+import { SharedLegacyLoggerModule } from "@hcworkspace/shared/legacy/logger";
+import { loggerConfig } from "./module-configs/logger.config";
+import { SharedFeatureFlagsDataAccessModule } from "@hcworkspace/shared/feature-flags/data-access";
+import { featureFlagsConfig } from "./module-configs/feature-flags.config";
+import {
+  SharedTermsOfServiceDataAccessModule,
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { TermsStateService } from "./module-services/terms-state.service";
+import { StateService as AppSettingsStateServiceInterface } from "@hcworkspace/shared/application-settings/feature";
+import {
+  ApplicationSettingsStateService
+} from "./module-services/application-settings-state.service";
+import {
+  SharedApplicationSettingsDataAccessModule,
+  StateService as AppSettingsDataAccessStateServiceInterface
+} from "@hcworkspace/shared/application-settings/data-access";
+import {
+  ApplicationSettingsDataAccessStateService
+} from "./module-services/application-settings-data-access-state.service";
+import { applicationSettingsConfig } from "./module-configs/application-settings.config";
+import {
+  LoginOrchestrationEffects
+} from "./+state/login-orchestration/login-orchestration.effects";
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface
+} from "@hcworkspace/shared/application/login-orchestration/data-access";
+import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
+import { StoreDevtoolsModule } from "@ngrx/store-devtools";
+import {
+  SharedUserInterfaceMepNavigationBreadcrumbsModule
+} from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
+import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
+import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
+import { SxmobileProjectsFeatureModule } from "@hcworkspace/sxmobile/projects/feature";
+import { AppEndpointModule } from "./app-endpoint.module";
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     BrowserAnimationsModule,
     CommonModule,
@@ -44,10 +92,24 @@ import { ServiceWorkerModule } from '@angular/service-worker';
       enabled: env.environment.production,
       registrationStrategy: 'registerWhenStable:30000'
     }),
-    EffectsModule.forRoot([MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     TranslocoModule,
     TranslocoLocaleModule,
+    SharedApplicationNavigationFeatureModule,
+    SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
+    SharedMepLicenseFeatureModule,
+    SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
+    SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedLegacyLoggerModule.forRoot(loggerConfig),
+    SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
+    SharedTermsOfServiceDataAccessModule,
+    !env.environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+    SharedApplicationLoginOrchestrationDataAccessModule,
+    SharedUserInterfaceMepNavigationBreadcrumbsModule,
+    SharedPlatformGainsightUtilModule,
+    SxmobileProjectsDataAccessModule,
+    SxmobileProjectsFeatureModule,
   ],
   providers: [
     {
@@ -72,6 +134,14 @@ import { ServiceWorkerModule } from '@angular/service-worker';
       loader: TranslocoHttpLoader
     }),
     provideTranslocoLocale(),
+    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
+    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
   ],
   bootstrap: [AppComponent],
 })

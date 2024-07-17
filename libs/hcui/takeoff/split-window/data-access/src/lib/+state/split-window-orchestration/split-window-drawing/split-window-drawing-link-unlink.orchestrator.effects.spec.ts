@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as SplitWindowDrawingActions from '../../split-window-drawing.actions';
-import * as AnnotationBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { hot } from 'jasmine-marbles';
+import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './split-window-drawing-link-unlink.orchestrator.effects';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
   let actions$;
@@ -21,27 +22,51 @@ describe('SplitWindowDrawingLinkUnlinkOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('broadcastLinkAnnotationSuccess$', () => {
+  describe('annotationGroupLinked$', () => {
     it('should return linkLineItemAnnotationCompleted', () => {
-      const linkItem = {
-        estimateLineItemId: 'estimateLineItemId1',
-        annotationGroupId: 'annotationGroupId1',
-        itemDescription: 'itemDescription',
-      };
-
       actions$ = hot('a', {
-        a: AnnotationBroadcastActions.broadcastLinkAnnotationSuccess(
-          linkItem.estimateLineItemId,
-          linkItem.annotationGroupId,
-          linkItem.itemDescription
-        ),
+        a: AnnotationEvents.annotationGroupLinked(),
       });
 
       const expected = hot('a', {
-        a: SplitWindowDrawingActions.linkLineItemAnnotationCompleted(),
+        a: SplitWindowActions.linkLineItemAnnotationCompleted(),
       });
 
-      expect(effects.broadcastLinkAnnotationSuccess$).toBeObservable(expected);
+      expect(effects.annotationGroupLinked$).toBeObservable(expected);
+    });
+  });
+
+  describe('unlinkLineItemAnnotationSuccess$', () => {
+    it('should return AnnotationCommands.syncUnlinkedAnnotationGroup', () => {
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastUnlinkLineItemAnnotationSuccess({
+          estimateLineItemId: 'takeoffId',
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncUnlinkedAnnotationGroup([{ takeoffId: 'takeoffId' }]),
+      });
+
+      expect(effects.unlinkLineItemAnnotationSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastLinkLineItemAnnotationSuccess$', () => {
+    it('should return AnnotationCommands.syncLinkedAnnotationGroup', () => {
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastLinkLineItemAnnotationSuccess({
+          estimateLineItemId: 'takeoffId',
+          annotationGroupId: 'annotationGroupId',
+          itemDescription: 'itemDescription',
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncLinkedAnnotationGroup('takeoffId', 'annotationGroupId', 'itemDescription'),
+      });
+
+      expect(effects.broadcastLinkLineItemAnnotationSuccess$).toBeObservable(expected);
     });
   });
 });

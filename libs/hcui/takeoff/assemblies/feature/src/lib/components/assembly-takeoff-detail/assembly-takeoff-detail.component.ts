@@ -125,6 +125,26 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.coreTakeoffFacade.activeTakeoff$
+      .pipe(
+        filter((takeoff) => !!takeoff),
+        distinctUntilChanged((previous, current) => previous.count == current.count), // Loose comparison to avoid triggering on both undefined and null
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((activeTakeoff) => {
+        this.assemblyFacade.countChanged(activeTakeoff.count);
+      });
+
+    this.coreTakeoffFacade.activeTakeoff$
+      .pipe(
+        filter((takeoff) => !!takeoff),
+        distinctUntilChanged((previous, current) => previous.length == current.length), // Loose comparison to avoid triggering on both undefined and null
+        takeUntil(this.isDestroyed$)
+      )
+      .subscribe((activeTakeoff) => {
+        this.assemblyFacade.lengthChanged(activeTakeoff.length);
+      });
+
     this.updateTakeoffOnFormEdit();
   }
 
@@ -146,14 +166,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       this.coreTakeoffFacade.descriptionUpdated(description);
       this.coreTakeoffFacade.generateNewItemId();
     });
-  }
-
-  countChanged(count) {
-    this.assemblyFacade.countChanged(count);
-  }
-
-  lengthChanged(length) {
-    this.assemblyFacade.lengthChanged(length);
   }
 
   private customAssemblyDescriptionUnique(control: AbstractControl) {

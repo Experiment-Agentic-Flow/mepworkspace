@@ -54,6 +54,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -73,6 +74,7 @@ describe('GraphicalTakeoffComponent', () => {
   let toolsProvider: ToolsProvider;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let takeoffOrchestratorApi: TakeoffOrchestratorApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -114,8 +116,6 @@ describe('GraphicalTakeoffComponent', () => {
       selectedAnnotationGroup$: of({} as AnnotationGroup),
       linkErrorInformation$: of(),
       startDeleteTakeoff: () => {},
-      createTakeoffHubConnection: () => {},
-      disconnectTakeoffHub: () => {},
       linkLineItemAnnotation() {},
       get isDeleteTakeoffSuccessfully$() {
         return EMPTY;
@@ -231,6 +231,12 @@ describe('GraphicalTakeoffComponent', () => {
       setNextTakeoff: jasmine.createSpy('setNextTakeoff'),
     });
 
+    takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
+      createTakeoffHubConnection() {},
+      disconnectTakeoffHub() {},
+    });
+    spyOnAllFunctions(takeoffOrchestratorApi);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -273,6 +279,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1468,14 +1475,12 @@ describe('GraphicalTakeoffComponent', () => {
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
     stateService.selectedEstimateId$ = of(selectedEstimateId);
-    stateService.userId$ = of(userId);
-
-    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
+    stateService.userId$ = of(userId);    
 
     const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
     fixture.detectChanges();
 
-    expect(createTakeoffHubConnectionSpy).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
+    expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
   });
 
   describe('onDestroy', () => {
@@ -1484,7 +1489,6 @@ describe('GraphicalTakeoffComponent', () => {
       const userId = 'userId1';
       stateService.selectedEstimateId$ = of(selectedEstimateId);
       stateService.userId$ = of(userId);
-      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
@@ -1492,7 +1496,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.ngOnDestroy();
 
-      expect(disconnectTakeoffHubSpy).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
+      expect(takeoffOrchestratorApi.disconnectTakeoffHub).toHaveBeenCalledOnceWith(selectedEstimateId, userId);
     });
   });
 
