@@ -23,6 +23,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -572,7 +573,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       customerForestId = this.customerForest;
     }
 
+    var estimateId= Guid.create().toString(); //"10621c2c-717c-5c8f-a46e-c615b5d553ee";
+
     this.estimateFacade.setNewEstimate({
+      estimateId: estimateId,
       estimateViewModel: this.estimateViewModel,
       generateNewProject: generateNewProject,
       userId: this.userId,
