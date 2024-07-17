@@ -834,10 +834,39 @@ export class GlobalConstants {
 
   //#endregion
 
-  //#region CodeChecking alerts
+  //#region Dockable Error Messages
 
-  public static SelectionMismatchCodeCheckingTitle = 'Selection Mismatch';
-  public static SelectionMismatchCodeCheckingBody = 'Selection has CableTrays...Please Select Conduits and Try Again.';
+  public static SelectionMismatchCableTrayTitle = 'Selection Mismatch';
+  public static SelectionMismatchCableTrayBody = 'Selection has Cable Trays. Please select Conduits only and try again.';
+
+  public static SelectionMismatchConduitsTitle = 'Selection Mismatch';
+  public static SelectionMismatchConduitsBody = 'Selection has Conduits. Please select Cable rays only and try again.';
+
+  public static StructureSelectionMissingTitle = 'Structure Selection Required';
+  public static StructureSelectionMissingBody = 'Please select some Structure.';
+
+  public static SpecificationMissingTitle = 'Specification Missing';
+  public static SpecificationMissingBody = 'Please apply Specification and try again.';
+  
+  public static InvalidSelectionTitle = 'Invalid Selection.';
+  public static InvalidSelectionBody = 'Please select only one Structure at a time.';
+
+  public static SelectionMismatchEquipmentTitle = 'Selection Mismatch';
+  public static SelectionMismatchEquipmentBody = 'Please select only one Equipment/Device and try again.';
+
+  public static FamilyNotxistsTitle = 'Family Not Exists';
+  public static FamilyNotxistsBody = 'To apply Device/Equipment details, Family should be in physical path.';
+
+  public static ConduitSelectionTitle = 'Nominal Size';
+  public static ConduitSelectionBody = 'Please select at least one conduit or fitting.';
+
+  public static SystemSelectionRequiredTitle = 'Apply System Data';
+  public static SystemSelectionRequiredBody = 'Please Select System.';
+
+  public static FittingsOrStraightsSelectionRequiredTitle = 'Apply System Data';
+  public static FittingsOrStraightsSelectionRequiredBody = 'Please select Fittings/Straights to proceed.';
+
+  //#endregion
 }
 
 // map between routing and the dialog name
