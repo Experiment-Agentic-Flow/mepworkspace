@@ -22,6 +22,9 @@ import { AppState, Storage } from './+state/app.reducer';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'mep-root',

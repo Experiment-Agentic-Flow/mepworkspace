@@ -1,7 +1,9 @@
 @import 'trimbleThemes/theme.scss';
 
 #addDrawingsAndUploadContainer {
-  height: 100%;
+  height: 500px;
+  display: flex;
+  flex-direction: column;
 
   #addDrawingsDescription,
   #uploadDrawingsDescription {
@@ -28,10 +30,17 @@
     }
   }
 
+  mep-project-files-selector {
+    display: block;
+    flex: 1;
+    min-height: 0;
+  }
+
   #add-drawings-buttons-container {
     display: flex;
     margin-top: $spacing-03;
     align-items: center;
+    justify-content: space-between;
   }
 
   #hideAddedFilesToggle {
@@ -57,7 +66,6 @@
   .add-drawings-modal-buttons,
   .upload-drawings-modal-buttons {
     display: flex;
-    flex: 1;
     justify-content: flex-end;
     align-items: center;
     gap: $spacing-02;
@@ -72,67 +80,66 @@
     margin-right: 10px;
   }
 
-  #uploadContainer {
-    .upload-area {
-      cursor: pointer;
-    }
-
-    .widget-container {
-      span {
-        font-size: 22px;
-        font-weight: bold;
-        margin-bottom: 16px;
-      }
-    }
-
-    .uploadIcon {
-      height: 40px;
-      opacity: 0.6;
-    }
-
-    .upload-status {
-      max-height: 100%;
-      overflow-y: auto;
-      font-size: 14px;
-
-      .file-to-upload {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-top: 25px;
-
-        .uploadInProgressSpinner {
-          height: 25px;
-        }
-
-        .upload-icon {
-          font-size: 25px;
-        }
-
-        .upload-icon-completed {
-          color: $col_green;
-        }
-
-        .upload-icon-failed {
-          color: $col_red_dark;
-        }
-      }
-    }
-
-    #upload-progress {
-      display: flex;
-      margin-top: 10px;
-    }
-
-    .flex-box {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
+  .widget-container {
+    span {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 16px;
     }
   }
 
-  .collapse-scroll-view {
-    display: none;
+  .uploadIcon {
+    height: 40px;
+    opacity: 0.6;
+  }
+
+  mep-drawing-file-uploader {
+    flex: 1;
+    cursor: pointer;
+  }
+
+  dx-scroll-view {
+    flex: 1;
+  }
+
+  .upload-status {
+    max-height: 100%;
+    overflow-y: auto;
+    font-size: 14px;
+
+    .file-to-upload {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 25px;
+
+      .uploadInProgressSpinner {
+        height: 25px;
+      }
+
+      .upload-icon {
+        font-size: 25px;
+      }
+
+      .upload-icon-completed {
+        color: $col_green;
+      }
+
+      .upload-icon-failed {
+        color: $col_red_dark;
+      }
+    }
+  }
+
+  #upload-progress {
+    display: flex;
+    margin-top: 10px;
+  }
+
+  .flex-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
   }
 }

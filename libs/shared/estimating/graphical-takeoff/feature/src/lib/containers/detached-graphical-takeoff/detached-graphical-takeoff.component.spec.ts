@@ -56,7 +56,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
-    stateService.allLayers$ = EMPTY;
     stateService.selectedSubJob$ = EMPTY;
     stateService.allActiveDrawings$ = EMPTY;
     stateService.drawingsListFilterText$ = EMPTY;
