@@ -40,6 +40,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -108,7 +109,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     private toolsProvider: ToolsProvider,
     public drawingSnackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService
+    public stateService: StateService,
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -201,7 +203,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
         this.userId = userId;
-        this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+        this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
       });
 
     this.stateService.linkErrorInformation$
@@ -690,7 +692,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     this.unsubscribe$.next();
   }
 }

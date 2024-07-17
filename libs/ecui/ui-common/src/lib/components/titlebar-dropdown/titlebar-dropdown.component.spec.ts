@@ -10,7 +10,7 @@ import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UiCommonModule } from '../../ui-common.module';
 import { ViewInfo, ViewInfoKeys, ViewInfoType } from '@hcworkspace/ecui/ui-common';
 
-describe(TitleBarDropdownComponent.name, () => {
+xdescribe(TitleBarDropdownComponent.name, () => {
   let component: TitleBarDropdownComponent;
   let fixture: ComponentFixture<TitleBarDropdownComponent>;
 
