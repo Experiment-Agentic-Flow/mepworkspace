@@ -113,6 +113,13 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
+    public void EditAssemblyHowMany(string HowMany)
+    {
+      _contentSearchPage.ReplaceDataInHowMany(HowMany);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void OpenAssemblyInSlider(int index)
     {
       _auditTrailHelper.SelectAnAssemblyToEdit(index);

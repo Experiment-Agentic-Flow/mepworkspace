@@ -20,6 +20,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AssembliesHelper _assembliesHelper;
     private AssertHelper _assertHelper;
     private AuditTrailPage _auditTrailPage;
+    private CommonHelper _commonHelper;
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
@@ -31,13 +32,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public Assembly_Edit_After_Takeoff_Steps(
         ProjectHelper projectHelper, ScenarioContext scenarioContext,
       AssertHelper assertHelper, AuditTrailPage auditTrailPage, AssembliesHelper assembliesHelper,
-      Spinners spinner
+      Spinners spinner, CommonHelper commonHelper
       )
 
     {
       _assembliesHelper = assembliesHelper;
       _assertHelper = assertHelper;
       _auditTrailPage = auditTrailPage;
+      _commonHelper = commonHelper;
       _projectHelper = projectHelper;
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
@@ -51,6 +53,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, contentData[27], 0);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then(@"the edited count only assembly is displayed in Estimate Assemblies")]
+    public void ThenTheEditedCountOnlyAssemblyIsDisplayedInEstimateAssemblies()
+    {
+      _auditTrailPage.ClickEstimateAssembliesLink();
+      _assertHelper.AssertEstimateAssembliesGrid(contentData[37].AssemblyDescription + " Custom");
       _projectHelper.DeleteAllProjects();
     }
 
@@ -78,6 +88,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorEditsTheCountInTheEditTakeoffAssemblySlider()
     {
       _assembliesHelper.EditAssemblyQuantity(contentData[27].Quantity, 0, contentData[27].MeasureType);
+    }
+
+    [When(@"the estimator edits the How Many of first item in the edit takeoff assembly slider")]
+    public void WhenTheEstimatorEditsTheHowManyOfFirstItemInTheEditTakeoffAssemblySlider()
+    {
+      _assembliesHelper.OpenAssemblyInSlider(0);
+      //     _estimateAssembliesHelper.MakeEstimateAssembliesDescriptionUnique();
+
+      _assembliesHelper.EditAssemblyHowMany(contentData[34].HowMany);
+      _commonHelper.CommonStepsAfterEditingAssemblyAfterTakeoff();
     }
 
     [When(@"the estimator edits the length and count in the edit takeoff assembly slider")]
