@@ -5,22 +5,21 @@
         type="text"
         [(ngModel)]="id"
         placeholder="{{ data.textId }}"
-        [disabled]="invalidSelection"
         class="id-input"
-        [ngStyle]="{ width: invalidSelection ? '80%' : '60%' }"
         (input)="onUserInputChanged()"
       />
     </div>
-    <div style="margin-top: 30px; width: 75%">
+    <div class="alert-container">
       <sysque-alert
         [alertType]="alertType"
         [message]="warningMessage"
-        [isDissmisible]="false"
+        [isDissmisible]="true"
         [showAlertName]="true"
         *ngIf="warningMessage"
+        (closeButtonClicked)="onAlertCloseButtonClick()"
       ></sysque-alert>
     </div>
-  </div>
+
   <div class="bottom-container">
     <dx-button
       id="apply-button"
@@ -32,4 +31,5 @@
     >
     </dx-button>
   </div>
+</div>
 </sysque-frame>
