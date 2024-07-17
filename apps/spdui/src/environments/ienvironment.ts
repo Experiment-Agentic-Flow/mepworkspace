@@ -3,8 +3,6 @@ import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-licens
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
 export interface IEnvironment {
   readonly aptrinsicKey: string;
-  readonly authenticationURI: string;
-  readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly connectURI: string;
   readonly consumerKey: string;
@@ -14,10 +12,10 @@ export interface IEnvironment {
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
-  readonly region: string;
+  readonly region: 'NA' | 'EU';
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
-  readonly type: string;
+  readonly type: 'dev' | 'stg' | 'prod';
   readonly features: IEnvironmentFeatures;
   readonly licenseFeatures: Array<Feature>;
   readonly featureFlagURI: string;
@@ -27,8 +25,6 @@ export interface IEnvironment {
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
-  authenticationURI = null;
-  authorizationURI = null;
   clientIdQ = null;
   connectURI = null;
   consumerKey = null;

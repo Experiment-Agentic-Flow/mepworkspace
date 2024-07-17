@@ -12,9 +12,12 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
@@ -32,6 +35,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContextType,
@@ -40,18 +44,33 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { flags } from '@hcworkspace/shared/estimating/graphical-takeoff-main/flags';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   CanvasManager,
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
-  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  CanvasCallbackHandler,
+  CanvasComponent,
+  CanvasNavigationToolbarComponent,
+  DataHandlerOptions,
+  DrawingCanvasSnackbarService,
+  ExportService,
+  LinkedViewService,
+  MainGraphicalTakeoffToolbarComponent,
+  QuantityEventData,
+  RenameDrawingComponent,
+  ToolsProvider,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
   COMMAND,
@@ -64,6 +83,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -72,16 +92,7 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
-import { CanvasComponent } from '../../components/canvas/canvas.component';
-import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import { CanvasCallbackHandler, DataHandlerOptions, QuantityEventData } from '../../services/canvas-callback.handler';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { ExportService } from '../../services/export.service';
-import { LinkedViewService } from '../../services/linked-view.service';
-import { ToolsProvider } from '../../services/tools.provider';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -118,7 +129,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   readonly unsubscribe = new Subject<void>();
 
-  readonly activeDrawing$ = this.drawingsFacade.selectedDrawing$;
+  readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   private readonly isDigitalDrawingLoaded$ = combineLatest([
     this.activeDrawing$,
     this.activeCanvasService.loadedDrawingId$,
@@ -131,9 +142,19 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   allDrawings: Drawing[];
   allActiveAndInactiveDrawings: Drawing[];
   showDrawingsPanel = false;
-  canRotate$ = combineLatest([this.annotationsFacade.annotationGroups$, this.activeDrawing$]).pipe(
-    map(([annotationGroups, activeDrawing]) => {
-      return Boolean(!annotationGroups.length && activeDrawing && !activeDrawing.transformMatrix);
+
+  canRotate$ = combineLatest([
+    this.annotationsFacade.annotationGroups$,
+    this.activeDrawing$,
+    this.drawingViewsApi.allViews$,
+  ]).pipe(
+    map(([annotationGroups, activeDrawing, drawingViews]) => {
+      return Boolean(
+        !annotationGroups.length &&
+          activeDrawing &&
+          !activeDrawing.transformMatrix &&
+          !drawingViews.some((view) => view.drawingId === this.activeDrawing.id)
+      );
     })
   );
 
@@ -165,7 +186,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
    */
   readonly annotationGroups$ = combineLatest([
     this.annotationsFacade.annotationGroups$,
-    this.stateService.selectedSubJob$,
+    this.estimatesApi.selectedSubJob$,
   ]).pipe(
     map(([annotationGroups, selectedSubJob]) =>
       selectedSubJob
@@ -250,7 +271,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     map((activePopupType) => activePopupType === PopupType.CreateStyleDialog)
   );
   readonly isStyleSaving$ = this.stylesFacade.isStyleSaving$;
-  readonly isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
+  readonly isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffApi.isMigratingCompanyStylesInProgress$;
   styleLevel: StyleLevel = StyleLevel.Job;
 
   selectedEstimateId: string = null;
@@ -270,10 +291,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
 
-  readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
-  readonly selectedAddersElevation$ = this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(
-    distinctUntilChanged()
-  );
+  readonly enableAddersElevation$ = this.licenseApi.getFeatureFlagStatus(flags.TruEst_LC_AddersElevation);
+  readonly selectedAddersElevation$ =
+    this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
   adderElevationMode = '';
   adderOrElevationValue? = 0;
@@ -332,19 +352,24 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private annotationFiltersService: AnnotationFiltersService,
+    private annotationLayersApi: AnnotationLayersApi,
+    private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
+    private authenticateApi: AuthenticateApi,
+    private autocountApi: AutocountApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
     private autoRenameApi: AutoRenameApi,
     private canvasCallbackHandler: CanvasCallbackHandler,
     private canvasManager: CanvasManager,
-    private drawingsFacade: DrawingsFacade,
-    private estimateFacade: EstimatesFacade,
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
     private exportService: ExportService,
+    private licenseApi: LicenseApi,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     private savedOverlaysService: SavedOverlaysService,
     private scalesService: ScalesService,
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private symbolPointsFacade: SymbolPointsFacade,
@@ -352,7 +377,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
-    public snackbarService: DrawingCanvasSnackbarService
+    public snackbarService: DrawingCanvasSnackbarService,
+    private drawingViewsApi: DrawingViewsApi
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -394,20 +420,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
-      this.isAddersAndElevationsEnabled = enableAddersElevation;
-    });
+    this.licenseApi
+      .getFeatureFlagStatus(flags.TruEst_LC_AddersElevation)
+      .pipe(take(1))
+      .subscribe((featureFlag) => (this.isAddersAndElevationsEnabled = featureFlag));
 
     this.startSubscriptions();
 
-    this.drawingsFacade.allActiveDrawings$
+    this.drawingsApi.allActiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allDrawings) => (this.allDrawings = allDrawings));
 
-    this.drawingsFacade.allActiveAndInactiveDrawings$
+    this.drawingsApi.allActiveAndInactiveDrawings$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((allActiveAndInactiveDrawings) => {
-        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings
+        this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
       });
 
     (this.multiWindowService.onMessage() as Observable<DetachedMessage>)
@@ -432,13 +459,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds([takeoffId]);
+        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([takeoffId]);
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
     this.prepareAutoRenameCancelled();
     this.prepareAutoRenameCompleted();
-    this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+    this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
+
+    this.drawingViewsApi.loadViewsForEstimate(this.selectedEstimateId);
   }
 
   ngAfterViewInit(): void {
@@ -460,7 +489,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.streamActiveCanvasCommand();
     this.streamActiveScale();
 
-    this.stateService.allLayers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
+    this.annotationLayersApi.layers$.pipe(takeUntil(this.unsubscribe)).subscribe((layers) => {
       this.layers = layers;
     });
 
@@ -506,19 +535,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.stateService.selectedEstimateId$
+    this.estimatesApi.selectedEstimateId$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.stateService.userName$?.pipe(takeUntil(this.unsubscribe)).subscribe((userName) => (this.userName = userName));
-    this.stateService.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
+    this.authenticateApi.userName$
+      ?.pipe(takeUntil(this.unsubscribe))
+      .subscribe((userName) => (this.userName = userName));
+    this.authenticateApi.userId$?.pipe(takeUntil(this.unsubscribe)).subscribe((userId) => (this.userId = userId));
 
     //scale may be null for the first time.
-    this.stateService.currentDrawingScale$
+    this.drawingsApi.activeDrawingScale$
       ?.pipe(takeUntil(this.unsubscribe))
       .subscribe((scale) => (this.currentScale = scale));
 
-    this.estimateFacade.selectedSubJob$
+    this.estimatesApi.selectedSubJob$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((selectedSubJob) => (this.selectedSubJob = selectedSubJob));
 
@@ -545,7 +576,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
 
-    combineLatest([this.stateService.canvasSettings$, this.stateService.currentAdderOrElevationValue$])
+    combineLatest([this.stateService.canvasSettings$, this.annotationsApi.currentAdderOrElevationValue$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([settings, currentAdderOrElevationValue]) => {
         this.adderElevationMode = settings.verticalLength;
@@ -608,13 +639,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.snackbarService.toggleLinkedViewSecond(linkingProgress === LinkedViewStep.firstLinkAdded);
     });
 
-    this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$
+    this.sharedGraphicalTakeoffApi.showRenameCurrentDrawingForm$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((showRenameDrawingWindow) => {
         this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
       });
 
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
       this.knownLength = {
@@ -623,7 +654,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       };
     });
 
-    combineLatest([this.stateService.selectedEstimate$, this.stylesFacade.jobStyles$])
+    combineLatest([this.estimatesApi.selectedEstimate$, this.stylesFacade.jobStyles$])
       .pipe(
         take(1),
         filter(([, jobStyles]) => jobStyles.length === 0)
@@ -670,7 +701,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private updateAnnotationFilterCategories() {
     let lastDrawingId: string;
-    combineLatest([this.annotationGroups$, this.stateService.allLayers$])
+    combineLatest([this.annotationGroups$, this.annotationLayersApi.layers$])
       .pipe(takeUntilDestroyed())
       .subscribe(([annotationGroups, layers]) => {
         const currentDrawingId = annotationGroups?.[0]?.drawingId;
@@ -686,7 +717,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
         take(1),
-        withLatestFrom(this.annotationGroups$, this.stateService.allLayers$)
+        withLatestFrom(this.annotationGroups$, this.annotationLayersApi.layers$)
       )
       .subscribe(([_, annotationGroups, layers]) => {
         this.annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, true);
@@ -694,7 +725,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   streamActiveScale() {
-    this.stateService.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
+    this.drawingsApi.activeDrawingScale$.pipe(takeUntil(this.unsubscribe)).subscribe((activeScale) => {
       this.cancelMerge();
       this.cancelSplit();
       this.isScaleSet = !!activeScale;
@@ -723,7 +754,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.setElevation(this.adderOrElevationValue);
     }
 
-    this.stateService.updateCurrentAdderOrElevationValue(value);
+    this.annotationsApi.updateCurrentAdderOrElevationValue(value);
   }
 
   /*Fires when the drawing is changed from the drawings tab.
@@ -731,7 +762,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     2. When the scale is not set on the selected drawing and it isn't a 'No Drawing' then it should open the scale selector
   */
   onSelectedDrawingChanged = (selectedDrawing) => {
-    this.stateService.selectDrawing(selectedDrawing.id);
+    this.drawingsApi.selectDrawing(selectedDrawing.id);
     this.scaleMultiplier = null;
 
     this.isScaleSet = !!selectedDrawing.scaleId && selectedDrawing.scaleId !== NOT_SET_SCALE_ID;
@@ -797,13 +828,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.showManualRenameDrawing = false;
       this.showAutoRenameDrawingPanel = false;
       this.autoRenameApi.cancelAutoRename();
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
       return;
     }
 
     if (command.command === COMMAND.manualRenameCurrentDrawing) {
       this.isRenameDrawingActive = !command.state;
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(true);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(true);
       this.showManualRenameDrawing = true;
 
       /* Keyboard shortcut not selecting input test as selecting manual rename from menu by clicking rename icon.
@@ -869,9 +900,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   showDrawingCompareDrawingListDialog() {
-    this.drawingsFacade.getDrawingsWithAnnotations(this.selectedEstimateId);
+    this.drawingsApi.getDrawingsWithAnnotations(this.selectedEstimateId);
 
-    this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$
+    this.drawingsApi.isLoadDrawingsWithAnnotationsSuccess$
       .pipe(
         filter((isSuccess) => isSuccess),
         take(1)
@@ -966,7 +997,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
-    this.stateService.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
+    this.drawingsApi.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
     if (
       scaleData.newScale?.scaleType !== ScaleType.NoScale &&
       scaleData.previousScale?.scaleType !== ScaleType.NoScale
@@ -1075,9 +1106,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private applyCalculatedScaleToActiveDrawing() {
-    this.stateService.saveCalibratedDrawingScale(this.calculatedScale);
+    this.drawingsApi.saveCalibratedDrawingScale(this.calculatedScale);
     this.scaleMultiplier = this.calculateScaleMultiplierRatio(this.calculatedScale, this.currentScale);
-    this.stateService.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
+    this.drawingsApi.setScaleOnDrawing(this.calculatedScale, this.activeDrawing);
 
     this.updateAnnotationsForScaleChange(this.activeDrawing.id, this.scaleMultiplier);
   }
@@ -1272,7 +1303,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       },
     ];
 
-    this.stateService.updateSelectedMatches(matchSelections);
+    this.autocountApi.updateSelectedMatches(matchSelections);
   }
 
   private deleteLinkedAnnotationGroup(args: { takeoffId?: string; groupId: string }) {
@@ -1436,14 +1467,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private prepareAutoRenameCancelled(): void {
     this.autoRenameApi.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
     });
   }
 
   private prepareAutoRenameCompleted(): void {
     this.autoRenameApi.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(false);
-      this.drawingsFacade.loadAll(this.selectedEstimateId);
+      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
+      this.drawingsApi.loadAll(this.selectedEstimateId);
     });
   }
 
@@ -1580,23 +1611,21 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: this.activeDrawing,
         revisedDrawing: this.revisedDrawingForCompare,
-        realignMode: false
+        realignMode: false,
       };
       this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }
   }
 
   realignDrawings(overlay: DrawingOverlay) {
-    const initialDrawing = this.allActiveAndInactiveDrawings
-      .find((drawing) => drawing.id === overlay.initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings
-      .find((drawing) => drawing.id === overlay.revisedDrawingId);
+    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
 
     if (initialDrawing && revisedDrawing) {
       const drawingCompareConfig: DrawingCompareConfig = {
         originalDrawing: initialDrawing,
         revisedDrawing: revisedDrawing,
-        realignMode: true
+        realignMode: true,
       };
       this.activateDrawingCompareMode.emit(drawingCompareConfig);
     }
@@ -1607,7 +1636,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.hoverInfo = null;
 
     if (event.display) {
-      this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
+      this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
         let hoverInfo;
         if (event.object.groupType === AnnotationGroupType.linkedView) {
           if (!event.object.linkedView?.linkedViewPartnerDrawingId) {
@@ -1648,7 +1677,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   changeDrawing(drawingId) {
-    this.drawingsFacade.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
+    this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
       const drawing = drawings.find((drawing) => drawing.id === drawingId);
       if (drawing) {
         this.displayHoverPanel = false;

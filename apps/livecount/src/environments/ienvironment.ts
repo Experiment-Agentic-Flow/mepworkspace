@@ -14,8 +14,6 @@ export interface IEnvironment {
   consumerKey: string;
   productId: string;
   logoutUrl: string;
-  authenticationURI: string;
-  authorizationURI: string;
   featureFlagURI: string;
   readonly licenseURIv3: string;
   readonly licenseURIv4: string;
@@ -83,8 +81,6 @@ export class IEnvironmentTest implements IEnvironment {
   consumerKey = null;
   productId = null;
   logoutUrl = null;
-  authenticationURI = null;
-  authorizationURI = null;
   featureFlagURI = null;
   licenseURIv3 = null;
   licenseURIv4 = null;
