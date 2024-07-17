@@ -776,7 +776,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
         message: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'),
         primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
-        secondaryButtonText: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffPanel.cancel'),
+        secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
         dialogWidth: '316px',
         useInnerHTML: true,
       });

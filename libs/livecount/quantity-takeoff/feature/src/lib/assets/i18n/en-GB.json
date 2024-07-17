@@ -60,7 +60,6 @@
       "itemType": "Item Type",
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Select Item Type",
-      "cancel": "Cancel",
       "addTakeoff": "Add Takeoff",
       "takeoffQuantities": {
         "header": "Takeoff Quantities",
@@ -120,5 +119,6 @@
   "downloadTakeoffData": {
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
-  }
+  },
+  "cancel": "Cancel"
 }
