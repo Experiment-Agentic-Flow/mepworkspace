@@ -60,7 +60,6 @@
         "itemType": "Type d'élément",
         "itemDescriptionPlaceHolder": "Description",
         "itemTypePlaceHolder": "Sélectionnez le type d'élément",
-        "cancel": "Annuler",
         "addTakeoff": "Ajouter le décollage",
         "takeoffQuantities":{
           "header": "Quantités de décollage",
@@ -120,6 +119,7 @@
     "downloadTakeoffData": {
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"
-  }
+  },
+  "cancel": "Annuler"
   }
   

@@ -60,7 +60,6 @@
       "itemType": "Elementtype",
       "itemDescriptionPlaceHolder": "Beschrijving",
       "itemTypePlaceHolder": "Elementtype selecteren",
-      "cancel": "Annuleren",
       "addTakeoff": "Hoeveelheid toevoegen",
       "takeoffQuantities": {
         "header": "Hoeveelheden",
@@ -120,7 +119,9 @@
   "downloadTakeoffData": {
     "tooltip": "Gegevens downloaden",
     "label": "Takeoff Items"
-  }
+  },
+  "cancel": "Annuleren"
+
   
 
 }
