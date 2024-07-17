@@ -9,7 +9,7 @@ import { DxButtonModule } from 'devextreme-angular';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { of } from 'rxjs';
-import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
 
@@ -50,175 +50,271 @@ describe('ApplyIdComponent', () => {
   });
 
   it('should set textId and componentTitle for Conduit ID dialog', () => {
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.data.textId).toEqual(GlobalConstants.ConduitId);
     expect(component.componentTitle).toEqual(GlobalConstants.APPLY_CONDUIT_ID_DIALOG);
   });
 
   it('should set textId and componentTitle for Equipment / Device ID dialog', () => {
+    // Arrange
     mockActivatedRoute.data = of({ isConduitIdDialog: false });
     fixture = TestBed.createComponent(ApplyIdComponent);
     component = fixture.componentInstance;
+
+    // Act
     fixture.detectChanges();
+
+    // Assert
     expect(component.data.textId).toEqual(GlobalConstants.EquipmentDeviceId);
     expect(component.componentTitle).toEqual(GlobalConstants.APPLY_EQUIPMENT_DEVICE_ID_DIALOG);
   });
 
   it('should add an event listener for storage events on initialization', () => {
+    // Arrange
     const addEventListenerSpy = jest.spyOn(window, 'addEventListener');
+
+    // Act
     createComponent();
+
+    // Assert
     expect(addEventListenerSpy).toHaveBeenCalledWith('storage', expect.any(Function));
   });
 
   it('should disable the apply button if the id is empty', () => {
+    // Arrange
     createComponent();
     component.id = '';
+
+    // Act
     component.validateApplyButton();
+
+    // Assert
     expect(component.isApplyButtonDisabled).toBe(true);
   });
 
   it('should disable the apply button if the id is white space', () => {
+    // Arrange
     createComponent();
     component.id = ' ';
+    // Act
     component.validateApplyButton();
+
+    // Assert
     expect(component.isApplyButtonDisabled).toBe(true);
   });
 
   it('should disable the apply button if the id is null', () => {
+    // Arrange
     createComponent();
     component.id = null;
+
+    // Act
     component.validateApplyButton();
+
+    // Assert
     expect(component.isApplyButtonDisabled).toBe(true);
   });
 
   it('should emit the close event and set the visible property to false', () => {
+    // Arrange
     createComponent();
     jest.spyOn(component.close, 'emit');
+
+    // Act
     component.closeWindow();
+
+    // Assert
     expect(component.close.emit).toHaveBeenCalled();
   });
 
   it('should call the validateApplyButton method', () => {
+    // Arrange
     createComponent();
     jest.spyOn(component, 'validateApplyButton');
+
+    // Act
     component.onUserInputChanged();
+
+    // Assert
     expect(component.validateApplyButton).toHaveBeenCalled();
   });
 
   it('should hide alert when Apply button is enabled', () => {
+    // Arrange
     createComponent();
     component.id = '123';
+
+    // Act
     component.validateApplyButton();
+
+    // Assert
     expect(component.warningMessage).toEqual('');
   });
 
   it('should show alert when showAlert is called', () => {
+    // Arrange
     createComponent();
     const message = 'Please enter a valid ID';
     const alertType = 'Info';
+
+    // Act
     component.showAlert(message, alertType);
+
+    // Assert
     expect(component.warningMessage).toEqual(message);
     expect(component.alertType).toEqual(alertType);
   });
 
   it('should hide alert when hideAlert is called', () => {
+    // Arrange
     createComponent();
+
+    // Act
     component.hideAlert();
+
+    // Assert
     expect(component.warningMessage).toEqual('');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.ValidSelection', () => {
+   // Arrange
     const spy = jest
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyConduitIdReturnCodes.ValidSelection));
     createComponent();
+
+    // Act
     component.verifySelection();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(false);
     expect(component.warningMessage).toEqual('');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.ValidSelection', () => {
+    // Arrange
     const spy = jest
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.ValidSelection));
     createComponent();
+    
+    // Act
     component.verifySelection();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(false);
     expect(component.warningMessage).toEqual('');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoSelection', () => {
+    // Arrange
     const spy = jest
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyConduitIdReturnCodes.NoSelection));
     createComponent();
+
+    // Act
     component.verifySelection();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
     expect(component.warningMessage).toEqual('Selection invalid, please select something.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoSelection', () => {
+    // Arrange
     const spy = jest
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.NoSelection));
     createComponent();
+
+    // Act
     component.verifySelection();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
     expect(component.warningMessage).toEqual('Selection invalid, please select something.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyConduitIdReturnCodes.NoConduitSelection', () => {
+    // Arrange
     const spy = jest
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyConduitIdReturnCodes.NoConduitSelection));
     createComponent();
+
+    // Act
     component.verifySelection();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
     expect(component.warningMessage).toEqual('Selection invalid, please select conduit selection.');
   });
 
   it('should verify selection and message when verifySelection is called and response is ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection', () => {
+    // Arrange
     const spy = jest
       .spyOn(mockApplyIdFacade, 'validateApplySelection')
       .mockReturnValue(of(ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection));
     createComponent();
+
+    // Act
     component.verifySelection();
-    component.verifySelection();
+    
+    // Assert
     expect(spy).toHaveBeenCalled();
     expect(component.invalidSelection).toEqual(true);
     expect(component.warningMessage).toEqual('Selection invalid, please select equipment or device selection.');
   });
 
   it('should apply id vewy if it was called ', () => {
+    // Arrange
     createComponent();
     component.id = 'test';
     const spy = jest.spyOn(mockApplyIdFacade, 'applyIdClick');
+
+    // Act
     component.applyId();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
   });
 
   it('should handle storage event correctly for ApplyConduitIdReturnCodes', () => {
+    // Arrange
     createComponent();
     const event = new StorageEvent('storage', {
       key: 'applyIdResponse',
       newValue: JSON.stringify(ApplyConduitIdReturnCodes.Success),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(component.warningMessage).toEqual('Conduit ID successfully applied.');
   });
 
   it('should handle storage event correctly for ApplyEquipmentDeviceIdReturnCodes', () => {
+    // Arrange
     createComponent();
     const event = new StorageEvent('storage', {
       key: 'applyIdResponse',
       newValue: JSON.stringify(ApplyEquipmentDeviceIdReturnCodes.Success),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(component.warningMessage).toEqual('Equipment/Device ID successfully applied.');
   });
 });

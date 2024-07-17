@@ -55,7 +55,7 @@ sysque-app-shell {
   line-height: 20px !important;
   word-wrap: break-word !important;
   overflow: hidden;
-  border-right: 1px solid gray;
+  border-right: 0.01px solid #e7e7e7 !important;
 }
 
 .dx-texteditor-input-container {
