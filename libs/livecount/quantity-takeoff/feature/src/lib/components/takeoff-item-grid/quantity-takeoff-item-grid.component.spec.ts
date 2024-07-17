@@ -618,6 +618,8 @@ describe('TakeoffItemGridComponent', () => {
         itemType: QuantityTakeoffItemType.window,
         estimateId: 'estId',
         origin: OriginType.manual,
+        parentId: null,
+        properties:[]
       };
       component.selectedRow = row1;
       dataSource = new DataSource({
@@ -639,8 +641,31 @@ describe('TakeoffItemGridComponent', () => {
       fixture.detectChanges();
 
       expect(mepDialogService.customDialog).toHaveBeenCalled();
-      expect(deleteLineItemSpy).toHaveBeenCalledWith('123456');
+      expect(deleteLineItemSpy).toHaveBeenCalledWith(row1);
     });
+    it('should delete the takeoff element when it is selected', () => {
+      let row1 = {
+        id: '123456',
+        itemDescription: 'desc',
+        itemType: QuantityTakeoffItemType.window,
+        estimateId: 'estId',
+        origin: OriginType.manual,
+        parentId: 'parentId',
+        properties:[]
+      };
+      createComponent();
+      const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
+      takeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+      const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
+      const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      component.selectedRow = row1;
+
+
+     component.deleteTakeoffItem();
+
+     expect(deleteLineItemSpy).toHaveBeenCalledWith(component.selectedRow);
+     expect(dialogServiceSpy).toHaveBeenCalledTimes(0);
+    })
   });
 
   describe('deleteButton', () => {
@@ -1597,4 +1622,5 @@ describe('TakeoffItemGridComponent', () => {
       });
     })
   });
+
 });
