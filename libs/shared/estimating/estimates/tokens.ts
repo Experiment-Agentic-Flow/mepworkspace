@@ -24,7 +24,7 @@ export const COPYJOB_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: stri
 
     return {
       hubName: 'createEstimateHub',
-      url: `${serviceHostOverrideURI || platformServicesURI}/copyjoborchestrators/createEstimateHub`,
+      url: `${serviceHostOverrideURI || platformServicesURI}/copyjoborchestrators/createEstimateHub-nico`,
     };
   },
 });
@@ -40,7 +40,7 @@ export const ESTIMATE_DATA_BASE_URI = new InjectionToken<string>('ESTIMATE_DATA_
     const platformServicesURI = inject(PLATFORM_SERVICES_URI);
     const serviceHostOverrideURI = inject(ESTIMATE_DATA_HOST_URI_OVERRIDE);
 
-    return `${serviceHostOverrideURI || platformServicesURI}/estimatedata`; 
+    return `${serviceHostOverrideURI || platformServicesURI}/estimatedata`;
   },
 });
 

@@ -10,11 +10,12 @@ export const readyToCreateEstimateJob = createAction(
   }>()
 );
 
-export const createEstimateSignalRHubConnected = createAction('[Estimates] Create Estimate SignalR Hub Connected', props<{
-  hubName: string;
-  url: string;
-  connectionId: string;
-}>()
+export const createEstimateSignalRHubConnected = createAction(
+  '[Estimates] Create Estimate SignalR Hub Connected', props<{
+    hubName: string;
+    url: string;
+    connectionId: string;
+  }>()
 );
 
 export const setNewEstimate = createAction(
