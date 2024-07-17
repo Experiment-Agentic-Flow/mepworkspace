@@ -65,7 +65,7 @@ describe('TypicalsEffects', () => {
       effects.createTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(resultData[0]).toEqual(TypicalsActions.typicalCreateSuccess({ response: true }));
+      expect(resultData[0]).toEqual(TypicalsActions.createTypicalSuccess({ response: true }));
     });
 
     it('should call createTypical() method and not dispatch any action when service result is not Ok', () => {
@@ -86,14 +86,16 @@ describe('TypicalsEffects', () => {
     });
   });
 
-  it('should show success toast message on typicalCreateSuccess action', () => {
-    actions$ = of(TypicalsActions.typicalCreateSuccess);
+  it('should show success toast message on createTypicalSuccess action', () => {
+    actions$ = of(TypicalsActions.createTypicalSuccess);
 
     const toastService = TestBed.inject(MepToastService);
     jest.spyOn(toastService, 'success');
 
-    effects.typicalCreateSuccess$.subscribe();
+    const resultData: any = [];
+    effects.createTypicalSuccess$.subscribe((result) => resultData.push(result));
 
     expect(toastService.success).toHaveBeenCalled();
+    expect(resultData[0]).not.toBeNull();
   });
 });

@@ -17,7 +17,7 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area"
     },
-    "addTypicalSucces": "Typical successfully saved"
+    "createTypicalSucces": "Typical successfully saved"
   },
   "typicalItems": {
     "items": "Items"

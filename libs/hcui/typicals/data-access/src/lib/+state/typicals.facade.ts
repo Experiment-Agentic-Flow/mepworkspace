@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as TypicalsActions from './typicals.actions';
-import { Actions, ofType } from '@ngrx/effects';
 import { TypicalsPartialState } from './typicals.reducer';
+import { typicalsQuery } from './typicals.selectors';
 
 @Injectable({
   providedIn: 'root',
 })
 export class TypicalsFacade {
-  typicalCreateSuccess$ = this.actions$.pipe(ofType(TypicalsActions.typicalCreateSuccess));
+  isTypicalSuccessfullyCreated$ = this.store.select(typicalsQuery.getIsTypicalSuccessfullyCreated);
 
-  constructor(private actions$: Actions, private store: Store<TypicalsPartialState>) {}
+  constructor(private store: Store<TypicalsPartialState>) {}
 
   createTypical(request: boolean) {
     this.store.dispatch(TypicalsActions.createTypical({ request }));

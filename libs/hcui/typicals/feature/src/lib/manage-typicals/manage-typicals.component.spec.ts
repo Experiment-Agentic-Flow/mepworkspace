@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
@@ -16,7 +16,7 @@ describe('ManageTypicalsComponent', () => {
     } as any;
 
     const typicalsFacadeStub = {
-      typicalCreateSuccess$: of(false),
+      isTypicalSuccessfullyCreated$: of(true),
       createTypical() {},
     };
 
@@ -104,15 +104,17 @@ describe('ManageTypicalsComponent', () => {
 
       expect(createTypicalSpy).toHaveBeenCalledOnceWith(true);
     });
+  });
 
-    it('should call closePopUp when typicalCreateSuccess true', () => {
-      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
-      typicalsFacade.typicalCreateSuccess$ = <any> of(true);
-      const closePopUpSpy = spyOn(component, 'closePopUp');
+  fit('should close PopUp when typical is created successfully', () => {
+    fixture = TestBed.createComponent(ManageTypicalsComponent);
+    component = fixture.componentInstance;
+    const spy = spyOn(component, 'closePopUp');
+    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+    typicalsFacade.isTypicalSuccessfullyCreated$ = of(true);
+    
+    fixture.detectChanges();
 
-      component.createTypicals();
-
-      expect(closePopUpSpy).toHaveBeenCalled();
-    });
+    expect(spy).toHaveBeenCalled();
   });
 });

@@ -3,7 +3,6 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
   EventEmitter,
-  Inject,
   Input,
   OnChanges,
   OnDestroy,
@@ -11,7 +10,7 @@ import {
   Output,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -68,14 +67,19 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   constructor(
     private router: Router,
-    private typicalsFacade: TypicalsFacade,
-    @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
-  ) {}
+    private typicalsFacade: TypicalsFacade
+  ) {
+    this.typicalsFacade.isTypicalSuccessfullyCreated$.subscribe((isTypicalCreated) => {
+      if (isTypicalCreated) {
+        this.closePopUp();
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
     this.manageTypicalsForm = new FormGroup({
-      typicalsName: new FormControl('')
+      typicalsName: new FormControl(''),
     });
   }
 
@@ -107,11 +111,5 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   createTypicals() {
     this.typicalsFacade.createTypical(true);
-
-    this.typicalsFacade.typicalCreateSuccess$.subscribe((response) => {
-      if (response) {
-        this.closePopUp();
-      }
-    });
   }
 }

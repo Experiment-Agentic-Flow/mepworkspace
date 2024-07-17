@@ -10,7 +10,7 @@ describe('Typicals Actions', () => {
 
   it('should create an action to signal successful creation of a typical', () => {
     const response = true;
-    const action = TypicalsActions.typicalCreateSuccess({ response });
+    const action = TypicalsActions.createTypicalSuccess({ response });
 
     expect(action.type).toBe('[Typicals] Create Typical Success');
     expect(action.response).toBe(true);
