@@ -62,3 +62,42 @@
 #goToHomeLink {
   cursor: pointer;
 }
+::ng-deep {
+  .dx-device-tablet, .dx-device-mobile {
+    .left-side-navigation {
+      .dx-dropdowneditor-icon {
+        background-color: transparent;
+      }
+
+      .dx-dropdowneditor.dx-dropdowneditor-field-clickable, .dx-dropdowneditor.dx-dropdowneditor-field-clickable .dx-texteditor-input {
+        border-color: transparent;
+      }
+
+      .dx-dropdowneditor-active {
+        background-color: $col_blue_pale;
+        .dx-dropdowneditor-icon::before {
+          transform: rotate(180deg);
+        }
+      }
+    }
+
+    .dx-selectbox-popup-wrapper {
+      transform: none !important;
+    }
+
+    .dx-overlay-content {
+      transform: none !important;
+      top: 56px !important;
+      width: max-content !important;
+
+      .dx-list-item-selected {
+        background-color: $col_blue_pale !important;
+
+        .header-dropdown-item {
+          color: $col_trimble_brand_blue;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+}
