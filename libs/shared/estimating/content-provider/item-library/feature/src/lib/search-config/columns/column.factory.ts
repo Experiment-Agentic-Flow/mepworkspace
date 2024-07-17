@@ -4,6 +4,7 @@ import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -53,6 +54,21 @@ export class ColumnFactory {
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.labor2Hours',
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.labor3Hours',
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
     }),
     createColumnOptions({
       dataField: 'itemProps.priceQuantity',
@@ -71,8 +87,25 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(): Observable<Array<MEPColumnOptions>> {
-    const providerColumns = ColumnFactory.columns;
+  getColumns(labor: string): Observable<Array<MEPColumnOptions>> {
+    let laborColumn = '';
+    switch (labor) {
+      case LaborUnits.Labor3:
+        laborColumn = 'itemProps.labor3Hours';
+        break;
+      case LaborUnits.Labor2:
+        laborColumn = 'itemProps.labor2Hours';
+        break;
+      case LaborUnits.TrimbleLabor:
+        laborColumn = 'itemProps.laborHours';
+        break;
+    }
+
+    const providerColumns = ColumnFactory.columns.map(column => {
+       if (column.dataField === laborColumn) 
+         return { ...column, visible : true }
+      return column;
+    });
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(

@@ -11,10 +11,22 @@ import {
   ListManagementSearchAdapter,
   ListManagementSearchAdapterFactory,
 } from '@hcworkspace/shared/content/list-management/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ItemLibrarySearchConfigFactory', () => {
   const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+  let estimatesApi: EstimatesApi;
+  estimatesApi = MockService(EstimatesApi);
+  estimatesApi.selectedEstimate$ = of({
+    id: '1111',
+    name: 'test',
+    physicalDrawings: [],
+    version: 2,
+    laborUnits: LaborUnits.TrimbleLabor
+  } as Estimate);
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -28,6 +40,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       ],
       providers: [
         ItemLibrarySearchConfigFactory,
+        { provide: EstimatesApi, useValue: estimatesApi },
         {
           provide: ListManagementSearchAdapterFactory,
           useFactory: () =>
@@ -98,7 +111,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
-        ['Estimating:ItemLibrary', ],
+        ['Estimating:ItemLibrary',],
         [],
         ['column-a']
       );

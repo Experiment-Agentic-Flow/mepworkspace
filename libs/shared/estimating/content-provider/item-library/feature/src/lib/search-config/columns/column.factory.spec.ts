@@ -9,6 +9,7 @@ import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
@@ -19,7 +20,7 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -31,18 +32,27 @@ describe('ColumnFactory', () => {
   });
 
   describe('Columns Configuration', () => {
-    const expectedColumns = ColumnFactory.columns.map((column) => ({ ...column, caption: '' }));
+    let expectedColumns = (laborUnits) => ColumnFactory.columns.map((column) => {
+   
+     if (column.dataField === laborUnits) {
+         return { ...column, caption: '', visible: true };
+       }
+      return { ...column, caption: '' }
+    });
 
-    it(`should provide the correct column definition`, () => {
-      const transloco = TestBed.inject(TranslocoService);
 
-      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+    ['itemProps.laborHours', 'itemProps.labor2Hours', 'itemProps.laborHours'].forEach((laborUnit) => {
+      it(`should provide the correct column definition`, () => {
+        const transloco = TestBed.inject(TranslocoService);
 
-      const subject = TestBed.inject(ColumnFactory);
-      let columns: MEPColumnOptions[];
-      subject.getColumns().subscribe((result) => (columns = result));
+        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
-      expect(columns).toEqual(expect.arrayContaining(expectedColumns));
+        const subject = TestBed.inject(ColumnFactory);
+        let columns: MEPColumnOptions[];
+        subject.getColumns(laborUnit).subscribe((result) => (columns = result));
+      
+        expect(columns).toEqual(expect.arrayContaining(expectedColumns(laborUnit)));
+      });
     });
   });
 
@@ -58,7 +68,7 @@ describe('ColumnFactory', () => {
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
-        subject.getColumns().subscribe((result) => (columns = result));
+        subject.getColumns(LaborUnits.TrimbleLabor).subscribe((result) => (columns = result));
 
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;
         expect(actualHeading).toEqual(testCase.expectedHeading);
@@ -72,7 +82,7 @@ describe('ColumnFactory', () => {
     jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns().subscribe();
+    subject.getColumns(LaborUnits.TrimbleLabor).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -86,7 +96,7 @@ describe('ColumnFactory', () => {
     const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns().subscribe();
+    subject.getColumns(LaborUnits.TrimbleLabor).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
