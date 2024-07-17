@@ -5,9 +5,11 @@ import {
   ContentProvider,
 } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryContentProvider implements ContentProvider {
@@ -16,11 +18,25 @@ export class ItemLibraryContentProvider implements ContentProvider {
   constructor(
     private contentListManagementService: ContentListManagementService,
     private componentPropertyMapper: ComponentPropertyMapper,
-  ) {}
+    private estimateApi: EstimatesApi
+  ) { }
 
   getContentDetails(itemId: string): Observable<ContentItem> {
     return this.contentListManagementService.getItem(itemId).pipe(
-      map((itemLibraryItem) => {
+      withLatestFrom(this.estimateApi.selectedEstimate$),
+      map(([itemLibraryItem, estimate]) => {
+
+        let laborUnit = '';
+
+        if (estimate?.laborUnits === LaborUnits.Labor3) { 
+          laborUnit = 'labor3Hours';
+        } else
+          if (estimate?.laborUnits === LaborUnits.Labor2) {
+            laborUnit = 'labor2Hours';
+          } else if (estimate?.laborUnits === LaborUnits.TrimbleLabor) {
+            laborUnit = 'laborHours';
+          }
+
         const item = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.itemProps.size,
@@ -30,7 +46,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
           itemId: itemLibraryItem.id,
           manufacturerName: itemLibraryItem.itemProps.manufacturer,
           catalogNumber: itemLibraryItem.itemProps.catalogNumber,
-          laborHours: itemLibraryItem.itemProps.laborHours || 0,
+          laborHours: itemLibraryItem.itemProps[laborUnit] || 0,
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
           itemType: itemLibraryItem.itemProps.itemType,
           materialName: itemLibraryItem.itemProps.material,
