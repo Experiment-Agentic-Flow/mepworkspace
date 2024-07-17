@@ -34,14 +34,26 @@ describe('ColumnFactory', () => {
   describe('Columns Configuration', () => {
     let expectedColumns = (laborUnits) => ColumnFactory.columns.map((column) => {
    
-     if (column.dataField === laborUnits) {
+      let laborColumn = '';
+    switch (laborUnits) {
+      case LaborUnits.Labor3:
+        laborColumn = 'itemProps.labor3Hours';
+        break;
+      case LaborUnits.Labor2:
+        laborColumn = 'itemProps.labor2Hours';
+        break;
+      case LaborUnits.TrimbleLabor:
+        laborColumn = 'itemProps.laborHours';
+        break;
+    }
+     if (column.dataField === laborColumn) {
          return { ...column, caption: '', visible: true };
        }
       return { ...column, caption: '' }
     });
 
 
-    ['itemProps.laborHours', 'itemProps.labor2Hours', 'itemProps.laborHours'].forEach((laborUnit) => {
+    [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3].forEach((laborUnit) => {
       it(`should provide the correct column definition`, () => {
         const transloco = TestBed.inject(TranslocoService);
 
