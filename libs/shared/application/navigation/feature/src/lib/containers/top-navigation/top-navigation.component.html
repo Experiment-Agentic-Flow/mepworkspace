@@ -31,21 +31,6 @@
           <p>{{ t('tooltip.home') }}</p>
         </div>
       </dx-tooltip>
-      <div *ngIf="navSettingsIconsVisible">
-        <dx-select-box
-          id="projectsDropdown"
-          displayExpr="projectName"
-          valueExpr="id"
-          [items]="dataSource"
-          (onValueChanged)="changeDropDownBoxValue($event)"
-          [value]="dataSource[0].id"
-          itemTemplate="item"
-        >
-          <div *dxTemplate="let i of 'item'" style="width: 100%">
-            <span class="header-dropdown-item">{{i.projectName}}</span>
-          </div>
-        </dx-select-box>
-      </div>
     </div>
     <!-- Leaving these commented in case logs/socket info would help development
           <div class="col-1 text-right">

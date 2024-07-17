@@ -67,6 +67,7 @@ import {
 import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
 import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
 import { SxmobileProjectsFeatureModule } from "@hcworkspace/sxmobile/projects/feature";
+import { DxSelectBoxModule, DxTemplateModule } from "devextreme-angular";
 
 @NgModule({
   declarations: [AppComponent],
@@ -108,6 +109,8 @@ import { SxmobileProjectsFeatureModule } from "@hcworkspace/sxmobile/projects/fe
     SharedPlatformGainsightUtilModule,
     SxmobileProjectsDataAccessModule,
     SxmobileProjectsFeatureModule,
+    DxSelectBoxModule,
+    DxTemplateModule,
   ],
   providers: [
     {
