@@ -9,8 +9,8 @@ describe('Typicals Reducer', () => {
     expect(state).toBe(initialState);
   });
 
-  it('should set isTypicalSuccessfullyCreated to false on createTypical action', () => {
-    const action = TypicalsActions.createTypical({ request: true });
+  it('should set isTypicalSuccessfullyCreated to false on resetTypicalCreated action', () => {
+    const action = TypicalsActions.resetTypicalCreated();
     const state = typicalsReducer(initialState, action);
 
     expect(state.isTypicalSuccessfullyCreated).toBe(false);

@@ -51,4 +51,16 @@ describe('Typicals Facade', () => {
     subject.isTypicalSuccessfullyCreated$.subscribe((data) => emits.push(data));
     expect(emits[0]).toEqual(expected);
   });
+
+  it('resetTypicalCreated() should dispatch resetTypicalCreated action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    subject.resetTypicalCreated();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TypicalsActions.resetTypicalCreated()
+    );
+  });
 });

@@ -15,4 +15,10 @@ describe('Typicals Actions', () => {
     expect(action.type).toBe('[Typicals] Create Typical Success');
     expect(action.response).toBe(true);
   });
+
+  it('should create an action to reset typical creation', () => {
+    const action = TypicalsActions.resetTypicalCreated();
+
+    expect(action.type).toBe('[Typicals] Reset Typical Created');
+  });
 });
