@@ -178,7 +178,25 @@ describe('ContentListItemsGridComponent', () => {
       expect(resolvedListId).toEqual('1234');
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
     });
-  });
+
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+    it('should set currency symbol for gridOptions', () => {
+      const regionService = TestBed.inject(RegionService);
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      
+      jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
+      jest.spyOn(regionService, 'getCurrencyBasedOnRegion').mockReturnValue(testCase.expected);
+
+      initializeComponent();
+
+      expect(regionService.getCurrencyBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+      expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+    });
+  })});
 
   describe('No data infographic', () => {
     it('should show an add items image', () => {

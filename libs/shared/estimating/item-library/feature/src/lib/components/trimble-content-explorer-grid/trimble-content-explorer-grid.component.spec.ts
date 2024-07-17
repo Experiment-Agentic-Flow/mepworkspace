@@ -654,5 +654,30 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       expect(resultData).toEqual(expectedResult);
     }));
+
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+
+        jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
+        jest.spyOn(regionService, 'getCurrencyBasedOnRegion').mockReturnValue(testCase.expected);
+
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+
+        fixture.detectChanges();
+
+        expect(regionService.getCurrencyBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+      });
+    });
   });
 });

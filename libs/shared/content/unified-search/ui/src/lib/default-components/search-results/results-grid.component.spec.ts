@@ -142,6 +142,31 @@ describe('ResultsGridComponent', () => {
       expect(grid.gridOptions.selection.selectAllMode).toEqual('page');
     });
 
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const fixture = TestBed.createComponent(ResultsGridComponent);
+        const component = fixture.componentInstance;
+
+        spyOn(applicationSettingsApi, 'region').and.returnValue(testCase.region as Region)
+        spyOn(regionService, 'getCurrencyBasedOnRegion').and.returnValue(testCase.expected);
+
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+
+        fixture.detectChanges();
+
+        expect(regionService.getCurrencyBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+      });
+    });
+
     describe('Header Filter', () => {
       it('should show header filter if enableColumnFilter is true', () => {
         const fixture = TestBed.createComponent(ResultsGridComponent);
