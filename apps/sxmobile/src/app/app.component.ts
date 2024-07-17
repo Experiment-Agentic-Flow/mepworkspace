@@ -12,6 +12,16 @@ import { NavigationFacade } from "@hcworkspace/shared/application/navigation/dat
 export class AppComponent implements OnInit, OnDestroy {
 
   private unsubscribe = new Subject<void>();
+  dataSource = [
+    {
+      id: 1,
+      projectName: 'Westminster Building'
+    },
+    {
+      id: 2,
+      projectName: 'Children’s Hospital #223'
+    },
+  ];
 
   constructor(private translocoService: TranslocoService,
               private navigationFacade: NavigationFacade) {
@@ -33,6 +43,10 @@ export class AppComponent implements OnInit, OnDestroy {
           },
         ]);
       });
+  }
+
+  changeDropDownBoxValue(e) {
+    console.log(e.value);
   }
 
   ngOnDestroy(): void {

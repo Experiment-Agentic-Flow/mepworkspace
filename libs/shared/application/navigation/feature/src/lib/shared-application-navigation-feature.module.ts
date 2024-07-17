@@ -8,7 +8,7 @@ import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { HotkeyModule } from 'angular2-hotkeys';
-import { DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxTooltipModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { AppMenuComponent } from './components/app-menu/app-menu.component';
 import { GainsightHelpCenterComponent } from './components/gainsight-help-center/gainsight-help-center.component';
@@ -38,7 +38,6 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
     SharedLegacyUiModule,
     SharedUserInterfaceXngBreadcrumbModule,
     SharedUserInterfaceMepSpinnerModule,
-    DxSelectBoxModule,
   ],
   declarations: [
     LayoutComponent,
