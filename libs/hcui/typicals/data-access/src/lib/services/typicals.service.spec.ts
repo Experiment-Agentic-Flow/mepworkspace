@@ -16,7 +16,7 @@ describe('TypicalsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should emit the wbs estimate trees when successfully fetched from API endpoint', fakeAsync(() => {
+  it('should emit a true response when successfully fetched from API endpoint', fakeAsync(() => {
     const estimateLineItemURI = 'http://estimate-line-item.com';
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: TypicalsService = TestBed.inject(TypicalsService);

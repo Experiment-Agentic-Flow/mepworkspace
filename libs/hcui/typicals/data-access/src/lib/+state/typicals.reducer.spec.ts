@@ -9,10 +9,17 @@ describe('Typicals Reducer', () => {
     expect(state).toBe(initialState);
   });
 
-  it('should set createTypical to true on typicalCreateSuccess action', () => {
-    const action = TypicalsActions.typicalCreateSuccess({ response: true });
+  it('should set isTypicalSuccessfullyCreated to false on createTypical action', () => {
+    const action = TypicalsActions.createTypical({ request: true });
     const state = typicalsReducer(initialState, action);
 
-    expect(state.createTypical).toBe(true);
+    expect(state.isTypicalSuccessfullyCreated).toBe(false);
+  });
+
+  it('should set isTypicalSuccessfullyCreated to true on createTypicalSuccess action', () => {
+    const action = TypicalsActions.createTypicalSuccess({ response: true });
+    const state = typicalsReducer(initialState, action);
+
+    expect(state.isTypicalSuccessfullyCreated).toBe(true);
   });
 });

@@ -17,7 +17,7 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone"
     },
-    "addTypicalSucces": "Le typique a été enregistré avec succès"
+    "createTypicalSucces": "Le typique a été enregistré avec succès"
   },
   "typicalItems": {
     "items": "Articles"

@@ -1,34 +1,54 @@
 import { TypicalsFacade } from './typicals.facade';
 import * as TypicalsActions from './typicals.actions';
-import { Actions } from '@ngrx/effects';
-import { ReplaySubject } from 'rxjs';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { TypicalsState } from './typicals.reducer';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { Store } from '@ngrx/store';
+import { typicalsQuery } from './typicals.selectors';
 
 describe('Typicals Facade', () => {
-  let facade: TypicalsFacade;
-  let storeMock: { dispatch: jest.Mock };
   let actions$: ReplaySubject<any>;
+  let store: MockStore<TypicalsState>;
+
+  const initialState: TypicalsState = {
+    isTypicalSuccessfullyCreated: false,
+  };
 
   beforeEach(() => {
-    storeMock = { dispatch: jest.fn() };
-
-    actions$ = new ReplaySubject(1);
-    const actionsStream = new Actions(actions$);
-
-    facade = new TypicalsFacade(actionsStream, storeMock as any);
-  });
-
-  it('should dispatch createTypical action when createTypical is called', () => {
-    const request = true;
-    facade.createTypical(request);
-    expect(storeMock.dispatch).toHaveBeenCalledWith(TypicalsActions.createTypical({ request }));
-  });
-
-  it('typicalCreateSuccess$ should emit values when typicalCreateSuccess action is dispatched', (done) => {
-    facade.typicalCreateSuccess$.subscribe((action) => {
-      expect(action).toEqual(TypicalsActions.typicalCreateSuccess({ response: true }));
-      done();
+    TestBed.configureTestingModule({
+      providers: [TypicalsFacade, provideMockStore({ initialState }), provideMockActions(() => actions$)],
     });
 
-    actions$.next(TypicalsActions.typicalCreateSuccess({ response: true }));
+    store = TestBed.inject(Store) as MockStore<TypicalsState>;
+  });
+
+  it('createTypical() should dispatch createTypical action', () => {
+    const storeMock = TestBed.inject(Store);
+    jest.spyOn(storeMock, 'dispatch');
+    const subject = TestBed.inject(TypicalsFacade);
+
+    subject.createTypical(true);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TypicalsActions.createTypical({ request: true })
+    );
+  });
+
+  it('isTypicalSuccessfullyCreated$ should return if the typical is created based on selector from store', () => {
+    const expected = true;
+
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === typicalsQuery.getIsTypicalSuccessfullyCreated) {
+        return of(expected);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(TypicalsFacade);
+    const emits = [];
+    subject.isTypicalSuccessfullyCreated$.subscribe((data) => emits.push(data));
+    expect(emits[0]).toEqual(expected);
   });
 });
