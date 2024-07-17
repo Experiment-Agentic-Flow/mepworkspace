@@ -25,6 +25,16 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
   };
   headerText$: Observable<string>;
   @Input() navSettingsIconsVisible = false;
+  dataSource = [
+    {
+      id: 1,
+      projectName: 'Westminster Building'
+    },
+    {
+      id: 2,
+      projectName: 'Children’s Hospital #223'
+    },
+  ];
 
   constructor(
     @Inject(NAVIGATION_STATE_SERVICE) private stateService: StateService,
@@ -61,6 +71,10 @@ export class TopNavigationComponent implements OnInit, OnDestroy {
 
   goToHome() {
     this.router.navigate([this.userHome]);
+  }
+
+  changeDropDownBoxValue(e) {
+    console.log(e.value);
   }
 
   ngOnDestroy() {
