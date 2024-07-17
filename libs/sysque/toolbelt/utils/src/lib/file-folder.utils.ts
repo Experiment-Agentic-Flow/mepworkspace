@@ -2,25 +2,18 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Observable, map, of, take } from 'rxjs';
 import { FileOrFolder } from '../../../feature/src/lib/models/fileOrFolder';
 import { FittingTreeView } from '../../../feature/src/lib/models/fitting-tree-view-vm';
 
 //#region Convert FileOrFolder to FittingTreeView
-export function convertFileForlderItemsToTreeViewItems(
-  filesAndFolders: Observable<FileOrFolder[]>
-): Observable<FittingTreeView[]> {
-  return filesAndFolders.pipe(
-    map((filesAndFoldersArray) => {
-      let items: FittingTreeView[] = [];
-      for (let index = 0; index < filesAndFoldersArray?.length; index++) {
-        const item = filesAndFoldersArray[index];
-        let itemTreeView = convertFileOrFolderItemToTreeView(item);
-        items.push(itemTreeView);
-      }
-      return items;
-    })
-  );
+export function convertFileOrFolderItemsToTreeViewItems(filesAndFolders: FileOrFolder[]): FittingTreeView[] {
+  let items: FittingTreeView[] = [];
+  for (let index = 0; index < filesAndFolders?.length; index++) {
+    const item = filesAndFolders[index];
+    let itemTreeView = convertFileOrFolderItemToTreeView(item);
+    items.push(itemTreeView);
+  }
+  return items;
 }
 
 export function convertFileOrFolderItemToTreeView(fileOrFolder: FileOrFolder): FittingTreeView {
@@ -36,11 +29,9 @@ export function convertFileOrFolderItemToTreeView(fileOrFolder: FileOrFolder): F
   itemTreeView.manufacturerName = fileOrFolder.manufacturerName;
   itemTreeView.items = []; // Initialize items as an empty array
   if (fileOrFolder.isFolder && fileOrFolder.fileOrDirectory) {
-    var itemTreeViewChild = convertFileForlderItemsToTreeViewItems(of(fileOrFolder.fileOrDirectory));
+    var itemTreeViewChild = convertFileOrFolderItemsToTreeViewItems(fileOrFolder.fileOrDirectory);
     if (itemTreeView.items) {
-      itemTreeViewChild.pipe(take(1)).subscribe((response) => {
-        response.forEach((x) => itemTreeView.items!.push(x));
-      });
+      itemTreeViewChild.forEach((x) => itemTreeView.items!.push(x));
     }
   }
   return itemTreeView;
