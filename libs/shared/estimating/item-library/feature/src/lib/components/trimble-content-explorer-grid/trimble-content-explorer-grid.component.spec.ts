@@ -12,6 +12,9 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -19,6 +22,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
   let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
   let applicationSettingsApi: ApplicationSettingsApi;
   let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
+  let regionService: RegionService;
 
   beforeEach(async () => {
     trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
@@ -31,9 +35,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      getCurrencyBasedOnRegion() {
-        return '$'
-      }
+      region: signal('US' as Region)
     });
 
     trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
@@ -56,6 +58,8 @@ describe('TrimbleContentExplorerGridComponent', () => {
       },
     ]);
 
+    regionService = MockService(RegionService);
+
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
       imports: [
@@ -73,6 +77,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
+        { provide: RegionService, useValue: regionService },
       ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {
