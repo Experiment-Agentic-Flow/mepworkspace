@@ -8,6 +8,8 @@ import { LayersFacade } from './+state/layers.facade';
 import * as fromLayers from './+state/layers.reducer';
 import { LayersConfig } from './config/layersConfig';
 import { featureScopeFactory } from './transloco.scope';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationLayersApiService } from './api-services/annotation-layers-api.service';
 
 @NgModule({
   imports: [
@@ -29,6 +31,7 @@ export class SharedLayersDataAccessModule {
           useFactory: featureScopeFactory,
           multi: true,
         },
+        { provide: AnnotationLayersApi , useExisting: AnnotationLayersApiService }
       ],
     };
   }

@@ -249,6 +249,7 @@
       "@hcworkspace/shared-platform-mep-authenticate-feature": [
         "libs/shared/platform/mep-authenticate/feature/src/index.ts"
       ],
+      "@hcworkspace/shared-platform-mep-authenticate-tokens": ["libs/shared/platform/mep-authenticate/tokens.ts"],
       "@hcworkspace/shared-platform-mep-contacts-data-access": [
         "libs/shared/platform/mep-contacts/data-access/src/index.ts"
       ],
@@ -334,6 +335,7 @@
       ],
       "@hcworkspace/shared/content/unified-search/feature": ["libs/shared/content/unified-search/feature/src/index.ts"],
       "@hcworkspace/shared/content/unified-search/ui": ["libs/shared/content/unified-search/ui/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotation-layers/api": ["libs/shared/estimating/annotation-layers/api/src/index.ts"],
       "@hcworkspace/shared/estimating/annotation-layers/data-access": [
         "libs/shared/estimating/annotation-layers/data-access/src/index.ts"
       ],
@@ -444,6 +446,7 @@
       "@hcworkspace/shared/estimating/drawing-scales/model": [
         "libs/shared/estimating/drawing-scales/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/drawing-views/api": ["libs/shared/estimating/drawing-views/api/src/index.ts"],
       "@hcworkspace/shared/estimating/drawing-views/data-access": [
         "libs/shared/estimating/drawing-views/data-access/src/index.ts"
       ],
@@ -675,6 +678,8 @@
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": ["libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": ["libs/shared/estimating/graphical-takeoff-main/flags"],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"]
     }
   },

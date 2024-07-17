@@ -6,6 +6,7 @@ import { Observable, map, switchMap } from 'rxjs';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 /**
  * `DrawingsApiService`
@@ -21,7 +22,9 @@ export class DrawingsApiService implements DrawingsApi {
   readonly allActiveDrawings$: Observable<Drawing[]>;
   readonly drawingOverlays$: Observable<DrawingOverlay[]>;
   readonly selectedDrawing$: Observable<Drawing>;
-  readonly selectedEstimateId$: Observable<string>;
+  readonly activeDrawingScale$: Observable<Scale>;
+  readonly allActiveAndInactiveDrawings$: Observable<Drawing[]>;
+  readonly isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -31,7 +34,9 @@ export class DrawingsApiService implements DrawingsApi {
     this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
     this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.selectedEstimateId$ = this.estimatesApi.selectedEstimateId$;
+    this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+    this.allActiveAndInactiveDrawings$ = this.drawingsFacade.allActiveAndInactiveDrawings$;
+    this.isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   }
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {
@@ -52,5 +57,27 @@ export class DrawingsApiService implements DrawingsApi {
 
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
-  }  
+  } 
+  
+  getDrawingsWithAnnotations(estimateId: string) {
+    this.drawingsFacade.getDrawingsWithAnnotations(estimateId);
+  }
+
+  loadAll(estimateId: string) {
+    this.drawingsFacade.loadAll(estimateId);
+  }
+
+  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
+    if (scale && activeDrawing) {
+      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
+    }
+  }
+
+  selectDrawing(drawingId: string) {
+    this.drawingsFacade.selectDrawing(drawingId);
+  }
+
+  saveCalibratedDrawingScale(calibratedScale: Scale) {
+    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  }
 }
