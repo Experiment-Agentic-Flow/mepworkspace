@@ -16,7 +16,7 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { Observable, Subject, of } from 'rxjs';
+import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -69,17 +69,20 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     private router: Router,
     private typicalsFacade: TypicalsFacade
   ) {
-    this.typicalsFacade.isTypicalSuccessfullyCreated$.subscribe((isTypicalCreated) => {
-      if (isTypicalCreated) {
-        this.closePopUp();
-      }
-    });
   }
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
     this.manageTypicalsForm = new FormGroup({
       typicalsName: new FormControl(''),
+    });
+
+    this.typicalsFacade.isTypicalSuccessfullyCreated$
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe((isTypicalCreated) => {
+      if (isTypicalCreated) {
+        this.closePopUp();
+      }
     });
   }
 
@@ -93,7 +96,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-
+    this.typicalsFacade.resetTypicalCreated();
+    
     //remove outlet route
     const outlets = {};
     outlets[this.TYPICALS_OUTLET_NAME] = null;

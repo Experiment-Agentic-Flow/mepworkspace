@@ -17,13 +17,13 @@ export const initialState: TypicalsState = {
 
 export const reducer = createReducer(
   initialState,
-  on(TypicalsActions.createTypical, (state) => ({
-    ...state,
-    isTypicalSuccessfullyCreated: false,
-  })),
   on(TypicalsActions.createTypicalSuccess, (state) => ({
     ...state,
     isTypicalSuccessfullyCreated: true,
+  })),
+  on(TypicalsActions.resetTypicalCreated, (state) => ({
+    ...state,
+    isTypicalSuccessfullyCreated: false,
   }))
 );
 

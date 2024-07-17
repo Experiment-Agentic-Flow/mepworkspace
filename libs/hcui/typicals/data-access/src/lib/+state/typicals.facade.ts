@@ -15,4 +15,8 @@ export class TypicalsFacade {
   createTypical(request: boolean) {
     this.store.dispatch(TypicalsActions.createTypical({ request }));
   }
+
+  resetTypicalCreated() {
+    this.store.dispatch(TypicalsActions.resetTypicalCreated());
+  }
 }

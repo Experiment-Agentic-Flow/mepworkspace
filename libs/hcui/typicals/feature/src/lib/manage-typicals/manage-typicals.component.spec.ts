@@ -3,7 +3,7 @@ import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 
 describe('ManageTypicalsComponent', () => {
@@ -16,8 +16,9 @@ describe('ManageTypicalsComponent', () => {
     } as any;
 
     const typicalsFacadeStub = {
-      isTypicalSuccessfullyCreated$: of(true),
+      isTypicalSuccessfullyCreated$: of(false),
       createTypical() {},
+      resetTypicalCreated() {}
     };
 
     await TestBed.configureTestingModule({
@@ -35,9 +36,8 @@ describe('ManageTypicalsComponent', () => {
       providers: [
         { provide: Router, useFactory: () => router },
         {
-          provide: TypicalsFacade,
-          useFactory: () => typicalsFacadeStub
-        },
+          provide: TypicalsFacade, useFactory: () => typicalsFacadeStub
+        }
       ]
     })
     .compileComponents();
@@ -61,10 +61,14 @@ describe('ManageTypicalsComponent', () => {
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
     });
 
-     it('should reset the values in the form', () => {
+     it('should reset the values in the form and call resetTypicalCreated from facade', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const resetTypicalCreatedSpy = spyOn(typicalsFacade, 'resetTypicalCreated');
+
        component.closePopUp();
 
        expect(component.manageTypicalsForm.get('typicalsName').value).toBeNull();
+       expect(resetTypicalCreatedSpy).toHaveBeenCalled();
      });
   });
 
@@ -106,14 +110,12 @@ describe('ManageTypicalsComponent', () => {
     });
   });
 
-  fit('should close PopUp when typical is created successfully', () => {
-    fixture = TestBed.createComponent(ManageTypicalsComponent);
-    component = fixture.componentInstance;
-    const spy = spyOn(component, 'closePopUp');
+  it('should close PopUp when typical is created successfully', () => {
     const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
     typicalsFacade.isTypicalSuccessfullyCreated$ = of(true);
-    
-    fixture.detectChanges();
+    const spy = spyOn(component, 'closePopUp');
+
+    component.ngOnInit();
 
     expect(spy).toHaveBeenCalled();
   });
