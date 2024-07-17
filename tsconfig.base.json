@@ -617,6 +617,7 @@
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
+      "@hcworkspace/shared/utilities/region": ["libs/shared/utilities/region/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],

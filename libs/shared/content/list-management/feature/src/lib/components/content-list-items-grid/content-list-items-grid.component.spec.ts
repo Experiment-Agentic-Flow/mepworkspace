@@ -22,6 +22,8 @@ import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/shared/application-settings/model';
+import { RegionService } from "@hcworkspace/shared/utilities/region";
 
 describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
@@ -49,9 +51,7 @@ describe('ContentListItemsGridComponent', () => {
     });
 
     const applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      getCurrencyBasedOnRegion() {
-        return '$'
-      }
+      region: signal('US' as Region)
     });
 
     await TestBed.configureTestingModule({
@@ -97,6 +97,10 @@ describe('ContentListItemsGridComponent', () => {
         {
           provide: TooltipProvider,
           useValue: MockService(TooltipProvider),
+        },
+        {
+          provide: RegionService,
+          useValue: MockService(RegionService),
         },
       ],
     })

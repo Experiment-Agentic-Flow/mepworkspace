@@ -1,4 +1,4 @@
-import { CommonModule, getCurrencySymbol } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -23,6 +23,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, filter, first } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { RegionService } from "@hcworkspace/shared/utilities/region";
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -70,13 +71,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
     private applicationSettingsApi: ApplicationSettingsApi,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private regionService: RegionService
   ) {}
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
-    this.gridOptions.currencySymbol = this.applicationSettingsApi.getCurrencyBasedOnRegion();
+    this.gridOptions.currencySymbol = this.regionService.getCurrencyBasedOnRegion(this.applicationSettingsApi.region());
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
     this.gridDataSource = new DataSource(

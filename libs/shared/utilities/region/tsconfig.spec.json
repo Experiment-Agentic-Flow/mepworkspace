@@ -1,0 +1,11 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+      "outDir": "../../../../dist/out-tsc",
+      "module": "commonjs",
+      "target": "ES2022",
+      "types": ["jest"]
+    },
+    "files": ["src/test.ts"],
+    "include": ["src/**/*.spec.ts", "src/**/*.d.ts"]
+  }

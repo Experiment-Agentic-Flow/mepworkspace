@@ -8,18 +8,22 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { createGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
   let fixture: ComponentFixture<ResultsGridComponent>;
   let applicationSettingsApi: ApplicationSettingsApi;
+  let regionService: RegionService;
 
   beforeEach(waitForAsync(() => {
     applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      getCurrencyBasedOnRegion() {
-        return '$'
-      }
+      region: signal('US' as Region)
     });
+
+    regionService = MockService(RegionService);
 
     TestBed.configureTestingModule({
       declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
@@ -35,7 +39,8 @@ describe('ResultsGridComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
-        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi }
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+        { provide: RegionService, useValue: regionService }
       ],
     }).compileComponents();
 

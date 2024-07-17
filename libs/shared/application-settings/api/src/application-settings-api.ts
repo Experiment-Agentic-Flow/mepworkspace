@@ -9,6 +9,4 @@ export abstract class ApplicationSettingsApi {
    * The region of the current company.
    */
   abstract readonly region: Signal<Region>;
-
-  abstract getCurrencyBasedOnRegion(): string;
 }

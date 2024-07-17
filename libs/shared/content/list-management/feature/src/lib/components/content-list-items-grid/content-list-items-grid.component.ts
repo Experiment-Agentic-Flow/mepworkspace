@@ -37,6 +37,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
+import { RegionService } from "@hcworkspace/shared/utilities/region";
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -71,7 +72,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     private itemResolverProvider: ListItemResolverProvider,
     private operationToastService: OperationToastService,
     private tooltipProvider: TooltipProvider,
-    private applicationSettingsApi: ApplicationSettingsApi
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private regionService: RegionService
   ) {
     this.operationToastService.toastOnOperationFailure({
       created: {
@@ -154,7 +156,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
-    this.gridOptions.currencySymbol = this.applicationSettingsApi.getCurrencyBasedOnRegion();
+    this.gridOptions.currencySymbol = this.regionService.getCurrencyBasedOnRegion(this.applicationSettingsApi.region());
 
     this.gridOptions.onSelectionChanged = (e) => {
       this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);
