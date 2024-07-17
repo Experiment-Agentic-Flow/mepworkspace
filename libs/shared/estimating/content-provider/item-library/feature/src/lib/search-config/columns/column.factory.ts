@@ -100,6 +100,7 @@ export class ColumnFactory {
         laborColumn = 'itemProps.laborHours';
         break;
     }
+    
 
     const providerColumns = ColumnFactory.columns.map(column => {
        if (column.dataField === laborColumn) 
