@@ -1,0 +1,373 @@
+<div class="graphical-takeoff-layout">
+  <div id="drawing-tabs-container">
+    <mep-drawing-tab
+      #drawingTab
+      [selectedDrawing]="activeDrawing"
+      (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+      [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+    >
+    </mep-drawing-tab>
+    <router-outlet name="mep-split-window-drawing"></router-outlet>
+  </div>
+
+  <div id="canvas-toolbar" *transloco="let t; read: 'takeoff'">
+    <mep-main-graphical-takeoff-toolbar
+      #mainToolbar
+      [activeDrawing]="activeDrawing"
+      [availableScales]="scales$ | async"
+      [scaleDropDownPlaceholderText]="t('drawingScale.noScaleSet')"
+      [calibrateDrawingButtonText]="t('drawingScale.calibrateDrawing')"
+      [isScaleSelectorDisabled]="isCalibratePaneVisible || isNoDrawing || (isIsometricDrawingWithAnnotation$ | async)"
+      [disabled]="graphicalTakeoffToolsDisabled$ | async"
+      [isAutoCountResultsEnabled]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
+      (toolSelected)="onToolSelected($event)"
+      (scaleChanged)="onScaleChanged($event)"
+      (calibrateClickedEvent)="startCalibration()"
+      [isDebugToolsEnabled]="isDebugToolsPanelOpen"
+      [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
+      [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
+      [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
+      mepSpinnerSize="large"
+    >
+    </mep-main-graphical-takeoff-toolbar>
+  </div>
+
+  <mep-annotation-properties
+    *ngIf="isAnnotationPropertiesVisible"
+    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
+    [showPointText]="showPointText$ | async"
+    [isIsometric]="isIsometric"
+    [customPanel]="customAnnotationPropertiesPanel"
+  >
+  </mep-annotation-properties>
+
+  <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText" (leftPanelClose)="closeLeftCanvasPanel()">
+    <mep-drawings-list-panel
+      leftCanvasPanel
+      *ngIf="showDrawingsPanel"
+      [activeDrawing]="activeDrawing"
+    ></mep-drawings-list-panel>
+    <mep-annotation-filters-panel leftCanvasPanel *ngIf="showFiltersPanel"> </mep-annotation-filters-panel>
+    <mep-views-panel
+      leftCanvasPanel
+      *ngIf="showViewsPanel"
+      [drawingId]="activeDrawing.id"
+      [estimateJobId]="selectedEstimateId"
+    >
+    </mep-views-panel>
+    <mep-debug-tool-panel leftCanvasPanel *ngIf="isDebugToolsPanelOpen"></mep-debug-tool-panel>
+
+    <div id="calibrationContainer" *transloco="let d; read: 'sharedAnnotations.drawings.calibrate'">
+      <mep-calibrate-drawing-pane
+        #calibratePane
+        *ngIf="isCalibratePaneVisible"
+        [titleText]="d(pendingWorkspaceCalibration ? 'titleWorkspace' : 'title')"
+        [messageText]="d('message')"
+        [inputLabelText]="isMetric ? d('labelMetric') : d('labelUS')"
+        [inputPlaceholderText]="d('placeholder')"
+        [cancelText]="'cancel' | transloco"
+        [submitText]="d('setScale')"
+        [isInputRequired]="true"
+        [disableSubmit]="!calculatedScale"
+        (onCancel)="onCalibrateCancel()"
+        (onSubmit)="onCalibrateComplete()"
+        (inputChanged)="onCalibrateInputChanged($event)"
+      >
+      </mep-calibrate-drawing-pane>
+    </div>
+    <mep-adder-elevation-pane
+      #adderElevationPane
+      [paneOpen]="showAdderElevationPane"
+      [adderElevationMode]="adderElevationMode"
+      [adderOrElevationValue]="adderOrElevationValue"
+      (valueSubmitted)="onAdderOrElevationValueSubmitted($event)"
+    >
+    </mep-adder-elevation-pane>
+
+    <div *transloco="let d; read: 'sharedAnnotations.alert'" class="canvas-alert-container">
+      <mep-canvas-alert *ngIf="takeoffEditingDisabled$ | async" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
+    </div>
+
+    <div
+      *transloco="let d; read: 'sharedAnnotations.drawingCompare.overlayShownAlert'"
+      class="canvas-alert-container overlay-alert-container"
+    >
+      <mep-canvas-alert
+        *ngIf="currentDrawingOverlay !== null"
+        [message]="d('message')"
+        [closeButtonText]="d('closeButton')"
+        (closeButtonClicked)="onCloseCurrentOverlay()"
+      >
+      </mep-canvas-alert>
+    </div>
+
+    <div>
+      <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
+    </div>
+
+    <div
+      id="annotation-flyout-container"
+      [class]="(isAnnotationPropertiesOpen$ | async) ? 'properties-panel-open' : ''"
+    >
+      <mep-annotation-flyout></mep-annotation-flyout>
+    </div>
+
+    <mep-canvas
+      *ngIf="!isPhysicalDrawing"
+      id="canvas"
+      [activeDrawing]="activeDrawing$ | async"
+      [userSettings]="this.defaultUserSettings"
+      [canvasCommand]="activeCommand"
+      [activeAnnotations]="activeAnnotations$ | async"
+      (notificationEvent)="onNotifyUser($event)"
+      (dataChangedEvent)="onDataChanged($event)"
+      (inputRequiredEvent)="onCanvasInputRequiredEvent($event)"
+      [isInAdderMode]="isInAdderMode"
+      [adderValue]="adderCanvasValue"
+      [adderElevationPaneOpen]="showAdderElevationPane"
+    >
+    </mep-canvas>
+    <mep-infographic
+      *ngIf="isPhysicalDrawing"
+      id="physicalDrawingInfographic"
+      [title]="'drawings.physicalDrawing' | transloco"
+      [message]="'drawings.physicalDrawingPlaceholder' | transloco"
+      imageSrc="assets/estimation/images/physical-drawing.svg"
+      imageHeight="160"
+      imageWidth="120"
+      imageStroke="#197CB6"
+      imageFill="#197CB6"
+      imageStrokeWidth="0"
+    >
+    </mep-infographic>
+
+    <mep-canvas-navigation-toolbar
+      id="sidePanelToolbar"
+      [activeDrawing]="activeDrawing"
+      [canRotate]="canRotate$ | async"
+      [disabled]="navigationToolsDisabled$ | async"
+      (toolSelected)="onToolSelected($event)"
+      (filterSelected)="onFilterSelected($event)"
+      (viewsSelected)="onViewsSelected($event)"
+      (drawingsSelected)="onDrawingsSelected($event)"
+    ></mep-canvas-navigation-toolbar>
+
+    <mep-hover-panel
+      [display]="displayHoverPanel"
+      [position]="hoverPanelPosition"
+      [selection]="hoverInfo"
+      (hoverPanelEvent)="onHoverPanelEvent($event)"
+    >
+    </mep-hover-panel>
+
+    <mep-autocount-container></mep-autocount-container>
+  </mep-canvas-layout>
+</div>
+
+<!--
+  The elements in the following container are not positioned relative to the canvas and can sit anywhere in the DOM
+  (popups, dx side panels, snackbars, etc.).
+-->
+<ng-container>
+  <dx-popup
+    id="renameDrawingMenuDropdown"
+    height="auto"
+    width="auto"
+    #renameDrawingMenuDropdown
+    *ngIf="showRenameCurrentDrawingForm"
+    container="#{{ renameCurrentDrawingToolId }}"
+    [shading]="false"
+    [showCloseButton]="false"
+    [showTitle]="false"
+    [visible]="true"
+    [wrapperAttr]="{ id: 'renameDrawingMenuDropdown', class: 'graphical-takeoff-dialog rename-drawing-menu-dropdown' }"
+  >
+    <div *dxTemplate="let data of 'content'">
+      <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
+        <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
+      </div>
+      <div *ngIf="showManualRename" class="rename-drawing-container">
+        <mep-rename-drawing></mep-rename-drawing>
+      </div>
+    </div>
+  </dx-popup>
+
+  <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
+    <dx-popup
+      #deleteTakeoffDialog
+      [height]="'auto'"
+      [width]="'auto'"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="true"
+      [showCloseButton]="false"
+      [(visible)]="isDeleteTakeoffDialogVisible"
+      (onHidden)="hideDeleteTakeoffDialog()"
+      [wrapperAttr]="{ id: 'deleteTakeoffItemDialog', class: 'delete-dialog graphical-takeoff-dialog' }"
+    >
+      <div *dxTemplate="let data of 'content'">
+        <div id="deleteDialogMessage" class="dialog-message">
+          {{ d('deleteMessage') }}
+        </div>
+        <div id="deleteDialogButtons" class="dialog-buttons">
+          <button id="button-cancel" class="th-button theme-button-secondary" (click)="hideDeleteTakeoffDialog()">
+            {{ 'cancel' | transloco }}
+          </button>
+          <button id="buttonDeleteAnnotations" class="th-button theme-button-danger" (click)="deleteTakeoff()">
+            {{ d('deleteButton') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
+  <mep-create-workspace-popup></mep-create-workspace-popup>
+
+  <mep-symbol-point-create> </mep-symbol-point-create>
+
+  <div id="drawingCompareDialogContainer" *transloco="let d; read: 'sharedAnnotations.drawingCompare'">
+    <dx-popup
+      #drawingCompareDialog
+      height="80%"
+      width="80%"
+      minWidth="1000px"
+      [showTitle]="true"
+      title="{{ d('title') }}"
+      [dragEnabled]="false"
+      [shading]="true"
+      [hideOnOutsideClick]="false"
+      [showCloseButton]="false"
+      [(visible)]="isDrawingCompareListDialogVisible"
+      (onHidden)="cancelDrawingCompareDialog()"
+      [wrapperAttr]="{ id: 'drawingCompareItemDialog', class: 'drawing-compare-dialog graphical-takeoff-dialog' }"
+    >
+      <dxo-position offset="0 50"></dxo-position>
+      <div *dxTemplate="let data of 'content'">
+        <mep-compare-drawings-list
+          (drawingSelectedForComparison)="onDrawingSelectedToCompare($event)"
+        ></mep-compare-drawings-list>
+        <div id="cancelCompareDialogButton" class="dialog-buttons">
+          <button id="buttonCancel" class="th-button theme-button-secondary" (click)="cancelDrawingCompareDialog()">
+            {{ 'cancelButton' | transloco }}
+          </button>
+          <button
+            id="compareDrawingButton"
+            [disabled]="!revisedDrawingForCompare"
+            class="th-button theme-button-primary"
+            (click)="compareDrawings()"
+          >
+            {{ d('compareButton') }}
+          </button>
+        </div>
+      </div>
+    </dx-popup>
+  </div>
+
+  <mep-drawing-compare-side-panel
+    [isOpen]="isDrawingComparePanelOpen"
+    (drawingComparePanelCancelled)="onDrawingComparePanelCancelled()"
+    (compareDrawingClicked)="onCompareDrawingClicked()"
+    (currentOverlayChange)="currentOverlayChanged($event)"
+    (realignClicked)="realignDrawings($event)"
+  >
+  </mep-drawing-compare-side-panel>
+
+  <mep-auto-rename-drawings-container></mep-auto-rename-drawings-container>
+
+  <mep-snackbar
+    *ngIf="snackbarService.multiPageRunSelectConfig"
+    (snackbarCancel)="onMultiPageRunCancelled()"
+    [config]="snackbarService.multiPageRunSelectConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.multiPageRunInProgressConfig"
+    (snackbarCancel)="onMultiPageRunCancelled()"
+    [config]="snackbarService.multiPageRunInProgressConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.multiPageRunNoScaleConfig"
+    (snackbarCancel)="onMultiPageRunCancelled()"
+    [config]="snackbarService.multiPageRunNoScaleConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.annotationMergeConfig"
+    (snackbarCancel)="onMergeModeCancelled()"
+    [config]="snackbarService.annotationMergeConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.annotationSplitConfig"
+    (snackbarCancel)="onSplitModeCancelled()"
+    [config]="snackbarService.annotationSplitConfig"
+  ></mep-snackbar>
+
+  <mep-quantity-popup
+    [showQuantityPopup]="!isIsoQuantityHandled"
+    [previousQuantity]="previousAnnotationQuantity"
+    (quantitySubmitted)="onQuantitySubmitted($event)"
+    (quantityCanceled)="onQuantityCanceled()"
+  >
+  </mep-quantity-popup>
+
+  <mep-snackbar
+    *ngIf="snackbarService.linkExistingTakeoffConfig"
+    [config]="snackbarService.linkExistingTakeoffConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.linkToEstimatingConfig"
+    [config]="snackbarService.linkToEstimatingConfig"
+  ></mep-snackbar>
+
+  <mep-scale-change-notification-pop-up
+    [visible]="showScaleChangeNotificationPopUp"
+    (scaleChangeNotificationOk)="onScaleChangeNotificationOk()"
+    (scaleChangeNotificationCancelled)="onScaleChangeNotificationCancelled()"
+  ></mep-scale-change-notification-pop-up>
+
+  <dx-popup
+    *ngIf="isCreateStylePopupVisible$ | async"
+    [width]="450"
+    [height]="'auto'"
+    [showTitle]="true"
+    title="Create Style"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [showCloseButton]="true"
+    (onHiding)="onCreateStyleCanceled()"
+    [visible]="isCreateStylePopupVisible$ | async"
+    [mepSpinner]="isStyleSaving$ | async"
+    mepSpinnerSize="large"
+  >
+    <mep-new-style [styleLevel]="styleLevel"></mep-new-style>
+  </dx-popup>
+
+  <mep-snackbar
+    *ngIf="snackbarService.linkedViewFirstConfig"
+    (snackbarCancel)="onLinkedViewCancelled()"
+    [config]="snackbarService.linkedViewFirstConfig"
+  ></mep-snackbar>
+
+  <mep-snackbar
+    *ngIf="snackbarService.linkedViewSecondConfig"
+    (snackbarOk)="onLinkedViewNextBtnClicked()"
+    (snackbarCancel)="onLinkedViewCancelled()"
+    [config]="snackbarService.linkedViewSecondConfig"
+  ></mep-snackbar>
+
+  <ng-container *ngIf="multipleAnnotationGroupsSelectedConfig$ | async as config">
+    <mep-snackbar [config]="config"></mep-snackbar>
+  </ng-container>
+
+  <mep-snackbar
+    *ngIf="snackbarService.manageSymbolPointsConfig"
+    (snackbarCancel)="onManageSymbolPointsCancelled()"
+    [config]="snackbarService.manageSymbolPointsConfig"
+  ></mep-snackbar>
+
+  <mep-add-image [isOpen]="isOpenAddImage" (onClose)="isOpenAddImage = false"></mep-add-image>
+</ng-container>

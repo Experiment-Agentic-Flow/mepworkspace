@@ -1,18 +1,10 @@
-import { Inject, Injectable } from '@angular/core';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { Injectable } from '@angular/core';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
-import { createSignalRHub, findHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
-import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-
-export const ngrxSignalr = {
-  createSignalRHub,
-  stopSignalRHub,
-  findHub,
-};
 
 @Injectable({
   providedIn: 'root',
@@ -27,26 +19,8 @@ export class TakeoffOrchestratorFacade {
   updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
 
   constructor(
-    @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
     private store: Store<TakeoffOrchestratorPartialState>
   ) {}
-
-  createTakeoffHubConnection(estimateId: string, userId: string) {
-    const hub = {
-      url: `${this.takeoffSagaHub.url}?estimateId=${estimateId}&userId=${userId}`,
-      hubName: this.takeoffSagaHub.hubName,
-      automaticReconnect: true,
-    };
-    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
-  }
-
-  disconnectTakeoffHub(estimateId: string, userId: string) {
-    const hub = {
-      url: `${this.takeoffSagaHub.url}?estimateId=${estimateId}&userId=${userId}`,
-      hubName: this.takeoffSagaHub.hubName,
-    };
-    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
-  }
 
   createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
     this.store.dispatch(

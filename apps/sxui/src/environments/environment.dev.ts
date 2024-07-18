@@ -8,8 +8,6 @@ export const environment: IEnvironment = {
   applicationId: 'supplier-xchange',
   applicationName: 'SupplierXchange',
   aptrinsicKey: 'AP-HULTHRGJRD8X-2-4',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',

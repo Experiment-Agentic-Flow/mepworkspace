@@ -15,11 +15,13 @@ import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-gri
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
 import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container/trimble-content-explorer-container.component';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
   let stateService: StateService;
+  let licenseApi: LicenseApi;
 
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
@@ -28,8 +30,21 @@ describe('ItemLibraryContainerComponent', () => {
       searchProviderConfigs$: EMPTY,
     });
 
+    licenseApi = MockService(LicenseApi,
+      {
+        getFeatureFlagStatus: () => of(false)
+      }
+    );
+
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
-      getColumns(): any {
+      getColumns(isMultipleLaborEnabled): any {
+        if(isMultipleLaborEnabled){
+          return [
+            { caption: 'labor1', dataField: 'labor1' },
+            { caption: 'labor2', dataField: 'labor2' },
+            { caption: 'labor3', dataField: 'labor3' }
+          ];
+        }
         return [{ caption: 'caption', dataField: 'dataField' }];
       },
     });
@@ -66,6 +81,10 @@ describe('ItemLibraryContainerComponent', () => {
           provide: ImportItemsFacade,
           useFactory: () => importItemsFacade,
         },
+        {
+          provide: LicenseApi,
+          useValue: licenseApi
+        }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -136,6 +155,19 @@ describe('ItemLibraryContainerComponent', () => {
 
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
         { caption: 'caption', dataField: 'dataField' },
+      ]);
+    });
+
+    it('should provide column options with the columns from the grid column definition', () => {
+      licenseApi.getFeatureFlagStatus = () => of(true);
+      initComponent();
+      fixture.detectChanges();
+      const contentListContainer = contentListContainerQuery();
+
+      expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
+        { caption: 'labor1', dataField: 'labor1' },
+        { caption: 'labor2', dataField: 'labor2' },
+        { caption: 'labor3', dataField: 'labor3' }
       ]);
     });
 

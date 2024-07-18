@@ -93,10 +93,6 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible = value;
   }
 
-  onCancelCurrentTakeoff() {
-    this.canvasManager.cancelRun(false);
-  }
-
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
