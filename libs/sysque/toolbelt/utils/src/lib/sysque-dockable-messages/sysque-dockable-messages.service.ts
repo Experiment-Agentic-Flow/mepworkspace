@@ -20,17 +20,19 @@ export class DockableMessagesService {
   private conduitSelectionNominalSizeSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private systemSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private fittingsOrStraightsSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+  private CodeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false,[0,0]]);
 
   public selectionMismatchCodeChecking$: Observable<boolean> = this.selectionMismatchCodeCheckingSubject.asObservable();
   public invalidSelection$: Observable<boolean> = this.invalidSelectionSubject.asObservable();
   public structureSelectionMissing$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
-  public selectionMismatchConduits$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
-  public specificationMissing$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
-  public selectionMismatchEquipment$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
-  public familyNotExists$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
-  public conduitSelectionNominalSize$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
-  public systemSelectionRequired$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
-  public fittingsOrStraightsSelectionRequired$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
+  public selectionMismatchConduits$: Observable<boolean> = this.selectionMismatchConduitsSubject.asObservable();
+  public specificationMissing$: Observable<boolean> = this.specificationMissingSubject.asObservable();
+  public selectionMismatchEquipment$: Observable<boolean> = this.selectionMismatchEquipmentSubject.asObservable();
+  public familyNotExists$: Observable<boolean> = this.familyNotExistsSubject.asObservable();
+  public conduitSelectionNominalSize$: Observable<boolean> = this.conduitSelectionNominalSizeSubject.asObservable();
+  public systemSelectionRequired$: Observable<boolean> = this.systemSelectionRequiredSubject.asObservable();
+  public fittingsOrStraightsSelectionRequired$: Observable<boolean> = this.fittingsOrStraightsSelectionRequiredSubject.asObservable();
+  public CodeCheckingExceedingMaximumAngleSubject$: Observable<[boolean, number[]]> = this.CodeCheckingExceedingMaximumAngleSubject.asObservable();
 
   public setSelectionMismatchCodeChecking(value: boolean): void {
     this.selectionMismatchCodeCheckingSubject.next(value);    
@@ -57,58 +59,66 @@ export class DockableMessagesService {
   }
 
   public setSelectionMismatchConduits(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.selectionMismatchConduitsSubject.next(value);    
   }
 
   public getSelectionMismatchConduits(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
+    return this.selectionMismatchConduitsSubject.getValue();
   }
 
   public setSpecificationMissing(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.specificationMissingSubject.next(value);    
   }
 
   public getSpecificationMissing(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
+    return this.specificationMissingSubject.getValue();
   }
 
   public setSelectionMismatchEquipment(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.selectionMismatchEquipmentSubject.next(value);    
   }
 
   public getSelectionMismatchEquipment(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
+    return this.selectionMismatchEquipmentSubject.getValue();
   }
 
   public setFamilyNotExists(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.familyNotExistsSubject.next(value);    
   }
 
   public getFamilyNotExists(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
+    return this.familyNotExistsSubject.getValue();
   }
 
   public setConduitSelectionNominalSize(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.conduitSelectionNominalSizeSubject.next(value);    
   }
 
   public getConduitSelectionNominalSize(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
+    return this.conduitSelectionNominalSizeSubject.getValue();
   }
 
   public setSystemSelectionRequired(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.systemSelectionRequiredSubject.next(value);    
   }
 
   public getSystemSelectionRequired(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
+    return this.systemSelectionRequiredSubject.getValue();
   }
 
   public setFittingsOrStraightsSelectionRequired(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.fittingsOrStraightsSelectionRequiredSubject.next(value);    
   }
 
   public getFittingsOrStraightsSelectionRequired(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
+    return this.fittingsOrStraightsSelectionRequiredSubject.getValue();
+  }
+
+  public setCodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
+    this.CodeCheckingExceedingMaximumAngleSubject.next([isExceeded,[ maxAngle, bendAngle]]);    
+  }
+
+  public getCodeCheckingExceedingMaximumAngle(): [boolean, number[]] {
+    return this.CodeCheckingExceedingMaximumAngleSubject.getValue();
   }
 }

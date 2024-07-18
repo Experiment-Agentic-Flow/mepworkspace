@@ -168,4 +168,8 @@ export class DockableReceiveController {
   public StructureSelectionMissing(): void{
     this.dockableMessagesService.setStructureSelectionMissing(true);
   }
+
+  public CodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
+    this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(isExceeded,maxAngle, bendAngle);
+  }
 }
