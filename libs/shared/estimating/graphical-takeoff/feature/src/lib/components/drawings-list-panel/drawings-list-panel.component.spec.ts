@@ -133,9 +133,21 @@ describe('DrawingsListPanelComponent', () => {
       expect(component.drawingSearchText).toEqual('');
       expect(component.filteredDrawings).toEqual(currentActiveDrawings);
       expect(component.statusItems).toEqual({
-        0: 'drawingsFeature.newDrawingList.drawingStatus.none',
-        1: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
-        2: 'drawingsFeature.newDrawingList.drawingStatus.complete',
+        0: {
+          text: 'drawingsFeature.newDrawingList.drawingStatus.none',
+          background: '#CBCDD6',
+          textColor: '#252A2E',
+        },
+        1: {
+          text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
+          background: '#FBAD26',
+          textColor: '#252A2E',
+        },
+        2: {
+          text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
+          background: '#006638',
+          textColor: '#FFFFFF',
+        }
       });
     });
 
