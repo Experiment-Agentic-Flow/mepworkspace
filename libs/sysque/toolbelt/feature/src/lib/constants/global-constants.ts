@@ -623,6 +623,21 @@ export class GlobalConstants {
 
   //#endregion
 
+  //#region Apply conduit/equipment id
+
+  // event keys
+  public static ApplyIdResponseKey = 'applyIdResponse';
+
+  //messages
+  public static ConduitIdSuccessfullyApplied = 'Conduit ID successfully applied.';
+  public static EquipmentIdSuccessfullyApplied = 'Equipment/Device ID successfully applied.';
+  public static PleaseEnterValidId = 'Please enter a valid ID';
+  public static SelectionInvalidSelectSomething = 'Selection invalid, please select something.';
+  public static SelectionInvalidSelectConduit = 'Selection invalid, please select conduit selection.';
+  public static SelectionInvalidSelectEquipment = 'Selection invalid, please select equipment or device selection.';
+
+  //#endregion
+
   //Keys for messages for Apply Panel/Circuit Data from toolbelt
   public static SelectApplyPanelSelectionRequired = 'Structure Selection Required';
   public static SelectApplyPanelSelectionMismatch = 'Selection mismatch';

@@ -7,7 +7,6 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import {
   CompareDrawingsComponent,
   DrawingCanvasSnackbarService,
-  MainGraphicalTakeoffComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -16,6 +15,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
   let annotationsFacade: AnnotationsFacade;
