@@ -8,6 +8,7 @@ import { ReplaySubject } from 'rxjs';
 import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 import { TrimbleContentExplorerEffects } from './trimble-content-explorer.effects';
+import { getListId } from './trimble-content-explorer.selectors';
 
 describe('TrimbleContentExplorerEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -22,8 +23,8 @@ describe('TrimbleContentExplorerEffects', () => {
         TrimbleContentExplorerEffects,
         provideMockActions(() => actions$),
         provideMockStore({
-          initialState: {},
-          selectors: [{ selector: 'getListId', value: '21757' }],
+          initialState: { listId: '21757' },
+          selectors: [{ selector: getListId, value: '21757' }],
         }),
         { provide: TrimbleContentExplorerService, useFactory: () => MockService(TrimbleContentExplorerService) },
       ],
@@ -31,10 +32,6 @@ describe('TrimbleContentExplorerEffects', () => {
 
     service = TestBed.inject(TrimbleContentExplorerService);
     effects = TestBed.inject(TrimbleContentExplorerEffects);
-  });
-
-  afterEach(() => {
-    TestBed.inject(MockStore).resetSelectors();
   });
 
   describe('getExtendedData$', () => {
@@ -194,6 +191,8 @@ describe('TrimbleContentExplorerEffects', () => {
   
   describe('itemUpdated$', () => {
     it('should dispatch an action of itemSavedSuccess when we update the item successfully', () => {
+      const store = TestBed.inject(MockStore);
+      hot('-a', { a: store.select(getListId) });
       const trimbleContentExplorerServiceResponse = cold('a', { a: {} });
       const serviceSpy = jest
         .spyOn(service, 'updateItem')
@@ -208,6 +207,108 @@ describe('TrimbleContentExplorerEffects', () => {
         })
       );
       expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to itemSavedFailure when there has been error when we update the list item', () => {
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+      const store = TestBed.inject(MockStore);
+      hot('-a', { a: store.select(getListId) });
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(service, 'updateItem').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: TrimbleContentExplorerActions.updateExtendedDataItem({itemId: '21757', itemProps: {customLabor: 6}}),
+      }) as any;
+
+      expect(effects.itemUpdated$).toBeObservable(
+        hot('-a', { a: TrimbleContentExplorerActions.itemSavedFailure(errorResponse)})
+      );
+    });
+  });
+
+  describe('itemCreated$', () => {
+    it('should dispatch an action of itemSavedSuccess when we create the item successfully', () => {
+      const store = TestBed.inject(MockStore);
+      hot('-a', { a: store.select(getListId) });
+      const trimbleContentExplorerServiceResponse = cold('a', { a: {} });
+      const serviceSpy = jest
+        .spyOn(service, 'createItem')
+        .mockReturnValue(trimbleContentExplorerServiceResponse);
+      actions$ = hot('-a', {
+        a: TrimbleContentExplorerActions.createExtendedDataItem({item: {description: 'test', itemProps: {customLabor: 1}, sourceIdentifier: '1234'}}),
+      }) as any;
+
+      expect(effects.itemCreated$).toBeObservable(
+        hot('-a', {
+          a: TrimbleContentExplorerActions.itemSavedSuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to itemSavedFailure when there has been error when we create the list item', () => {
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+      const store = TestBed.inject(MockStore);
+      hot('-a', { a: store.select(getListId) });
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(service, 'createItem').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: TrimbleContentExplorerActions.createExtendedDataItem({item: {description: 'test', itemProps: {customLabor: 1}, sourceIdentifier: '1234'}}),
+      }) as any;
+
+      expect(effects.itemCreated$).toBeObservable(
+        hot('-a', { a: TrimbleContentExplorerActions.itemSavedFailure(errorResponse)})
+      );
+    });
+  });
+
+  describe('itemDeleted$', () => {
+    it('should dispatch an action of itemDeletedSuccess when we delete the item successfully', () => {
+      const store = TestBed.inject(MockStore);
+      hot('-a', { a: store.select(getListId) });
+      const trimbleContentExplorerServiceResponse = cold('a', { a: {} });
+      const serviceSpy = jest
+        .spyOn(service, 'deleteItem')
+        .mockReturnValue(trimbleContentExplorerServiceResponse);
+      actions$ = hot('-a', {
+        a: TrimbleContentExplorerActions.deleteExtendedDataItem({itemId: '21757'}),
+      }) as any;
+
+      expect(effects.itemDeleted$).toBeObservable(
+        hot('-a', {
+          a: TrimbleContentExplorerActions.itemDeletedSuccess(),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch an action to itemDeletedFailure when there has been error when we delete the list item', () => {
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+      const store = TestBed.inject(MockStore);
+      hot('-a', { a: store.select(getListId) });
+
+      const listResponse = cold('#', {}, errorResponse);
+      jest.spyOn(service, 'deleteItem').mockReturnValue(listResponse);
+      actions$ = hot('-a', {
+        a: TrimbleContentExplorerActions.deleteExtendedDataItem({itemId: '21757'}),
+      }) as any;
+
+      expect(effects.itemDeleted$).toBeObservable(
+        hot('-a', { a: TrimbleContentExplorerActions.itemDeletedFailure(errorResponse)})
+      );
     });
   });
 });
