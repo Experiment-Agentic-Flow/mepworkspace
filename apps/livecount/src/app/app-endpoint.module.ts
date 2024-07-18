@@ -17,6 +17,10 @@ import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
 import { QUANTITY_TAKEOFF_HOST_URI_OVERRIDE } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE } from '@hcworkspace/livecount/models/tokens';
+import {
+  AUTHORIZATION_HOST_URI_OVERRIDE,
+  AUTHENTICATION_HOST_URI_OVERRIDE,
+} from '@hcworkspace/shared-platform-mep-authenticate-tokens';
 
 @NgModule({
   providers: [
@@ -34,7 +38,9 @@ import { MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE } from '@hcworkspace/livecou
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
     // { provide: QUANTITY_TAKEOFF_HOST_URI_OVERRIDE, useValue: 'https://localhost:11588' },
-    // { provide: MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE, useValue: 'https://localhost:11588' }
+    // { provide: MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE, useValue: 'https://localhost:11588' },
+    // { provide: AUTHORIZATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
+    // { provide: AUTHENTICATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:57642' },
   ],
 })
 export class AppEndpointModule {}
