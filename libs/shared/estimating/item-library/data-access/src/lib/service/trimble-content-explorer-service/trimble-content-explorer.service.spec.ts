@@ -1,9 +1,14 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
 import { TrimbleContentExplorerService } from './trimble-content-explorer.service';
+import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 
 describe('TrimbleContentExplorerService', () => {
+  let service: TrimbleContentExplorerService;
+  let httpTestingController: HttpTestingController;
+  let listManagementURI: string;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -12,6 +17,9 @@ describe('TrimbleContentExplorerService', () => {
         { provide: LIST_MANAGEMENT_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
       ],
     });
+    service = TestBed.inject(TrimbleContentExplorerService);
+    httpTestingController = TestBed.inject(HttpTestingController);
+    listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
   });
 
   it('should be created', () => {
@@ -81,11 +89,128 @@ describe('TrimbleContentExplorerService', () => {
       ];
       const mockTopazIds = ['8428', '41516', '41648'];
 
-      const subject = TestBed.inject(TrimbleContentExplorerService);
-
       const emits = [];
-      subject.getExtendedData(mockTopazIds).subscribe((response) => emits.push(response));
+      service.getExtendedData(mockTopazIds).subscribe((response) => emits.push(response));
       expect(emits[0]).toEqual(mockData);
+    });
+  });
+
+  describe('getList', () => {
+    it('should return the list', () => {
+      const response = [{ id: '21757' }]
+      const emits = [];
+
+      service.getList().subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists?categories=TRIMBLE_LIBRARY`
+      );
+      testRequest.flush(response);
+
+      expect(testRequest.request.method).toBe('GET');
+      expect(emits[0]).toEqual({ id: '21757' });
+    });
+  });
+
+  describe('createList', () => {
+    it('should create the list', () => {
+      const response = { id: '21757' };
+      const emits = [];
+      const expectedBody = {
+        categories: ['TRIMBLE_LIBRARY'],
+        description: 'Trimble Library',
+        parentId: null,
+      };
+
+      service.createList().subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists`
+      );
+      testRequest.flush(response);
+
+      expect(testRequest.request.method).toBe('POST');
+      expect(testRequest.request.body).toEqual(expectedBody);
+      expect(emits[0]).toEqual(response);
+    });
+  });
+
+  describe('updateItem', () => {
+    it('should update the item', () => {
+      const response: TrimbleContentListItem = { 
+        id: '21757',
+        description: 'Trimble Library',
+        itemProps: {
+          customLabor: 1,
+        },
+        listId: '12345',
+       };
+      const emits = [];
+      const listId = '12345';
+      const itemId = '67890';
+      const updates = {
+        customLabor: 5,
+      };
+
+      service.updateItem(listId, itemId, updates).subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists/${listId}/items/${itemId}`
+      );
+      testRequest.flush(response);
+
+      expect(testRequest.request.method).toBe('PATCH');
+      expect(testRequest.request.body).toEqual([{ op: 'replace', path: '/itemProps/customLabor', value: 5 }]);
+      expect(emits[0]).toEqual(response);
+    });
+  });
+
+  describe('createItem', () => {
+    it('should create the item', () => {
+      const response: TrimbleContentListItem = { 
+        id: '21757',
+        description: 'Trimble Library',
+        itemProps: {
+          customLabor: 1,
+        },
+        listId: '12345',
+       };
+      const emits = [];
+      const listId = '12345';
+      const item = {
+        description: 'test',
+        itemProps: { customLabor: 1 },
+      };
+
+      service.createItem(listId, item).subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists/${listId}/items`
+      );
+      testRequest.flush(response);
+
+      expect(testRequest.request.method).toBe('POST');
+      expect(testRequest.request.body).toEqual({ source: 'TopazComponent', listId: '12345', description: 'test', itemProps: { customLabor: 1 } });
+      expect(emits[0]).toEqual(response);
+    });
+  });
+
+  describe('deleteItem', () => {
+    it('should delete the item', () => {
+      const response = true;
+      const emits = [];
+      const listId = '12345';
+      const itemId = '67890';
+
+      service.deleteItem(listId, itemId).subscribe((response) => emits.push(response));
+
+      const testRequest = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/lists/${listId}/items/${itemId}`
+      );
+      testRequest.flush(response);
+
+      expect(testRequest.request.method).toBe('DELETE');
+      expect(emits[0]).toEqual(response);
     });
   });
 });
