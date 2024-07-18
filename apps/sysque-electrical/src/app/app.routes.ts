@@ -33,6 +33,7 @@ import { LineGraphicsComponent } from 'libs/sysque/toolbelt/feature/src/lib/comp
 import { SysqueGaugeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/workspace/sysque-gauge';
 import { CreateServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type';
 import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type';
+import { KickHandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information';
 
 
 export const appRoutes: Route[] = [
@@ -270,6 +271,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/hand-and-machine-bend-family-information'
       ).then((m) => m.HandAndMachineBendFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/kick-hand-and-machine-bend-family-information-dialog',
+    component: KickHandAndMachineBendFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information'
+      ).then((m) => m.KickHandAndMachineBendFamilyInformationModule),
     canActivate: [AuthGuard],
   },
   {

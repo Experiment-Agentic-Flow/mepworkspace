@@ -42,15 +42,15 @@ export class ComponentPositioner{
     let componentDictionary = Object.assign({}, ...this.components.map((x) => ({[x.getId()]: x})));
 
     this.connections.forEach(connection => {
-      let component1 = componentDictionary[connection.Component1Id];
-      let component2 = componentDictionary[connection.Component2Id];
+      let component1 = componentDictionary[connection.component1Id];
+      let component2 = componentDictionary[connection.component2Id];
 
       //TODO handle if component1 or component2 don't exist
 
-      if (!component1.isInputConnector(connection.Component1ConnectorId) && !component1.isOutputConnector(connection.Component1ConnectorId)){
+      if (!component1.isInputConnector(connection.component1ConnectorId) && !component1.isOutputConnector(connection.component1ConnectorId)){
         return;
       }
-      if (!component2.isInputConnector(connection.Component2ConnectorId) && !component2.isOutputConnector(connection.Component2ConnectorId)){
+      if (!component2.isInputConnector(connection.component2ConnectorId) && !component2.isOutputConnector(connection.component2ConnectorId)){
         return;
       }
 

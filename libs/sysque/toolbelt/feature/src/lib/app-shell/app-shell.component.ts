@@ -104,11 +104,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public isProcessingInProgress = false;
   public isProcessingNoAccess = false;
-  public processingNoAccessTitle = '';
-  public processingNoAccessBody = '';
   public isProcessingNoActiveDocument = false;
-  public processingNoActiveDocumentTitle = '';
-  public processingNoActiveDocumentBody = '';
+  public isProcessingExtendTrimError = false;
+  public isProcessingConduitRunsBendAngleError = false;
+  public isProcessingConduitRunsAngleError = false;
+  public maxAngle = 0;
+  public bendAngle = 0;
 
   //#endregion
 
@@ -157,11 +158,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public shouldDisplayPopup(): boolean {
     return (
-      this.isProcessingNoAccess || this.isProcessingNoActiveDocument || this.isInvalidSelection ||
-      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound || this.isSelectionMismatchCableTray ||
-      this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment || this.isSystemSelectionRequired ||
-      this.isFamilyNotExists || this.isStructureSelectionMissing || this.isFittingsOrStraightsSelectionRequired ||
-      this.isFittingsOrStraightsSelectionRequired || this.isSpecificationMissing
+        this.isProcessingNoAccess || this.isProcessingNoActiveDocument || this.isInvalidSelection ||
+      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound || this.isProcessingExtendTrimError ||
+        this.isProcessingConduitRunsBendAngleError || this.isProcessingConduitRunsAngleError || this.isSelectionMismatchCableTray ||
+        this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment || this.isSystemSelectionRequired ||
+        this.isFamilyNotExists || this.isStructureSelectionMissing || this.isFittingsOrStraightsSelectionRequired ||
+        this.isFittingsOrStraightsSelectionRequired || this.isSpecificationMissing
     );
   }
 
@@ -177,6 +179,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
     } 
     if (this.isDuplicateTypeNotFound) {
       return 'NoDuplicateType';
+    }
+    if (this.isProcessingExtendTrimError) {
+      return 'ProcessingExtendTrimError';
+    }
+    if (this.isProcessingConduitRunsBendAngleError) {
+      return 'ProcessingConduitRunsBendAngleError';
+    }
+    if (this.isProcessingConduitRunsAngleError) {
+      return 'ProcessingConduitRunsAngleError';
     }
     if(this.isSelectionMismatchCableTray){
       return 'SelectionMismatchCableTray';
@@ -405,8 +416,18 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case 'ProcessingNoAccess':
         this.processingService.setProcessingWorksharingNoAccess(false);
         break;
-      case 'ProcessingNoActiveDocument':
-        this.processingService.setProcessingNoActiveDocument(false);
+        case 'ProcessingNoActiveDocument':
+            this.processingService.setProcessingNoActiveDocument(false);
+            break;
+     
+      case 'ProcessingExtendTrimError':
+        this.processingService.setProcessingExtendTrimError(false);
+        break;
+      case 'ProcessingConduitRunsBendAngleError':
+        this.processingService.setProcessingConduitRunsBendAngleError(false);
+        break;
+      case 'ProcessingConduitRunsAngleError':
+        this.processingService.setProcessingConduitRunsAngleError(0, 0);
         break;
       case 'SelectionMismatchCableTray':
         this.dockableMessagesService.setSelectionMismatchCodeChecking(false);
@@ -574,6 +595,27 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'NoActiveDocument'));
 
+    this.processingService.processingExtendTrimError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ExtendTrimError'));
+
+    this.processingService.processingConduitRunsBendAngleError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitRunsBendAngleError'));
+
+    this.processingService.processingConduitRunsAngleError$
+      .pipe(takeUntil(this.closed$))
+      .subscribe(([maxAngle, bendAngle]) => {
+        this.maxAngle = maxAngle;
+        this.bendAngle = bendAngle;
+        if(maxAngle !== 0 && bendAngle !== 0){
+          this.setPopupDialogTitleAndBody(true, 'ConduitRunsAngleError')
+        } else {
+          this.setPopupDialogTitleAndBody(false, 'ConduitRunsAngleError')
+        }
+       
+      });
+
     this.dockableMessagesService.selectionMismatchCodeChecking$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchCableTray'));
@@ -624,7 +666,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
-
       this.cd.detectChanges();
     });
 
@@ -637,7 +678,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
-
       this.cd.detectChanges();
     });
 
@@ -650,7 +690,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
-
       this.cd.detectChanges();
     });
 
@@ -663,16 +702,51 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody = '';
         this.progressBarTitle = '';
       }
+      this.cd.detectChanges();
+    });
 
+    this.processingService.processingConduitFittings$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingConduitFittings;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+    });
+
+    this.processingService.processingConduits$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingConduits;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+    });
+
+    this.processingService.processingFieldFabConduits$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =
+          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingFieldFabConduits;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
       this.cd.detectChanges();
     });
   }
 
   private setPopupDialogTitleAndBody(
     value: boolean,
-    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'SelectionMismatchCableTray' | 'InvalidSelection' | 'StructureSelectionMissing'
-    | 'SelectionMismatchConduits' | 'FittingsOrStraightsSelectionRequired' | 'SystemSelectionRequired' | 'ConduitSelectionNominalSize' | 'FamilyNotExists' 
-    | 'SelectionMismatchEquipment' | 'SpecificationMissing'
+      type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'ExtendTrimError' | 'ConduitRunsBendAngleError' | 'ConduitRunsAngleError'
+          'SelectionMismatchCableTray' | 'InvalidSelection' | 'StructureSelectionMissing' | 'SelectionMismatchConduits' | 'FittingsOrStraightsSelectionRequired' | 
+          'SystemSelectionRequired' | 'ConduitSelectionNominalSize' | 'FamilyNotExists' | 'SelectionMismatchEquipment' | 'SpecificationMissing'
   ): void {
     let titleKey = '';
     let bodyKey = '';
@@ -699,6 +773,23 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'WorksharingSyncNecessaryBody';
           this.isWorksharingSyncNecessary = true;
           break;
+        case 'ExtendTrimError':
+          titleKey = 'ProcessingExtendTrimErrorTitle';
+          bodyKey = 'ProcessingExtendTrimErrorBody';
+          this.isProcessingExtendTrimError = true;
+          break;
+        case 'ConduitRunsBendAngleError':
+          titleKey = 'ProcessingConduitRunsBendAngleErrorTitle';
+          bodyKey = 'ProcessingConduitRunsBendAngleErrorBody';
+          this.isProcessingConduitRunsBendAngleError = true;
+          break;
+        case 'ConduitRunsAngleError':
+          this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
+          this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle + 
+            GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+          this.cd.detectChanges();
+          this.isProcessingConduitRunsAngleError = true;
+          return;
         case 'SelectionMismatchCableTray':
             titleKey = 'SelectionMismatchCableTrayTitle';
             bodyKey = 'SelectionMismatchCableTrayBody';
@@ -755,6 +846,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isProcessingNoActiveDocument = false;
       this.isDuplicateTypeNotFound = false;
       this.isWorksharingSyncNecessary = false;
+      this.isProcessingExtendTrimError = false;
+      this.isProcessingConduitRunsBendAngleError = false;
+      this.isProcessingConduitRunsAngleError = false;
       this.isSelectionMismatchCableTray = false;
       this.isSpecificationMissing = false;
       this.isSelectionMismatchEquipment = false;

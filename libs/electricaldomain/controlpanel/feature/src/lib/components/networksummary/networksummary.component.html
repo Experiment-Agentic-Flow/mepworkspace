@@ -29,12 +29,12 @@
             <td colspan="6">
                 <div *ngFor="let connection of connections(component)">
                     <pre>
-Component1Id: {{connection.Component1Id}}
-Component1ConnectorId: {{connection.Component1ConnectorId}}
-Component2Id: {{connection.Component2Id}}
-Component2ConnectorId: {{connection.Component2ConnectorId}}
+Component1Id: {{connection.component1Id}}
+Component1ConnectorId: {{connection.component1ConnectorId}}
+Component2Id: {{connection.component2Id}}
+Component2ConnectorId: {{connection.component2ConnectorId}}
                     </pre>
-                    <button (click)="deleteConnection(connection.Component1Id,connection.Component1ConnectorId,connection.Component2Id,connection.Component2ConnectorId)">Delete Connection</button>
+                    <button (click)="deleteConnection(connection.component1Id,connection.component1ConnectorId,connection.component2Id,connection.component2ConnectorId)">Delete Connection</button>
                     <br/>
                 </div>
                 <br/>
