@@ -1,6 +1,6 @@
 import { HttpClient } from "@angular/common/http";
 import { Inject, Injectable } from "@angular/core";
-import { ContentList, ContentListItemsByIdsResponse } from "@hcworkspace/shared/content/list-management/model";
+import { ContentList } from "@hcworkspace/shared/content/list-management/model";
 import { LIST_MANAGEMENT_BASE_URI } from "@hcworkspace/shared/content/list-management/tokens";
 import { map, Observable, of } from "rxjs";
 import { TrimbleContentListItem, TrimbleContentListItemCreation, TrimbleContentProps } from "../../models/trimble-content-list-item.model";
