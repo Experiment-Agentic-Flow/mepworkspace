@@ -18,8 +18,6 @@ export interface IEnvironment {
   readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
   readonly licenseFeatures: Array<Feature>;
-  readonly licenseURI: string;
-  readonly licenseURIv4: string;
   readonly redirectUrl: string;
   readonly tpaasUrl: string;
 }
@@ -43,8 +41,6 @@ export class IEnvironmentTest implements IEnvironment {
   region = null;
   type = null;
   licenseFeatures = null;
-  licenseURI = null;
-  licenseURIv4 = null;
   redirectUrl = null;
   tpaasUrl = null;
 }
