@@ -44,7 +44,7 @@ export class GlobalConstants {
   public static CONDUIT_REPORT_DIALOG = 'Conduit Information';
   public static CABLETRAY_REPORT_DIALOG = 'Cable Tray Information';
   public static PANELCIRCUIT_REPORT_DIALOG = 'Panel/Circuit Information';
-  public static SYSQUE_GAUGE_DIALOG = 'Direct Take Off';
+  public static SYSQUE_GAUGE_DIALOG = 'SysQue Gauge';
 
   //local storage keys
   public static SYSTEM_STATE = 'systemState';

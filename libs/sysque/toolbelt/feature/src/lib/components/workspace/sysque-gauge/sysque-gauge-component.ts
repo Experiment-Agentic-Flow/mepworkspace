@@ -2,7 +2,14 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
+import {
+  ISysQueGaugeFacade,
+  SYSQUE_GAUGE_FACADE_TOKEN,
+} from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
+import { GlobalConstants } from '../../../constants/global-constants';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -12,7 +19,15 @@ import { Component } from '@angular/core';
 /**
  * Represents a Sysque Gauge component.
  */
-export class SysqueGaugeComponent {
+export class SysqueGaugeComponent implements OnInit {
+  public state: SysqueElectricalState = new SysqueElectricalState();
+  public previousState: SysqueElectricalState = new SysqueElectricalState();
+  constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
+
+  ngOnInit(): void {
+    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
+    this.sysqueGaugeFacade.initializeSysQueGauge();
+  }
   public rotationValue = 0;
 
   /**
@@ -21,6 +36,7 @@ export class SysqueGaugeComponent {
    */
   public updateRotationValue(event: any): void {
     this.rotationValue = event.value;
+    this.sysqueGaugeFacade.rotateSysQueConnect(this.rotationValue.toString());
   }
 
   /**
@@ -62,6 +78,31 @@ export class SysqueGaugeComponent {
     this.rotationValue = parseInt(e.event.target.value.slice(0, -1));
     if (this.rotationValue > 360) {
       this.rotationValue = 360;
+    }
+    this.sysqueGaugeFacade.rotateSysQueConnect(this.rotationValue.toString());
+    //this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value); like managemode destpanel
+  }
+
+  public async ApplyGaugeValue()
+  {
+  var result= await this.sysqueGaugeFacade.applyGaugeValue() as Item[];
+  this.state=this.sysqueGaugeFacade.getSystemState();
+      this.state.fittingList = result;
+      this.sysqueGaugeFacade.updateSystemState(this.state);
+  }
+
+  public storageEventListener(event: StorageEvent): void {
+    debugger;
+    if (event.key === "sysQueConnectFittings") {
+      if (event.newValue === '') {
+        return;
+      }
+      const response = JSON.parse(event.newValue);
+      this.state=this.sysqueGaugeFacade.getSystemState();
+      this.state.fittingList = response;
+      this.sysqueGaugeFacade.updateSystemState(this.state);
+      
+      
     }
   }
 }

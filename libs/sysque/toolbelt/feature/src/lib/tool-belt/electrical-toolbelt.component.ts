@@ -43,6 +43,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExist = false;
   public isReportingDialog = false;
+
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
@@ -87,6 +88,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     this.processStatus$.subscribe((response) => {
       this.processStatus = response.value;
       this.dockedState.onlyFittingProcess = response.value;
+      this.facade.updateLocalStorage("isSysQueConnectOn", false);
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
@@ -168,6 +170,11 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (item.items !== undefined) {
       this.toggleNestedMenu(item);
     }
+
+    if(item.itemName === 'Direct Take Off')
+    {
+      this.facade.updateLocalStorage("isSysQueConnectOn", true);
+    }
     if (item.itemName === GlobalConstants.AddDataParameters) {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
@@ -175,9 +182,9 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
       return;
     }
-    if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle')
+    if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle' || item.itemName === 'Direct Take Off')
     {
-        this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem);
+        this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
         return;
     }
 
