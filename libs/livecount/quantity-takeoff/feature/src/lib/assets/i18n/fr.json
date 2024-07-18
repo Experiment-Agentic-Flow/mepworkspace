@@ -117,6 +117,7 @@
     "downloadTakeoffData": {
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"
-  }
+  },
+  "varies": "Varie"
   }
   
