@@ -2,30 +2,12 @@ import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/es
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
-export const readyToCreateEstimateJob = createAction(
-  '[Estimates] Ready To Create Estimate Job', props<{
-    hubName: string;
-    url: string;
-    connectionId: string;
-  }>()
+export const startCreateEstimateJob = createAction(
+  '[Estimates] Start Create Estimate Job',
+   props<{ estimateToCreate: any }>()
 );
 
-export const createEstimateSignalRHubConnected = createAction(
-  '[Estimates] Create Estimate SignalR Hub Connected', props<{
-    hubName: string;
-    url: string;
-    connectionId: string;
-  }>()
-);
-
-export const setNewEstimate = createAction(
-  '[Estimates] Set New Estimate',
-  props<{ estimateToCreate: any }>()
-);
-
-export const setNewEstimateSuccess = createAction(
-  '[Estimates] Set New Estimate Success'
-);
+export const clearEstimateToCreate = createAction('[Estimates] Clear Estimate To Create');
 
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
@@ -55,7 +37,6 @@ export const manageEstimateWithNewProject = createAction(
 export const failedProjectCreationFromManageEstimate = createAction(
   '[Estimates] Failed Project Creation From Manage Estimate'
 );
-
 
 export const createEstimateJobSuccess = createAction(
   '[Estimates] Create Estimate Job Success',
