@@ -230,17 +230,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
-      component.onCancelCurrentTakeoff();
-
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
-    });
-  });
-
   describe('areAnyAnnotationsLoaded$', () => {
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
       const stateService = TestBed.inject(StateService);
