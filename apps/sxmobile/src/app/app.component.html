@@ -1,11 +1,12 @@
 <div class="h-100">
   <dx-select-box
+    *ngIf="projectsDropdownVisible"
     id="projectsDropdown"
     displayExpr="projectName"
     valueExpr="id"
-    [items]="dataSource"
-    (onValueChanged)="changeDropDownBoxValue($event)"
-    [value]="dataSource[0].id"
+    [items]="mockProjects"
+    (onValueChanged)="changeProject($event)"
+    [value]="selectedProjectId"
     itemTemplate="item"
   >
     <div *dxTemplate="let i of 'item'" style="width: 100%">
