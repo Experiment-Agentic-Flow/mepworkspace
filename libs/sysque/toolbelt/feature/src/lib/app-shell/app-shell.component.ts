@@ -656,31 +656,31 @@ export class AppShellComponent implements OnInit, OnDestroy {
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'StructureSelectionMissing'));
 
-    this.dockableMessagesService.structureSelectionMissing$
+    this.dockableMessagesService.selectionMismatchConduits$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchConduits'));
 
-    this.dockableMessagesService.structureSelectionMissing$
+    this.dockableMessagesService.specificationMissing$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SpecificationMissing'));
 
-    this.dockableMessagesService.structureSelectionMissing$
+    this.dockableMessagesService.selectionMismatchEquipment$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchEquipment'));
 
-    this.dockableMessagesService.structureSelectionMissing$
+    this.dockableMessagesService.familyNotExists$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FamilyNotExists'));
 
-    this.dockableMessagesService.structureSelectionMissing$
+    this.dockableMessagesService.conduitSelectionNominalSize$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitSelectionNominalSize'));
 
-    this.dockableMessagesService.structureSelectionMissing$
+    this.dockableMessagesService.systemSelectionRequired$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SystemSelectionRequired'));
 
-    this.dockableMessagesService.structureSelectionMissing$
+    this.dockableMessagesService.fittingsOrStraightsSelectionRequired$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FittingsOrStraightsSelectionRequired'));
 
