@@ -86,16 +86,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isWorksharingSyncNecessary = false;
   public isDuplicateTypeNotFound = false;
   public isWorksharingSyncInProgress = false;
-  public isSelectionMismatchCableTray = false;
-  public isInvalidSelection = false;
-  public isStructureSelectionMissing = false;
-  public isSelectionMismatchConduits = false;
-  public isFittingsOrStraightsSelectionRequired = false;
-  public isSystemSelectionRequired = false;
-  public isConduitSelectionNominalSize = false;
-  public isFamilyNotExists = false;
-  public isSelectionMismatchEquipment = false;
-  public isSpecificationMissing = false;
   private readonly closed$ = new Subject<void>();
 
   //#endregion
@@ -108,8 +98,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isProcessingExtendTrimError = false;
   public isProcessingConduitRunsBendAngleError = false;
   public isProcessingConduitRunsAngleError = false;
+  public isMaximumAngleExceeded = false;
   public maxAngle = 0;
   public bendAngle = 0;
+
+  //#endregion
+
+  //#region Dockable Error Message Popup
+
+    public isSelectionMismatchCableTray = false;
+    public isInvalidSelection = false;
+    public isStructureSelectionMissing = false;
+    public isSelectionMismatchConduits = false;
+    public isFittingsOrStraightsSelectionRequired = false;
+    public isSystemSelectionRequired = false;
+    public isConduitSelectionNominalSize = false;
+    public isFamilyNotExists = false;
+    public isSelectionMismatchEquipment = false;
+    public isSpecificationMissing = false;
+    public isCodeCheckingExceedingMaximumAngle = false;
 
   //#endregion
 
@@ -163,7 +170,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.isProcessingConduitRunsBendAngleError || this.isProcessingConduitRunsAngleError || this.isSelectionMismatchCableTray ||
         this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment || this.isSystemSelectionRequired ||
         this.isFamilyNotExists || this.isStructureSelectionMissing || this.isFittingsOrStraightsSelectionRequired ||
-        this.isFittingsOrStraightsSelectionRequired || this.isSpecificationMissing
+        this.isFittingsOrStraightsSelectionRequired || this.isSpecificationMissing || this.isCodeCheckingExceedingMaximumAngle
     );
   }
 
@@ -218,6 +225,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     if(this.isSpecificationMissing){
       return 'SpecificationMissing';
+    }
+    if(this.isCodeCheckingExceedingMaximumAngle)
+    {
+      return 'CodeCheckingExceedingMaximumAngle';
     }
   }
 
@@ -459,6 +470,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case 'SpecificationMissing':
         this.dockableMessagesService.setSpecificationMissing(false);
         break;  
+      case 'CodeCheckingExceedingMaximumAngle':
+        this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(false,0,0);
+        break;
     }
   }
 
@@ -616,6 +630,20 @@ export class AppShellComponent implements OnInit, OnDestroy {
        
       });
 
+      this.dockableMessagesService.CodeCheckingExceedingMaximumAngleSubject$
+      .pipe(takeUntil(this.closed$))
+      .subscribe(([isExceeded,[ maxAngle, bendAngle]]) => {
+        this.isMaximumAngleExceeded= isExceeded;
+        this.maxAngle = maxAngle;
+        this.bendAngle = bendAngle;
+        if(maxAngle !== 0 && bendAngle !== 0){
+          this.setPopupDialogTitleAndBody(true, 'CodeCheckingExceedingMaximumAngle')
+        } else {
+          this.setPopupDialogTitleAndBody(false, 'CodeCheckingExceedingMaximumAngle')
+        }
+       
+      });
+
     this.dockableMessagesService.selectionMismatchCodeChecking$
     .pipe(takeUntil(this.closed$))
     .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchCableTray'));
@@ -744,9 +772,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   private setPopupDialogTitleAndBody(
     value: boolean,
-      type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'ExtendTrimError' | 'ConduitRunsBendAngleError' | 'ConduitRunsAngleError'
+      type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'ExtendTrimError' | 'ConduitRunsBendAngleError' | 'ConduitRunsAngleError'|
           'SelectionMismatchCableTray' | 'InvalidSelection' | 'StructureSelectionMissing' | 'SelectionMismatchConduits' | 'FittingsOrStraightsSelectionRequired' | 
-          'SystemSelectionRequired' | 'ConduitSelectionNominalSize' | 'FamilyNotExists' | 'SelectionMismatchEquipment' | 'SpecificationMissing'
+          'SystemSelectionRequired' |'ConduitSelectionNominalSize' | 'FamilyNotExists' | 'SelectionMismatchEquipment' | 'SpecificationMissing' | 'CodeCheckingExceedingMaximumAngle'
   ): void {
     let titleKey = '';
     let bodyKey = '';
@@ -789,6 +817,23 @@ export class AppShellComponent implements OnInit, OnDestroy {
             GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
           this.cd.detectChanges();
           this.isProcessingConduitRunsAngleError = true;
+          return;
+        case 'CodeCheckingExceedingMaximumAngle':
+          this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
+
+           if(this.isMaximumAngleExceeded)
+            {
+               this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle + 
+                GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+            }
+            else
+            {
+                this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleNotExceededBody + this.maxAngle + 
+                GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+            }
+         
+          this.cd.detectChanges();
+          this.isCodeCheckingExceedingMaximumAngle = true;
           return;
         case 'SelectionMismatchCableTray':
             titleKey = 'SelectionMismatchCableTrayTitle';
@@ -859,6 +904,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isStructureSelectionMissing = false;
       this.isInvalidSelection = false;
       this.isSelectionMismatchConduits = false;
+      this.isCodeCheckingExceedingMaximumAngle = false;
     }
 
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';
