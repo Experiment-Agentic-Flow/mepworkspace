@@ -183,7 +183,7 @@ namespace hcui_e2e.Pages.ContentSearch
     {
       ActionsHelper.Click(_byHowManyCell);
       ActionsHelper.Clear(_byHowManyTxtCell);
-      ActionsHelper.SendKeys(_byHowManyTxtCell, data + Keys.Enter + Keys.Tab);
+      ActionsHelper.SendKeys(_byHowManyTxtCell, data + Keys.Enter);
       ActionsHelper.Click(_byHowOftenCell);
     }
 
