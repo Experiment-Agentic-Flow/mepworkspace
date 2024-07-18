@@ -113,22 +113,25 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         },
         update: (key, values: Partial<TrimbleContentProps>) => {
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
-          if(foundItem.customLabor === foundItem.laborHours && foundItem.discountMultiplier === 1 && foundItem.netPrice === foundItem.unitPrice){
+          if(!foundItem.extendedDataId){
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,
               description: foundItem.itemDescription,
               itemProps: values
             });
+          }
+          else if(this.shouldDeleteItem(foundItem, values)){
+            this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
           } else {
             if(values.netPrice){
               values.discountMultiplier = null;
             } else if (values.discountMultiplier) {
               values.netPrice = null;
             }
-            this.trimbleContentExplorerFacade.updateExtendedData(foundItem.extendedDataId, values);
+            this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, values);
           }
-          const success$ = this.trimbleContentExplorerFacade.itemSavedSuccess$;
-          const failure$ = this.trimbleContentExplorerFacade.itemSavedFailure$;
+          const success$ = this.trimbleContentExplorerFacade.itemSavedSuccess$.pipe(raceWith(this.trimbleContentExplorerFacade.itemDeletedSuccess$));
+          const failure$ = this.trimbleContentExplorerFacade.itemSavedFailure$.pipe(raceWith(this.trimbleContentExplorerFacade.itemDeletedFailure$));
           return this.convertToPromise(success$, failure$);
         },
       })
@@ -297,9 +300,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
             return {
               ...item,
-              discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
-              netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
-              customLabor: foundExtendedAttributesItem?.itemProps.customLabor ?? item.laborHours,
+              discountMultiplier: foundExtendedAttributesItem?.discountMultiplier ?? 1,
+              netPrice: foundExtendedAttributesItem?.netPrice ?? item.unitPrice,
+              customLabor: foundExtendedAttributesItem?.customLabor ?? item.laborHours,
               extendedDataId: foundExtendedAttributesItem?.id,
             };
           });
@@ -309,12 +312,17 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {
-    const map = new Map<string, TrimbleContentListItem>();
+  private createMapOfCustomItems(items): Map<string, any> {
+    const map = new Map<string, any>();
     items.forEach((item) => {
-      map.set(item.sourceIdentifier, item);
+      map.set(item.topazId, item);
     });
     return map;
+  }
+
+  private shouldDeleteItem(foundItem: any, values: Partial<TrimbleContentProps>): boolean {
+    const item = { ...foundItem, ...values };
+    return item.netPrice === item.unitPrice && item.discountMultiplier === 1 && item.customLabor === item.laborHours;
   }
   
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {

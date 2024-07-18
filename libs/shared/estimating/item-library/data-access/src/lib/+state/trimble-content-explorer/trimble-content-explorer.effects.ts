@@ -9,14 +9,18 @@ import { getListId } from "./trimble-content-explorer.selectors";
 export class TrimbleContentExplorerEffects {
   constructor(private actions$: Actions, private trimbleContentExplorerService: TrimbleContentExplorerService, private store: Store) {}
 
-  getExtendedData$ = createEffect(() => combineLatest([
-    this.actions$.pipe(ofType(TrimbleContentExplorerActions.getExtendedData)),
-    this.store.select(getListId).pipe(filter(listId => !!listId))
-  ]).pipe(
-    switchMap(([action, listId]) => this.trimbleContentExplorerService.getItemsBySourceIds(listId, action.topazIds).pipe(
-      map(extendedData => TrimbleContentExplorerActions.getExtendedDataSuccess({ extendedData })),
-      catchError(error => of(TrimbleContentExplorerActions.getExtendedDataFailure({ error })))
-    ))
+  getExtendedData$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType(TrimbleContentExplorerActions.getExtendedData),
+      switchMap((action) => {
+      return this.trimbleContentExplorerService.getExtendedData(action.topazIds).pipe(
+        map((extendedData: any[]) => {
+          return TrimbleContentExplorerActions.getExtendedDataSuccess({ extendedData });
+        }),
+        catchError((error) => {
+          return of(TrimbleContentExplorerActions.getExtendedDataFailure({ error }));
+        }))
+      })
   ));
   
   loadList$ = createEffect(() =>
@@ -30,8 +34,14 @@ export class TrimbleContentExplorerEffects {
             } else {
               return this.trimbleContentExplorerService.createList().pipe(map((list) => {
                 return TrimbleContentExplorerActions.loadListIdSuccess({ ListId: list.id});
+              }),
+              catchError((error) => {
+                return of(TrimbleContentExplorerActions.loadListIdFailure({ error }));
               }));
             }
+          }),
+          catchError((error) => {
+            return of(TrimbleContentExplorerActions.loadListIdFailure({ error }));
           })
         );
       })
@@ -39,7 +49,7 @@ export class TrimbleContentExplorerEffects {
   );
   
   itemUpdated$ = createEffect(() => combineLatest([
-    this.actions$.pipe(ofType(TrimbleContentExplorerActions.updateExtendedData)),
+    this.actions$.pipe(ofType(TrimbleContentExplorerActions.updateExtendedDataItem)),
     this.store.select(getListId).pipe(filter(listId => !!listId))
   ]).pipe(
       switchMap(([action, listId]) =>
@@ -66,6 +76,23 @@ export class TrimbleContentExplorerEffects {
           }),
           catchError((error) => {
             return of(TrimbleContentExplorerActions.itemSavedFailure(error));
+          })
+        )
+      )
+    )
+  );
+  
+  itemDeleted$ = createEffect(() => combineLatest([
+    this.actions$.pipe(ofType(TrimbleContentExplorerActions.deleteExtendedDataItem)),
+    this.store.select(getListId).pipe(filter(listId => !!listId))
+  ]).pipe(
+      switchMap(([action, listId]) =>
+        this.trimbleContentExplorerService.deleteItem(listId, action.itemId).pipe(
+          map(() => {
+            return TrimbleContentExplorerActions.itemDeletedSuccess();
+          }),
+          catchError((error) => {
+            return of(TrimbleContentExplorerActions.itemDeletedFailure(error));
           })
         )
       )

@@ -1,7 +1,7 @@
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 export interface TrimbleContentListItem extends ContentListItem { 
-    itemProps: TrimbleContentProps;
+    itemProps: Partial<TrimbleContentProps>;
 }
 
 export interface TrimbleContentProps {
@@ -10,6 +10,4 @@ export interface TrimbleContentProps {
     discountMultiplier: number;
 }
 
-export interface TrimbleContentListItemCreation extends Pick<TrimbleContentListItem, 'sourceIdentifier' | 'description'> {
-    itemProps: Partial<TrimbleContentProps>;
-}
+export type TrimbleContentListItemCreation = Pick<TrimbleContentListItem, 'sourceIdentifier' | 'description' | 'itemProps'>;

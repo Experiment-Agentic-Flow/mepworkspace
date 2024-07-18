@@ -6,6 +6,7 @@ describe('TrimbleContentExplorer Reducer', () => {
   beforeEach(() => {
     initialState = {
       extendedData: [],
+      listId: undefined,
     };
   });
 
@@ -29,6 +30,34 @@ describe('TrimbleContentExplorer Reducer', () => {
       expect(newState).toEqual({
         ...state,
         extendedData: mockStateData,
+      });
+    });
+  });
+
+  describe('loadListIdSuccess', () => {
+    it('should set listId from the service response', () => {
+      const mockListId = '21757';
+      const state = Object.freeze({ ...initialState, listId: undefined });
+
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.loadListIdSuccess({ ListId: mockListId })
+      );
+      expect(newState).toEqual({
+        ...state,
+        listId: mockListId,
+      });
+    });
+  });
+
+  describe('getExtendedData', () => {
+    it('should set extendedData to undefined', () => {
+      const state = Object.freeze({ ...initialState, extendedData: [] });
+
+      const newState = trimbleContentExplorerReducer(state, TrimbleContentExplorerActions.getExtendedData({ topazIds: [] }));
+      expect(newState).toEqual({
+        ...state,
+        extendedData: undefined,
       });
     });
   });
