@@ -828,26 +828,26 @@
     "Area": "Area 1"
   },
 
-  // Search and Takeoff a count based Trade Service item in Fullscreen Takeoff to get supplier pricing with Alternates on
+  // Search and Takeoff a count based Trade Service item that has alternats in Fullscreen Takeoff to get supplier pricing with Alternates on
   {
-    "SearchString": "H23",
-    "CatalogNumber": "H23",
-    "DiscountMultiplier": "",
+    "SearchString": "CS812D",
+    "CatalogNumber": "CS812D",
+    "DiscountMultiplier": "1.000",
     "Manufacturer": "ERICO",
-    "ItemDescription": "Square Box Mounting Bracket to 2-1/2 or 3-1/2\" Stud",
+    "ItemDescription": "Conduit Clip Screw-On to Metal Stud",
     "Drawing": "No drawing",
-    "Labor": "5.000",
+    "Labor": "7.200",
     "MeasureType": "Count Based",
-    "NetPrice": "146.28",
+    "NetPrice": "10.00",
     "Origin": "Manual",
-    "Price": "146.28",
+    "Price": "10.00",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "Count": "10.00",
-    "TotalLabor": "0.500",
-    "Size": "No Size",
+    "TotalLabor": "0.720",
+    "Size": "3/4\"",
     "Source": "Trade Service",
-    "TotalPrice": "14.63",
+    "TotalPrice": "1.00",
     "Area": "Area 1"
   }
 ]
