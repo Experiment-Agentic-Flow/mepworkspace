@@ -232,7 +232,7 @@ export class TakeoffItemGridConfig {
   }
 
   getPropertiesColumnConfiguration(columnName: string) {
-    return this.columnDefinitions.getPropertiesColumnConfigurations(columnName);
+    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName);
   }
 
   validateGridEditEvent(event: any): boolean {
