@@ -73,6 +73,7 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -556,6 +557,7 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,
     HcuiMcaaFeatureModule,
+    HcuiTypicalsDataAccessModule,
     HcuiWbsDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
@@ -607,5 +609,5 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }
