@@ -5,7 +5,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, OnDestroy, inject } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { Observable, Subject, from, takeUntil } from 'rxjs';
+import { Observable, Subject, forkJoin, from, takeUntil } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -37,24 +37,16 @@ export class BaseApiService implements OnDestroy {
   }
 
   public initHeaders() {
-    this.getAccessToken()
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.accessToken = response;
-      });
-
-    from<Promise<string>>(this.messageHandler.sendRequestAsync('GetSysqueUserKey'))
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.userKey = response;
-      });
-
-    from<Promise<string>>(this.messageHandler.sendRequestAsync('GetBuildingDataApiKey'))
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        this.apiKey = response;
-      });
-    this.headers = this.createBasicHeaders();
+    const accessToken$ = this.getAccessToken().pipe(takeUntil(this.closed$));
+    const userKey$ = from(this.messageHandler.sendRequestAsync('GetSysqueUserKey')).pipe(takeUntil(this.closed$));
+    const apiKey$ = from(this.messageHandler.sendRequestAsync('GetBuildingDataApiKey')).pipe(takeUntil(this.closed$));
+  
+    forkJoin([accessToken$, userKey$, apiKey$]).subscribe(([accessToken, userKey, apiKey]) => {
+      this.accessToken = accessToken;
+      this.userKey = userKey as string;
+      this.apiKey = apiKey as string;
+      this.headers = this.createBasicHeaders();
+    });
   }
 
   public handleHttpError(reason: any, method: string, href: string) {

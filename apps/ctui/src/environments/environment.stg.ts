@@ -9,8 +9,6 @@ export const environment: IEnvironment = {
   applicationHome: 'assemblies',
   applicationId: 'craft-table',
   aptrinsicKey: 'AP-DWFABTWVGCBM-2-2',
-  authenticationURI: 'https://stg-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://stg-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: '90c049cb-d65c-4cd0-b08f-8ebe9eb9d9b9',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProjectsComponent } from "./projects.component";
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { ProjectsComponent } from './projects.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
@@ -14,12 +15,11 @@ describe('ProjectsComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
-      declarations: [
-        ProjectsComponent,
-      ],
+      declarations: [ProjectsComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 
@@ -32,5 +32,4 @@ describe('ProjectsComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
 });

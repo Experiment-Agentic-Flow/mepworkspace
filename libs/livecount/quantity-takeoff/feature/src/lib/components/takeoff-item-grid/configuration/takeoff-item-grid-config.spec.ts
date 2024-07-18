@@ -206,9 +206,28 @@ describe('TakeoffItemGridConfig', () => {
         },
         value: 1,
       };
-
+      gridConfigFactory.jobModelProperties = ['Family Name, other'];
       const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
       expect(result).toEqual(1);
+    });
+
+    it('should return the translated string fro Varies, if the datafield is a property field and value is Varies', () => {
+      let cellData = {
+        column: {
+          dataField: 'Family Name, other',
+          name: 'Family Name, other',
+        },
+        value: 'Varies',
+      };
+
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Varies';
+      };
+
+      gridConfigFactory.jobModelProperties = ['Family Name, other'];
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+      expect(result).toEqual("Varies");
     });
   });
 
@@ -263,6 +282,17 @@ describe('TakeoffItemGridConfig', () => {
       };
       result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
       expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
+    });
+  });
+
+  describe('getPropertiesColumnConfiguration ', () => {
+    it('should get property colun configuration from cofiguration file ', () => {
+      let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+      const configSpy = spyOn(columnDefinitions, 'getPropertiesColumnConfigurations');
+      gridConfigFactory.getPropertiesColumnConfiguration('Family Name, other');
+
+      expect(configSpy).toHaveBeenCalledOnceWith('Family Name, other');
     });
   });
 });

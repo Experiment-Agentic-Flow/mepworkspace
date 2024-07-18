@@ -15,6 +15,7 @@ import { SplitWindowDrawingComponent } from './containers/split-window-drawing/s
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 export const splitRoutes: Route[] = [
   {
@@ -42,6 +43,7 @@ export const splitRoutes: Route[] = [
     RouterModule.forChild(splitRoutes),
     TranslocoModule,
     TranslocoLocaleModule,
+    SharedEstimatingGraphicalTakeoffMainFeatureModule,
     AngularSvgIconModule.forRoot({
       loader: {
         provide: SvgLoader,

@@ -32,6 +32,7 @@ export class TakeoffItemGridConfig {
   private unsubscribe$ = new Subject<void>();
   jobModelProperties: string[];
   columnsToShow: string[] = [];
+  variesString = 'Varies';
 
   validEditOperations = [
     ValidEditOperations.filtering,
@@ -153,8 +154,13 @@ export class TakeoffItemGridConfig {
       case this.takeoffItemGridColumnDefinition.documentName.dataField:
         const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
         return documentNames.find((details) => details.id === cell.data.jobModelId)?.name;
+      case this.jobModelProperties.filter((property) => property === cell.column.dataField)[0]:
+        if (cell.value === this.variesString) {
+          return this.translocoService.translate(`quantityTakeoffFeature.varies`);
+        }
+      default:
+        return cell.value;
     }
-    return cell.value;
   };
 
   takeoffQuantityCellLookupData = (cell) => {
@@ -188,15 +194,7 @@ export class TakeoffItemGridConfig {
   }
 
   getPropertiesColumnConfiguration(columnName: string) {
-    return createColumnOptions({
-      dataField: columnName,
-      name: columnName,
-      dataType: 'string',
-      visible: false,
-      caption: columnName.split(',')[0], // to show only propertyName
-      allowEditing: false,
-      allowSorting: false,
-    });
+    return this.columnDefinitions.getPropertiesColumnConfigurations(columnName);
   }
 
   validateGridEditEvent(event: any): boolean {
