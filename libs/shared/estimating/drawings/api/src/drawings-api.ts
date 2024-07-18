@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 /**
@@ -57,12 +57,17 @@ export abstract class DrawingsApi {
   /**
    * Realign the drawing overlay
    */
-    abstract realignDrawingOverlay(drawingOverlay: Partial<DrawingOverlay>);
+  abstract realignDrawingOverlay(drawingOverlay: Partial<DrawingOverlay>);
 
   /**
    * Update the specified overlay
    */
   abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay);
+
+  /**
+   * Update the drawing matrix
+   */
+  abstract updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix);
 
   abstract getDrawingsWithAnnotations(estimateId: string);
 

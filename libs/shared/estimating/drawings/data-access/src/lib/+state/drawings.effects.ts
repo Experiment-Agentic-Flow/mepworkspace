@@ -64,6 +64,9 @@ import {
   editMultipleDrawingsScale,
   editMultipleDrawingsScaleError,
   editMultipleDrawingsScaleSuccess,
+  editDrawingMatrix,
+  editDrawingMatrixError,
+  editDrawingMatrixSuccess,
   getDrawingOverlays,
   getDrawingOverlaysError,
   getDrawingOverlaysSuccess,
@@ -476,6 +479,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  editDrawingMatrix$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(editDrawingMatrix),
+      concatMap(({ drawingId, matrix }) => {
+        return this.drawingService.updateDrawingMatrix(drawingId, matrix).pipe(
+          map(() => editDrawingMatrixSuccess({ drawingId, matrix })),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(editDrawingMatrixError({ error: error }));
+          })
+        );
+      })
+    )
+  );
+
   saveCalibratedDrawingScale$ = createEffect(() =>
     this.actions$.pipe(
       ofType(saveCalibratedDrawingScale),
@@ -583,7 +601,7 @@ export class DrawingsEffects implements OnInitEffects {
     this.actions$.pipe(
       ofType(realignDrawingOverlay),
       switchMap((action) => {
-        return this.drawingService.realignDrawingOverlay(
+        return this.drawingService.patchDrawingOverlay(
           action.overlay,
           action.overlay.id
         ).pipe(

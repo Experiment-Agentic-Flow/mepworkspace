@@ -7,6 +7,7 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
   Legend,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -21,6 +22,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
   editDrawingRotation,
@@ -571,6 +573,23 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         editMultipleDrawingsScale({ drawingIds: ['d-1', 'd-2'], newScale: <Scale>{ id: 'new-scale' } })
+      );
+    });
+  });
+
+  describe('editDrawingMatrix', () => {
+    it('should dispatch a editDrawingMatrix action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingMatrix('drawing-id', <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        editDrawingMatrix({
+          drawingId: 'drawing-id',
+          matrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
+        })
       );
     });
   });

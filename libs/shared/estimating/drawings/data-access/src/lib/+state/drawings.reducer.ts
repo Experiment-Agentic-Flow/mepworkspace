@@ -17,6 +17,7 @@ import {
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
   drawingsLoaded,
+  editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
   editDrawingOrder,
@@ -420,6 +421,10 @@ const reducer = createReducer(
   on(editDrawingScaleError, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.oldScaleId),
+  })),
+  on(editDrawingMatrixSuccess, (state, action) => ({
+    ...state,
+    drawingsList: setProperty(state.drawingsList, action.drawingId, 'transformMatrix', action.matrix),
   })),
   on(calibratedScaleSaved, (state, action) => {
     const oldScales = state.scales.filter((d) => d.drawingId !== state.selectedId);

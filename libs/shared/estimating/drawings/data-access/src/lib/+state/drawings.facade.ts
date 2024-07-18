@@ -21,6 +21,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
   editDrawingRotation,
@@ -212,6 +213,10 @@ export class DrawingsFacade {
 
   selectNextSelectedDrawing() {
     this.store.dispatch(selectNextSelectedDrawing());
+  }
+
+  editDrawingMatrix(drawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(editDrawingMatrix({ drawingId, matrix }));
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {

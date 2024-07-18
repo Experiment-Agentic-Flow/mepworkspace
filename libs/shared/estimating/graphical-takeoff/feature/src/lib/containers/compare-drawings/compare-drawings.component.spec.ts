@@ -86,6 +86,7 @@ describe('CompareDrawingsComponent', () => {
     drawingsApi = <any>{
       drawingsRealigned$: of(false),
       realignDrawingOverlay() {},
+      updateDrawingMatrix() {},
     }
 
     await TestBed.configureTestingModule({
@@ -1769,6 +1770,7 @@ describe('CompareDrawingsComponent', () => {
       component.drawingCompareConfig = drawingCompareConfig;
 
       const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
+      const updateDrawingMatrixSpy = spyOn(drawingsApi, 'updateDrawingMatrix');
       const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 
@@ -1779,27 +1781,12 @@ describe('CompareDrawingsComponent', () => {
       };
 
       expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(realignedOverlayResult);
+      expect(updateDrawingMatrixSpy).toHaveBeenCalledWith(drawingCompareConfig.revisedDrawing.id, component.currentMatrix);
       expect(deactivateDrawingCompareModeSpy).toHaveBeenCalledWith(null);
     });
 
-    it('should NOT realign the existing overlay nor deactivate drawing compare mode if drawingsRealigned$ is false', () => {
+    it('should NOT realign the existing overlay nor deactivate drawing compare mode if no existing overlay is found', () => {
       const stateService = TestBed.inject(StateService);
-
-      const existingOverlay1 = {
-        id: 'testId',
-        name: 'Test Overlay',
-        estimateId: 'EST_123',
-        initialDrawingId: '123456',
-        initialDrawingPath: 'PNG_Path_Original',
-        initialDrawingMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
-        initialDrawingColor: '#A10000',
-        initialDrawingTransparency: 0,
-        revisedDrawingId: '5779877',
-        revisedDrawingPath: 'PNG_Path_Revised',
-        revisedDrawingMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
-        revisedDrawingColor: '#012394',
-        revisedDrawingTransparency: 35,
-      };
 
       const existingOverlay2 = {
         id: null,
@@ -1817,7 +1804,7 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawingTransparency: 35,
       };
 
-      stateService.drawingOverlays$ = of(<any>[existingOverlay1, existingOverlay2]);
+      stateService.drawingOverlays$ = of(<any>[existingOverlay2]);
       drawingsApi.drawingsRealigned$ = of(false);
 
       const drawingCompareConfig = <any>{
@@ -1840,16 +1827,12 @@ describe('CompareDrawingsComponent', () => {
       component.drawingCompareConfig = drawingCompareConfig;
 
       const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
+      const updateDrawingMatrixSpy = spyOn(drawingsApi, 'updateDrawingMatrix');
       const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 
-      const realignedOverlayResult = {
-        id: 'testId',
-        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
-      };
-
-      expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(realignedOverlayResult);
+      expect(realignDrawingOverlaySpy).not.toHaveBeenCalled();
+      expect(updateDrawingMatrixSpy).not.toHaveBeenCalled();
       expect(deactivateDrawingCompareModeSpy).not.toHaveBeenCalled();
     });
   });

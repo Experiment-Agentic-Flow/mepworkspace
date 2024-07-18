@@ -1,5 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DocumentToConvert, Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
+import { DocumentToConvert, Drawing, DrawingOverlay, Legend, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   beginConversionError,
   calibratedScaleSaved,
@@ -15,6 +15,7 @@ import {
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
   drawingsLoaded,
+  editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
   editDrawingOrder,
@@ -838,6 +839,23 @@ describe('Drawings Reducer', () => {
       const result = drawingsReducer(<any>state, editMultipleDrawingsScaleError());
 
       expect(result).toEqual(<any>{ busy: false });
+    });
+
+    it('editDrawingMatrixSuccess - should set transformMatrix to matrix', () => {
+      const drawings = [
+        { id: 'drawing-1', transformMatrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+        { id: 'drawing-2', transformMatrix: <TransformMatrix>{ a: 2, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+        { id: 'drawing-3', transformMatrix: <TransformMatrix>{ a: 3, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+      ];
+
+      const matrix = <TransformMatrix>{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+
+      const state = { drawingsList: drawings };
+      const result = drawingsReducer(
+        <any>state,
+        editDrawingMatrixSuccess({ drawingId: 'drawing-1', matrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 } })
+      );
+      expect(result.drawingsList[0].transformMatrix).toEqual(matrix);
     });
 
     it('RevertDrawingOrder - should set the drawing order to the specified previous value, for the correct drawing', () => {
