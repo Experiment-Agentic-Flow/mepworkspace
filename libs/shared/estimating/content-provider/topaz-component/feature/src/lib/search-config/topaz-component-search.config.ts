@@ -15,10 +15,12 @@ export class TopazComponentSearchConfig implements ContentSearchProviderConfig {
     public providerKey: string,
     public providerName: string,
     public searchAdapter: DiscoverySearchAdapter,
-    public columns: MEPColumnOptions[]
+    public columns: MEPColumnOptions[],
+    public currencySymbol: string
   ) {
     this.components.resultsComponent.componentConfig.gridOptions = createGridOptions({
       columns: this.columns,
+      currencySymbol: currencySymbol
     });
   }
 }

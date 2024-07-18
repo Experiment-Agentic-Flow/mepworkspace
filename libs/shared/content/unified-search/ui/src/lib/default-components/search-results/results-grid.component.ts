@@ -8,8 +8,6 @@ import { filter, take } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import cloneDeep from 'lodash/cloneDeep';
-import { ApplicationSettingsApi } from "@hcworkspace/shared/application-settings/api";
-import { RegionService } from "@hcworkspace/shared/utilities/region";
 
 @Component({
   selector: 'mep-content-search-results',
@@ -47,15 +45,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private isPageLoading = false;
   gridOptions: MEPGridOptions;
 
-  constructor(private translocoService: TranslocoService,
-    private applicationSettingsApi: ApplicationSettingsApi,
-    private regionService: RegionService
-  ) {}
+  constructor(private translocoService: TranslocoService) {}
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
-
-    this.gridOptions.currencySymbol = this.regionService.getCurrencyBasedOnRegion(this.applicationSettingsApi.region());
 
     this.gridDataSource = new DataSource(
       new CustomStore({

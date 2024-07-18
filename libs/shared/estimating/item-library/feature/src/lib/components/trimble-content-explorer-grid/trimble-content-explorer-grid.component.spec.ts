@@ -665,7 +665,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         const component = fixture.componentInstance;
 
         jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
-        jest.spyOn(regionService, 'getCurrencyBasedOnRegion').mockReturnValue(testCase.expected);
+        jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
 
         component.config = {
           gridOptions: createGridOptions({
@@ -675,7 +675,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
         fixture.detectChanges();
 
-        expect(regionService.getCurrencyBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+        expect(regionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith(testCase.region);
         expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
       });
     });

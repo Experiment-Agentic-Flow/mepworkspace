@@ -6,11 +6,18 @@ import { Currency } from '@hcworkspace/shared/utilities/region';
   providedIn: 'root',
 })
 export class RegionService {
-
-  getCurrencyBasedOnRegion(region: string): string {
-    const currency = region === 'UK' ? Currency.GBP : Currency.USD;
+  getCurrencySymbolBasedOnRegion(region: string): string {
+    const currency = this.getCurrencyBasedOnRegion(region);
 
     return getCurrencySymbol(currency.toString(), 'narrow');
   }
 
+  private getCurrencyBasedOnRegion(region: string): Currency {
+    switch (region) {
+      case 'UK':
+        return Currency.GBP;
+      default:
+        return Currency.USD;
+    }
+  }
 }

@@ -4,27 +4,15 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ResultsGridComponent } from './results-grid.component';
 import { SearchInfographicComponent } from '../search-infographic/search-infographic.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { createGridOptions, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import DataSource from 'devextreme/data/data_source';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { signal } from '@angular/core';
-import { Region } from '@hcworkspace/shared/application-settings/model';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 describe('ResultsGridComponent', () => {
   let component: ResultsGridComponent;
   let fixture: ComponentFixture<ResultsGridComponent>;
-  let applicationSettingsApi: ApplicationSettingsApi;
-  let regionService: RegionService;
 
   beforeEach(waitForAsync(() => {
-    applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      region: signal('US' as Region)
-    });
-
-    regionService = MockService(RegionService);
-
     TestBed.configureTestingModule({
       declarations: [ResultsGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
       imports: [
@@ -39,8 +27,6 @@ describe('ResultsGridComponent', () => {
       ],
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'contentSearch' },
-        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
-        { provide: RegionService, useValue: regionService }
       ],
     }).compileComponents();
 
@@ -141,32 +127,6 @@ describe('ResultsGridComponent', () => {
       expect(grid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
       expect(grid.gridOptions.selection.selectAllMode).toEqual('page');
     });
-
-    [
-      { region: "UK", expected: '£' },
-      { region: "US", expected: '$' },
-      { region: 'CA', expected: '$' },
-    ].forEach((testCase) => {
-      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
-        const fixture = TestBed.createComponent(ResultsGridComponent);
-        const component = fixture.componentInstance;
-
-        spyOn(applicationSettingsApi, 'region').and.returnValue(testCase.region as Region)
-        spyOn(regionService, 'getCurrencyBasedOnRegion').and.returnValue(testCase.expected);
-
-        component.config = {
-          gridOptions: createGridOptions({
-            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-          }),
-        };
-
-        fixture.detectChanges();
-
-        expect(regionService.getCurrencyBasedOnRegion).toHaveBeenCalledWith(testCase.region);
-        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
-      });
-    });
-
     describe('Header Filter', () => {
       it('should show header filter if enableColumnFilter is true', () => {
         const fixture = TestBed.createComponent(ResultsGridComponent);
