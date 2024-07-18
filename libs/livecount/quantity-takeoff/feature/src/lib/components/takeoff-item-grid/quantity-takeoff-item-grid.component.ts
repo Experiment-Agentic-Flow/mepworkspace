@@ -8,7 +8,7 @@ import {
   TemplateRef,
   AfterViewInit,
 } from '@angular/core';
-import { MEPColumnOptions, MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
