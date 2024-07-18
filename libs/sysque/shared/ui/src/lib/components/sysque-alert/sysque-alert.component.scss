@@ -7,13 +7,15 @@
   width: 100%;
 }
 
-.sysque-alert-content.undefined{
+.sysque-alert-content.undefined {
   display: none;
 }
 
 .alert-title {
-  display: flex; 
-  align-items: center
+  display: flex;
+  align-items: center;
+  margin-left: 5px;
+  margin-top: 5px;
 }
 
 .sysque-alert-text {
@@ -21,15 +23,16 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding-left: 10px;
-  white-space: pre-line; 
+  padding-left: 33px;
+  white-space: pre-line;
+  padding-bottom: 5px;
 }
 
-.alert-name{
+.alert-name {
   font-family: $primary-font;
   font-weight: bold;
   gap: 4px;
-  padding-left: 6px;
+  padding-left: 13px;
   display: flex;
   align-items: center;
 }
@@ -63,13 +66,14 @@
 }
 
 .info {
-  background: $col_info; 
+  background: $col_info;
   border: 1px solid var(--light-stroke-color-card-stroke-default, rgba(0, 0, 0, 0.06));
 }
 
-.msg-single{
-  height: 50px;
+.msg-single {
   display: flex;
+  min-height: 50px;
+  max-height: 70px;
   align-items: center;
 
   .ticons {
@@ -77,7 +81,8 @@
   }
 }
 
-.msg-multi{
+.msg-multi {
+  display: flex;
   min-height: 50px;
   max-height: 70px;
 }

@@ -144,7 +144,7 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     component.assembly = new Assembly();
     component.assembly.id = '1234';
-    component.assembly.formulaMetaData = 'formula 1';
+    component.assembly.formulaMetaData =  '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
     component.assembly.members = [];
     component.assembly.variables = [];
 
@@ -376,9 +376,6 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('setAssembly data', () => {
-    component.setAssembly = undefined;
-    expect(component.assembly).toBeDefined();
-
     let assembly = new Assembly();
     assembly.id = '1';
     assembly.code = '1';

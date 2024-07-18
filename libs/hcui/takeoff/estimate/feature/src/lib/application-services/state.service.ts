@@ -70,7 +70,5 @@ export abstract class StateService {
     annotationGroupId: string;
     estimateId: string;
   });
-  abstract createTakeoffHubConnection(estimateId: string, userId: string);
-  abstract disconnectTakeoffHub(estimateId: string, userId: string);  
   abstract isTypicalsEnabled$: Observable<boolean>;
 }
