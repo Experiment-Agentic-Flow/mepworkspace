@@ -73,6 +73,7 @@ import {
   HcuiWbsDataAccessModule,
   WbsStateService as WbsStateServiceInterface,
 } from '@hcworkspace/hcui/wbs/data-access';
+import { HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -164,6 +165,7 @@ import {
 } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   StateService as ItemLibraryFeatureStateServiceInterface,
@@ -297,6 +299,7 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingContentProviderFavoriteListsFeatureStateService } from './module-services/shared-estimating-content-provider-favorite-lists-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -465,6 +468,10 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
     },
     {
+      provide: SharedGraphicalTakeoffMainFeatureStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffMainFeatureStateService,
+    },
+    {
       provide: TakeoffOrchestratorDataAccessStateServiceInterface,
       useExisting: TakeoffOrchestratorDataAccessStateService,
     },
@@ -550,6 +557,7 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,
     HcuiMcaaFeatureModule,
+    HcuiTypicalsDataAccessModule,
     HcuiWbsDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
     SharedViewsDataAccessModule.forRoot(viewsConfig),
@@ -601,5 +609,5 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
   bootstrap: [AppComponent],
 })
 export class AppModule {
-  constructor() { }
+  constructor() {}
 }

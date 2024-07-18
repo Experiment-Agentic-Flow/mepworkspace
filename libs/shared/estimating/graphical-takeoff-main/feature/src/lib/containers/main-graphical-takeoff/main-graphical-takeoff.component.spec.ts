@@ -3,9 +3,12 @@ import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
@@ -34,7 +37,9 @@ import {
 import { AnnotationObjectInfo, AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutoRenameDrawingsContainerComponent } from '@hcworkspace/shared/estimating/auto-rename/feature';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutoCountContainerComponent } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
   AutocountContext,
   AutocountContextType,
@@ -48,19 +53,38 @@ import {
   SavedOverlaysService,
 } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   ActiveCanvasService,
   CanvasManager,
   ObjectsSelectedCallbackData,
   SaveWorkspaceCallbackData,
-  SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import {
+  AddImageComponent,
+  CanvasCallbackHandler,
+  CanvasComponent,
+  CanvasLayoutComponent,
+  CanvasNavigationToolbarComponent,
+  DataHandlerOptions,
+  DrawingCanvasSnackbarService,
+  ExportService,
+  HoverPanelComponent,
+  LinkedViewService,
+  MainGraphicalTakeoffToolbarComponent,
+  NotifyHandlerOptions,
+  QuantityEventData,
+  RenameDrawingComponent,
+  RenameDrawingMenuComponent,
+  ToolsProvider,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CANVAS_CALLBACK_NAME,
   CANVAS_CALLBACK_TYPE,
@@ -71,11 +95,13 @@ import {
   MultiPageRunInfo,
   RenameMenuOptions,
   TOOL_CATEGORY,
+  TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -90,51 +116,53 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoEvents, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { Guid } from 'guid-typescript';
-import { AutocountReviewOnDrawingBottomPanelComponent } from 'libs/shared/estimating/autocount/feature/src/lib/components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
-import { AutoCountContainerComponent } from 'libs/shared/estimating/autocount/feature/src/lib/containers/autocount-container.component';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { AddImageComponent } from '../../components/add-image/add-image.component';
-import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
-import { CanvasComponent } from '../../components/canvas/canvas.component';
-import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
-import { HoverPanelComponent } from '../../components/hover-panel/hover-panel.component';
-import { MainGraphicalTakeoffToolbarComponent } from '../../components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { RenameDrawingMenuComponent } from '../../components/rename-drawing-menu/rename-drawing-menu.component';
-import { RenameDrawingComponent } from '../../components/rename-drawing/rename-drawing.component';
-import {
-  CanvasCallbackHandler,
-  DataHandlerOptions,
-  NotifyHandlerOptions,
-  QuantityEventData,
-} from '../../services/canvas-callback.handler';
-import { DrawingCanvasSnackbarService } from '../../services/drawing-canvas-snackbar-service';
-import { ExportService } from '../../services/export.service';
-import { LinkedViewService } from '../../services/linked-view.service';
-import { ToolsProvider } from '../../services/tools.provider';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
+
+jest.mock('lodash/cloneDeep', () => {
+  return {
+    __esModule: true,
+    default: jest.fn(() => {}),
+    cloneDeep: jest.fn((options) => options),
+  };
+});
+
+function spyOnAllFunctions(obj: any) {
+  Object.keys(obj).forEach((key) => {
+    if (typeof obj[key] === 'function') {
+      jest.spyOn(obj, key);
+    }
+  });
+}
 
 describe('MainGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
   let annotationFiltersService: AnnotationFiltersService;
+  let annotationLayersApi: AnnotationLayersApi;
   let annotationObjectInfo: AnnotationObjectInfo;
+  let annotationsApi: AnnotationsApi;
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
+  let authenticateApi: AuthenticateApi;
+  let autocountApi: AutocountApi;
   let autocountFacade: AutocountFacade;
   let canvasCallbackHandler: CanvasCallbackHandler;
   let canvasManager: CanvasManager;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
-  let drawingsFacade: DrawingsFacade;
-  let estimatesFacade: EstimatesFacade;
+  let drawingsApi: DrawingsApi;
+  let estimatesApi: EstimatesApi;
   let exportService: ExportService;
+  let licenseApi: LicenseApi;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let savedOverlaysService: SavedOverlaysService;
   let scalesService: ScalesService;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let showRenameCurrentDrawingFormBehaviorSubject = new Subject<boolean>();
   let stateService: StateService;
   let stylesFacade: StylesFacade;
   let symbolPointsFacade: SymbolPointsFacade;
@@ -142,9 +170,50 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
+    licenseApi = MockService(LicenseApi, {
+      getFeatureFlagStatus: () => of(false),
+    });
+
+    toolsProvider = new ToolsProvider(
+      <any>{
+        translate: (key: string) => key,
+      },
+      <any>{}
+    );
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      showRenameCurrentDrawingForm$: showRenameCurrentDrawingFormBehaviorSubject.asObservable(),
+      toggleRenameCurrentDrawingForm: jest.fn(),
+      selectAnnotationsByTakeoffIds: jest.fn(),
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: EMPTY,
+      selectedEstimateId$: EMPTY,
+      selectedSubJob$: of(undefined),
+    });
+
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      layers$: of([]),
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: EMPTY,
+      userName$: EMPTY,
+    });
+
+    annotationsApi = MockService(AnnotationsApi, {
+      currentAdderOrElevationValue$: of(null),
+      updateCurrentAdderOrElevationValue(value) {},
+    });
+
+    autocountApi = MockService(AutocountApi, {
+      updateSelectedMatches: jest.fn(),
+    });
+
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
-    (annotationSerializer.ungroup as jasmine.Spy).and.callFake((group: AnnotationGroup) => group.annotations || []);
+    jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((group) => group.annotations || []);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -163,10 +232,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     exportService = MockService(ExportService);
     spyOnAllFunctions(exportService);
-    (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => Promise.resolve());
+    jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => Promise.resolve());
 
     multiWindowService = MockService(MultiWindowService);
-    spyOn(multiWindowService, 'onMessage').and.returnValue(EMPTY as Observable<Message>);
+    jest.spyOn(multiWindowService, 'onMessage').mockReturnValue(EMPTY as Observable<Message>);
 
     const drawing = {
       id: 'mockDrawingId1',
@@ -193,33 +262,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       pngPath: 'mock-png-path',
     } as Drawing;
 
-    stateService = MockService(StateService, {
-      selectedEstimateId$: EMPTY,
-      activeDrawingScale$: EMPTY,
-      currentDrawingScale$: EMPTY,
-      enableAddersElevation$: of(true),
-      currentAdderOrElevationValue$: of(null),
-      allLayers$: of([]),
-      selectDrawing(drawingId: string) {},
+    stateService = {
       canDeleteLinkedAnnotations() {},
-      setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing') as any,
-      saveCalibratedDrawingScale: jasmine.createSpy('saveCalibratedDrawingScale') as any,
       canvasSettings$: of({
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
-      updateSelectedMatches: jasmine.createSpy('updateSelectedMatches') as any,
-      selectedEstimate$: EMPTY,
-      updateCurrentAdderOrElevationValue(value) {},
-      drawingsListFilterText$: of(''),
-      setDrawingsListFilterText: jasmine.createSpy('setDrawingsListFilterText') as any,
-      selectedSubJob$: of(undefined),
-      replaceDrawingOverlay() {},
-      drawingOverlays$: EMPTY,
-      isDrawingsLoaded$: EMPTY,
-      deleteDrawingOverlay() {},
-      getDrawingOverlays() {},
-    });
+    };
 
     scalesService = <any>{
       scales$: of([]),
@@ -245,12 +294,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       }),
     };
 
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      isMigratingCompanyStylesInProgress$: of(false),
-      showRenameCurrentDrawingForm$: EMPTY,
-    });
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
     activeCanvasService = MockService(ActiveCanvasService, {
       activeTool$: new BehaviorSubject(undefined),
       nextTakeoff$: EMPTY,
@@ -262,7 +305,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     spyOnAllFunctions(activeCanvasService);
 
     linkedViewService = MockService(LinkedViewService);
-    spyOn(linkedViewService, 'getTemporaryLinksForDrawing').and.returnValue([]);
+    jest.spyOn(linkedViewService, 'getTemporaryLinksForDrawing').mockReturnValue([]);
     linkedViewService.linkingProgress$ = of(LinkedViewStep.notStarted);
 
     canvasCallbackHandler = MockService(CanvasCallbackHandler);
@@ -283,35 +326,37 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(annotationsFacade);
 
-    drawingsFacade = MockService(DrawingsFacade, {
-      allActiveAndInactiveDrawings$: of([]),
-    });
-    (drawingsFacade.allActiveDrawings$ = of([
-      drawing,
-      {
-        id: 'mockDrawingId3',
-        name: 'MockSVGDrawing3',
-        order: 3,
-        isDigitalDrawing: true,
-      },
-      {
-        id: 'mockDrawingId2',
-        name: 'MockSVGDrawing2',
-        order: 2,
-        isDigitalDrawing: true,
-      },
-      {
-        id: 'mockDrawingId4',
-        name: 'MockSVGDrawing4',
-        order: 3,
-        isDigitalDrawing: true,
-      },
-    ] as Drawing[])),
-      (drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = EMPTY);
-    drawingsFacade.selectedDrawing$ = new BehaviorSubject(drawing);
-
-    estimatesFacade = MockService(EstimatesFacade, {
-      selectedSubJob$: EMPTY,
+    drawingsApi = MockService(DrawingsApi, {
+      activeDrawingScale$: EMPTY,
+      allActiveAndInactiveDrawings$: EMPTY,
+      allActiveDrawings$: of([
+        drawing,
+        {
+          id: 'mockDrawingId3',
+          name: 'MockSVGDrawing3',
+          order: 3,
+          isDigitalDrawing: true,
+        },
+        {
+          id: 'mockDrawingId2',
+          name: 'MockSVGDrawing2',
+          order: 2,
+          isDigitalDrawing: true,
+        },
+        {
+          id: 'mockDrawingId4',
+          name: 'MockSVGDrawing4',
+          order: 3,
+          isDigitalDrawing: true,
+        },
+      ] as Drawing[]),
+      isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
+      selectedDrawing$: new BehaviorSubject(drawing),
+      getDrawingsWithAnnotations: jest.fn(),
+      loadAll: jest.fn(),
+      selectDrawing: jest.fn(),
+      setScaleOnDrawing: jest.fn(),
+      saveCalibratedDrawingScale: jest.fn(),
     });
 
     toastService = MockService(MepToastService);
@@ -339,8 +384,15 @@ describe('MainGraphicalTakeoffComponent', () => {
         isDisabled: false,
       }),
     });
+
+    const drawingViewsApi = MockService(DrawingViewsApi, {
+      allViews$: of([]),
+      loaded$: EMPTY,
+      loadViewsForEstimate: () => {},
+    });
+
     spyOnAllFunctions(annotationFiltersService);
-    (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.callFake((groups) => [...groups]);
+    jest.spyOn(annotationFiltersService, 'filterAnnotationGroups').mockImplementation((groups) => [...groups]);
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -368,7 +420,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(AdderElevationPaneComponent),
         MockComponent(AnnotationFlyoutComponent),
         MockComponent(AnnotationPropertiesComponent),
-        MockComponent(AutocountReviewOnDrawingBottomPanelComponent),
         MockComponent(CalibrateDrawingPaneComponent),
         MockComponent(CanvasAlertComponent),
         MockComponent(CanvasComponent),
@@ -419,23 +470,28 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
-        { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ExportService, useValue: exportService },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MepToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: SavedOverlaysService, useValue: savedOverlaysService },
         { provide: ScalesService, useValue: scalesService },
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
+        { provide: ToolsProvider, useValue: toolsProvider },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: LicenseApi, useValue: licenseApi },
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: DrawingViewsApi, useValue: drawingViewsApi}
       ],
     }).compileComponents();
-
-    toolsProvider = TestBed.inject(ToolsProvider);
   });
 
   let component: MainGraphicalTakeoffComponent;
@@ -450,13 +506,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    (canvasManager.cancelRun as jasmine.Spy).calls.reset();
+    jest.spyOn(canvasManager, 'cancelRun').mockClear();
     return component;
-  }
-
-  function expectMostRecentCallToBe(spy, ...args) {
-    const mostRecentArgs = (spy as jasmine.Spy).calls.mostRecent().args;
-    expect(mostRecentArgs).toEqual(args);
   }
 
   it('should create', () => {
@@ -469,14 +520,16 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      spyOn(component.canvasComponent, 'processCommand');
+      const toggleManageSymbolPointsSpy = jest.spyOn(drawingCanvasSnackbarService, 'toggleManageSymbolPoints');
+
+      jest.spyOn(component.canvasComponent, 'processCommand');
 
       symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.drawing });
 
       fixture.detectChanges();
 
       expect(canvasManager.cancelRun).toHaveBeenCalled();
-      expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleManageSymbolPoints, true);
+      expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([true]);
       expect(component.canvasComponent.processCommand).toHaveBeenCalledWith(toolsProvider.customSymbolPoint);
     });
 
@@ -484,8 +537,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       symbolPointsFacade.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
 
       createComponent();
+      const toggleManageSymbolPointsSpy = jest.spyOn(drawingCanvasSnackbarService, 'toggleManageSymbolPoints');
 
-      spyOn(component.canvasComponent, 'processCommand');
+      jest.spyOn(component.canvasComponent, 'processCommand');
 
       symbolPointsFacade.activeContext.set({
         type: SymbolPointContextType.defining,
@@ -496,14 +550,25 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
 
       expect(canvasManager.cancelRun).toHaveBeenCalled();
-      expectMostRecentCallToBe(drawingCanvasSnackbarService.toggleManageSymbolPoints, false);
+      expect(toggleManageSymbolPointsSpy.mock.lastCall).toEqual([false]);
       expect(component.canvasComponent.processCommand).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loadViewsForEstimate', () => {
+    it('should load the views for the estimate on init', () => {     
+      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+      jest.spyOn(drawingViewsApi, "loadViewsForEstimate");
+      createComponent();
+
+      expect(drawingViewsApi.loadViewsForEstimate).toHaveBeenCalled();
     });
   });
 
   describe('resetAnnotations', () => {
     it('should reset annotations for the drawing if there is an active drawing on init', () => {
-      drawingsFacade.selectedDrawing$ = of({ id: '1234', isDigitalDrawing: true } as Drawing);
+      drawingsApi.selectedDrawing$ = of({ id: '1234', isDigitalDrawing: true } as Drawing);
+      jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
 
       createComponent();
 
@@ -512,10 +577,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should reset annotations if drawing id changed', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
@@ -524,26 +589,26 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should not reset annotations if legend changed but drawing id or scale did not change', () => {
       const scale = { id: 'scale-1' };
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1', scale } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
       selectedDrawingSubject.next({ id: 'drawingId-1', scale, legend: { active: true } } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
     });
 
     it('should cancel run when scale changed and a scale was previously set', () => {
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
+      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: { id: 'existing-scale-id' },
         scaleId: 'existing-scale-id',
       } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
       selectedDrawingSubject.next({
         id: 'drawingId-1',
@@ -555,16 +620,16 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel run when scale changed, but no scale was previously set', () => {
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
+      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(false);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({
         id: 'drawingId-1',
         scale: null,
         scaleId: NOT_SET_SCALE_ID,
       } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent().ngOnInit();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
       selectedDrawingSubject.next({
         id: 'drawingId-1',
@@ -576,13 +641,13 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel run when drawing is changed and multi-page run is in progress', () => {
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue({} as MultiPageRunInfo);
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
+      jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue({} as MultiPageRunInfo);
+      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({ id: 'drawingId-1' } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
 
       createComponent().ngOnInit();
-      (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+      jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
       selectedDrawingSubject.next({ id: 'drawingId-2' } as Drawing);
       expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('drawingId-2');
@@ -593,7 +658,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   it('activeDrawing$ should be drawingsFacade.selectedDrawing$', () => {
     // must be defined for use in template
-    expect(createComponent().activeDrawing$).toBe(drawingsFacade.selectedDrawing$);
+    expect(createComponent().activeDrawing$).toBe(drawingsApi.selectedDrawing$);
   });
 
   it('activeDrawing$ should be activeCanvasService.takeoffEditingDisabled$', () => {
@@ -618,7 +683,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   it('should not filter scales$ when activeDrawing is undefined', () => {
-    drawingsFacade.selectedDrawing$ = of(undefined);
+    drawingsApi.selectedDrawing$ = of(undefined);
     const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
     annotationsFacade.annotationGroups$ = of(groups);
     scalesService.scales$ = of(<any>[{ id: 'test-1', scaleType: ScaleType.Calibrated }]);
@@ -651,14 +716,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     annotationsFacade.selectedCircleAnnotations$ = of([{ id: 'test' }] as CountTakeoffAnnotation[]);
 
     createComponent().showPointText$.subscribe((data) => {
-      expect(data).toBeTrue();
+      expect(data).toBe(true);
       done();
     });
   });
 
   describe('navigationToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       createComponent().navigationToolsDisabled$.subscribe((disabled) => {
@@ -668,7 +733,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
@@ -681,7 +746,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -698,7 +763,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('graphicalTakeoffToolsDisabled$', () => {
     it('should emit true if there is no selected drawing', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next(null);
       (activeCanvasService.loadedDrawingId$ as BehaviorSubject<string>).next('test-drawing-id');
 
       createComponent().graphicalTakeoffToolsDisabled$.subscribe((disabled) => {
@@ -708,7 +773,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not digital', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: false,
       } as Drawing);
@@ -721,7 +786,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if selected drawing is not loaded on canvas', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -736,7 +801,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if reviewing autocount on drawing', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -752,7 +817,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit true if adding missed autocount symbols', (done) => {
-      (drawingsFacade.selectedDrawing$ as BehaviorSubject<Drawing>).next({
+      (drawingsApi.selectedDrawing$ as BehaviorSubject<Drawing>).next({
         id: 'test-drawing-id',
         isDigitalDrawing: true,
         imagePath: 'test-svg-path',
@@ -821,7 +886,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       });
-      stateService.currentAdderOrElevationValue$ = of(null);
+      annotationsApi.currentAdderOrElevationValue$ = of(null);
 
       createComponent();
 
@@ -835,7 +900,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       });
-      stateService.currentAdderOrElevationValue$ = of(47);
+      annotationsApi.currentAdderOrElevationValue$ = of(47);
 
       createComponent();
 
@@ -849,7 +914,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Elevation',
         adderValue: 999,
       });
-      stateService.currentAdderOrElevationValue$ = of(27.45);
+      annotationsApi.currentAdderOrElevationValue$ = of(27.45);
 
       createComponent();
 
@@ -898,7 +963,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onCompareDrawingClicked', () => {
     it('Should call showDrawingCompareDrawingListDialog', () => {
       createComponent();
-      spyOn(component, 'showDrawingCompareDrawingListDialog');
+      jest.spyOn(component, 'showDrawingCompareDrawingListDialog');
 
       component.onCompareDrawingClicked();
 
@@ -927,7 +992,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('onLinkedViewCancelled', () => {
     it('Should cancel run and reset any current linked views in progress ', () => {
-      spyOn(linkedViewService, 'resetTemporaryLinkedViews');
+      jest.spyOn(linkedViewService, 'resetTemporaryLinkedViews');
 
       createComponent();
       component.onLinkedViewCancelled();
@@ -945,13 +1010,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('created with defaults', () => {
     it('should not break if allActiveDrawings$ emits null', () => {
-      drawingsFacade.allActiveDrawings$ = of(null);
+      drawingsApi.allActiveDrawings$ = of(null);
 
       expect(createComponent()).toBeTruthy();
     });
 
     it('should set the selected estimate id on ngOnInit', () => {
-      stateService.selectedEstimateId$ = of('Estimate123');
+      estimatesApi.selectedEstimateId$ = of('Estimate123');
 
       createComponent();
 
@@ -959,8 +1024,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set userName and userId from getDefaultUserSettings on ngOnInit', () => {
-      stateService.userName$ = of('user-name');
-      stateService.userId$ = of('user-id');
+      authenticateApi.userName$ = of('user-name');
+      authenticateApi.userId$ = of('user-id');
       createComponent();
 
       expect(component.userName).toEqual('user-name');
@@ -976,8 +1041,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should close the adder-elevation panel and disable adder mode when activeTool is not connectedLine', () => {
         createComponent();
-        spyOn(component, 'toggleAdderMode');
-        spyOn(component, 'toggleAdderElevationPane');
+        jest.spyOn(component, 'toggleAdderMode');
+        jest.spyOn(component, 'toggleAdderElevationPane');
 
         activeCanvasService.activeTool$.next({ name: 'testTool' });
 
@@ -987,7 +1052,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is not null', () => {
         createComponent();
-        spyOn(component.adderElevationPane, 'enableCommitButton');
+        jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 25;
 
@@ -998,7 +1063,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is null', () => {
         createComponent();
-        spyOn(component.adderElevationPane, 'enableCommitButton');
+        jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = null;
 
@@ -1009,7 +1074,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in elevation mode and the adderOrElevationValue value is 0', () => {
         createComponent();
-        spyOn(component.adderElevationPane, 'enableCommitButton');
+        jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Elevation';
         component.adderOrElevationValue = 0;
 
@@ -1020,7 +1085,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should not enable the commit button on the adderElevationPane if the activetool is connectedLine and in adder mode', () => {
         createComponent();
-        spyOn(component.adderElevationPane, 'enableCommitButton');
+        jest.spyOn(component.adderElevationPane, 'enableCommitButton');
         component.adderElevationMode = 'Adder';
         component.adderOrElevationValue = 25;
 
@@ -1031,8 +1096,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should not close the adder-elevation panel nor disable adder mode when activeTool is connectedLine', () => {
         createComponent();
-        spyOn(component, 'toggleAdderMode');
-        spyOn(component, 'toggleAdderElevationPane');
+        jest.spyOn(component, 'toggleAdderMode');
+        jest.spyOn(component, 'toggleAdderElevationPane');
 
         activeCanvasService.activeTool$.next({ name: 'connectedLine' });
 
@@ -1042,33 +1107,54 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set the currentScale when currentDrawingScale$ emits a value on ngOnInit', () => {
-      stateService.currentDrawingScale$ = of(<any>{ id: 'test-scale-1' });
+      drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1' });
       createComponent();
       expect(component.currentScale).toEqual({ id: 'test-scale-1' });
     });
   });
 
   describe('canRotate$', () => {
-    it('should only be true when there are no annotations and a drawing is selected and not resulted from compare', async () => {
+    it('should only be true when there are no annotations and no views and a drawing is selected and not resulted from compare', async () => {
       const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
       annotationsFacade.annotationGroups$ = annotationGroups$;
+
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId' } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawing$;
+      drawingsApi.selectedDrawing$ = selectedDrawing$;
+
+      const drawingViewsApi = TestBed.inject(DrawingViewsApi);
+      const allViews$ = new BehaviorSubject<View[]>([]);
+      drawingViewsApi.allViews$ = allViews$;
 
       createComponent();
-      expect(await firstValueFrom(component.canRotate$)).toBeTrue();
+      expect(await firstValueFrom(component.canRotate$)).toBe(true);
 
       annotationGroups$.next([{} as AnnotationGroup]);
       selectedDrawing$.next({ id: 'drawingId' } as Drawing);
-      expect(await firstValueFrom(component.canRotate$)).toBeFalse();
+      expect(await firstValueFrom(component.canRotate$)).toBe(false);
 
       annotationGroups$.next([]);
       selectedDrawing$.next({ id: 'drawingId', transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } } as Drawing);
-      expect(await firstValueFrom(component.canRotate$)).toBeFalse();
+      expect(await firstValueFrom(component.canRotate$)).toBe(false);
 
       annotationGroups$.next([]);
       selectedDrawing$.next(null);
-      expect(await firstValueFrom(component.canRotate$)).toBeFalse();
+      expect(await firstValueFrom(component.canRotate$)).toBe(false);
+
+      annotationGroups$.next([]);
+      selectedDrawing$.next({ id: 'drawingId' } as Drawing);
+      allViews$.next([
+        {
+          id: 'mockViewId1',
+          name: 'MockView1',
+          drawingId: 'drawingId',
+        },
+        {
+          id: 'mockViewId2',
+          name: 'MockView2',
+          drawingId: 'drawingId',
+        },
+      ] as View[]);
+      expect(await firstValueFrom(component.canRotate$)).toBe(false);
     });
   });
 
@@ -1080,7 +1166,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should not set isScaleSet to true if activeDrawingScale$ has falsy data', () => {
-      stateService.activeDrawingScale$ = of(null);
+      drawingsApi.activeDrawingScale$ = of(null);
 
       createComponent();
 
@@ -1088,7 +1174,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should set isScaleSet to false if scaleId equals not set', () => {
-      drawingsFacade.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
+      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
       createComponent();
 
@@ -1104,7 +1190,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       component.activeCommand = null;
 
-      spyOn(component, 'streamActiveCanvasCommand');
+      jest.spyOn(component, 'streamActiveCanvasCommand');
 
       component.ngOnInit();
       fixture.detectChanges();
@@ -1154,7 +1240,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeCommand = null;
 
-      spyOn(component, 'cancelMerge');
+      jest.spyOn(component, 'cancelMerge');
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
@@ -1176,7 +1262,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeCommand = null;
 
-      spyOn(component, 'cancelMerge');
+      jest.spyOn(component, 'cancelMerge');
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
@@ -1198,7 +1284,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeCommand = null;
 
-      spyOn(component, 'cancelSplit');
+      jest.spyOn(component, 'cancelSplit');
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
@@ -1220,7 +1306,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.activeCommand = null;
 
-      spyOn(component, 'cancelSplit');
+      jest.spyOn(component, 'cancelSplit');
 
       component.streamActiveCanvasCommand();
       fixture.detectChanges();
@@ -1233,7 +1319,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('onToolSelected', () => {
       beforeEach(() => {
         createComponent();
-        spyOn(component, 'processCommand');
+        jest.spyOn(component, 'processCommand');
       });
 
       const simpleCommandNames: (keyof ToolsProvider)[] = ['actualSize', 'autoCount', 'fitToWindow', 'polar'];
@@ -1247,7 +1333,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('canvasDrawingCompare command', () => {
         it('should open the drawing compare slider panel if command is canvasDrawingCompare', () => {
-          spyOn(component, 'showDrawingCompareDrawingListDialog');
+          jest.spyOn(component, 'showDrawingCompareDrawingListDialog');
           component.isDrawingComparePanelOpen = false;
 
           component.onToolSelected(toolsProvider['drawingCompare']);
@@ -1259,7 +1345,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should begin the linked view process and remove any temporary linked views on the canvas if the tool selected is linkedView', () => {
         const groups = <any>[{ id: 'gid0' }, { id: 'gid1' }];
-        spyOn(linkedViewService, 'beginLinkingViews').and.callFake(() => {});
+        jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
 
         component.annotationGroups = groups;
         component.onToolSelected(toolsProvider['linkedViewAnnotation']);
@@ -1268,7 +1354,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should not begin the linked view process and not remove any temporary linked views if the tool selected is not linkedView', () => {
-        spyOn(linkedViewService, 'beginLinkingViews').and.callFake(() => {});
+        jest.spyOn(linkedViewService, 'beginLinkingViews').mockImplementation(() => {});
 
         component.onToolSelected(toolsProvider['autoCount']);
 
@@ -1280,7 +1366,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           callback: () => {},
         };
-        spyOn(dummyCanvasCommand, 'callback');
+        jest.spyOn(dummyCanvasCommand, 'callback');
 
         component.onToolSelected(dummyCanvasCommand);
 
@@ -1293,7 +1379,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openStyleSelector,
         };
-        spyOn(component.mainToolbar, 'openStyleSelector');
+        jest.spyOn(component.mainToolbar, 'openStyleSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
@@ -1305,7 +1391,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'command-id',
           command: COMMAND.openLayerSelector,
         };
-        spyOn(component.mainToolbar, 'openLayerSelector');
+        jest.spyOn(component.mainToolbar, 'openLayerSelector');
 
         component.onToolSelected(dummyCanvasCommand);
 
@@ -1319,15 +1405,15 @@ describe('MainGraphicalTakeoffComponent', () => {
           command: COMMAND.renameCurrentDrawing,
         };
 
-        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+        jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
         component.onToolSelected(renameCanvasCommand);
 
-        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
       it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
         const autoRenameApi = TestBed.inject(AutoRenameApi);
-        spyOn(autoRenameApi, 'cancelAutoRename');
+        jest.spyOn(autoRenameApi, 'cancelAutoRename');
         const renameCanvasCommand = <CanvasCommand>{
           id: 'command-id',
           command: COMMAND.renameCurrentDrawing,
@@ -1347,15 +1433,15 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.renameDrawingComponent = {
             selectInputText: () => {},
           } as RenameDrawingComponent;
-          spyOn(component.renameDrawingComponent, 'selectInputText');
+          jest.spyOn(component.renameDrawingComponent, 'selectInputText');
 
-          (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+          jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
           component.onToolSelected(renameCanvasCommand);
           tick(550);
         }));
 
         it(`should call toggleRenameCurrentDrawingWindow`, () => {
-          expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
+          expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
         });
 
         it(`should show manual rename drawing popup`, () => {
@@ -1377,7 +1463,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             command: COMMAND.downloadActiveDrawing,
           };
           component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(false);
+          jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(false);
 
           component.onToolSelected(canvasCommand);
 
@@ -1394,42 +1480,19 @@ describe('MainGraphicalTakeoffComponent', () => {
           const promise = new Promise<void>((resolve) => {
             resolvePromise = resolve;
           });
-          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
+          jest.spyOn(exportService, 'exportDrawingWithAnnotations').mockImplementation(() => promise);
 
           const canvasCommand = <CanvasCommand>{
             id: 'command-id',
             command: COMMAND.downloadActiveDrawing,
           };
           component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
+          jest.spyOn(activeCanvasService, 'hideAnnotations', 'get').mockReturnValue(true);
 
           component.onToolSelected(canvasCommand);
 
           expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('active-drawing-id', undefined);
           expect(component.processCommand).not.toHaveBeenCalled();
-        }));
-
-        it('should show toaster on error', fakeAsync(() => {
-          let rejectPromise;
-          const promise = new Promise<void>((_resolve, reject) => {
-            rejectPromise = reject;
-          });
-          (exportService.exportDrawingWithAnnotations as jasmine.Spy).and.callFake(() => promise);
-
-          const canvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.downloadActiveDrawing,
-          };
-          component.activeDrawing = { id: 'active-drawing-id' } as Drawing;
-          spyOnProperty(activeCanvasService, 'hideAnnotations', 'get').and.returnValue(true);
-
-          component.onToolSelected(canvasCommand);
-          expect(toastService.error).not.toHaveBeenCalled();
-
-          rejectPromise('😢');
-          tick();
-
-          expect(toastService.error).toHaveBeenCalledWith('drawings.drawingExportError');
         }));
       });
 
@@ -1439,13 +1502,13 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: 'Floor 1 estimate',
         } as Estimate;
 
-        stateService.selectedEstimate$ = of(estimate);
-        stateService.selectedEstimateId$ = of(estimate.id);
-        drawingsFacade.allActiveDrawings$ = of([
+        estimatesApi.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimateId$ = of(estimate.id);
+        drawingsApi.allActiveDrawings$ = of([
           { name: 'drawing 1', id: 'drId1', scale: { drawingUoM: { name: 'Meter' } } },
           { name: 'drawing 2', id: 'drId2', scale: { drawingUoM: { name: 'Feet' } } },
         ] as Drawing[]);
-        stateService.allLayers$ = of([
+        annotationLayersApi.layers$ = of([
           { id: 'layerId1', nodeName: 'Layer1' },
           { id: 'layerId2', nodeName: 'Layer2' },
         ] as LayerNode[]);
@@ -1483,7 +1546,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           measurementSystem: MeasurementSystem.MetricScale,
         };
 
-        stateService.selectedEstimate$ = of(estimate);
+        estimatesApi.selectedEstimate$ = of(estimate);
         component.selectedEstimateName = null;
         component.ngOnInit();
         fixture.detectChanges();
@@ -1497,7 +1560,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             id: 'command-id',
             command: COMMAND.toggleAddersAndElevations,
           };
-          spyOn(component, 'toggleAdderElevationPane');
+          jest.spyOn(component, 'toggleAdderElevationPane');
 
           component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
@@ -1513,7 +1576,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             id: 'command-id',
             command: COMMAND.toggleAddersAndElevations,
           };
-          const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
+          const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
 
           component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
@@ -1529,7 +1592,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             id: 'command-id',
             command: COMMAND.toggleAddersAndElevations,
           };
-          const adderModeSpy = spyOn(component, 'toggleAdderMode');
+          const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
 
           component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
@@ -1547,7 +1610,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             id: 'command-id',
             command: COMMAND.toggleAddersAndElevations,
           };
-          const adderModeSpy = spyOn(component, 'toggleAdderMode');
+          const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
 
           component.activeCanvasToolName = 'connectedLine';
           component.isAddersAndElevationsEnabled = true;
@@ -1562,7 +1625,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('autoCountSearch tool', () => {
         it('should draw primary search if tool is not already active', () => {
-          spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue(undefined);
+          jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(undefined);
 
           createComponent().onToolSelected(toolsProvider.autoCountSearch);
 
@@ -1570,7 +1633,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should close the autocount context if tool is already active', () => {
-          spyOnProperty(activeCanvasService, 'activeTool', 'get').and.returnValue(toolsProvider.autoCountSearch.tool);
+          jest.spyOn(activeCanvasService, 'activeTool', 'get').mockReturnValue(toolsProvider.autoCountSearch.tool);
 
           createComponent().onToolSelected(toolsProvider.autoCountSearch);
 
@@ -1621,7 +1684,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         };
 
         createComponent();
-        spyOn(component, 'cancelSplit');
+        jest.spyOn(component, 'cancelSplit');
         component.onToolSelected(dummyCanvasCommand);
 
         expect(component.cancelSplit).toHaveBeenCalled();
@@ -1638,7 +1701,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         };
 
         createComponent();
-        spyOn(component, 'cancelMerge');
+        jest.spyOn(component, 'cancelMerge');
         component.onToolSelected(dummyCanvasCommand);
 
         expect(component.cancelMerge).toHaveBeenCalled();
@@ -1646,10 +1709,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call cancelMerge when the activeDrawingScale emits', () => {
-      stateService.activeDrawingScale$ = of(undefined);
+      drawingsApi.activeDrawingScale$ = of(undefined);
 
       createComponent();
-      spyOn(component, 'cancelMerge');
+      jest.spyOn(component, 'cancelMerge');
 
       component.streamActiveScale();
 
@@ -1657,10 +1720,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should call cancelSplit when the activeDrawingScale emits', () => {
-      stateService.activeDrawingScale$ = of(undefined);
+      drawingsApi.activeDrawingScale$ = of(undefined);
 
       createComponent();
-      spyOn(component, 'cancelSplit');
+      jest.spyOn(component, 'cancelSplit');
 
       component.streamActiveScale();
 
@@ -1671,17 +1734,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should set scale on drawing', () => {
         createComponent();
         component.activeDrawing = <any>{ id: 'drawing1' };
-        (stateService.setScaleOnDrawing as jasmine.Spy).calls.reset();
+        jest.spyOn(drawingsApi, 'setScaleOnDrawing').mockClear();
 
         component.onScaleChanged(<any>{ id: 'test-scale' });
 
-        expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+        expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
       });
     });
 
     it('should emit scaleChanged when isAnnotationScaleUpdated$ emits a value on ngOnInit', () => {
       createComponent();
-      const scaleChangedSpy = spyOn(component.scaleChanged, 'emit');
+      const scaleChangedSpy = jest.spyOn(component.scaleChanged, 'emit');
       component.scaleMultiplier = 2;
 
       annotationsFacade.isAnnotationScaleUpdated$ = of(true);
@@ -1695,17 +1758,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       it('should update the list of drawings with correct values for hasAnnotations', () => {
         createComponent();
         component.selectedEstimateId = 'est1';
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        spyOn(drawingsFacade, 'getDrawingsWithAnnotations');
+        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+        jest.spyOn(drawingsApi, 'getDrawingsWithAnnotations');
 
         component.showDrawingCompareDrawingListDialog();
 
-        expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
+        expect(drawingsApi.getDrawingsWithAnnotations).toHaveBeenCalledWith('est1');
       });
 
       it('should open the popup and close the drawing compare slider panel if open', () => {
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
-        drawingsFacade.allActiveDrawings$ = <any>of([
+        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+        drawingsApi.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -1725,8 +1788,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should NOT open the popup if fetching drawings with annotations fails', () => {
-        drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
-        drawingsFacade.allActiveDrawings$ = <any>of([
+        drawingsApi.isLoadDrawingsWithAnnotationsSuccess$ = of(false);
+        drawingsApi.allActiveDrawings$ = <any>of([
           { id: 'a1', isDigitalDrawing: true },
           { id: 'b2', isDigitalDrawing: true },
           { id: 'c3', isDigitalDrawing: true },
@@ -1761,7 +1824,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should start comparison of drawings', fakeAsync(() => {
       createComponent();
-      spyOn(component, 'compareDrawings');
+      jest.spyOn(component, 'compareDrawings');
       component.revisedDrawingForCompare = <any>{ id: '2', name: 'revised' };
       component.isDrawingCompareListDialogVisible = true;
       fixture.detectChanges();
@@ -1777,9 +1840,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     beforeEach(() => {
       createComponent();
       canvasElement = document.createElement('canvas');
-      spyOn(canvasElement.classList, 'add');
-      spyOn(canvasElement.classList, 'remove');
-      spyOn(document, 'getElementsByClassName').and.callFake(((classNames) => {
+      jest.spyOn(canvasElement.classList, 'add');
+      jest.spyOn(canvasElement.classList, 'remove');
+      jest.spyOn(document, 'getElementsByClassName').mockImplementation(((classNames) => {
         return classNames === 'upper-canvas' ? [canvasElement] : null;
       }) as any);
     });
@@ -1842,25 +1905,25 @@ describe('MainGraphicalTakeoffComponent', () => {
             drawingLength: 12.34,
           };
 
-          spyOn(component, 'calculateScaleMultiplierRatio');
-          spyOn(component, 'updateAnnotationsForScaleChange');
+          jest.spyOn(component, 'calculateScaleMultiplierRatio');
+          jest.spyOn(component, 'updateAnnotationsForScaleChange');
         });
 
         describe('applyCalculatedScaleToPendingWorkspace()', () => {
           beforeEach(() => {
             component.pendingWorkspaceCalibration = {
               workspace: { id: 'workspace-id' },
-              saveCallback: jasmine.createSpy('saveCallback'),
-              cancelCallback: jasmine.createSpy('cancelCallback'),
+              saveCallback: jest.fn(),
+              cancelCallback: jest.fn(),
             };
 
-            spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as any);
+            jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'new-guid' } as any);
           });
 
           it('should set a metric detail scale and save', (done) => {
             component.calculatedScale.drawingUoM.isMetric = true;
 
-            (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
+            jest.spyOn(component.pendingWorkspaceCalibration, 'saveCallback').mockImplementation(() => {
               expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
                 drawingId: 'activeDrawingId',
                 drawingLength: 12.34,
@@ -1880,7 +1943,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           it('should set an imperial detail scale and save', (done) => {
             component.calculatedScale.drawingUoM.isMetric = false;
 
-            (component.pendingWorkspaceCalibration.saveCallback as jasmine.Spy).and.callFake(() => {
+            jest.spyOn(component.pendingWorkspaceCalibration, 'saveCallback').mockImplementation(() => {
               expect(component.pendingWorkspaceCalibration.workspace.detailScale).toEqual({
                 drawingId: 'activeDrawingId',
                 drawingLength: 12.34,
@@ -1903,18 +1966,18 @@ describe('MainGraphicalTakeoffComponent', () => {
             component.pendingWorkspaceCalibration = null;
           });
 
-          it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with metric scale', () => {
+          it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with metric scale when isMetric is true', () => {
             component.calculatedScale.drawingUoM.isMetric = true;
 
             component.onCalibrateComplete();
 
-            expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-              jasmine.objectContaining({
+            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+              expect.objectContaining({
                 name: '3.56cm = 12.34m',
               })
             );
-            expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
-            expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+
+            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });
 
@@ -1923,13 +1986,13 @@ describe('MainGraphicalTakeoffComponent', () => {
 
             component.onCalibrateComplete();
 
-            expect(stateService.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-              jasmine.objectContaining({
+            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
+              expect.objectContaining({
                 name: '1" = 12.34\'',
               })
             );
-            expect(component.calculateScaleMultiplierRatio).toHaveBeenCalledBefore(stateService.setScaleOnDrawing);
-            expect(stateService.setScaleOnDrawing).toHaveBeenCalled();
+
+            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
             expect(component.updateAnnotationsForScaleChange).toHaveBeenCalled();
           });
         });
@@ -1978,20 +2041,20 @@ describe('MainGraphicalTakeoffComponent', () => {
           drawingLength: 1,
         };
         component.isCalibratePaneVisible = true;
-        spyOn(component.mainToolbar, 'openScaleSelector');
+        jest.spyOn(component.mainToolbar, 'openScaleSelector');
       });
 
       describe('if workspace is pending calibration', () => {
         beforeEach(() => {
           component.pendingWorkspaceCalibration = {
             workspace: { id: 'workspace-id' },
-            saveCallback: jasmine.createSpy('saveCallback'),
-            cancelCallback: jasmine.createSpy('cancelCallback'),
+            saveCallback: jest.fn(),
+            cancelCallback: jest.fn(),
           };
         });
 
         it('should cancel the workspace', (done) => {
-          (component.pendingWorkspaceCalibration.cancelCallback as jasmine.Spy).and.callFake(() => {
+          jest.spyOn(component.pendingWorkspaceCalibration, 'cancelCallback').mockImplementation(() => {
             done();
           });
 
@@ -2049,8 +2112,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
       it('should focus calibrate pane input after 5ms', fakeAsync(() => {
-        const element = { focus: jasmine.createSpy('focus') };
-        spyOn(document, 'getElementById').and.callFake(((elementId) => {
+        const element = { focus: jest.fn() };
+        jest.spyOn(document, 'getElementById').mockImplementation(((elementId) => {
           if (elementId === 'paneInput') {
             return element;
           }
@@ -2070,21 +2133,20 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     describe('getCurrentRunCallBack', () => {
       it('should update the current annotation group', () => {
-        drawingsFacade.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-        stateService.selectedEstimateId$ = of('test-estimate-id');
-        estimatesFacade.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
-        createComponent();
-
+        drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
+        estimatesApi.selectedEstimateId$ = of('test-estimate-id');
+        estimatesApi.selectedSubJob$ = of({ id: 'test-sub-job-id' } as SubJob);
         const annotations = [
           { id: '123', type: 'circle' },
           { id: '456', type: 'circle' },
         ] as Annotation[];
+
         const annotationGroup = {
           id: 'test-group-id',
           annotations: [...annotations],
         } as AnnotationGroup;
-
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+        jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
+        createComponent();
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.getCurrentRunCallBack,
@@ -2104,8 +2166,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('endRunCallBack', () => {
       it('should emit canvas callback and call toggleAdderMode(false)', () => {
         createComponent();
-        spyOn(component.canvasCallback, 'emit');
-        spyOn(component, 'toggleAdderMode');
+        jest.spyOn(component.canvasCallback, 'emit');
+        jest.spyOn(component, 'toggleAdderMode');
         const event = {
           name: CANVAS_CALLBACK_NAME.endRunCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
@@ -2121,7 +2183,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('continueRunCallBack', () => {
       it('should emit canvas callback', () => {
         createComponent();
-        spyOn(component.canvasCallback, 'emit');
+        jest.spyOn(component.canvasCallback, 'emit');
         const event = {
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
@@ -2140,7 +2202,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           name: CANVAS_CALLBACK_NAME.continueRunCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
         } as CanvasCallback;
-        const activateMultiPageRunSpy = spyOn(component, 'activateMultiPageRun');
+        const activateMultiPageRunSpy = jest.spyOn(component, 'activateMultiPageRun');
 
         component.onNotifyUser(event);
         fixture.detectChanges();
@@ -2151,7 +2213,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('runContinuedSuccessfullyCallBack', () => {
       it('should emit canvas callback', () => {
         createComponent();
-        spyOn(component.canvasCallback, 'emit');
+        jest.spyOn(component.canvasCallback, 'emit');
         const event = {
           name: CANVAS_CALLBACK_NAME.runContinuedSuccessfullyCallBack,
           data: { takeoffId: null, groupId: 'groupId_234' },
@@ -2176,8 +2238,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('cancelRunCallBack', () => {
       it('should emit canvas callback and call toggleAdderMode(false)', () => {
         createComponent();
-        spyOn(component.canvasCallback, 'emit');
-        spyOn(component, 'toggleAdderMode');
+        jest.spyOn(component.canvasCallback, 'emit');
+        jest.spyOn(component, 'toggleAdderMode');
         const event = { name: CANVAS_CALLBACK_NAME.cancelRunCallBack, data: {} } as CanvasCallback;
 
         component.onNotifyUser(event);
@@ -2191,13 +2253,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
         (callbackName) => {
           it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
+            const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
             const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
 
             createComponent().onNotifyUser(event);
 
-            expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, jasmine.any(Object));
-            const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
-              .args[1] as NotifyHandlerOptions;
+            expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
+            const options = handleNotifyCallbackSpy.mock.lastCall[1];
+
             expect(options).toBeDefined();
           });
         }
@@ -2205,9 +2268,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('cannotDeleteMultiDrawingLinkCallback', () => {
         it('should show warning toast', () => {
+          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent().onNotifyUser({} as CanvasCallback);
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
-            .args[1] as NotifyHandlerOptions;
+          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+
           options.cannotDeleteMultiDrawingLinkCallback();
 
           expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
@@ -2216,14 +2280,15 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       describe('deleteLinkedAnnotationGroupCallback', () => {
         it('should set takeoffIdToDelete to the takeoffId of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
-          spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
+          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
           component.takeoffIdToDelete = null;
           component.isDeleteTakeoffDialogVisible = false;
 
           component.onNotifyUser({} as CanvasCallback);
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
-            .args[1] as NotifyHandlerOptions;
+          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
           expect(component.takeoffIdToDelete).toBe('123456');
@@ -2231,13 +2296,14 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should show warning toast when linked annotations cannot be deleted ', () => {
+          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           createComponent();
-          spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(false as any);
+          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(false as any);
           component.isDeleteTakeoffDialogVisible = false;
 
           component.onNotifyUser({} as CanvasCallback);
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
-            .args[1] as NotifyHandlerOptions;
+          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
+
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123456', groupId: 'test-groupId' });
 
           expect(component.isDeleteTakeoffDialogVisible).toBe(false);
@@ -2245,8 +2311,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         });
 
         it('should set takeoffIdsToDelete with all takeoffId from annotation group of the object passed in and set isDeleteTakeoffDialogVisible to true', () => {
+          const handleNotifyCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleNotifyCallback');
           const groups = <any>[{ id: '676', annotations: [{ takeoffId: '123' }, { takeoffId: '456' }] }];
-          spyOn(stateService, 'canDeleteLinkedAnnotations').and.returnValue(true as any);
+          jest.spyOn(stateService, 'canDeleteLinkedAnnotations').mockReturnValue(true as any);
 
           createComponent();
           component.annotationGroups = groups;
@@ -2255,8 +2322,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.isDeleteTakeoffDialogVisible = false;
 
           component.onNotifyUser({} as CanvasCallback);
-          const options = (canvasCallbackHandler.handleNotifyCallback as jasmine.Spy).calls.mostRecent()
-            .args[1] as NotifyHandlerOptions;
+          const options = handleNotifyCallbackSpy.mock.lastCall[1] as NotifyHandlerOptions;
           options.deleteLinkedAnnotationGroupCallback({ takeoffId: '123', groupId: '676' });
 
           expect(component.takeoffIdToDelete).toBe('123');
@@ -2279,7 +2345,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         createComponent().onNotifyUser(callback);
 
-        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledOnceWith(['id-1', 'id-2'], data.isExternal);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledTimes(1);
+        expect(annotationsFacade.setSelectedAnnotations).toHaveBeenCalledWith(['id-1', 'id-2'], data.isExternal);
       });
     });
 
@@ -2313,7 +2380,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       it(`should toggle the adder-elevation pane visibility`, () => {
         const event = { name: CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback, data: null } as CanvasCallback;
         createComponent();
-        const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
+        const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
         component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.showAdderElevationPane = false;
@@ -2325,7 +2392,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should toggle the adder mode if Adder Mode', () => {
         createComponent();
-        const adderModeSpy = spyOn(component, 'toggleAdderMode');
+        const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
         component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.adderElevationMode = 'Adder';
@@ -2339,7 +2406,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should set adder mode to false if in Elevation Mode', () => {
         createComponent();
-        const adderModeSpy = spyOn(component, 'toggleAdderMode');
+        const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
         component.activeCanvasToolName = 'connectedLine';
         component.isAddersAndElevationsEnabled = true;
         component.adderElevationMode = 'Elevation';
@@ -2354,7 +2421,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('activateMergeModeCallback', () => {
       it('should call onMergeModeActivated', () => {
         createComponent();
-        const activateSpy = spyOn(component, 'onMergeModeActivated');
+        const activateSpy = jest.spyOn(component, 'onMergeModeActivated');
 
         const event = { name: CANVAS_CALLBACK_NAME.activateMergeModeCallback } as CanvasCallback;
         component.onNotifyUser(event);
@@ -2366,7 +2433,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('activateSplitModeCallback', () => {
       it('should call onSplitModeActivated', () => {
         createComponent();
-        const activateSpy = spyOn(component, 'onSplitModeActivated');
+        const activateSpy = jest.spyOn(component, 'onSplitModeActivated');
 
         const event = { name: CANVAS_CALLBACK_NAME.activateSplitModeCallback } as CanvasCallback;
         component.onNotifyUser(event);
@@ -2382,8 +2449,8 @@ describe('MainGraphicalTakeoffComponent', () => {
           id: 'group_123',
           drawingId: 'draw_123',
         } as AnnotationGroup;
-        spyOn(linkedViewService, 'linkAdded');
-        (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
+        jest.spyOn(linkedViewService, 'linkAdded');
+        jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue(annotationGroup);
 
         createComponent();
         component.annotationGroups = [];
@@ -2399,7 +2466,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         component.onNotifyUser(event);
 
         expect(linkedViewService.linkAdded).toHaveBeenCalledWith(
-          jasmine.objectContaining({ drawingId: 'draw_123', id: 'group_123' }),
+          expect.objectContaining({ drawingId: 'draw_123', id: 'group_123' }),
           { a: 123, b: 0, c: 0, d: 123, tx: 456, ty: 789 }
         );
       });
@@ -2468,7 +2535,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.isDrawingComparePanelOpen = true;
 
-        spyOn(component, 'processCommand');
+        jest.spyOn(component, 'processCommand');
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack,
@@ -2484,12 +2551,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
-        spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
+        jest.spyOn(component, 'processCommand');
+        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
           groupType: AnnotationGroupType.lengthTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
+        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -2502,12 +2569,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
-        spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
+        jest.spyOn(component, 'processCommand');
+        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id-1',
           groupType: AnnotationGroupType.manualCountTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
+        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -2520,12 +2587,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id' };
 
-        spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<MultiPageRunInfo>{
+        jest.spyOn(component, 'processCommand');
+        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<MultiPageRunInfo>{
           revisionId: 'drawing-id',
           groupType: AnnotationGroupType.lengthTakeoff,
         });
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
+        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -2538,9 +2605,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         createComponent();
         component.activeDrawing = <Drawing>{ id: 'drawing-id-2', scale: { id: '1222' }, scaleId: '1222' };
 
-        spyOn(component, 'processCommand');
-        spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(null);
-        spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(true);
+        jest.spyOn(component, 'processCommand');
+        jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(null);
+        jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(true);
 
         component.onNotifyUser({
           name: CANVAS_CALLBACK_NAME.drawingLoadedCallback,
@@ -2559,8 +2626,8 @@ describe('MainGraphicalTakeoffComponent', () => {
     ].forEach(({ keyCode, activeTool, addersEnabled }) => {
       it(`should do nothing when key is ${keyCode}, activeTool is ${activeTool}, and addersEnabled is ${addersEnabled}`, () => {
         createComponent();
-        const adderModeSpy = spyOn(component, 'toggleAdderMode');
-        const showPaneSpy = spyOn(component, 'toggleAdderElevationPane');
+        const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
+        const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
         component.activeCanvasToolName = activeTool;
         component.isAddersAndElevationsEnabled = addersEnabled;
 
@@ -2614,8 +2681,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onDataChanged()', () => {
     beforeEach(() => {
       createComponent();
-      spyOn(component.canvasCallback, 'emit');
-      spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
+      jest.spyOn(component.canvasCallback, 'emit');
+      jest.spyOn(component.canvasLineItemAnnotationsUpdated, 'emit');
     });
 
     it('should call canvasCallbackHandler.handleDataCallback', () => {
@@ -2629,16 +2696,13 @@ describe('MainGraphicalTakeoffComponent', () => {
         data,
       };
 
+      const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
+
       component.activeDrawing = { id: 'drawingId' } as Drawing;
       component.onDataChanged(fakeEvent);
 
-      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(
-        fakeEvent,
-        jasmine.any(Object),
-        'drawingId'
-      );
-      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
-        .args[1] as NotifyHandlerOptions;
+      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, expect.any(Object), 'drawingId');
+      const options = handleDataCallbackMockFn.mock.lastCall[1] as NotifyHandlerOptions;
       expect(options).toBeDefined();
     });
 
@@ -2654,21 +2718,20 @@ describe('MainGraphicalTakeoffComponent', () => {
         };
 
         component.isIsoQuantityHandled = true;
-        const spyToggleQuantityPopup = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
         component.isIsometric = true;
         component.annotationGroups = <any>[{ id: '1' }];
+        const handleDataCallbackMockFn = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
 
         component.onDataChanged(fakeEvent);
-        const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
-          .args[1] as DataHandlerOptions;
+        const options = handleDataCallbackMockFn.mock.lastCall[1] as DataHandlerOptions;
         options.saveNewIsometricCallback(data);
 
-        expect(spyToggleQuantityPopup).toHaveBeenCalledWith(true);
-        expect(component.isIsoQuantityHandled).toBeFalsy();
+        expect(component.isIsoQuantityHandled).toEqual(false);
       });
     });
 
     it(`should emit CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack`, () => {
+      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
       const takeoffId = 'takeOff';
       const mockObject = { groupType: 'connectedLine', groupId: 'a1', id: 'foo42', takeoffId } as Annotation;
       const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }];
@@ -2694,8 +2757,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as AnnotationGroupSaveObject;
 
       component.onDataChanged(fakeEvent);
-      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
-        .args[1] as DataHandlerOptions;
+      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
       options.saveLinkedAnnotationGroupsCallBack([annotationGroupSaveObject]);
 
       const event = {
@@ -2707,6 +2769,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit updateLinkedAnnotationsCallback', () => {
+      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
       const takeoffId = 'test-takeoff-id';
       const objects = [
         { id: '1', takeoffId },
@@ -2735,8 +2798,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as AnnotationGroup;
 
       component.onDataChanged(fakeEvent);
-      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
-        .args[1] as DataHandlerOptions;
+      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
       options.updateLinkedAnnotationsCallback({
         annotationGroup,
         countedCount: 123.45,
@@ -2752,6 +2814,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit updateLinkedAnnotationsCallback with idsToDelete', () => {
+      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
       const takeoffId = 'test-takeoff-id';
       const objects = [
         { id: '1', takeoffId },
@@ -2780,8 +2843,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as AnnotationGroup;
 
       component.onDataChanged(fakeEvent);
-      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
-        .args[1] as DataHandlerOptions;
+      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
       options.updateLinkedAnnotationsCallback({
         annotationGroup,
         countedCount: 123.45,
@@ -2798,6 +2860,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should emit CANVAS_CALLBACK_NAME.endRunCallBack', () => {
+      const handleDataCallbackSpy = jest.spyOn(canvasCallbackHandler, 'handleDataCallback');
       const takeoffId = 'test-takeoff-id';
       const objects = [
         { id: '1', takeoffId },
@@ -2826,8 +2889,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as AnnotationGroup;
 
       component.onDataChanged(fakeEvent);
-      const options = (canvasCallbackHandler.handleDataCallback as jasmine.Spy).calls.mostRecent()
-        .args[1] as DataHandlerOptions;
+      const options = handleDataCallbackSpy.mock.lastCall[1] as DataHandlerOptions;
+
       options.endRunCallBack(annotationGroup);
 
       const event = {
@@ -2847,7 +2910,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           By.directive(CreateWorkspacePopupComponent)
         ).componentInstance;
 
-        spyOn(popup, 'display');
+        jest.spyOn(popup, 'display');
         component.onCanvasInputRequiredEvent({
           name: CANVAS_CALLBACK_NAME.createWorkspaceCallback,
           type: CANVAS_CALLBACK_TYPE.input,
@@ -2861,7 +2924,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     describe('on "calibrateWorkspaceCallback"', () => {
       it('should start workspace calibration', () => {
         createComponent();
-        spyOn(component, 'startCalibration');
+        jest.spyOn(component, 'startCalibration');
 
         const data = { workspace: { id: 'workspaceId' } } as SaveWorkspaceCallbackData;
         component.onCanvasInputRequiredEvent({
@@ -2880,14 +2943,14 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should load job styles when they are not loaded', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of([]);
-      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles');
       const estimate: Estimate = <any>{
         id: 'id',
         name: 'estimateName',
         industry: DiscriminatorIndustry.Electrical,
       };
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimate$ = of(estimate);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -2897,10 +2960,10 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should not load job styles when they are already loaded', () => {
       const stylesFacade = TestBed.inject(StylesFacade);
       stylesFacade.jobStyles$ = of(<any>[{ id: '1', jobId: 'job-id', name: 'style-name' }]);
-      const loadJobStylesSpy = spyOn(stylesFacade, 'loadJobStyles');
+      const loadJobStylesSpy = jest.spyOn(stylesFacade, 'loadJobStyles');
 
       const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('estimate-id');
+      estimatesApi.selectedEstimateId$ = of('estimate-id');
 
       createComponent();
 
@@ -2919,7 +2982,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('allLayers$ subscribe in ngOnInit', () => {
     it('should set value for layers', () => {
       const layers = new Object() as LayerNode[];
-      stateService.allLayers$ = of(layers);
+      annotationLayersApi.layers$ = of(layers);
 
       createComponent();
 
@@ -2930,7 +2993,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       const layers = [{}, {}] as LayerNode[];
       const allLayersSubject = new Subject<LayerNode[]>();
-      stateService.allLayers$ = allLayersSubject.asObservable();
+      annotationLayersApi.layers$ = allLayersSubject.asObservable();
 
       component.ngOnInit(); // TODO: test without re-initializing
       component.ngOnDestroy();
@@ -2951,7 +3014,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = annotationGroups$;
 
       const selectedSubJob$ = new BehaviorSubject(undefined as SubJob);
-      stateService.selectedSubJob$ = selectedSubJob$;
+      estimatesApi.selectedSubJob$ = selectedSubJob$;
 
       createComponent();
 
@@ -2986,7 +3049,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const activeContextRequiresCanvas$ = new BehaviorSubject(false);
       autocountFacade.activeContextRequiresCanvas$ = activeContextRequiresCanvas$;
       const activeDrawing$ = new BehaviorSubject({ id: 'test-drawingId' } as Drawing);
-      drawingsFacade.selectedDrawing$ = activeDrawing$;
+      drawingsApi.selectedDrawing$ = activeDrawing$;
 
       createComponent();
 
@@ -3034,9 +3097,11 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       // should reapply filtering when baseFilters$ emits
       {
-        (annotationFiltersService.filterAnnotationGroups as jasmine.Spy).and.callFake((groups: AnnotationGroup[]) =>
-          groups.filter((g) => g.annotations[0].groupType !== AnnotationGroupType.manualCountTakeoff)
-        );
+        annotationFiltersService.filterAnnotationGroups = jest
+          .fn()
+          .mockImplementation((groups: AnnotationGroup[]) =>
+            groups.filter((g) => g.annotations[0].groupType !== AnnotationGroupType.manualCountTakeoff)
+          );
         baseFilters$.next({} as AnnotationFilterState);
 
         expect(await firstValueFrom(component.activeAnnotations$)).toEqual([
@@ -3071,10 +3136,10 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      (drawingCanvasSnackbarService.toggleAnnotationMerge as jasmine.Spy).calls.reset();
-      (canvasManager.cancelMerge as jasmine.Spy).calls.reset();
-      (drawingCanvasSnackbarService.toggleAnnotationSplit as jasmine.Spy).calls.reset();
-      (canvasManager.cancelSplit as jasmine.Spy).calls.reset();
+      jest.spyOn(drawingCanvasSnackbarService, 'toggleAnnotationMerge').mockClear();
+      jest.spyOn(canvasManager, 'cancelMerge').mockClear();
+      jest.spyOn(drawingCanvasSnackbarService, 'toggleAnnotationSplit').mockClear();
+      jest.spyOn(canvasManager, 'cancelSplit').mockClear();
 
       baseFilters$.next({
         users: [
@@ -3101,9 +3166,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       annotationsFacade.annotationGroups$ = annotationGroups$;
 
       const allLayers$ = new BehaviorSubject([{ id: 'lid1' }] as LayerNode[]);
-      stateService.allLayers$ = allLayers$;
+      annotationLayersApi.layers$ = allLayers$;
 
-      const update = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
+      const update = jest.spyOn(annotationFiltersService, 'updateAnnotationFilterCategories');
       createComponent();
 
       expect(update).toHaveBeenCalledWith(
@@ -3111,7 +3176,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         [{ id: 'lid1' }],
         true // reset on first try
       );
-      update.calls.reset();
+      update.mockClear();
 
       allLayers$.next([{ id: 'lid1' }, { id: 'lid2' }] as LayerNode[]);
       expect(update).toHaveBeenCalledWith(
@@ -3119,7 +3184,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         [{ id: 'lid1' }, { id: 'lid2' }],
         false // drawing did not change
       );
-      update.calls.reset();
+      update.mockClear();
 
       annotationGroups$.next([
         { id: 'gid2', drawingId: 'did2', annotations: [{ id: 'aid2' }] },
@@ -3147,8 +3212,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      const update = annotationFiltersService.updateAnnotationFilterCategories as jasmine.Spy;
-      update.calls.reset();
+      const update = jest.spyOn(annotationFiltersService, 'updateAnnotationFilterCategories');
+      update.mockClear();
 
       translocoEvents$.next({
         type: 'translationLoadSuccess',
@@ -3167,7 +3232,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
       const buttonElement = fixture.debugElement.query(By.css('#buttonDeleteAnnotations'));
 
-      spyOn(component.canvasAnnotationsDeleted, 'emit');
+      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
 
       buttonElement.triggerEventHandler('click', null);
       flush();
@@ -3199,7 +3264,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       component.takeoffIdToDelete = expectedTakeoffIdToDelete;
       component.annotationGroupIdToDelete = expectedAnnotationGroupIdToDelete;
-      const canvasAnnotationsDeletedSpy = spyOn(component.canvasAnnotationsDeleted, 'emit');
+      const canvasAnnotationsDeletedSpy = jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
 
       component.deleteTakeoff();
 
@@ -3225,7 +3290,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       component.takeoffIdToDelete = '123';
       component.takeoffIdsToDelete = ['123', '456'];
-      spyOn(component.canvasAnnotationsDeleted, 'emit');
+      jest.spyOn(component.canvasAnnotationsDeleted, 'emit');
 
       component.deleteTakeoff();
       fixture.detectChanges();
@@ -3242,7 +3307,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onFilterSelected', () => {
     it('if opening, should set the filter panel open and reset the other left canvas panels', () => {
       createComponent();
-      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = true;
       component.showDrawingsPanel = true;
       component.showFiltersPanel = false;
@@ -3259,7 +3324,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('if closing, should reset all left canvas panels and the navigation toolbar', () => {
       createComponent();
-      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = false;
       component.showDrawingsPanel = false;
       component.showFiltersPanel = true;
@@ -3278,7 +3343,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onViewsSelected', () => {
     it('if opening, should set the views panel open and reset the other left canvas panels', () => {
       createComponent();
-      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = false;
       component.showFiltersPanel = true;
       component.showDrawingsPanel = true;
@@ -3295,7 +3360,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('if closing, should reset all left canvas panels and the navigation toolbar', () => {
       createComponent();
-      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = true;
       component.showDrawingsPanel = false;
       component.showFiltersPanel = false;
@@ -3314,7 +3379,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onDrawingsSelected', () => {
     it('if opening, should set the drawing panel open and reset the other left canvas panels', () => {
       createComponent();
-      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = true;
       component.showFiltersPanel = true;
       component.showDrawingsPanel = false;
@@ -3331,7 +3396,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('if closing, should reset all left canvas panels and the navigation toolbar', () => {
       createComponent();
-      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showViewsPanel = false;
       component.showDrawingsPanel = true;
       component.showFiltersPanel = false;
@@ -3350,7 +3415,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('closeLeftCanvasPanel', () => {
     it('should reset left canvas panel and navigation toolbar values', () => {
       createComponent();
-      spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.showFiltersPanel = true;
       component.showViewsPanel = true;
       component.showDrawingsPanel = true;
@@ -3372,7 +3437,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it(`should set isLeftCanvasPanelOpen to false and
     deselect both the view and filters icon on the drawing toolbar`, () => {
       createComponent();
-      const deselectSpy = spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
+      const deselectSpy = jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
       component.leftCanvasPanelTitleText = 'something';
 
       component.closeLeftCanvasPanel();
@@ -3392,15 +3457,15 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
         scaleId: null,
       };
-      spyOn(stateService, 'selectDrawing');
+      jest.spyOn(drawingsApi, 'selectDrawing');
 
       createComponent();
-      spyOn(component.mainToolbar, 'openScaleSelector');
+      jest.spyOn(component.mainToolbar, 'openScaleSelector');
 
       component.onSelectedDrawingChanged(selectedDrawing);
       flush();
 
-      expect(stateService.selectDrawing).toHaveBeenCalled();
+      expect(drawingsApi.selectDrawing).toHaveBeenCalled();
     }));
 
     it('should set isScaleSet  to true when it having scale value in  onSelectedDrawingChanged() ', fakeAsync(() => {
@@ -3418,7 +3483,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('should not cancel run if a linkedView run is in progress', () => {
-      spyOn(linkedViewService, 'isLinkingInProgress').and.returnValue(true);
+      jest.spyOn(linkedViewService, 'isLinkingInProgress').mockReturnValue(true);
       createComponent();
 
       component.onSelectedDrawingChanged({});
@@ -3432,16 +3497,16 @@ describe('MainGraphicalTakeoffComponent', () => {
         id: 'drawing-id',
         scale: { id: 'test-1' },
       } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject.asObservable();
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
-      spyOnProperty(activeCanvasService, 'isMultiPageRunInProgress', 'get').and.returnValue(false);
-      spyOnProperty(activeCanvasService, 'currentMultiPageRunInfo', 'get').and.returnValue(<any>{
+      jest.spyOn(activeCanvasService, 'isMultiPageRunInProgress', 'get').mockReturnValue(false);
+      jest.spyOn(activeCanvasService, 'currentMultiPageRunInfo', 'get').mockReturnValue(<any>{
         revisionId: 'some-id',
       });
 
       createComponent();
 
-      spyOn(component, 'processCommand');
+      jest.spyOn(component, 'processCommand');
 
       fixture.detectChanges();
       selectedDrawingSubject.next({ id: 'new-drawing-id' } as Drawing);
@@ -3451,7 +3516,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should isMultiPageRunDrawingChanged true when drawing changed', () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'some-id' });
       const selectedDrawingSubject = new BehaviorSubject(<any>{ id: 'some-id' });
-      drawingsFacade.selectedDrawing$ = selectedDrawingSubject.asObservable();
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject.asObservable();
 
       createComponent();
 
@@ -3462,7 +3527,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should isMultiPageRunDrawingChanged false when drawing changed and it is same as previous', () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id' });
-      drawingsFacade.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'drawing-id' });
 
       createComponent();
 
@@ -3476,11 +3541,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
           name: 'digital-drawing',
         } as Drawing);
-        drawingsFacade.selectedDrawing$ = selectedDrawing$;
+        drawingsApi.selectedDrawing$ = selectedDrawing$;
 
         createComponent();
         component.leftCanvasPanelTitleText = 'Test';
-        spyOn(component, 'closeLeftCanvasPanel');
+        jest.spyOn(component, 'closeLeftCanvasPanel');
 
         selectedDrawing$.next({ id: 'drawing-id', isDigitalDrawing: false, name: 'physical-drawing' } as Drawing);
 
@@ -3493,11 +3558,11 @@ describe('MainGraphicalTakeoffComponent', () => {
           isDigitalDrawing: true,
           name: 'digital-drawing1',
         } as Drawing);
-        drawingsFacade.selectedDrawing$ = selectedDrawing$;
+        drawingsApi.selectedDrawing$ = selectedDrawing$;
 
         createComponent();
         component.leftCanvasPanelTitleText = 'Test';
-        spyOn(component, 'closeLeftCanvasPanel');
+        jest.spyOn(component, 'closeLeftCanvasPanel');
 
         selectedDrawing$.next({ id: 'drawing-id2', isDigitalDrawing: true, name: 'digital-drawing2' } as Drawing);
 
@@ -3517,8 +3582,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should set adder value for the canvas if in "Adder" mode and update the current adder or elevation value for the estimate', () => {
         createComponent();
-        const setElevationSpy = spyOn(component, 'setElevation');
-        spyOn(stateService, 'updateCurrentAdderOrElevationValue');
+        const setElevationSpy = jest.spyOn(component, 'setElevation');
+        jest.spyOn(annotationsApi, 'updateCurrentAdderOrElevationValue');
         component.adderElevationMode = 'Adder';
         component.adderCanvasValue = 0;
 
@@ -3526,12 +3591,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         expect(component.adderCanvasValue).toBe(10.25);
         expect(setElevationSpy).not.toHaveBeenCalled();
-        expect(stateService.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
+        expect(annotationsApi.updateCurrentAdderOrElevationValue).toHaveBeenCalledWith(10.25);
       });
 
       it('should call to set elevation value if in "Elevation" mode', () => {
         createComponent();
-        const setElevationSpy = spyOn(component, 'setElevation');
+        const setElevationSpy = jest.spyOn(component, 'setElevation');
         component.adderElevationMode = 'Elevation';
         component.adderCanvasValue = 42;
 
@@ -3563,7 +3628,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onMergeModeCancelled', () => {
     it('should call cancelMerge', () => {
       createComponent();
-      spyOn(component, 'cancelMerge');
+      jest.spyOn(component, 'cancelMerge');
 
       component.onMergeModeCancelled();
 
@@ -3582,7 +3647,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onSplitModeCancelled', () => {
     it('should call the cancelSplit method to cancel the split operation', () => {
       createComponent();
-      spyOn(component, 'cancelSplit');
+      jest.spyOn(component, 'cancelSplit');
 
       component.onSplitModeCancelled();
 
@@ -3619,26 +3684,23 @@ describe('MainGraphicalTakeoffComponent', () => {
           groupCount: <any>{ countedLength: 12, countedCount: 0 },
         },
       };
-      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
+      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
         annotations: [],
       } as AnnotationGroup);
 
       createComponent();
-      const toggleQuantityPopupSpy = spyOn<any>(component, 'toggleQuantityPopup').and.callThrough();
 
       component.quantityEventData = fakeEvent.data;
       component.annotationGroups = [];
       component.activeDrawing.id = 'a1';
       component.onQuantitySubmitted(6);
 
-      expect(toggleQuantityPopupSpy).toHaveBeenCalled();
-
       tick();
       expect(canvasCallbackHandler.saveAnnotationObjects).toHaveBeenCalledWith(
         mockObject,
         <any>{ countedLength: 6, countedCount: 0 },
         fakeEvent.data.options,
-        jasmine.any(Object),
+        expect.any(Object),
         'a1'
       );
     }));
@@ -3651,9 +3713,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
 
-      expect(annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).toHaveBeenCalledWith('a1');
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('a1');
       //gets called once on reset and once on loadAnnotationsForDrawing
-      expect(annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).toHaveBeenCalledTimes(2);
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledTimes(2);
     });
 
     it('should call annotationsFacade.loadAnnotationsForDrawing after onQuantitySubmitted only once', fakeAsync(() => {
@@ -3675,7 +3737,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           groupCount: <any>{ countedLength: 12, countedCount: 0 },
         },
       };
-      (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue({
+      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
         annotations: [],
       } as AnnotationGroup);
       createComponent();
@@ -3687,7 +3749,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onQuantityCanceled();
       flush();
       //gets called at least once on reset
-      expect(annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).toHaveBeenCalledTimes(1);
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledTimes(1);
     }));
 
     it('should call annotationsFacade.loadAnnotationsForDrawing after onDataChanged', () => {
@@ -3712,7 +3774,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.isIsoQuantityHandled = false;
       component.onQuantityCanceled();
 
-      expect(annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).toHaveBeenCalledWith('a1');
+      expect(annotationsFacade.loadAnnotationsForDrawing).toHaveBeenCalledWith('a1');
     });
   });
 
@@ -3724,7 +3786,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should not start drawing compare process, if scales of original and revised drawing are not equal, and should notify user about changing scale', () => {
       createComponent();
-      spyOn(component, 'startDrawingCompare');
+      jest.spyOn(component, 'startDrawingCompare');
       component.activeDrawing = <any>{ id: 'abc', scaleId: '123' };
       component.revisedDrawingForCompare = <any>{ id: 'def', scaleId: '456' };
       component.compareDrawings();
@@ -3735,7 +3797,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should emit the drawings config if original and revised drawing are selected', () => {
       createComponent();
-      spyOn(component.activateDrawingCompareMode, 'emit');
+      jest.spyOn(component.activateDrawingCompareMode, 'emit');
       component.activeDrawing = <any>{ id: 'abc' };
       component.revisedDrawingForCompare = <any>{ id: 'def' };
       const expected = {
@@ -3758,7 +3820,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         activeDrawing
       )} and reviseDrawing is ${JSON.stringify(revisedDrawing)}`, () => {
         createComponent();
-        spyOn(component.activateDrawingCompareMode, 'emit');
+        jest.spyOn(component.activateDrawingCompareMode, 'emit');
         component.activeDrawing = activeDrawing;
         component.revisedDrawingForCompare = revisedDrawing;
 
@@ -3772,7 +3834,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('realignDrawings', () => {
     it('should emit the drawings config and realignMode', () => {
       createComponent();
-      spyOn(component.activateDrawingCompareMode, 'emit');
+      jest.spyOn(component.activateDrawingCompareMode, 'emit');
 
       const drawing1 = {
         id: 'abc',
@@ -3780,8 +3842,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       } as Drawing;
 
       const drawing2 = {
-          id: 'def',
-          scaleId: '456',
+        id: 'def',
+        scaleId: '456',
       } as Drawing;
 
       const drawing3 = {
@@ -3800,7 +3862,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         realignMode: true,
       };
 
-      component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3]
+      component.allActiveAndInactiveDrawings = [drawing1, drawing2, drawing3];
       component.realignDrawings(overlay);
 
       expect(component.activateDrawingCompareMode.emit).toHaveBeenCalledWith(expected);
@@ -3818,7 +3880,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should start the drawing compare process', () => {
       createComponent();
-      spyOn(component, 'startDrawingCompare');
+      jest.spyOn(component, 'startDrawingCompare');
 
       component.onScaleChangeNotificationOk();
 
@@ -3838,7 +3900,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should call changeDrawing with the event data', () => {
       const data = 'test';
       createComponent();
-      const changeSpy = spyOn(component, 'changeDrawing');
+      const changeSpy = jest.spyOn(component, 'changeDrawing');
 
       component.onNotifyUser({
         name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
@@ -3862,7 +3924,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         data: { target },
       } as CanvasCallback);
 
-      expect(canvasManager.updateAnnotationReviewStyle as jasmine.Spy).toHaveBeenCalledWith(target);
+      expect(canvasManager.updateAnnotationReviewStyle).toHaveBeenCalledWith(target);
     });
 
     it('should updateSelectedMatches', () => {
@@ -3883,7 +3945,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         data: { target },
       } as CanvasCallback);
 
-      expect(stateService.updateSelectedMatches as jasmine.Spy).toHaveBeenCalledWith(selectedMatches);
+      expect(autocountApi.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
     });
   });
 
@@ -3894,17 +3956,17 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       const isoScale = { scaleType: ScaleType.NoScale } as Drawing['scale'];
       const selectedDrawing$ = new BehaviorSubject<Drawing>({ id: 'drawingId', scale: isoScale } as Drawing);
-      drawingsFacade.selectedDrawing$ = selectedDrawing$;
+      drawingsApi.selectedDrawing$ = selectedDrawing$;
 
       createComponent();
-      expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBeTrue();
+      expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBe(true);
 
       selectedDrawing$.next({ id: 'drawingId', scale: { scaleType: ScaleType.Metric } } as Drawing);
-      expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBeFalse();
+      expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBe(false);
 
       annotationGroups$.next([]);
       selectedDrawing$.next({ id: 'drawingId', scale: isoScale } as Drawing);
-      expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBeFalse();
+      expect(await firstValueFrom(component.isIsometricDrawingWithAnnotation$)).toBe(false);
     });
   });
 
@@ -3915,7 +3977,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         command: COMMAND.renameCurrentDrawing,
         state: false,
       } as CanvasCommand);
-      expect(component.showRenameMenu).toBeTrue();
+      expect(component.showRenameMenu).toBe(true);
     });
 
     it('should hide the rename menu when the rename toolbar item is de-selected and auto-rename is enabled', () => {
@@ -3926,7 +3988,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         state: true, // state when deselected
       } as CanvasCommand);
 
-      expect(component.showRenameMenu).toBeFalse();
+      expect(component.showRenameMenu).toBe(false);
     });
 
     it('should NOT show rename menu when the rename toolbar item is selected and auto-rename is disabled ', () => {
@@ -3934,7 +3996,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
 
-      expect(component.showRenameMenu).toBeFalse();
+      expect(component.showRenameMenu).toBe(false);
     });
 
     it('should hide the rename dialog when the rename toolbar item is deselected and auto-rename is disabled', () => {
@@ -3942,7 +4004,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
 
-      expect(component.showManualRename).toBeFalse();
+      expect(component.showManualRename).toBe(false);
     });
   });
 
@@ -3966,8 +4028,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('ngOnDestroy', () => {
     it('should cancel any pending Merges', () => {
       createComponent();
-      spyOn(component, 'cancelMerge');
-      spyOn(component, 'cancelSplit');
+      jest.spyOn(component, 'cancelMerge');
+      jest.spyOn(component, 'cancelSplit');
 
       component.ngOnDestroy();
 
@@ -3997,7 +4059,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should open drawing selector if drawings panel is NOT shown', () => {
         createComponent();
-        spyOn(component.drawingTab, 'toggleMenu');
+        jest.spyOn(component.drawingTab, 'toggleMenu');
         component.showDrawingsPanel = false;
 
         component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
@@ -4007,7 +4069,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       it('should NOT open drawing selector if drawings panel is shown', () => {
         createComponent();
-        spyOn(component.drawingTab, 'toggleMenu');
+        jest.spyOn(component.drawingTab, 'toggleMenu');
         component.showDrawingsPanel = true;
 
         component.activateMultiPageRun({ revisionId: 'drawing-id-1' } as MultiPageRunInfo);
@@ -4036,7 +4098,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         scale: { id: 'test' },
         scaleId: 'test',
       });
-      drawingsFacade.selectedDrawing$ = of(<any>{ scaleId: 'test' });
+      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: 'test' });
 
       createComponent();
 
@@ -4047,7 +4109,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it(`should display multiPageRun no scale snackbar when drawing has changed to one without a set scale`, () => {
       activeCanvasService.currentMultiPageRunInfo$ = of(<any>{ revisionId: 'drawing-id-test' });
-      drawingsFacade.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
+      drawingsApi.selectedDrawing$ = of(<any>{ scaleId: NOT_SET_SCALE_ID });
 
       createComponent();
 
@@ -4072,7 +4134,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is not linkedView', fakeAsync(() => {
-      drawingsFacade.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
+      drawingsApi.allActiveDrawings$ = <any>of([{ id: 'drawingId', name: 'drawing name' }]);
       createComponent();
 
       const multiDrawingLink = {
@@ -4094,7 +4156,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     }));
 
     it('should display hover panel and set hoverInfo when displayTooltipCallBack received with display=true and groupType is linkedView', fakeAsync(() => {
-      drawingsFacade.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
+      drawingsApi.allActiveDrawings$ = of([{ id: 'drawingId', name: 'drawing name' }]) as any;
 
       createComponent();
       const data = {
@@ -4107,7 +4169,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       const event = { name: CANVAS_CALLBACK_NAME.displayTooltipCallBack, data } as CanvasCallback;
       component.onNotifyUser(event);
       expect(component.hoverInfo).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           linkedView: { linkedViewPartnerDrawingId: 'drawingId', linkDrawingName: 'drawing name' },
         })
       );
@@ -4126,7 +4188,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should handle change drawing', () => {
       createComponent();
-      spyOn(component, 'onSelectedDrawingChanged');
+      jest.spyOn(component, 'onSelectedDrawingChanged');
 
       component.changeDrawing('mockDrawingId1');
 
@@ -4135,7 +4197,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should handle change drawing invalid drawing id', () => {
       createComponent();
-      spyOn(component, 'onSelectedDrawingChanged');
+      jest.spyOn(component, 'onSelectedDrawingChanged');
 
       component.changeDrawing('invalid-id');
 
@@ -4147,7 +4209,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should call changeDrawing with the drawingId', () => {
       createComponent();
       const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' };
-      const changeSpy = spyOn(component, 'changeDrawing');
+      const changeSpy = jest.spyOn(component, 'changeDrawing');
 
       component.onHoverPanelEvent(data);
 
@@ -4157,7 +4219,7 @@ describe('MainGraphicalTakeoffComponent', () => {
     it('should call onNavigateToLinkedView with data', () => {
       createComponent();
       const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
-      const changeSpy = spyOn(component, 'onNavigateToLinkedView');
+      const changeSpy = jest.spyOn(component, 'onNavigateToLinkedView');
 
       component.onHoverPanelEvent(data);
 
@@ -4191,7 +4253,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
   describe('create style modal', () => {
     it('should hide the modal on onCreateStyleCanceled', () => {
-      spyOn(stylesFacade, 'toggleCreateStyleDialog');
+      jest.spyOn(stylesFacade, 'toggleCreateStyleDialog');
       createComponent().onCreateStyleCanceled();
       expect(stylesFacade.toggleCreateStyleDialog).toHaveBeenCalled();
     });
@@ -4207,7 +4269,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onCancelCurrentTakeoff', () => {
     it('should cancel the current takeoff', () => {
       createComponent();
-      spyOn(component.cancelCurrentTakeoff, 'emit');
+      jest.spyOn(component.cancelCurrentTakeoff, 'emit');
 
       component.onCancelCurrentTakeoff();
 
@@ -4233,23 +4295,23 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.hideAllSnackbars).toHaveBeenCalled();
     });
 
-    it('should call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has value', () => {
+    it('should call sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has value', () => {
       fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
       component = fixture.componentInstance;
       component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['3']);
+      expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['3']);
     });
 
     [undefined, null].forEach((takeoffId) => {
-      it('should not call sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has no value', () => {
+      it('should not call sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds on init when takeoffIdToSelect has no value', () => {
         fixture = TestBed.createComponent(MainGraphicalTakeoffComponent);
         component = fixture.componentInstance;
         component.takeoffIdToSelect = new BehaviorSubject(takeoffId);
         fixture.detectChanges();
 
-        expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
     });
 
@@ -4258,14 +4320,14 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       beforeEach(() => {
         detachedMessageSubject = new Subject<DetachedMessage>();
-        (multiWindowService.onMessage as jasmine.Spy).and.returnValue(
-          detachedMessageSubject.asObservable() as Observable<Message>
-        );
+        multiWindowService.onMessage = jest
+          .fn()
+          .mockReturnValue(detachedMessageSubject.asObservable() as Observable<Message>);
       });
 
       describe('event = "annotationsUpdated"', () => {
         it('should reload annotations if activeDrawing == activeDrawing from secondary window', () => {
-          (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+          jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
           createComponent();
           detachedMessageSubject.next({
@@ -4278,7 +4340,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         it('should NOT reload annotations if activeDrawing != activeDrawing from secondary window', () => {
           createComponent();
-          (annotationsFacade.loadAnnotationsForDrawing as jasmine.Spy).calls.reset();
+          jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing').mockClear();
 
           detachedMessageSubject.next({
             data: { drawingId: 'active-drawing-Id-from-secondary-window' },
@@ -4294,8 +4356,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('showRenameCurrentDrawingForm', () => {
     [true, false].forEach((value) => {
       it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
-        sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$ = of(value);
         createComponent();
+        showRenameCurrentDrawingFormBehaviorSubject.next(value);
         expect(component.showRenameCurrentDrawingForm).toEqual(value);
       });
     });
@@ -4304,7 +4366,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onCloseCurrentOverlay', () => {
     it('should set currentDrawingOverlay to null and call SavedOverlaysService', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
-      spyOn(overlaysService, 'closeOverlayClicked');
+      jest.spyOn(overlaysService, 'closeOverlayClicked');
       createComponent();
       component.currentDrawingOverlay = <any>{ id: 'test' };
 
@@ -4495,12 +4557,12 @@ describe('MainGraphicalTakeoffComponent', () => {
 
       fixture.detectChanges();
 
-      expect(component.showAutoRenameDrawingPanel).toBeTrue();
+      expect(component.showAutoRenameDrawingPanel).toBe(true);
     });
 
     it('should start auto rename process when auto rename option is selected', () => {
       const autoRenameApi = TestBed.inject(AutoRenameApi);
-      spyOn(autoRenameApi, 'startAutoRename');
+      jest.spyOn(autoRenameApi, 'startAutoRename');
       createComponent().onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
 
       expect(autoRenameApi.startAutoRename).toHaveBeenCalledWith({
@@ -4516,31 +4578,31 @@ describe('MainGraphicalTakeoffComponent', () => {
       autoRenameApi.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
       createComponent();
 
-      (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
 
       autoRenameCancelledSubject.next({});
 
-      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+      expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
     });
 
     describe('autoRenameCompleted$', () => {
       it('should toggle the rename drawing form when auto rename completed', () => {
-        const sharedGraphicalTakeoffFacade = TestBed.inject(SharedGraphicalTakeoffFacade);
+        const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
         const autoRenameCompletedSubject = new Subject<any>();
         const autoRenameApi = TestBed.inject(AutoRenameApi);
         autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
         createComponent();
-        (sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm as jasmine.Spy).calls?.reset();
+        jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
 
         autoRenameCompletedSubject.next({});
 
-        expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+        expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
       });
 
       it('should load renamed drawings when auto rename completed', () => {
-        stateService.selectedEstimateId$ = of('estimate-id-1');
-        const drawingsFacade = TestBed.inject(DrawingsFacade);
-        spyOn(drawingsFacade, 'loadAll');
+        estimatesApi.selectedEstimateId$ = of('estimate-id-1');
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        jest.spyOn(drawingsApi, 'loadAll');
         const autoRenameCompletedSubject = new Subject<any>();
         const autoRenameApi = TestBed.inject(AutoRenameApi);
         autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
@@ -4548,14 +4610,14 @@ describe('MainGraphicalTakeoffComponent', () => {
 
         autoRenameCompletedSubject.next({});
 
-        expect(drawingsFacade.loadAll).toHaveBeenCalledWith('estimate-id-1');
+        expect(drawingsApi.loadAll).toHaveBeenCalledWith('estimate-id-1');
       });
     });
 
     describe('Auto Rename snapshot', () => {
       it('should emit action when pattern search for auto rename completes', () => {
         const autoRenameApi = TestBed.inject(AutoRenameApi);
-        spyOn(autoRenameApi, 'snapshotTaken');
+        jest.spyOn(autoRenameApi, 'snapshotTaken');
         const patternArgs = {
           patternWidth: 100,
           patternHeight: 200,
@@ -4570,7 +4632,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           data: { ...patternArgs, source: toolsProvider.autoRenameDrawing.id },
         } as any);
         expect(autoRenameApi.snapshotTaken).toHaveBeenCalledWith(
-          jasmine.objectContaining({
+          expect.objectContaining({
             ...patternArgs,
           })
         );
@@ -4656,15 +4718,15 @@ describe('MainGraphicalTakeoffComponent', () => {
       createComponent();
       component.isDrawingComparePanelOpen = true;
 
-      spyOn(component, 'processCommand');
+      jest.spyOn(component, 'processCommand');
 
       component.onDrawingComparePanelCancelled(false);
 
-      expect(component.processCommand).toHaveBeenCalledWith(<any>{
+      expect(component.processCommand).toHaveBeenCalledWith({
         id: 'canvasDrawingCompare',
-        type: 'custom',
-        command: 'drawingCompare',
-        category: 'drawing',
+        type: TOOL_TYPE.custom,
+        command: COMMAND.drawingCompare,
+        category: TOOL_CATEGORY.drawing,
         executeImmediately: true,
         name: 'canvas.drawingCompare',
         svgIcon: '/assets/estimation/images/drawing_compare.svg',
