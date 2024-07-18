@@ -137,5 +137,14 @@ namespace liveCount_e2e.Helper
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords);
       ManualCountPropertiesValidation(expectedStyleData, expectedAnnotationType, expectedLinkState, expectedTotalCount);
     }
+
+    public void ValidateUpdatedStylePropertiesManualCountAnnotation(CommonAnnotationData expectedStyleData, CommonAnnotationData expectedPointTextData, CommonAnnotationData expectedAnnotationDescription)
+    {
+      _assertHelper.FillOutlineAssertHelper(expectedStyleData);
+      _assertHelper.PointPropertiesAssertHelper(expectedStyleData);
+      _assertHelper.PointTextAssertHelper(expectedPointTextData);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _assertHelper.AnnotationDescriptionAssertHelper(expectedAnnotationDescription);
+    }
   }
 }
