@@ -11,6 +11,7 @@ import {
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
+import { LICENSE_BASE_URI } from '@hcworkspace/shared-platform-mep-license-tokens';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +19,7 @@ import { MepLicenseConfig } from '../config/mep-license.config';
 export class LicenseService {
   constructor(
     @Inject(MepLicenseConfig) private env: MepLicenseConfig,
+    @Inject(LICENSE_BASE_URI) private licenseBaseURI,
     private httpClient: HttpClient,
     private logsFacade: LogsFacade
   ) {}
@@ -38,8 +40,7 @@ export class LicenseService {
   }
 
   checkoutLicense(license: License, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
-    const licenseUrl =
-      (this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI) + '/license';
+    const licenseUrl = `${this.getVersionedLicenseBaseURI(isLicenseV4Enabled)}/license`;
 
     return this.httpClient.post<TrimbleLicense>(licenseUrl, license).pipe(
       map((licenseResponse) => {
@@ -53,17 +54,17 @@ export class LicenseService {
   }
 
   renewLicense(licenseId: string, isLicenseV4Enabled: boolean): Observable<TrimbleLicense> {
-    const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
+    const licenseUrl = this.getVersionedLicenseBaseURI(isLicenseV4Enabled);
     return this.httpClient.put<TrimbleLicense>(licenseUrl + '/license/renew', { licenseId });
   }
 
   deleteLicense(licenseId: string, isLicenseV4Enabled: boolean): Observable<HttpResponse<any>> {
-    const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
+    const licenseUrl = this.getVersionedLicenseBaseURI(isLicenseV4Enabled);
     return this.httpClient.delete(licenseUrl + '/license/' + licenseId, { observe: 'response' });
   }
 
   getCustomerData(feature: Feature, isLicenseV4Enabled: boolean): Observable<Customer[]> {
-    const licenseUrl = this.getUseLicenseV4(isLicenseV4Enabled) ? this.env.licenseURIv4 : this.env.licenseURI;
+    const licenseUrl = this.getVersionedLicenseBaseURI(isLicenseV4Enabled);
     return this.httpClient
       .get<Customer[]>(licenseUrl + `/account?feature=${feature.coreFeature}&licenseType=${feature.licenseType}`)
       .pipe(
@@ -116,5 +117,9 @@ export class LicenseService {
       default:
         return false;
     }
+  }
+
+  private getVersionedLicenseBaseURI(isLicenseV4Enabled: boolean) {
+    return this.getUseLicenseV4(isLicenseV4Enabled) ? `${this.licenseBaseURI}/v4` : `${this.licenseBaseURI}/v3`;
   }
 }

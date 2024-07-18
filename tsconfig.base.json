@@ -541,6 +541,7 @@
       ],
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
+      "@hcworkspace/shared-platform-mep-license-tokens": ["libs/shared/platform/mep-license/tokens.ts"],
       "@hcworkspace/shared/platform/project-files/data-access": [
         "libs/shared/platform/project-files/data-access/src/index.ts"
       ],
