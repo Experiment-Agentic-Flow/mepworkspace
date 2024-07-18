@@ -23,7 +23,7 @@ export const getTakeoffManagerLoaded = createSelector(
 );
 export const getIsTakeoffItemDeleted = createSelector(
   getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.isTakeoffItemDeleted
+  (state: QuantityTakeoffManagerState) => state.annotatationList
 );
 
 export const getCurrentGridState = createSelector(

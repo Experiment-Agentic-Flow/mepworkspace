@@ -167,18 +167,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
       .pipe(
-        filter((deleted) => deleted),
+        filter((deleted) => deleted.length > 0),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
-        this.hasAnnotation =
-          Object.values(this.selectedRow).filter(
-            (value) =>
-              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-          ).length >= 1;
-        if (this.hasAnnotation) {
-          this.deleteTakeoffItemAnnotation();
-        }
+      .subscribe((quantityTakeoffId) => {
+        this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
 
         this.takeoffItems.reload().then(() => {
           if (!this.hasAnnotation) {
@@ -581,15 +574,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.isColumnOptionsChangesPending = false;
   }
 
-  private deleteTakeoffItemAnnotation() {
-    const quantitiesWithAnnotation = Object.values(this.selectedRow).filter(
-      (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-    );
-    if (quantitiesWithAnnotation) {
-      const quantityTakeoffId = quantitiesWithAnnotation.map((quantity) => quantity.quantityTakeoffId);
-      this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
-    }
-  }
+  // private deleteTakeoffItemAnnotation() {
+  //   const quantitiesWithAnnotation = Object.values(this.selectedRow).filter(
+  //     (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
+  //   );
+  //   if (quantitiesWithAnnotation) {
+  //     const quantityTakeoffId = quantitiesWithAnnotation.map((quantity) => quantity.quantityTakeoffId);
+  //     this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
+  //   }
+  // }
 
   setUpColumns() {
     if (!this.mepGrid?.dxGrid) {
