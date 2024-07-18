@@ -1,16 +1,14 @@
 import { Injectable } from '@angular/core';
-import * as SplitWindowDrawingBroadcastActions from '../../split-window-drawing-broadcast.actions';
-import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import * as TakeoffMeasureActions from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
-import * as AnnotationsBroadcastActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowTakeOffOrchestratorEffects {
@@ -25,14 +23,11 @@ export class SplitWindowTakeOffOrchestratorEffects {
     () =>
       this.actions$.pipe(
         ofType(TakeoffActions.CoreTakeoffAction.detailsLoaded),
-        withLatestFrom(
-          this.splitWindowDrawingFacade.isWindowDrawingDetached$,
-          this.coreTakeoffFacade.takeoffStarted$
-        ),
+        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$, this.coreTakeoffFacade.takeoffStarted$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _, takeoffStarted]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastSetActiveTakeoff({
+            SplitWindowBroadcastActions.broadcastSetActiveTakeoff({
               itemDescription: action.details.description,
               estimateLineItemId: takeoffStarted.id,
               measureType: action.details.measureType,
@@ -52,7 +47,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([_, __]) => {
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff());
+          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastFinishTakeoffFromSplitTakeoff());
         })
       ),
     { dispatch: false }
@@ -69,7 +64,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastChangeMeasureType({
+            SplitWindowBroadcastActions.broadcastChangeMeasureType({
               measureType: action.measureType,
             })
           );
@@ -85,7 +80,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastLengthCleared());
+          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastLengthCleared());
         })
       ),
     { dispatch: false }
@@ -98,7 +93,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCountCleared());
+          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastCountCleared());
         })
       ),
     { dispatch: false }
@@ -106,7 +101,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
 
   broadcastToggleTakeoffOnDrawingCompare$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastToggleTakeoffOnDrawingCompare),
+      ofType(SplitWindowBroadcastActions.broadcastToggleTakeoffOnDrawingCompare),
       map((action) => {
         return EstimateTakeoffActions.toggleTakeoff({ toggleTakeoff: action.payload.toggleTakeoff });
       })
@@ -124,7 +119,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           const description = action.item.itemDescription;
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastTakeoffSuccess({ description }));
+          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastTakeoffSuccess({ description }));
         })
       ),
     { dispatch: false }
@@ -142,7 +137,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaSuccess({
+            SplitWindowBroadcastActions.broadcastTakeoffThroughSagaSuccess({
               itemDescription: action.itemDescription,
             })
           );
@@ -163,7 +158,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
+            SplitWindowBroadcastActions.broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess({
               itemDescription: action.itemDescription,
               numberOfFittings: action.numberOfFittings,
             })
@@ -173,16 +168,17 @@ export class SplitWindowTakeOffOrchestratorEffects {
     { dispatch: false }
   );
 
-  //toDo find a better place for this; it's not related to takeoff
-  saveAnnotationGroupBySagaSuccess$ = createEffect(
+  takeoffCreated$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationsActions.saveAnnotationGroupBySagaSuccess),
+        ofType(TakeoffOrchestratorActions.takeoffCreated),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
           this.broadcastService.publish(
-            AnnotationsBroadcastActions.broadcastSaveAnnotationGroupBySagaSuccess(action.payload)
+            SplitWindowBroadcastActions.broadcastTakeoffCreated({
+              annotationGroup: action.takeoffInformation.annotationGroup,
+            })
           );
         })
       ),
@@ -200,7 +196,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastTakeoffFailure());
+          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastTakeoffFailure());
         })
       ),
     { dispatch: false }
