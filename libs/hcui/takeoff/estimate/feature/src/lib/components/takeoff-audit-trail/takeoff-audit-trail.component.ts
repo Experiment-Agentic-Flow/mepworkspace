@@ -16,6 +16,7 @@ import { StateService } from '../../application-services/state.service';
 import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -46,7 +47,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  constructor(private stateService: StateService, private estimateLineItemService: EstimateLineItemService) {}
+  constructor(private stateService: StateService, 
+    private estimateLineItemService: EstimateLineItemService,
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+  ) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.stateService.currencySymbol$;
@@ -74,7 +78,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         .subscribe(([selectedEstimateId, userId]) => {
           this.userId = userId;
           this.selectedEstimateId = selectedEstimateId;
-          this.stateService.createTakeoffHubConnection(selectedEstimateId, userId);
+          this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
         });
     }
   }
@@ -116,7 +120,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     if (!this.hasGraphicalTakeoff) {
-      this.stateService.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+      this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
     }
 
     this.stateService.toggleAttachmentsSlider(false);

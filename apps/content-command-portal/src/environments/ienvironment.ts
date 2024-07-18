@@ -1,6 +1,4 @@
 export interface IEnvironment {
-  readonly authenticationURI: string;
-  readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
   readonly hvacShopURI: string;
@@ -10,14 +8,13 @@ export interface IEnvironment {
   readonly redirectUrl: string;
   readonly showToasts: boolean;
   readonly tpaasUrl: string;
-  readonly type: string;
+  readonly type: 'dev' | 'stg' | 'prod';
+  readonly region: 'NA' | 'EU';
 }
 
 // This class is only used to provide a test instance of IEnvironment so we can check the keys of each environment file against it
 // If you add a new field on IEnvironment, you need to add it here (null value is OK) in order for the tests to work
 export class IEnvironmentTest implements IEnvironment {
-  authenticationURI = '';
-  authorizationURI = '';
   clientIdQ = '';
   consumerKey = '';
   hvacShopURI = '';
@@ -27,5 +24,6 @@ export class IEnvironmentTest implements IEnvironment {
   redirectUrl = '';
   showToasts = false
   tpaasUrl = '';
-  type = '';
+  type = null;
+  region = null;
 }

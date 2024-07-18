@@ -61,6 +61,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -112,6 +113,7 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,

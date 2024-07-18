@@ -1,0 +1,13 @@
+:host {
+  display: block;
+
+  .card-link {
+    min-width: 40px;
+  }
+
+  .item-address {
+    .icon {
+      margin-right: 8px;
+    }
+  }
+}
