@@ -40,6 +40,7 @@ export class BackendService {
   constructor(public messageHandler: DotNetRequestMessageService) {}
 
   public sendPopupRouting(route: string, width: number, height: number): void {
+    debugger;
     const values = Array.from(dialogMap.values());
     const keys = Array.from(dialogMap.keys());
     if (values.filter((v) => v === route).length > 0) {

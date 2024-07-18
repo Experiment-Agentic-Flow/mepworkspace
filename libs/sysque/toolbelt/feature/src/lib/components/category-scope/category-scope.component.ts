@@ -123,13 +123,14 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       return;
     }
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    const result=this.categoryFacade.getLocalStorage("isSysQueConnectOn");
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
       categorySelected: this.dockedState.selectedCategory,
       itemName: item.name,
       itemType: item.itemType,
       isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
-      isSysQueConnectOn: false,
+      isSysQueConnectOn: this.categoryFacade.getLocalStorage("isSysQueConnectOn"),
       isHangerNeeded: this.dockedState.isHangerNeeded,
     };
 
