@@ -1,9 +1,10 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { of } from 'rxjs';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -13,6 +14,12 @@ describe('ManageTypicalsComponent', () => {
     const router: Router = {
       navigate: () => { },
     } as any;
+
+    const typicalsFacadeStub = {
+      isTypicalSuccessfullyCreated$: of(false),
+      createTypical() {},
+      resetTypicalCreated() {}
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -28,6 +35,9 @@ describe('ManageTypicalsComponent', () => {
       ],
       providers: [
         { provide: Router, useFactory: () => router },
+        {
+          provide: TypicalsFacade, useFactory: () => typicalsFacadeStub
+        }
       ]
     })
     .compileComponents();
@@ -51,10 +61,14 @@ describe('ManageTypicalsComponent', () => {
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
     });
 
-     it('should reset the values in the form', () => {
+     it('should reset the values in the form and call resetTypicalCreated from facade', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const resetTypicalCreatedSpy = spyOn(typicalsFacade, 'resetTypicalCreated');
+
        component.closePopUp();
 
        expect(component.manageTypicalsForm.get('typicalsName').value).toBeNull();
+       expect(resetTypicalCreatedSpy).toHaveBeenCalled();
      });
   });
 
@@ -83,5 +97,26 @@ describe('ManageTypicalsComponent', () => {
 
       expect(component.isDisabledSaveButton).toBeTruthy();
     });
+  });
+
+  describe('createTypicals', () => {
+    it('should call createTypical in facade with true', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const createTypicalSpy = spyOn(typicalsFacade, 'createTypical');
+
+      component.createTypicals();
+
+      expect(createTypicalSpy).toHaveBeenCalledOnceWith(true);
+    });
+  });
+
+  it('should close PopUp when typical is created successfully', () => {
+    const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+    typicalsFacade.isTypicalSuccessfullyCreated$ = of(true);
+    const spy = spyOn(component, 'closePopUp');
+
+    component.ngOnInit();
+
+    expect(spy).toHaveBeenCalled();
   });
 });
