@@ -53,7 +53,6 @@
       *ngIf="showViewsPanel"
       [drawingId]="activeDrawing.id"
       [estimateJobId]="selectedEstimateId"
-      (cancelCurrentTakeoff)="onCancelCurrentTakeoff()"
     >
     </mep-views-panel>
     <mep-debug-tool-panel leftCanvasPanel *ngIf="isDebugToolsPanelOpen"></mep-debug-tool-panel>
