@@ -1,6 +1,5 @@
 using hcui_e2e.Pages.SupplierPricing;
 using MEP.automation.core.Pages;
-using Microsoft.VisualStudio.TestPlatform.CommunicationUtilities.ObjectModel;
 
 namespace hcui_e2e.Helpers.SupplierPricing
 {
@@ -57,17 +56,20 @@ namespace hcui_e2e.Helpers.SupplierPricing
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void GetTheLowestPricesAndApplySelection(bool alternates = true)
+    public void GetTheLowestPricesAndApplySelection()
     {
       _pricingResult.ClickSearchBox();
       _pricingResult.IsLowestPriceIconVisible();
-
-      if (!alternates)
-      {
-        _pricingResult.IsAlternateIconVisible();
-      }
-
       SelectAndApplyLowestPrice();
+    }
+
+    public void SelectTheAlternatePricing()
+    {
+      _pricingResult.ClickAlternatePriceCell();
+      _pricingResult.IsAlternateIconVisible();
+      _pricingResult.IsSelectedPriceCountVisible();
+      _pricingResult.ClickApplySelectionsButton();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void SelectAndApplyLowestPrice()

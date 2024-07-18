@@ -19,14 +19,14 @@ namespace hcui_e2e.Steps.SupplierPricingSteps
     public void WhenTheEstimatorSelectsTheApprovedSuppliersGetPricesChoosesTheLowestPriceAndAppliesThePrices()
     {
       _pricingHelper.SelectTheSuppliersAndGetThePrices(false);
-      _pricingHelper.GetTheLowestPricesAndApplySelection(false);
+      _pricingHelper.GetTheLowestPricesAndApplySelection();
     }
 
-    [When(@"the estimator selects the Approved Suppliers, get prices, chooses the lowest price, and applies the prices")]
-    public void WhenTheEstimatorSelectsTheApprovedSuppliersGetPricesChoosesTheLowestPriceAndAppliesThePricesWithAlternatesON()
+    [When(@"the estimator selects the Approved Suppliers, get prices, chooses the alternate price, and applies the prices")]
+    public void WhenTheEstimatorSelectsTheApprovedSuppliersGetPricesChoosesTheAlternatePriceAndAppliesThePrices()
     {
       _pricingHelper.SelectTheSuppliersAndGetThePrices();
-      _pricingHelper.GetTheLowestPricesAndApplySelection();
+      _pricingHelper.SelectTheAlternatePricing();
     }
   }
 }
