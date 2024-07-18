@@ -156,7 +156,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
 
-    this.gridOptions.currencySymbol = this.regionService.getCurrencyBasedOnRegion(this.applicationSettingsApi.region());
+    this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(this.applicationSettingsApi.region());
 
     this.gridOptions.onSelectionChanged = (e) => {
       this.selectedItemId.set(e.selectedRowKeys.length > 0 ? e.selectedRowKeys[0] : null);

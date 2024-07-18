@@ -22,7 +22,7 @@ describe('RegionService', () => {
       it(`should return currency symbol ${testCase.expected} on when region is  ${testCase.region}`, () => {
         const regionService = TestBed.inject(RegionService);
 
-        expect(regionService.getCurrencyBasedOnRegion(testCase.region)).toEqual(testCase.expected);
+        expect(regionService.getCurrencySymbolBasedOnRegion(testCase.region)).toEqual(testCase.expected);
       })
     });
   });
