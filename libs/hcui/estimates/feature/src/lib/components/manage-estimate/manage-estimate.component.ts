@@ -573,9 +573,9 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       customerForestId = this.customerForest;
     }
 
-    var estimateId= Guid.create().toString(); //"10621c2c-717c-5c8f-a46e-c615b5d553ee";
+    var estimateId= Guid.create().toString();
 
-    this.estimateFacade.setNewEstimate({
+    this.estimateFacade.startCreateEstimateJob({
       estimateId: estimateId,
       estimateViewModel: this.estimateViewModel,
       generateNewProject: generateNewProject,
