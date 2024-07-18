@@ -54,6 +54,21 @@ export class TakeoffItemGridConfig {
     private estimatesApi: EstimatesApi,
     private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
   ) {
+    this.estimatesApi.selectedEstimate$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined),
+        map((selectedEstimate) => selectedEstimate.measurementSystem)
+      )
+      .subscribe((measurementSystem) => {
+        this.selectedEstimateMeasurementSystem = measurementSystem;
+        const gridColumns = this.getGridColumns();
+        this.options = createGridOptions({
+          columns: gridColumns,
+          toolbarOptions: createToolbarOptions(),
+        });
+      });
+
     this.stateService.userId$
       .pipe(
         take(1),
@@ -89,21 +104,6 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.origin.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
     ];
-
-    this.estimatesApi.selectedEstimate$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined),
-        map((selectedEstimate) => selectedEstimate.measurementSystem)
-      )
-      .subscribe((measurementSystem) => {
-        this.selectedEstimateMeasurementSystem = measurementSystem;
-        const gridColumns = this.getGridColumns();
-        this.options = createGridOptions({
-          columns: gridColumns,
-          toolbarOptions: createToolbarOptions(),
-        });
-      });
   }
 
   getGridColumns() {
