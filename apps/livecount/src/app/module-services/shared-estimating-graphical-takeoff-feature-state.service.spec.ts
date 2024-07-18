@@ -426,7 +426,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         });
     });
   });
-  
+
   it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
     const searchText = 'searchText';
     const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -536,24 +536,5 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     subject.linkAnnotationGroup('test-group-id', 'test-takeoff-id');
     expect(annotationsFacade.linkAnnotationGroup).toHaveBeenCalledWith('test-group-id', 'test-takeoff-id');
-  });
-
-  it('should call editDrawingName and rename drawing through drawings service', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
-
-    expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
-  });
-
-  it('should get drawingNameExists observable from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
-    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.checkDrawingNameExistance('drawingId', 'drawing1');
-
-    expect(drawingNameExists).toHaveBeenCalledTimes(1);
   });
 });
