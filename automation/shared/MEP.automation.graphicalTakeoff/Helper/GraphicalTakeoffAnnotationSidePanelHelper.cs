@@ -38,6 +38,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
     }
 
+    public void SetAnnotationDescription(string description)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationDescriptionField();
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysAnnotationDescriptionField(description);
+    }
+
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
     {
       // the thread sleeps are needed to allow the canvas to update the style properties of the annotation
