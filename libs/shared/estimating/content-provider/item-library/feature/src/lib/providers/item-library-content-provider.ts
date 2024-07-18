@@ -28,15 +28,20 @@ export class ItemLibraryContentProvider implements ContentProvider {
 
         let laborUnit = '';
 
-        if (estimate?.laborUnits === LaborUnits.Labor3) { 
-          laborUnit = 'labor3Hours';
-        } else
-          if (estimate?.laborUnits === LaborUnits.Labor2) {
+        switch (estimate?.laborUnits) {
+          case LaborUnits.Labor3:
+            laborUnit = 'labor3Hours';
+            break;
+          case LaborUnits.Labor2:
             laborUnit = 'labor2Hours';
-          } else if (estimate?.laborUnits === LaborUnits.TrimbleLabor) {
+            break;
+          case LaborUnits.TrimbleLabor:
             laborUnit = 'laborHours';
-          }
-
+            break;
+          default:
+            laborUnit = '';
+            break;
+        }
         const item = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.itemProps.size,
