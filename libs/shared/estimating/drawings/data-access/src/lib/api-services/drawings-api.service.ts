@@ -3,7 +3,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
 import { Observable, map, switchMap } from 'rxjs';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -63,6 +63,10 @@ export class DrawingsApiService implements DrawingsApi {
 
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
+  }
+
+  updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix) {
+    this.drawingsFacade.editDrawingMatrix(drawingId, transformMatrix);
   }
 
   getDrawingsWithAnnotations(estimateId: string) {

@@ -240,6 +240,21 @@ export const editMultipleDrawingsScaleSuccess = createAction('[Drawings] Edit Mu
 
 export const editMultipleDrawingsScaleError = createAction('[Drawings] Edit Multiple Drawings Scale Error');
 
+export const editDrawingMatrix = createAction(
+  '[Drawings] Edit Drawing Matrix',
+  props<{ drawingId: string, matrix: TransformMatrix }>()
+);
+
+export const editDrawingMatrixSuccess = createAction(
+  '[Drawings] Edit Drawing Matrix Success',
+  props<{ drawingId: string, matrix: TransformMatrix }>()
+);
+
+export const editDrawingMatrixError = createAction(
+  '[Drawings] Edit Drawing Matrix Error',
+  props<{ error: any }>()
+);
+
 export const saveCalibratedDrawingScale = createAction(
   '[Drawing Scales] Save Calibrated Drawing Scale',
   props<{ calibratedScale: Scale }>()

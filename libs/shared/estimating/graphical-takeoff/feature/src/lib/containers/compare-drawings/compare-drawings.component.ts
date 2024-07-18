@@ -324,6 +324,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         } as Partial<DrawingOverlay>;
 
         this.drawingsApi.realignDrawingOverlay(realignedOverlay);
+        this.drawingsApi.updateDrawingMatrix(this.drawingCompareConfig.revisedDrawing.id, this.currentMatrix);
         this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {
           if(drawingsRealigned) {
             this.deactivateDrawingCompareMode(null);

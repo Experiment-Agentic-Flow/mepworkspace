@@ -171,6 +171,22 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateDrawingMatrix', () => {
+      it('should send a patch request to replace drawing matrix', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const transformMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingMatrix('drawing-1', transformMatrix).subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/transformMatrix', value: transformMatrix }]);
+
+        req.flush([]);
+      });
+    });
+
     describe('swapDrawingOverlay', () => {
       it('should send a patch request to swap the ids on overlays that have either drawing id', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -524,12 +540,13 @@ describe('DrawingService', () => {
       const initialDrawingMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const revisedDrawingMatrix = <TransformMatrix>{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       const partialOverlay = <Partial<DrawingOverlay>>{
+        id: 'overlay-id',
         initialDrawingMatrix: initialDrawingMatrix,
         revisedDrawingMatrix: revisedDrawingMatrix
       }
 
       const subject: DrawingsService = TestBed.inject(DrawingsService);
-      subject.realignDrawingOverlay(partialOverlay, 'overlay-id').subscribe((overlay) => {});
+      subject.patchDrawingOverlay(partialOverlay, 'overlay-id').subscribe((overlay) => {});
 
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/overlay-id`);
       expect(req.request.method).toEqual('PATCH');

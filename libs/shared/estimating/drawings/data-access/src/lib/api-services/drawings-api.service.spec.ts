@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { DrawingsService } from '../services/drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsFacade } from '../+state/drawings.facade';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingsApiService', () => {
   let actions$: ReplaySubject<any>;
@@ -211,6 +211,31 @@ describe('DrawingsApiService', () => {
       subject.realignDrawingOverlay(drawingOverlay);
 
       expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(drawingOverlay);
+    });
+  });
+
+  describe('updateDrawingOverlay', () => {
+    it('should call drawingsFacade with drawing overlay', () => {
+      const drawingOverlay = { id: '1' } as DrawingOverlay;
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const updateDrawingOverlaySpy = spyOn(drawingsFacade, 'updateDrawingOverlay');
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.updateDrawingOverlay(drawingOverlay);
+
+      expect(updateDrawingOverlaySpy).toHaveBeenCalledWith(drawingOverlay);
+    });
+  });
+
+  describe('updateDrawingMatrix', () => {
+    it('should call drawingsFacade editDrawingMatrix with drawing id and transformMatrix', () => {
+      const drawingId = 'test-drawing-id';
+      const transformMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const editDrawingMatrixSpy = spyOn(drawingsFacade, 'editDrawingMatrix');
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.updateDrawingMatrix(drawingId, transformMatrix);
+
+      expect(editDrawingMatrixSpy).toHaveBeenCalledWith(drawingId, transformMatrix);
     });
   });
 });
