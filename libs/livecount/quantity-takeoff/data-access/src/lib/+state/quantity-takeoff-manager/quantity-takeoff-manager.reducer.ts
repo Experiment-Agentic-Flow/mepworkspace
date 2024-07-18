@@ -9,6 +9,7 @@ export interface QuantityTakeoffManagerState {
   isTakeoffItemDeleted: boolean;
   currentGridState: any;
   isGridEdited: boolean;
+  annotatationList: string[];
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -18,6 +19,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffItemDeleted: undefined,
   currentGridState: undefined,
   isGridEdited: false,
+  annotatationList: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
