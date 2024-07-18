@@ -54,10 +54,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasLayerPage.ClickSpecificRecordLayerComboBox("LCN Auto Layer");
     }
 
-    public void SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel()
+    public void SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel(string layerName)
     {
       _canvasLayerPage.ClickAnnotationPropertiesLayerDropdown();
-      _canvasLayerPage.ClickSpecificRecordLayerComboBox("Default");
+      _canvasLayerPage.ClickSpecificRecordLayerComboBox(layerName);
     }
   }
 }

@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { of, ReplaySubject } from 'rxjs';
 import { DrawingsApiService } from './drawings-api.service';
 import { MockService } from 'ng-mocks';
@@ -14,6 +13,7 @@ describe('DrawingsApiService', () => {
     const drawingsService = MockService(DrawingsService);
     const drawingsFacade = MockService(DrawingsFacade);
     const estimatesApi = MockService(EstimatesApi, {});
+
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
@@ -37,6 +37,34 @@ describe('DrawingsApiService', () => {
       expect(drawings).toEqual(allDrawings);
     });
   });
+
+  describe('allActiveAndInactiveDrawings$', () => {
+    it('should provide all active and inactive drawings for the current estimate', () => {
+      const allDrawings = [{ id: '1' }, { id: '2' }] as Drawing[];
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allActiveAndInactiveDrawings$ = of(allDrawings);
+      const subject = TestBed.inject(DrawingsApiService);
+      let drawings: Drawing[];
+
+      subject.allActiveAndInactiveDrawings$.subscribe((allDrawings) => (drawings = allDrawings));
+
+      expect(drawings).toEqual(allDrawings);
+    });
+  });
+
+  describe('isLoadDrawingsWithAnnotationsSuccess$', () => {
+    it('should provide if loading the drawings with annotations was successfull ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$ = of(true);
+      const subject = TestBed.inject(DrawingsApiService);
+      let emits = [];
+
+      subject.isLoadDrawingsWithAnnotationsSuccess$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
 
   describe('selectedDrawing$', () => {
     it('should provide the selected drawing for the current estimate', () => {
@@ -65,6 +93,100 @@ describe('DrawingsApiService', () => {
 
       expect(drawingExists).toBeTruthy();
       expect(drawingService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');
+    });
+  });
+
+  describe('activeDrawingScale$', () => {
+    it('should provide the active drawing scales', () => {
+      const activeDrawingScale = [{ id: '1' }, { id: '2' }] as Drawing[];
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.activeDrawingScale$ = of(<any>{id: "1234"});
+      const subject = TestBed.inject(DrawingsApiService);
+      let emits = [];
+
+      subject.activeDrawingScale$.subscribe((activeScale) =>  emits.push(activeScale));
+
+      expect(emits[0]).toEqual({id: "1234"});
+    });
+  });
+
+  describe('getDrawingsWithAnnotations()', () => {
+    it('should call getDrawingsWithAnnotations on the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, "getDrawingsWithAnnotations");
+      const subject = TestBed.inject(DrawingsApiService);
+
+      subject.getDrawingsWithAnnotations("1234");
+
+      expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith("1234");
+    });
+  });
+
+  describe('loadAll()', () => {
+    it('should call loadAll on the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, "loadAll");
+      const subject = TestBed.inject(DrawingsApiService);
+
+      subject.loadAll("1234");
+
+      expect(drawingsFacade.loadAll).toHaveBeenCalledWith("1234");
+    });
+  });
+
+  describe('setScaleOnDrawing()', () => {
+    it('should call editDrawingScale on the drawings facade if scale and the active drawing are truthy', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, "editDrawingScale");
+      const subject = TestBed.inject(DrawingsApiService);
+
+      subject.setScaleOnDrawing(<any>{id: "scale1234"}, <any>{id: "drawing5678", scaleId: "91011"});
+
+      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith("drawing5678", <any>{id: "scale1234"}, "91011");
+    });
+
+    it('should not call editDrawingScale on the drawings facade if scale is null and the active drawing is truthy', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, "editDrawingScale");
+      const subject = TestBed.inject(DrawingsApiService);
+
+      subject.setScaleOnDrawing(null, <any>{id: "drawing5678", scaleId: "91011"});
+
+      expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+    });
+
+    it('should not call editDrawingScale on the drawings facade if scale is truhy and the active drawing is null', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, "editDrawingScale");
+      const subject = TestBed.inject(DrawingsApiService);
+
+      subject.setScaleOnDrawing(<any>{id: "scale1234"}, null);
+
+      expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('selectDrawing()', () => {
+    it('should call selectDrawing on the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, "selectDrawing");
+      const subject = TestBed.inject(DrawingsApiService);
+
+      subject.selectDrawing("1234");
+
+      expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith("1234");
+    });
+  });
+
+  describe('saveCalibratedDrawingScale()', () => {
+    it('should call saveCalibratedDrawingScale on the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      spyOn(drawingsFacade, "saveCalibratedDrawingScale");
+      const subject = TestBed.inject(DrawingsApiService);
+
+      subject.saveCalibratedDrawingScale(<any>{id: "1234"});
+
+      expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(<any>{id: "1234"});
     });
   });
 

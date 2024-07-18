@@ -46,7 +46,6 @@ export class DeviceComponent {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
-
     this.isDeviceAdded = true;
   }
 
@@ -137,5 +136,6 @@ export class DeviceComponent {
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
     this.router.navigate(['/pd/selector']);
+    this.navigationService.selectedDevice = this.device;
   }
 }
