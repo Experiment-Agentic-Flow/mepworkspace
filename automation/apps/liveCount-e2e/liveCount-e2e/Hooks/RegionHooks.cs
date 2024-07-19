@@ -14,6 +14,7 @@ using System.Linq;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Infrastructure;
 using Xunit.Abstractions;
+using System.Text;
 
 namespace liveCount_e2e.Hooks
 {

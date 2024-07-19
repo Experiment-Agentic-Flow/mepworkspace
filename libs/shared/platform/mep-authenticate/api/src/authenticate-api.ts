@@ -7,4 +7,5 @@ import { Observable } from 'rxjs';
 export abstract class AuthenticateApi {
   abstract userId$: Observable<string>;
   abstract accessToken$: Observable<string>;
+  abstract userName$: Observable<string>;
 }

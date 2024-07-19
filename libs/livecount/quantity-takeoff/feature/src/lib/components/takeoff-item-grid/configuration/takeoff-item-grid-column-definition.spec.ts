@@ -4,6 +4,7 @@ import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-defi
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
+import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
@@ -147,5 +148,19 @@ describe('TakeoffItemGridColumnDefinition', () => {
       const result = columnDefinition.documentNameFilterExpression('Document 1');
       expect(result).toEqual([['jobModelId', '=', '1-1'], 'or', ['jobModelId', '=', '1-2']]);
     });
+  });
+
+  it('should return the column configurations for the specified Property column name', () => {
+    const columnName = 'Family Name, other';
+    const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+    const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName);
+
+    expect(columnConfigurations.dataField).toEqual(columnName);
+    expect(columnConfigurations.name).toEqual(columnName);
+    expect(columnConfigurations.dataType).toEqual('string');
+    expect(columnConfigurations.caption).toEqual('Family Name');
+    expect(columnConfigurations.allowEditing).toBeFalsy();
+    expect(columnConfigurations.customCellTemplate.templateName).toEqual('customCellTemplate');
+    expect(columnConfigurations.customCellTemplate.component).toEqual(CustomCellTemplateComponent);
   });
 });

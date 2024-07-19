@@ -12,6 +12,7 @@ export interface ProtectivedeviceState {
   getFilteredResponse?: GetFilteredResponse;
   getCombinationResponse?: GetCombinationResponse;
   getDeviceResponse?: DeviceData;
+  currentlySelectedDeviceData?: DeviceData;
   ocpd?: Ocpd | null;
   rcd?: ProtectiveDevice | null;
 }
@@ -113,6 +114,15 @@ const reducer = createReducer(
     }
   }),
   on(ProtectivedeviceActions.getDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.getCurrentlySelectedDevice, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess, (state, { getDeviceResponse }) => ({
+    ...state,
+    loaded: true,
+    currentlySelectedDeviceData: getDeviceResponse
+  })),
+  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {

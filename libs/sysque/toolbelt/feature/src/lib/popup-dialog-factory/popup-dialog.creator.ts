@@ -31,6 +31,7 @@ import { AddNewProjectParameterDialog } from './dialogs/add-project-parameter-di
 import { FittingPrioritizationDialog } from './dialogs/fitting-prioritization-dialog';
 import { HandAndMachineBendFamilyInformationDialog } from './dialogs/hand-and-machine-bend-family-information-dialog';
 import { SysQueGaugeDialog } from './dialogs/sysque-gauge-dialog';
+import { KickHandAndMachineBendFamilyInformationDialog } from './dialogs/kick-hand-and-machine-bend-family-information-dialog';
 
 export abstract class PopupDialogCreator {
   public abstract createDialog(sysquePopupConfig: any, componentTitle?: string): PopupDialog;
@@ -173,6 +174,13 @@ export class FieldFabFamilyInformationDialogCreator extends PopupDialogCreator {
 export class HandAndMachineBendFamilyInformationDialogCreator extends PopupDialogCreator {
   public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
     return new HandAndMachineBendFamilyInformationDialog().create(sysquePopupConfig);
+  }
+}
+
+//Create an instance for Kick Hand and Machine Bend Family Information with diagram Dialog
+export class KickHandAndMachineBendFamilyInformationDialogCreator extends PopupDialogCreator {
+  public createDialog(sysquePopupConfig: SysquePopupConfig): PopupDialog {
+    return new KickHandAndMachineBendFamilyInformationDialog().create(sysquePopupConfig);
   }
 }
 

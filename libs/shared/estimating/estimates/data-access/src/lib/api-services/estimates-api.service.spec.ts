@@ -47,4 +47,18 @@ describe('EstimatesApiService', () => {
       expect(selectedEstimate).toEqual(selectedEstimateExpected);
     });
   });
+
+  describe('selectedSubJob$', () => {
+    it('should provide the currently selected sub job', () => {
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(estimatesQuery.getSelectedSubJob, {id: 'sub-job-id', name: 'sub-job-name'});
+
+      const subject = TestBed.inject(EstimatesApiService);
+      const emits = [];
+      subject.selectedSubJob$.subscribe((estimateId) => emits.push(estimateId));
+
+      expect(emits[0]).toEqual({id: 'sub-job-id', name: 'sub-job-name'});
+    });
+  });
+
 });

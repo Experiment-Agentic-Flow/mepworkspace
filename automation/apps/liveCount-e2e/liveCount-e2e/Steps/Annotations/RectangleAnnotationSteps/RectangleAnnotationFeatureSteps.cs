@@ -17,7 +17,6 @@ using Xunit;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.RectangleData;
 
-
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
   [Binding]
@@ -30,7 +29,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-    
+
     #endregion Canvas Coordinates
 
     #region Common Annotation Data
@@ -80,9 +79,9 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
-    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -238,7 +237,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
-      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel();
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("LCN Auto Layer");
       Thread.Sleep(300);
       _canvasStyleHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();
       Thread.Sleep(300);
@@ -252,8 +251,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     {
       RectangleCoords xyRecCoords = new(85, 85, 200, 200);
 
-        _expectedRectangleData = _imperialRectangleData;
-        _expectedStyleData = _defaultStyleData;
+      _expectedRectangleData = _imperialRectangleData;
+      _expectedStyleData = _defaultStyleData;
 
       if (_isMetric)
       {
