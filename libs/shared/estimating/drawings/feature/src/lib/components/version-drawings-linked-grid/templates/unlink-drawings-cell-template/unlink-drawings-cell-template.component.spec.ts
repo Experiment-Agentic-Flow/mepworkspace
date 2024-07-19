@@ -7,11 +7,9 @@ import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { UnlinkDrawingsCellTemplateComponent } from './unlink-drawings-cell-template.component';
 import { VersionDrawingsLinkedGridExtensionMethods } from '../../configuration/version-drawings-linked-grid-extension-methods';
 
-
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-unlink-drawings-cell-template [extensionMethods]="extensionMethods" [isGroupingApplied]="isGroupingApplied">
-    </mep-unlink-drawings-cell-template>
+    <mep-unlink-drawings-cell-template> </mep-unlink-drawings-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
@@ -32,16 +30,13 @@ describe('UnlinkDrawingsCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTooltipModule
+        DxDataGridModule,
+        DxTooltipModule,
       ],
-      declarations: [
-        UnlinkDrawingsCellTemplateComponent,
-        DxTemplateTestDoubleDirective,
-        WrapperComponent,
-      ],
+      declarations: [UnlinkDrawingsCellTemplateComponent, DxTemplateTestDoubleDirective, WrapperComponent],
     }).compileComponents();
   });
 
@@ -56,7 +51,7 @@ describe('UnlinkDrawingsCellTemplateComponent', () => {
   });
 
   it('should show the unlink button if cell data showUnlinkButton is true', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);   
+    const fixture = TestBed.createComponent(WrapperComponent);
     fixture.componentInstance.extensionMethods = <VersionDrawingsLinkedGridExtensionMethods>{
       unlinkDrawingsClicked: () => {},
     };
@@ -80,12 +75,12 @@ describe('UnlinkDrawingsCellTemplateComponent', () => {
   }));
 
   it('should not show the link button if cell data showLinkButton is false', fakeAsync(() => {
-    const fixture = TestBed.createComponent(WrapperComponent);   
+    const fixture = TestBed.createComponent(WrapperComponent);
     fixture.componentInstance.extensionMethods = <VersionDrawingsLinkedGridExtensionMethods>{
       unlinkDrawingsClicked: () => {},
     };
     const component = fixture.componentInstance;
-    const dataSourceRow = {showLinkButton: false};
+    const dataSourceRow = { showLinkButton: false };
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -105,17 +100,16 @@ describe('UnlinkDrawingsCellTemplateComponent', () => {
 
   describe('unlinkDrawingsClicked', () => {
     it('should call the unlinkDrawingsClicked extension method when the button is clicked ', fakeAsync(() => {
-      const fixture = TestBed.createComponent(UnlinkDrawingsCellTemplateComponent);   
+      const fixture = TestBed.createComponent(UnlinkDrawingsCellTemplateComponent);
       fixture.componentInstance.extensionMethods = <VersionDrawingsLinkedGridExtensionMethods>{
         unlinkDrawingsClicked: () => {},
       };
-      const component = fixture.componentInstance;   
-      spyOn(<any>component.extensionMethods, 'unlinkDrawingsClicked');   
+      const component = fixture.componentInstance;
+      spyOn(<any>component.extensionMethods, 'unlinkDrawingsClicked');
 
-      component.unlinkDrawingsClicked({ });
+      component.unlinkDrawingsClicked({});
 
       expect(component.extensionMethods.unlinkDrawingsClicked).toHaveBeenCalled();
     }));
   });
-  
 });
