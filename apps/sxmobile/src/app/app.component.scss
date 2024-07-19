@@ -28,12 +28,14 @@
 
     dx-select-box {
       left: 66px;
+      width: 130px;
     }
   }
 
   .tablet-view {
     dx-select-box {
-      left: 205px;
+      left: 300px;
+      width: 200px;
     }
   }
 
@@ -41,7 +43,6 @@
 
     dx-select-box {
       position: absolute;
-      width: 129px;
       top: 10px;
 
       .dx-dropdowneditor-icon {
