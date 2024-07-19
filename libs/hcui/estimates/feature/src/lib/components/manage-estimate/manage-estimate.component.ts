@@ -104,7 +104,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).subscribe(featureFlagMultipleLabor => {
+    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
 
@@ -476,29 +476,25 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     return this.estimateForm.invalid;
   }
 
-  setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
+  private setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
 
-      if (laborUnit === LaborUnits.Labor2 || laborUnit === LaborUnits.Labor3) {
-        return this.featureFlagMultipleLaborColumns;
+      switch (laborUnit) {
+        case LaborUnits.Labor2:
+        case LaborUnits.Labor3:
+          return this.featureFlagMultipleLaborColumns;
+        case LaborUnits.MCAALabor:
+          return isCreate ? this.isMechanicalNA && !this.isUkLicense
+            : industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
+        case LaborUnits.UKLabour:
+          return false;
+        case LaborUnits.NECANormal:
+        case LaborUnits.NECADifficult:
+        case LaborUnits.NECAVeryDifficult:
+          return industry === DiscriminatorIndustry.Electrical && isCreate && !this.isUkLicense;
+        default:
+          return true;
       }
-
-      if (laborUnit === LaborUnits.MCAALabor) {
-        if (isCreate) {
-          return this.isMechanicalNA && !this.isUkLicense;
-        } else {
-          return industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
-        }
-      }
-
-      if (laborUnit === LaborUnits.UKLabour) {
-        return false;
-      }
-
-      if (this.isNECALabor(laborUnit)) {
-        return industry === DiscriminatorIndustry.Electrical && isCreate && !this.isUkLicense;
-      }
-      return true;
     });
   }
 
