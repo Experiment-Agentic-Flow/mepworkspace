@@ -172,4 +172,15 @@ export class DockableReceiveController {
   public CodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
     this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(isExceeded,maxAngle, bendAngle);
   }
+
+  public ProcessingApplySystemData(count: number)
+  {
+    this.dockableMessagesService.setProcessingApplySystemData(count);
+  }
+
+  public UpdatingNominalSizeStatus(count: number, totalCount: number)
+  {
+    this.dockableMessagesService.setUpdatingNominalSizeStatus(count,totalCount);
+  }
+
 }

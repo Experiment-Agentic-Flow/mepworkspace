@@ -630,7 +630,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
        
       });
 
-      this.dockableMessagesService.CodeCheckingExceedingMaximumAngleSubject$
+      this.dockableMessagesService.codeCheckingExceedingMaximumAngleSubject$
       .pipe(takeUntil(this.closed$))
       .subscribe(([isExceeded,[ maxAngle, bendAngle]]) => {
         this.isMaximumAngleExceeded= isExceeded;
@@ -714,6 +714,28 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.progressBarBody =
           GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingCableTrayFittings;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+    });
+
+    this.dockableMessagesService.processingApplSystemDataSubject$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      if (value !== 0) {
+        this.progressBarBody =  value + ' ' + GlobalConstants.ProcessingElements;
+        this.progressBarTitle = GlobalConstants.ProcessingTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+    });
+
+    this.dockableMessagesService.updatingNominalSizeStatusSubject$.pipe(takeUntil(this.closed$)).subscribe(([count,totalCount]) => {
+      if (totalCount !== 0) {
+        this.progressBarBody =  GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + count + ' / ' + totalCount ;
+        this.progressBarTitle = GlobalConstants.UpdatingNominalSizeStatusBody;
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
