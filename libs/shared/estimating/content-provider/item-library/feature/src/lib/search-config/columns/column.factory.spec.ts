@@ -33,27 +33,41 @@ describe('ColumnFactory', () => {
 
   describe('Columns Configuration', () => {
     let expectedColumns = (laborUnits) => ColumnFactory.columns.map((column) => {
-   
+
       let laborColumn = '';
-    switch (laborUnits) {
-      case LaborUnits.Labor3:
-        laborColumn = 'itemProps.labor3Hours';
-        break;
-      case LaborUnits.Labor2:
-        laborColumn = 'itemProps.labor2Hours';
-        break;
-      case LaborUnits.TrimbleLabor:
-        laborColumn = 'itemProps.laborHours';
-        break;
-    }
-     if (column.dataField === laborColumn) {
-         return { ...column, caption: '', visible: true };
-       }
+      switch (laborUnits) {
+        case LaborUnits.Labor3:
+          laborColumn = 'itemProps.labor3Hours';
+          break;
+        case LaborUnits.Labor2:
+          laborColumn = 'itemProps.labor2Hours';
+          break;
+        case LaborUnits.TrimbleLabor:
+          laborColumn = 'itemProps.laborHours';
+          break;
+        case LaborUnits.NECANormal:
+          laborColumn = 'itemProps.necaNormal';
+          break;
+        case LaborUnits.NECADifficult:
+          laborColumn = 'itemProps.necaDifficult';
+          break;
+        case LaborUnits.NECAVeryDifficult:
+          laborColumn = `itemProps.necaVeryDifficult`;
+          break;
+        default:
+          laborColumn = '';
+          break;
+      }
+      if (column.dataField === laborColumn && laborColumn !== '') {
+        return { ...column, caption: '', visible: true };
+      }else if (column.dataField === 'itemProps.laborHours' && laborColumn === '') {
+        return { ...column, visible: true, dataField: '', caption:'' };
+      }
       return { ...column, caption: '' }
     });
 
 
-    [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3].forEach((laborUnit) => {
+    [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult].forEach((laborUnit) => {
       it(`should provide the correct column definition`, () => {
         const transloco = TestBed.inject(TranslocoService);
 
@@ -62,9 +76,21 @@ describe('ColumnFactory', () => {
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
         subject.getColumns(laborUnit).subscribe((result) => (columns = result));
-      
+
         expect(columns).toEqual(expect.arrayContaining(expectedColumns(laborUnit)));
       });
+    });
+
+    it(`should provide the correct column definition`, () => {
+      const transloco = TestBed.inject(TranslocoService);
+
+      jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+
+      const subject = TestBed.inject(ColumnFactory);
+      let columns: MEPColumnOptions[];
+      subject.getColumns('').subscribe((result) => (columns = result));
+
+      expect(columns).toEqual(expect.arrayContaining(expectedColumns('')));
     });
   });
 
