@@ -1283,20 +1283,6 @@ describe('TakeoffItemGridComponent', () => {
       expect(component.ExpandedRowKeys).toEqual(['1']);
     }));
 
-    it('should remove expanded row keys if the item row is collapsed', () => {
-      createComponent();
-      component.ExpandedRowKeys = ['1'];
-      expect(component.ExpandedRowKeys).toEqual(['1']);
-
-      let event = {
-        rowType: 'data',
-        row: { isExpanded: false, key:'1', data: { id: '1' } },
-      };
-
-      component.gridOptions.onCellPrepared(event as any);
-      expect(component.ExpandedRowKeys.length).toEqual(0);
-    });
-
     it('should end loader if the data is loaded', () => {
       let quantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);

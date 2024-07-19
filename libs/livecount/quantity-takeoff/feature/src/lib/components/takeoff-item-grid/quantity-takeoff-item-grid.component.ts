@@ -350,7 +350,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.scrollLeft = scroll.scrollLeft();
       });
     });
-    this.updatedCurrentGridStateInfo();
+    if (this.ExpandedRowKeys.length > 0) {
+      this.updatedCurrentGridStateInfo();
+    }
     if (this.isColumnFilterActive) {
       this.addNoDataText(event);
     }
@@ -368,15 +370,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
   private onCellPrepared(e: any) {
     if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
+      this.ExpandedRowKeys.push(e.row.key);
       this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
       this.loaderEnabled = true;
       setTimeout(() => {
-        this.ExpandedRowKeys.push(e.row.key);
         this.updatedCurrentGridStateInfo();
       }, 2000);
-    } else if (!!e.row && e.row.isExpanded === false && this.ExpandedRowKeys.includes(e.row.key)) {
-      this.ExpandedRowKeys = this.ExpandedRowKeys.filter((key) => key !== e.row.key);
-    }
+    } 
   }
 
   private currentGridState(gridState: any) {

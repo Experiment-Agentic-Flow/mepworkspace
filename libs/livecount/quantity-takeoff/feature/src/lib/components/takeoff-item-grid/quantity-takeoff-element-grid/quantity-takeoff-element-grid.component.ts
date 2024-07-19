@@ -62,10 +62,15 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngOnChanges(changes: any) {
-    if (changes.gridState) {
+    if (changes.gridState && changes.gridState.currentValue && !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)) {
       this._gridState = changes.gridState.currentValue;
       this.setGridState();
     }
+  }
+
+  // Utility function to deep compare objects
+  isEqual(obj1: any, obj2: any): boolean {
+    return JSON.stringify(obj1) === JSON.stringify(obj2);
   }
 
   ngAfterViewInit(): void {
