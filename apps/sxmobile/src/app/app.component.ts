@@ -62,10 +62,11 @@ export class AppComponent implements OnInit, OnDestroy {
         ]);
       });
     this.tabletView = this.navigationStateService.tabletView;
-    this.route.paramMap.subscribe(params => {
-      this.selectedProjectId = params.get('projectId');
-    });
-
+    this.navigationStateService.projectId$.subscribe(projectId => {
+      if (projectId) {
+        this.selectedProjectId = projectId;
+      }
+    })
   }
 
   isProjectsRoute() {
