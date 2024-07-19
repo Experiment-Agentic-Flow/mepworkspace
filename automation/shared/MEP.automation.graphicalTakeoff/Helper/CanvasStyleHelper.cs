@@ -37,7 +37,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       SetOutlineColorPurple();
       SetPointStyleAnnotationProperties("GFI");
       SetPointText("LCN_Test");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField("15");
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       MoveAnnotationPropertiesPanelToBottom();
       SetPointTextColorYellow();
       SetPointTextBackgroundColorGreen();

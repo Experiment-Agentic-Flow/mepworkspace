@@ -95,11 +95,11 @@
   {
     // 19 - Custom Point Text
     "pointText": "LCN_Test",
-    "pointTextColor": "10",
-    "pointTextBackgroundColor": "xyx"
+    "pointTextColor": "#ffff00",
+    "pointTextBackgroundColor": "#00ff00"
   },
   {
     // 20 - Custom Annotation Description Text
-    "annotationDescription": "Annotation Descriptionz"
+    "annotationDescription": "Annotation Description"
   }
 ]
