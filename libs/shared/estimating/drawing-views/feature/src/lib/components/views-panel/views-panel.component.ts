@@ -6,6 +6,8 @@ import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators }
 import { Observable, of, Subject } from 'rxjs';
 import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
   selector: 'mep-views-panel',
@@ -27,11 +29,14 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   viewsCountCheck: number;
   selectedPinnedView: View;
   formSubmitted$ = new Subject<boolean>();
+  drawingName: string;
+  allDrawings: Drawing[];
 
   constructor(
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
-    private viewsService: ViewsService
+    private viewsService: ViewsService,
+    private drawingsApi: DrawingsApi
   ) {}
 
   ngOnInit(): void {
@@ -48,6 +53,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     });
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => (this.viewsLoaded = x));
+
+    this.drawingsApi.allActiveDrawings$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((allDrawings) => (this.allDrawings = allDrawings));
   }
 
   ngAfterViewChecked() {
@@ -158,5 +167,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (this.drawingId !== this.selectedPinnedView.drawingId) {
       this.cancelCurrentTakeoff.emit(this.selectedPinnedView.drawingId);
     }
+  }
+
+  displayDrawingName(drawingId: string) {
+    const drawingName = this.allDrawings.find((drawing) => drawing.id === drawingId);
+    return drawingName.name;
   }
 }
