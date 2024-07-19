@@ -45,17 +45,17 @@ import { DetachedGraphicalTakeoffToolbarComponent } from './components/detached-
 import { DrawingsListPanelComponent } from './components/drawings-list-panel/drawings-list-panel.component';
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
-import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
 import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
-import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeoff/main-graphical-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedEstimatingGraphicalTakeoffFeatureApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-services/shared-estimating-graphical-takeoff-feature.api-service';
+import { SharedEstimatingGraphicalTakeoffMainFeatureModule  } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 
 @NgModule({
   imports: [
@@ -118,12 +118,23 @@ import { SharedEstimatingGraphicalTakeoffFeatureApiService } from './api-service
     DrawingsListPanelComponent,
     FiltersAndViewsPanelComponent,
     HoverPanelComponent,
-    MainGraphicalTakeoffComponent,
     MainGraphicalTakeoffToolbarComponent,
     RenameDrawingComponent,
     RenameDrawingMenuComponent,
   ],
-  exports: [MainGraphicalTakeoffComponent, DetachedGraphicalTakeoffComponent, CompareDrawingsComponent],
+  exports: [
+    DetachedGraphicalTakeoffComponent, 
+    CompareDrawingsComponent,
+    CanvasLayoutComponent,
+    DrawingsListPanelComponent,
+    CanvasComponent,
+    CanvasNavigationToolbarComponent,
+    HoverPanelComponent,
+    RenameDrawingMenuComponent,
+    RenameDrawingComponent,
+    AddImageComponent,
+    MainGraphicalTakeoffToolbarComponent,
+  ],
   providers: [
     DetachedGraphicalTakeoffStore,
     {
