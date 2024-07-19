@@ -212,8 +212,8 @@ namespace liveCount_e2e.Helper
     public void PointTextAssertHelper(CommonAnnotationData commonAnnotationData)
     {
       Assert.Equal(commonAnnotationData.pointText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointTextField());
-      //Assert.Equal(commonAnnotationData.pointTextColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointTextColorValue());
-      //Assert.Equal(commonAnnotationData.pointTextBackgroundColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointBackgroundColorValue());
+      Assert.Equal(commonAnnotationData.pointTextColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointTextColorValue());
+      Assert.Equal(commonAnnotationData.pointTextBackgroundColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointBackgroundColorValue());
     }
 
     public void PolygonAssertHelper(PolygonData polygonData)

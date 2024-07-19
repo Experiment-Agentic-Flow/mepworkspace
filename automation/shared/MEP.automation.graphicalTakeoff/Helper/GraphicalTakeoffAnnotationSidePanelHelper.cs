@@ -42,6 +42,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationDescriptionField();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysAnnotationDescriptionField(description);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
