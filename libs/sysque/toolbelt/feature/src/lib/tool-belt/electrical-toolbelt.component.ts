@@ -18,6 +18,7 @@ import { BooleanObject } from '../models/boolean-object';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
@@ -78,8 +79,29 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.cdr.detectChanges();
         break;
       default:
-        return;
+        case 'sysQueConnectResult':
+       
+          if (event.newValue === '') {
+            return;
+          }
+          const response:SysQueGaugeReturnCodes = JSON.parse(event.newValue);
+          if (response === SysQueGaugeReturnCodes.ResetAll) {
+            console.log('SysQueConnectResult: ', response);
+            const fittings=this.facade.getLocalStorage("existingFittingList");
+           let dockState= this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+            this.facade.updateLocalStorage("isSysQueConnectOn", false);
+dockState.fittingList=fittings;
+            this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,dockState)
+          }
+          if (response === SysQueGaugeReturnCodes.Reset) {
+            console.log('SysQueConnectResultreset: ', response);
+           this.facade.updateLocalStorage("isSysQueConnectOn", false);
+          }
+          break;
+        
+     
     }
+    return;
   }
 
   private initializeProcessOnlyStatus() {

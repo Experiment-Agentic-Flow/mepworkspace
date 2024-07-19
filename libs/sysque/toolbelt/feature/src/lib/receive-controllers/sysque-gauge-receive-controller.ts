@@ -3,13 +3,13 @@
  */
 
 import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 export class SysQueGaugeReceiveController {
   constructor(private localStorageService: LocalStorageService) {}
 
-  public SendSysQueConnectFittings(response: any): void {
-    this.localStorageService.updateDispatchLocalStorage("sysQueConnectFittings", {response});
+  public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage("sysQueConnectResult", {response});
   }
 
   

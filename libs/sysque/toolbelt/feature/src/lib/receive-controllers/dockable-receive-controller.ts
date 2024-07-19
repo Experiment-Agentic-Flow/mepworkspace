@@ -10,6 +10,7 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
@@ -98,5 +99,9 @@ export class DockableReceiveController {
 
   public ProcessingCableTrays(numberOfCableTrays: number): void {
     this.processingService.setProcessingCableTrays(numberOfCableTrays);
+  }
+
+  public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage("sysQueConnectResult", response);
   }
 }
