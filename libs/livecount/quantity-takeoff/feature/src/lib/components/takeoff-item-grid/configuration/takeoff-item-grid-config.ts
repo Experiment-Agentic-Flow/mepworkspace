@@ -23,7 +23,7 @@ import { Subject } from 'rxjs';
 import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { QuantitiesAnnotationTypeMapping } from '../../../assets/default-data/quantities-annotation-type-mapping';
+import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-annotation-type-mapping';
 import { UnitDefinitions, UnitTypes } from '../../../assets/default-data/unit-definitions';
 
 @Injectable({ providedIn: 'root' })
@@ -53,7 +53,7 @@ export class TakeoffItemGridConfig {
     private quantityTakeoffService: QuantityTakeoffService,
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
     private estimatesApi: EstimatesApi,
-    private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
   ) {
     this.estimatesApi.selectedEstimate$
       .pipe(
@@ -131,14 +131,14 @@ export class TakeoffItemGridConfig {
   }
 
   getUnitTypeForColumn(column: string): UnitTypes {
-    if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[column])) {
+    if (this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[column])) {
       return UnitTypes.Length;
     } else if (
-      this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(QuantityNames[column]) ||
-      this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[column])
+      this.quantitiesUnitTypeMapping.areaTypeQuantities.includes(QuantityNames[column]) ||
+      this.quantitiesUnitTypeMapping.perimeterTypesQuantities.includes(QuantityNames[column])
     ) {
       return UnitTypes.Area;
-    } else if (this.quantitiesAnnotationTypeMapping.volumeTypeQuantities.includes(QuantityNames[column])) {
+    } else if (this.quantitiesUnitTypeMapping.volumeTypeQuantities.includes(QuantityNames[column])) {
       return UnitTypes.Volume;
     } else {
       return undefined;
