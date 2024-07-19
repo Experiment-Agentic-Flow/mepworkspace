@@ -3,6 +3,5 @@
     "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
     "sourceRoot": "libs/shared/feature-flags/api/src",
     "prefix": "mep",
-    "tags": ["scope:shared", "type:api"],
-    "projectType": "library"
+    "tags": ["scope:shared", "type:api"]
   }
