@@ -18,6 +18,10 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   ) {
     this.receiveMessageHandler.registerController(new SysQueGaugeReceiveController(this.localStorageService));
   }
+  
+  updateLocalStorage(key: string, value: any) {
+    this.localStorageService.updateStorage(key, value);
+  }
   async applyGaugeValue(): Promise<Item[]> {
     return await this.gaugeService.applyGaugeValue();
   }

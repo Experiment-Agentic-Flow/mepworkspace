@@ -12,6 +12,7 @@ export interface ISysQueGaugeFacade {
   getSystemState(): SysqueElectricalState;
   updateSystemState(state : SysqueElectricalState): void 
   applyGaugeValue():Promise<Item[]>;
+  updateLocalStorage(key: string, value: any): void;
 }
 
 export const SYSQUE_GAUGE_FACADE_TOKEN = new InjectionToken<ISysQueGaugeFacade>(

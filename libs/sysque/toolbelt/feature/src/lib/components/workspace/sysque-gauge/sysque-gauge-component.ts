@@ -10,6 +10,7 @@ import {
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { SysQueGaugeReturnCodes } from '../../../models/sysque-gauge-return-codes';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -80,29 +81,33 @@ export class SysqueGaugeComponent implements OnInit {
       this.rotationValue = 360;
     }
     this.sysqueGaugeFacade.rotateSysQueConnect(this.rotationValue.toString());
-    //this.fittingList$ = this.facade.notifyGetFittingsListAction(this.state.selectedSystem, e.value); like managemode destpanel
   }
 
-  public async ApplyGaugeValue()
-  {
-  var result= await this.sysqueGaugeFacade.applyGaugeValue() as Item[];
-  this.state=this.sysqueGaugeFacade.getSystemState();
-      this.state.fittingList = result;
-      this.sysqueGaugeFacade.updateSystemState(this.state);
+  public async ApplyGaugeValue() {
+    var result = (await this.sysqueGaugeFacade.applyGaugeValue()) as Item[];
+    this.state = this.previousState = this.sysqueGaugeFacade.getSystemState();
+    this.sysqueGaugeFacade.updateLocalStorage("existingFittingList", this.state.fittingList);
+    this.state.fittingList = result;
+    this.sysqueGaugeFacade.updateSystemState(this.state);
   }
 
   public storageEventListener(event: StorageEvent): void {
     debugger;
-    if (event.key === "sysQueConnectFittings") {
+    if (event.key === 'sysQueConnectResult') {
       if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue);
-      this.state=this.sysqueGaugeFacade.getSystemState();
-      this.state.fittingList = response;
-      this.sysqueGaugeFacade.updateSystemState(this.state);
-      
-      
+      if (response === SysQueGaugeReturnCodes.ResetAll) {
+        console.log('SysQueConnectResult: ', response);
+        this.state.fittingList = this.previousState.fittingList;
+        this.sysqueGaugeFacade.updateSystemState(this.state);
+        this.sysqueGaugeFacade.updateLocalStorage("isSysQueConnectOn", false);
+      }
+      if (response === SysQueGaugeReturnCodes.Reset) {
+        console.log('SysQueConnectResultreset: ', response);
+       this.sysqueGaugeFacade.updateLocalStorage("isSysQueConnectOn", false);
+      }
     }
   }
 }
