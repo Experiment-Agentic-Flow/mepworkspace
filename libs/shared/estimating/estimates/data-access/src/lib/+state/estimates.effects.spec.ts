@@ -89,7 +89,7 @@ describe('EstimatesEffects', () => {
       ],
     });
 
-    jest.spyOn(console, 'error');
+    jest.spyOn(console, 'log');
   });
 
   afterEach(() => {
@@ -329,7 +329,7 @@ describe('EstimatesEffects', () => {
       expect(effects.loadAllEstimatesInfo$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
-        expect(console.error).toHaveBeenCalledTimes(2);
+        expect(console.log).toHaveBeenCalledTimes(2);
       });
     });
   });
@@ -368,7 +368,7 @@ describe('EstimatesEffects', () => {
       expect(effects.selectEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
-        expect(console.error).toHaveBeenCalledTimes(3);
+        expect(console.log).toHaveBeenCalledTimes(3);
       });
     });
   });
@@ -423,7 +423,7 @@ describe('EstimatesEffects', () => {
       expect(effects.createEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
-        expect(console.error).toHaveBeenCalledTimes(1);
+        expect(console.log).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -640,7 +640,7 @@ describe('EstimatesEffects', () => {
       expect(effects.editEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
-        expect(console.error).toHaveBeenCalledTimes(1);
+        expect(console.log).toHaveBeenCalledTimes(1);
       });
     });
 
@@ -742,7 +742,7 @@ describe('EstimatesEffects', () => {
       expect(effects.selectNextEstimate$).toBeObservable(expectedObservable);
 
       expect(expectedObservable).toSatisfyOnFlush(() => {
-        expect(console.error).toHaveBeenCalledTimes(1);
+        expect(console.log).toHaveBeenCalledTimes(1);
       })
     });
   });

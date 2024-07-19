@@ -10,13 +10,14 @@
     "workBreakdownQuantity": "Work Breakdown and Quantity",
     "workBreakdown": "Work Breakdown",
     "placeholder": "Select Work Breakdown",
-    "infoText":"Select your work breakdown and specify the occurrences of the typical per breakdown tag.",
+    "infoText": "Select your work breakdown and specify the occurrences of the typical per breakdown tag.",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area"
-     }
+    },
+    "createTypicalSucces": "Typical successfully saved"
   },
   "typicalItems": {
     "items": "Items"

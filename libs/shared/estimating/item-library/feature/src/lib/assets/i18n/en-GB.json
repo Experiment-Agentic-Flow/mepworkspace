@@ -32,7 +32,9 @@
       "caption": "Price",
       "maxRangeError": "Price must be between 0.00 and 99999.00"
     },
-    "laborHours": "Labour",
+    "laborHours": "Labour 1",
+    "labor2Hours": "Labour 2",
+    "labor3Hours": "Labour 3",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
       "count": "Count Based",

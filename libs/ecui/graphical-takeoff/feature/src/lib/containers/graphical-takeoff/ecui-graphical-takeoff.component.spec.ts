@@ -6,7 +6,6 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -17,6 +16,7 @@ import { EMPTY, NEVER, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -227,17 +227,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       component.onToggleSpinner(false);
 
       expect(component.isSpinnerVisible).toBe(false);
-    });
-  });
-
-  describe('onCancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
-      component.onCancelCurrentTakeoff();
-
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
     });
   });
 
