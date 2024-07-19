@@ -29,7 +29,6 @@ import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
-  MepFeatureApi,
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
@@ -171,7 +170,6 @@ bootstrapApplication(AppComponent, {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },

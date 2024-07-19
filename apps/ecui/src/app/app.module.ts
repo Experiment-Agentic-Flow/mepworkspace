@@ -71,7 +71,6 @@ import {
   StateService as SharedLoginOrchestrationStateServiceInterface,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import {
-  MepFeatureApi,
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
@@ -205,7 +204,6 @@ const env = browserWindow['__environment'] || {};
 @NgModule({
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.

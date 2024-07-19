@@ -35,7 +35,6 @@ import {
   StateService as SharedContentDistributorManagementStateServiceInterface,
 } from '@hcworkspace/shared/content/distributor/management/feature';
 import {
-  MepFeatureApi,
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
@@ -141,7 +140,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     provideTranslocoLocale(),
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     {

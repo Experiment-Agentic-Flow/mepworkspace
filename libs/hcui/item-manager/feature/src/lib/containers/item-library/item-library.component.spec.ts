@@ -12,18 +12,19 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { ItemLibraryComponent } from './item-library.component';
 import { Router, ActivatedRoute } from '@angular/router';
-import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { NoItemsComponent } from '../../components/no-items/no-items.component';
-import { Directive, Input } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 describe('ItemLibraryComponent', () => {
   let mockFolderInfo: ItemManagerObject;
   let itemManagerFacade: ItemManagerFacade;
+  let applicationSettingsApi: ApplicationSettingsApi;
 
   const router: Router = <any>{
     navigate() {},
@@ -104,9 +105,11 @@ describe('ItemLibraryComponent', () => {
         ],
       };
 
-      const regionServiceStub = <any>{
-        region$: of(),
-      };
+      applicationSettingsApi = MockService(ApplicationSettingsApi, {
+        get region() {
+          return signal('US' as const);
+        },
+      });
 
       const activatedRouteMock = <any>{
         paramMap: of({
@@ -176,7 +179,7 @@ describe('ItemLibraryComponent', () => {
           { provide: TranslocoService, useFactory: () => translocoServiceStub },
           { provide: Router, useFactory: () => router },
           { provide: ActivatedRoute, useValue: activatedRouteMock },
-          { provide: MepFeatureApi, useFactory: () => regionServiceStub },
+          { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
         ],
       }).compileComponents();
 
@@ -309,17 +312,14 @@ describe('ItemLibraryComponent', () => {
       expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('', Origin.ItemManager, 'UK');
     });
 
-    it('should set the region from the regionService', () => {
-      const regionService = TestBed.inject(MepFeatureApi);
-      regionService.region$ = of('TestRegion');
-
+    it('should set the region from the application settings api', () => {     
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.region = '';
       component.ngOnInit();
 
       fixture.detectChanges();
-      expect(component.region).toEqual('TestRegion');
+      expect(component.region).toEqual('US');
     });
   });
 
