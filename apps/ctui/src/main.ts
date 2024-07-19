@@ -13,7 +13,6 @@ import { provideTransloco } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
-import { FeatureFlagsApiService } from './app/module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './app/module-services/feature-flags-auth.service';
 import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';

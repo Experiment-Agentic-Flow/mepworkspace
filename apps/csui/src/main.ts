@@ -77,7 +77,6 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { FeatureFlagsAuthService } from './app/module-services/feature-flags-auth.service';
-import { FeatureFlagsApiService } from './app/module-services/feature-flags-api.service';
 import {
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
