@@ -15,5 +15,5 @@
     "enableResourceInlining": true
   },
   "exclude": ["src/test.ts", "**/*.spec.ts"],
-  "include": ["**/*.ts"]
+  "include": ["**/*.ts", "../api/src/feature-flags-auth-api.ts"]
 }

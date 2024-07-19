@@ -28,7 +28,6 @@ import { FeatureFlagsApiService } from './module-services/feature-flags-api.serv
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import {
-  MepFeatureApi,
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
@@ -97,7 +96,6 @@ import { AppEndpointModule } from './app-endpoint.module';
       provide: ProjectFeatureStateServiceInterface,
       useExisting: ProcurementProjectsStateService,
     },
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     {
       provide: ProjectsConfig,

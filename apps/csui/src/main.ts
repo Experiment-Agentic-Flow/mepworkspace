@@ -79,7 +79,6 @@ import {
 import { FeatureFlagsAuthService } from './app/module-services/feature-flags-auth.service';
 import { FeatureFlagsApiService } from './app/module-services/feature-flags-api.service';
 import {
-  MepFeatureApi,
   MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
@@ -183,7 +182,6 @@ bootstrapApplication(AppComponent, {
     },
     { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
     { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     {
       provide: NAVIGATION_STATE_SERVICE,
