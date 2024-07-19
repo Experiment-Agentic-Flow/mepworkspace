@@ -7,11 +7,8 @@ import {
   setActiveStyle,
 } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { updateAnnotationScaleSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  DeleteDrawingSuccess,
-  DeleteDrawingsSuccess,
-  DrawingsActionTypes,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { deleteDrawingSuccess, deleteDrawingsSuccess } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import {
@@ -139,7 +136,7 @@ export class NotificationEffects {
 
   sendDrawingDeleted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawingSuccess>(DrawingsActionTypes.DeleteDrawingSuccess),
+      ofType(deleteDrawingSuccess),
       mergeMap(({ drawingId }) => {
         return of(
           NotificationsActions.sendMessage({
@@ -153,7 +150,7 @@ export class NotificationEffects {
 
   sendDrawingsDeleted$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<DeleteDrawingsSuccess>(DrawingsActionTypes.DeleteDrawingsSuccess),
+      ofType(deleteDrawingsSuccess),
       switchMap(({ drawingIds }) => {
         const actions = [];
         drawingIds.forEach((drawingId) => {
@@ -166,6 +163,24 @@ export class NotificationEffects {
         });
 
         return actions;
+      })
+    )
+  );
+
+  sendDrawingDeletedForInactiveVersion$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DrawingsEvents.drawingVersionCreated),
+      mergeMap(({ inactiveVersionId }) => {
+        return of(
+          NotificationsActions.sendMessage({
+            action: NOTIFICATION_COMMANDS.setDrawingDeleted,
+            actionParams: {
+              drawingId: inactiveVersionId,
+              deleted: true,
+              message: 'Drawing became an inactive version after drawing compare.',
+            },
+          })
+        );
       })
     )
   );
