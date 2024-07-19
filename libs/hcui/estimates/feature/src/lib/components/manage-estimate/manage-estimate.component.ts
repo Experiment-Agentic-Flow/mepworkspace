@@ -568,21 +568,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    let customerForestId: string = undefined;
-    if (this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      customerForestId = this.customerForest;
-    }
-
-    var estimateId= Guid.create().toString();
+    var transactionId = Guid.create().toString();
 
     this.estimateFacade.startCreateEstimateJob({
-      estimateId: estimateId,
-      estimateViewModel: this.estimateViewModel,
+      transactionId: transactionId,
+      estimateViewModel: { ...this.estimateViewModel },
       generateNewProject: generateNewProject,
-      userId: this.userId,
       projectInfo: projectInfo,
       templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-      customerForestId: customerForestId
+      customerForestId: this.customerForest,
     });
 
     this.storeSelectedIndustry();

@@ -64,7 +64,7 @@ export class EstimateDataService {
   }
 
   createEstimateJob(
-    estimateId: string,
+    transactionId : string,
     estimate: Estimate,
     isNewProject: boolean,
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
@@ -72,7 +72,7 @@ export class EstimateDataService {
     customerForestId?: string
   ): Observable<any> {
     const request = {
-      estimateId: estimateId,
+      transactionId : transactionId ,
       isNewProject: isNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: templateEstimateId,
