@@ -87,7 +87,7 @@ libs/hcui/takeoff/hvac/                             @@Phoenix
 libs/hcui/takeoff/library/                          @@Willow
 libs/hcui/takeoff/orchestrator/                     @@Quantum
 libs/hcui/takeoff/split-window/                     @@Beethoven
-
+libs/hcui/shared/reports                            @@Beethoven
 libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
 libs/hcui/typicals/	                                @@Quantum
 libs/hcui/wbs/	                                    @@Quantum

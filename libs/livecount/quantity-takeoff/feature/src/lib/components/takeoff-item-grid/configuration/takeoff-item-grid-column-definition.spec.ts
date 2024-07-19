@@ -4,13 +4,14 @@ import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-defi
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
+import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
 
 describe('TakeoffItemGridColumnDefinition', () => {
   let stateService: StateService;
 
   beforeEach(() => {
     stateService = MockService(StateService, {
-      getAllDocumentNames: () => {},
+      getAllDocumentNames: () => { },
     });
 
     TestBed.configureTestingModule({
@@ -19,7 +20,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -118,6 +119,19 @@ describe('TakeoffItemGridColumnDefinition', () => {
     });
   });
 
+  it('should append unitSuffix to the translated caption and return correct column definition', () => {
+    const field = 'bottomSurfaceArea';
+    const caption = 'bottomSurfaceArea';
+    const unitSuffix = ' (m²)';
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'Bottom Surface Area';
+    };
+    const columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    const result = columnDefinition.getDefaultColumnDefinitions(field, caption, unitSuffix);
+    expect(result.caption).toEqual('Bottom Surface Area (m²)');
+  });
+
   describe('grid columns', () => {
     let columnDefinition: TakeoffItemGridColumnDefinition;
 
@@ -136,7 +150,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should display the document name column', () => {
       expect(columnDefinition.documentName.visible).toBeTruthy();
     });
-    
+
     it('should return the document name filter expression with multiple file id', () => {
       stateService.getAllDocumentNames = () => {
         return [
@@ -147,5 +161,19 @@ describe('TakeoffItemGridColumnDefinition', () => {
       const result = columnDefinition.documentNameFilterExpression('Document 1');
       expect(result).toEqual([['jobModelId', '=', '1-1'], 'or', ['jobModelId', '=', '1-2']]);
     });
+  });
+
+  it('should return the column configurations for the specified Property column name', () => {
+    const columnName = 'Family Name, other';
+    const definitions = TestBed.inject(TakeoffItemGridColumnDefinition);
+    const columnConfigurations = definitions.getPropertiesColumnConfigurations(columnName);
+
+    expect(columnConfigurations.dataField).toEqual(columnName);
+    expect(columnConfigurations.name).toEqual(columnName);
+    expect(columnConfigurations.dataType).toEqual('string');
+    expect(columnConfigurations.caption).toEqual('Family Name');
+    expect(columnConfigurations.allowEditing).toBeFalsy();
+    expect(columnConfigurations.customCellTemplate.templateName).toEqual('customCellTemplate');
+    expect(columnConfigurations.customCellTemplate.component).toEqual(CustomCellTemplateComponent);
   });
 });

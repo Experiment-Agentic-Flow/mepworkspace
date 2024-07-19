@@ -1,0 +1,12 @@
+:host {
+  .page-title {
+    line-height: 38px;
+    margin-bottom: 16px;
+  }
+
+  mep-project-item {
+    + mep-project-item {
+      margin-top: 8px;
+    }
+  }
+}
