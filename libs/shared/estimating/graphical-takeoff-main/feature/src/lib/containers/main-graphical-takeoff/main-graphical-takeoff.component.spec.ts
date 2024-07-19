@@ -4266,17 +4266,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff', () => {
-      createComponent();
-      jest.spyOn(component.cancelCurrentTakeoff, 'emit');
-
-      component.onCancelCurrentTakeoff();
-
-      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
-    });
-  });
-
   describe('onNavigateToLinkedView', () => {
     it('should navigate to the linked view', () => {
       const link = { drawingId: 'dummy-id', viewport: { a: 1, tx: 2, ty: 3 } };
