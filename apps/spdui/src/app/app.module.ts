@@ -24,10 +24,8 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import {
-  MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
@@ -95,7 +93,6 @@ import { AppEndpointModule } from './app-endpoint.module';
       provide: ProjectFeatureStateServiceInterface,
       useExisting: ProcurementProjectsStateService,
     },
-    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,

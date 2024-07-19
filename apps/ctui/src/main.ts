@@ -13,7 +13,6 @@ import { provideTransloco } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
-import { FeatureFlagsAuthService } from './app/module-services/feature-flags-auth.service';
 import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';
@@ -28,7 +27,6 @@ import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
-  MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -169,7 +167,6 @@ bootstrapApplication(AppComponent, {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
