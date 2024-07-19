@@ -1,13 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ColumnOptionsRowComponent } from './column-options-row.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 import { DxListModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { ColumnOptionsRowComponent } from './column-options-row.component';
 
 describe('ColumnOptionsRowComponent', () => {
   let component: ColumnOptionsRowComponent;
   let fixture: ComponentFixture<ColumnOptionsRowComponent>;
-  type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -20,7 +19,7 @@ describe('ColumnOptionsRowComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxListModule,
+        MockModule(DxListModule),
       ],
     }).compileComponents();
 
@@ -63,7 +62,13 @@ describe('ColumnOptionsRowComponent', () => {
   });
 
   it('should reorder the list on reorder', () => {
-    let reorderEvent = { itemData: 'item2', fromData: ['item1', 'item2', 'item3'], fromIndex: 1, toData: ['item4', 'item5'], toIndex: 1 };
+    let reorderEvent = {
+      itemData: 'item2',
+      fromData: ['item1', 'item2', 'item3'],
+      fromIndex: 1,
+      toData: ['item4', 'item5'],
+      toIndex: 1,
+    };
     component.id = 'visibleColumnSection';
     let reorderedColumnsSpy = spyOn(component.reorderedColumns, 'emit');
     component.onReorder(reorderEvent as any);
@@ -74,7 +79,13 @@ describe('ColumnOptionsRowComponent', () => {
     });
 
     component.fixedVisibleColumnsList = [{ id: 'item1', text: 'Item1' }];
-    reorderEvent = { itemData: 'item1', fromData: ['item1', 'item2', 'item3'], fromIndex: 0, toData: ['item4', 'item5'], toIndex: 1 };
+    reorderEvent = {
+      itemData: 'item1',
+      fromData: ['item1', 'item2', 'item3'],
+      fromIndex: 0,
+      toData: ['item4', 'item5'],
+      toIndex: 1,
+    };
     component.onReorder(reorderEvent as any);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item1', 'item5']);

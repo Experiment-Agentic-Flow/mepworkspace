@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
@@ -5,6 +9,8 @@ import {
   ApplyIdClickSuccess,
   ChangeDialogDimensions,
   ChangeDialogDimensionsSuccess,
+  ClosePopupAction,
+  ClosePopupActionSuccess,
   ValidateSelection,
   ValidateSelectionSuccess,
 } from './apply-id-actions';
@@ -46,4 +52,15 @@ export class ApplyIdEffects {
       })
     );
   });
+
+  closePopupAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(ClosePopupAction),
+      concatMap(() => {
+        this.backendService.sendClosePopupAction();
+        return of(ClosePopupActionSuccess({ response: 'OK' }));
+      })
+    );
+  });
+
 }
