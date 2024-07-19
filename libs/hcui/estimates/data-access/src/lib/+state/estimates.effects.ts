@@ -17,13 +17,15 @@ import {
   stopSignalRHub,
   signalrConnected,
   signalrError,
+  signalrReconnected,
+  signalrReconnecting,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { Store } from '@ngrx/store';
+
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -48,7 +50,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected aptrinsicService: AptrinsicService,
     protected actionsHub$: Actions<HubAction>,
     protected projectsApi: ProjectsApi,
-    private store: Store,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
   ) {
     super(
@@ -65,10 +66,10 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   createEstimateHub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.startCreateEstimateJob),
-      withLatestFrom(this.estimatesFacade.estimateToCreate$),
-      map(([_, estimateToCreate]) => {
+      withLatestFrom(this.mepAuthenticateFacade.userId$, this.estimatesFacade.estimateToCreate$),
+      map(([_, userId, estimateToCreate]) => {
         const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${estimateToCreate.userId}&estimateId=${estimateToCreate.estimateId}`,
+          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
           hubName: this.copyJobSagaHub.hubName,
           automaticReconnect: true,
         };
@@ -103,17 +104,15 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  // signalrReconneting
-
   createEstimateJob$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(signalrConnected), // signalrReconnected
+      ofType(signalrConnected),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       withLatestFrom(this.estimatesFacade.estimateToCreate$),
       switchMap(([_, estimateToCreate]) =>
         this.estimateDataService
           .createEstimateJob(
-            estimateToCreate.estimateId,
+            estimateToCreate.transactionId ,
             estimateToCreate.estimateViewModel,
             estimateToCreate.generateNewProject,
             estimateToCreate.projectInfo,
@@ -142,31 +141,18 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   createEstimateJobSuccess$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJobSuccess),
+      ofType(HcuiEstimateActions.createEstimateJobSuccess, HcuiEstimateActions.createEstimateJobFailed),
       withLatestFrom(this.mepAuthenticateFacade.userId$, this.estimatesFacade.estimateToCreate$),
       map(([action, userId, estimateToCreate]) => {
         const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${userId}&estimateId=${estimateToCreate.estimateId}`,
+          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
           hubName: this.copyJobSagaHub.hubName,
           automaticReconnect: true,
         };
 
-        return of(ngrxSignalr.stopSignalRHub(hub), HcuiEstimateActions.clearEstimateToCreate());
-      })
-    )
-  );
-
-  createEstimateJobFailed$ = createEffect(() =>
-    this.actionsHub$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJobFailed),
-      withLatestFrom(this.mepAuthenticateFacade.userId$, this.estimatesFacade.estimateToCreate$),
-      tap(() => this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'))),
-      map(([action, userId, estimateToCreate]) => {
-        const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${userId}&estimateId=${estimateToCreate.estimateId}`,
-          hubName: this.copyJobSagaHub.hubName,
-          automaticReconnect: true,
-        };
+        if(action.type === HcuiEstimateActions.createEstimateJobFailed.type) {
+          this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
+        }
 
         return ngrxSignalr.stopSignalRHub(hub);
       }),
@@ -176,6 +162,17 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ])
     )
   );
+
+  hubError$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrError),
+      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
+      tap((status) => {
+        console.log(status.error);
+      })
+    )
+  );
+
 
   deleteAllEstimatesForProject$ = createEffect(() =>
     this.actions$.pipe(
