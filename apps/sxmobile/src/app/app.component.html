@@ -1,6 +1,6 @@
-<div class="h-100">
+<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && !isProjectsRoute()}">
   <dx-select-box
-    *ngIf="projectsDropdownVisible"
+    *ngIf="!isProjectsRoute()"
     id="projectsDropdown"
     displayExpr="projectName"
     valueExpr="id"
