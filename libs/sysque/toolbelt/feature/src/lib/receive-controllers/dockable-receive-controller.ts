@@ -49,6 +49,10 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
+  public KickHandAndMachineBendFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
   public ShowNonStandardResult(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SHOW_NON_STANDARD_RESPONSE, response);
   }
@@ -101,7 +105,27 @@ export class DockableReceiveController {
     this.processingService.setProcessingCableTrays(numberOfCableTrays);
   }
 
-  public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
-    this.localStorageService.updateDispatchLocalStorage("sysQueConnectResult", response);
+  public ProcessingConduitFittings(numberOfFittings: number): void {
+    this.processingService.setProcessingConduitFittings(numberOfFittings);
+  }
+
+  public ProcessingConduits(numberOfCableTrays: number): void {
+    this.processingService.setProcessingConduits(numberOfCableTrays);
+  }
+
+  public ProcessingFieldFabConduits(numberOfCableTrays: number): void {
+    this.processingService.setProcessingFieldFabConduits(numberOfCableTrays);
+  }
+
+  public ProcessingExtendTrimError(): void {
+    this.processingService.setProcessingExtendTrimError(true);
+  }
+
+  public ProcessingConduitRunsBendAngleError(): void {
+    this.processingService.setProcessingConduitRunsBendAngleError(true);
+  }
+
+  public ProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
+    this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
   }
 }

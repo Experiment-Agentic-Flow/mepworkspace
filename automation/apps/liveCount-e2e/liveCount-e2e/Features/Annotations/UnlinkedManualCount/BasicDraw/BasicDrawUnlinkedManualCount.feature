@@ -41,5 +41,19 @@ Scenario: Link and Unlink a manual count annotation
   Given the estimator for LcSelenium has logged in
   When the estimator links a five point manual count annotation group
   Then the estimator unlinks a five point manual count annotation group
+
+@basicDrawUnlinkedManualCount @defaultLayerStyle @polarMode
+Scenario: Draw a 5 point unlinked manual count annotation using polar mode
+  Given the estimator for LcSelenium has logged in
+  When the estimator enables polar mode and draws a five point unlinked manual count annotation
+  Then the estimator moves a point and verifies its placement
+  And the estimator deletes a point and verifies the updated total count
   
+@basicDrawUnlinkedManualCount @defaultLayerStyle @multiPage
+Scenario: Draw an unlinked multi page manual count 
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws an unlinked multi page manual count annotation
+  And the estimator deletes a continuation point
+  Then the estimator updates the layer
+
 

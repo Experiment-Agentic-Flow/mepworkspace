@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { of } from 'rxjs';
 import { Router } from '@angular/router';
-import { SubJobSelectorComponent } from './sub-job-selector.component';
-import { DevExtremeModule } from 'devextreme-angular';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DevExtremeModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { of } from 'rxjs';
+import { SubJobSelectorComponent } from './sub-job-selector.component';
 
 describe('SubJobSelectorComponent', () => {
   let component: SubJobSelectorComponent;
@@ -24,15 +25,16 @@ describe('SubJobSelectorComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DevExtremeModule, 
+      imports: [
+        MockModule(DevExtremeModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        NgSelectModule
+        NgSelectModule,
       ],
       declarations: [SubJobSelectorComponent],
       providers: [

@@ -87,9 +87,8 @@ libs/hcui/takeoff/hvac/                             @@Phoenix
 libs/hcui/takeoff/library/                          @@Willow
 libs/hcui/takeoff/orchestrator/                     @@Quantum
 libs/hcui/takeoff/split-window/                     @@Beethoven
-
+libs/hcui/shared/reports                            @@Beethoven
 libs/hcui/shared/                                   @@Quantum @@Willow @@Beethoven @@Phoenix
-libs/hcui/split-primary-drawing/                    @@Beethoven
 libs/hcui/typicals/	                                @@Quantum
 libs/hcui/wbs/	                                    @@Quantum
 
@@ -118,6 +117,7 @@ libs/shared/estimating/drawing-compare/	            @@Phoenix
 libs/shared/estimating/drawings/                    @@PinkPanther
 libs/shared/estimating/estimates/                   @@Beethoven @@Quantum @@PinkPanther
 libs/shared/estimating/graphical-takeoff/	        @@PinkPanther @@Phoenix
+libs/shared/estimating/graphical-takeoff-main/	  @@PinkPanther
 libs/shared/estimating/symbol-points/               @@PinkPanther
 
 libs/shared/feature-flags/                          @@Beethoven
