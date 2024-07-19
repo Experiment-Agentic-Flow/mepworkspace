@@ -830,6 +830,7 @@ export class GlobalConstants {
   ' Please either try again with a different user name, modify the collaboration settings, or contact your admin.';
   public static ProcessingNoActiveDocumentTitle = 'No active document';
   public static ProcessingNoActiveDocumentBody = 'There\'s no active document in Revit';
+  public static ProcessingElements = 'element(s) processed.';
   public static ProcessingCableTrayFittings = 'cable tray fitting(s)';
   public static ProcessingCableTrays = 'cable tray(s)';
   public static ProcessingConduitFittings = 'conduit fitting(s)';
@@ -879,6 +880,8 @@ export class GlobalConstants {
   public static FittingsOrStraightsSelectionRequiredTitle = 'Apply System Data';
   public static FittingsOrStraightsSelectionRequiredBody = 'Please select Fittings/Straights to proceed.';
 
+  public static UpdatingNominalSizeStatusTitle = 'Apply Nominal Size';
+  public static UpdatingNominalSizeStatusBody = 'Updating Nominal Sizes...'
   //#endregion
 }
 

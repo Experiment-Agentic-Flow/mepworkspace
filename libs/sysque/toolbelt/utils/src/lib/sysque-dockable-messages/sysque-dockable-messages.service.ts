@@ -20,7 +20,9 @@ export class DockableMessagesService {
   private conduitSelectionNominalSizeSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private systemSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private fittingsOrStraightsSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private CodeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false,[0,0]]);
+  private codeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false,[0,0]]);
+  private processingApplSystemDataSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private updatingNominalSizeStatusSubject: BehaviorSubject<number[]> = new BehaviorSubject<number[]>([0, 0]);
 
   public selectionMismatchCodeChecking$: Observable<boolean> = this.selectionMismatchCodeCheckingSubject.asObservable();
   public invalidSelection$: Observable<boolean> = this.invalidSelectionSubject.asObservable();
@@ -32,7 +34,9 @@ export class DockableMessagesService {
   public conduitSelectionNominalSize$: Observable<boolean> = this.conduitSelectionNominalSizeSubject.asObservable();
   public systemSelectionRequired$: Observable<boolean> = this.systemSelectionRequiredSubject.asObservable();
   public fittingsOrStraightsSelectionRequired$: Observable<boolean> = this.fittingsOrStraightsSelectionRequiredSubject.asObservable();
-  public CodeCheckingExceedingMaximumAngleSubject$: Observable<[boolean, number[]]> = this.CodeCheckingExceedingMaximumAngleSubject.asObservable();
+  public codeCheckingExceedingMaximumAngleSubject$: Observable<[boolean, number[]]> = this.codeCheckingExceedingMaximumAngleSubject.asObservable();
+  public processingApplSystemDataSubject$: Observable<number> = this.processingApplSystemDataSubject.asObservable();
+  public updatingNominalSizeStatusSubject$: Observable<number[]> = this.updatingNominalSizeStatusSubject.asObservable();
 
   public setSelectionMismatchCodeChecking(value: boolean): void {
     this.selectionMismatchCodeCheckingSubject.next(value);    
@@ -115,10 +119,27 @@ export class DockableMessagesService {
   }
 
   public setCodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
-    this.CodeCheckingExceedingMaximumAngleSubject.next([isExceeded,[ maxAngle, bendAngle]]);    
+    this.codeCheckingExceedingMaximumAngleSubject.next([isExceeded,[ maxAngle, bendAngle]]);    
   }
 
   public getCodeCheckingExceedingMaximumAngle(): [boolean, number[]] {
-    return this.CodeCheckingExceedingMaximumAngleSubject.getValue();
+    return this.codeCheckingExceedingMaximumAngleSubject.getValue();
   }
+
+  public setProcessingApplySystemData(value: number): void {
+    this.processingApplSystemDataSubject.next(value);    
+  }
+
+  public getProcessingApplySystemData(): number {
+    return this.processingApplSystemDataSubject.getValue();
+  }
+
+  public setUpdatingNominalSizeStatus(count: number, totalCount: number): void {
+    this.updatingNominalSizeStatusSubject.next([ count, totalCount]);    
+  }
+
+  public getUpdatingNominalSizeStatus(): number[] {
+    return this.updatingNominalSizeStatusSubject.getValue();
+  }
+  
 }
