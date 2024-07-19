@@ -14,7 +14,7 @@ import { FormlyFieldConfig} from '@ngx-formly/core';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
-import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
+import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 
 @Component({
   selector: 'mep-add-takeoff-item-quantities',

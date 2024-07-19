@@ -23,7 +23,7 @@ import { Subject } from 'rxjs';
 import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-annotation-type-mapping';
+import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-unit-type-mapping';
 import { UnitDefinitions, UnitTypes } from '../../../assets/default-data/unit-definitions';
 
 @Injectable({ providedIn: 'root' })

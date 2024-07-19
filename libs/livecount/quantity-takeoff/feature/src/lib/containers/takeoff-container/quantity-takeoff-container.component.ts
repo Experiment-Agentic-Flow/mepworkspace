@@ -15,7 +15,7 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
+import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
