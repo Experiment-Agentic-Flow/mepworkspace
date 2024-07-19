@@ -7,4 +7,5 @@ import { Observable } from "rxjs";
 export abstract class HcuiEstimatesApi {
 
     estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
+    currencySymbol$: Observable<string>;
 }
