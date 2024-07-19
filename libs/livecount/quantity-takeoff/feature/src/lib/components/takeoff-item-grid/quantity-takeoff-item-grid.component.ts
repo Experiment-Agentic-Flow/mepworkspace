@@ -77,6 +77,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
   selectedEstimateId: string;
   loaderEnabled: boolean;
+  ExpandedRowKeys: string[] = [];
   isRowSelected: boolean;
   elementRowSelected: boolean;
   scrollLeft: number;
@@ -96,7 +97,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
     private toastService: MepToastService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
@@ -366,9 +367,15 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onCellPrepared(e: any) {
-    if (!!e.row && e.row.isExpanded) {
+    if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
       this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
       this.loaderEnabled = true;
+      setTimeout(() => {
+        this.ExpandedRowKeys.push(e.row.key);
+        this.updatedCurrentGridStateInfo();
+      }, 2000);
+    } else if (!!e.row && e.row.isExpanded === false && this.ExpandedRowKeys.includes(e.row.key)) {
+      this.ExpandedRowKeys = this.ExpandedRowKeys.filter((key) => key !== e.row.key);
     }
   }
 
@@ -427,7 +434,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'),
+        tooltipText: this.translocoService.translate(
+          featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
+        ),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
       },
       {
@@ -460,10 +469,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   downloadTakeoffItems() {
-    this.exportDataGrid();
-  }
-
-  exportDataGrid() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
 
@@ -482,18 +487,13 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         worksheet.getCell('A1').font = { italic: true, bold: true };
         worksheet.mergeCells(1, 1, 1, worksheet.columnCount);
         worksheet.views = [{ state: 'frozen', ySplit: 2 }];
-        
-        let fileName =  `${this.translocoService.translate(featureScopeName + '.downloadTakeoffData.label')} ${formatDate(
-              new Date(),
-              'yyyy-MM-dd-HH-mm',
-              'en'
-            )}.xlsx`;
+
+        let fileName = `${this.translocoService.translate(
+          featureScopeName + '.downloadTakeoffData.label'
+        )} ${formatDate(new Date(), 'yyyy-MM-dd-HH-mm', 'en')}.xlsx`;
 
         workbook.xlsx.writeBuffer().then((buffer) => {
-          this.fileSaver.saveAs(
-            new Blob([buffer], { type: 'application/octet-stream' }),
-            fileName
-          );
+          this.fileSaver.saveAs(new Blob([buffer], { type: 'application/octet-stream' }), fileName);
         });
       });
   }

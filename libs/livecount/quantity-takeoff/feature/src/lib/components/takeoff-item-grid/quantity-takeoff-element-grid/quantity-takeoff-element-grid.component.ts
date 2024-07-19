@@ -21,6 +21,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
+  parentGridScrollValue: number;
   private _gridState: any;
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -48,7 +49,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         if (!row[0].parentId) {
           this.elementGrid.dxGrid?.instance?.deselectAll();
         } else if (
-          row[0].parentId !== null && this.selectedRow &&
+          row[0].parentId !== null &&
+          this.selectedRow &&
           this.selectedRow?.parentId !== null &&
           this.selectedRow?.parentId !== row[0].parentId //different takeoff element selected
         ) {
@@ -60,8 +62,10 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngOnChanges(changes: any) {
-    this._gridState = changes.gridState.currentValue;
-    this.setGridState();
+    if (changes.gridState) {
+      this._gridState = changes.gridState.currentValue;
+      this.setGridState();
+    }
   }
 
   ngAfterViewInit(): void {
