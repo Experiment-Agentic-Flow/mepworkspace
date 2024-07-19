@@ -18,5 +18,4 @@ export class AuthenticateApiService implements AuthenticateApi {
   userId$ = this.store.select(mepAuthenticateQuery.getUserId);
   accessToken$ = this.store.select(mepAuthenticateQuery.getAccessToken)
   userName$ = this.store.select(mepAuthenticateQuery.getUserName);
-  sessionAcquired$ = this.store.select(mepAuthenticateQuery.sessionAcquired);
 }
