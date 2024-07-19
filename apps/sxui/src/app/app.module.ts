@@ -88,7 +88,6 @@ import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
-import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
 import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
