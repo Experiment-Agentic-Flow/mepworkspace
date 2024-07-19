@@ -79,7 +79,6 @@ import { DxSelectBoxModule, DxTemplateModule } from "devextreme-angular";
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

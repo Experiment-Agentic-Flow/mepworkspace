@@ -4,11 +4,11 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { StateService } from '@hcworkspace/shared/application/navigation/feature';
 import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
-import { combineLatest, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { BreakpointObserver, BreakpointState } from "@angular/cdk/layout";
-import { NavigationEnd, Router } from "@angular/router";
+import { ActivationEnd, NavigationEnd, Params, Router } from "@angular/router";
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -22,6 +22,7 @@ export class NavigationStateService implements StateService {
   headerText$: Observable<string>;
   tabletView: boolean;
   isProjectsRoute = true;
+  projectId$ = new BehaviorSubject<string>('');
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
@@ -51,6 +52,14 @@ export class NavigationStateService implements StateService {
       .subscribe((result: BreakpointState) => {
       this.tabletView = result.matches;
     });
+    this.router.events
+      .pipe(
+        filter(event => (event instanceof ActivationEnd) && (Object.keys(event.snapshot.params).length > 0)),
+        map((event: ActivationEnd) => event.snapshot.params)
+      )
+      .subscribe((params: Params) => {
+        this.projectId$.next(params.projectId);
+      });
   }
 
   logout() {
