@@ -64,6 +64,27 @@ export class ColumnFactory {
       visible: false,
     }),
     createColumnOptions({
+      dataField: 'itemProps.necaNormal',
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.necaDifficult',
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.necaVeryDifficult',
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
       dataField: 'itemProps.labor3Hours',
       caption: 'labor',
       alignment: 'right',
@@ -88,23 +109,19 @@ export class ColumnFactory {
   }
 
   getColumns(labor: string): Observable<Array<MEPColumnOptions>> {
-    let laborColumn = '';
-    switch (labor) {
-      case LaborUnits.Labor3:
-        laborColumn = 'itemProps.labor3Hours';
-        break;
-      case LaborUnits.Labor2:
-        laborColumn = 'itemProps.labor2Hours';
-        break;
-      case LaborUnits.TrimbleLabor:
-        laborColumn = 'itemProps.laborHours';
-        break;
-    }
+    let laborColumn = this.getLaborColumn(labor);
     
 
     const providerColumns = ColumnFactory.columns.map(column => {
-       if (column.dataField === laborColumn) 
-         return { ...column, visible : true }
+      if (laborColumn !== '') {
+        if (column.dataField === laborColumn) {
+          return { ...column, visible: true };
+        }
+      } else {
+        if (column.dataField === 'itemProps.laborHours') {
+          return { ...column, visible: true, dataField: '' };
+        }
+      }
       return column;
     });
 
@@ -116,5 +133,24 @@ export class ColumnFactory {
     });
 
     return forkJoin(translatedColumns);
+  }
+
+  private getLaborColumn(labor: string): string {
+    switch (labor) {
+      case LaborUnits.Labor3:
+        return 'itemProps.labor3Hours';
+      case LaborUnits.Labor2:
+        return 'itemProps.labor2Hours';
+      case LaborUnits.TrimbleLabor:
+        return 'itemProps.laborHours';
+      case LaborUnits.NECANormal:
+        return 'itemProps.necaNormal';
+      case LaborUnits.NECADifficult:
+        return 'itemProps.necaDifficult';
+      case LaborUnits.NECAVeryDifficult:
+        return `itemProps.necaVeryDifficult`;
+      default:
+        return '';
+    }
   }
 }
