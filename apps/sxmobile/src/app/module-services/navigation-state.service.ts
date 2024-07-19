@@ -8,6 +8,7 @@ import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { BreakpointObserver, BreakpointState } from "@angular/cdk/layout";
+import { NavigationEnd, Router } from "@angular/router";
 
 @Injectable({ providedIn: 'root' })
 export class NavigationStateService implements StateService {
@@ -19,14 +20,16 @@ export class NavigationStateService implements StateService {
   myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
-  private fullLogo: boolean;
+  tabletView: boolean;
+  isProjectsRoute = true;
 
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
     private menuConfigFactory: MenuConfigFactory,
     private navigationFacade: NavigationFacade,
-    private breakpointObserver: BreakpointObserver
+    private breakpointObserver: BreakpointObserver,
+    private router: Router,
   ) {
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
@@ -38,10 +41,15 @@ export class NavigationStateService implements StateService {
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
     this.headerText$ = of('');
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => {
+        this.isProjectsRoute = this.router.url === '/projects';
+      });
     this.breakpointObserver
       .observe(['(min-width: 768px)'])
       .subscribe((result: BreakpointState) => {
-      this.fullLogo = result.matches;
+      this.tabletView = result.matches;
     });
   }
 
@@ -50,7 +58,7 @@ export class NavigationStateService implements StateService {
   }
 
   getHeaderIcon() {
-    return `../assets/images/sxmobile-logo${this.fullLogo ? '-full' : ''}.svg`;
+    return `../assets/images/sxmobile-logo${this.tabletView ? '-full' : ''}.svg`;
   }
 
   getNavSettingsIcons() {

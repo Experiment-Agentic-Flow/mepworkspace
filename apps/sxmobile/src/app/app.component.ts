@@ -3,10 +3,11 @@ import { filter, takeUntil } from "rxjs/operators";
 import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
 import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
 import DevExpress from "devextreme";
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
+import { NavigationStateService } from "./module-services/navigation-state.service";
 
 @Component({
   selector: 'mep-root',
@@ -15,8 +16,7 @@ import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 })
 export class AppComponent implements OnInit, OnDestroy {
 
-  projectsDropdownVisible = false;
-
+  tabletView = false;
   private unsubscribe = new Subject<void>();
   mockProjects: ProcurementProject[] = [
     {
@@ -41,7 +41,8 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(private translocoService: TranslocoService,
               private navigationFacade: NavigationFacade,
               private router: Router,
-              private route: ActivatedRoute) {
+              private route: ActivatedRoute,
+              private navigationStateService: NavigationStateService) {
   }
 
   ngOnInit() {
@@ -60,16 +61,15 @@ export class AppComponent implements OnInit, OnDestroy {
           },
         ]);
       });
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.projectsDropdownVisible = this.router.url !== '/projects';
-      });
-
+    this.tabletView = this.navigationStateService.tabletView;
     this.route.paramMap.subscribe(params => {
       this.selectedProjectId = params.get('projectId');
     });
 
+  }
+
+  isProjectsRoute() {
+    return this.navigationStateService.isProjectsRoute;
   }
 
   changeProject(e: ValueChangedEvent) {

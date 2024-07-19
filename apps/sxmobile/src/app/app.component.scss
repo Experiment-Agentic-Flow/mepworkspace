@@ -21,12 +21,27 @@
     }
   }
 
+  .logo-hidden {
+    .app-logo {
+      display: none;
+    }
+
+    dx-select-box {
+      left: 66px;
+    }
+  }
+
+  .tablet-view {
+    dx-select-box {
+      left: 205px;
+    }
+  }
+
   .dx-device-tablet, .dx-device-mobile {
 
     dx-select-box {
       position: absolute;
       width: 129px;
-      left: 60px;
       top: 10px;
 
       .dx-dropdowneditor-icon {
