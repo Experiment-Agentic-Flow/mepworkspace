@@ -101,7 +101,6 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -122,6 +121,7 @@ import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -156,7 +156,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
   let exportService: ExportService;
-  let licenseApi: LicenseApi;
+  let featureFlagsApi: FeatureFlagsApi;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let savedOverlaysService: SavedOverlaysService;
@@ -170,7 +170,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
-    licenseApi = MockService(LicenseApi, {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
       getFeatureFlagStatus: () => of(false),
     });
 
@@ -482,7 +482,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },

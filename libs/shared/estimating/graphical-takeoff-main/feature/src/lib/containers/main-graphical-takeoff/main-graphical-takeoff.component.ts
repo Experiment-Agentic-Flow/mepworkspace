@@ -83,7 +83,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -93,6 +92,7 @@ import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } f
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -291,7 +291,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
 
-  readonly enableAddersElevation$ = this.licenseApi.getFeatureFlagStatus(flags.TruEst_LC_AddersElevation);
+  readonly enableAddersElevation$ = this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_AddersElevation);
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
@@ -364,7 +364,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
-    private licenseApi: LicenseApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     private savedOverlaysService: SavedOverlaysService,
@@ -420,7 +420,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.licenseApi
+    this.featureFlagsApi
       .getFeatureFlagStatus(flags.TruEst_LC_AddersElevation)
       .pipe(take(1))
       .subscribe((featureFlag) => (this.isAddersAndElevationsEnabled = featureFlag));
