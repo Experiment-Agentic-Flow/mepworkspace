@@ -5,16 +5,26 @@ import { MockDirectives, MockService } from 'ng-mocks';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { ReactiveFormsModule } from '@angular/forms';
-import { of, throwError } from 'rxjs';
+import { EMPTY, of, throwError } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+
+
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
   let fixture: ComponentFixture<ViewsPanelComponent>;
   let canvasManager: CanvasManager;
+  let drawingsApi: DrawingsApi;
+
+  drawingsApi = MockService(DrawingsApi, {
+    allActiveDrawings$: EMPTY,
+  });
+
 
   const allViewsMockData = <any>[
     {
@@ -33,6 +43,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id1',
     },
     {
       id: '12032acd-5261-4957-b5cc-2ec2b2cce42a',
@@ -50,6 +61,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id1',
     },
     {
       id: '6f431d06-a79a-4ca7-b252-60763e15580b',
@@ -67,6 +79,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id1',
     },
     {
       id: '1',
@@ -84,6 +97,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id2',
     },
     {
       id: '2',
@@ -101,6 +115,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id2',
     },
     {
       id: 'linked 1',
@@ -116,7 +131,8 @@ describe('ViewsPanelComponent', () => {
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
       linkedViewId: 'linked 2',
-      annotationGroupId: null
+      annotationGroupId: null,
+      drawingId: 'id3',
     },
     {
       id: 'linked 2',
@@ -132,7 +148,8 @@ describe('ViewsPanelComponent', () => {
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
       linkedViewId: 'linked 1',
-      annotationGroupId: null
+      annotationGroupId: null,
+      drawingId: 'id3',
     },
   ];
 
@@ -155,6 +172,8 @@ describe('ViewsPanelComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
         { provide: ViewsService, useValue: viewsService },
+        { provide: DrawingsApi, useValue: drawingsApi },
+
       ],
       imports: [ReactiveFormsModule, 
         TranslocoTestingModule.forRoot({
@@ -219,6 +238,16 @@ describe('ViewsPanelComponent', () => {
         expect(resetSpy).not.toHaveBeenCalled();
         expect(component.allViews.length).toBe(2);
       });
+    });
+
+    it('should provide all active drawings in the estimate', () => {
+      const allDrawings = [{name: 'drawing1', id: '1' }, {name: 'drawing2', id: '2' }] as Drawing[];
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allActiveDrawings$ = of(allDrawings);
+
+      let drawings: Drawing[];
+      drawingsApi.allActiveDrawings$.subscribe((allDrawings) => (drawings = allDrawings));
+      expect(drawings).toEqual(allDrawings);   
     });
   });
 
@@ -507,6 +536,18 @@ describe('ViewsPanelComponent', () => {
       component.selectPinnedView(allViewsMockData[0]);
 
       expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport);
+    });
+  });
+
+  describe('displayDrawingName', () => {
+    it('should display drawing name under view', () => {
+      const allDrawings = [{name: 'drawing1', id: 'id1' }, {name: 'drawing2', id: 'id2' }] as Drawing[];
+      component.allDrawings = allDrawings;
+      
+      const drawingName = component.displayDrawingName(allViewsMockData[0].drawingId);
+      fixture.detectChanges();
+
+      expect(drawingName).toEqual('drawing1');          
     });
   });
 
