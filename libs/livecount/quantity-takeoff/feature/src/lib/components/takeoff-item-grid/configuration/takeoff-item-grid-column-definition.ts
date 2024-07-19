@@ -83,13 +83,13 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
-  getDefaultColumnDefinitions(field: string, caption: string) {
+  getDefaultColumnDefinitions(field: string, caption: string, unitSuffix: string) {
     return createColumnOptions({
       alignment: 'right',
       dataField: field + '.value',
       dataType: 'number',
       name: field,
-      caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.' + caption),
+      caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.' + caption) + unitSuffix,
       allowEditing: true,
       allowSearch: true,
       allowFiltering: true,
