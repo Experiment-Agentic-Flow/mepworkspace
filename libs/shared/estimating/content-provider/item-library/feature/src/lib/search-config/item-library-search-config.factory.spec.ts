@@ -13,10 +13,12 @@ import {
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('ItemLibrarySearchConfigFactory', () => {
   const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+  let licenseApi: LicenseApi;
   let estimatesApi: EstimatesApi;
   estimatesApi = MockService(EstimatesApi);
   estimatesApi.selectedEstimate$ = of({
@@ -26,6 +28,10 @@ describe('ItemLibrarySearchConfigFactory', () => {
     version: 2,
     laborUnits: LaborUnits.TrimbleLabor
   } as Estimate);
+
+
+  licenseApi = MockService(LicenseApi);
+  licenseApi.getFeatureFlagStatus = () => of(false);
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -41,6 +47,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       providers: [
         ItemLibrarySearchConfigFactory,
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: LicenseApi, useValue: licenseApi },
         {
           provide: ListManagementSearchAdapterFactory,
           useFactory: () =>
@@ -64,12 +71,15 @@ describe('ItemLibrarySearchConfigFactory', () => {
         },
       ],
     });
+
+
   });
 
   describe('Provider Details', () => {
     it(`should return configuration that includes a translated name for the provider`, () => {
       const expectedProviderName = 'itemLibrary';
       const transloco = TestBed.inject(TranslocoService);
+      licenseApi.getFeatureFlagStatus = () => of(false);
       jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('')).mockReturnValue(of(expectedProviderName));
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
@@ -119,9 +129,18 @@ describe('ItemLibrarySearchConfigFactory', () => {
   });
 
   describe('Column Configuration', () => {
-    it('should return configuration with the supported columns', () => {
+    it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is false', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
+
+    it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is true', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      licenseApi.getFeatureFlagStatus = () => of(true);
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
