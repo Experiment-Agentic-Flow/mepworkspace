@@ -45,13 +45,4 @@ describe('LicenseApiService', () => {
       ]);
     });
   });
-
-  describe('getFeatureFlagStatus', () => {
-    it('should provide the feature flag from license facade', () => {
-      const subject = TestBed.inject(LicenseApiService);
-      subject.getFeatureFlagStatus('testFeature').subscribe(response => {
-        expect(response).toBe(true);
-      });
-    });
-  });
 });

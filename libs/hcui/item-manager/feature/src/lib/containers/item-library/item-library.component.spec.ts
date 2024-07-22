@@ -277,14 +277,14 @@ describe('ItemLibraryComponent', () => {
         },
       });
 
+      spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal("UK"));
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);
       const component = fixture.componentInstance;
       component.populateChildFolders = jasmine.createSpy('populateChildFolders');
       component.folders = [];
-      component.itemLists = [];
-      component.region = 'UK';
+      component.itemLists = [];      
 
       fixture.detectChanges();
       expect(itemManagerFacadeStub.loadFolder).toHaveBeenCalledWith('FOL_723862864823', Origin.ItemManager, 'UK');
@@ -299,6 +299,7 @@ describe('ItemLibraryComponent', () => {
         },
       });
 
+      spyOnProperty(applicationSettingsApi, 'region').and.returnValue(signal("UK"));
       itemManagerFacadeStub.loadFolder = jasmine.createSpy('loadFolder');
 
       const fixture = TestBed.createComponent(ItemLibraryComponent);

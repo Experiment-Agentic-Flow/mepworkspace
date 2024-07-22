@@ -36,6 +36,4 @@ export class FeatureFlagsFacade {
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine ?? false));
 
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) { }
-
-  
 }
