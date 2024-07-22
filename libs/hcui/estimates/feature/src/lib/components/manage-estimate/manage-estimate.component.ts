@@ -44,7 +44,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
-  featureFlagMultipleLaborColumns: boolean = false;
+  featureFlagMultipleLaborColumns = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;

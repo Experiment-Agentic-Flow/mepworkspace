@@ -10,6 +10,7 @@ import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
@@ -37,22 +38,22 @@ describe('ColumnFactory', () => {
       let laborColumn = '';
       switch (laborUnits) {
         case LaborUnits.Labor3:
-          laborColumn = 'itemProps.labor3Hours';
+          laborColumn = LaborCustomDataField.labor3Hours;
           break;
         case LaborUnits.Labor2:
-          laborColumn = 'itemProps.labor2Hours';
+          laborColumn = LaborCustomDataField.labor2Hours
           break;
         case LaborUnits.TrimbleLabor:
-          laborColumn = 'itemProps.laborHours';
+          laborColumn = LaborCustomDataField.laborHours;
           break;
         case LaborUnits.NECANormal:
-          laborColumn = 'itemProps.necaNormal';
+          laborColumn = LaborCustomDataField.necaLaborNormal;
           break;
         case LaborUnits.NECADifficult:
-          laborColumn = 'itemProps.necaDifficult';
+          laborColumn = LaborCustomDataField.necaLaborDifficult
           break;
         case LaborUnits.NECAVeryDifficult:
-          laborColumn = `itemProps.necaVeryDifficult`;
+          laborColumn = LaborCustomDataField.necaLaborVeryDifficult;
           break;
         default:
           laborColumn = '';
@@ -60,7 +61,7 @@ describe('ColumnFactory', () => {
       }
       if (column.dataField === laborColumn && laborColumn !== '') {
         return { ...column, caption: '', visible: true };
-      }else if (column.dataField === 'itemProps.laborHours' && laborColumn === '') {
+      }else if (column.dataField === LaborCustomDataField.laborHours && laborColumn === '') {
         return { ...column, visible: true, dataField: '', caption:'' };
       }
       return { ...column, caption: '' }
