@@ -61,7 +61,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _auditTrailPage.ClickEstimateAssembliesLink();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assertHelper.AssertEstimateAssembliesGrid(contentData[37].AssemblyDescription + " Custom");
+      _assertHelper.AssertEstimateAssembliesGrid(contentData[38].AssemblyDescription + " Custom");
       _projectHelper.DeleteAllProjects();
     }
 
@@ -95,7 +95,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void WhenTheEstimatorEditsTheHowManyOfFirstItemInTheEditTakeoffAssemblySlider()
     {
       _assembliesHelper.OpenAssemblyInSlider(0);
-      _assembliesHelper.EditAssemblyHowMany(contentData[37].HowMany);
+      _assembliesHelper.EditAssemblyHowMany(contentData[38].HowMany);
       _commonHelper.CommonStepsAfterEditingAssemblyAfterTakeoff();
     }
 
