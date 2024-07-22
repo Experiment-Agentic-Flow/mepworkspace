@@ -49,7 +49,6 @@ export abstract class StateService {
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract isAnnotationGroupDeleted$: Observable<boolean>;
-  abstract featureEstimateLevelWBS$: Observable<boolean>;
   abstract featureAutomaticFittings$: Observable<boolean>;
   abstract isAnnotationGroupUpdated$: Observable<boolean>;
   abstract currentAnnotationLinkedQty$: Observable<Quantities>;

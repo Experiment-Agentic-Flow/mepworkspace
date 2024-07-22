@@ -89,14 +89,12 @@ export class MenuEstimatesConfig {
     const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
     const estimateWbsLink$ = combineLatest([
-      this.license.featureEstimateLevelWBS$,
       this.estimateFacade.selectedEstimate$,
       this.wbsStateService.companySettings$,
       this.wbsStateService.featureHvacIndustry$,
     ]).pipe(
       map(
         ([
-          featureEstimateLevelWBS,
           estimate,
           companySettings, hvacIndustryEnabled
         ]) => {
@@ -117,7 +115,7 @@ export class MenuEstimatesConfig {
             estimate &&
             hcuiEstimate.workBreakdownTreeList &&
             hcuiEstimate.workBreakdownTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id === wbs.id));
-          if (!isEstimateWithCompanyWbs && featureEstimateLevelWBS) {
+          if (!isEstimateWithCompanyWbs) {
             entry.push(this.menuDefinition.estimateWBS());
           }
           return entry;

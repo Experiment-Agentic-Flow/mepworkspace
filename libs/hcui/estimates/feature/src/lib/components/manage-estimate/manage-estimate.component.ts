@@ -343,10 +343,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
 
-    if (!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
-    }
+    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
@@ -418,7 +415,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (isTemplateEstimateSelected && this.isNewEstimate) {
       this.handleCreateEstimateFromTemplate();
     } else {
-      if (this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
+      if (this.isNewEstimate) {
         this.handleCreateEstimateFromTemplate();
         return;
       }
@@ -567,10 +564,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    let customerForestId: string = undefined;
-    if (this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      customerForestId = this.customerForest;
-    }
+    let customerForestId: string = this.customerForest;
 
     this.estimateFacade.createEstimateJob(
       this.estimateViewModel,

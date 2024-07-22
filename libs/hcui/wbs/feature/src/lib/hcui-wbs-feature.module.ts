@@ -83,11 +83,6 @@ export const estimateWbsRoutes: Route[] = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimateWbsGuard],
     data: {
-      featureFlagGuard: {
-        name: 'TruEst_DEV_EstimateLevelWBS',
-        redirectTo: '/all-estimates',
-        useDefaultRedirect: false,
-      },
       estimateWbsGuard: {
         redirectTo: '/all-estimates',
         useDefaultRedirect: false,
@@ -111,11 +106,6 @@ export const estimateWbsRoutes: Route[] = [
     pathMatch: 'full',
     canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimateWbsGuard],
     data: {
-      featureFlagGuard: {
-        name: 'TruEst_DEV_EstimateLevelWBS',
-        redirectTo: '/all-estimates',
-        useDefaultRedirect: false,
-      },
       menuType: 'Estimates',
       menuItemIds: ['menuEstimateWBS'],
       breadcrumb: {
