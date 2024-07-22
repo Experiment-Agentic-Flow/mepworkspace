@@ -2,19 +2,18 @@ import { Component, OnInit } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import { createExtensionMethods, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { AsyncPipe, CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
-import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-typical-items-grid',
   standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule, AsyncPipe],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule],
   templateUrl: './typical-items-grid.component.html',
   styleUrl: './typical-items-grid.component.scss',
   providers: [
@@ -110,7 +109,7 @@ export class TypicalItemsGridComponent implements OnInit {
       priceOrigin: null,
       priceQuantity: 1,
       priceTotal: 30,
-      quantity: 1,
+      quantity: 1.5269,
       sizeString: "3x1x1",
       sizes: [
         "3",
@@ -167,35 +166,26 @@ export class TypicalItemsGridComponent implements OnInit {
   }
 
   lengthAndCountCellLookupData = (cell) => {
-    debugger;
     const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
     const countColumn = this.typicalItemsColumnDefinition.count.dataField;
     let quantityToDisplay = null;
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
 
     switch (cell.column.name) {
       case lengthColumn:
       case countColumn: {
-        [quantityToDisplay, isReadOnlyCell, showAnnotation] = this.getCountLengthInfo(cell);
+        quantityToDisplay = this.getCountLengthInfo(cell);
         return {
-          cellText: quantityToDisplay,
-          isReadOnly: isReadOnlyCell,
-          showAnnotationIcon: showAnnotation,
+          cellText: quantityToDisplay
         };
       }
     }
   };
 
   getCountLengthInfo(cellData) {
-    debugger;
     let quantityToDisplay = null;
-    let isReadOnlyCell = false;
-    let shouldDisplayAnnotationIcon = true;
 
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
-    const isWithAnnotation = !!currentLineItem.annotationGroupId;
 
     switch (columnName) {
       case 'count': {
@@ -206,9 +196,6 @@ export class TypicalItemsGridComponent implements OnInit {
           quantityToDisplay = currentLineItem.assemblyCount;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
           quantityToDisplay = currentLineItem.quantity;
-        } else {
-          isReadOnlyCell = true;
-          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
@@ -220,18 +207,12 @@ export class TypicalItemsGridComponent implements OnInit {
           quantityToDisplay = currentLineItem.assemblyLength;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
           quantityToDisplay = currentLineItem.quantity;
-        } else {
-          isReadOnlyCell = true;
-          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
     }
 
-    isReadOnlyCell = isReadOnlyCell || isWithAnnotation;
-    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
-
-    return [quantityToDisplay, isReadOnlyCell, showAnnotation];
+    return quantityToDisplay;
   }
 
   loadWbsLookUpData = (cell) => {

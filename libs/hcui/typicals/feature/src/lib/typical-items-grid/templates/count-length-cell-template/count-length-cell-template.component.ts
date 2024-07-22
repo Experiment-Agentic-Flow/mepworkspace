@@ -1,16 +1,17 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TypicalItemsGridExtensionMethods } from '../../configuration/typical-items-grid-extension-methods';
-import { DxTemplateModule } from 'devextreme-angular/core';
-import { TranslocoModule } from '@ngneat/transloco';
 import { AsyncPipe } from '@angular/common';
+import { Component, Input } from '@angular/core';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxTemplateModule } from 'devextreme-angular/core';
+import { TypicalItemsGridExtensionMethods } from '../../configuration/typical-items-grid-extension-methods';
+import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+
 @Component({
   selector: 'mep-count-length-cell-template',
   standalone: true,
-  imports: [DxTemplateModule, TranslocoModule, AsyncPipe],
+  imports: [DxTemplateModule, TranslocoModule, TranslocoLocaleModule, AsyncPipe],
   templateUrl: './count-length-cell-template.component.html',
-  styleUrls: ['./count-length-cell-template.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './count-length-cell-template.component.scss'
 })
 export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: TypicalItemsGridExtensionMethods;
@@ -19,5 +20,4 @@ export class CountLengthCellTemplateComponent extends BaseCellTemplateComponent 
   constructor() {
     super();
   }
-
 }
