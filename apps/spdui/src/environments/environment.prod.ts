@@ -3,8 +3,6 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   aptrinsicKey: 'AP-N8RV6NKLW8RJ-2',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   consumerKey: '4dc5de7a-eaf4-4bdb-939c-81d7d96e279e',

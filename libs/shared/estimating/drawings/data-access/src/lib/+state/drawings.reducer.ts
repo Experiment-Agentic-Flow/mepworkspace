@@ -1,5 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import isEqual from 'lodash/isEqual';
 import {
@@ -54,6 +54,7 @@ import {
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
   setDrawingsListFilterText,
+  setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
@@ -62,7 +63,10 @@ export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
-  drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  /**
+   * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
+   */
+  drawingsList: Drawing[];
   previousSelectedIds: string[];
   nextSelectedIds: string[];
   scales: Scale[];
@@ -81,6 +85,8 @@ export interface DrawingsState {
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
   drawingsListFilterText: string;
 
+  renameContext: RenameDrawingContext;
+
   //Overlays
   drawingOverlayList: DrawingOverlay[];
 }
@@ -95,12 +101,15 @@ export const initialState: DrawingsState = {
   selectedDrawingScaleId: null,
   selectedDrawingIds: [],
   busy: false,
+
   idsOfDrawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
   isLoadDrawingsWithAnnotationsSuccess: false,
   activeSort: { sortBy: 'name', sortOrder: 'asc' },
   drawingsListFilterText: '',
+
+  renameContext: 'none',
 
   drawingOverlayList: [],
 };
@@ -521,6 +530,10 @@ const reducer = createReducer(
   on(setDrawingsListFilterText, (state, action) => ({
     ...state,
     drawingsListFilterText: action.text || '',
+  })),
+  on(setRenameDrawingContext, (state, action) => ({
+    ...state,
+    renameContext: action.context,
   })),
   on(sortDrawings, (state, action) => ({
     ...state,

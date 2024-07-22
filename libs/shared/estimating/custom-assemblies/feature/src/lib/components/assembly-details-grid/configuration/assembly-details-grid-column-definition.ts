@@ -6,13 +6,43 @@ import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-te
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
 
+export enum CalculationBaseTypeCombination {
+  CountAndLength,
+  All,
+};
+
+type AllowedBaseValuesDelegate = (options: { data?: any; key?: any }) => CalculationBaseTypeCombination;
+
 @Injectable()
 export class AssemblyDetailsGridColumnDefinition {
 
   minQuantityFrequency: number = 0.01;
   maxQuantityFrequency: number = 999.99;
+  private allowedBaseValuesCallback: AllowedBaseValuesDelegate = null;
 
   constructor(private translocoService: TranslocoService) {
+  }
+
+  private countCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Count,
+    baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.count'),
+  };
+  private lengthCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Length,
+    baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.length'),
+  };
+  private absoluteCalculationBaseEntry = {
+    baseKey: CalculationBaseType.Absolute,
+    baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute'),
+  };
+
+  private defaultCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private countAndLengthCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
+
+  registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
+    this.allowedBaseValuesCallback = callback;
   }
 
   itemDescription = createColumnOptions({
@@ -57,9 +87,9 @@ export class AssemblyDetailsGridColumnDefinition {
     width: 100,
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     lookup: {
-      dataSource: () => {
+      dataSource: (options: { data?: any; key?: any }) => {
         return {
-          store: this.getBaseValues(),
+          store: this.getBaseValues(options),
         };
       },
       valueExpr: 'baseKey',
@@ -173,30 +203,25 @@ export class AssemblyDetailsGridColumnDefinition {
   baseCalculateDisplayValue(item) {
     switch (item.calculationBase) {
       case CalculationBaseType.Count:
-        return this.translocoService.translate('assemblies.assemblyDetailsGrid.count');
+        return this.countCalculationBaseEntry.baseTranslation;
       case CalculationBaseType.Length:
-        return this.translocoService.translate('assemblies.assemblyDetailsGrid.length');
+        return this.lengthCalculationBaseEntry.baseTranslation;
       case CalculationBaseType.Absolute:
-        return this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute');
+        return this.absoluteCalculationBaseEntry.baseTranslation;
       default: //fallback to count
-        return this.translocoService.translate('assemblies.assemblyDetailsGrid.count');
+        return this.countCalculationBaseEntry.baseTranslation;
     }
   }
 
-  getBaseValues = () => {
-    return [
-      {
-        baseKey: "Count",
-        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.count'),
-      },
-      {
-        baseKey: "Length",
-        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.length'),
-      },
-      {
-        baseKey: "Absolute",
-        baseTranslation: this.translocoService.translate('assemblies.assemblyDetailsGrid.absolute'),
-      },
-    ];
+  getBaseValues = (options: { data?: any; key?: any }) => {
+    if (this.allowedBaseValuesCallback) {
+      const allowedValues = this.allowedBaseValuesCallback(options);
+      switch (allowedValues) {
+        case CalculationBaseTypeCombination.CountAndLength:
+          return this.countAndLengthCalculationBaseValues;
+      }
+    }
+
+    return this.defaultCalculationBaseValues;
   };
 }

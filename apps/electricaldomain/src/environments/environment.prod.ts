@@ -8,9 +8,9 @@ export const environment: IEnvironment = {
   loadLogic_URI: '',
   distributionboardLogic_URI: '',
   protectivedeviceLogic_URI: '',
+  type: 'prod',
+  region: 'NA',
 
-  authenticationURI: '',
-  authorizationURI: '',
   clientIdQ: '',
   consumerKey: '',
   productId: '',
