@@ -119,21 +119,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         update: (key, values: Partial<TrimbleContentProps>) => {
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
-          // if (!values.discountMultiplier) {
-          //   values.discountMultiplier = 1;
-          // }
-
-          // if (values.netPrice !== undefined) {
-          //   values.discountMultiplier = foundItem.discountMultiplier;
-          //   values.customLabor = foundItem.customLabor;
-          // } else if (values.discountMultiplier) {
-          //   values.netPrice = foundItem.netPrice;
-          //   values.customLabor = foundItem.customLabor;
-          // } else if (values.customLabor !== undefined) {
-          //   values.netPrice = foundItem.netPrice;
-          //   values.discountMultiplier = foundItem.discountMultiplier;
-          // }
-
           if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,

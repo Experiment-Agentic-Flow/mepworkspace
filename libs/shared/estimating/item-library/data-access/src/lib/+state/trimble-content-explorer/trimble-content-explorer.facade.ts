@@ -20,9 +20,9 @@ export class TrimbleContentExplorerFacade {
   createExtendedDataItemFailure$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.createExtendedDataItemFailure)
   );
-  updateExtendedDataItemFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.itemDeletedFailure));
-  itemDeletedSuccess$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.itemDeletedSuccess));
-  itemDeletedFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.itemDeletedFailure));
+  updateExtendedDataItemFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.updateExtendedDataItemFailure));
+  itemDeletedSuccess$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.deleteExtendedDataItemSuccess));
+  itemDeletedFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.deleteExtendedDataItemFailure));
 
   constructor(private actions$: Actions, protected store: Store<TrimbleContentExplorerPartialState>) {}
 

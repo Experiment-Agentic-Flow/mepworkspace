@@ -105,10 +105,10 @@ export class TrimbleContentExplorerEffects {
       switchMap(([action, listId]) =>
         this.trimbleContentExplorerService.deleteItem(listId, action.itemId).pipe(
           map(() => {
-            return TrimbleContentExplorerActions.itemDeletedSuccess({ itemId: action.itemId });
+            return TrimbleContentExplorerActions.deleteExtendedDataItemSuccess({ itemId: action.itemId });
           }),
           catchError((error) => {
-            return of(TrimbleContentExplorerActions.itemDeletedFailure(error));
+            return of(TrimbleContentExplorerActions.deleteExtendedDataItemFailure(error));
           })
         )
       )
