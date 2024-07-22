@@ -167,7 +167,7 @@ describe('TakeoffItemGridComponent', () => {
     quantityTakeoffManagerFacade.getUpdatedItemType$ = of(QuantityTakeoffItemType.other);
     quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ = of(true);
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[{ id: '1' }]);
-    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(undefined);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(["item1", "item2"]);
     stateService = TestBed.inject(StateService);
     stateService.selectedEstimateId$ = of('1');
     stateService.selectedView$ = of({ id: 'default', name: 'Default', isDefaultView: true });
@@ -633,7 +633,7 @@ describe('TakeoffItemGridComponent', () => {
       component.gridOptions.columns = [];
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      takeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+      takeoffManagerFacade.isTakeoffItemDeleted$ = of(["item1", "item2"]);
       const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       fixture.detectChanges();
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
@@ -655,7 +655,7 @@ describe('TakeoffItemGridComponent', () => {
       };
       createComponent();
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-      takeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+      takeoffManagerFacade.isTakeoffItemDeleted$ = of(["item1", "item2"]);
       const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       component.selectedRow = row1;
@@ -724,7 +724,7 @@ describe('TakeoffItemGridComponent', () => {
       count: { value: 1, annotationId: '1234', quantityTakeoffId: '1' },
     };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
-    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(["item1", "item2"]);
 
     dataSource = new DataSource({
       store: new ArrayStore({
@@ -736,8 +736,7 @@ describe('TakeoffItemGridComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.hasAnnotation).toBeTruthy();
-    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(['1']);
+    expect(deleteAnnotationGroupSpy).toHaveBeenCalledWith(['item1', 'item2']);
   });
 
   it('should delete annotation group and show success toast when deleted takeoff item has no annotation', () => {
@@ -757,7 +756,7 @@ describe('TakeoffItemGridComponent', () => {
       count: { value: 1, annotationId: '1234' },
     };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[]);
-    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(["item1", "item2"]);
 
     dataSource = new DataSource({
       store: new ArrayStore({
@@ -769,8 +768,7 @@ describe('TakeoffItemGridComponent', () => {
 
     component.ngOnInit();
 
-    expect(component.hasAnnotation).toBeFalsy();
-    expect(deleteAnnotationGroupSpy).not.toHaveBeenCalled();
+    expect(deleteAnnotationGroupSpy).toHaveBeenCalled();
     expect(successSpy).toHaveBeenCalledWith(
       translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
     );
@@ -792,7 +790,7 @@ describe('TakeoffItemGridComponent', () => {
       count: { value: 1, annotationId: '1234' },
     };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
-    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(["item1", "item2"]);
 
     dataSource = new DataSource({
       store: new ArrayStore({
@@ -826,7 +824,7 @@ describe('TakeoffItemGridComponent', () => {
       count: { value: 1, annotationId: '1234' },
     };
     quantityTakeoffManagerFacade.selectedRowItem$ = of(<any>[row]);
-    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(true);
+    quantityTakeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1','item2']);
 
     dataSource = new DataSource({
       store: new ArrayStore({

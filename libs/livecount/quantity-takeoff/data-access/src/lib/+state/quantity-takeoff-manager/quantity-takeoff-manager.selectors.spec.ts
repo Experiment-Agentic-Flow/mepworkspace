@@ -86,7 +86,7 @@ describe('Takeoff Labor Selectors', () => {
     it('should return takeoff manager deleted from state', () => {
       const result = quantityTakeoffManagerQuery.getIsTakeoffItemDeleted(storeState);
 
-      expect(result).toEqual(quantityTakeoffManagerState.isTakeoffItemDeleted);
+      expect(result).toEqual(quantityTakeoffManagerState.annotationtakeoffids);
     });
   });
 

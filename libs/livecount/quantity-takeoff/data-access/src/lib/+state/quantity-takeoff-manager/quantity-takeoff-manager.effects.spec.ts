@@ -30,7 +30,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
         const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
             deleteTakeoffItems() {
-                return of(true);
+                return of(['item1', 'item2']);
             },
          });
 
@@ -80,13 +80,13 @@ describe('QuantityTakeoffManagerEffects', () => {
           });
 
           let service = TestBed.inject(QuantityTakeoffService);
-          spyOn(service, 'deleteTakeoffItems').and.returnValue(of(true));
+          spyOn(service, 'deleteTakeoffItems').and.returnValue(of(['item1', 'item2']));
 
           effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
           actions$.next(QuantityTakeoffAction.itemDelete);
 
           expect(emits[0]).toEqual(
-            QuantityTakeoffAction.itemDeleteSuccess()
+            QuantityTakeoffAction.itemDeleteSuccess({annotationtakeoffids: ['item1', 'item2']})
           );
         });
 

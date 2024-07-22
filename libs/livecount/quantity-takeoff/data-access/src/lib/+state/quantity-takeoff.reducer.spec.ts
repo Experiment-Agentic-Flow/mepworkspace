@@ -78,6 +78,7 @@ describe('TakeoffReducer', () => {
       isTakeoffItemDeleted: undefined,
       currentGridState: undefined,
       isGridEdited: false,
+      annotationtakeoffids: undefined,
     };
 
     return populatedState;
