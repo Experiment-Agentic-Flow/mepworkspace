@@ -29,7 +29,6 @@ export class ItemLibrarySearchConfigFactory {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.estimateApi.selectedEstimate$.pipe(switchMap(selectedEstimate => {
-        console.log(selectedEstimate.laborUnits);
         return this.columnFactory.getColumns(selectedEstimate.laborUnits)
       }), take(1)),
     ]).pipe(
