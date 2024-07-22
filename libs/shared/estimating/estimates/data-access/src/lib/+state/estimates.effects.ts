@@ -34,7 +34,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             return EstimateActions.loadAllEstimatesInfoSuccess({ estimates: allEstimates });
           }),
           catchError((error) => {
-            console.error('Estimates Load Error', error);
+            console.log('Estimates Load Error', error);
             this.apiErrorRaise(error, 'loadEstimates');
             return of(EstimateActions.loadAllEstimatesInfoFailure({ error }));
           })
@@ -52,7 +52,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             return EstimateActions.selectEstimateSuccess({ estimate });
           }),
           catchError((error) => {
-            console.error('Estimate Select Error', error);
+            console.log('Estimate Select Error', error);
             this.apiErrorRaise(error, 'selectEstimate');
             return of(EstimateActions.selectEstimateFailure({ error }));
           })
@@ -74,7 +74,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
             return EstimateActions.createEstimateSuccess({ estimate });
           }),
           catchError((error) => {
-            console.error('Error', error);
+            console.log('Error', error);
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
 
             return of(EstimateActions.createEstimateFailure({ error }));
@@ -102,7 +102,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
-            console.error('Error', error);
+            console.log('Error', error);
 
             return of(EstimateActions.editEstimateFailure({ error }));
           })
@@ -122,7 +122,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
           }),
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
-            console.error('Error', error);
+            console.log('Error', error);
 
             return of(EstimateActions.editEstimateFailure({ error }));
           })
@@ -138,7 +138,7 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
         return this.estimateDataService.deleteEstimate(action.id).pipe(
           mapTo(EstimateActions.deleteEstimateSuccess({ id: action.id })),
           catchError((error) => {
-            console.error('Error', error);
+            console.log('Error', error);
             this.toastService.error(this.translocoService.translate('mepEstimates.estimates.deleteEstimateError'));
 
             return of(EstimateActions.deleteEstimateFailure({ error }));
@@ -187,13 +187,13 @@ export class EstimatesEffects implements OnInitEffects, OnDestroy {
   protected apiErrorRaise(error: any, action: string) {
     if (error instanceof HttpErrorResponse) {
       //Backend returns unsuccessful response codes such as 404, 500 etc.
-      console.error('Backend returned status code: ', error.status);
-      console.error('Response body:', error.message);
+      console.log('Backend returned status code: ', error.status);
+      console.log('Response body:', error.message);
       this.errorMessage.customText = 'Backend returned error message in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     } else {
       //A client-side or network error occurred.
-      console.error('A client-side or network error occurred: ', error.message);
+      console.log('A client-side or network error occurred: ', error.message);
       this.errorMessage.customText = 'A client-side or network error occurred in action: ' + action + '.';
       this.errorMessage.error = JSON.stringify(error.message);
     }

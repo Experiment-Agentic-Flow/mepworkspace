@@ -37,6 +37,7 @@ import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
+import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 type fileSaverType = { saveAs: Function };
@@ -730,7 +731,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     let allVisibleColumns = this.getCurrentApplicableVisibleColumns();
     if (allVisibleColumns) {
       this.visibleColumnsList = allVisibleColumns.map((column) => {
-        return { text: column.name?.includes(',') ? column.name : column.caption, id: column.name };
+        if (Object.values(QuantityNames).includes(column.name as QuantityNames)) {
+          return { text: column.caption.split('(')[0].trim(), id: column.name };
+        } else {
+          return { text: column.caption, id: column.name };
+        }
       });
     }
   }
@@ -748,7 +753,11 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
 
         if (columnDetails) {
-          this.hiddenColumnsList.push({ text: columnDetails.caption, id: columnDetails.name });
+          if (Object.values(QuantityNames).includes(columnDetails.name as QuantityNames)) {
+            this.hiddenColumnsList.push({ text: columnDetails.caption.split('(')[0].trim(), id: columnDetails.name });
+          } else {
+            this.hiddenColumnsList.push({ text: columnDetails.caption, id: columnDetails.name });
+          }
         } else {
           this.hiddenColumnsList.push({ text: column, id: column });
         }

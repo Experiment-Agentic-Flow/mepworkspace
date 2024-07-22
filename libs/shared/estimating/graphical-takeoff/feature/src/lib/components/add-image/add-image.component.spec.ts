@@ -91,6 +91,7 @@ describe('AddImageComponent', () => {
     estimatesFacade.isEstimateLinkedToProject$ = of(false);
     createComponent();
     const clickSpy = spyOn(component.fileInput.nativeElement, 'click');
+    const onCloseSpy = spyOn(component.onClose, 'emit');
 
     const simpleChanges: SimpleChanges = {
       isOpen: new SimpleChange(false, true, true),
@@ -99,6 +100,7 @@ describe('AddImageComponent', () => {
 
     expect(clickSpy).not.toHaveBeenCalled();
     expect(sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup).toHaveBeenCalledWith(true);
+    expect(onCloseSpy).toHaveBeenCalledOnceWith();
   });
 
   describe('onOpenFiles()', () => {

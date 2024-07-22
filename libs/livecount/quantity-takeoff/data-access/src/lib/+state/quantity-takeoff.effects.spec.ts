@@ -7,7 +7,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Action, Store } from '@ngrx/store';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 import * as quantityTakeoffQuery from './quantity-takeoff.selectors';
 import * as QuantityTakeoffAction from './quantity-takeoff.actions';
 import { StateService } from '../application-services/state.service';
@@ -91,7 +91,7 @@ describe('QuantityTakeoffEffects', () => {
             }
           });
 
-          const quantityTakeoffItem = <QuantityTakeoffItem>{ id: '1', itemDescription: 'item 1' };
+          const quantityTakeoffItem = <QuantityTakeoffItem>{ id: '1', itemDescription: 'item 1' , origin : OriginType.manual.toString() };
 
           let service = TestBed.inject(QuantityTakeoffService);
           spyOn(service, 'addTakeoffItem').and.returnValue(of(quantityTakeoffItem));

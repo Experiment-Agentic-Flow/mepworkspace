@@ -19,11 +19,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _annotationPropertiesSidePanel = By.Id("style-title");
     private By _byAdderValueField = By.Id("editAdderElevation");
     private By _byAnnotationContent = By.Id("annotation-content");
+    private By _byAnnotationDescriptionField = By.Id("description-input");
     private By _byAnnotationDetailsSidePanel = By.XPath("//mep-annotation-properties//mep-slider-panel[@id='annotationPropertiesSlider']/div[3]");
 
     // temporary code for investigate the problem of failed tests that use shortcut keys
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
 
+    private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
@@ -41,13 +43,22 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byOutlineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Outline')]//input");
     private By _byPerimeterQuantity = By.CssSelector("#annotation-content div:nth-of-type(2) > .annotation-detail-value");
     private By _byPointSizeField = By.Id("point-size-input");
+    private By _byPointStyleField = By.Id("pointStylesSelectBox");
+    private By _byPointStyleOptions = By.CssSelector("[class=\"point-style-item-label\"");
+    private By _byPointStyleSelectBox = By.Id("pointStylesSelectBox");
+    private By _byPointTextBackgroundColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Background')]//input");
+    private By _byPointTextColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Point Text')]//input");
+    private By _byPointTextField = By.CssSelector("[formcontrolname='pointText']");
+    private By _byPresetColorPalette = By.ClassName("preset-color");
     private By _bySaveAsNewStyleButton = By.Id("style-creation-annotation-side-pannel-button-id");
     private By _bySaveStyleChangesButton = By.Id("save-changes-button-id");
     private By _byScrollbar = By.CssSelector("[class=\"dx-scrollable-container\"]");
     private By _byStrokeWidth = By.CssSelector("[formcontrolname='strokeWidth']");
     private By _byStrokeWidthField = By.CssSelector("[formcontrolname='strokeWidth']");
+    private By _byStyleComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byStyleDropdown = By.CssSelector("#annotationPropertiesSlider #style-selector");
     private By _byStyleDropdownValue = By.XPath("//div[@id='form-group']//span[@class='ng-value-label']");
+    private By _byStyleHeaderText = By.Id("style-header");
     private By _byTotalCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalDimensionLength = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalLength = By.CssSelector("#annotation-content > div:nth-of-type(6) > .annotation-detail-value");
@@ -62,14 +73,50 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region Methods
 
-    public void ClickColorPicker(int index) => ActionsHelper.Click(_byColorPicker, index: index);
+    public void ClickAnnotationDescriptionField() => ActionsHelper.Click(_byAnnotationDescriptionField);
+
+    public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown);
+
+    public void ClickColorGreen() => ActionsHelper.Click(_byPresetColorPalette, index: 74);
+
+    public void ClickColorPicker(int index) => ActionsHelper.Click(_byColorPicker, index: index);
+
+    public void ClickColorPink() => ActionsHelper.Click(_byPresetColorPalette, index: 19);
+
+    public void ClickColorPurple() => ActionsHelper.Click(_byPresetColorPalette, index: 38);
+
+    public void ClickColorYellow() => ActionsHelper.Click(_byPresetColorPalette, index: 53);
+
+    public void ClickFillColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 0);
+
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
 
-    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 0);
-    public void ClickSaveAsNewStyleButton() => ActionsHelper.Click(_bySaveAsNewStyleButton);
-    public void ClickSaveStyleChangesButton() => ActionsHelper.Click(_bySaveStyleChangesButton);
-    public void ClickSpecificLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
-    public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
+    public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 0);
+
+    public void ClickOutlineColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 1);
+
+    public void ClickPointStyleSelectBox() => ActionsHelper.Click(_byPointStyleSelectBox);
+
+    public void ClickPointTextBackgroundColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 3);
+
+    public void ClickPointTextColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 2);
+
+    public void ClickPointTextField() => ActionsHelper.Click(_byPointTextField);
+
+    public void ClickSaveAsNewStyleButton() => ActionsHelper.Click(_bySaveAsNewStyleButton);
+
+    public void ClickSaveStyleChangesButton() => ActionsHelper.Click(_bySaveStyleChangesButton);
+
+    public void ClickSpecificLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
+
+    public void ClickSpecificRecordPointStyleSelectBox(string pointName) => ActionsHelper.ClickOnEqualText(_byPointStyleOptions, pointName);
+
+    public void ClickSpecificRecordStyleComboBox(string styleName) => ActionsHelper.ClickOnEqualText(_byStyleComboBox, styleName);
+
+    public void ClickStyleHeaderText() => ActionsHelper.Click(_byStyleHeaderText);
+
+    public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
+
     public void MoveAnnotationPropertiesScrollbarDown(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollbar, coords);
 
     public void MoveAnnotationPropertiesSidePanelDown()
@@ -83,6 +130,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public bool ReturnIsSelectedIncludeInCheckbox() => ActionsHelper.ReturnIsElementSelected(_byIncludeInCheckBox);
 
     public string ReturnTextAdderValueField() => ActionsHelper.ReturnAttributeValue(_byAdderValueField, "value");
+
+    public string ReturnTextAnnotationDescriptionField() => ActionsHelper.ReturnAttributeValue(_byAnnotationDescriptionField, "value");
 
     public string ReturnTextAnnotationState() => ActionsHelper.ReturnText(_byAnnotationStateBadge);
 
@@ -105,6 +154,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextOutlineColorValue() => ActionsHelper.ReturnAttributeValue(_byOutlineColor, "value");
 
     public string ReturnTextPerimeterQuantity() => ActionsHelper.ReturnText(_byPerimeterQuantity);
+
+    public string ReturnTextPointBackgroundColorValue() => ActionsHelper.ReturnAttributeValue(_byPointTextBackgroundColor, "value");
+
+    public string ReturnTextPointSizeField() => ActionsHelper.ReturnAttributeValue(_byPointSizeField, "value");
+
+    public string ReturnTextPointStyleField() => ActionsHelper.ReturnText(_byPointStyleField);
+
+    public string ReturnTextPointTextColorValue() => ActionsHelper.ReturnAttributeValue(_byPointTextColor, "value");
+
+    public string ReturnTextPointTextField() => ActionsHelper.ReturnAttributeValue(_byPointTextField, "value");
 
     public string ReturnTextStrokeWidthValueField() => ActionsHelper.ReturnAttributeValue(_byStrokeWidth, "value");
 
@@ -130,6 +189,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
 
+    public void SendKeysAnnotationDescriptionField(string description) => ActionsHelper.SendKeys(_byAnnotationDescriptionField, description);
+
     public void SendKeysJobStyleNameField(string styleName)
     {
       ActionsHelper.Clear(_byJobStyleNameField);
@@ -140,12 +201,15 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Clear(_byPointSizeField);
       ActionsHelper.SendKeys(_byPointSizeField, pointSize);
-    }
+    }
+
     public void SendKeysStrokeWidthField(string strokeWidth)
     {
       ActionsHelper.Clear(_byStrokeWidthField);
       ActionsHelper.SendKeys(_byStrokeWidthField, strokeWidth);
     }
+
+    public void SendKeysToPointTextField(string text) => ActionsHelper.SendKeys(_byPointTextField, text);
 
     public void SendKeysVerticalTakeoffValueField(string verticalValue)
     {

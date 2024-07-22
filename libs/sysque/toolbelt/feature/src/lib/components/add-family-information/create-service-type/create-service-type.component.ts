@@ -35,7 +35,7 @@ export class CreateServiceTypeComponent implements OnInit {
    * Change service type name
    */
   public applyChanges(): void {
-    if (!this.ValidateServiceTypeName()) {
+    if (!this.validateServiceTypeName()) {
       return;
     }
     this.config.serviceTypeName = this.currentServiceType;
@@ -45,7 +45,7 @@ export class CreateServiceTypeComponent implements OnInit {
   /**
  * Validate the service type name
  */
-   ValidateServiceTypeName(): boolean {
+   public validateServiceTypeName(): boolean {
     if (this.currentServiceType === '') {
       this.showAlert('Service type name cannot be empty.', AlertType.Warning);
       return false;

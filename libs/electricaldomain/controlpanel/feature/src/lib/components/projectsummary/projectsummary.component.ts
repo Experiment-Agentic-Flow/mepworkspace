@@ -53,14 +53,14 @@ export class ProjectSummaryComponent implements OnInit, OnDestroy {
     this.store.dispatch(initializeProjectCalculation({projectId: prjId}));
     this.fetchedProjectSubscription = this.projectFacade.fetchedProject$.pipe().subscribe((project => {
       if(project !== null && project !== undefined){
-        this.projectName$ = of(project.Name ?? '');
-        this.projectRegulation$ = of(Regulation[project.Regulation!]);
+        this.projectName$ = of(project.name ?? '');
+        this.projectRegulation$ = of(Regulation[project.regulation!]);
         
         const components : ViewComponent[] = [];
         var connections: Connection[] = [];
         if (project !== undefined){
-          Object.entries(project.Components).forEach(([key, value]) => components.push(value as ViewComponent));
-          connections = project.Connections ?? [];
+          Object.entries(project.components).forEach(([key, value]) => components.push(value as ViewComponent));
+          connections = project.connections ?? [];
         }
         this.components$.next(components);
         this.connections$.next(connections);
@@ -123,7 +123,7 @@ export class NetworkSummary{
     var componentId = component.Id!;
     var connections: Connection[] = [];
     for (let connection of this.Connections){
-      if (connection.Component1Id === componentId || connection.Component2Id === componentId){
+      if (connection.component1Id === componentId || connection.component2Id === componentId){
         connections.push(connection);
       }
     }
@@ -136,8 +136,8 @@ export class NetworkSummary{
     let componentDictionary = Object.assign({}, ...components.map((x) => ({[x.Id!]: x})));
 
     connections.forEach(connection => {
-      let component1 = componentDictionary[connection.Component1Id] as ViewComponent;
-      let component2 = componentDictionary[connection.Component2Id] as ViewComponent;
+      let component1 = componentDictionary[connection.component1Id] as ViewComponent;
+      let component2 = componentDictionary[connection.component2Id] as ViewComponent;
 
       if (component1 === undefined || component2 === undefined){
         return;
