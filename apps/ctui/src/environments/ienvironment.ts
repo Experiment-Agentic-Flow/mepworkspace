@@ -48,7 +48,6 @@ export class IEnvironmentTest implements IEnvironment {
   redirectUrl = null;
   region = null;
   regionLocales = null;
-  regionsIndustries = null;
   showToasts = null;
   termsCommonTag = null;
   tpassUrl = null;
