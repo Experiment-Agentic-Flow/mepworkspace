@@ -11,7 +11,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
 
   beforeEach(() => {
     stateService = MockService(StateService, {
-      getAllDocumentNames: () => {},
+      getAllDocumentNames: () => { },
     });
 
     TestBed.configureTestingModule({
@@ -20,7 +20,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
@@ -119,6 +119,19 @@ describe('TakeoffItemGridColumnDefinition', () => {
     });
   });
 
+  it('should append unitSuffix to the translated caption and return correct column definition', () => {
+    const field = 'bottomSurfaceArea';
+    const caption = 'bottomSurfaceArea';
+    const unitSuffix = ' (m²)';
+    const transloco = TestBed.inject(TranslocoService);
+    transloco.translate = <T>() => {
+      return <any>'Bottom Surface Area';
+    };
+    const columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
+    const result = columnDefinition.getDefaultColumnDefinitions(field, caption, unitSuffix);
+    expect(result.caption).toEqual('Bottom Surface Area (m²)');
+  });
+
   describe('grid columns', () => {
     let columnDefinition: TakeoffItemGridColumnDefinition;
 
@@ -137,7 +150,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
     it('should display the document name column', () => {
       expect(columnDefinition.documentName.visible).toBeTruthy();
     });
-    
+
     it('should return the document name filter expression with multiple file id', () => {
       stateService.getAllDocumentNames = () => {
         return [

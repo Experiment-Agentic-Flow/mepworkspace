@@ -48,6 +48,7 @@ import {
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
   setDrawingsListFilterText,
+  setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
@@ -803,6 +804,18 @@ describe('DrawingsFacade', () => {
       const subject = TestBed.inject(DrawingsFacade);
       subject.sortDrawings('scale', 'asc');
       expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(sortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
+    });
+  });
+
+  describe('setRenameDrawingContext', () => {
+    it('should dispatch setRenameDrawingContext', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.setRenameDrawingContext('chooseManualOrAuto');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(setRenameDrawingContext({ context: 'chooseManualOrAuto' }));
     });
   });
 

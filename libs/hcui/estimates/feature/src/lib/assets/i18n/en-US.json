@@ -37,6 +37,9 @@
     "laborUnitNames": {
       "mcaaLabor": "MCAA Labor",
       "trimbleLabor": "Trimble Labor",
+      "trimbleLaborLabor1": "Trimble Labor/Labor 1 ",
+      "labor2": "Labor 2",
+      "labor3": "Labor 3",
       "necaNormal": "NECA Normal",
       "necaDifficult": "NECA Difficult",
       "necaVeryDifficult": "NECA Very Difficult"
