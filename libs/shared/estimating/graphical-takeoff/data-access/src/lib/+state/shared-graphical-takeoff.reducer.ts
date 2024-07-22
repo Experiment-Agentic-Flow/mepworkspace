@@ -7,7 +7,6 @@ export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
 
 export interface SharedGraphicalTakeoffState extends EntityState<SharedGraphicalTakeoffEntity> {
   isMigratingCompanyStylesInProgress: boolean;
-  showRenameCurrentDrawingForm: boolean;
   showAddImageNoProjectPopup: boolean;
 }
 
@@ -23,7 +22,6 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState =
     // set initial required properties
     loaded: false,
     isMigratingCompanyStylesInProgress: false,
-    showRenameCurrentDrawingForm: false,
     showAddImageNoProjectPopup: false,
   });
 
@@ -37,9 +35,6 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStylesFailure, (state) => {
     return { ...state, isMigratingCompanyStylesInProgress: false };
-  }),
-  on(SharedGraphicalTakeoffActions.toggleRenameCurrentDrawingForm, (state, action) => {
-    return { ...state, showRenameCurrentDrawingForm: action.showRenameCurrentDrawingForm };
   }),
   on(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup, (state, action) => {
     return { ...state, showAddImageNoProjectPopup: action.showAddImageNoProjectPopup };

@@ -15,7 +15,7 @@ import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { filter, map, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
+import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 
 @Component({
@@ -60,7 +60,7 @@ export class TakeoffContainerComponent implements OnInit {
     private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade,
     private stateService: StateService,
     private toolsProvider: ToolsProvider,
-    private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
   ) {}
 
   ngOnInit(): void {
@@ -159,7 +159,7 @@ export class TakeoffContainerComponent implements OnInit {
       )
       .subscribe((qty) => {
         if (
-          this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+          this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
         ) {
           this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
@@ -177,7 +177,7 @@ export class TakeoffContainerComponent implements OnInit {
       )
       .subscribe((qty) => {
         if (
-          this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
+          this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
         ) {
           this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
@@ -258,14 +258,14 @@ export class TakeoffContainerComponent implements OnInit {
 
   updateTakeoffWithAreaAnnotation(annotationGroup: LegacyAnnotationGroup) {
     if (this.activeQuantity.annotationType === 'area') {
-      if (this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
+      if (this.quantitiesUnitTypeMapping.areaTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
         this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
           quantityTakeoffId: this.activeQuantityTakeoffId,
           value: annotationGroup.annotations[0].area,
           annotationId: annotationGroup.id,
         });
       } else if (
-        this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])
+        this.quantitiesUnitTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])
       ) {
         this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
           quantityTakeoffId: this.activeQuantityTakeoffId,

@@ -22,6 +22,8 @@ import { StateService } from '../../application-services/state.service';
 import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { GraphicalTakeoffToolbar } from '../canvas-toolbar/graphical-takeoff-toolbar';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-main-graphical-takeoff-toolbar',
@@ -48,7 +50,6 @@ export class MainGraphicalTakeoffToolbarComponent
 
   @Input() isAutoCountResultsEnabled: boolean;
   @Input() isDebugToolsEnabled: boolean;
-  @Input() isRenameDrawingEnabled: boolean;
 
   @Output() scaleChanged: EventEmitter<any> = new EventEmitter<any>();
   @Output() toolSelected: EventEmitter<any> = new EventEmitter<any>();
@@ -65,6 +66,7 @@ export class MainGraphicalTakeoffToolbarComponent
     private legendProcessor: LegendProcessor,
     toolsService: ToolsService,
     protected scalesService: ScalesService,
+    protected drawingsApi: DrawingsApi,
     protected stateService: StateService
   ) {
     super(activeCanvasService, false, toolsService);
@@ -72,6 +74,13 @@ export class MainGraphicalTakeoffToolbarComponent
     this.workspaceTools = this.toolsService.getWorkspaceTools();
     this.drawingTools = this.toolsService.getDrawingTools();
     this.debugTools = this.toolsService.getDebugTools();
+
+    this.drawingsApi.renameContext$.pipe(takeUntilDestroyed()).subscribe((renameDrawingContext) => {
+      const renameDrawingTool = this.drawingTools.find((tool) => tool.command === COMMAND.renameCurrentDrawing);
+      if (renameDrawingTool) {
+        renameDrawingTool.state = renameDrawingContext !== 'none';
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -134,14 +143,6 @@ export class MainGraphicalTakeoffToolbarComponent
       this.debugTools.forEach((tool) => {
         if (tool.command === COMMAND.toggleDebugTools) {
           tool.state = changes.isDebugToolsEnabled.currentValue;
-        }
-      });
-    }
-
-    if (changes.isRenameDrawingEnabled) {
-      this.drawingTools.forEach((tool) => {
-        if (tool.command === COMMAND.renameCurrentDrawing) {
-          tool.state = changes.isRenameDrawingEnabled.currentValue;
         }
       });
     }

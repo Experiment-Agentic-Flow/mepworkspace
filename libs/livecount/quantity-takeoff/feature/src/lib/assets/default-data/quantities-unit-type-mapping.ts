@@ -2,8 +2,11 @@ import { Injectable } from '@angular/core';
 import { QuantityNames } from './quantity-names';
 
 @Injectable({ providedIn: 'root' })
-export class QuantitiesAnnotationTypeMapping {
-  countTypeQuantities = [QuantityNames.count, QuantityNames.holeCount];
+export class QuantitiesUnitTypeMapping {
+  countTypeQuantities = [
+    QuantityNames.count,
+    QuantityNames.holeCount
+  ];
 
   lengthTypeQuantities = [
     QuantityNames.width,
@@ -32,5 +35,10 @@ export class QuantitiesAnnotationTypeMapping {
     QuantityNames.perimeter,
     QuantityNames.edgePerimeter,
     QuantityNames.holePerimeter
-  ]
+  ];
+
+  volumeTypeQuantities = [
+    QuantityNames.netVolume,
+    QuantityNames.grossVolume
+  ];
 }
