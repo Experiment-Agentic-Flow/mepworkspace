@@ -5,6 +5,7 @@ import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -50,42 +51,42 @@ export class ColumnFactory {
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: 'itemProps.laborHours',
+      dataField: LaborCustomDataField.laborHours,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: 'itemProps.labor2Hours',
+      dataField: LaborCustomDataField.labor2Hours,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: 'itemProps.necaNormal',
+      dataField: LaborCustomDataField.labor3Hours,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: 'itemProps.necaDifficult',
+      dataField: LaborCustomDataField.necaLaborNormal,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: 'itemProps.necaVeryDifficult',
+      dataField: LaborCustomDataField.necaLaborDifficult,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: 'itemProps.labor3Hours',
+      dataField: LaborCustomDataField.necaLaborVeryDifficult,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
@@ -138,17 +139,17 @@ export class ColumnFactory {
   private getLaborColumn(labor: string): string {
     switch (labor) {
       case LaborUnits.Labor3:
-        return 'itemProps.labor3Hours';
+        return LaborCustomDataField.labor3Hours;
       case LaborUnits.Labor2:
-        return 'itemProps.labor2Hours';
+        return LaborCustomDataField.labor2Hours;
       case LaborUnits.TrimbleLabor:
-        return 'itemProps.laborHours';
+        return LaborCustomDataField.laborHours;
       case LaborUnits.NECANormal:
-        return 'itemProps.necaNormal';
+        return LaborCustomDataField.necaLaborNormal;
       case LaborUnits.NECADifficult:
-        return 'itemProps.necaDifficult';
+        return LaborCustomDataField.necaLaborDifficult;
       case LaborUnits.NECAVeryDifficult:
-        return `itemProps.necaVeryDifficult`;
+        return LaborCustomDataField.necaLaborVeryDifficult;
       default:
         return '';
     }
