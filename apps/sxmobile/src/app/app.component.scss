@@ -39,42 +39,52 @@
     }
   }
 
-  .dx-device-tablet, .dx-device-mobile {
+  #projectsDropdown {
+    position: absolute !important;
+    top: 10px !important;
+    border-color: transparent !important;
 
-    dx-select-box {
-      position: absolute;
-      top: 10px;
+    .dx-dropdowneditor-icon {
+      background-color: transparent !important;
+    }
+  }
 
-      .dx-dropdowneditor-icon {
-        background-color: transparent !important;
-      }
+  .dx-dropdowneditor-active {
+    background: $col_blue_pale !important;
 
-      border-color: transparent !important;
+    .dx-dropdowneditor-icon::before {
+      transform: rotate(180deg) !important;
+    }
+  }
 
-      .dx-dropdowneditor-active {
-        background-color: $col_blue_pale;
-        .dx-dropdowneditor-icon::before {
-          transform: rotate(180deg);
-        }
-      }
+  .dx-selectbox-popup-wrapper {
+    transform: none !important;
+  }
+
+  .dx-overlay-wrapper {
+    width: 100% !important;
+    height: 0 !important;
+  }
+
+  .dx-overlay-content {
+    width: 100% !important;
+    transform: none !important;
+    top: 56px !important;
+
+    .dx-list-item {
+      height: 48px;
     }
 
-    .dx-selectbox-popup-wrapper {
-      transform: none !important;
+    .header-dropdown-item {
+      line-height: 34px;
     }
 
-    .dx-overlay-content {
-      transform: none !important;
-      top: 56px !important;
-      width: max-content !important;
+    .dx-list-item-selected {
+      background-color: $col_blue_pale !important;
 
-      .dx-list-item-selected {
-        background-color: $col_blue_pale !important;
-
-        .header-dropdown-item {
-          color: $col_trimble_brand_blue;
-          font-weight: 700;
-        }
+      .header-dropdown-item {
+        color: $col_trimble_brand_blue;
+        font-weight: 700;
       }
     }
   }
