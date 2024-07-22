@@ -110,14 +110,15 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade  ) {
+    private stylesFacade: StylesFacade
+  ) {
     super();
   }
 
   linkAnnotationGroup() {
     throw new Error('linkAnnotationGroup is not implemented');
   }
-  
+
   selectNextDrawing() {
     this.drawingsFacade.nextDrawing();
   }
@@ -132,13 +133,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
-  }
-
-  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
-    this.drawingsService.drawingNameExists(estimateId, drawingName);
-
-  renameDrawing(drawingId: string, newName: string, oldName: string) {
-    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 
   orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {

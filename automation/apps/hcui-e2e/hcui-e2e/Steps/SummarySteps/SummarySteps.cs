@@ -249,8 +249,13 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid will be updated with the values provided by the supplier pricing")]
     public void ThenTheSummaryGridWillBeUpdatedWithTheValuesProvidedByTheSupplierPricing()
     {
-      var _countBasedTradeServiceItem = new List<EstimateLineItemData>() { summaryDataList[56] };
-      _summaryHelper.VerifySummaryAfterSupplierPriced("count based Trade Service Item", _countBasedTradeServiceItem, toastMessages[13], summaryDataList[56]);
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[56], toastMessages[13], summaryDataList[56], false, true);
+    }
+
+    [Then(@"the summary grid will be updated with the alternate item and prices")]
+    public void ThenTheSummaryGridWillBeUpdatedWithTheAlternateItemAndPrices()
+    {
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], toastMessages[13], summaryDataList[57], true, true);
     }
 
     [Given(@"the estimator apply the notification of empty price item")]
