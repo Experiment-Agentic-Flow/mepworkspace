@@ -23,8 +23,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -83,7 +83,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
     private estimateFacade: HcuiEstimatesFacade,
-    private licenseApi: LicenseApi
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -104,7 +104,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
 

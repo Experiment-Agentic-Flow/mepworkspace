@@ -19,17 +19,18 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { allowedNodeEnvironmentFlags } from 'process';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
   let fixture: ComponentFixture<ManageEstimateComponent>;
-  let licenseApi: LicenseApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
-    licenseApi = MockService(LicenseApi);
-    licenseApi.getFeatureFlagStatus = () => of(false);
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.getFeatureFlagStatus = () => of(false);
     const allUserProjects = [
       {
         name: 'Westminster Building',
@@ -104,7 +105,7 @@ describe('ManageEstimateComponent', () => {
         MockModule(NgSelectModule),
       ],
       providers: [
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
@@ -420,7 +421,7 @@ describe('ManageEstimateComponent', () => {
       it(`should show Labor Units control when UK license is ${testCase.isUkLicence} and featureFlagMultipleLaborColumns is ${testCase.isMultipleLabor}`, () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(testCase.isUkLicence);
-        licenseApi.getFeatureFlagStatus = () => of(testCase.isMultipleLabor);
+        featureFlagsApi.getFeatureFlagStatus = () => of(testCase.isMultipleLabor);
 
         initComponent();
         component.isPopUpVisible = true;
@@ -954,7 +955,7 @@ describe('ManageEstimateComponent', () => {
       it('should set allowedLaborUnits for uk licence and featureFlagMultipleLaborColumns true ', () => {
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.isUkLicense$ = of(true);
-        licenseApi.getFeatureFlagStatus = () => of(true);
+        featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
         initComponent();
         component.estimateViewModel = {
@@ -2325,7 +2326,7 @@ describe('ManageEstimateComponent', () => {
       { expectedTranslation: 'Labour 3', translateKey: "labor3", laborUnit: LaborUnits.Labor3 },
     ].forEach((testData) => {
       it(`should translate ${testData.expectedTranslation}`, () => {
-        licenseApi.getFeatureFlagStatus = () => of(true);
+        featureFlagsApi.getFeatureFlagStatus = () => of(true);
         const testLaborUnit = testData.laborUnit;
         const translateService = TestBed.inject(TranslocoService);
         spyOn(translateService, 'translateObject')
