@@ -120,9 +120,10 @@ export class EstimateAssembliesTakeoffEffects {
     return assemblyType;
   }
 
+  // TODO HON-27771 should be removed and the field used directly
   // Used to obtain the assembly item calculation base in a backwards compatible way (older items do not have the calculationBase property set) 
   private getCalculationBase(assemblyItem: AssemblyItem): CalculationBaseType {
-    //Fallback to Count // TODOSS we have this method also in assembly-takeoff.reducer.ts, check how to consolidate it
+    //Fallback to Count    
     let calculationBase = CalculationBaseType.Count;
   
     if (assemblyItem.calculationBase) {
