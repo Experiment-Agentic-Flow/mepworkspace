@@ -82,7 +82,8 @@ describe('QunatityTakeoffItemDetailReducer', () => {
   describe('itemDelete', () => {
     it('should set isTakeoffItemDeleted true', () => {
       state.isTakeoffItemDeleted = false;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemDeleteSuccess());
+      const annotationtakeoffids = ['item1', 'item2'];
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.itemDeleteSuccess({annotationtakeoffids}));
 
       expect(result.isTakeoffItemDeleted).toBeTruthy();
     });

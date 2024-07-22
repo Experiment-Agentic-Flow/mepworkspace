@@ -9,7 +9,7 @@ export interface QuantityTakeoffManagerState {
   isTakeoffItemDeleted: boolean;
   currentGridState: any;
   isGridEdited: boolean;
-  annotatationList: string[];
+  annotationtakeoffids: string[];
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -19,7 +19,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffItemDeleted: undefined,
   currentGridState: undefined,
   isGridEdited: false,
-  annotatationList: undefined,
+  annotationtakeoffids: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -49,9 +49,11 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     isTakeoffManagerLoaded: false,
     isTakeoffItemDeleted: false,
   })),
-  on(quantityTakeoffManagerAction.itemDeleteSuccess, (state) => ({
+  on(quantityTakeoffManagerAction.itemDeleteSuccess, (state, action) => ({
     ...state,
     isTakeoffItemDeleted: true,
+    annotationtakeoffids: action.annotationtakeoffids,
+
   })),
   on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
     ...state,
