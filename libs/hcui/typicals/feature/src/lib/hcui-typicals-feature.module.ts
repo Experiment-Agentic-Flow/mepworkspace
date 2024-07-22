@@ -14,9 +14,7 @@ import { CountLengthCellTemplateComponent } from './typical-items-grid/templates
     TypicalItemsComponent,
     SharedUserInterfaceMepGridModule
   ],
-  declarations: [
-    CountLengthCellTemplateComponent
-  ],
+  declarations: [],
   exports: [ManageTypicalsComponent, TypicalsWorkBreakdownQuantityComponent, TypicalItemsComponent]
 })
 export class HcuiTypicalsFeatureModule {}

@@ -1,4 +1,5 @@
 import { WorkBreakdownTree } from "@hcworkspace/hcui/wbs/model";
+import { PhysicalDrawing } from "@hcworkspace/shared/estimating/estimates/model";
 import { Observable } from "rxjs";
 
 /**
@@ -8,4 +9,5 @@ export abstract class HcuiEstimatesApi {
 
     estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
     currencySymbol$: Observable<string>;
+    selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
 }
