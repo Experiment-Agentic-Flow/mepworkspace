@@ -21,10 +21,14 @@ import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
-import { BehaviorSubject, filter, first, map, Observable, Observer, raceWith, take } from 'rxjs';
+import isEqual from 'lodash/isEqual';
+import { BehaviorSubject, filter, first, map, Observable, Observer, of, raceWith, Subject, take, tap } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { TrimbleContentListItem, TrimbleContentProps } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import {
+  TrimbleContentListItem,
+  TrimbleContentProps,
+} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -66,7 +70,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
-  selectedItems = [];
+  selectedItems = [];  
+  private ids: string[];
 
   constructor(
     private translocoService: TranslocoService,
@@ -97,7 +102,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           // emit page change when the page to load differs from the currently loaded page and we have a loaded datasource i.e not initializing
           if (currentPage !== pageToLoad && this.gridDataSource.isLoaded()) {
-            this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
+            this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });            
           }
 
           const data = this.loadResults(pageToLoad).then((result) => {
@@ -113,25 +118,52 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         },
         update: (key, values: Partial<TrimbleContentProps>) => {
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
-          if(!foundItem.extendedDataId){
+
+          // if (!values.discountMultiplier) {
+          //   values.discountMultiplier = 1;
+          // }
+
+          // if (values.netPrice !== undefined) {
+          //   values.discountMultiplier = foundItem.discountMultiplier;
+          //   values.customLabor = foundItem.customLabor;
+          // } else if (values.discountMultiplier) {
+          //   values.netPrice = foundItem.netPrice;
+          //   values.customLabor = foundItem.customLabor;
+          // } else if (values.customLabor !== undefined) {
+          //   values.netPrice = foundItem.netPrice;
+          //   values.discountMultiplier = foundItem.discountMultiplier;
+          // }
+
+          if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,
               description: foundItem.itemDescription,
-              itemProps: values
+              itemProps: values,
             });
-          }
-          else if(this.shouldDeleteItem(foundItem, values)){
+          } else if (this.shouldDeleteItem(foundItem, values)) {
             this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
           } else {
-            if(values.netPrice){
-              values.discountMultiplier = null;
-            } else if (values.discountMultiplier) {
-              values.netPrice = null;
-            }
+            // if (values.netPrice) {
+            //   values.discountMultiplier = null;
+            // } else if (values.discountMultiplier) {
+            //   values.netPrice = null;
+            // }
+
             this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, values);
           }
-          const success$ = this.trimbleContentExplorerFacade.itemSavedSuccess$.pipe(raceWith(this.trimbleContentExplorerFacade.itemDeletedSuccess$));
-          const failure$ = this.trimbleContentExplorerFacade.itemSavedFailure$.pipe(raceWith(this.trimbleContentExplorerFacade.itemDeletedFailure$));
+
+          const success$ = this.trimbleContentExplorerFacade.createExtendedDataItemSuccess$.pipe(
+            raceWith(
+              this.trimbleContentExplorerFacade.itemDeletedSuccess$,
+              this.trimbleContentExplorerFacade.updateExtendedDataItemSuccess$
+            )
+          );
+          const failure$ = this.trimbleContentExplorerFacade.createExtendedDataItemFailure$.pipe(
+            raceWith(
+              this.trimbleContentExplorerFacade.itemDeletedFailure$,
+              this.trimbleContentExplorerFacade.updateExtendedDataItemFailure$
+            )
+          );
           return this.convertToPromise(success$, failure$);
         },
       })
@@ -156,6 +188,19 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+    // this.gridOptions.onRowUpdated = function (e) {
+    //   // Your logic here
+    //   console.log('Row updated', e);
+    //   //this.mepGrid?.dxGrid?.instance.refresh();
+    // };
+    // this.gridOptions.onFocusedCellChanged = function (e) {
+    //   // Your logic here
+    //   console.log('Focused cell changed', e);
+    // };
+    // this.gridOptions.onRowUpdating = function (e) {
+    //   // Your logic here
+    //   console.log('Row updating', e);
+    // };
   }
 
   setSearchResults(results: any[]) {
@@ -262,7 +307,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         this.paginationMode === 'client' ||
           // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
           result.pageNumber === pageToLoad ||
-          pageToLoad === 1;
+          pageToLoad === 1;        
 
         if (!result.data?.length) {
           return resolve({
@@ -281,16 +326,18 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  private setCustomProperties(topazData: any[]): Promise<any> {
-    const ids = topazData.map((item) => item.id);
-
-    this.trimbleContentExplorerFacade.getExtendedData(ids);
+  private setCustomProperties(topazData: any[]): Promise<any> {    
+    const currentIds = topazData.map((item) => item.id);
+    if (!isEqual(this.ids, currentIds)) {
+      this.ids = topazData.map((item) => item.id);
+      this.trimbleContentExplorerFacade.getExtendedData(currentIds);      
+    }    
 
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
           filter((extendedData) => !!extendedData),
-          first()
+          takeUntilDestroyed(this.destroyRef)
         )
         .subscribe((extendedData) => {
           const contentListItemsMap = this.createMapOfCustomItems(extendedData);
@@ -300,9 +347,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
             return {
               ...item,
-              discountMultiplier: foundExtendedAttributesItem?.discountMultiplier ?? 1,
-              netPrice: foundExtendedAttributesItem?.netPrice ?? item.unitPrice,
-              customLabor: foundExtendedAttributesItem?.customLabor ?? item.laborHours,
+              discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
+              netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
+              customLabor: foundExtendedAttributesItem?.itemProps.customLabor ?? item.laborHours,
               extendedDataId: foundExtendedAttributesItem?.id,
             };
           });
@@ -312,10 +359,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  private createMapOfCustomItems(items): Map<string, any> {
-    const map = new Map<string, any>();
+  private createMapOfCustomItems(items: TrimbleContentListItem[]): Map<string, TrimbleContentListItem> {
+    const map = new Map<string, TrimbleContentListItem>();
     items.forEach((item) => {
-      map.set(item.topazId, item);
+      map.set(item.sourceIdentifier, item);
     });
     return map;
   }
@@ -324,7 +371,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     const item = { ...foundItem, ...values };
     return item.netPrice === item.unitPrice && item.discountMultiplier === 1 && item.customLabor === item.laborHours;
   }
-  
+
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
     return new Promise((resolve, reject) => {
       const observer: Observer<any> = {
