@@ -53,10 +53,11 @@ import {
   SavedOverlaysService,
 } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep, View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingTabComponent, RenameDrawingPopupComponent } from '@hcworkspace/shared/estimating/drawings/feature';
+import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -81,8 +82,6 @@ import {
   MainGraphicalTakeoffToolbarComponent,
   NotifyHandlerOptions,
   QuantityEventData,
-  RenameDrawingComponent,
-  RenameDrawingMenuComponent,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
@@ -93,7 +92,6 @@ import {
   CanvasCommand,
   LinkType,
   MultiPageRunInfo,
-  RenameMenuOptions,
   TOOL_CATEGORY,
   TOOL_TYPE,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -120,7 +118,6 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 jest.mock('lodash/cloneDeep', () => {
@@ -162,7 +159,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let savedOverlaysService: SavedOverlaysService;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let showRenameCurrentDrawingFormBehaviorSubject = new Subject<boolean>();
   let stateService: StateService;
   let stylesFacade: StylesFacade;
   let symbolPointsFacade: SymbolPointsFacade;
@@ -182,8 +178,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     );
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
-      showRenameCurrentDrawingForm$: showRenameCurrentDrawingFormBehaviorSubject.asObservable(),
-      toggleRenameCurrentDrawingForm: jest.fn(),
       selectAnnotationsByTakeoffIds: jest.fn(),
     });
 
@@ -352,11 +346,13 @@ describe('MainGraphicalTakeoffComponent', () => {
       ] as Drawing[]),
       isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
       selectedDrawing$: new BehaviorSubject(drawing),
+      renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
       getDrawingsWithAnnotations: jest.fn(),
       loadAll: jest.fn(),
       selectDrawing: jest.fn(),
       setScaleOnDrawing: jest.fn(),
       saveCalibratedDrawingScale: jest.fn(),
+      setRenameDrawingContext: jest.fn(),
     });
 
     toastService = MockService(MepToastService);
@@ -434,15 +430,13 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(MainGraphicalTakeoffToolbarComponent),
         MockComponent(MepInfographicComponent),
         MockComponent(QuantityPopupComponent),
-        MockComponent(RenameDrawingComponent),
+        MockComponent(RenameDrawingPopupComponent),
         MockComponent(ScaleChangeNotificationPopUpComponent),
         MockComponent(SliderPanelComponent),
         MockDirective(AutoSelectDirective),
         MockDirective(SpinnerDirective),
         MockComponent(AutoRenameDrawingsContainerComponent),
         MockComponent(SnackbarComponent),
-        MockComponent(RenameDrawingMenuComponent),
-        MockComponent(RenameDrawingComponent),
         MockComponent(SymbolPointCreateComponent),
         MockComponent(AddImageComponent),
         MockComponent(AutoCountContainerComponent),
@@ -489,7 +483,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AutocountApi, useValue: autocountApi },
-        { provide: DrawingViewsApi, useValue: drawingViewsApi}
+        { provide: DrawingViewsApi, useValue: drawingViewsApi },
       ],
     }).compileComponents();
   });
@@ -556,9 +550,9 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('loadViewsForEstimate', () => {
-    it('should load the views for the estimate on init', () => {     
+    it('should load the views for the estimate on init', () => {
       const drawingViewsApi = TestBed.inject(DrawingViewsApi);
-      jest.spyOn(drawingViewsApi, "loadViewsForEstimate");
+      jest.spyOn(drawingViewsApi, 'loadViewsForEstimate');
       createComponent();
 
       expect(drawingViewsApi.loadViewsForEstimate).toHaveBeenCalled();
@@ -1399,58 +1393,50 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.processCommand).not.toHaveBeenCalled();
       });
 
-      it(`should call toggleRenameCurrentDrawingWindow when the command is renameCurrentDrawing`, () => {
-        const renameCanvasCommand = <CanvasCommand>{
-          id: 'command-id',
-          command: COMMAND.renameCurrentDrawing,
-        };
+      describe('renameCurrentDrawing', () => {
+        it(`when rename drawing context was 'none', it should show rename menu (set context to 'chooseManualOrAuto')`, () => {
+          (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('none');
 
-        jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
-        component.onToolSelected(renameCanvasCommand);
+          const autoRenameApi = TestBed.inject(AutoRenameApi);
+          jest.spyOn(autoRenameApi, 'cancelAutoRename');
+          const renameCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.renameCurrentDrawing,
+          };
 
-        expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
+          component.onToolSelected(renameCanvasCommand);
+
+          expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('chooseManualOrAuto');
+        });
+
+        it(`when rename drawing context was 'auto', it should cancel auto rename and set context to 'none'`, () => {
+          (drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>).next('auto');
+
+          const autoRenameApi = TestBed.inject(AutoRenameApi);
+          jest.spyOn(autoRenameApi, 'cancelAutoRename');
+          const renameCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.renameCurrentDrawing,
+          };
+
+          component.onToolSelected(renameCanvasCommand);
+
+          expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
+          expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('none');
+        });
       });
 
-      it(`should cancel auto rename when the command is renameCurrentDrawing`, () => {
+      it(`should set show manual rename drawing form when command is manualRenameCurrentDrawing`, () => {
         const autoRenameApi = TestBed.inject(AutoRenameApi);
         jest.spyOn(autoRenameApi, 'cancelAutoRename');
         const renameCanvasCommand = <CanvasCommand>{
           id: 'command-id',
-          command: COMMAND.renameCurrentDrawing,
+          command: COMMAND.manualRenameCurrentDrawing,
         };
 
         component.onToolSelected(renameCanvasCommand);
 
-        expect(autoRenameApi.cancelAutoRename).toHaveBeenCalled();
-      });
-
-      describe('manualRenameCurrentDrawing Command', () => {
-        beforeEach(fakeAsync(() => {
-          const renameCanvasCommand = <CanvasCommand>{
-            id: 'command-id',
-            command: COMMAND.manualRenameCurrentDrawing,
-          };
-          component.renameDrawingComponent = {
-            selectInputText: () => {},
-          } as RenameDrawingComponent;
-          jest.spyOn(component.renameDrawingComponent, 'selectInputText');
-
-          jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
-          component.onToolSelected(renameCanvasCommand);
-          tick(550);
-        }));
-
-        it(`should call toggleRenameCurrentDrawingWindow`, () => {
-          expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(true);
-        });
-
-        it(`should show manual rename drawing popup`, () => {
-          expect(component.showManualRenameDrawing).toBeTruthy();
-        });
-
-        it(`should select drawing name input text`, () => {
-          expect(component.renameDrawingComponent.selectInputText).toHaveBeenCalled();
-        });
+        expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
       });
 
       describe('downloadActiveDrawing', () => {
@@ -3970,61 +3956,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('Rename Toolbar Item', () => {
-    it('should show rename menu when the rename toolbar item is selected and auto-rename is enabled', () => {
-      createComponent();
-      component.onToolSelected({
-        command: COMMAND.renameCurrentDrawing,
-        state: false,
-      } as CanvasCommand);
-      expect(component.showRenameMenu).toBe(true);
-    });
-
-    it('should hide the rename menu when the rename toolbar item is de-selected and auto-rename is enabled', () => {
-      createComponent();
-
-      component.onToolSelected({
-        command: COMMAND.renameCurrentDrawing,
-        state: true, // state when deselected
-      } as CanvasCommand);
-
-      expect(component.showRenameMenu).toBe(false);
-    });
-
-    it('should NOT show rename menu when the rename toolbar item is selected and auto-rename is disabled ', () => {
-      createComponent();
-
-      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
-
-      expect(component.showRenameMenu).toBe(false);
-    });
-
-    it('should hide the rename dialog when the rename toolbar item is deselected and auto-rename is disabled', () => {
-      createComponent();
-
-      component.onToolSelected({ command: COMMAND.renameCurrentDrawing, state: true } as CanvasCommand);
-
-      expect(component.showManualRename).toBe(false);
-    });
-  });
-
-  describe('onSelectRenameMenuOption', () => {
-    [
-      { option: RenameMenuOptions.ManualRename, expected: true },
-      { option: RenameMenuOptions.AutoRename, expected: false },
-      { option: null, expected: false },
-    ].forEach((testCase) => {
-      it('should ONLY set showManualRenameDrawing when the ManualRename option is selected', () => {
-        createComponent();
-        component.onSelectRenameMenuOption(testCase.option);
-
-        fixture.detectChanges();
-
-        expect(component.showManualRenameDrawing).toBe(testCase.expected);
-      });
-    });
-  });
-
   describe('ngOnDestroy', () => {
     it('should cancel any pending Merges', () => {
       createComponent();
@@ -4342,16 +4273,6 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('showRenameCurrentDrawingForm', () => {
-    [true, false].forEach((value) => {
-      it(`should set the showRenameCurrentDrawingForm to ${value} when state is ${value}`, () => {
-        createComponent();
-        showRenameCurrentDrawingFormBehaviorSubject.next(value);
-        expect(component.showRenameCurrentDrawingForm).toEqual(value);
-      });
-    });
-  });
-
   describe('onCloseCurrentOverlay', () => {
     it('should set currentDrawingOverlay to null and call SavedOverlaysService', () => {
       const overlaysService = TestBed.inject(SavedOverlaysService);
@@ -4540,69 +4461,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('Auto Rename', () => {
-    it('should show the auto rename panel when the auto-rename menu option is selected', () => {
-      createComponent();
-      component.onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
-
-      fixture.detectChanges();
-
-      expect(component.showAutoRenameDrawingPanel).toBe(true);
-    });
-
-    it('should start auto rename process when auto rename option is selected', () => {
-      const autoRenameApi = TestBed.inject(AutoRenameApi);
-      jest.spyOn(autoRenameApi, 'startAutoRename');
-      createComponent().onSelectRenameMenuOption(RenameMenuOptions.AutoRename);
-
-      expect(autoRenameApi.startAutoRename).toHaveBeenCalledWith({
-        id: component.activeDrawing.id,
-        name: component.activeDrawing.name,
-        imageUrl: component.activeDrawing.pngPath,
-      });
-    });
-
-    it('should toggle the rename drawing form on panel cancelled', () => {
-      const autoRenameCancelledSubject = new Subject<any>();
-      const autoRenameApi = TestBed.inject(AutoRenameApi);
-      autoRenameApi.autoRenameCancelled$ = autoRenameCancelledSubject.asObservable();
-      createComponent();
-
-      jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
-
-      autoRenameCancelledSubject.next({});
-
-      expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-    });
-
-    describe('autoRenameCompleted$', () => {
-      it('should toggle the rename drawing form when auto rename completed', () => {
-        const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
-        const autoRenameCompletedSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
-        createComponent();
-        jest.spyOn(sharedGraphicalTakeoffApi, 'toggleRenameCurrentDrawingForm').mockClear();
-
-        autoRenameCompletedSubject.next({});
-
-        expect(sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-      });
-
-      it('should load renamed drawings when auto rename completed', () => {
-        estimatesApi.selectedEstimateId$ = of('estimate-id-1');
-        const drawingsApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingsApi, 'loadAll');
-        const autoRenameCompletedSubject = new Subject<any>();
-        const autoRenameApi = TestBed.inject(AutoRenameApi);
-        autoRenameApi.autoRenameCompleted$ = autoRenameCompletedSubject.asObservable();
-        createComponent();
-
-        autoRenameCompletedSubject.next({});
-
-        expect(drawingsApi.loadAll).toHaveBeenCalledWith('estimate-id-1');
-      });
-    });
-
     describe('Auto Rename snapshot', () => {
       it('should emit action when pattern search for auto rename completes', () => {
         const autoRenameApi = TestBed.inject(AutoRenameApi);
@@ -4625,70 +4483,6 @@ describe('MainGraphicalTakeoffComponent', () => {
             ...patternArgs,
           })
         );
-      });
-    });
-
-    describe('Rename Menu >', () => {
-      beforeEach(() => {
-        createComponent();
-        component.showRenameCurrentDrawingForm = true;
-        fixture.detectChanges();
-      });
-
-      describe('Configuration', () => {
-        let renameMenu: DxPopupTestDoubleComponent;
-        beforeEach(() => {
-          renameMenu = fixture.debugElement
-            .query(By.css('#renameDrawingMenuDropdown'))
-            .injector.get(DxPopupTestDoubleComponent);
-        });
-
-        it('should set auto height', () => {
-          expect(renameMenu.height).toEqual('auto');
-        });
-
-        it('should set auto width', () => {
-          expect(renameMenu.width).toEqual('auto');
-        });
-
-        it('should set container which menu reside in', () => {
-          expect(renameMenu.container).toEqual(`#${toolsProvider.renameCurrentDrawing.id}`);
-        });
-
-        it('should not shadow beside the menu', () => {
-          expect(renameMenu.shading).toBeFalsy();
-        });
-
-        it('should not show the close button', () => {
-          expect(renameMenu.showCloseButton).toBeFalsy();
-        });
-
-        it('should not show the title', () => {
-          expect(renameMenu.showTitle).toBeFalsy();
-        });
-      });
-
-      it('should show the menu items when rename icon is click', () => {
-        component.isRenameDrawingActive = true;
-        component.showManualRenameDrawing = false;
-        component.showAutoRenameDrawingPanel = false;
-        fixture.detectChanges();
-
-        const renameDrawingMenu = fixture.debugElement
-          .query(By.directive(RenameDrawingMenuComponent))
-          .injector.get(RenameDrawingMenuComponent);
-        expect(renameDrawingMenu).not.toBeNull();
-      });
-
-      it('should show the menu items when rename icon is click', () => {
-        component.isRenameDrawingActive = true;
-        component.showManualRenameDrawing = true;
-        fixture.detectChanges();
-
-        const manualDrawingRename = fixture.debugElement
-          .query(By.directive(RenameDrawingComponent))
-          .injector.get(RenameDrawingComponent);
-        expect(manualDrawingRename).not.toBeNull();
       });
     });
   });
