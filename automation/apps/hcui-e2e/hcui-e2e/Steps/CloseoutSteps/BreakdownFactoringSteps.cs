@@ -123,5 +123,12 @@ namespace hcui_e2e.Steps.CloseoutSteps
       Assert.True(_breakdownFactoringPage.IsRemoveBreakdownTextDisplayed());
       _projectHelper.DeleteAllProjects();
     }
+
+    [Given(@"the estimator edits global factor for breakdown factoring")]
+    public void GivenTheEstimatorEditsGlobalFactorForBreakdownFactoring()
+    {
+      WhenTheEstimatorEditsGlobalFactorForBreakdownFactoring();
+    }
+
   }
 }
