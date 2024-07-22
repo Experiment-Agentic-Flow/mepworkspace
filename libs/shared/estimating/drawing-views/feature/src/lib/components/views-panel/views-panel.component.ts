@@ -29,8 +29,6 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   viewsCountCheck: number;
   selectedPinnedView: View;
   formSubmitted$ = new Subject<boolean>();
-  drawingName: string;
-  allDrawings: Drawing[];
   extendedViews$: Observable<ExtendedView[]>;
 
   constructor(
