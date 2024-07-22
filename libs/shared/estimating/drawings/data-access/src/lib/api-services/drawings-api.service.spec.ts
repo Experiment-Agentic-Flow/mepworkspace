@@ -9,10 +9,17 @@ import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/es
 
 describe('DrawingsApiService', () => {
   let actions$: ReplaySubject<any>;
+  let drawingsService: DrawingsService;
+  let drawingsFacade: DrawingsFacade;
+  let estimatesApi: EstimatesApi;
+
   beforeEach(() => {
-    const drawingsService = MockService(DrawingsService);
-    const drawingsFacade = MockService(DrawingsFacade);
-    const estimatesApi = MockService(EstimatesApi, {});
+    drawingsService = MockService(DrawingsService);
+
+    drawingsFacade = MockService(DrawingsFacade);
+    spyOnAllFunctions(drawingsFacade);
+
+    estimatesApi = MockService(EstimatesApi, {});
 
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -52,6 +59,13 @@ describe('DrawingsApiService', () => {
     });
   });
 
+  describe('renameContext$', () => {
+    it('should be provided from facade', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      expect(subject.renameContext$).toBe(drawingsFacade.renameContext$);
+    });
+  });
+
   describe('isLoadDrawingsWithAnnotationsSuccess$', () => {
     it('should provide if loading the drawings with annotations was successfull ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -65,7 +79,6 @@ describe('DrawingsApiService', () => {
     });
   });
 
-
   describe('selectedDrawing$', () => {
     it('should provide the selected drawing for the current estimate', () => {
       const selectedDrawing = { id: '1' } as Drawing;
@@ -76,6 +89,41 @@ describe('DrawingsApiService', () => {
       subject.selectedDrawing$.subscribe((selectedDrawing) => (drawing = selectedDrawing));
 
       expect(drawing).toEqual(selectedDrawing);
+    });
+  });
+
+  describe('setRenameDrawingContext', () => {
+    it('should set rename context via facade', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.setRenameDrawingContext('chooseManualOrAuto');
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('chooseManualOrAuto');
+    });
+  });
+
+  describe('getDrawingOverlays', () => {
+    it('should get drawing overlays via facade', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.getDrawingOverlays('estimate-id');
+      expect(drawingsFacade.getDrawingOverlays).toHaveBeenCalledWith('estimate-id');
+    });
+  });
+
+  describe('deleteDrawingOverlay', () => {
+    it('should set rename context via facade', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.deleteDrawingOverlay('overlay-id');
+      expect(drawingsFacade.deleteDrawingOverlay).toHaveBeenCalledWith('overlay-id');
+    });
+  });
+
+  describe('setRenameDrawingContext', () => {
+    it('should set rename context via facade', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+
+      const overlay = { id: 'overlay-id' } as DrawingOverlay;
+      subject.updateDrawingOverlay(overlay);
+
+      expect(drawingsFacade.updateDrawingOverlay).toHaveBeenCalledWith(overlay);
     });
   });
 
@@ -98,69 +146,58 @@ describe('DrawingsApiService', () => {
 
   describe('activeDrawingScale$', () => {
     it('should provide the active drawing scales', () => {
-      const activeDrawingScale = [{ id: '1' }, { id: '2' }] as Drawing[];
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.activeDrawingScale$ = of(<any>{id: "1234"});
+      drawingsFacade.activeDrawingScale$ = of(<any>{ id: '1234' });
       const subject = TestBed.inject(DrawingsApiService);
       let emits = [];
 
-      subject.activeDrawingScale$.subscribe((activeScale) =>  emits.push(activeScale));
+      subject.activeDrawingScale$.subscribe((activeScale) => emits.push(activeScale));
 
-      expect(emits[0]).toEqual({id: "1234"});
+      expect(emits[0]).toEqual({ id: '1234' });
     });
   });
 
   describe('getDrawingsWithAnnotations()', () => {
     it('should call getDrawingsWithAnnotations on the drawings facade', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, "getDrawingsWithAnnotations");
       const subject = TestBed.inject(DrawingsApiService);
 
       subject.getDrawingsWithAnnotations("1234");
 
-      expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith("1234");
+      expect(drawingsFacade.getDrawingsWithAnnotations).toHaveBeenCalledWith('1234');
     });
   });
 
   describe('loadAll()', () => {
     it('should call loadAll on the drawings facade', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, "loadAll");
       const subject = TestBed.inject(DrawingsApiService);
 
       subject.loadAll("1234");
 
-      expect(drawingsFacade.loadAll).toHaveBeenCalledWith("1234");
+      expect(drawingsFacade.loadAll).toHaveBeenCalledWith('1234');
     });
   });
 
   describe('setScaleOnDrawing()', () => {
     it('should call editDrawingScale on the drawings facade if scale and the active drawing are truthy', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, "editDrawingScale");
       const subject = TestBed.inject(DrawingsApiService);
 
-      subject.setScaleOnDrawing(<any>{id: "scale1234"}, <any>{id: "drawing5678", scaleId: "91011"});
+      subject.setScaleOnDrawing(<any>{ id: 'scale1234' }, <any>{ id: 'drawing5678', scaleId: '91011' });
 
-      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith("drawing5678", <any>{id: "scale1234"}, "91011");
+      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith('drawing5678', <any>{ id: 'scale1234' }, '91011');
     });
 
     it('should not call editDrawingScale on the drawings facade if scale is null and the active drawing is truthy', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, "editDrawingScale");
       const subject = TestBed.inject(DrawingsApiService);
 
-      subject.setScaleOnDrawing(null, <any>{id: "drawing5678", scaleId: "91011"});
+      subject.setScaleOnDrawing(null, <any>{ id: 'drawing5678', scaleId: '91011' });
 
       expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
     });
 
     it('should not call editDrawingScale on the drawings facade if scale is truhy and the active drawing is null', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, "editDrawingScale");
       const subject = TestBed.inject(DrawingsApiService);
 
-      subject.setScaleOnDrawing(<any>{id: "scale1234"}, null);
+      subject.setScaleOnDrawing(<any>{ id: 'scale1234' }, null);
 
       expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
     });
@@ -168,25 +205,21 @@ describe('DrawingsApiService', () => {
 
   describe('selectDrawing()', () => {
     it('should call selectDrawing on the drawings facade', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, "selectDrawing");
       const subject = TestBed.inject(DrawingsApiService);
 
-      subject.selectDrawing("1234");
+      subject.selectDrawing('1234');
 
-      expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith("1234");
+      expect(drawingsFacade.selectDrawing).toHaveBeenCalledWith('1234');
     });
   });
 
   describe('saveCalibratedDrawingScale()', () => {
     it('should call saveCalibratedDrawingScale on the drawings facade', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      spyOn(drawingsFacade, "saveCalibratedDrawingScale");
       const subject = TestBed.inject(DrawingsApiService);
 
-      subject.saveCalibratedDrawingScale(<any>{id: "1234"});
+      subject.saveCalibratedDrawingScale(<any>{ id: '1234' });
 
-      expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(<any>{id: "1234"});
+      expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(<any>{ id: '1234' });
     });
   });
 

@@ -2,7 +2,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -44,8 +44,6 @@ import {
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { AddDrawingsWithoutConnectComponent } from './components/add-drawings-without-connect/add-drawings-without-connect.component';
 import { AddDrawingsComponent } from './components/add-drawings/add-drawings.component';
-import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
-import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
 import { AutomateSearchCategoryComponent } from './components/automate-search-category/automate-search-category.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './components/connect-drawings-folder-dropdown/connect-drawings-folders-dropdown.component';
 import { DrawingFileUploaderComponent } from './components/drawing-file-uploader/drawing-file-uploader.component';
@@ -55,17 +53,22 @@ import { DrawingSelectionComponent } from './components/drawing-selection/drawin
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
 import { DrawingFolderOptionsComponent } from './components/drawings-folder-options/drawings-folder-options.component';
+import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
+import { LinkDrawingsCellTemplateComponent } from './components/new-version-drawings/templates/link-drawings-cell-template/link-drawings-cell-template.component';
 import { PreviousDrawingsComponent } from './components/previous-drawings/previous-drawings.component';
+import { RenameDrawingMenuComponent } from './components/rename-drawing-menu/rename-drawing-menu.component';
+import { RenameDrawingPopupComponent } from './components/rename-drawing-popup/rename-drawing-popup.component';
+import { RenameDrawingComponent } from './components/rename-drawing/rename-drawing.component';
 import { RequestConnectAccessComponent } from './components/request-connect-access/request-connect-access.component';
 import { TakeoffOptionsComponent } from './components/takeoff-options/takeoff-options.component';
-import { DrawingComponent } from './containers/drawing/drawing.component';
-import { featureScopeFactory } from './transloco.scope';
-import { NewVersionDrawingsGridComponent } from './components/new-version-drawings/new-version-drawings-grid.component';
-import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
-import { VersionDrawingsLinkedGridComponent } from './components/version-drawings-linked-grid/version-drawings-linked-grid.component';
-import { LinkDrawingsCellTemplateComponent } from './components/new-version-drawings/templates/link-drawings-cell-template/link-drawings-cell-template.component';
+import { VersionDrawingsLinkComponent } from './components/version-drawings-link/version-drawings-link.component';
 import { LinkedDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/linked-drawings-cell-template/linked-drawings-cell-template.component';
 import { UnlinkDrawingsCellTemplateComponent } from './components/version-drawings-linked-grid/templates/unlink-drawings-cell-template/unlink-drawings-cell-template.component';
+import { VersionDrawingsLinkedGridComponent } from './components/version-drawings-linked-grid/version-drawings-linked-grid.component';
+import { VersionDrawingsSelectionGridComponent } from './components/version-drawings-selection-grid/version-drawings-selection-grid.component';
+import { VersionDrawingsComponent } from './components/version-drawings/version-drawings.component';
+import { DrawingComponent } from './containers/drawing/drawing.component';
+import { featureScopeFactory } from './transloco.scope';
 
 export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
 @NgModule({
@@ -76,6 +79,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     CommonModule,
     TranslocoModule,
     FormsModule,
+    ReactiveFormsModule,
     ScrollingModule,
     DxButtonModule,
     DxCheckBoxModule,
@@ -116,45 +120,49 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     SharedMepLicenseDataAccessModule,
   ],
   declarations: [
-    DrawingRotationComponent,
-    DrawingTabComponent,
-    DrawingGridComponent,
-    DrawingSelectionComponent,
-    DrawingComponent,
-    TakeoffOptionsComponent,
     AddDrawingsComponent,
-    VersionDrawingsComponent,
-    VersionDrawingsLinkComponent,
-    VersionDrawingsSelectionGridComponent,
-    VersionDrawingsLinkedGridComponent,
-    RequestConnectAccessComponent,
     AddDrawingsWithoutConnectComponent,
-    DrawingFileUploaderComponent,
-    ConnectDrawingsDropdownFoldersComponent,
-    DrawingFolderOptionsComponent,
-    PreviousDrawingsComponent,
-    NewVersionDrawingsGridComponent,
     AutomateSearchCategoryComponent,
+    ConnectDrawingsDropdownFoldersComponent,
+    DrawingComponent,
+    DrawingFileUploaderComponent,
+    DrawingFolderOptionsComponent,
+    DrawingGridComponent,
+    DrawingRotationComponent,
+    DrawingSelectionComponent,
+    DrawingTabComponent,
     LinkDrawingsCellTemplateComponent,
     LinkedDrawingsCellTemplateComponent,
-    UnlinkDrawingsCellTemplateComponent
-  ],
-  exports: [
-    DrawingRotationComponent,
-    DrawingTabComponent,
-    DrawingGridComponent,
-    DrawingSelectionComponent,
-    DrawingComponent,
+    NewVersionDrawingsGridComponent,
+    PreviousDrawingsComponent,
+    RenameDrawingComponent,
+    RenameDrawingMenuComponent,
+    RenameDrawingPopupComponent,
+    RequestConnectAccessComponent,
     TakeoffOptionsComponent,
-    AddDrawingsComponent,
+    UnlinkDrawingsCellTemplateComponent,
     VersionDrawingsComponent,
     VersionDrawingsLinkComponent,
-    VersionDrawingsSelectionGridComponent,
     VersionDrawingsLinkedGridComponent,
+    VersionDrawingsSelectionGridComponent,
+  ],
+  exports: [
+    AddDrawingsComponent,
     AddDrawingsWithoutConnectComponent,
-    DrawingFileUploaderComponent,
     ConnectDrawingsDropdownFoldersComponent,
-    NewVersionDrawingsGridComponent
+    DrawingComponent,
+    DrawingFileUploaderComponent,
+    DrawingGridComponent,
+    DrawingRotationComponent,
+    DrawingSelectionComponent,
+    DrawingTabComponent,
+    NewVersionDrawingsGridComponent,
+    RenameDrawingPopupComponent,
+    TakeoffOptionsComponent,
+    VersionDrawingsComponent,
+    VersionDrawingsLinkComponent,
+    VersionDrawingsLinkedGridComponent,
+    VersionDrawingsSelectionGridComponent,
   ],
   providers: [
     {
