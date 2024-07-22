@@ -14,13 +14,13 @@ describe('BaseApiService', () => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        BaseApiService, 
-        { 
-          provide: DotNetRequestMessageService, 
-          useValue: { 
-            sendRequestAsync: jest.fn().mockResolvedValue('mock-access-token') 
-          } 
-        }
+        BaseApiService,
+        {
+          provide: DotNetRequestMessageService,
+          useValue: {
+            sendRequestAsync: jest.fn().mockResolvedValue('mock-access-token'),
+          },
+        },
       ],
     });
 
@@ -33,24 +33,32 @@ describe('BaseApiService', () => {
   });
 
   it('should be created', async () => {
+    // Arrange
     const mockAccessToken = 'mock-access-token';
-  jest.spyOn(service.messageHandler, 'sendRequestAsync').mockResolvedValue(mockAccessToken);
+    jest.spyOn(service.messageHandler, 'sendRequestAsync').mockResolvedValue(mockAccessToken);
 
-  expect(service).toBeTruthy();
-  expect(service.messageHandler.sendRequestAsync).toHaveBeenCalled();
+    // Assert
+    expect(service).toBeTruthy();
+    expect(service.messageHandler.sendRequestAsync).toHaveBeenCalled();
   });
 
   it('should get access token', async () => {
+    // Arrange
     const mockAccessToken = 'mock-access-token';
-    const sendRequestSpy = jest.spyOn(service.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(mockAccessToken));
+    const sendRequestSpy = jest
+      .spyOn(service.messageHandler, 'sendRequestAsync')
+      .mockReturnValue(Promise.resolve(mockAccessToken));
 
+    // Act
     const result = await firstValueFrom(service.getAccessToken());
 
-    expect(sendRequestSpy).toHaveBeenCalledWith('GetValideAccessToken');
+    // Assert
+    expect(sendRequestSpy).toHaveBeenCalledWith('GetValidAccessToken');
     expect(result).toEqual(mockAccessToken);
   });
 
-  it('should initialize headers', () => {
+  it('should initialize headers', (done) => {
+    // Arrange
     const mockAccessToken = 'mock-access-token';
     const mockUserKey = 'mock-user-key';
     const mockApiKey = 'mock-api-key';
@@ -66,32 +74,47 @@ describe('BaseApiService', () => {
           return Promise.resolve('');
       }
     });
+
     const createBasicHeadersSpy = jest.spyOn(service, 'createBasicHeaders');
 
+    // Act
     service.initHeaders();
 
-    expect(service.accessToken).toEqual(mockAccessToken);
-    expect(createBasicHeadersSpy).toHaveBeenCalled();
+    // Assert
+    setTimeout(() => {
+      expect(service.accessToken).toEqual(mockAccessToken);
+      expect(service.userKey).toEqual(mockUserKey);
+      expect(service.apiKey).toEqual(mockApiKey);
+      expect(createBasicHeadersSpy).toHaveBeenCalled();
+      done();
+    });
   });
 
   it('should handle HTTP error', () => {
+    // Arrange
     const mockReason = { status: 404 };
     const method = 'GET';
-
+    
+    // Act
     const result = service.handleHttpError(mockReason, method, url);
 
+    // Assert
     const expectedErrorMessage = `HTTP Exception occurred - HttpError 404\r\nMethod: ${method} - Url: ${url}`;
     const expectedErrorMessageFull = `${expectedErrorMessage}\r\nReason: ${JSON.stringify(mockReason)}`;
+
 
     expect(result).toBe(expectedErrorMessageFull);
   });
 
   it('should handle undefined error', () => {
+    // Arrange
     const method = 'POST';
     const body = { data: 'some data' };
 
+    // Act
     const result = service.handleUndefinedError(method, url, body);
 
+    // Assert
     const expectedErrorMessage = `Exception occurred\r\nMethod: ${method} - Url: ${url}`;
     const expectedErrorMessageFull = `${expectedErrorMessage}\r\nBody: ${JSON.stringify(body)}`;
 
@@ -99,62 +122,77 @@ describe('BaseApiService', () => {
   });
 
   it('should handle GET requests', async () => {
+    // Arrange
     const expectedResult = { result: 'success' };
 
+    // Act
     service.get(url, null).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
 
+    // Assert
     const req = httpTestingController.expectOne(url);
     expect(req.request.method).toEqual('GET');
     req.flush(expectedResult);
   });
 
   it('should handle GET requests with null', async () => {
-    const expectedResult = { result: undefined };
 
+    // Act
     service.get(url, null).catch((error) => {
-        expect(error).toBe( `Exception occurred\r\nMethod: GET - Url: ${url}`);
-
+      // Assert
+      expect(error).toBe(`Exception occurred\r\nMethod: GET - Url: ${url}`);
+    });
   });
-});
 
   it('should handle GET requests with params ', async () => {
+    // Arrange
     const expectedResult = { result: 'success' };
-   const param = new HttpParams().set('test', 'test');
+    const param = new HttpParams().set('test', 'test');
+
+    // Act
     service.get(url, param).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
-
   });
 
-
   it('should handle POST requests', async () => {
+    // Arrange
     const requestBody = { data: 'some data' };
     const expectedResult = { result: 'success' };
 
+    // Act
     service.post(url, requestBody).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
   });
 
-
   it('should handle POST requests with null', async () => {
+    // Arrange
     const requestBody = undefined;
 
+    // Act
     service.post(url, requestBody).catch((error) => {
-        expect(error).toBe( `Exception occurred\r\nMethod: POST - Url: ${url}`);
+      // Assert
+      expect(error).toBe(`Exception occurred\r\nMethod: POST - Url: ${url}`);
     });
   });
 
   it('should handle PUT requests', async () => {
+    // Arrange
     const requestBody = { data: 'updated data' };
     const expectedResult = { result: 'success' };
 
+    // Act
     service.put(url, requestBody).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
 
+    // Assert
     const req = httpTestingController.expectOne(url);
     expect(req.request.method).toEqual('PUT');
     expect(req.request.body).toEqual(requestBody);
@@ -162,13 +200,17 @@ describe('BaseApiService', () => {
   });
 
   it('should handle PATCH requests', async () => {
+    // Arrange
     const requestBody = { data: 'patched data' };
     const expectedResult = { result: 'success' };
 
+    // Act
     service.patch(url, requestBody).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
 
+    // Assert
     const req = httpTestingController.expectOne(url);
     expect(req.request.method).toEqual('PATCH');
     expect(req.request.body).toEqual(requestBody);
@@ -176,38 +218,49 @@ describe('BaseApiService', () => {
   });
 
   it('should handle DELETE requests', async () => {
+    // Arrange
     const expectedResult = { result: 'success' };
 
+    // Act
     service.delete(url, null).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
 
+    // Assert
     const req = httpTestingController.expectOne(url);
     expect(req.request.method).toEqual('DELETE');
     req.flush(expectedResult);
   });
 
   it('should handle DELETE requests', async () => {
+    // Arrange
     const expectedResult = { result: 'success' };
 
+    // Act
     service.delete(url, {}).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
 
+    // Assert
     const req = httpTestingController.expectOne(url);
     expect(req.request.method).toEqual('DELETE');
     req.flush(expectedResult);
   });
 
   it('should handle DELETE requests', async () => {
+    // Arrange
     const expectedResult = undefined;
 
+    // Act
     service.delete(url, {}).then((result) => {
+      // Assert
       expect(result).toEqual(expectedResult);
     });
 
+    // Assert
     const req = httpTestingController.expectOne(url);
     expect(req.request.method).toEqual('DELETE');
-    // req.flush(expectedResult);
   });
 });

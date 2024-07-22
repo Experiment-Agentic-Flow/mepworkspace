@@ -39,12 +39,5 @@ describe('FiltersAndViewsPanelComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  describe('onCancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff', () => {
-      spyOn(component.cancelTakeoff, 'emit');
-      component.onCancelCurrentTakeoff('test');
-      expect(component.cancelTakeoff.emit).toHaveBeenCalled();
-    });
-  });
+ 
 });

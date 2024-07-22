@@ -1,0 +1,6 @@
+<div  *transloco="let t; read: 'procurementProjects'">
+  <h4 class="page-title">{{ t('projects') }}</h4>
+  <ng-container *ngFor="let project of mockProjects">
+    <mep-project-item [project]="project"></mep-project-item>
+  </ng-container>
+</div>

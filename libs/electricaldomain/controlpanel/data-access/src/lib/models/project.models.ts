@@ -6,10 +6,10 @@ import { Regulation } from "libs/electricaldomain/common/data-access/src/lib/com
 
 export interface Project {
   id?: string;
-  Name?: string;
-  Regulation?: Regulation;
-  Components: IViewComponentDictionary;
-  Connections?: Connection[];
+  name?: string;
+  regulation?: Regulation;
+  components: IViewComponentDictionary;
+  connections?: Connection[];
 }
 
 export interface ViewComponent{
@@ -58,10 +58,10 @@ export enum MessageType{
 }
 
 export interface Connection {
-  Component1Id: string;
-  Component1ConnectorId: string;
-  Component2Id: string;
-  Component2ConnectorId: string;
+  component1Id: string;
+  component1ConnectorId: string;
+  component2Id: string;
+  component2ConnectorId: string;
 }
 
 export interface CreateProjectResponse {

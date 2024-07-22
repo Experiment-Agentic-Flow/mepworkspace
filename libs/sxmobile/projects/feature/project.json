@@ -1,0 +1,29 @@
+{
+  "name": "sxmobile-projects-feature",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/sxmobile/projects/feature/src",
+  "prefix": "mep",
+  "tags": ["scope:sxmobile", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/sxmobile/projects/feature/**/*.ts", "libs/sxmobile/projects/feature/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/sxmobile/projects/feature/jest.config.ts",
+        "tsConfig": "libs/sxmobile/projects/feature/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxmobile-projects-feature"]
+    }
+  }
+}

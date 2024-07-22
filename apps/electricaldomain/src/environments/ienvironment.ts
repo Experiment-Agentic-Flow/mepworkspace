@@ -7,9 +7,9 @@ export interface IEnvironment {
   readonly loadLogic_URI: string;
   readonly distributionboardLogic_URI: string;
   readonly protectivedeviceLogic_URI: string;
+  readonly type: 'dev' | 'stg' | 'prod';
+  readonly region: 'NA' | 'EU';
 
-  readonly authenticationURI: string;
-  readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly consumerKey: string;
   readonly productId: string;

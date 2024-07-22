@@ -7,6 +7,7 @@ import {
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
+  RenameDrawingContext,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -15,41 +16,42 @@ import { map, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
-  ClearSelectedDrawing,
-  ClearSelectedDrawingIds,
-  DeleteDrawing,
-  DeleteDrawingOverlay,
-  DeleteDrawings,
-  EditDrawingName,
-  EditDrawingOrder,
-  EditDrawingRotation,
-  EditDrawingScale,
-  EditDrawingStatus,
-  EditDrawingVersionText,
-  EditMultipleDrawingsScale,
-  GetDrawingOverlays,
-  GetDrawingsWithAnnotations,
-  LoadDrawings,
-  NextDrawing,
-  OrchestrateCopyAnnotationsToNewDrawing,
-  PreviousDrawing,
-  RefreshDrawings,
-  ReplaceDrawingOverlay,
-  RestoreDrawing,
-  SaveAndSwapDrawingOverlay,
-  SaveCalibratedDrawingScale,
-  SaveDocumentToConvert,
-  SaveDrawingOverlay,
-  SaveLegend,
-  SelectDrawing,
-  SelectDrawingIds,
-  SelectNextSelectedDrawing,
-  SelectPreviouslySelectedDrawing,
-  SetCurrentDrawingsSelection,
-  SetDrawingsListFilterText,
-  SortDrawings,
-  SwapDrawings,
-  UpdateDrawingOverlay,
+  clearSelectedDrawing,
+  clearSelectedDrawingIds,
+  createDrawingVersion,
+  deleteDrawing,
+  deleteDrawingOverlay,
+  deleteDrawings,
+  editDrawingName,
+  editDrawingOrder,
+  editDrawingRotation,
+  editDrawingScale,
+  editDrawingStatus,
+  editDrawingVersionText,
+  editMultipleDrawingsScale,
+  getDrawingOverlays,
+  getDrawingsWithAnnotations,
+  loadDrawings,
+  nextDrawing,
+  orchestrateCopyAnnotationsToNewDrawing,
+  previousDrawing,
+  refreshDrawings,
+  replaceDrawingOverlay,
+  restoreDrawing,
+  saveAndSwapDrawingOverlay,
+  saveCalibratedDrawingScale,
+  saveDocumentToConvert,
+  saveDrawingOverlay,
+  saveLegend,
+  selectDrawing,
+  selectDrawingIds,
+  selectNextSelectedDrawing,
+  selectPreviouslySelectedDrawing,
+  setCurrentDrawingsSelection,
+  setDrawingsListFilterText,
+  setRenameDrawingContext,
+  sortDrawings,
+  updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -117,6 +119,8 @@ export class DrawingsFacade {
 
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
 
+  renameContext$ = this.store.select(drawingsQuery.getRenameContext);
+
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
   currentDrawingsSelection$ = this.store.select(drawingsQuery.getCurrentDrawingsSelection);
@@ -157,153 +161,157 @@ export class DrawingsFacade {
       .select(drawingsQuery.getAllActiveDrawings)
       .pipe(take(1))
       .subscribe((allDrawings) => {
-        const loadDrawingsAction = new LoadDrawings(estimateId);
+        const loadDrawingsAction = loadDrawings({ estimateId });
         this.store.dispatch(loadDrawingsAction);
 
         const previousEstimateId = allDrawings[0]?.estimateId;
 
         if (estimateId !== previousEstimateId) {
-          this.store.dispatch(new SetCurrentDrawingsSelection({ type: DrawingsSelectionOptions.all }));
+          this.store.dispatch(
+            setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.all } })
+          );
         }
       });
   }
 
   refreshDrawings(estimateId: string) {
-    this.store.dispatch(new RefreshDrawings(estimateId));
+    this.store.dispatch(refreshDrawings({ estimateId }));
   }
 
   /** Begin conversion via Trimble.Conversion */
-  saveDocumentToConvert(fileName: string, documentToSave: DocumentToConvert) {
-    this.store.dispatch(new SaveDocumentToConvert(fileName, documentToSave));
+  saveDocumentToConvert(fileName: string, documentToConvert: DocumentToConvert) {
+    this.store.dispatch(saveDocumentToConvert({ fileName, documentToConvert }));
   }
 
   selectDrawing(drawingId: string) {
-    this.store.dispatch(new SelectDrawing(drawingId));
+    this.store.dispatch(selectDrawing({ drawingId }));
   }
 
   clearSelectedDrawing() {
-    this.store.dispatch(new ClearSelectedDrawing());
+    this.store.dispatch(clearSelectedDrawing());
   }
 
   deleteDrawing(drawingId: string) {
-    this.store.dispatch(new DeleteDrawing(drawingId));
+    this.store.dispatch(deleteDrawing({ drawingId }));
   }
 
   deleteDrawings(drawingIds: string[]) {
-    this.store.dispatch(new DeleteDrawings(drawingIds));
+    this.store.dispatch(deleteDrawings({ drawingIds }));
   }
 
   nextDrawing() {
-    this.store.dispatch(new NextDrawing());
+    this.store.dispatch(nextDrawing());
   }
 
   previousDrawing() {
-    this.store.dispatch(new PreviousDrawing());
+    this.store.dispatch(previousDrawing());
   }
 
   selectPreviouslySelectedDrawing() {
-    this.store.dispatch(new SelectPreviouslySelectedDrawing());
+    this.store.dispatch(selectPreviouslySelectedDrawing());
   }
 
   selectNextSelectedDrawing() {
-    this.store.dispatch(new SelectNextSelectedDrawing());
+    this.store.dispatch(selectNextSelectedDrawing());
   }
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
-    this.store.dispatch(new EditDrawingName(drawingId, newName, oldName));
+    this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
   }
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
-    this.store.dispatch(new EditDrawingVersionText(drawingId, newVersionText, oldVersionText));
+    this.store.dispatch(editDrawingVersionText({ drawingId, newVersionText, oldVersionText }));
   }
 
   editDrawingOrder(drawingId: string, newOrder: number, oldOrder: number) {
-    this.store.dispatch(new EditDrawingOrder(drawingId, newOrder, oldOrder));
+    this.store.dispatch(editDrawingOrder({ id: drawingId, newValue: newOrder, oldValue: oldOrder }));
   }
 
   editDrawingRotation(drawingId: string, newRotation: any, oldRotation: any) {
-    this.store.dispatch(new EditDrawingRotation(drawingId, newRotation, oldRotation));
+    this.store.dispatch(editDrawingRotation({ drawingId, newRotation, oldRotation }));
   }
 
   editDrawingScale(drawingId: string, newScale: Scale, oldScaleId: string) {
-    this.store.dispatch(new EditDrawingScale(drawingId, newScale, oldScaleId));
+    this.store.dispatch(editDrawingScale({ drawingId, newScale, oldScaleId }));
   }
 
   editMultipleDrawingsScale(drawingIds: string[], newScale: Scale) {
-    this.store.dispatch(new EditMultipleDrawingsScale(drawingIds, newScale));
+    this.store.dispatch(editMultipleDrawingsScale({ drawingIds, newScale }));
   }
 
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
-    this.store.dispatch(new EditDrawingStatus(drawingId, newStatus, oldStatus));
+    this.store.dispatch(editDrawingStatus({ drawingId, newStatus, oldStatus }));
   }
 
-  swapDrawings(orginalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
-    this.store.dispatch(
-      new SwapDrawings(orginalDrawingId, revisedDrawingId, revisedDrawingMatrix)
-    );
+  createDrawingVersion(originalDrawingId: string, revisedDrawingId: string, revisedDrawingMatrix: TransformMatrix) {
+    this.store.dispatch(createDrawingVersion({ originalDrawingId, revisedDrawingId, revisedDrawingMatrix }));
   }
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
-    this.store.dispatch(new SaveCalibratedDrawingScale(calibratedScale));
+    this.store.dispatch(saveCalibratedDrawingScale({ calibratedScale }));
   }
 
   saveLegend(drawingId: string, legend: Legend) {
-    this.store.dispatch(new SaveLegend(drawingId, legend));
+    this.store.dispatch(saveLegend({ drawingId, legend }));
   }
 
   setSelectedDrawingIds(drawingIds: string[]) {
-    this.store.dispatch(new SelectDrawingIds(drawingIds));
+    this.store.dispatch(selectDrawingIds({ drawingIds }));
   }
 
   clearSelectedDrawingIds() {
-    this.store.dispatch(new ClearSelectedDrawingIds());
+    this.store.dispatch(clearSelectedDrawingIds());
   }
 
   getDrawingsWithAnnotations(estimateId: string) {
-    this.store.dispatch(new GetDrawingsWithAnnotations(estimateId));
+    this.store.dispatch(getDrawingsWithAnnotations({ estimateId: estimateId }));
   }
 
   restoreDrawing(drawingId: string) {
-    this.store.dispatch(new RestoreDrawing(drawingId));
+    this.store.dispatch(restoreDrawing({ drawingId }));
   }
 
-  sortDrawings(sortBy: keyof Drawing, sortOrder: 'asc' | 'desc') {
-    this.store.dispatch(new SortDrawings(sortBy, sortOrder));
+  sortDrawings(sortName: keyof Drawing, sortOrder: 'asc' | 'desc') {
+    this.store.dispatch(sortDrawings({ sortName, sortOrder }));
   }
 
   setDrawingsListFilterText(text: string) {
-    this.store.dispatch(new SetDrawingsListFilterText(text));
+    this.store.dispatch(setDrawingsListFilterText({ text }));
+  }
+
+  setRenameDrawingContext(context: RenameDrawingContext) {
+    this.store.dispatch(setRenameDrawingContext({ context }));
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
     if (onCopyAnnotations) {
-      this.store.dispatch(new SaveAndSwapDrawingOverlay(overlay));
+      this.store.dispatch(saveAndSwapDrawingOverlay({ overlay }));
     } else {
-      this.store.dispatch(new SaveDrawingOverlay(overlay));
+      this.store.dispatch(saveDrawingOverlay({ overlay }));
     }
   }
 
   replaceDrawingOverlay(overlay: DrawingOverlay) {
-    this.store.dispatch(new ReplaceDrawingOverlay(overlay));
+    this.store.dispatch(replaceDrawingOverlay({ overlay }));
   }
 
   updateDrawingOverlay(overlay: DrawingOverlay) {
-    this.store.dispatch(new UpdateDrawingOverlay(overlay));
+    this.store.dispatch(updateDrawingOverlay({ overlay }));
   }
 
   getDrawingOverlays(estimateId: string) {
-    this.store.dispatch(new GetDrawingOverlays(estimateId));
+    this.store.dispatch(getDrawingOverlays({ estimateId }));
   }
 
   deleteDrawingOverlay(drawingOverlayId: string) {
-    this.store.dispatch(new DeleteDrawingOverlay(drawingOverlayId));
+    this.store.dispatch(deleteDrawingOverlay({ drawingOverlayId }));
   }
 
   setCurrentDrawingsSelection(currentDrawingsSelection: DrawingsSelection) {
-    this.store.dispatch(new SetCurrentDrawingsSelection(currentDrawingsSelection));
+    this.store.dispatch(setCurrentDrawingsSelection({ currentDrawingsSelection }));
   }
 
   orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.store.dispatch(new OrchestrateCopyAnnotationsToNewDrawing(originalDrawingId, revisedDrawingId, matrix));
+    this.store.dispatch(orchestrateCopyAnnotationsToNewDrawing({ originalDrawingId, revisedDrawingId, matrix }));
   }
 }

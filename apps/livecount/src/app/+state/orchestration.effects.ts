@@ -13,10 +13,9 @@ import * as LoginOrchestrationActions from '@hcworkspace/shared/application/logi
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  DrawingsActionTypes,
-  RefreshDrawings,
-  UpdateCustomerForDrawingsOfEstimate,
-  UpdateCustomerForDrawingsOfEstimateSuccess,
+  refreshDrawings,
+  updateCustomerForDrawingsOfEstimate,
+  updateCustomerForDrawingsOfEstimateSuccess,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -104,21 +103,19 @@ export class OrchestrationEffects {
       ofType(EstimateActions.selectNextEstimate),
       withLatestFrom(this.estimatesFacade.selectedEstimate$),
       map(([_action, selectedEstimate]) => {
-        return new UpdateCustomerForDrawingsOfEstimate(selectedEstimate.id);
+        return updateCustomerForDrawingsOfEstimate({ estimateId: selectedEstimate.id });
       })
     )
   );
 
   updateCustomerForDrawingsOfEstimateSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType<UpdateCustomerForDrawingsOfEstimateSuccess>(
-        DrawingsActionTypes.UpdateCustomerForDrawingsOfEstimateSuccess
-      ),
+      ofType(updateCustomerForDrawingsOfEstimateSuccess),
       filter((action) => action.drawingsUpdatedCount > 0),
       withLatestFrom(this.estimatesFacade.selectedEstimate$),
       filter(([action, selectedEstimate]) => selectedEstimate && action.estimateId === selectedEstimate.id),
       map(([_action, selectedEstimate]) => {
-        return new RefreshDrawings(selectedEstimate.id);
+        return refreshDrawings({ estimateId: selectedEstimate.id });
       })
     )
   );

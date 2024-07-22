@@ -47,7 +47,7 @@
     "Size": "10mm",
     "Source": "Luckins",
     "TotalPrice": "67.30",
-    "Area": "Area 1",
+    "Area": "Area 1"
   },
   // CHMech IGH
   // CHElec IGH
@@ -68,7 +68,7 @@
     "Source": "IGH",
     "TotalLabor": "0.000",
     "TotalPrice": "81.00",
-    "Area": "Area 1",
+    "Area": "Area 1"
   },
   // count based Assembly after search and full screen take off
   {
@@ -580,7 +580,7 @@
     "Labor": "6.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "Area": "Area 1",
+    "Area": "Area 1"
   },
   // Assembly Library assembly
   {
@@ -628,7 +628,7 @@
     "Source": "Trimble Assemblies",
     "TotalLabor": "30.800",
     "TotalPrice": "15,537.28",
-    "Area": "Area 1",
+    "Area": "Area 1"
   },
   // edited quantity length based Assembly after search and full screen take off
   {
@@ -652,7 +652,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "2,568.43",
-    "Area": "Area 1",
+    "Area": "Area 1"
   },
   // NA Elec L&C Assembly
   {
@@ -677,7 +677,7 @@
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "392.12",
-    "Area": "Area 1",
+    "Area": "Area 1"
   },
   // count based NECA Normal Trade service item after search and full screen take off
   {
@@ -803,5 +803,51 @@
     "Area": "",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+
+  // Search and Takeoff a count based Trade Service item in Fullscreen Takeoff to get supplier pricing
+  {
+    "SearchString": "SG38",
+    "CatalogNumber": "SG38",
+    "DiscountMultiplier": "",
+    "Manufacturer": "Arlington Industries",
+    "Drawing": "No drawing",
+    "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
+    "Labor": "6.000",
+    "MeasureType": "Count Based",
+    "NetPrice": "69.48",
+    "Origin": "Manual",
+    "Price": "69.48",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "Count": "10.00",
+    "TotalLabor": "0.600",
+    "Size": "3/8\"",
+    "Source": "Trade Service",
+    "TotalPrice": "6.95",
+    "Area": "Area 1"
+  },
+
+  // Search and Takeoff a count based Trade Service item that has alternats in Fullscreen Takeoff to get supplier pricing with Alternates on
+  {
+    "SearchString": "CS812D",
+    "CatalogNumber": "CS812D",
+    "DiscountMultiplier": "1.000",
+    "Manufacturer": "ERICO",
+    "ItemDescription": "Conduit Clip Screw-On to Metal Stud",
+    "Drawing": "No drawing",
+    "Labor": "7.200",
+    "MeasureType": "Count Based",
+    "NetPrice": "10.00",
+    "Origin": "Manual",
+    "Price": "10.00",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "Count": "10.00",
+    "TotalLabor": "0.720",
+    "Size": "3/4\"",
+    "Source": "Trade Service",
+    "TotalPrice": "1.00",
+    "Area": "Area 1"
   }
 ]
