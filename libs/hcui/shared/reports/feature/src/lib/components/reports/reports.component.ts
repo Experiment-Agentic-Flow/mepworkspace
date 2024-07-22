@@ -57,9 +57,9 @@ export class ReportsComponent implements OnInit {
     this.reportService.getQuotationEmbedConfig().pipe(take(1)).subscribe((response) => {
       this.reportConfig = {
         ...this.reportConfig,
-        accessToken: response.EmbedToken.Token,
-        id: response.Id,
-        embedUrl: response.EmbedUrl,
+        accessToken: response.embedToken,
+        id: response.id,
+        embedUrl: response.embedUrl,
         parameterValues: this.parametersValue,
       };
     });

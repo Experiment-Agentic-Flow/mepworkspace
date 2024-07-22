@@ -34,7 +34,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
-
     canvasStyleMapper = MockService(CanvasStyleMapper);
     spyOnAllFunctions(canvasStyleMapper);
 
@@ -488,25 +487,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  it('Should call editDrawingName and rename drawing through drawings service', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
-
-    expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
-  });
-
-  it('Should get drawingNameExists observable from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
-    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.checkDrawingNameExistance('drawingId', 'drawing1');
-
-    expect(drawingNameExists).toHaveBeenCalledTimes(1);
-  });
-
   describe('restoreDrawing', () => {
     it('Should call the orchestrateCopyAnnotations method on the drawings facade', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
@@ -517,5 +497,4 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledTimes(1);
     });
   });
-  
 });

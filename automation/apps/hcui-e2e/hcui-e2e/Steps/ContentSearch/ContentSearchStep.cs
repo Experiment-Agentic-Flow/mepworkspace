@@ -494,10 +494,16 @@ namespace hcui_e2e.Steps.ContentSearch
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
     }
 
-    [Given(@"the estimator takes off a count based Trade Service item in Fullscreen Takeoff to get supplier pricing")]
+    [Given(@"the estimator takes off a count based Trade Service item in Fullscreen Takeoff to get supplier pricing with Alternates OFF")]
     public void GivenTheEstimatorTakesOffACountBasedTradeServiceItemInFullscreenTakeoffToGetSupplierPricing()
     {
       _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[36].Source, _searchAndtakeoffitems[36].CatalogNumber);
+    }
+
+    [Given(@"the estimator takes off a count based Trade Service item in Fullscreen Takeoff to get supplier pricing")]
+    public void GivenTheEstimatorTakesOffACountBasedTradeServiceItemInFullscreenTakeoffToGetSupplierPricingWithAlternatesON()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(_searchAndtakeoffitems[37].Source, _searchAndtakeoffitems[37].CatalogNumber);
     }
 
     [Given(@"the estimator takeoff a length based Trade Service item in Fullscreen Takeoff")]

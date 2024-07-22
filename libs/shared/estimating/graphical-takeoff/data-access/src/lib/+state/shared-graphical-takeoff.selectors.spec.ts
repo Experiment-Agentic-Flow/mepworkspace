@@ -12,7 +12,7 @@ describe('SharedGraphicalTakeoff Selectors', () => {
     ({
       id,
       name: name || `name-${id}`,
-    } as SharedGraphicalTakeoffEntity);
+    }) as SharedGraphicalTakeoffEntity;
 
   let state: SharedGraphicalTakeoffPartialState;
 
@@ -30,7 +30,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           error: ERROR_MSG,
           loaded: true,
           isMigratingCompanyStylesInProgress: true,
-          showRenameCurrentDrawingForm: true,
           showAddImageNoProjectPopup: true,
         }
       ),
@@ -40,11 +39,6 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getMigratingCompanyStylesProgress() should return the current "isMigratingCompanyStylesInProgress" state', () => {
     const result = SharedGraphicalTakeoffSelectors.getMigratingCompanyStylesProgress(state);
 
-    expect(result).toBe(true);
-  });
-
-  it('getShowRenameCurrentDrawingForm() should return showRenameCurrentDrawingForm value', () => {
-    const result = SharedGraphicalTakeoffSelectors.getShowRenameCurrentDrawingForm(state);
     expect(result).toBe(true);
   });
 
