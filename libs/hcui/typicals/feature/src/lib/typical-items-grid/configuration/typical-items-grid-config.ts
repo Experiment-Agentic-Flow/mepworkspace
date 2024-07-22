@@ -18,7 +18,10 @@ export class TypicalItemsGridConfig implements OnDestroy {
       });
       this.options.currencySymbol = currencySymbol;
     });
+  }
 
+  getGridOptions() {
+    return this.options;
   }
 
   private getGridColumns() {
