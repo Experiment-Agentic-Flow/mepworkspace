@@ -38,27 +38,27 @@ export class TrimbleContentExplorerEffects {
         return this.trimbleContentExplorerService.getList().pipe(
           switchMap((list) => {
             if (list) {
-              return of(TrimbleContentExplorerActions.loadListIdSuccess({ ListId: list.id }));
+              return of(TrimbleContentExplorerActions.loadListSuccess({ ListId: list.id }));
             } else {
               return this.trimbleContentExplorerService.createList().pipe(
                 map((list) => {
-                  return TrimbleContentExplorerActions.loadListIdSuccess({ ListId: list.id });
+                  return TrimbleContentExplorerActions.createListSuccess({ ListId: list.id });
                 }),
                 catchError((error) => {
-                  return of(TrimbleContentExplorerActions.loadListIdFailure({ error }));
+                  return of(TrimbleContentExplorerActions.createListFailure({ error }));
                 })
               );
             }
           }),
           catchError((error) => {
-            return of(TrimbleContentExplorerActions.loadListIdFailure({ error }));
+            return of(TrimbleContentExplorerActions.loadListFailure({ error }));
           })
         );
       })
     )
   );
 
-  itemUpdated$ = createEffect(() =>
+  updateExtendedDataItem$ = createEffect(() =>
     combineLatest([
       this.actions$.pipe(ofType(TrimbleContentExplorerActions.updateExtendedDataItem)),
       this.store.select(getListId).pipe(filter((listId) => !!listId)),
@@ -79,7 +79,7 @@ export class TrimbleContentExplorerEffects {
     )
   );
 
-  itemCreated$ = createEffect(() =>
+  createExtendedDataItem$ = createEffect(() =>
     combineLatest([
       this.actions$.pipe(ofType(TrimbleContentExplorerActions.createExtendedDataItem)),
       this.store.select(getListId).pipe(filter((listId) => !!listId)),
@@ -97,7 +97,7 @@ export class TrimbleContentExplorerEffects {
     )
   );
 
-  itemDeleted$ = createEffect(() =>
+  deleteExtendedDataItem$ = createEffect(() =>
     combineLatest([
       this.actions$.pipe(ofType(TrimbleContentExplorerActions.deleteExtendedDataItem)),
       this.store.select(getListId).pipe(filter((listId) => !!listId)),
