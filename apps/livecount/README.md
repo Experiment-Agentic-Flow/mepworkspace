@@ -18,7 +18,14 @@ npm run serve-dist-livecount
 
 ## Download older versions of Chromium
 
-How to find and download old versions: https://superuser.com/a/1361373/628091 ( https://www.chromium.org/getting-involved/download-chromium/ )
+To find older Chromium versions, go to: https://chromiumdash.appspot.com/branches
+
+- Milestone indicates the Chromium version.
+- Identify the "Branch Pos." value for that milestone.
+- Go to https://commondatastorage.googleapis.com/chromium-browser-snapshots/index.html?prefix=Win_x64/ and lookup the closest version to the branch position value.
+  - You won't always find an exact match. For example, for Chromium 67 the branch position is 550428. We can use 550431 which is the closest available one for Windows (Win_x64).
+
+Identified versions relative to Accubid releases:
 
 - We no longer support Classic 14 (Chromium 55) - last confirmed in June 2023.
 - Chromium 67 (~ Accubid Classic 15) https://commondatastorage.googleapis.com/chromium-browser-snapshots/index.html?prefix=Win_x64/550431/
