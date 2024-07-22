@@ -2,7 +2,10 @@ import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
 import { RouterModule } from '@angular/router';
-import { FmsConnectFeatureModule, StateService as FmsShellStateServiceInterface } from '@hcworkspace/fmsconnect/feature';
+import {
+  FmsConnectFeatureModule,
+  StateService as FmsShellStateServiceInterface,
+} from '@hcworkspace/fmsconnect/feature';
 import { fmsConfig } from './module-configs/fms-env.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { StoreModule } from '@ngrx/store';
@@ -14,18 +17,21 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AppRoutingModule} from './app-routing.module';
+import { AppRoutingModule } from './app-routing.module';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
-import { FmsShellStateService } from './module-services/fms-shell-state.service'
-
+import { FmsShellStateService } from './module-services/fms-shell-state.service';
+import { AppEndpointModule } from './app-endpoint.module';
+import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import * as env from '../environments/environment';
 
 @NgModule({
   declarations: [AppComponent],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     HttpClientModule,
     AppRoutingModule,
@@ -47,22 +53,30 @@ import { FmsShellStateService } from './module-services/fms-shell-state.service'
   ],
   providers: [
     {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     {
-      provide: FmsconnectFacade
+      provide: FmsconnectFacade,
     },
     {
       provide: FmsShellStateServiceInterface,
-      useExisting: FmsShellStateService
-    }
+      useExisting: FmsShellStateService,
+    },
   ],
   bootstrap: [AppComponent],
 })

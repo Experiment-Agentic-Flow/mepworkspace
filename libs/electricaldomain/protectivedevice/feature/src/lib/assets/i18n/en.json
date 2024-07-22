@@ -15,7 +15,9 @@
         "protection": "Protection",
         "rating" : "Rating (A)",
         "filters" : "Filters",
-        "clearFilters": "Clear all filters"
+        "clearFilters": "Clear all filters",
+        "currentSelection": "Current selection",
+        "results": "Results"
     },
     "combination":{
         "title": "Protective Device Combination"
