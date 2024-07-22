@@ -1,57 +1,51 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { of, ReplaySubject } from 'rxjs';
-import { provideMockActions } from '@ngrx/effects/testing';
+import { MockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
 import { FeatureFlagsApiService } from './feature-flags-api.service';
-import { LicenseFacade, MepLicenseConfig, SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
+import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
+import { MepFeatureConfig } from '../config/feature-flags-config';
+import { SharedFeatureFlagsDataAccessModule } from '../shared-feature-flags-data-access.module';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepFeatureConfigService } from '../config/feature-flags-config.service';
 
 describe('FeatureFlagsApiService', () => {
-  let actions$: ReplaySubject<any>;
-  let mockLicenseFacade;
+  let featureFlagsFacade;
+
   beforeEach(() => {
-    actions$ = new ReplaySubject(1);
-    mockLicenseFacade = { featureFlagData$: of({ testFeature: false }) };
+    featureFlagsFacade = { featureFlagData$: of({ testFeature: true }) };
+    
     TestBed.configureTestingModule({
       providers: [
         FeatureFlagsApiService,
-        provideMockStore({}),
-        provideMockActions(() => actions$),
-        { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
       ],
     });
   });
 
-  afterEach(() => {
-    TestBed.inject(MockStore).resetSelectors();
-  });
-
-  describe('SharedMepLicenseDataAccessModule', () => {
+  describe('SharedFeatureFlagsDataAccessModule', () => {
     it('should provide the FeatureFlagsApi when forRoot is called', () => {
-      const config: MepLicenseConfig = {
-        licenseURI: 'testURI',
-        licenseURIv4: 'testURIv4',
-        features: [],
-        maxPooledLicenseRenewalLimit: 1,
-        useLicenseV4: LicenseV4Using.On,
+      const config: MepFeatureConfig = {
+        featureFlagURI: "testURI"
       };
-      const moduleWithProviders = SharedMepLicenseDataAccessModule.forRoot(config);
+      const moduleWithProviders = SharedFeatureFlagsDataAccessModule.forRoot(config);
 
-      expect(moduleWithProviders.ngModule).toBe(SharedMepLicenseDataAccessModule);
+      expect(moduleWithProviders.ngModule).toBe(SharedFeatureFlagsDataAccessModule);
       expect(moduleWithProviders.providers).toEqual([
-        { provide: MepLicenseConfig, useValue: config },
+        { provide: MepFeatureConfigService, useValue: config },
         { provide: FeatureFlagsApi, useExisting: FeatureFlagsApiService }
       ]);
     });
   });
-
+ 
   describe('getFeatureFlagStatus', () => {
     it('should provide the feature flag from license facade', () => {
       const subject = TestBed.inject(FeatureFlagsApiService);
-      subject.getFeatureFlagStatus('testFeature').subscribe(response => {
-        expect(response).toBe(true);
-      });
+
+      const emits = [];
+      subject.getFeatureFlagStatus('testFeature').subscribe(response => emits.push(response));
+
+      expect(emits[0]).toBe(true);
+     
     });
   });
 });
