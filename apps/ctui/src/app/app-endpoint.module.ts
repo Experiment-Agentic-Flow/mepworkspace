@@ -6,8 +6,8 @@ import { ASSEMBLY_HOST_OVERRIDE_URI } from '@hcworkspace/shared/estimating/custo
 import {
   AUTHORIZATION_HOST_URI_OVERRIDE,
   AUTHENTICATION_HOST_URI_OVERRIDE,
-} from '@hcworkspace/shared-platform-mep-authenticate-tokens';
-import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared-platform-mep-license-tokens';
+} from '@hcworkspace/shared/platform/mep-authenticate/tokens';
+import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
 
 @NgModule({
   providers: [

@@ -11,7 +11,7 @@ import {
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
-import { LICENSE_BASE_URI } from '@hcworkspace/shared-platform-mep-license-tokens';
+import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
 
 @Injectable({
   providedIn: 'root',
