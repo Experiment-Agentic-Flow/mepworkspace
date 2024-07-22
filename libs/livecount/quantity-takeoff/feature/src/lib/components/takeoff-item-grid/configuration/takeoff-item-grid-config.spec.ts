@@ -9,12 +9,21 @@ import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { UnitType } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitTypes } from '../../../assets/default-data/unit-definitions';
 
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
     userId$: EMPTY,
     columnOptions$: EMPTY,
   });
+
+  let estimatesApiStub = MockService(EstimatesApi);
+  estimatesApiStub.selectedEstimate$ = of({
+    measurementSystem: 'US customary units (feet, inches)',
+  } as Estimate);
 
   const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
     getItemTypes: () => <any>{},
@@ -49,6 +58,7 @@ describe('TakeoffItemGridConfig', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
       ],
     });
   });
@@ -101,6 +111,12 @@ describe('TakeoffItemGridConfig', () => {
     expect(config.options.stateStoring.storageKey).toEqual('takeoff-manager-grid-user-state-1');
   });
 
+  it('should set measurement system when selected estimate has a measurement system', () => {
+    const config = TestBed.inject(TakeoffItemGridConfig);
+    expect(config.selectedEstimateMeasurementSystem).toBeDefined();
+    expect(config.selectedEstimateMeasurementSystem).toEqual('US customary units (feet, inches)');
+  });
+
   it('should show the origin value in the alphabetical order', () => {
     const transloco = TestBed.inject(TranslocoService);
     transloco.translate = (text) => {
@@ -140,6 +156,45 @@ describe('TakeoffItemGridConfig', () => {
 
     const result = gridConfigFactory.getOriginValues();
     expect(result).toEqual(origin);
+  });
+
+  describe('getUnitTypeForColumn', () => {
+    it('should return UnitTypes.Length for length type quantities', () => {
+      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const column = 'width';
+      expect(gridConfigFactory.getUnitTypeForColumn(column)).toEqual(UnitTypes.Length);
+    });
+    it('should return UnitTypes.Area for area type quantities', () => {
+      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const column = 'bottomSurfaceArea';
+      expect(gridConfigFactory.getUnitTypeForColumn(column)).toEqual(UnitTypes.Area);
+    });
+    it('should return UnitTypes.Volume for volume type quantities', () => {
+      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const column = 'netVolume';
+      expect(gridConfigFactory.getUnitTypeForColumn(column)).toEqual(UnitTypes.Volume);
+    });
+  });
+
+  describe('getUnitBasedOnTypeAndMeasurementSystem', () => {
+    it('should return the appropriate unit based on the unit type and measurement system', () => {
+      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const unitType = UnitTypes.Length;
+      const measurementSystem = MeasurementSystem.MetricScale;
+      expect(gridConfigFactory.getUnitBasedOnTypeAndMeasurementSystem(unitType, measurementSystem)).toEqual('m');
+    });
+    it('should return an empty string if the unit type is not found', () => {
+      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const unitType = undefined;
+      const measurementSystem = MeasurementSystem.MetricScale;
+      expect(gridConfigFactory.getUnitBasedOnTypeAndMeasurementSystem(unitType, measurementSystem)).toEqual('');
+    });
+    it('should return an empty string if the measurement system is not found', () => {
+      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
+      const unitType = UnitTypes.Length;
+      const measurementSystem = undefined;
+      expect(gridConfigFactory.getUnitBasedOnTypeAndMeasurementSystem(unitType, measurementSystem)).toEqual('');
+    });
   });
 
   describe('getCustomCellDisplayValue', () => {
@@ -263,7 +318,7 @@ describe('TakeoffItemGridConfig', () => {
       };
 
       const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      columnDefinitions.getDefaultColumnDefinitions('count', 'Count');
+      columnDefinitions.getDefaultColumnDefinitions('count', 'Count', '');
 
       let result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
       expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });

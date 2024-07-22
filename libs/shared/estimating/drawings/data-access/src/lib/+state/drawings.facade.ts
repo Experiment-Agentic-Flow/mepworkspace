@@ -7,6 +7,7 @@ import {
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
+  RenameDrawingContext,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -50,6 +51,7 @@ import {
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
   setDrawingsListFilterText,
+  setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
@@ -120,6 +122,8 @@ export class DrawingsFacade {
   activeSort$ = this.store.select(drawingsQuery.getActiveSort);
 
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
+
+  renameContext$ = this.store.select(drawingsQuery.getRenameContext);
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
@@ -281,6 +285,10 @@ export class DrawingsFacade {
 
   setDrawingsListFilterText(text: string) {
     this.store.dispatch(setDrawingsListFilterText({ text }));
+  }
+
+  setRenameDrawingContext(context: RenameDrawingContext) {
+    this.store.dispatch(setRenameDrawingContext({ context }));
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {

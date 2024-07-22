@@ -5,6 +5,7 @@ import {
   DrawingOverlay,
   DrawingsSelection,
   Legend,
+  RenameDrawingContext,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { createAction, props } from '@ngrx/store';
@@ -323,6 +324,11 @@ export const sortDrawings = createAction(
 export const setDrawingsListFilterText = createAction(
   '[Drawings] Set Drawing List Filter Text',
   props<{ text: string }>()
+);
+
+export const setRenameDrawingContext = createAction(
+  '[Drawings] Set Rename Drawing Context',
+  props<{ context: RenameDrawingContext }>()
 );
 
 export const saveDrawingOverlay = createAction('[Drawings] Save Drawing Overlay', props<{ overlay: DrawingOverlay }>());
