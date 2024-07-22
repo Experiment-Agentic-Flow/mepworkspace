@@ -318,7 +318,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   });
 
   describe('onNotifyUser', () => {
-    [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
+    [
+      CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, 
+      CANVAS_CALLBACK_NAME.deletePreventedCallBack
+    ].forEach(
       (callbackName) => {
         it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
           const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
@@ -343,6 +346,34 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         options.cannotDeleteMultiDrawingLinkCallback();
 
         expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
+      });
+    });
+
+    describe('changeDrawingCallBack', () => {
+      it('should update the selected drawing', () => {
+        createComponent();
+
+        fixture.detectChanges();
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
+          data: 'drawingId',
+        } as CanvasCallback);
+
+        expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawingId');
+      });
+
+      it('should not update the selected drawing if not changeDrawingCallBack', () => {
+        createComponent();
+
+        fixture.detectChanges();
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.closeContextMenuCallBack,
+          data: 'drawingId',
+        } as CanvasCallback);
+
+        expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalledWith('drawingId');
       });
     });
   });
@@ -448,17 +479,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
       expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
-    });
-  });
-
-  describe('onCancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff', () => {
-      createComponent();
-      spyOn(component.cancelCurrentTakeoff, 'emit');
-
-      component.onCancelCurrentTakeoff('test');
-
-      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     });
   });
 

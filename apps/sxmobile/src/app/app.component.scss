@@ -1,0 +1,21 @@
+::ng-deep {
+  mep-layout {
+    //TODO: temp solution until categories sidebar will be implemented
+    [class^='sidebar-'] {
+      display: none;
+    }
+
+    //adjusting spacing according to the  new design
+    #mainContent {
+      padding: 24px;
+      max-width: 1024px;
+      margin: 0 auto;
+    }
+
+    //adjusting styling according to the new design
+    #centralContainer {
+      background: #f1f1f6;
+      min-height: calc(100vh - 56px) !important;
+    }
+  }
+}
