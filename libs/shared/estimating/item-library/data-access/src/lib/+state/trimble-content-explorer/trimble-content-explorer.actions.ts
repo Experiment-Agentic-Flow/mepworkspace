@@ -67,13 +67,23 @@ export const deleteExtendedDataItemFailure = createAction(
 
 export const loadList = createAction('[Trimble Content Explorer] Load List');
 
-export const loadListIdSuccess = createAction(
-  '[Trimble Content Explorer] Load List Id Success',
+export const loadListSuccess = createAction(
+  '[Trimble Content Explorer] Load List Success',
   props<{ ListId: string }>()
 );
 
-export const loadListIdFailure = createAction(
-  '[Trimble Content Explorer] Load List Id Failure',
+export const loadListFailure = createAction(
+  '[Trimble Content Explorer] Create List Failure',
+  props<{ error: any }>()
+);
+
+export const createListSuccess = createAction(
+  '[Trimble Content Explorer] Create List Success',
+  props<{ ListId: string }>()
+);
+
+export const createListFailure = createAction(
+  '[Trimble Content Explorer] Create List Failure',
   props<{ error: any }>()
 );
 
@@ -91,6 +101,8 @@ export const TrimbleContentExplorerActions = {
   deleteExtendedDataItemSuccess,
   deleteExtendedDataItemFailure,
   loadList,
-  loadListIdSuccess,
-  loadListIdFailure,
+  loadListSuccess,
+  loadListFailure,
+  createListSuccess,
+  createListFailure,
 };
