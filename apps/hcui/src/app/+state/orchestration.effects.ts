@@ -148,23 +148,6 @@ export class OrchestrationEffects {
     )
   );
 
-  createEstimateWhenNewProjectWasCreated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
-      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
-      filter(([, , pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Create),
-      mergeMap(([action, pendingEstimate]) => {
-        const newPendingEstimate = { ...pendingEstimate };
-        newPendingEstimate.projectId = action.payload.id;
-        pendingEstimate = newPendingEstimate;
-        return [
-          ProjectsActions.selectProject(action.payload.id),
-          EstimateActions.createEstimate({ estimate: pendingEstimate }),
-        ];
-      })
-    )
-  );
-
   editEstimateWhenNewProjectWasCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
