@@ -111,20 +111,24 @@ export class ColumnFactory {
 
   getColumns(labor: string): Observable<Array<MEPColumnOptions>> {
     let laborColumn = this.getLaborColumn(labor);
-    
+    let providerColumns = [];
 
-    const providerColumns = ColumnFactory.columns.map(column => {
-      if (laborColumn !== '') {
+    if (laborColumn !== '') {
+      providerColumns = ColumnFactory.columns.map(column => {
+
         if (column.dataField === laborColumn) {
           return { ...column, visible: true };
         }
-      } else {
+        return column;
+      });
+    } else {
+      providerColumns = ColumnFactory.columns.map(column => {
         if (column.dataField === 'itemProps.laborHours') {
           return { ...column, visible: true, dataField: '' };
         }
-      }
-      return column;
-    });
+        return column;
+      });
+    }
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
