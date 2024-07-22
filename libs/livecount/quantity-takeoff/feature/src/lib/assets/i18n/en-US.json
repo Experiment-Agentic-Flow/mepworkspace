@@ -1,4 +1,4 @@
-﻿{
+{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -120,5 +120,6 @@
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
   },
+  "varies": "Varies",
   "cancel": "Cancel"
 }

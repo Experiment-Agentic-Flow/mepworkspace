@@ -1,59 +1,60 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DocumentToConvert, Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  BeginConversionError,
-  CalibratedScaleSaved,
-  ClearDrawings,
-  ClearSelectedDrawing,
-  ClearSelectedDrawingIds,
-  ConvertDrawingError,
-  ConvertDrawingSuccess,
-  DeleteDrawingOverlaySuccess,
-  DeleteDrawingSuccess,
-  DeleteDrawingsSuccess,
-  DrawingsLoaded,
-  EditDrawingName,
-  EditDrawingNameError,
-  EditDrawingOrder,
-  EditDrawingOrderError,
-  EditDrawingRotation,
-  EditDrawingRotationError,
-  EditDrawingScale,
-  EditDrawingScaleError,
-  EditDrawingStatus,
-  EditDrawingStatusError,
-  EditDrawingVersionText,
-  EditDrawingVersionTextError,
-  EditMultipleDrawingsScale,
-  EditMultipleDrawingsScaleError,
-  EditMultipleDrawingsScaleSuccess,
-  EffectsInit,
-  GetDrawingOverlaysError,
-  GetDrawingOverlaysSuccess,
-  GetDrawingsWithAnnotations,
-  GetDrawingsWithAnnotationsSuccess,
-  LoadDrawings,
-  NextDrawingSuccess,
-  PreviousDrawingSuccess,
-  RefreshDrawingsSuccess,
-  ReplaceDrawingOverlaySuccess,
-  SaveAndSwapDrawingOverlaySuccess,
-  SaveDocumentToConvert,
-  SaveDocumentToConvertError,
-  SaveDrawingOverlaySuccess,
-  SaveLegend,
-  SelectDrawing,
-  SelectDrawingIds,
-  SelectNextSelectedDrawing,
-  SelectPreviouslySelectedDrawing,
-  SetDrawingHasAnnotations,
-  SetDrawingHasNoAnnotations,
-  SetDrawingsListFilterText,
-  SortDrawings,
-  SwapDrawings,
-  SwapDrawingsError,
-  SwapDrawingsSuccess,
-  UpdateDrawingOverlaySuccess,
+  beginConversionError,
+  calibratedScaleSaved,
+  clearDrawings,
+  clearSelectedDrawing,
+  clearSelectedDrawingIds,
+  convertDrawingError,
+  convertDrawingSuccess,
+  createDrawingVersion,
+  createDrawingVersionError,
+  createDrawingVersionSuccess,
+  deleteDrawingOverlaySuccess,
+  deleteDrawingSuccess,
+  deleteDrawingsSuccess,
+  drawingsLoaded,
+  editDrawingName,
+  editDrawingNameError,
+  editDrawingOrder,
+  editDrawingOrderError,
+  editDrawingRotation,
+  editDrawingRotationError,
+  editDrawingScale,
+  editDrawingScaleError,
+  editDrawingStatus,
+  editDrawingStatusError,
+  editDrawingVersionText,
+  editDrawingVersionTextError,
+  editMultipleDrawingsScale,
+  editMultipleDrawingsScaleError,
+  editMultipleDrawingsScaleSuccess,
+  effectsInit,
+  getDrawingOverlaysError,
+  getDrawingOverlaysSuccess,
+  getDrawingsWithAnnotations,
+  getDrawingsWithAnnotationsSuccess,
+  loadDrawings,
+  nextDrawingSuccess,
+  previousDrawingSuccess,
+  refreshDrawingsSuccess,
+  replaceDrawingOverlaySuccess,
+  saveAndSwapDrawingOverlaySuccess,
+  saveDocumentToConvert,
+  saveDocumentToConvertError,
+  saveDrawingOverlaySuccess,
+  saveLegend,
+  selectDrawing,
+  selectDrawingIds,
+  selectNextSelectedDrawing,
+  selectPreviouslySelectedDrawing,
+  setDrawingHasAnnotations,
+  setDrawingHasNoAnnotations,
+  setDrawingsListFilterText,
+  setRenameDrawingContext,
+  sortDrawings,
+  updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
 
@@ -74,17 +75,17 @@ describe('Drawings Reducer', () => {
   });
 
   describe('valid Drawings actions ', () => {
-    describe('EffectsInit', () => {
+    describe('effectsInit', () => {
       it('should remove the drawing conversion list', () => {
         const state = { convertingList: [{}] } as DrawingsState;
-        const result = drawingsReducer(state, new EffectsInit());
+        const result = drawingsReducer(state, effectsInit());
 
         expect(result.convertingList).toEqual([]);
       });
 
       it('should reset busy', () => {
         const state = { busy: true } as DrawingsState;
-        const result = drawingsReducer(state, new EffectsInit());
+        const result = drawingsReducer(state, effectsInit());
 
         expect(result.busy).toBe(false);
       });
@@ -95,14 +96,14 @@ describe('Drawings Reducer', () => {
           activeSort: { sortBy: 'drawingStatus', sortOrder: 'desc' },
         } as DrawingsState;
 
-        const result = drawingsReducer(state, new EffectsInit());
+        const result = drawingsReducer(state, effectsInit());
 
         expect(result.activeSort).toBe(state.activeSort);
         expect(result.activeSort).toEqual({ sortBy: 'drawingStatus', sortOrder: 'desc' });
       });
     });
 
-    it('SaveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
+    it('saveDocumentToConvert - should add a drawing flagged as converting to the drawing conversion list', () => {
       const state = { convertingList: [] };
       const documentToConvert: DocumentToConvert = {
         estimateId: 'estimate-id',
@@ -110,7 +111,7 @@ describe('Drawings Reducer', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
       };
-      const result = drawingsReducer(<any>state, new SaveDocumentToConvert('file-name', documentToConvert));
+      const result = drawingsReducer(<any>state, saveDocumentToConvert({ fileName: 'file-name', documentToConvert }));
 
       expect(result.convertingList).toEqual(
         jasmine.arrayContaining(<Drawing[]>[
@@ -124,7 +125,7 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('SaveDocumentToConvertError - should remove the drawing from the conversion list', () => {
+    it('saveDocumentToConvertError - should remove the drawing from the conversion list', () => {
       const state = {
         convertingList: [
           <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
@@ -134,14 +135,19 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <any>state,
-        new SaveDocumentToConvertError('err', 'file-name', 'estimate-id', 'drawing-id')
+        saveDocumentToConvertError({
+          error: 'err',
+          fileName: 'file-name',
+          estimateId: 'estimate-id',
+          drawingId: 'drawing-id',
+        })
       );
       expect(result.convertingList).toEqual([
         <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
       ]);
     });
 
-    it('BeginConversionError - should remove the drawing from the conversion list', () => {
+    it('beginConversionError - should remove the drawing from the conversion list', () => {
       const state = {
         convertingList: [
           <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
@@ -149,13 +155,13 @@ describe('Drawings Reducer', () => {
         ],
       };
 
-      const result = drawingsReducer(<any>state, new BeginConversionError('err', 'drawing-id'));
+      const result = drawingsReducer(<any>state, beginConversionError({ error: 'err', drawingId: 'drawing-id' }));
       expect(result.convertingList).toEqual([
         <Drawing>{ id: 'not-drawing-id', name: 'not-drawing-name', estimateId: 'estimate-id', isConverting: true },
       ]);
     });
 
-    describe('ConvertDrawingSuccess', () => {
+    describe('convertDrawingSuccess', () => {
       it('if convertId is null, should remove the first drawing from the conversion list', () => {
         const state = {
           convertingList: [
@@ -164,7 +170,7 @@ describe('Drawings Reducer', () => {
           ],
         };
 
-        const result = drawingsReducer(<any>state, new ConvertDrawingSuccess(null));
+        const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: null }));
         expect(result.convertingList).toEqual([
           <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
         ]);
@@ -178,18 +184,18 @@ describe('Drawings Reducer', () => {
           ],
         };
 
-        const result = drawingsReducer(<any>state, new ConvertDrawingSuccess('drawing-id'));
+        const result = drawingsReducer(<any>state, convertDrawingSuccess({ convertId: 'drawing-id' }));
         expect(result.convertingList).toEqual([
           <Drawing>{ id: 'not-drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: true },
         ]);
       });
     });
 
-    describe('DrawingsLoaded', () => {
+    describe('drawingsLoaded', () => {
       it('should replace the list of known drawings and update loaded', () => {
         const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
         drawings[0].order = 1000000;
-        const action = new DrawingsLoaded(drawings);
+        const action = drawingsLoaded({ drawings: drawings });
         const result: DrawingsState = drawingsReducer(initialState, action);
 
         expect(result.drawingsList.length).toBe(2);
@@ -204,7 +210,7 @@ describe('Drawings Reducer', () => {
           <Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
         ];
 
-        const action = new DrawingsLoaded(drawings);
+        const action = drawingsLoaded({ drawings: drawings });
         const result: DrawingsState = drawingsReducer(initialState, action);
 
         expect(result.drawingsList.length).toBe(2);
@@ -222,7 +228,7 @@ describe('Drawings Reducer', () => {
           <Drawing>{ id: 'drawing-1', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
         ];
 
-        const action = new DrawingsLoaded(drawings);
+        const action = drawingsLoaded({ drawings: drawings });
         const result = drawingsReducer(initialState, action);
 
         expect(result.drawingsList.length).toBe(2);
@@ -249,7 +255,7 @@ describe('Drawings Reducer', () => {
           previousSelectedIds,
         } as DrawingsState;
 
-        const action = new DrawingsLoaded(drawings);
+        const action = drawingsLoaded({ drawings: drawings });
         const result: DrawingsState = drawingsReducer(state, action);
 
         expect(result.nextSelectedIds).toEqual(['drawing-3']);
@@ -276,7 +282,7 @@ describe('Drawings Reducer', () => {
           previousSelectedIds,
         } as DrawingsState;
 
-        const action = new DrawingsLoaded(drawings);
+        const action = drawingsLoaded({ drawings: drawings });
         const result: DrawingsState = drawingsReducer(state, action);
 
         expect(result.selectedId).toEqual('drawing-2');
@@ -292,7 +298,7 @@ describe('Drawings Reducer', () => {
         drawings[0].order = 1000000;
         initialState.selectedId = 'drawing-1';
 
-        const action = new DrawingsLoaded(drawings);
+        const action = drawingsLoaded({ drawings: drawings });
         const result: DrawingsState = drawingsReducer(initialState, action);
 
         expect(result.drawingsList.length).toBe(1);
@@ -301,13 +307,13 @@ describe('Drawings Reducer', () => {
       });
     });
 
-    it('RefreshDrawingsSuccess - should replace the list of known drawings and filter previous selected ids and next selected ids to include only ids from the drawing list', () => {
+    it('refreshDrawingsSuccess - should replace the list of known drawings and filter previous selected ids and next selected ids to include only ids from the drawing list', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2')];
       initialState.idsOfDrawingsWithAnnotations = ['drawing-1'];
       initialState.nextSelectedIds = ['drawing-2', 'drawing-3'];
       initialState.previousSelectedIds = ['drawing-2', 'drawing-3'];
 
-      const action = new RefreshDrawingsSuccess(drawings);
+      const action = refreshDrawingsSuccess({ drawings: drawings });
       const state = { ...initialState };
       state.selectedId = drawings[0].id;
       const result: DrawingsState = drawingsReducer(state, action);
@@ -321,13 +327,13 @@ describe('Drawings Reducer', () => {
       expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
     });
 
-    it('RefreshDrawingsSuccess - should add drawing id to selectedId', () => {
+    it('refreshDrawingsSuccess - should add drawing id to selectedId', () => {
       const drawings = [createDrawings('drawing-1')];
       drawings[0].imagePath = 'drawing-1.svg';
       drawings[0].order = 1000000;
       initialState.selectedId = 'drawing-1';
 
-      const action = new RefreshDrawingsSuccess(drawings);
+      const action = refreshDrawingsSuccess({ drawings: drawings });
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.drawingsList.length).toBe(1);
@@ -335,13 +341,13 @@ describe('Drawings Reducer', () => {
       expect(result.loaded).toBe(true);
     });
 
-    it('DeleteDrawingSuccess - should delete the drawing from state', () => {
+    it('deleteDrawingSuccess - should delete the drawing from state', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2'), createDrawings('drawing-3')];
       const nextSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const previousSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings, nextSelectedIds, previousSelectedIds };
 
-      const action = new DeleteDrawingSuccess('drawing-2');
+      const action = deleteDrawingSuccess({ drawingId: 'drawing-2' });
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingsList.filter((d) => d.id === 'drawing-2')).toEqual([]);
@@ -351,13 +357,13 @@ describe('Drawings Reducer', () => {
       expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
     });
 
-    it('DeleteDrawingsSuccess - should delete the drawings from state', () => {
+    it('deleteDrawingsSuccess - should delete the drawings from state', () => {
       const drawings = [createDrawings('drawing-1'), createDrawings('drawing-2'), createDrawings('drawing-3')];
       const nextSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const previousSelectedIds = ['drawing-1', 'drawing-2', 'drawing-3'];
       const state: DrawingsState = <DrawingsState>{ drawingsList: drawings, nextSelectedIds, previousSelectedIds };
 
-      const action = new DeleteDrawingsSuccess(['drawing-2']);
+      const action = deleteDrawingsSuccess({ drawingIds: ['drawing-2'] });
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingsList.filter((d) => d.id === 'drawing-2')).toEqual([]);
@@ -367,7 +373,7 @@ describe('Drawings Reducer', () => {
       expect(result.previousSelectedIds).not.toEqual(state.previousSelectedIds);
     });
 
-    it('NextDrawingSuccess - should set the next drawing as the selected drawing', () => {
+    it('nextDrawingSuccess - should set the next drawing as the selected drawing', () => {
       const drawingsList = [
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
@@ -380,12 +386,12 @@ describe('Drawings Reducer', () => {
         previousSelectedIds: [],
       } as DrawingsState;
 
-      const result = drawingsReducer(state, new NextDrawingSuccess('drawing-2'));
+      const result = drawingsReducer(state, nextDrawingSuccess({ drawingId: 'drawing-2' }));
 
       expect(result.selectedId).toEqual('drawing-2');
     });
 
-    it('NextDrawingSuccess - should clear the nextSelectedIds and add previous drawingId to previousSelectedIds', () => {
+    it('nextDrawingSuccess - should clear the nextSelectedIds and add previous drawingId to previousSelectedIds', () => {
       const drawingsList = [
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
@@ -398,7 +404,7 @@ describe('Drawings Reducer', () => {
         previousSelectedIds: [],
       } as DrawingsState;
 
-      const result = drawingsReducer(<any>state, new NextDrawingSuccess('drawing-2'));
+      const result = drawingsReducer(<any>state, nextDrawingSuccess({ drawingId: 'drawing-2' }));
 
       expect(result.nextSelectedIds).toEqual([]);
       expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
@@ -407,7 +413,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedId).toEqual('drawing-2');
     });
 
-    it('PreviousDrawingSuccess - should set the previous drawing as the selected drawing', () => {
+    it('previousDrawingSuccess - should set the previous drawing as the selected drawing', () => {
       const drawingsList = [
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
@@ -420,7 +426,7 @@ describe('Drawings Reducer', () => {
         previousSelectedIds: [],
       } as DrawingsState;
 
-      const result = drawingsReducer(state, new PreviousDrawingSuccess('drawing-1'));
+      const result = drawingsReducer(state, previousDrawingSuccess({ drawingId: 'drawing-1' }));
 
       expect(result.selectedId).toEqual('drawing-1');
     });
@@ -438,7 +444,7 @@ describe('Drawings Reducer', () => {
         previousSelectedIds: [],
       } as DrawingsState;
 
-      const result = drawingsReducer(<any>state, new PreviousDrawingSuccess('drawing-2'));
+      const result = drawingsReducer(<any>state, previousDrawingSuccess({ drawingId: 'drawing-2' }));
 
       expect(result.nextSelectedIds).toEqual([]);
       expect(result.nextSelectedIds).not.toEqual(state.nextSelectedIds);
@@ -447,7 +453,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedId).toEqual('drawing-2');
     });
 
-    describe('SelectPreviouslySelectedDrawing', () => {
+    describe('selectPreviouslySelectedDrawing', () => {
       it('should add current drawingId to nextSelectedIds and remove it from previousSelectedIds', () => {
         const state = {
           selectedId: 'drawing-4',
@@ -455,7 +461,7 @@ describe('Drawings Reducer', () => {
           previousSelectedIds: ['drawing-1', 'drawing-2', 'drawing-3'],
         } as DrawingsState;
 
-        const result = drawingsReducer(<any>state, new SelectPreviouslySelectedDrawing());
+        const result = drawingsReducer(<any>state, selectPreviouslySelectedDrawing());
 
         expect(result.nextSelectedIds).toEqual(['drawing-4']);
         expect(result.previousSelectedIds).toEqual(['drawing-1', 'drawing-2']);
@@ -465,13 +471,13 @@ describe('Drawings Reducer', () => {
       it('should return current drawingId if previousSelectedIds is empty', () => {
         const state = { selectedId: 'drawing-1', nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
 
-        const result = drawingsReducer(<any>state, new SelectPreviouslySelectedDrawing());
+        const result = drawingsReducer(<any>state, selectPreviouslySelectedDrawing());
 
         expect(result.selectedId).toEqual('drawing-1');
       });
     });
 
-    describe('SelectNextSelectedDrawing', () => {
+    describe('selectNextSelectedDrawing', () => {
       it('should add current drawingId to previousSelectedIds and remove it from nextSelectedIds', () => {
         const state = {
           selectedId: 'drawing-4',
@@ -479,7 +485,7 @@ describe('Drawings Reducer', () => {
           previousSelectedIds: [],
         } as DrawingsState;
 
-        const result = drawingsReducer(<any>state, new SelectNextSelectedDrawing());
+        const result = drawingsReducer(<any>state, selectNextSelectedDrawing());
 
         expect(result.nextSelectedIds).toEqual(['drawing-1', 'drawing-2']);
         expect(result.previousSelectedIds).toEqual(['drawing-4']);
@@ -489,13 +495,13 @@ describe('Drawings Reducer', () => {
       it('should return current drawingId if nextSelectedIds is empty', () => {
         const state = { selectedId: 'drawing-1', nextSelectedIds: [], previousSelectedIds: [] } as DrawingsState;
 
-        const result = drawingsReducer(<any>state, new SelectNextSelectedDrawing());
+        const result = drawingsReducer(<any>state, selectNextSelectedDrawing());
 
         expect(result.selectedId).toEqual('drawing-1');
       });
     });
 
-    it('EditDrawingName - should set correct drawing name', () => {
+    it('editDrawingName - should set correct drawing name', () => {
       const drawings = [
         { id: 'drawing-1', name: 'drawing one' },
         { id: 'drawing-2', name: 'drawing two' },
@@ -504,14 +510,14 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingName('drawing-2', 'new name', 'drawing two')
+        editDrawingName({ drawingId: 'drawing-2', newName: 'name', oldName: 'drawing two' })
       );
 
       expect(result.drawingsList.length).toBe(3);
       expect(result.drawingsList).toEqual(
         jasmine.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', name: 'drawing one' },
-          { id: 'drawing-2', name: 'new name' },
+          { id: 'drawing-2', name: 'name' },
           { id: 'drawing-3', name: 'drawing three' },
         ])
       );
@@ -520,13 +526,13 @@ describe('Drawings Reducer', () => {
     it('RevertDrawingName - should set correct drawing name', () => {
       const drawings = [
         { id: 'drawing-1', name: 'drawing one' },
-        { id: 'drawing-2', name: 'new name' },
+        { id: 'drawing-2', name: 'name' },
         { id: 'drawing-3', name: 'drawing three' },
       ];
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingNameError('drawing-2', 'drawing two')
+        editDrawingNameError({ drawingId: 'drawing-2', oldName: 'drawing two' })
       );
 
       expect(result.drawingsList).toEqual(
@@ -538,7 +544,7 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('EditDrawingVersionText - should set correct drawing versionText', () => {
+    it('editDrawingVersionText - should set correct drawing versionText', () => {
       const drawings = [
         { id: 'drawing-1', versionText: 'drawing one' },
         { id: 'drawing-2', versionText: 'drawing two' },
@@ -547,14 +553,14 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingVersionText('drawing-2', 'new versionText', 'drawing two')
+        editDrawingVersionText({ drawingId: 'drawing-2', newVersionText: 'versionText', oldVersionText: 'drawing two' })
       );
 
       expect(result.drawingsList.length).toBe(3);
       expect(result.drawingsList).toEqual(
         jasmine.arrayContaining(<Drawing[]>[
           { id: 'drawing-1', versionText: 'drawing one' },
-          { id: 'drawing-2', versionText: 'new versionText' },
+          { id: 'drawing-2', versionText: 'versionText' },
           { id: 'drawing-3', versionText: 'drawing three' },
         ])
       );
@@ -563,13 +569,13 @@ describe('Drawings Reducer', () => {
     it('RevertDrawingVersionText - should set correct drawing versionText', () => {
       const drawings = [
         { id: 'drawing-1', versionText: 'drawing one' },
-        { id: 'drawing-2', versionText: 'new versionText' },
+        { id: 'drawing-2', versionText: 'versionText' },
         { id: 'drawing-3', versionText: 'drawing three' },
       ];
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingVersionTextError('drawing-2', 'drawing two')
+        editDrawingVersionTextError({ drawingId: 'drawing-2', oldVersionText: 'drawing two' })
       );
 
       expect(result.drawingsList).toEqual(
@@ -581,7 +587,7 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('EditDrawingStatus - should set correct drawing status', () => {
+    it('editDrawingStatus - should set correct drawing status', () => {
       const drawings = [
         { id: 'drawing-1', status: 0 },
         { id: 'drawing-2', status: 1 },
@@ -590,7 +596,11 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingStatus('drawing-2', 1, 2)
+        editDrawingStatus({
+          drawingId: 'drawing-2',
+          newStatus: 1, // TODO: drawing-2 already has status 1, should this be 2?
+          oldStatus: 2,
+        })
       );
 
       expect(result.drawingsList.length).toBe(3);
@@ -612,7 +622,10 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingStatusError('drawing-2', 1)
+        editDrawingStatusError({
+          drawingId: 'drawing-2',
+          oldStatus: 1, // TODO: drawing-2 already has status 1, should this be 2?
+        })
       );
 
       expect(result.drawingsList).toEqual(
@@ -624,7 +637,7 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('EditDrawingOrder - should set drawing order to the specified new order, for the correct drawing', () => {
+    it('editDrawingOrder - should set drawing order to the specified order, for the correct drawing', () => {
       const drawings = [
         { id: 'drawing-1', order: 1 },
         { id: 'drawing-2', order: 2 },
@@ -633,7 +646,7 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingOrder('drawing-2', 0.5, 2)
+        editDrawingOrder({ id: 'drawing-2', newValue: 0.5, oldValue: 2 })
       );
 
       expect(result.drawingsList.length).toBe(3);
@@ -646,18 +659,21 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('ConvertDrawingError - should remove the drawing from the conversion list', () => {
+    it('convertDrawingError - should remove the drawing from the conversion list', () => {
       const state = {
         convertingList: [
           <Drawing>{ id: 'drawing-id', name: 'drawing-name', estimateId: 'estimate-id', isConverting: false },
         ],
       };
 
-      const result = drawingsReducer(<any>state, new ConvertDrawingError('error', 'drawing-id', 'filename.pdf'));
+      const result = drawingsReducer(
+        <any>state,
+        convertDrawingError({ error: 'error', convertId: 'drawing-id', filename: 'filename.pdf' })
+      );
       expect(result.convertingList).toEqual([]);
     });
 
-    describe('LoadDrawings', () => {
+    describe('loadDrawings', () => {
       it('should clear the selected scale id ', () => {
         const drawings = [
           { id: 'drawing-1', order: 1, rotation: 0 },
@@ -665,42 +681,42 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-3', order: 3, rotation: 0 },
         ];
         const state = { selectedDrawingScaleId: 'abc', drawingsList: drawings };
-        const result = drawingsReducer(<any>state, new LoadDrawings('estimate-id'));
+        const result = drawingsReducer(<any>state, loadDrawings({ estimateId: 'estimate-id' }));
         expect(result.selectedDrawingScaleId).toBeFalsy();
         expect(result.selectedDrawingIds).toEqual([]);
       });
     });
 
-    it('SelectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {
+    it('selectDrawing - should set the selectedId and clear selectedDrawingScaleId', () => {
       const state = { selectedId: null, selectedDrawingScaleId: 'abc', nextSelectedIds: [], previousSelectedIds: [] };
-      const result = drawingsReducer(<any>state, new SelectDrawing('drawing-id'));
+      const result = drawingsReducer(<any>state, selectDrawing({ drawingId: 'drawing-id' }));
       expect(result.selectedDrawingScaleId).toBeFalsy();
       expect(result.selectedId).toBeTruthy();
     });
 
-    it('SelectDrawing - should not change state when the current selected id and id to select are equal', () => {
+    it('selectDrawing - should not change state when the current selected id and id to select are equal', () => {
       initialState.selectedId = 'drawing-1';
-      const result = drawingsReducer(initialState, new SelectDrawing('drawing-1'));
+      const result = drawingsReducer(initialState, selectDrawing({ drawingId: 'drawing-1' }));
 
       expect(result).toEqual(initialState);
     });
 
-    it('SelectDrawing - should clear the nextSelectedIds and add previous drawingId to previousSelectedIds', () => {
+    it('selectDrawing - should clear the nextSelectedIds and add previous drawingId to previousSelectedIds', () => {
       const state = { selectedId: 'drawing-1', nextSelectedIds: ['drawing-2', 'drawing-3'], previousSelectedIds: [] };
-      const result = drawingsReducer(<any>state, new SelectDrawing('drawing-4'));
+      const result = drawingsReducer(<any>state, selectDrawing({ drawingId: 'drawing-4' }));
       expect(result.nextSelectedIds).toEqual([]);
       expect(result.previousSelectedIds).toEqual(['drawing-1']);
       expect(result.selectedId).toEqual('drawing-4');
     });
 
-    it('ClearSelectedDrawing - should clear the selectedId and clear selectedDrawingScaleId', () => {
+    it('clearSelectedDrawing - should clear the selectedId and clear selectedDrawingScaleId', () => {
       const state = { selectedId: 'abc', selectedDrawingScaleId: 'abc' };
-      const result = drawingsReducer(<any>state, new ClearSelectedDrawing());
+      const result = drawingsReducer(<any>state, clearSelectedDrawing());
       expect(result.selectedDrawingScaleId).toBeFalsy();
       expect(result.selectedId).toBeFalsy();
     });
 
-    it('ClearDrawings - should clear the drawings list, previous selected ids, next selected ids, selected scale id, selected drawing id and set loaded to false, selectedId to null ', () => {
+    it('clearDrawings - should clear the drawings list, previous selected ids, next selected ids, selected scale id, selected drawing id and set loaded to false, selectedId to null ', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 0 },
         { id: 'drawing-2', order: 2, rotation: 0 },
@@ -717,7 +733,7 @@ describe('Drawings Reducer', () => {
         selectedId: 'abc',
       };
 
-      const result = drawingsReducer(<any>state, new ClearDrawings());
+      const result = drawingsReducer(<any>state, clearDrawings());
 
       expect(result.drawingsList).toEqual([]);
       expect(result.nextSelectedIds).toEqual([]);
@@ -728,7 +744,7 @@ describe('Drawings Reducer', () => {
       expect(result.selectedId).toBeNull();
     });
 
-    it('EditDrawingRotation - should set rotation to new rotation', () => {
+    it('editDrawingRotation - should set rotation to rotation', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 0 },
         { id: 'drawing-2', order: 2, rotation: 0 },
@@ -736,11 +752,14 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings };
-      const result = drawingsReducer(<any>state, new EditDrawingRotation('drawing-1', 180, 0));
+      const result = drawingsReducer(
+        <any>state,
+        editDrawingRotation({ drawingId: 'drawing-1', newRotation: 180, oldRotation: 0 })
+      );
       expect(result.drawingsList[0].rotation).toBe(180);
     });
 
-    it('EditDrawingRotationError - should set rotation to old rotation', () => {
+    it('editDrawingRotationError - should set rotation to old rotation', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 180 },
         { id: 'drawing-2', order: 2, rotation: 0 },
@@ -748,11 +767,11 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings };
-      const result = drawingsReducer(<any>state, new EditDrawingRotationError('drawing-1', 0));
+      const result = drawingsReducer(<any>state, editDrawingRotationError({ drawingId: 'drawing-1', oldRotation: 0 }));
       expect(result.drawingsList[0].rotation).toBe(0);
     });
 
-    it('EditDrawingScale - should set scale to new scale', () => {
+    it('editDrawingScale - should set scale to scale', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
         { id: 'drawing-2', order: 2, rotation: 0, scaleId: 'a' },
@@ -760,11 +779,14 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings };
-      const result = drawingsReducer(<any>state, new EditDrawingScale('drawing-1', <Scale>{ id: 'b' }, 'a'));
+      const result = drawingsReducer(
+        <any>state,
+        editDrawingScale({ drawingId: 'drawing-1', newScale: <Scale>{ id: 'b' }, oldScaleId: 'a' })
+      );
       expect(result.drawingsList[0].scaleId).toBe('b');
     });
 
-    it('EditDrawingScaleError - should set scale to old scale', () => {
+    it('editDrawingScaleError - should set scale to old scale', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'b' },
         { id: 'drawing-2', order: 2, rotation: 0, scaleId: 'a' },
@@ -772,11 +794,11 @@ describe('Drawings Reducer', () => {
       ];
 
       const state = { drawingsList: drawings };
-      const result = drawingsReducer(<any>state, new EditDrawingScaleError('drawing-1', 'a'));
+      const result = drawingsReducer(<any>state, editDrawingScaleError({ drawingId: 'drawing-1', oldScaleId: 'a' }));
       expect(result.drawingsList[0].scaleId).toBe('a');
     });
 
-    it('EditMultipleDrawingsScale - should set the scale on multiple drawings', () => {
+    it('editMultipleDrawingsScale - should set the scale on multiple drawings', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
         { id: 'drawing-2', order: 2, rotation: 0 },
@@ -796,22 +818,22 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <any>state,
-        new EditMultipleDrawingsScale(['drawing-1', 'drawing-3'], <Scale>{ id: 'a', name: 'a' })
+        editMultipleDrawingsScale({ drawingIds: ['drawing-1', 'drawing-3'], newScale: <Scale>{ id: 'a', name: 'a' } })
       );
 
       expect(result).toEqual(expected);
     });
 
-    it('EditMultipleDrawingsScaleSuccess - should set the busy flag to false', () => {
+    it('editMultipleDrawingsScaleSuccess - should set the busy flag to false', () => {
       const state = { busy: true };
-      const result = drawingsReducer(<any>state, new EditMultipleDrawingsScaleSuccess());
+      const result = drawingsReducer(<any>state, editMultipleDrawingsScaleSuccess());
 
       expect(result).toEqual(<any>{ busy: false });
     });
 
-    it('EditMultipleDrawingsScaleError - should set the busy flag to false', () => {
+    it('editMultipleDrawingsScaleError - should set the busy flag to false', () => {
       const state = { busy: true };
-      const result = drawingsReducer(<any>state, new EditMultipleDrawingsScaleError());
+      const result = drawingsReducer(<any>state, editMultipleDrawingsScaleError());
 
       expect(result).toEqual(<any>{ busy: false });
     });
@@ -825,7 +847,7 @@ describe('Drawings Reducer', () => {
 
       const result = drawingsReducer(
         <DrawingsState>{ drawingsList: drawings },
-        new EditDrawingOrderError('drawing-2', 2)
+        editDrawingOrderError({ id: 'drawing-2', oldValue: 2 })
       );
 
       expect(result.drawingsList).toEqual(
@@ -837,7 +859,7 @@ describe('Drawings Reducer', () => {
       );
     });
 
-    it('CalibratedScaleSaved - should add the scale to the list of scales', () => {
+    it('calibratedScaleSaved - should add the scale to the list of scales', () => {
       const expected1 = 'ghi';
       const expected2 = 'def';
       const currentScales = [{ drawingId: 'abc' }, { drawingId: expected2 }, { drawingId: 'mno' }];
@@ -847,7 +869,7 @@ describe('Drawings Reducer', () => {
         selectedId: expected2,
         selectedDrawingScaleId: 'jkl',
       };
-      const action = new CalibratedScaleSaved(newScale);
+      const action = calibratedScaleSaved({ calibratedScale: newScale });
       const result: DrawingsState = drawingsReducer(<any>state, action);
 
       expect(result.scales.length).toEqual(3);
@@ -855,7 +877,7 @@ describe('Drawings Reducer', () => {
       expect(result.scales.some((scale) => scale.drawingId === expected2)).toEqual(false);
     });
 
-    it('SaveLegend - should set legend on drawing', () => {
+    it('saveLegend - should set legend on drawing', () => {
       const drawingsList = [
         { id: 'drawing-1', order: 1, rotation: 0, scaleId: 'a' },
         { id: 'drawing-2', order: 2, rotation: 0, scaleId: 'a' },
@@ -863,7 +885,7 @@ describe('Drawings Reducer', () => {
       ] as Drawing[];
       const state = { drawingsList } as DrawingsState;
 
-      const result = drawingsReducer(state, new SaveLegend('drawing-1', { active: true } as Legend));
+      const result = drawingsReducer(state, saveLegend({ drawingId: 'drawing-1', legend: { active: true } as Legend }));
 
       expect(result.drawingsList[0]).toEqual({
         id: 'drawing-1',
@@ -877,15 +899,15 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[2]).toBe(drawingsList[2]);
     });
 
-    it('SelectDrawingIds - should set the selectedDrawingIds', () => {
+    it('selectDrawingIds - should set the selectedDrawingIds', () => {
       const drawingIds: string[] = ['drawing-id-1', 'drawing-id-2'];
-      const action = new SelectDrawingIds(drawingIds);
+      const action = selectDrawingIds({ drawingIds });
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.selectedDrawingIds.length).toBe(2);
     });
 
-    describe('SetDrawingHasAnnotations', () => {
+    describe('setDrawingHasAnnotations', () => {
       it('should set hasAnnotations to true for drawing specified by action.drawingId', () => {
         const state = {
           drawingsList: [
@@ -896,7 +918,7 @@ describe('Drawings Reducer', () => {
           idsOfDrawingsWithAnnotations: ['another-drawingId'],
         } as DrawingsState;
 
-        const result = drawingsReducer(state, new SetDrawingHasAnnotations('test-drawingId'));
+        const result = drawingsReducer(state, setDrawingHasAnnotations({ drawingId: 'test-drawingId' }));
 
         expect(result.drawingsList).toEqual([
           { id: 'other-drawingId', hasAnnotations: false },
@@ -916,13 +938,13 @@ describe('Drawings Reducer', () => {
           idsOfDrawingsWithAnnotations: ['another-drawingId', 'test-drawingId'],
         } as DrawingsState;
 
-        const result = drawingsReducer(state, new SetDrawingHasAnnotations('test-drawingId'));
+        const result = drawingsReducer(state, setDrawingHasAnnotations({ drawingId: 'test-drawingId' }));
 
         expect(result).toBe(state);
       });
     });
 
-    describe('SetDrawingHasNoAnnotations', () => {
+    describe('setDrawingHasNoAnnotations', () => {
       it('should set hasAnnotations to false for drawing specified by action.drawingId', () => {
         const state = {
           drawingsList: [
@@ -933,7 +955,7 @@ describe('Drawings Reducer', () => {
           idsOfDrawingsWithAnnotations: ['another-drawingId', 'test-drawingId'],
         } as DrawingsState;
 
-        const result = drawingsReducer(state, new SetDrawingHasNoAnnotations('test-drawingId'));
+        const result = drawingsReducer(state, setDrawingHasNoAnnotations({ drawingId: 'test-drawingId' }));
 
         expect(result.drawingsList).toEqual([
           { id: 'other-drawingId', hasAnnotations: false },
@@ -953,16 +975,16 @@ describe('Drawings Reducer', () => {
           idsOfDrawingsWithAnnotations: ['another-drawingId'],
         } as DrawingsState;
 
-        const result = drawingsReducer(state, new SetDrawingHasNoAnnotations('test-drawingId'));
+        const result = drawingsReducer(state, setDrawingHasNoAnnotations({ drawingId: 'test-drawingId' }));
 
         expect(result).toBe(state);
       });
     });
   });
 
-  it('ClearSelectedDrawingIds - should clear the selected drawing Ids and clear selectedDrawingScaleId', () => {
+  it('clearSelectedDrawingIds - should clear the selected drawing Ids and clear selectedDrawingScaleId', () => {
     const state = { selectedDrawingIds: 'abc', selectedDrawingScaleId: 'abc' };
-    const result = drawingsReducer(<any>state, new ClearSelectedDrawingIds());
+    const result = drawingsReducer(<any>state, clearSelectedDrawingIds());
     expect(result.selectedDrawingScaleId).toBeFalsy();
     expect(result.selectedId).toBeFalsy();
   });
@@ -1002,7 +1024,7 @@ describe('Drawings Reducer', () => {
   describe('getDrawingsWithAnnotations', () => {
     it('should set isLoadDrawingsWithAnnotationsSuccess to false', () => {
       const state: DrawingsState = <DrawingsState>{ isLoadDrawingsWithAnnotationsSuccess: true };
-      const action = new GetDrawingsWithAnnotations('foo42');
+      const action = getDrawingsWithAnnotations({ estimateId: 'foo42' });
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1018,7 +1040,7 @@ describe('Drawings Reducer', () => {
         <any>{ id: '2', hasAnnotations: false },
         <any>{ id: '3', hasAnnotations: true },
       ];
-      const action = new GetDrawingsWithAnnotationsSuccess(mockDrawingsWithAnnotations);
+      const action = getDrawingsWithAnnotationsSuccess({ drawingIds: mockDrawingsWithAnnotations });
       const result: DrawingsState = drawingsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.drawingsList).toEqual(<any>[
@@ -1036,17 +1058,20 @@ describe('Drawings Reducer', () => {
         <any>{ id: '3', hasAnnotations: false },
       ];
 
-      const action = new GetDrawingsWithAnnotationsSuccess([]);
+      const action = getDrawingsWithAnnotationsSuccess({ drawingIds: [] });
       const result: DrawingsState = drawingsReducer(initialState, action);
 
       expect(result.drawingsList).toBe(initialState.drawingsList);
     });
   });
 
-  describe('SwapDrawingsSuccess', () => {
+  describe('createDrawingVersionSuccess', () => {
     it('should set isDrawingSwapComplete to be true', () => {
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: false };
-      const action = new SwapDrawingsSuccess();
+      const action = createDrawingVersionSuccess({
+        activeVersionId: 'a',
+        inactiveVersionId: 'b',
+      });
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1054,10 +1079,10 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SwapDrawingsError', () => {
+  describe('createDrawingVersionError', () => {
     it('should set isDrawingSwapError to be true', () => {
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapError: false };
-      const action = new SwapDrawingsError();
+      const action = createDrawingVersionError();
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1065,13 +1090,17 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SwapDrawings', () => {
+  describe('createDrawingVersion', () => {
     it('should set isDrawingSwapComplete and isDrawingSwapError to false', () => {
       const originalDrawingId = 'originalId';
       const revisedDrawingId = 'revisedId';
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const state: DrawingsState = <DrawingsState>{ isDrawingSwapComplete: true, isDrawingSwapError: true };
-      const action = new SwapDrawings(originalDrawingId, revisedDrawingId, transformMatrix);
+      const action = createDrawingVersion({
+        originalDrawingId,
+        revisedDrawingId,
+        revisedDrawingMatrix: transformMatrix,
+      });
 
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1080,9 +1109,9 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SortDrawings', () => {
+  describe('sortDrawings', () => {
     it('should set activeSort in state ', () => {
-      const action = new SortDrawings('scale', 'asc');
+      const action = sortDrawings({ sortName: 'scale', sortOrder: 'asc' });
       const state: DrawingsState = <DrawingsState>{
         activeSort: undefined,
       };
@@ -1092,9 +1121,9 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SetDrawingsListFilterText', () => {
+  describe('setDrawingsListFilterText', () => {
     it('should set drawingsListFilterText in state', () => {
-      const action = new SetDrawingsListFilterText('searchText');
+      const action = setDrawingsListFilterText({ text: 'searchText' });
       const state: DrawingsState = <DrawingsState>{ drawingsListFilterText: 'initialText' };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1102,7 +1131,7 @@ describe('Drawings Reducer', () => {
     });
 
     it('should set drawingsListFilterText in state with empty string if undefined text', () => {
-      const action = new SetDrawingsListFilterText(undefined);
+      const action = setDrawingsListFilterText(undefined);
       const state: DrawingsState = <DrawingsState>{ drawingsListFilterText: 'initialText' };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1110,9 +1139,19 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SaveDrawingOverlaySuccess', () => {
+  describe('setRenameDrawingContext', () => {
+    it('should set renameContext in state', () => {
+      const action = setRenameDrawingContext({ context: 'chooseManualOrAuto' });
+      const state: DrawingsState = <DrawingsState>{ renameContext: 'none' };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.renameContext).toEqual('chooseManualOrAuto');
+    });
+  });
+
+  describe('saveDrawingOverlaySuccess', () => {
     it('should add item to drawingOverlayList in state', () => {
-      const action = new SaveDrawingOverlaySuccess({ name: 'Test' } as DrawingOverlay);
+      const action = saveDrawingOverlaySuccess({ overlay: { name: 'Test' } as DrawingOverlay });
       const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [] };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1120,9 +1159,9 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('SaveAndSwapDrawingOverlaySuccess', () => {
+  describe('saveAndSwapDrawingOverlaySuccess', () => {
     it('should set the list of overlays for the estimate', () => {
-      const action = new SaveAndSwapDrawingOverlaySuccess(<any>[{ id: '789456' }, { id: '56781' }]);
+      const action = saveAndSwapDrawingOverlaySuccess({ overlays: <any>[{ id: '789456' }, { id: '56781' }] });
       const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [{ id: '12345' }] };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1130,11 +1169,11 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('GetDrawingOverlaysSuccess', () => {
+  describe('getDrawingOverlaysSuccess', () => {
     it('should populate drawingOverlayList in state', () => {
       const mockOverlays = [{ name: 'fake' } as DrawingOverlay, { name: 'fake-2' } as DrawingOverlay];
 
-      const action = new GetDrawingOverlaysSuccess(mockOverlays);
+      const action = getDrawingOverlaysSuccess({ overlays: mockOverlays });
       const state: DrawingsState = <DrawingsState>{ drawingOverlayList: [] };
       const result: DrawingsState = drawingsReducer(state, action);
 
@@ -1142,9 +1181,9 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('GetDrawingOverlaysError', () => {
+  describe('getDrawingOverlaysError', () => {
     it('should clear the drawingOverlayList in state', () => {
-      const action = new GetDrawingOverlaysError('');
+      const action = getDrawingOverlaysError({ error: '' });
       const state: DrawingsState = <DrawingsState>{
         drawingOverlayList: [{ name: 'fake' } as DrawingOverlay, { name: 'fake-2' } as DrawingOverlay],
       };
@@ -1154,14 +1193,16 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('ReplaceDrawingOverlaySuccess', () => {
+  describe('replaceDrawingOverlaySuccess', () => {
     it('should replace the overlay that has the same initial and revised drawing ida overlay from state', () => {
-      const action = new ReplaceDrawingOverlaySuccess({
-        id: '789',
-        name: 'fake_new',
-        initialDrawingId: 'DRAW_1',
-        revisedDrawingId: 'DRAW_2',
-      } as DrawingOverlay);
+      const action = replaceDrawingOverlaySuccess({
+        overlay: {
+          id: '789',
+          name: 'fake_new',
+          initialDrawingId: 'DRAW_1',
+          revisedDrawingId: 'DRAW_2',
+        } as DrawingOverlay,
+      });
       const state: DrawingsState = <DrawingsState>{
         drawingOverlayList: [
           { id: '123', name: 'fake', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
@@ -1177,14 +1218,16 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('UpdateDrawingOverlaySuccess', () => {
+  describe('updateDrawingOverlaySuccess', () => {
     it('should update the overlay that has the same id overlay from state', () => {
-      const action = new UpdateDrawingOverlaySuccess({
-        id: '789',
-        name: 'fake_new',
-        initialDrawingId: 'DRAW_1',
-        revisedDrawingId: 'DRAW_2',
-      } as DrawingOverlay);
+      const action = updateDrawingOverlaySuccess({
+        overlay: {
+          id: '789',
+          name: 'fake_new',
+          initialDrawingId: 'DRAW_1',
+          revisedDrawingId: 'DRAW_2',
+        } as DrawingOverlay,
+      });
       const state: DrawingsState = <DrawingsState>{
         drawingOverlayList: [
           { id: '789', name: 'fake', initialDrawingId: 'DRAW_1', revisedDrawingId: 'DRAW_2' } as DrawingOverlay,
@@ -1200,9 +1243,9 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('DeleteDrawingOverlaySuccess', () => {
+  describe('deleteDrawingOverlaySuccess', () => {
     it('should remove the deleted overlay from state', () => {
-      const action = new DeleteDrawingOverlaySuccess('456');
+      const action = deleteDrawingOverlaySuccess({ drawingOverlayId: '456' });
       const state: DrawingsState = <DrawingsState>{
         drawingOverlayList: [
           { id: '123', name: 'fake' } as DrawingOverlay,

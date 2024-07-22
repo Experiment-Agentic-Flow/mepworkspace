@@ -6,8 +6,7 @@ describe('ContentListItem Reducer', () => {
 
   beforeEach(() => {
     initialState = {
-      isAddItemSpinnerVisible: false,
-      customData: []
+      isAddItemSpinnerVisible: false
     };
   });
   describe('itemSelectedToAdd', () => {
@@ -54,25 +53,6 @@ describe('ContentListItem Reducer', () => {
       expect(newState).toEqual({
         ...state,
         isAddItemSpinnerVisible: false,
-      });
-    });
-  });
-
-  describe('loadCustomDataSuccess', () => {
-    it('should set customData from the service response', () => {
-      const mockStateData = [{
-        id: '242756',
-        topazId: '04757',
-        discountMultiplier: 2,
-        netPrice: 36,
-        customLabor: 1
-      }]
-      const state = Object.freeze({ ...initialState, customData: [] });
-
-      const newState = contentListItemReducer(state, ContentListItemActions.loadCustomDataSuccess({ customData: mockStateData }));
-      expect(newState).toEqual({
-        ...state,
-        customData: mockStateData,
       });
     });
   });

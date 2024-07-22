@@ -41,6 +41,13 @@ describe('SharedGraphicalTakeoffApiService', () => {
     expect(api.nextTakeoff$).toBe(sharedGraphicalTakeoffFacade.nextTakeoff$);
   });
 
+  it('isMigratingCompanyStylesInProgress$ should be sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    expect(api.isMigratingCompanyStylesInProgress$).toBe(
+      sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$
+    );
+  });
+
   it('activeTool$ should be activeCanvasService.activeTool$', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
     expect(api.activeTool$).toBe(activeCanvasService.activeTool$);

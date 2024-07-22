@@ -23,6 +23,7 @@ namespace hcui_e2e.Helpers.Closeout
     {
       _subContractorsPage.ClickSubContractorGroupButton();
       _subContractorsPage.WaitUntilSubContractorGroupContentIsVisible();
+      _waitHelper.PowerNap("large");
       _subContractorsPage.ClickEditSubContractorGroupIcon();
       _subContractorsPage.EnterSubContractorGroupName(subContractorsGroupData.SubContractorGroup);
     }
@@ -41,7 +42,6 @@ namespace hcui_e2e.Helpers.Closeout
       _subContractorsPage.EnterTax(subContractorsGroupData.Tax);
       _subContractorsPage.EnterOverhead(subContractorsGroupData.Overhead);
       _subContractorsPage.EnterMarkup(subContractorsGroupData.Markup);
-      _waitHelper.PowerNap("large");
       _subContractorsPage.ClickUseQuoteLink();
       _waitHelper.PowerNap("large");
     }

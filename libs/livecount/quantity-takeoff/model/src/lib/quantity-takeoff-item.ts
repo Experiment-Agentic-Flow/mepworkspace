@@ -11,7 +11,7 @@ export interface QuantityTakeoffItem {
   //After implementing 2D changes to send below params, null reference should be removed.
   referenceId?: string; // connectFileId or drawingId
   jobModelId?: string; // unique pset id generated when adding model to a job(To cater for duplicate models in a job)
-  origin: OriginType;
+  origin: string;
   estimateId: string;
   count?: QuantityValue;
   length?: QuantityValue;
