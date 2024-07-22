@@ -10,7 +10,7 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { COMMAND, CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CANVAS_CALLBACK_NAME, COMMAND, CanvasCallback, CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -30,7 +30,6 @@ import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeof
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
-  @Output() cancelCurrentTakeoff: EventEmitter<any> = new EventEmitter<any>();
 
   activeDrawing: Drawing = null;
   activeAnnotations: UngroupedAnnotation[] = null;
@@ -158,12 +157,16 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.canvasComponent.processCommand(command);
   }
 
-  onNotifyUser(e: CanvasCallback) {
-    this.canvasCallbackHandler.handleNotifyCallback(e, {
+  onNotifyUser(event: CanvasCallback) {
+    this.canvasCallbackHandler.handleNotifyCallback(event, {
       cannotDeleteMultiDrawingLinkCallback: () => {
         this.showToastMultiRunDeleteWarning();
       },
     });
+
+    if (event?.name === CANVAS_CALLBACK_NAME.changeDrawingCallBack){
+      this.drawingViewerStore.updateSelectedDrawing(event.data);
+    }
   }
 
   private showToastMultiRunDeleteWarning() {
@@ -195,11 +198,6 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.showDrawingsPanel = show;
     this.showViewsPanel = false;
-  }
-
-  onCancelCurrentTakeoff(id) {
-    this.drawingViewerStore.updateSelectedDrawing(id);
-    this.cancelCurrentTakeoff.emit();
   }
 
   onFilterAndViewsPanelClosed() {

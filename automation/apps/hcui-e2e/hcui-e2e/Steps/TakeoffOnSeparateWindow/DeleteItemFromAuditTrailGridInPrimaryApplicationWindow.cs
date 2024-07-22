@@ -15,8 +15,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
-    //private int[] xyCoords = { 200, 200, 400, 400 };
-    private int[] xyCoords = { -725, -205, -525, -5 };
+    private int[] xyCoordsToSeletAnnotation = { 406, 340 };
 
     public DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
     (CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -47,7 +46,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(xyCoordsToSeletAnnotation[0], xyCoordsToSeletAnnotation[1]);
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _graphicalTakeOffHelper.CombineWindows();

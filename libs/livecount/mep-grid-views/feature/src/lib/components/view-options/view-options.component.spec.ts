@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ViewOptionsComponent } from './view-options.component';
-import { DxMenuModule, DxButtonModule } from 'devextreme-angular';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { StateService } from '../../application-services/state.service';
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxButtonModule, DxMenuModule } from 'devextreme-angular';
+import { MockModule, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { ViewOptionsComponent } from './view-options.component';
 
 describe('ViewOptionsComponent', () => {
   let component: ViewOptionsComponent;
@@ -17,7 +17,7 @@ describe('ViewOptionsComponent', () => {
   let mepDialogService: MepDialogService;
   let stateService: StateService;
   let mepGridViewsFacade: MepGridViewsFacade;
-  
+
   beforeEach(async () => {
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
@@ -45,10 +45,11 @@ describe('ViewOptionsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxMenuModule, DxButtonModule
+        MockModule(DxMenuModule),
+        MockModule(DxButtonModule),
       ],
       declarations: [ViewOptionsComponent],
       providers: [
