@@ -1,13 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import {
@@ -28,8 +24,6 @@ import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-es
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
-  let annotationsFacade: AnnotationsFacade;
-  let autocountFacade: AutocountFacade;
   let canvasStyleMapper: CanvasStyleMapper;
   let drawingsFacade: DrawingsFacade;
   let estimatesFacade: EstimatesFacade;
@@ -38,13 +32,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let licenseFacade: LicenseFacade;
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
   let drawingsService: DrawingsService;
-  let mepAuthenticateFacade: MepAuthenticateFacade;
 
   beforeEach(() => {
-    annotationsFacade = MockService(AnnotationsFacade);
-
-    autocountFacade = MockService(AutocountFacade);
-
     canvasStyleMapper = MockService(CanvasStyleMapper);
     spyOnAllFunctions(canvasStyleMapper);
 
@@ -75,8 +64,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     drawingsService = MockService(DrawingsService);
-    mepAuthenticateFacade = MockService(MepAuthenticateFacade);
-    spyOnAllFunctions(mepAuthenticateFacade);
 
     TestBed.configureTestingModule({
       imports: [
@@ -89,8 +76,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         }),
       ],
       providers: [
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
@@ -102,7 +87,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
         { provide: DrawingsService, useValue: drawingsService },
-        { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
       ],
     });
   });
@@ -110,36 +94,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   it('should be created', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
     expect(service).toBeTruthy();
-  });
-
-  describe('setScaleOnDrawing', () => {
-    it('should call drawingsFacade.editDrawingScale if scale and active drawing are truthy', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      service.setScaleOnDrawing(
-        { id: 'ScaleId' } as Scale,
-        { id: 'activeDrawId', scaleId: 'activeDrawScaleId' } as Drawing
-      );
-
-      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(
-        'activeDrawId',
-        { id: 'ScaleId' } as Scale,
-        'activeDrawScaleId'
-      );
-    });
-
-    it('should not call drawingsFacade.editDrawingScale if scale is falsy and activeDrawing is Truthy', () => {
-      const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-      drawingFacadeStub.editDrawingScale = () => {};
-
-      const editDrawingScaleSpy = spyOn(drawingFacadeStub, 'editDrawingScale');
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      service.setScaleOnDrawing(undefined, { id: 'activeDrawId' } as Drawing);
-
-      expect(editDrawingScaleSpy).not.toHaveBeenCalled();
-    });
   });
 
   it('selectNextDrawing should select next drawing via drawingsFacade', () => {
@@ -202,13 +156,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('test');
   });
 
-  it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    service.canDeleteLinkedAnnotations();
-
-    expect(service.canDeleteLinkedAnnotations()).toBeFalsy();
-  });
-
   describe('enableAddersElevation$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
@@ -263,17 +210,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_DrawingVersioningSaga: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.featureDrawingVersioningSagaEnabled$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableAddImageTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AddImageToDrawing: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAddImageTool$).toBeObservable(hot('a', { a: value }));
       })
     );
   });
@@ -433,18 +369,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
-    const drawingFacadeStub = TestBed.inject(DrawingsFacade);
-    drawingFacadeStub.saveCalibratedDrawingScale = () => {};
-
-    const facadeSpy = spyOn(drawingFacadeStub, 'saveCalibratedDrawingScale');
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    service.saveCalibratedDrawingScale(<any>{});
-
-    expect(facadeSpy).toHaveBeenCalled();
-  });
-
   describe('currentActiveDrawings$', () => {
     it('should emit current drawings', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[{ id: 'drawing-id-1' }]);
@@ -456,65 +380,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           done();
         });
     });
-  });
-
-  describe('AutocountFacade', () => {
-    it('should call the updateSelectedMatches on the AutocountFacade when updateSelectedMatches is called', () => {
-      const autocountFacadeStub = TestBed.inject(AutocountFacade);
-      const facadeSpy = spyOn(autocountFacadeStub, 'updateSelectedMatches');
-      const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-      const selectedMatches: MatchSelection[] = [
-        {
-          searchId: 'search-Id1',
-          className: 'match1',
-          selected: false,
-        },
-      ];
-
-      service.updateSelectedMatches(selectedMatches);
-
-      expect(facadeSpy).toHaveBeenCalledWith(selectedMatches);
-    });
-  });
-
-  it('should set selectedEstimate$ with then selectedEstimate$ from EstimatesFacade', () => {
-    const estimate: MEPEstimateDto = {
-      id: 'id',
-      name: 'name',
-    } as MEPEstimateDto;
-    const estimatesFacadeStub = TestBed.inject(EstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = of(estimate);
-
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    const emit = [];
-    service.selectedEstimate$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(estimate);
-  });
-
-  it('Should call update and updateCurrentAdderOrElevationValue drawing through the annotations facade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade) as AnnotationsFacade;
-    spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
-
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    service.updateCurrentAdderOrElevationValue(123);
-
-    expect(annotationsFacade.updateCurrentAdderOrElevationValue).toHaveBeenCalledOnceWith(123);
-  });
-
-  it('should set currentAdderOrElevationValue$ with the currentAdderOrElevationValue$ from the AnnotationsFacade', () => {
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.currentAdderOrElevationValue$ = of(456);
-
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-    const emit = [];
-    service.currentAdderOrElevationValue$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(456);
   });
 
   it('should set drawingsListFilterText$ with the drawingsListFilterText$ from DrawingFacade', (done) => {
@@ -542,11 +407,11 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   });
 
   describe('Swap Drawings', () => {
-    it('should call drawingsFacade.swapDrawings', () => {
+    it('should call drawingsFacade.createDrawingVersion', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
       const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
-      subject.swapDrawings('orig_id_1234', 'rev_id_1234', {
+      subject.createDrawingVersion('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,
@@ -555,7 +420,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         ty: 6,
       });
 
-      expect(drawingFacade.swapDrawings).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
+      expect(drawingFacade.createDrawingVersion).toHaveBeenCalledWith('orig_id_1234', 'rev_id_1234', {
         a: 1,
         b: 2,
         c: 3,
@@ -622,25 +487,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
   });
 
-  it('Should call editDrawingName and rename drawing through drawings service', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
-
-    expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
-  });
-
-  it('Should get drawingNameExists observable from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
-    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.checkDrawingNameExistance('drawingId', 'drawing1');
-
-    expect(drawingNameExists).toHaveBeenCalledTimes(1);
-  });
-
   describe('restoreDrawing', () => {
     it('Should call the orchestrateCopyAnnotations method on the drawings facade', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
@@ -650,18 +496,5 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
       expect(drawingsFacade.orchestrateCopyAnnotations).toHaveBeenCalledTimes(1);
     });
-  });
-
-  it('should set userName$ and userId$ from MepAuthenticateFacade', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.userName$ = of('user-name');
-    mepAuthenticateFacade.userId$ = of('user-id');
-    const userNameEmits = [];
-    const userIdsEmits = [];
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.userName$.subscribe((e) => userNameEmits.push(e));
-    subject.userId$.subscribe((e) => userIdsEmits.push(e));
-    expect(userNameEmits[0]).toEqual('user-name');
-    expect(userIdsEmits[0]).toEqual('user-id');
   });
 });

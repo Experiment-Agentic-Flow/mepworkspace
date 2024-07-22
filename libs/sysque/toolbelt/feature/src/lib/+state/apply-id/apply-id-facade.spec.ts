@@ -14,7 +14,6 @@ import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-rec
 import { ApplyIdClick, ChangeDialogDimensions } from './apply-id-actions';
 import { selectValidSelection } from './apply-id-selector';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
 
 describe('ApplyIdFacade', () => {
   let actions$: Observable<any>;
@@ -60,18 +59,27 @@ describe('ApplyIdFacade', () => {
   });
 
   it('should resize the window', () => {
+    // Arrange
     const height = 500;
     const width = 200;
     const dispatch = jest.spyOn(store, 'dispatch');
+
+    // Act
     facade.windowResize(500, 200);
+
+    // Assert
     expect(dispatch).toHaveBeenCalledWith(ChangeDialogDimensions({ height, width }));
   });
 
   it('should validate the selection', () => {
+    // Arrange
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     const selectSpy = jest.spyOn(store, 'select');
     selectValidSelection.projector(state);
+
+    // Act
     facade.validateApplySelection().subscribe((result) => {
+      // Assert
       expect(result).toBe(ApplyConduitIdReturnCodes.ValidSelection);
     });
     expect(dispatchSpy).toHaveBeenCalled();
@@ -79,11 +87,27 @@ describe('ApplyIdFacade', () => {
   });
 
   it('should set the local storage item and dispatch ApplyId click action', () => {
+    // Arrange
     const id = 'test-id';
     const dispatch = jest.spyOn(store, 'dispatch');
     const localStorageSpy = jest.spyOn(Object.getPrototypeOf(localStorage), 'setItem');
+
+    // Act
     facade.applyIdClick(id);
+
+    // Assert
     expect(localStorageSpy).toHaveBeenCalledWith('applyIdResponse', '');
     expect(dispatch).toHaveBeenCalledWith(ApplyIdClick({ id }));
+  });
+
+  it('should dispatch SendClosePopupAction action when sendClosePopupAction is called', () => {
+    // Arrange
+    const spy = jest.spyOn(store, 'dispatch');
+
+    // Act
+    facade.closePopupAction();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
   });
 });

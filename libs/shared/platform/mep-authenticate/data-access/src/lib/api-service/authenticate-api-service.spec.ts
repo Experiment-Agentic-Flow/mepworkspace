@@ -54,4 +54,18 @@ describe('AuthenticateApiService', () => {
     });
   });
 
+  describe('userName$', () => {
+    it('should provide the user name', () => {
+      let expectedUserName ='user-name';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(mepAuthenticateQuery.getUserName, expectedUserName);
+
+      const subject = TestBed.inject(AuthenticateApiService);
+      let userNameResult;
+      subject.userName$.subscribe((userName) => (userNameResult = userName));
+
+      expect(expectedUserName).toEqual(userNameResult);
+    });
+  });
+
 });

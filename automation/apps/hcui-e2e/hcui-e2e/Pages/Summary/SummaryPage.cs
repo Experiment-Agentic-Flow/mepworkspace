@@ -7,15 +7,13 @@ namespace hcui_e2e.Pages.Summary
 {
   public class SummaryPage : BasePageModel
   {
-    private WaitHelper _waitHelper;
-
     public SummaryPage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
     {
-      _waitHelper = waitHelper;
     }
 
     #region By locators
 
+    private By _byAlternativeIcon = By.CssSelector(".summary-description-alternate-icon");
     private By _byCancelSendQuoteButton = By.Id("cancel-send-quote-button");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClearEmptyItem = By.Id("clearFilteredNotification");
@@ -26,6 +24,8 @@ namespace hcui_e2e.Pages.Summary
     private By _byDiscountMuliplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawingGroupHeader = By.CssSelector("[data-test-group-header='drawingId']");
     private By _byFooterData = By.CssSelector("[class='dx-datagrid-summary-item dx-datagrid-text-content overall-total']");
+    private By _byGetSupplierPricesButton = By.Id("summary-get-supplier-prices");
+    private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byGroupItemSelector = By.CssSelector(".dx-item-content.dx-list-item-content");
     private By _byGroupItemSelectorDropdown = By.CssSelector(".dx-dropdowneditor-icon");
     private By _byIconTrash = By.Id("iconTrash");
@@ -46,6 +46,7 @@ namespace hcui_e2e.Pages.Summary
     private By _byQuotes = By.CssSelector("[data-test-field='quotes']");
     private By _byScrollbar = By.CssSelector("[class='dx-scrollable-scroll-content']");
     private By _bySelectAllCheckBox = By.CssSelector("div[aria-label='Select all'] span[class='dx-checkbox-icon']");
+    private By _bySelectRowCheckBox = By.CssSelector("[aria-label =\"Select row\"] .dx-checkbox-container");
     private By _bySendForQuoteButton = By.Id("summary-send-for-quote");
     private By _bySendQuoteName = By.Id("send-quote-title-edit");
     private By _byShowOnlyRowsWithNotification = By.Id("viewMenuItem-0");
@@ -64,7 +65,6 @@ namespace hcui_e2e.Pages.Summary
     private By byInputGridCellLabor = By.CssSelector("[aria-colindex=\"17\"] .dx-texteditor-input");
     private By byInputGridCellNetPrice = By.CssSelector("[aria-colindex=\"16\"] .dx-texteditor-input");
     private By byInputGridCellSupplier = By.CssSelector("[aria-colindex=\"11\"] .dx-texteditor-input");
-    private By _byGetSupplierPricesButton = By.Id("summary-get-supplier-prices");
 
     #endregion By locators
 
@@ -75,6 +75,8 @@ namespace hcui_e2e.Pages.Summary
     public void ClickColumnGrouping() => ActionsHelper.Click(_byColumnGrouping);
 
     public void ClickDiscountMultiplierTextbox(int index) => ActionsHelper.Click(_byDiscountMuliplier, index: index);
+
+    public void ClickGetSupplierPricesButton() => ActionsHelper.Click(_byGetSupplierPricesButton);
 
     public void ClickGroupItemSelectorDropdown() => ActionsHelper.Click(_byGroupItemSelectorDropdown);
 
@@ -97,6 +99,8 @@ namespace hcui_e2e.Pages.Summary
     public void ClickNetPriceTextbox(int index) => ActionsHelper.Click(_byNetPrice, index: index);
 
     public void ClickNotificationIcon() => ActionsHelper.Click(_byNotificationIcon);
+
+    public void ClickRowCheckBox() => ActionsHelper.Click(_bySelectRowCheckBox);
 
     public void ClickSelectAllCheckBox() => ActionsHelper.Click(_bySelectAllCheckBox);
 
@@ -148,13 +152,13 @@ namespace hcui_e2e.Pages.Summary
       ActionsHelper.SendKeys(_bySendQuoteName, quoteName);
     }
 
+    public void IsAlternativeIconVisible() => ActionsHelper.IsElementVisible(_byAlternativeIcon);
+
     public bool IsCancelSendQuoteButtonEnabled() => ActionsHelper.IsElementEnabled(_byCancelSendQuoteButton);
 
     public bool IsCancelSendQuoteButtonvisible() => ActionsHelper.IsElementVisible(_byCancelSendQuoteButton);
 
     public bool IsClearEmptyItemEnabled() => ActionsHelper.IsElementEnabled(_byClearEmptyItem, Times.TEN_SECONDS);
-
-    public bool IsGetSupplierPricesButtonEnabled() => ActionsHelper.IsElementEnabled(_byGetSupplierPricesButton, Times.THREE_SECONDS);
 
     public bool IsClearEmptyItemLinkVisible() => ActionsHelper.IsElementVisible(_byClearEmptyItem);
 
@@ -164,6 +168,8 @@ namespace hcui_e2e.Pages.Summary
 
     public bool IsDrawingFilterInvisible() => ActionsHelper.IsElementInvisible(_byDrawingGroupHeader);
 
+    public bool IsGetSupplierPricesButtonEnabled() => ActionsHelper.IsElementEnabled(_byGetSupplierPricesButton, Times.THREE_SECONDS);
+
     public void IsIconTrashEnabled() => ActionsHelper.IsElementEnabled(_byIconTrash);
 
     public bool IsItemTypeFilterInvisible() => ActionsHelper.IsElementInvisible(_byItemTypeGroupHeader);
@@ -171,6 +177,8 @@ namespace hcui_e2e.Pages.Summary
     public bool IsMissingLaborViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingLaborViewButton, Times.TEN_SECONDS);
 
     public bool IsMissingPriceViewButtonEnabled() => ActionsHelper.IsElementEnabled(_byMissingPriceViewButton, Times.TEN_SECONDS);
+
+    public void IsNetPriceSupplierPriced(string supplierPricedMessage) => ActionsHelper.IsElementVisible(By.CssSelector("div[title='" + supplierPricedMessage + "']"));
 
     public bool IsNotificationIconEnabled() => ActionsHelper.IsElementEnabled(_byNotificationIcon, Times.TEN_SECONDS);
 
@@ -288,7 +296,11 @@ namespace hcui_e2e.Pages.Summary
 
     public void SubmitSendQuote() => ActionsHelper.Click(_byConfirmSendQuoteButton);
 
+    public void VerifyGreenToastMessage(string toastmessage) => WaitHelper.WaitUntilTextIsPresentInElementLocated(_byGreenToastMessage, toastmessage);
+
     public void WaitForCatalogNumberToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byCatalogNumber);
+
+    public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
 
     public void WaitForMissingLaborViewButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byMissingLaborViewButton);
 
@@ -301,6 +313,7 @@ namespace hcui_e2e.Pages.Summary
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 
     public void WaitForSummaryToolBarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryToolBar);
+
     #endregion Methods
   }
 }

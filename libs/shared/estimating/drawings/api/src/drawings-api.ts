@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 /**
  * `DrawingsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -9,6 +10,13 @@ export abstract class DrawingsApi {
    * List of all drawings that have been loaded for the currently selected estimate
    */
   allActiveDrawings$: Observable<Drawing[]>;
+
+  /**
+   * List of all drawings that have been loaded for the currently selected estimate whether active or inactive
+   */
+  allActiveAndInactiveDrawings$: Observable<Drawing[]>;
+
+  renameContext$: Observable<RenameDrawingContext>;
 
   /**
    * List of all drawing overlays that have been loaded for the currently selected estimate
@@ -21,19 +29,26 @@ export abstract class DrawingsApi {
   selectedDrawing$: Observable<Drawing | undefined>;
 
   /**
+   * Current active drawing scale
+   */
+  activeDrawingScale$: Observable<Scale>;
+
+  isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
+
+  /**
+   * Set the rename drawing context to show/hide manual/auto rename options.
+   */
+  abstract setRenameDrawingContext(context: RenameDrawingContext): void;
+
+  /**
    * Checks if a drawing with the specified name already exists for the currently selected estimate
    */
   abstract checkDrawingNameExists(drawingName: string): Observable<boolean>;
 
   /**
-   * The currently selected estimate id
-   */
-  abstract selectedEstimateId$: Observable<string>;
-
-  /**
    * Get all the drawing overlays for the specified estimate
    */
-  abstract getDrawingOverlays(estimateId: string);
+  abstract getDrawingOverlays(estimateId: string): void;
 
   /**
    * Delete the specified overlay
@@ -43,5 +58,18 @@ export abstract class DrawingsApi {
   /**
    * Update the specified overlay
    */
-  abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay);  
+  abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay): void;
+
+  abstract getDrawingsWithAnnotations(estimateId: string): void;
+
+  /**
+   * Loads all drawings for the estimate
+   */
+  abstract loadAll(estimateId: string): void;
+
+  abstract setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void;
+
+  abstract selectDrawing(drawingId: string): void;
+
+  abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
 }
