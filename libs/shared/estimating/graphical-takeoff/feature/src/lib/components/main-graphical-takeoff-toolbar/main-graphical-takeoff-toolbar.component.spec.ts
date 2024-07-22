@@ -7,7 +7,7 @@ import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotatio
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
@@ -22,6 +22,7 @@ import { LegendProcessor } from '../../services/legend.processor';
 import { ToolsService } from '../../services/tools.service';
 import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
@@ -34,11 +35,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     langChanges$: of(),
   };
   let activeCanvasService: ActiveCanvasService;
-  let drawingsFacade: DrawingsFacade;
+  let drawingsApi: DrawingsApi;
   let legendProcessor: LegendProcessor;
-  let toolsService: ToolsService;
   let scalesService: ScalesService;
   let stateService: StateService;
+  let toolsService: ToolsService;
 
   let drawing: Drawing;
   let scale: Scale;
@@ -83,16 +84,9 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
     spyOnAllFunctions(activeCanvasService);
 
-    drawingsFacade = MockService(DrawingsFacade, {
-      loaded$: of(true),
-      allDrawingScales$: of([]),
-      activeDrawingScale$: EMPTY,
-      selectedDrawing$: of(drawing),
-      selectedScale$: of(scale),
-      suggestedScale$: of({}),
-      allActiveDrawings$: EMPTY,
+    drawingsApi = MockService(DrawingsApi, {
+      renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
     });
-    spyOnAllFunctions(drawingsFacade);
 
     legendProcessor = MockService(LegendProcessor);
     spyOnAllFunctions(legendProcessor);
@@ -130,7 +124,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       ],
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
-        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: ToolsService, useValue: toolsService },
         { provide: HotkeysService, useFactory: () => ({ add: () => {} }) },
@@ -178,6 +172,31 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
     expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
     expect(component.shortcutTools).toEqual([{ id: 'shortcut-tool' } as CanvasCommand]);
+  });
+
+  it('should set rename drawing tool state based on rename drawing context', () => {
+    const renameContext$ = drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>;
+    renameContext$.next('none');
+
+    const renameDrawingTool = { command: COMMAND.renameCurrentDrawing } as CanvasCommand;
+    (toolsService.getDrawingTools as jasmine.Spy).and.returnValue([renameDrawingTool]);
+
+    createComponent();
+
+    // none
+    expect(renameDrawingTool.state).toBeFalse();
+
+    renameContext$.next('chooseManualOrAuto');
+    expect(renameDrawingTool.state).toBeTrue();
+
+    renameContext$.next('manual');
+    expect(renameDrawingTool.state).toBeTrue();
+
+    renameContext$.next('auto');
+    expect(renameDrawingTool.state).toBeTrue();
+
+    renameContext$.next('none');
+    expect(renameDrawingTool.state).toBeFalse();
   });
 
   it("should set workspace tools's state based on active tool", () => {
@@ -478,23 +497,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         component.ngOnChanges(changes);
 
         expect(debugTool.state).toEqual(testCase);
-      });
-    });
-
-    [true, false].forEach((testCase) => {
-      it(`should change state = ${testCase} of rename drawing tool when isRenameDrawingEnabled = ${testCase}`, () => {
-        const renameDrawingTool: CanvasCommand = { command: COMMAND.renameCurrentDrawing } as CanvasCommand;
-
-        createComponent();
-        component.drawingTools = [renameDrawingTool];
-
-        const changes: SimpleChanges = {
-          isRenameDrawingEnabled: new SimpleChange(false, testCase, false),
-        };
-
-        component.ngOnChanges(changes);
-
-        expect(renameDrawingTool.state).toEqual(testCase);
       });
     });
   });
