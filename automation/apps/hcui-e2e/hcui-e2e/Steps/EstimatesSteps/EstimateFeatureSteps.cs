@@ -1,10 +1,15 @@
+using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Estimates;
+using hcui_e2e.Model;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -25,12 +30,21 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
     private CreateEstimateDataModel _editEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[1];
     private CommonHelper _commonHelper;
+    private NavigationMenuPage _navigationMenuPage;
+    private LaborPage _laborPage;
+    private DirectLaborHelper _directLaborHelper;
+    private BreakdownFactoringHelper _breakdownFactoringHelper;
+    private IndirectLaborHelper _indirectLaborHelper;
     private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[3];
     private CreateEstimateDataModel _createEstimateBasedOnTemplateData1 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[4];
     private CreateEstimateDataModel _createEstimateBasedOnTemplateData2 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[5];
     private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"));
+    private CreateEstimateDataModel _createEstimateBasedOnDirectLaborTemplate = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[4];
+    private List<CloseoutLineItemData> closeoutDirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/DirectLabor.json"));
+    private List<CloseoutLineItemData> closeoutBreakdownFactoringDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
+    private List<CloseoutLineItemData> closeoutIndirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
 
-    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper)
+    public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, DirectLaborHelper directLaborHelper, BreakdownFactoringHelper breakdownFactoringHelper, IndirectLaborHelper indirectLaborHelper)
     {
       _estimateHelper = estimateHelper;
       _estimatesPage = estimatesPage;
@@ -38,6 +52,11 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _waitHelper = waitHelper;
       _auditTrailPage = auditTrailPage;
       _commonHelper = commonHelper;
+      _navigationMenuPage = navigationMenuPage;
+      _laborPage = laborPage;
+      _directLaborHelper = directLaborHelper;
+      _breakdownFactoringHelper = breakdownFactoringHelper;
+      _indirectLaborHelper = indirectLaborHelper;
     }
 
     [Given(@"the estimator created a project")]
@@ -278,5 +297,39 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimatesPage.ClickEditEstimateButton();
       _estimateHelper.CancelEditEstimateWithCreateNewProject();
     }
+
+    [When(@"the estimator creates an estimate based on existing estimate")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimate()
+    {
+      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData1, _templateEstimateData);
+    }
+
+    [Then(@"the estimate is created with the same direct labor details")]
+    public void ThenTheEstimateIsCreatedWithTheSameDirectLaborDetails()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickDirectLabor();
+      _directLaborHelper.VerifyDirectLaborDetails(closeoutDirectLaborDataList[3]);
+    }
+
+    [Then(@"the estimate is created with the same global factor details")]
+    public void ThenTheEstimateIsCreatedWithTheSameGlobalFactorDetails()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickBreakdownFactoring();
+      _breakdownFactoringHelper.VerifyGlobalFactorValue(closeoutBreakdownFactoringDataList[4]);
+    }
+
+    [Then(@"the estimate is created with the same indirect labor details")]
+    public void ThenTheEstimateIsCreatedWithTheSameIndirectLaborDetails()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickIndirectLabor();
+      _indirectLaborHelper.VerifyIndirectLaborValues(closeoutIndirectLaborDataList[2]);
+    }
+
   }
 }

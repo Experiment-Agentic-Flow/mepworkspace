@@ -29,5 +29,12 @@ namespace hcui_e2e.Steps.NavigationSteps
     {
       _navigationMenuPage.ClickCloseoutLink();
     }
+
+    [Given(@"the estimator clicks on Closeout link")]
+    public void GivenTheEstimatorClicksOnCloseoutLink()
+    {
+      WhenTheEstimatorClicksOnCloseoutLink();
+    }
+
   }
 }
