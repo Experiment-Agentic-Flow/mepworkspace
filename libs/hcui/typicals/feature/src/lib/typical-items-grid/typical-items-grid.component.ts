@@ -1,19 +1,20 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import { createExtensionMethods, MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CommonModule } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-typical-items-grid',
   standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule],
+  imports: [CommonModule, SharedUserInterfaceMepGridModule, TranslocoModule, AsyncPipe],
   templateUrl: './typical-items-grid.component.html',
   styleUrl: './typical-items-grid.component.scss',
   providers: [
@@ -33,7 +34,8 @@ export class TypicalItemsGridComponent implements OnInit {
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition
    ){
 
-    this.items = <any[]>[{
+    this.items = <any[]>[
+      {
       id: "763d34ca-ef20-42fb-d8ad-aac3d8639cf7",
       catalogNumber: "Catal4589",
       componentProperties: null,
@@ -87,11 +89,65 @@ export class TypicalItemsGridComponent implements OnInit {
       workBreakdown4: "_a_1",
       mepWbsTags: null,
       origin: "Manual"
-    }];
-    
+    },
+    {
+      id: "763d34ca-ef20-42fb-d8ad-aac3d8639c78",
+      catalogNumber: "4789",
+      componentProperties: null,
+      discountMultiplier: 1,
+      drawingId: null,
+      itemDescription: "item56",
+      itemType: "frgv",
+      labor: 123,
+      laborValues: {},
+      laborTotal: 123,
+      laborQuantity: 1,
+      manufacturer: "test1",
+      material: null,
+      measureType: "length",
+      netPrice: 30,
+      priceLaborUnit: 0,
+      priceOrigin: null,
+      priceQuantity: 1,
+      priceTotal: 30,
+      quantity: 1,
+      sizeString: "3x1x1",
+      sizes: [
+        "3",
+        "1",
+        "1"
+      ],
+      unitPrice: 30,
+      wbsMetadata: {
+        workBreakdown4: {
+          forestId: "MepWbsCustomerForest_300000101231656_dev",
+          nodeId: "701f08a3-afe5-f3c5-636f-32ebe65e24d9",
+          treeId: "a05acaf4-c449-4f33-b98e-2d72f3a66433",
+          categoryName: "Area"
+        },
+        workBreakdown3: {
+          forestId: "MepWbsCustomerForest_300000101231656_dev",
+          nodeId: "0dd31c2b-62e2-5aaf-ff65-e450fba9f946",
+          treeId: "653c3bee-8bae-46c5-99d1-7553955e207d",
+          categoryName: "Phase"
+        },
+        workBreakdown2: {
+          forestId: "MepWbsCustomerForest_300000101231656_dev",
+          nodeId: "6d08f5b8d534420b91ff8a3011ce94ca",
+          treeId: "6276f66b-5c1b-4e03-821c-1f773a064286",
+          categoryName: "System"
+        }
+      },
+      workBreakdown1: null,
+      workBreakdown2: "Compressed Air (UG)",
+      workBreakdown3: "WBS 1",
+      workBreakdown4: "_a_1",
+      mepWbsTags: null,
+      origin: "Manual"
+    }
+  ];
+    debugger;
     this.gridOptions = typicalItemsGridConfig.options;
-
-   
 
     this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
       lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
@@ -111,6 +167,7 @@ export class TypicalItemsGridComponent implements OnInit {
   }
 
   lengthAndCountCellLookupData = (cell) => {
+    debugger;
     const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
     const countColumn = this.typicalItemsColumnDefinition.count.dataField;
     let quantityToDisplay = null;
@@ -131,6 +188,7 @@ export class TypicalItemsGridComponent implements OnInit {
   };
 
   getCountLengthInfo(cellData) {
+    debugger;
     let quantityToDisplay = null;
     let isReadOnlyCell = false;
     let shouldDisplayAnnotationIcon = true;
@@ -200,6 +258,4 @@ export class TypicalItemsGridComponent implements OnInit {
       return fieldName;
     }
   }
-
-
 }

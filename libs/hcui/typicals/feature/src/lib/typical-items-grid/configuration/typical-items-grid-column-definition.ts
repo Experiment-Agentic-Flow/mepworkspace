@@ -1,23 +1,29 @@
 import { Injectable } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import {
   createColumnOptions,
-  createCustomRule,
-  createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, takeWhile } from 'rxjs';
+import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
 import { CountLengthCellTemplateComponent } from '../templates/count-length-cell-template/count-length-cell-template.component';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class TypicalItemsGridColumnDefinition {
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+
+  drawings: Drawing[];
+  selectedEstimatePhysicalDrawings: PhysicalDrawing[];
+  private readonly unsubscribe$ = new Subject<void>();
   constructor(
     private translocoService: TranslocoService,
-    private hcuiEstimatesApi: HcuiEstimatesApi
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private drawingsApi: DrawingsApi
   ) {
     this.hcuiEstimatesApi.estimateWbsTreeList$
       .pipe(
@@ -33,23 +39,28 @@ export class TypicalItemsGridColumnDefinition {
             //   templateName: 'wbsAuditTrailExtendedCellTemplate',
             //   component: WbsAuditTrailExtendedCellTemplateComponent,
             // },
-            // customEditCellTemplate: {
-            //   templateName: 'wbsExtendedEditCellTemplate',
-            //   component: WbsExtendedEditCellTemplateComponent,
-            // },
-            allowEditing: true,
+            allowEditing: false,
             minWidth: 100,
-            allowFiltering: true,
           });
         });
       });
+
+      this.drawingsApi.allActiveDrawings$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
+
+      this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings$
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe(
+          (selectedEstimatePhysicalDrawings) =>
+            (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
+        );
   }
 
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('typicals.typicalItems.grid.catalogueNumber'),
     allowSorting: false,
-    allowFiltering: true,
   });
 
   itemDescription = createColumnOptions({
@@ -57,49 +68,42 @@ export class TypicalItemsGridColumnDefinition {
     caption: this.translocoService.translate('typicals.typicalItems.grid.itemDescription'),
     width: 300,
     allowSorting: false,
-    allowFiltering: true,
   });
 
   size = createColumnOptions({
     dataField: 'sizeString',
     caption: this.translocoService.translate('typicals.typicalItems.grid.size'),
     allowSorting: false,
-    allowFiltering: true,
   });
 
   installationType = createColumnOptions({
     dataField: 'componentProperties.installationType',
     caption: this.translocoService.translate('typicals.typicalItems.grid.installationType'),
     allowSorting: false,
-    allowFiltering: true,
   });
 
   manufacturer = createColumnOptions({
     dataField: 'manufacturer',
     caption: this.translocoService.translate('typicals.typicalItems.grid.manufacturer'),
     allowSorting: false,
-    allowFiltering: true,
   });
 
   material = createColumnOptions({
     dataField: 'componentProperties.material',
     caption: this.translocoService.translate('typicals.typicalItems.grid.material'),
     allowSorting: false,
-    allowFiltering: true,
   });
 
   color = createColumnOptions({
     dataField: 'componentProperties.color',
     caption: this.translocoService.translate('typicals.typicalItems.grid.color'),
     allowSorting: false,
-    allowFiltering: true,
   });
 
   finish = createColumnOptions({
     dataField: 'componentProperties.finish',
     caption: this.translocoService.translate('typicals.typicalItems.grid.finish'),
     allowSorting: false,
-    allowFiltering: true,
   });
 
   length = createColumnOptions({
@@ -114,10 +118,7 @@ export class TypicalItemsGridColumnDefinition {
     },
     allowEditing: false,
     allowSorting: false,
-    allowFiltering: true,
-    showInColumnChooser: false,
-    calculateFilterExpression: this.lengthFilterExpression,
-    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
+    showInColumnChooser: false
   });
 
   count = createColumnOptions({
@@ -132,10 +133,7 @@ export class TypicalItemsGridColumnDefinition {
     },
     allowEditing: false,
     allowSorting: false,
-    allowFiltering: true,
-    showInColumnChooser: false,
-    calculateFilterExpression: this.countFilterExpression,
-    filterOperations: ['=', '<>', '<', '>', '<=', '>=', 'between'],
+    showInColumnChooser: false
   });
 
   quantityCountLength = createColumnOptions({
@@ -146,14 +144,12 @@ export class TypicalItemsGridColumnDefinition {
     caption: this.translocoService.translate('typicals.typicalItems.grid.quantity'),
     columns: [this.length, this.count],
     allowEditing: true,
-    allowFiltering: true,
     allowSorting: false,
   });
 
   price = createColumnOptions({
     alignment: 'right',
     dataField: 'unitPrice',
-    allowFiltering: true,
     caption: this.translocoService.translate('typicals.typicalItems.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
@@ -168,7 +164,6 @@ export class TypicalItemsGridColumnDefinition {
     //   templateName: 'discountMultiplierTemplate',
     //   component: DiscountMultiplierCellTemplateComponent,
     // },
-    allowFiltering: true,
     allowSorting: false,
   });
 
@@ -179,7 +174,6 @@ export class TypicalItemsGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
-    allowFiltering: true,
   });
 
   labor = createColumnOptions({
@@ -190,7 +184,6 @@ export class TypicalItemsGridColumnDefinition {
     )})`,
     cellTemplate: 'precisionThreeCell',
     allowSorting: false,
-    allowFiltering: true,
   });
 
   priceUnit = createColumnOptions({
@@ -214,7 +207,6 @@ export class TypicalItemsGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
-    allowFiltering: true,
   });
 
   totalLabor = createColumnOptions({
@@ -225,25 +217,21 @@ export class TypicalItemsGridColumnDefinition {
     )})`,
     cellTemplate: 'precisionThreeCell',
     allowSorting: false,
-    allowFiltering: true,
   });
 
   drawing = createColumnOptions({
     dataField: 'drawingId',
     filterOperations: ['contains'],
-    // calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
-    // calculateFilterExpression: this.drawingFilterExpression.bind(this),
+    calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
+   // calculateFilterExpression: this.drawingFilterExpression.bind(this),
     caption: this.translocoService.translate('typicals.typicalItems.grid.drawing'),
     allowSorting: true,
-    allowFiltering: true,
   });
 
   origin = createColumnOptions({
     dataField: 'origin',
     caption: this.translocoService.translate('typicals.typicalItems.grid.origin'),
     allowSorting: true,
-    allowFiltering: true,
-    //   calculateFilterExpression: this.originFilterExpression,
   });
 
   source = createColumnOptions({
@@ -254,21 +242,7 @@ export class TypicalItemsGridColumnDefinition {
     // //      component: SourceCellTemplateComponent,
     //     },
     allowSorting: false,
-    allowFiltering: true,
-    calculateFilterExpression: this.catalogFilterExpression,
   });
-
-  catalogFilterExpression(value) {
-    if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
-      return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
-    } else if (value === Catalog.Luckins) {
-      return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
-    } else if (value === Catalog.TopazNaElectrical) {
-      return [['Catalog', '=', Catalog.TopazNaElectrical], 'or', ['Catalog', '=', Catalog.TopazComponent]];
-    } else {
-      return ['Catalog', '=', value];
-    }
-  }
 
   //returns the WorkBreakdown field with first letter lowercase: workBreakdownx
   formatWbsField(defaultTreeName: string) {
@@ -277,107 +251,17 @@ export class TypicalItemsGridColumnDefinition {
       : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
-  countFilterExpression(filterValue, selectedFilterOperation) {
-    if (selectedFilterOperation == null) {
-      selectedFilterOperation = '=';
-    }
-
-    if (selectedFilterOperation === 'between') {
-      return [
-        [
-          ['quantity', '>=', filterValue[0]],
-          'and',
-          ['quantity', '<=', filterValue[1]],
-          'and',
-          ['measureType', '=', 'count'],
-          'and',
-          ['assemblyType', '<>', 'C'],
-          'and',
-          ['assemblyType', '<>', 'L'],
-          'and',
-          ['assemblyType', '<>', 'LnC'],
-        ],
-        'or',
-        [
-          ['assemblyCount', '>=', filterValue[0]],
-          'and',
-          ['assemblyCount', '<=', filterValue[1]],
-          'and',
-          [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-        ],
-      ];
-    }
-
-    return [
-      [
-        ['quantity', selectedFilterOperation, filterValue],
-        'and',
-        ['measureType', '=', 'count'],
-        'and',
-        ['assemblyType', '<>', 'C'],
-        'and',
-        ['assemblyType', '<>', 'L'],
-        'and',
-        ['assemblyType', '<>', 'LnC'],
-      ],
-      'or',
-      [
-        ['assemblyCount', selectedFilterOperation, filterValue],
-        'and',
-        [['assemblyType', '=', 'C'], 'or', ['assemblyType', '=', 'LnC']],
-      ],
-    ];
+  drawingCalculateDisplayValue(lineItem) {
+    const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
+    return lineItem.origin === Origin.Model3D
+      ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
+      : drawing == null
+      ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
+      : drawing.name;
   }
 
-  lengthFilterExpression(filterValue, selectedFilterOperation) {
-    if (selectedFilterOperation == null) {
-      selectedFilterOperation = '=';
-    }
-
-    if (selectedFilterOperation === 'between') {
-      return [
-        [
-          ['quantity', '>=', filterValue[0]],
-          'and',
-          ['quantity', '<=', filterValue[1]],
-          'and',
-          ['measureType', '=', 'length'],
-          'and',
-          ['assemblyType', '<>', 'C'],
-          'and',
-          ['assemblyType', '<>', 'L'],
-          'and',
-          ['assemblyType', '<>', 'LnC'],
-        ],
-        'or',
-        [
-          ['assemblyLength', '>=', filterValue[0]],
-          'and',
-          ['assemblyLength', '<=', filterValue[1]],
-          'and',
-          [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-        ],
-      ];
-    }
-
-    return [
-      [
-        ['quantity', selectedFilterOperation, filterValue],
-        'and',
-        ['measureType', '=', 'length'],
-        'and',
-        ['assemblyType', '<>', 'C'],
-        'and',
-        ['assemblyType', '<>', 'L'],
-        'and',
-        ['assemblyType', '<>', 'LnC'],
-      ],
-      'or',
-      [
-        ['assemblyLength', selectedFilterOperation, filterValue],
-        'and',
-        [['assemblyType', '=', 'L'], 'or', ['assemblyType', '=', 'LnC']],
-      ],
-    ];
+  ngOnDestroy(): void {
+    this.isAlive = false;
+    this.unsubscribe$.next();
   }
 }
