@@ -33,9 +33,12 @@ export class AddImageComponent implements OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.isOpen?.currentValue) {
-      this.isEstimateLinkedToProject
-        ? this.fileInput?.nativeElement?.click()
-        : this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
+      if (this.isEstimateLinkedToProject) {
+        this.fileInput?.nativeElement?.click();
+      } else {
+        this.sharedGraphicalTakeoffFacade.toggleAddImageNoProjectPopup(true);
+        this.onClose.emit();
+      }
     }
   }
 
