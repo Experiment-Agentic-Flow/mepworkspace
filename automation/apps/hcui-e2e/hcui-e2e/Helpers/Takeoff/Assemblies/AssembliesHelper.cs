@@ -4,6 +4,7 @@ using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.CustomAssembly;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.core.Values;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Takeoff.Assemblies
@@ -115,7 +116,10 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void EditAssemblyHowMany(string HowMany)
     {
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.THREE_SECONDS);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ReplaceDataInHowMany(HowMany);
+      _contentSearchPage.ClickMeasureTypeCell();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }

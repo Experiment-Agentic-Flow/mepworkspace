@@ -827,6 +827,30 @@
     "TotalPrice": "6.95",
     "Area": "Area 1"
   },
+
+  // Search and Takeoff a count based Trade Service item that has alternats in Fullscreen Takeoff to get supplier pricing with Alternates on
+  {
+    "SearchString": "CS812D",
+    "CatalogNumber": "CS812D",
+    "DiscountMultiplier": "1.000",
+    "Manufacturer": "ERICO",
+    "ItemDescription": "Conduit Clip Screw-On to Metal Stud",
+    "Drawing": "No drawing",
+    "Labor": "7.200",
+    "MeasureType": "Count Based",
+    "NetPrice": "10.00",
+    "Origin": "Manual",
+    "Price": "10.00",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "Count": "10.00",
+    "TotalLabor": "0.720",
+    "Size": "3/4\"",
+    "Source": "Trade Service",
+    "TotalPrice": "1.00",
+    "Area": "Area 1"
+  },
+
   // count based Assembly after edit after takeoff take off 37
   {
     "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
