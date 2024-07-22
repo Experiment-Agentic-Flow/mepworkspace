@@ -42,11 +42,10 @@ const reducer = createReducer(
       item.id === action.id ? updateProperty(item, action.itemProps) : item
     ),
   })),
-  on(TrimbleContentExplorerActions.itemDeletedSuccess, (state, action) => ({
+  on(TrimbleContentExplorerActions.deleteExtendedDataItemSuccess, (state, action) => ({
     ...state,
-    extendedData: state.extendedData.filter(item => item.id !== action.itemId),
+    extendedData: state.extendedData.filter((item) => item.id !== action.itemId),
   }))
-
 );
 
 export function trimbleContentExplorerReducer(state: TrimbleContentExplorerState | undefined, action: Action) {
