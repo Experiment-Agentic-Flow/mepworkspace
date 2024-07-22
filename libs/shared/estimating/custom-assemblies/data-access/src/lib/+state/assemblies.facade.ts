@@ -103,7 +103,7 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
 
-  //TODO - Rename after assemblyItemsEnhancements feature flag is enabled
+  //TODO HON-27391 - Rename after assemblyItemsEnhancements feature flag is enabled
   updateAssemblyItemNew(assemblyItemUpdate: AssemblyItemUpdate) {
     this.store.dispatch(AssembliesActions.updateAssemblyItemNew({ assemblyItemUpdate }));
   }
