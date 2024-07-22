@@ -57,13 +57,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/assemblyservices';
     //return "https://localhost:55272/assemblyservices";
   },
-  get authenticationURI() {
-    return 'https://dev-services.trimbleplatform.ninja/authentications/v3';
-    //return "http://localhost:5000/authentications";
-  },
-  get authorizationURI() {
-    return 'https://dev-services.trimbleplatform.ninja/authorizations';
-  },
   get connectEcomURI() {
     return 'https://ecom.stage.connect.trimble.com/v1/';
   },

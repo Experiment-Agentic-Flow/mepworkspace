@@ -39,8 +39,7 @@ export abstract class StateService {
     annotationGroupId: string;
     estimateId: string;
   });
-  abstract createTakeoffHubConnection(estimateId: string, userId: string);
-  abstract disconnectTakeoffHub(estimateId: string, userId: string);
+
   abstract linkAnnotation$: Observable<{
     selectedLineItemId: string;
     itemDescription: string;
