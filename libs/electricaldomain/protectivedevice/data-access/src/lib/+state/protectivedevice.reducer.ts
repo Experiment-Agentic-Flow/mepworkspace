@@ -15,6 +15,7 @@ export interface ProtectivedeviceState {
   currentlySelectedDeviceData?: DeviceData;
   ocpd?: Ocpd | null;
   rcd?: ProtectiveDevice | null;
+  afdd?: ProtectiveDevice | null;
 }
 
 export interface ProtectivedevicePartialState {
@@ -42,7 +43,8 @@ const reducer = createReducer(
     ...state,
     loaded: true,
     ocpd: getCombinationResponse.ocpd,
-    rcd: getCombinationResponse.rcd
+    rcd: getCombinationResponse.rcd,
+    afdd: getCombinationResponse.afdd,
   })),
   on(ProtectivedeviceActions.getCombinationFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
@@ -79,6 +81,7 @@ const reducer = createReducer(
             protection: getDeviceResponse.protection,
           },
           hasRcd: getDeviceResponse.hasRcd,
+          hasAfdd: getDeviceResponse.hasAfdd,
         } as Ocpd;
 
         return {
