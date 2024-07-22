@@ -7,6 +7,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   HubAction,
@@ -26,7 +27,6 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
-
 export const ngrxSignalr = {
   switchMapHubToAction,
   startSignalRHub,
@@ -43,6 +43,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
     protected projectsFacade: ProjectsFacade,
+    protected wbsFacade: WbsFacade,
     protected mepAuthenticateFacade: MepAuthenticateFacade,
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
@@ -106,10 +107,10 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   createEstimateJob$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(signalrConnected),
+      ofType(signalrConnected, signalrReconnected),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
-      withLatestFrom(this.estimatesFacade.estimateToCreate$),
-      switchMap(([_, estimateToCreate]) =>
+      withLatestFrom(this.mepAuthenticateFacade.userId$, this.estimatesFacade.estimateToCreate$, this.wbsFacade.customerForestId$),
+      switchMap(([_, userId, estimateToCreate, customerForestId]) =>
         this.estimateDataService
           .createEstimateJob(
             estimateToCreate.transactionId ,
@@ -117,12 +118,12 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             estimateToCreate.generateNewProject,
             estimateToCreate.projectInfo,
             estimateToCreate.templateEstimateId,
-            estimateToCreate.customerForestId
+            customerForestId
           )
           .pipe(
             switchMap(() => {
               localStorage.setItem(
-                'lastCreatedEstimateId-' + estimateToCreate.userId,
+                'lastCreatedEstimateId-' + userId,
                 estimateToCreate.templateEstimateId
               );
               return EMPTY;
@@ -139,7 +140,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  createEstimateJobSuccess$ = createEffect(() =>
+  createEstimateJobDone$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(HcuiEstimateActions.createEstimateJobSuccess, HcuiEstimateActions.createEstimateJobFailed),
       withLatestFrom(this.mepAuthenticateFacade.userId$, this.estimatesFacade.estimateToCreate$),
@@ -168,11 +169,12 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(signalrError),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       tap((status) => {
-        console.log(status.error);
+        return HcuiEstimateActions.createEstimateJobFailed({
+          createEstimateInformation: { success: false, errorMessage: status.error },
+        });
       })
     )
   );
-
 
   deleteAllEstimatesForProject$ = createEffect(() =>
     this.actions$.pipe(

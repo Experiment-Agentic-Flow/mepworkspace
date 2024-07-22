@@ -74,7 +74,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastCreatedEstimateId: string;
   userId: string;
-  customerForest?: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -163,10 +162,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.userId = userId;
     });
-
-    this.estimateStateService.customerForest$
-      .pipe(take(1))
-      .subscribe((customerForest) => (this.customerForest = customerForest));
   }
 
   private storeSelectedIndustry() {
@@ -575,8 +570,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       estimateViewModel: { ...this.estimateViewModel },
       generateNewProject: generateNewProject,
       projectInfo: projectInfo,
-      templateEstimateId: this.selectedTemplateEstimateInfo?.id,
-      customerForestId: this.customerForest,
+      templateEstimateId: this.selectedTemplateEstimateInfo?.id
     });
 
     this.storeSelectedIndustry();
