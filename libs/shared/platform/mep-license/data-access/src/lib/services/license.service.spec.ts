@@ -12,7 +12,7 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
 import { MockService } from 'ng-mocks';
-import { LICENSE_BASE_URI } from '@hcworkspace/shared-platform-mep-license-tokens';
+import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{

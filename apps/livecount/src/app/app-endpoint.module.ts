@@ -20,8 +20,8 @@ import { MODEL3D_QUANTITY_TAKEOFF_HOST_URI_OVERRIDE } from '@hcworkspace/livecou
 import {
   AUTHORIZATION_HOST_URI_OVERRIDE,
   AUTHENTICATION_HOST_URI_OVERRIDE,
-} from '@hcworkspace/shared-platform-mep-authenticate-tokens';
-import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared-platform-mep-license-tokens';
+} from '@hcworkspace/shared/platform/mep-authenticate/tokens';
+import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
 
 @NgModule({
   providers: [
