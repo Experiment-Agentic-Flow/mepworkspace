@@ -105,7 +105,6 @@ export class AppComponent implements OnInit, OnDestroy {
   constructor(private translocoService: TranslocoService,
               private navigationFacade: NavigationFacade,
               private router: Router,
-              private route: ActivatedRoute,
               private navigationStateService: NavigationStateService) {
   }
 
