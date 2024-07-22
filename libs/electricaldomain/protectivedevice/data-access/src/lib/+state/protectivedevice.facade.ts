@@ -44,11 +44,9 @@ export class ProtectivedeviceFacade {
       case NavigationServiceAction.Select:
         const getDeviceRequest = {
           regulation: ProjectSettingsRegulation,
-          // @ts-ignore: Redundant casts and non-null assertions should be avoided
-          id: this.navigationService.deviceDataId!
+          id: this.navigationService.deviceDataId
         };
-        // @ts-ignore: Redundant casts and non-null assertions should be avoided
-        this.getDevice(getDeviceRequest, this.navigationService.deviceType!, this.navigationService.isAutoRating!, this.navigationService.rating!);
+        this.getDevice(getDeviceRequest, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
         break;
       default:
         const getCombinationRequest = {

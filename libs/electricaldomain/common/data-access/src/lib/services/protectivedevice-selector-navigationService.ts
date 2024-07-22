@@ -6,12 +6,12 @@ import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationSer
 })
 export class ProtectivedeviceSelectorNavigationService {
   deviceCallerPath: string;
-  deviceType: CircuitProtectionDeviceType | undefined;
+  deviceType: CircuitProtectionDeviceType;
   selectedDevice: ProtectiveDevice | null | undefined;
 
-  deviceDataId: DeviceDataId | undefined;
-  isAutoRating: boolean | undefined;
-  rating: number | undefined;
+  deviceDataId: DeviceDataId;
+  isAutoRating: boolean;
+  rating: number;
 
   action: NavigationServiceAction;
   selectionDetailsRetrieved: boolean;
@@ -20,8 +20,15 @@ export class ProtectivedeviceSelectorNavigationService {
 
   constructor() {
     this.deviceCallerPath = "";
+    this.deviceType = CircuitProtectionDeviceType.Ocpd;
+
+    this.deviceDataId = { family: "", manufacturer: "", protection: "", type: "" };
+    this.isAutoRating = true;
+    this.rating = -1;
+
     this.action = NavigationServiceAction.NoAction;
     this.selectionDetailsRetrieved = false;
+
     this.deviceUseCase = null;
   }
 
