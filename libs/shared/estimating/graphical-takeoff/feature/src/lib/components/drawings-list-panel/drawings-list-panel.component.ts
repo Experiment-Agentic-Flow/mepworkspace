@@ -28,6 +28,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
     0: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none'),
     1: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress'),
     2: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
+    3: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
   };
 
   constructor(
