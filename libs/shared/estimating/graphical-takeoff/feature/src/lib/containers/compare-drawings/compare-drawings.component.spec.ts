@@ -999,7 +999,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingPath: 'http://test_revised_imagePath',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
-          revisedDrawingTransparency: 35,
+          revisedDrawingTransparency: 0,
         };
 
         expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -1061,7 +1061,7 @@ describe('CompareDrawingsComponent', () => {
               revisedDrawingPath: 'http://test_revised_imagePath',
               revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
               revisedDrawingColor: '#012394',
-              revisedDrawingTransparency: 35,
+              revisedDrawingTransparency: 0,
             };
 
             expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1179,7 +1179,7 @@ describe('CompareDrawingsComponent', () => {
             revisedDrawingPath: 'http://test_revised_pngPath',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
-            revisedDrawingTransparency: 35,
+            revisedDrawingTransparency: 0,
           };
 
           expect(saveDrawingOverlaySpy).toHaveBeenCalledWith(expectedOverlay, true);
@@ -1492,7 +1492,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingPath: 'Revised_Test_path',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
-          revisedDrawingTransparency: 35,
+          revisedDrawingTransparency: 0,
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
@@ -1546,7 +1546,7 @@ describe('CompareDrawingsComponent', () => {
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
-            revisedDrawingTransparency: 35,
+            revisedDrawingTransparency: 0,
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1607,7 +1607,7 @@ describe('CompareDrawingsComponent', () => {
             revisedDrawingPath: 'Revised_Test_path',
             revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
             revisedDrawingColor: '#012394',
-            revisedDrawingTransparency: 35,
+            revisedDrawingTransparency: 0,
           };
 
           expect(confirmationDialog.customDialog).toHaveBeenCalledWith({
@@ -1665,7 +1665,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingPath: 'PNG_Path_Revised',
           revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
           revisedDrawingColor: '#012394',
-          revisedDrawingTransparency: 35,
+          revisedDrawingTransparency: 0,
         };
 
         expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
