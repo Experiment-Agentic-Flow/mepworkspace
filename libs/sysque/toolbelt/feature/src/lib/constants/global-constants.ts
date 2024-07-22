@@ -386,7 +386,7 @@ export class GlobalConstants {
   public static ChangeDialogDimensions = 'ChangeDialogDimensions';
   public static HangerSpecifications = 'hangerSpecifications';
   public static GetCategories = 'GetCategories';
-  public static OnApplyClick = 'OnApplyClick';
+  public static GetNewSystems = 'GetNewSystems';
   public static OnFolderPickerClick = 'OnFolderPickerClick';
   public static GetFittingsBySystemNameAndCategory = 'GetFittingsBySystemNameAndCategory';
   public static GetRootPath = 'GetRootPath';
@@ -420,6 +420,7 @@ export class GlobalConstants {
   public static OnApplyButtonClick = 'OnApplyButtonClick';
   public static OnToolBeltItemClick = 'OnToolBeltItemClick';
   public static OnCloseWindow = 'OnCloseWindow';
+  public static ChangeDimensions = 'ChangeDimensions';
   public static OnClosePopupAction = 'OnClosePopupAction';
   public static GetCurateGroups = 'GetCurateGroups';
   public static GetInstallTypes = 'GetInstallTypes';
@@ -698,6 +699,11 @@ export class GlobalConstants {
 
   // Keys for Change Configuration Location
   public static PathLabel = 'Current path';
+  public static LinkProject = 'Link configuration to project?';
+  public static RevertConfigurationLocation = 'GetLastSavedConfigurationLocation';
+  public static GetConfigurationLocationPath = 'GetConfigurationLocation';
+  public static ApplyConfigurationLocationPath = 'OnApplyConfigurationLocation';
+  public static SetTetherConfigurationLocationPath = 'SetTetheredConfigurationLocation';
 
   //#region Convert Options Dialog
 

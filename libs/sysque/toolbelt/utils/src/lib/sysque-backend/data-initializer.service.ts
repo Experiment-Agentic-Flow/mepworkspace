@@ -12,7 +12,7 @@ import { Observable, from, of } from 'rxjs';
 import { BooleanObject, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
+import { ConfigurationLocationPathPickerObject } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
@@ -41,11 +41,11 @@ export class DataInitializerService {
   }
 
   UpdateSystemInfo(): Observable<SystemInfo[]> {
-    return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnApplyClick));
+    return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetNewSystems));
   }
 
-  GetFolderPath(): Observable<[string, ConfigurationLocationReturnCodes]> {
-    return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
+  GetFolderPath(): Observable<ConfigurationLocationPathPickerObject> {
+    return from<Promise<ConfigurationLocationPathPickerObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
   }
 
   InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {

@@ -105,15 +105,19 @@ describe('SelectSystemComponent', () => {
     expect(component.selectedSystem).toBe('test');
   });
 
-  it('should handle systemInfo storage event', () => {
-    const systemInfo = { name: 'System 1' };
-    const event = {
-      key: 'systemInfo',
-      newValue: JSON.stringify(systemInfo)
-    } as StorageEvent;
+  it('should update systemInfo$ when SYSQUE_ELECTRICAL_STATE_KEY event is triggered', () => {
+    const testSystemList = { systemList: ['System1', 'System2'] };
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
+      newValue: JSON.stringify(testSystemList)
+    });
+    const spy = jest.spyOn(ngZone, 'run');
+
     component.handleStorageEvent(event);
-    component.systemInfo$.subscribe(value => {
-      expect(value).toEqual(systemInfo);
+
+    expect(spy).toHaveBeenCalled();
+    component.systemInfo$.subscribe(data => {
+      expect(data).toEqual(testSystemList.systemList);
     });
   });
 });

@@ -66,12 +66,12 @@ export class ApplyPanelDataEffects {
     );
   });
 
-  applyPanelData$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(this.applyPanelData$),
-      concatMap((action) =>
-        this.panelService.ApplyPanelData(action.item).pipe(map((data) => ApplyPanelDataSuccess({response:data})))
-      )
-    );
-   });
+  // applyPanelData$ = createEffect(() => {
+  //   return this.actions$.pipe(
+  //     ofType(), // 😂
+  //     concatMap((action) =>
+  //       this.panelService.ApplyPanelData(action.item).pipe(map((data) => ApplyPanelDataSuccess({response:data})))
+  //     )
+  //   );
+  //  });
 }
