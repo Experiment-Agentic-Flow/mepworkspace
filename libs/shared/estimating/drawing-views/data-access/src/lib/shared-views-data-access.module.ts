@@ -6,6 +6,8 @@ import * as fromViews from './+state/views.reducer';
 import { ViewsEffects } from './+state/views.effects';
 import { ViewsFacade } from './+state/views.facade';
 import { ViewsConfig } from './config/views.config';
+import { DrawingViewsApiService } from './api-services/drawing-views-api.service';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 
 @NgModule({
   imports: [
@@ -13,7 +15,10 @@ import { ViewsConfig } from './config/views.config';
     StoreModule.forFeature(fromViews.VIEWS_FEATURE_KEY, fromViews.reducer),
     EffectsModule.forFeature([ViewsEffects]),
   ],
-  providers: [ViewsFacade],
+  providers: [
+    ViewsFacade, 
+    { provide: DrawingViewsApi, useExisting: DrawingViewsApiService }
+  ], 
 })
 export class SharedViewsDataAccessModule {
   static forRoot(config: ViewsConfig): ModuleWithProviders<SharedViewsDataAccessModule> {

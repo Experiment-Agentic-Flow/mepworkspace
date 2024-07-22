@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { AIDetectionStatus, AutocountContext } from '@hcworkspace/shared/estimating/autocount/model';
+import { AIDetectionStatus, AutocountContext, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Observable } from 'rxjs';
 
 /**
@@ -48,4 +48,6 @@ export abstract class AutocountApi {
   abstract loadDoneAIDetectionsForEstimate(estimateId: string): void;
 
   abstract runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]): void;
+
+  abstract updateSelectedMatches(selectedMatches: MatchSelection[]): void;
 }

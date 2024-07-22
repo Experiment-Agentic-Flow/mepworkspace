@@ -5,4 +5,3 @@ export * from './lib/shared-legacy-logger.module';
 export * from './lib/config/logger.config';
 export * from './lib/services/logger-config.service';
 export * from './lib/services/logger.service';
-export * from './lib/components/logs/logs.component';

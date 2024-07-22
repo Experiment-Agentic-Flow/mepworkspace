@@ -1,22 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ReportService } from './report.service';
-import { HttpClient } from '@angular/common/http';
-import { MockService } from 'ng-mocks';
+import { ConfigResponse, ReportService } from './report.service';
+import { ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 
 describe('ReportService', () => {
   let service: ReportService;
   let httpMock: HttpTestingController;
-  let httpClient: HttpClient;
 
   beforeEach(() => {
-    httpClient = MockService(HttpClient);
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         ReportService,
-        { provide: HttpClient, useValue: httpClient },
+        { provide: ESTIMATE_DATA_BASE_URI, useFactory: () => 'http://service/estimatedata' },
       ],
     });
     service = TestBed.inject(ReportService);
@@ -28,19 +25,17 @@ describe('ReportService', () => {
   });
 
   it('should return the report config when getQuotationEmbedConfig is called', () => {
-    const responseExpected = {
-      Id: 'a3d45870-7df3-45f8-8e18-1c93f9773c27',
-      EmbedUrl:
-        'https://app.powerbi.com/rdlEmbed?reportId=a3d45870-7df3-45f8-8e18-1c93f9773c27&config=eyJjbHVzdGVyVXJsIjoiaHR0cHM6Ly9XQUJJLVVTLUVBU1QyLUItUFJJTUFSWS1yZWRpcmVjdC5hbmFseXNpcy53aW5kb3dzLm5ldCIsImVtYmVkRmVhdHVyZXMiOnsidXNhZ2VNZXRyaWNzVk5leHQiOnRydWV9fQ%3d%3d',
-      EmbedToken: {
-        Token: 'H4s...',
-      },
-    }
-    let response;
+
+    let response: ConfigResponse;
     service.getQuotationEmbedConfig().subscribe(config => {
       response = config;
     });
-    expect(response).toEqual(responseExpected);
 
+    const req = httpMock.expectOne({
+      url: 'http://service/estimatedata/reports/quotationEmbedConfig',
+      method: 'GET',
+    });
+
+    expect(req.request.headers.get('X-Application')).toEqual('mep');
   });
 });

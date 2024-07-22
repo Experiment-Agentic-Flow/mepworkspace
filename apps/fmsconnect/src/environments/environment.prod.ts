@@ -3,9 +3,8 @@ import { IEnvironment } from './ienvironment';
 export const environment : IEnvironment = {
   production: true,
   type: 'prod',
+  region: 'NA',
   fmsEnvironment: 'prod',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: 'f5b577bf-0dda-44a8-b35f-7d8cc3dd9bfc',
   productId: '65d15820-e36f-4b42-b131-b73c52627f18',
