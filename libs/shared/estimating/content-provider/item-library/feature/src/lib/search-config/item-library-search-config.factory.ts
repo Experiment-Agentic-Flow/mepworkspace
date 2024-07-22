@@ -9,27 +9,37 @@ import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlags } from '../utils/flags';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
   private translationScope: ProviderScope | undefined;
   private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary';
-
+  private featureFlagMultipleLaborColumns = false;
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
-    private estimateApi: EstimatesApi
+    private estimateApi: EstimatesApi,
+    private licenseApi: LicenseApi
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
+      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+    })
   }
 
   getSearchConfig(sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.estimateApi.selectedEstimate$.pipe(switchMap(selectedEstimate => {
-        return this.columnFactory.getColumns(selectedEstimate.laborUnits)
+        if (this.featureFlagMultipleLaborColumns) {
+          return this.columnFactory.getNewColumns(selectedEstimate.laborUnits)
+        } else {
+          return this.columnFactory.getColumns();
+        }
       }), take(1)),
     ]).pipe(
       map(([providerName, columns]) => {

@@ -10,7 +10,7 @@ import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
-  static columns = [
+  static newColumns = [
     createColumnOptions({
       dataField: 'itemProps.catalogNumber',
       caption: 'catalogNumber',
@@ -102,6 +102,62 @@ export class ColumnFactory {
     }),
   ];
 
+  static columns = [
+    createColumnOptions({
+      dataField: 'itemProps.catalogNumber',
+      caption: 'catalogNumber',
+      allowSearch: true,
+    }),
+    createColumnOptions({
+      dataField: 'description',
+      caption: 'description',
+      allowSearch: true,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.size',
+      caption: 'size',
+      allowSearch: true,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.material',
+      caption: 'material',
+      allowFiltering: true,
+      allowSearch: true,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.itemType',
+      caption: 'itemType',
+      allowFiltering: true,
+      allowSearch: true,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.manufacturer',
+      caption: 'manufacturer',
+      allowFiltering: true,
+      allowSearch: true,
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.unitPrice',
+      caption: 'price',
+      cellTemplate: 'precisionTwoCell',
+      alignment: 'right',
+    }),
+    createColumnOptions({
+      dataField: LaborCustomDataField.laborHours,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell'
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.priceQuantity',
+      caption: 'priceQuantity',
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.laborQuantity',
+      caption: 'laborQuantity'
+    }),
+  ];
+
   constructor(
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
@@ -109,12 +165,14 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(labor: string): Observable<Array<MEPColumnOptions>> {
+  getNewColumns(labor: string): Observable<Array<MEPColumnOptions>> {
     let laborColumn = this.getLaborColumn(labor);
     let providerColumns = [];
 
+    console.log("Labor ");
+    console.log(laborColumn);
     if (laborColumn !== '') {
-      providerColumns = ColumnFactory.columns.map(column => {
+      providerColumns = ColumnFactory.newColumns.map(column => {
 
         if (column.dataField === laborColumn) {
           return { ...column, visible: true };
@@ -122,13 +180,26 @@ export class ColumnFactory {
         return column;
       });
     } else {
-      providerColumns = ColumnFactory.columns.map(column => {
+      providerColumns = ColumnFactory.newColumns.map(column => {
         if (column.dataField === 'itemProps.laborHours') {
           return { ...column, visible: true, dataField: '' };
         }
         return column;
       });
     }
+
+    const translatedColumns = providerColumns.map((column) => {
+      return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
+        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
+        take(1)
+      );
+    });
+
+    return forkJoin(translatedColumns);
+  }
+
+  getColumns(): Observable<Array<MEPColumnOptions>> {
+    const providerColumns = ColumnFactory.columns;
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
