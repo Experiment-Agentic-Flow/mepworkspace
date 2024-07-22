@@ -4,56 +4,76 @@
 
 import { Injectable } from '@angular/core';
 import * as ConfigurationLocationSelector from './configuration-location-selector';
-import { ConfigurationLocationState } from './configuration-location-reducer';
 import { Store } from '@ngrx/store';
 import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-backend-service';
-import { Observable } from 'rxjs';
+import { from, map, Observable } from 'rxjs';
 import { GetFolderPath } from './configuration-location-actions';
 import { UpdateSystemInfo } from '../toolbelt.actions';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { IConfigurationLocationFacade } from '../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { GlobalConstants } from '../../constants/global-constants';
+import {
+  ConfigurationLocationApplyResult,
+  ConfigurationLocationPath,
+  ConfigurationLocationReturnCodes,
+} from '../../models/configuration-location-return-codes';
+import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ConfigurationLocationFacade implements IConfigurationLocationFacade {
   constructor(
-    private store: Store<ConfigurationLocationState>,
+    private store: Store,
     private backendCallsService: CallsService,
-    private localStorage: LocalStorageService
+    private localStorage: LocalStorageService,
+    private stateManager: SystemStateManager
   ) {}
 
-  getLocalStorage(key: string) {
-    return this.localStorage.getStorage(key);
+  public getDockedState(): SysqueElectricalState {
+    return this.stateManager.getDockedModeState();
   }
 
-  updateLocalStorage(key: string, value: any) {
-    this.localStorage.updateStorage(key, value);
+  public updateLocalStorage(key: string, value: any) {
+    this.localStorage.updateDispatchLocalStorage(key, value);
   }
 
-  closeWindow(): Observable<boolean> {
-    return this.backendCallsService.onCloseWindow('OnCloseWindow');
+  public closeWindow(): Observable<boolean> {
+    return this.backendCallsService.onCloseWindow(GlobalConstants.OnCloseWindow);
   }
 
-  windowResize(height: number) {
-    this.backendCallsService.onWindowResize('ChangeDimensions', height);
+  public windowResize(height: number) {
+    this.backendCallsService.onWindowResize(GlobalConstants.ChangeDimensions, height);
   }
 
-  folderSelection() {
+  public folderSelection(): void {
     this.store.dispatch(GetFolderPath());
-    return this.store.select(ConfigurationLocationSelector.selectFolderPath);
   }
 
-  updateSystemInfo(): void {
-    this.store.dispatch(UpdateSystemInfo());
+  public revertConfigurationLocation(): Observable<string> {
+    return from<Promise<string>>(this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.RevertConfigurationLocation));
   }
 
-  getFolderPath(): string {
-    return this.localStorage.getStorage(GlobalConstants.CONFIGURATION_LOCATION);
+  public getNewFolderPath(): Observable<[string, ConfigurationLocationReturnCodes]> {
+    return this.store
+      .select(ConfigurationLocationSelector.selectFolderPath)
+      .pipe(map((response) => [response.folderPath, response.statusCode]));
   }
 
-  setFolderPath(path: string): void {
-    this.localStorage.updateStorage(GlobalConstants.CONFIGURATION_LOCATION, path);
+  public getFolderPath(): Observable<ConfigurationLocationPath> {
+    return from<Promise<ConfigurationLocationPath>>(
+      this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.GetConfigurationLocationPath)
+    );
+  }
+
+  public applyNewConfigurationLocation(newFolderPath: string, isTetherConfiguration: boolean): Observable<ConfigurationLocationApplyResult>{
+    return from<Promise<ConfigurationLocationApplyResult>>(this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.ApplyConfigurationLocationPath, [newFolderPath, isTetherConfiguration]));
+  }
+
+  public setTetheredConfiguration(path: string): Observable<void> {
+    return from<Promise<void>>(
+      this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.SetTetherConfigurationLocationPath, [path])
+    );
   }
 }

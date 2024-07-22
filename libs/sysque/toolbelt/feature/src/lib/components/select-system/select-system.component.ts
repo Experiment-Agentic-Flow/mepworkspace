@@ -15,7 +15,6 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SelectSystemComponent implements OnInit, OnDestroy {
-
   @Input() systemInfo$: Observable<SystemInfo[]>;
   @Input() selectedSystem: string;
   @Input() panelName: string;
@@ -83,10 +82,10 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
       }
     }
 
-    if (event.key === GlobalConstants.SYSTEM_INFO) {
+    if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
       const data = JSON.parse(event.newValue);
       this.zone.run(() => {
-        this.systemInfo$ = of(data);
+        this.systemInfo$ = of(data.systemList);
       });
     }
     
