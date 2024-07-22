@@ -11,6 +11,7 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -38,8 +39,23 @@ describe('DockableReceiveController', () => {
     setProcessingConduitRunsAngleError: jest.fn(),
   });
 
+  let dockableMessagesService: DockableMessagesService = <DockableMessagesService>(<unknown>{
+    set: jest.fn(),
+    setInvalidSelection: jest.fn(),
+    setSelectionMismatchCodeChecking: jest.fn(),
+    setStructureSelectionMissing: jest.fn(),
+    setSelectionMismatchConduits: jest.fn(),
+    setSpecificationMissing: jest.fn(),
+    setSelectionMismatchEquipment: jest.fn(),
+    setFamilyNotExists: jest.fn(),
+    setConduitSelectionNominalSize: jest.fn(),
+    setSystemSelectionRequired: jest.fn(),
+    setFittingsOrStraightsSelectionRequired: jest.fn(),
+    setCodeCheckingExceedingMaximumAngle: jest.fn()
+  });
+
   beforeEach(() => {
-    controller = new DockableReceiveController(localStorageService, worksharingService, processingService);
+    controller = new DockableReceiveController(localStorageService, worksharingService, processingService,dockableMessagesService);
   });
 
   it('should update the element selection status in local storage', () => {
