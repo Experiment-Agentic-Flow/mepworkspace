@@ -8,6 +8,7 @@
     (onValueChanged)="changeProject($event)"
     [value]="selectedProjectId"
     itemTemplate="item"
+    [dropDownOptions]="{height: 250}"
   >
     <div *dxTemplate="let i of 'item'" style="width: 100%">
       <span class="header-dropdown-item">{{i.projectName}}</span>
