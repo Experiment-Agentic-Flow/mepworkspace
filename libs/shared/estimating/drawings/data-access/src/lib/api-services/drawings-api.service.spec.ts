@@ -239,11 +239,10 @@ describe('DrawingsApiService', () => {
     it('should call drawingsFacade with drawing overlay', () => {
       const drawingOverlay = { id: '1' } as DrawingOverlay;
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const realignDrawingOverlaySpy = spyOn(drawingsFacade, 'realignDrawingOverlay');
       const subject = TestBed.inject(DrawingsApiService);
       subject.realignDrawingOverlay(drawingOverlay);
 
-      expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(drawingOverlay);
+      expect(drawingsFacade.realignDrawingOverlay).toHaveBeenCalledWith(drawingOverlay);
     });
   });
 
@@ -251,11 +250,10 @@ describe('DrawingsApiService', () => {
     it('should call drawingsFacade with drawing overlay', () => {
       const drawingOverlay = { id: '1' } as DrawingOverlay;
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const updateDrawingOverlaySpy = spyOn(drawingsFacade, 'updateDrawingOverlay');
       const subject = TestBed.inject(DrawingsApiService);
       subject.updateDrawingOverlay(drawingOverlay);
 
-      expect(updateDrawingOverlaySpy).toHaveBeenCalledWith(drawingOverlay);
+      expect(drawingsFacade.updateDrawingOverlay).toHaveBeenCalledWith(drawingOverlay);
     });
   });
 
@@ -264,11 +262,10 @@ describe('DrawingsApiService', () => {
       const drawingId = 'test-drawing-id';
       const transformMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingMatrixSpy = spyOn(drawingsFacade, 'editDrawingMatrix');
       const subject = TestBed.inject(DrawingsApiService);
       subject.updateDrawingMatrix(drawingId, transformMatrix);
 
-      expect(editDrawingMatrixSpy).toHaveBeenCalledWith(drawingId, transformMatrix);
+      expect(drawingsFacade.editDrawingMatrix).toHaveBeenCalledWith(drawingId, transformMatrix);
     });
   });
 });
