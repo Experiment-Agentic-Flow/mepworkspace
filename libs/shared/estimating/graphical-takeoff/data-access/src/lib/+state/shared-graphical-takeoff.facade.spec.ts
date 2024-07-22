@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -20,10 +21,8 @@ import {
   selectAnnotationsByGroupIds,
   selectAnnotationsByTakeoffIds,
   toggleAddImageNoProjectPopup,
-  toggleRenameCurrentDrawingForm,
 } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('SharedGraphicalTakeoffFacade', () => {
   let facade: SharedGraphicalTakeoffFacade;
@@ -207,17 +206,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('toggleRenameCurrentDrawingForm', () => {
-    it('should dispatch action to toggle rename current drawing form', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      subject.toggleRenameCurrentDrawingForm(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(toggleRenameCurrentDrawingForm(true));
-    });
-  });
-
   describe('toggleAddImageNoProjectPopup', () => {
     it('should dispatch action to toggle show add image without connect popup', () => {
       const storeStub = TestBed.inject(Store);
@@ -329,7 +317,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
         const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
         subject.cancelRun(isExternal);
-        expect(dispatchSpy).toHaveBeenCalledOnceWith(cancelRun({isExternal}));
+        expect(dispatchSpy).toHaveBeenCalledOnceWith(cancelRun({ isExternal }));
       });
     });
   });
