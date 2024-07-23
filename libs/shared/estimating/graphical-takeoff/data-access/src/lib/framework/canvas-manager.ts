@@ -54,7 +54,7 @@ import { fabric } from 'fabric';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map, take } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -63,7 +63,7 @@ import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
@@ -380,7 +380,7 @@ export class CanvasManager {
     adderValue: number;
     showAdderAndElevation?: boolean;
     canvasLock: any;
-    callback: typeof CallbackInvoker['invoke'];
+    callback: (typeof CallbackInvoker)['invoke'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
@@ -1937,7 +1937,10 @@ export class CanvasManager {
     ActiveCanvas.backgroundCanvas.overlayImage?.dispose();
     // if setOverlayImageAsync rejects, then setOverlayImage rejects, and is the
     // responsibility of the caller to catch the error
-    await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous', globalCompositeOperation: 'multiply' });
+    await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, {
+      crossOrigin: 'anonymous',
+      globalCompositeOperation: 'multiply',
+    });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     activeImage.opacity = options.activeOpacity ?? this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
@@ -1972,6 +1975,8 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = LATEST_ANNOTATION_VERSION;
     options.layerId = results.layerId;
+    options.customDescription = results.annotationDescription;
+
     const resultsToSave = [];
 
     for (const obj in matches) {

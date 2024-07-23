@@ -8,4 +8,5 @@ export interface ResultsToDraw {
   style?: Style;
   layerId?: string;
   sourceName?: string;
+  annotationDescription?: string;
 }
