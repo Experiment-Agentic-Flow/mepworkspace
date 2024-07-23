@@ -3,12 +3,12 @@ import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
-import { NgZone } from '@angular/core';
+import { ChangeDetectorRef, NgZone } from '@angular/core';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
   let facade = {} as ISelectSystemFacade;
-  let ngZone: NgZone;
+  let cd: ChangeDetectorRef;
   facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
   facade.selectManageMode = jest.fn().mockReturnValue(of(true));
   facade.selectSystemInfo = jest.fn().mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
@@ -19,11 +19,12 @@ describe('SelectSystemComponent', () => {
       declarations: [SelectSystemComponent],
       imports: [],
       providers: [
-        { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade }],
+        { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade },
+        { provide: ChangeDetectorRef, useValue: { detectChanges: () => {jest.fn()} } }],
     }).compileComponents();
 
-    ngZone = TestBed.inject(NgZone);
-    component = new SelectSystemComponent(facade, ngZone);
+    cd = TestBed.inject(ChangeDetectorRef);
+    component = new SelectSystemComponent(facade, cd);
     component.placeholder = "System";
     component.showClearButton = true;
     component.disabled = false;
@@ -111,11 +112,9 @@ describe('SelectSystemComponent', () => {
       key: GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
       newValue: JSON.stringify(testSystemList)
     });
-    const spy = jest.spyOn(ngZone, 'run');
 
     component.handleStorageEvent(event);
 
-    expect(spy).toHaveBeenCalled();
     component.systemInfo$.subscribe(data => {
       expect(data).toEqual(testSystemList.systemList);
     });
