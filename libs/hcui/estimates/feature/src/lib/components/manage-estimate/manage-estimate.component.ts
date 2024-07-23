@@ -342,8 +342,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-
-    this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
   }
 
   mapViewModelToFormFields() {
@@ -417,7 +415,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       if (this.isNewEstimate) {
         this.handleCreateEstimateFromTemplate();
-        return;
       }
 
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {

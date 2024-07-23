@@ -58,7 +58,6 @@ describe('Orchestration effects', () => {
 
     const licenseFacadeStub: LicenseFacade = <any>{
       featureProFixedWBS$: EMPTY,
-      featureEstimateLevelWBS$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -150,30 +149,6 @@ describe('Orchestration effects', () => {
       expect(subject.failedCreateProjectFromEstimateCreation$).toBeObservable(
         hot('a', {
           a: HcuiEstimateActions.failedProjectCreationFromManageEstimate(),
-        })
-      );
-    });
-  });
-
-  describe('createEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched and no featureEstimateLevelWBS', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
-      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(false);
-
-      actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createEstimateWhenNewProjectWasCreated$).toBeObservable(
-        hot('(ab)', {
-          a: ProjectsActions.selectProject('test'),
-          b: EstimateActions.createEstimate({ estimate: <any>{ projectId: 'test' } }),
         })
       );
     });
