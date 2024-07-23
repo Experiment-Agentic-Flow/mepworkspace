@@ -148,3 +148,59 @@ export const broadcastSetIsWindowDrawingLoaded = createAction(
   '[Split Window Drawing Broadcast] Set Is Window Drawing Loaded',
   props<{ isWindowDrawingLoaded: boolean }>()
 );
+
+export const broadcastTakeoffCreated = createAction(
+  '[Split Window Drawing Broadcast] Takeoff Created',
+  props<{ annotationGroup: AnnotationGroup }>()
+);
+
+export const broadcastUnlinkLineItemAnnotationSuccess = createAction(
+  '[Split Window Drawing Broadcast] Unlink Line Item Annotation Success',
+  props<{ estimateLineItemId: string }>()
+);
+
+export const broadcastLinkLineItemAnnotationSuccess = createAction(
+  '[Split Window Drawing Broadcast] Link Line Item Annotation Success',
+  props<{ estimateLineItemId: string; annotationGroupId: string; itemDescription: string }>()
+);
+
+export const broadcastDeleteTakeoffSuccess = createAction(
+  '[Split Window Drawing Broadcast] Delete Takeoff Success',
+  props<{ annotationGroupId: string }>()
+);
+
+export const SplitWindowBroadcastActions = {
+  broadcastCombineWindowDrawing,
+  broadcastLinkAnnotation,
+  broadcastLinkLineItemAnnotation,
+  broadcastLinkLineItemAnnotationFailed,
+  broadcastUnlinkAnnotationFailed,
+  broadcastUpdateScale,
+  broadcastSetActiveTakeoff,
+  broadcastChangeMeasureType,
+  broadcastStartDeleteTakeoff,
+  broadcastDeleteTakeoffFailed,
+  broadcastFinishTakeoffFromSplitTakeoff,
+  broadcastCommitTakeoffFromSplitDrawing,
+  broadcastCancelTakeoffFromSplitDrawing,
+  broadcastSelectAnnotationByEstimateLineItemId,
+  broadcastSetCurrentAnnotationGroup,
+  broadcastCountCleared,
+  broadcastLengthCleared,
+  broadcastUpdateLineItemByChangingAnnotationGroup,
+  broadcastUpdateLineItemByChangingAnnotationGroupSuccess,
+  broadcastUpdateLineItemByChangingAnnotationGroupFailure,
+  broadcastCancelLinkAnnotation,
+  broadcastToggleTakeoffOnDrawingCompare,
+  broadcastTakeoffSuccess,
+  broadcastTakeoffThroughSagaSuccess,
+  broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess,
+  broadcastTakeoffFailure,
+  broadcastSaveAnnotationGroups,
+  broadcastSetIsWindowDrawingDisabled,
+  broadcastSetIsWindowDrawingLoaded,
+  broadcastTakeoffCreated,
+  broadcastUnlinkLineItemAnnotationSuccess,
+  broadcastLinkLineItemAnnotationSuccess,
+  broadcastDeleteTakeoffSuccess,
+};

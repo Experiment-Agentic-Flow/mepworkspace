@@ -7,8 +7,6 @@ export const environment: IEnvironment = {
   applicationHome: 'home',
   applicationId: 'csui',
   aptrinsicKey: '',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   clientIdQ: '&client_id=',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',

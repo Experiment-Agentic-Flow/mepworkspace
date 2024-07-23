@@ -113,5 +113,10 @@
     "manual": "Handmatig",
     "model3D": "3D model"
   },
-  "columnOptions": "Kolomopties"
+  "columnOptions": "Kolomopties",
+  "downloadTakeoffData": {
+    "tooltip": "Gegevens downloaden",
+    "label": "Takeoff Items"
+  },
+  "varies": "Varieert"
 }

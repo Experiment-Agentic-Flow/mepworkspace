@@ -4,7 +4,7 @@ import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevExtremeModule } from 'devextreme-angular';
-import { MockDirective, MockService } from 'ng-mocks';
+import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CopyJobComponent } from './copy-job.component';
 
@@ -19,7 +19,7 @@ describe('CopyJobComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [CopyJobComponent, MockDirective(SpinnerDirective)],
-      imports: [FormsModule, ReactiveFormsModule, DevExtremeModule],
+      imports: [FormsModule, ReactiveFormsModule, MockModule(DevExtremeModule)],
       providers: [{ provide: LivecountJobsFacade, useFactory: () => livecountJobsFacade }],
     }).compileComponents();
   });

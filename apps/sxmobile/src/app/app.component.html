@@ -1,4 +1,19 @@
-<h1>Welcome {{ title }}</h1>
-<button id="settingsLogout" class="settings-logout" (click)="logout()">
-  <i class="ticons ticons-power"></i>{{ 'Log out' }}
-</button>
+<div class="h-100" [ngClass]="{'tablet-view': tabletView, 'logo-hidden': !tabletView && !isProjectsRoute()}">
+  <ng-container *ngIf="!isProjectsRoute()">
+    <dx-select-box
+      id="projectsDropdown"
+      displayExpr="projectName"
+      valueExpr="id"
+      [items]="mockProjects"
+      (onValueChanged)="changeProject($event)"
+      [value]="selectedProjectId"
+      itemTemplate="item"
+      [dropDownOptions]="{height: 250}"
+    >
+      <div *dxTemplate="let i of 'item'">
+        <span class="header-dropdown-item">{{i.projectName}}</span>
+      </div>
+    </dx-select-box>
+  </ng-container>
+  <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
+</div>

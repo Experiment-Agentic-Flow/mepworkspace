@@ -18,7 +18,6 @@ describe('ScaleChangeOrchestratorEffects', () => {
 
   beforeEach(async () => {
     estimateLineItemService = MockService(EstimateLineItemService);
-    spyOnAllFunctions(estimateLineItemService);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -56,7 +55,8 @@ describe('ScaleChangeOrchestratorEffects', () => {
         }),
       });
 
-      (estimateLineItemService.updateEstimateItemsOnScaleChange as jasmine.Spy).and.returnValue(of({}));
+      jest.spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange')
+        .mockReturnValue(of({}));
 
       expect(effects.updateLineItemsForScaleChange$).toBeObservable(
         hot('a', {
@@ -65,7 +65,8 @@ describe('ScaleChangeOrchestratorEffects', () => {
           }),
         })
       );
-      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledOnceWith(drawingId, 1);
+      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledTimes(1);
+      expect(estimateLineItemService.updateEstimateItemsOnScaleChange).toHaveBeenCalledWith(drawingId, 1);
     });
 
     it('should return the updateScaleFailure action when the update scale request throws an error', () => {
@@ -78,9 +79,8 @@ describe('ScaleChangeOrchestratorEffects', () => {
         }),
       });
 
-      (estimateLineItemService.updateEstimateItemsOnScaleChange as jasmine.Spy).and.returnValue(
-        throwError(() => new Error(''))
-      );
+      jest.spyOn(estimateLineItemService, 'updateEstimateItemsOnScaleChange')
+        .mockReturnValue(throwError(() => new Error('')));
 
       expect(effects.updateLineItemsForScaleChange$).toBeObservable(
         hot('a', {

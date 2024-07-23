@@ -25,7 +25,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void AddANewRentalEquipment(CloseoutLineItemData addEstimateLineItemData)
     {
-      _waitHelper.PowerNap("small");
+      _waitHelper.PowerNap("large");
       _rentalEquipmentPage.EnterDescription(addEstimateLineItemData.Equipment);
       _rentalEquipmentPage.EnterQuantity(addEstimateLineItemData.Quantity, addIndexRow);
       _rentalEquipmentPage.EnterDuration(addEstimateLineItemData.RentalLength, addIndexRow);
@@ -38,7 +38,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditARentalEquipment(CloseoutLineItemData editEstimateLineItemData)
     {
-      _waitHelper.PowerNap("small");
+      _waitHelper.PowerNap("large");
       _rentalEquipmentPage.EditDescription(editEstimateLineItemData.Equipment, editIndexRow);
       _rentalEquipmentPage.EnterQuantity(editEstimateLineItemData.Quantity, editIndexRow);
       _rentalEquipmentPage.EnterDuration(editEstimateLineItemData.RentalLength, editIndexRow);

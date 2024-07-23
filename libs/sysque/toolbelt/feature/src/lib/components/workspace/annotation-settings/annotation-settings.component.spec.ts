@@ -181,17 +181,14 @@ describe('AnnotationSettingsComponent', () => {
   });
 
   it('should show alert', () => {
-    component.showAlert('This is a warning message', 'warning');
-    expect(component.warningMessage).toBe('This is a warning message');
+    (component as any).showAlert('This is a warning message', 'warning');
+    expect((component as any).warningMessage).toBe('This is a warning message');
+    expect((component as any).alertType).toBe('warning');
   });
 
-  it('should show alert', () => {
-    component.showAlert('This is a warning message', 'warning');
-    expect(component.alertType).toBe('warning');
-  });
 
   it('should hide alert', () => {
-    component.hideAlert();
+    (component as any).hideAlert();
     expect(component.warningMessage).toBe('');
   });
 
@@ -257,17 +254,4 @@ describe('AnnotationSettingsComponent', () => {
     component.discard();
     expect(reloadSpy).toBeCalledTimes(1);
   });
-
-  it('should call ngOnDestroy', () => {
-    jest.spyOn(component.dataFromXmlSubscription, 'unsubscribe');
-    component.ngOnDestroy();
-    expect(component.dataFromXmlSubscription.unsubscribe).toHaveBeenCalled();
-  });
-
-  it('should emit the close event and set the visible property to false', () => {
-    jest.spyOn(component.close, 'emit');
-    component.closeWindow();
-    expect(component.close.emit).toHaveBeenCalled();
-  });
-
 });

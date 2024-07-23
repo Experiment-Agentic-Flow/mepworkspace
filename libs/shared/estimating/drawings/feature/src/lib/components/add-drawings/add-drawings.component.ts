@@ -84,7 +84,7 @@ export class AddDrawingsComponent implements OnDestroy {
         return ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
       });
 
-      return excludeFilesAndEmptyFoldersAndSortByName(filteredItems);;
+      return excludeFilesAndEmptyFoldersAndSortByName(filteredItems);
     })
   );
 

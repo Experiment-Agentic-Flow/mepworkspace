@@ -70,4 +70,23 @@ export class ProtectivedeviceEffects {
       })
     )
   );
+
+  getCurrentlySelectedDevice$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.getCurrentlySelectedDevice),
+      switchMap((action) => {
+        return this.protectivedeviceService$.getDevice(action.getDeviceRequest).pipe(
+          map((response: DeviceData) => {
+            return ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess(
+              { getDeviceResponse: response });
+          }),
+          catchError((error) => {
+            console.log(error.error.errors);
+            alert(error.message);
+            return of(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }

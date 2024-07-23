@@ -766,5 +766,45 @@
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,429.83",
     "TotalLaborInFooter": "24.640"
+  },
+  // *********************** Count based Trade Service Item after Supplier Priced ***********************
+  {
+    "ItemType": "Flex / AC-90 / MC Connector",
+    "CatalogNumber": "SG38",
+    "ItemDescription": "Flex / AC-90 / MC Connector Saddle Type",
+    "Size": "3/8\"",
+    "Manufacturer": "Arlington Industries",
+    "Supplier": "Trimble Dev Testing - Distributor 2",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "84.41",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "84.41",
+    "Labor": "6.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "8.44",
+    "TotalLabor": "0.600",
+    "Notification": "Net Price set by Supplier Pricing"
+  },
+  // *********************** Alternative Count based Trade Service Item after Supplier Priced ***********************
+  {
+    "ItemType": "Conduit Clip",
+    "CatalogNumber": "BB38D",
+    "ItemDescription": "CHANNEL CONDUIT SUPPORT",
+    "Size": "BLINE1 BB38D 11-23MM CONDUIT SPPORT",
+    "Manufacturer": "EATON B-LINE",
+    "Supplier": "ELLIOTT ELECTRIC SUPPLY",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "48.92",
+    "DiscountMultiplier": "1.000",
+    "NetPrice": "48.92",
+    "Labor": "7.200",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "4.89",
+    "TotalLabor": "0.720",
+    "Notification": "Net Price set by Supplier Pricing"
   }
 ]

@@ -19,11 +19,6 @@ export const restoreAnnotationGroupInCanvas = createAction(
   props<{ groupId: string }>()
 );
 
-export const toggleRenameCurrentDrawingForm = createAction(
-  '[SharedGraphicalTakeoff Page] Toggle rename current drawing window',
-  (showRenameCurrentDrawingForm: boolean) => ({ showRenameCurrentDrawingForm })
-);
-
 export const toggleAddImageNoProjectPopup = createAction(
   '[SharedGraphicalTakeoff Page] Toggle Add Image No Project Popup',
   (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup })

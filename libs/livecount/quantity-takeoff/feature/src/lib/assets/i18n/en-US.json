@@ -113,5 +113,10 @@
     "manual": "Manual",
     "model3D": "3D Model"
   },
-  "columnOptions": "Column Options"
+  "columnOptions": "Column Options",
+  "downloadTakeoffData": {
+    "tooltip": "Download Takeoff Data",
+    "label": "Takeoff Items"
+  },
+  "varies": "Varies"
 }

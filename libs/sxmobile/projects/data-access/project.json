@@ -1,0 +1,32 @@
+{
+  "name": "sxmobile-projects-data-access",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/sxmobile/projects/data-access/src",
+  "prefix": "mep",
+  "tags": ["scope:sxmobile", "type:data-access"],
+  "projectType": "library",
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/sxmobile/projects/data-access/**/*.ts",
+          "libs/sxmobile/projects/data-access/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "jestConfig": "libs/sxmobile/projects/data-access/jest.config.ts",
+        "tsConfig": "libs/sxmobile/projects/data-access/tsconfig.spec.json"
+      },
+      "outputs": ["{workspaceRoot}/testreports/sxmobile-projects-data-access"]
+    }
+  }
+}

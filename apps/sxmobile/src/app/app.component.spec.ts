@@ -1,45 +1,106 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
-import { MockService } from "ng-mocks";
+import { MockComponent, MockService } from "ng-mocks";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
+import { BehaviorSubject, EMPTY, of } from "rxjs";
+import { LayoutComponent } from "@hcworkspace/shared/application/navigation/feature";
+import { LogRocketService } from "@hcworkspace/shared/platform/logrocket/data-access";
+import { AptrinsicService } from "@hcworkspace/shared/platform/gainsight/util";
+import { NavigationStateService } from "./module-services/navigation-state.service";
+import { DxSelectBoxModule, DxTemplateModule } from "devextreme-angular";
+import DevExpress from "devextreme";
+import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
+import { Router } from "@angular/router";
 
 describe('AppComponent', () => {
+
+  let component: AppComponent;
+  let fixture: ComponentFixture<AppComponent>;
+
+  const navigationFacadeStub = {
+    menuType$: EMPTY,
+    isMenuTypeLoaded$: EMPTY,
+  };
+  const navigationStateServiceStub = {
+    tabletView: false,
+    isProjectsRoute: false,
+    projectId$: new BehaviorSubject<string>('projectId'),
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      declarations: [AppComponent],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        }),
+        TranslocoLocaleModule,
+        RouterTestingModule,
+        DxSelectBoxModule,
+        DxTemplateModule,
+      ],
+      declarations: [AppComponent, MockComponent(LayoutComponent)],
       providers: [
         {
           provide: MepAuthenticateFacade,
           useFactory: () =>
             MockService(MepAuthenticateFacade, {
+              isLogRocketEnabled$: EMPTY,
+              sessionToken$: EMPTY,
               logout: () => true,
             }),
         },
+        {
+          provide: LogRocketService,
+          useFactory: () =>
+            MockService(LogRocketService, {
+              initLogRocket: () => {},
+            }),
+        },
+        {
+          provide: AptrinsicService,
+          useFactory: () =>
+            MockService(AptrinsicService, {
+              initializeGainsight: () => {},
+            }),
+        },
+        { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
+        { provide: NavigationStateService, useFactory: () => MockService<NavigationStateService>(NavigationStateService, navigationStateServiceStub) },
       ],
     }).compileComponents();
+
+    fixture = TestBed.createComponent(AppComponent);
+    component = fixture.componentInstance;
   });
 
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
+  it('should create the app', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('it should set user settings after the translations are loaded', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const navigationFacadeSpy = jest.spyOn(navigationFacade, 'setUserSettings');
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Welcome sxmobile');
+
+    expect(navigationFacadeSpy).toHaveBeenCalled();
   });
 
-  it(`should have as title 'sxmobile'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('sxmobile');
-  });
+  it('it should change Project', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
 
-  it('should call logout', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const logoutSpy = spyOn(mepAuthenticateFacade, 'logout').and.callFake(() => {});
-    app.logout();
-    expect(logoutSpy).toHaveBeenCalled();
+    component.changeProject({value: '4'} as ValueChangedEvent);
+
+    expect(routerSpy).toHaveBeenCalledWith(['/projects/4']);
   });
 });

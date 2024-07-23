@@ -74,7 +74,8 @@
     "linkedDrawingsHeader": "Linked Drawings",
     "linkedDrawingsEmptyText": "Linked drawings will show here.",
     "linkButton": "[Link]",
-    "linkButtonTooltip": "[Verknüpfen der ausgewählten aktuellen Zeichnungsversion mit der ausgewählten neuen Zeichnungsversion]"
+    "linkButtonTooltip": "[Verknüpfen der ausgewählten aktuellen Zeichnungsversion mit der ausgewählten neuen Zeichnungsversion]",
+    "unlinkButtonTooltip": "[Remove link]"
   },
   "noDrawingList": {
     "title": "Es sind keine Zeichnungen zur Anzeige vorhanden!",
@@ -127,7 +128,8 @@
     "drawingStatus": {
       "none": "Keiner",
       "inProgress": "In Bearbeitung",
-      "complete": "Abgeschlossen"
+      "complete": "Abgeschlossen",
+      "newVersion": "[New Version]"
     },
     "editDrawingStatusError": "Fehler beim Aktualisieren des status auf ",
     "selectContextMenu": {

@@ -64,6 +64,9 @@ import {
   editMultipleDrawingsScale,
   editMultipleDrawingsScaleError,
   editMultipleDrawingsScaleSuccess,
+  editDrawingMatrix,
+  editDrawingMatrixError,
+  editDrawingMatrixSuccess,
   getDrawingOverlays,
   getDrawingOverlaysError,
   getDrawingOverlaysSuccess,
@@ -79,6 +82,9 @@ import {
   orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawings,
   refreshDrawingsSuccess,
   replaceDrawingOverlay,
@@ -473,6 +479,21 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  editDrawingMatrix$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(editDrawingMatrix),
+      concatMap(({ drawingId, matrix }) => {
+        return this.drawingService.updateDrawingMatrix(drawingId, matrix).pipe(
+          map(() => editDrawingMatrixSuccess({ drawingId, matrix })),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(editDrawingMatrixError({ error: error }));
+          })
+        );
+      })
+    )
+  );
+
   saveCalibratedDrawingScale$ = createEffect(() =>
     this.actions$.pipe(
       ofType(saveCalibratedDrawingScale),
@@ -570,6 +591,27 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
             return of(saveDrawingOverlayError({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  realignDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(realignDrawingOverlay),
+      switchMap((action) => {
+        return this.drawingService.patchDrawingOverlay(
+          action.overlay,
+          action.overlay.id
+        ).pipe(
+          map((data) => {
+            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            return realignDrawingOverlaySuccess({ overlay: data });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(realignDrawingOverlayError({ error }));
           })
         );
       })

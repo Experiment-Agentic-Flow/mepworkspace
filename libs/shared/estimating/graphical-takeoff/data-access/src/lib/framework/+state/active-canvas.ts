@@ -272,7 +272,7 @@ export default class ActiveCanvas {
     opacity?: number
   ) {
     const image = ActiveCanvas.backgroundCanvas.overlayImage as fabric.Image;
-    ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity);
+    ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity, 'multiply');
 
     if (color) {
       this.applyColorToImage(image, color);
@@ -284,7 +284,7 @@ export default class ActiveCanvas {
     ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity);
   }
 
-  static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity?: number) {
+  static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity?: number, globalCompositeOperation?: string) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,
@@ -293,6 +293,7 @@ export default class ActiveCanvas {
       originY: 'center',
       angle,
       opacity: opacity,
+      globalCompositeOperation: globalCompositeOperation || 'source-over',
     };
 
     if (typeof opacity !== 'number') {

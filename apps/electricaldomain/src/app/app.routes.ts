@@ -19,6 +19,7 @@ import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib
 import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
 import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
+import { SupplyProtectionComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-protection/supply-protection.component';
 import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 
@@ -45,6 +46,8 @@ export const appRoutes: Route[] = [
       { path: "faultconditions/", redirectTo: "faultconditions", pathMatch:'prefix'  },
       { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
       { path: "connectionvoltage/", redirectTo: "connectionvoltage", pathMatch:'prefix' },
+      { path: "protection", component: SupplyProtectionComponent },
+      { path: "protection/", redirectTo: "protection", pathMatch:'prefix' },
       { path: "", redirectTo: "overview", pathMatch: 'full' },
       { path: "**", redirectTo: "overview", pathMatch: 'full' },
     ],
