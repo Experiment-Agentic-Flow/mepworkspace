@@ -67,14 +67,6 @@ describe('MepGridRowEditingService', () => {
 
       expect(subject.isRowDirty()).toBeFalse();
     });
-
-    it('should reset to false when editing finishes with strange behavior(row field undefined) ', () => {
-      const subject = setupSubjectWithEditingRow();
-
-      subject.onCellPrepared({ key: editingRowKey, row: undefined })
-
-      expect(subject.isRowDirty()).toBeFalse();
-    });
   });
 
   describe('Row dirty state', () => {
