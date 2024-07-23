@@ -85,7 +85,6 @@ describe('MepGridRowEditingService', () => {
 
     it('should be true when a change is made', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
-
       keyDownMock();
 
       expect(subject.isRowDirty()).toBeTrue();
