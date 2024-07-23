@@ -168,17 +168,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
       .pipe(
-        filter((annotationtakeoffids) => annotationtakeoffids.length > 0),
+        filter((annotationtakeoffids) => annotationtakeoffids != undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((annotationtakeoffids) => {
-        this.hasAnnotation =
-          Object.values(this.selectedRow).filter(
-            (value) =>
-              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-          ).length >= 1;
-        this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationtakeoffids);
-
+        this.hasAnnotation = annotationtakeoffids.length > 0;
+        if (this.hasAnnotation) this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationtakeoffids);
         this.takeoffItems.reload().then(() => {
           if (!this.hasAnnotation) {
             this.toastService.success(
