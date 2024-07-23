@@ -70,7 +70,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
-  selectedItems = [];  
+  selectedItems = [];
   private ids: string[];
 
   constructor(
@@ -102,7 +102,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           // emit page change when the page to load differs from the currently loaded page and we have a loaded datasource i.e not initializing
           if (currentPage !== pageToLoad && this.gridDataSource.isLoaded()) {
-            this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });            
+            this.pageChanged.emit({ pageNumber: pageToLoad, pageSize: options.take });
           }
 
           const data = this.loadResults(pageToLoad).then((result) => {
@@ -119,20 +119,23 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         update: (key, values: Partial<TrimbleContentProps>) => {
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
-          if (!foundItem.extendedDataId) {
+          const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
+          if (!foundItem.extendedDataId && !hasSameValuesAsTopaz) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,
               description: foundItem.itemDescription,
               itemProps: values,
             });
-          } else if (this.shouldDeleteItem(foundItem, values)) {
+          } else if (hasSameValuesAsTopaz) {
             this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
           } else {
-            // if (values.netPrice) {
-            //   values.discountMultiplier = null;
-            // } else if (values.discountMultiplier) {
-            //   values.netPrice = null;
-            // }
+            //TODO: for the moment it is as describe in HON-27120,
+            //but it should be changed to update both values and put the flags about which one is updated HON-26848
+            if (values.netPrice) {
+              values.discountMultiplier = null;
+            } else if (values.discountMultiplier) {
+              values.netPrice = null;
+            }
 
             this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, values);
           }
@@ -173,19 +176,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
-    // this.gridOptions.onRowUpdated = function (e) {
-    //   // Your logic here
-    //   console.log('Row updated', e);
-    //   //this.mepGrid?.dxGrid?.instance.refresh();
-    // };
-    // this.gridOptions.onFocusedCellChanged = function (e) {
-    //   // Your logic here
-    //   console.log('Focused cell changed', e);
-    // };
-    // this.gridOptions.onRowUpdating = function (e) {
-    //   // Your logic here
-    //   console.log('Row updating', e);
-    // };
   }
 
   setSearchResults(results: any[]) {
@@ -292,7 +282,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         this.paginationMode === 'client' ||
           // wait for latest page data to have been published before propagating, unless this is the first page, in which case propagate immediately
           result.pageNumber === pageToLoad ||
-          pageToLoad === 1;        
+          pageToLoad === 1;
 
         if (!result.data?.length) {
           return resolve({
@@ -311,12 +301,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  private setCustomProperties(topazData: any[]): Promise<any> {    
+  private setCustomProperties(topazData: any[]): Promise<any> {
     const currentIds = topazData.map((item) => item.id);
     if (!isEqual(this.ids, currentIds)) {
       this.ids = topazData.map((item) => item.id);
-      this.trimbleContentExplorerFacade.getExtendedData(currentIds);      
-    }    
+      this.trimbleContentExplorerFacade.getExtendedData(currentIds);
+    }
 
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerFacade.extendedData$
@@ -329,12 +319,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           const data = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-
+            
             return {
               ...item,
               discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
               netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
-              customLabor: foundExtendedAttributesItem?.itemProps.customLabor ?? item.laborHours,
+              customLabor: foundExtendedAttributesItem?.itemProps.customLabor ?? Number(item.laborHours),
               extendedDataId: foundExtendedAttributesItem?.id,
             };
           });
@@ -352,9 +342,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return map;
   }
 
-  private shouldDeleteItem(foundItem: any, values: Partial<TrimbleContentProps>): boolean {
+  private hasSameValuesAsTopaz(foundItem: any, values: Partial<TrimbleContentProps>): boolean {
     const item = { ...foundItem, ...values };
-    return item.netPrice === item.unitPrice && item.discountMultiplier === 1 && item.customLabor === item.laborHours;
+    return item.netPrice === item.unitPrice && item.discountMultiplier === 1 && item.customLabor === Number(item.laborHours);
   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
