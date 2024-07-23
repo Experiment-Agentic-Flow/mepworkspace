@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { from, map, Observable } from 'rxjs';
 
 validateDevExtremeLicense();
 
@@ -22,35 +23,33 @@ export class AppComponent implements OnInit {
     private messageHandler: DotNetRequestMessageService
   ) {}
 
-  async ngOnInit(): Promise<void> {
-    let language = await this.getUILanguage()
-    this.translocoService.setActiveLang(language);
+  ngOnInit(): void {
+    let language = this.getUILanguage()
+    language.subscribe(language => {
+      this.translocoService.setActiveLang(language);
+    });
   }
 
-  async getUILanguage(): Promise<string> {
-    let language = await this.messageHandler.sendRequestAsync<string>('GetUILanguage');
-    switch(language) {
-      case 'en-en':
-        language = 'en';
-        break;
-      case 'nl-nl':
-      case 'nl-be':
-        language = 'nl';
-        break;
-      case 'fr-fr':
-      case 'fr-be':
-        language = 'fr';
-        break;
-      case 'de-de':
-        language = 'de';
-        break;
-      case 'ro-ro':
-        language = 'ro';
-        break;
-      default:
-        language = 'en';
-        break;
-    }
-    return language;
+  getUILanguage(): Observable<string> {
+    return from(this.messageHandler.sendRequestAsync('GetUILanguage')).pipe(
+      map(language => {
+        switch(language) {
+          case 'en-en':
+            return 'en';
+          case 'nl-nl':
+          case 'nl-be':
+            return 'nl';
+          case 'fr-fr':
+          case 'fr-be':
+            return 'fr';
+          case 'de-de':
+            return 'de';
+          case 'ro-ro':
+            return 'ro';
+          default:
+            return 'en';
+        }
+      })
+    );
   }
 }
