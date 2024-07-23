@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import {
   createColumnOptions,
@@ -13,7 +13,7 @@ import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model'
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
-export class TypicalItemsGridColumnDefinition {
+export class TypicalItemsGridColumnDefinition implements OnDestroy{
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
@@ -221,9 +221,7 @@ export class TypicalItemsGridColumnDefinition {
 
   drawing = createColumnOptions({
     dataField: 'drawingId',
-    filterOperations: ['contains'],
     calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
-   // calculateFilterExpression: this.drawingFilterExpression.bind(this),
     caption: this.translocoService.translate('typicals.typicalItems.grid.drawing'),
     allowSorting: true,
   });
