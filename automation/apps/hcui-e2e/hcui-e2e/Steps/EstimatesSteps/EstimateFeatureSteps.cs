@@ -236,9 +236,11 @@ namespace hcui_e2e.Steps.EstimatesSteps
     }
 
     [When(@"the estimator creates an estimate based on existing estimate with same estimate details")]
-    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimateWithSameEstimateDetails()
+    [When(@"the estimator creates an estimate based on existing estimate")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimate()
     {
       _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData1, _templateEstimateData);
+
     }
 
     [When(@"the estimator creates an estimate based on existing estimate with different estimate details")]
