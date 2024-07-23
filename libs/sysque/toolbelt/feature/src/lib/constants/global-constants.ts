@@ -98,6 +98,10 @@ export class GlobalConstants {
   public static WORKSHARING_PROGRESS_START = 'worksharingProgressStart';
   public static DUPLICATION_DEFAULT_TYPE_NOT_FOUND = 'duplicationDefaultTypeNotFound';
   public static PROJECT_DATA_CURRENT_CATEGORY = 'projectDataCurrentCategory';
+  public static EXISTING_FITTING_LIST = 'existingFittingList';
+  public static IS_SYSQUE_CONNECT_ON = 'isSysQueConnectOn';
+  public static IS_DIRECT_TAKEOFF_ENABLED = 'isDirectTakeOffEnabled';
+  public static SYSQUE_CONNECT_RESULT = 'sysQueConnectResult';
 
   //#region Annotation Settings data
 
@@ -473,6 +477,9 @@ export class GlobalConstants {
   public static GetFittingsBySystemAndFittingType = "GetFittingsBySystemAndFittingType";
   public static ReorderFittings = 'ReorderFittings';
   public static GetPatterns = 'GetPatterns';
+  public static ApplyGaugeValue = 'ApplyGaugeValue';
+  public static RotateSysQueConnect='RotateSysQueConnect';
+  public static InitializeSysQueGauge='InitializeSysQueGauge';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -575,6 +582,12 @@ export class GlobalConstants {
   public static ShowHangerSetUp = 'showHangerSetUp';
   public static BuildingLayout = 'buildinglayout';
   public static CopyCategory = 'copyCategory';
+
+  //Keys for sysque gauge
+
+  public static TitleForSysQueConnect = 'SysQue Connect';
+  public static BodyForSysQueConnect = 'Face-Based Fittings is Not Operational in SysQueConnect. So that SysQueConnect will be deleted.';
+
 
   //Keys for messages
   public static TitleForUnableToDownloadLatestFitting = 'Unable to download latest fitting';

@@ -33,6 +33,8 @@ import { Item } from '../../../../data-access/src/lib/domain/item';
 import { SysQueCopyPasteService } from '../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { WorksharingService } from '../../../../../toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../../toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { SysqueElectricalState } from '../models/sysque-electrical-state';
 
 @Component({
   selector: 'sysque-app-shell',
@@ -392,8 +394,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
       return;
     }
     if (event.key === GlobalConstants.MSG_TITLE || event.key === GlobalConstants.MSG_CONTENT) {
-      this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE);
-      this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT);
+      this.dialogTitle = this.facade.getStorage(GlobalConstants.MSG_TITLE) as string;
+      this.dialogBody = this.facade.getStorage(GlobalConstants.MSG_CONTENT) as string;
       if (this.dialogTitle && this.dialogBody) {
         this.msgPopupVisible = true;
       }
@@ -402,6 +404,30 @@ export class AppShellComponent implements OnInit, OnDestroy {
       const response = JSON.parse(event.newValue);
       if (response) {
         this.onShowDuplicateError(this.duplicateItemList);
+      }
+    }
+    if (event.key === GlobalConstants.SYSQUE_CONNECT_RESULT) {
+      if (event.newValue === '') {
+        return;
+      }
+      const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
+      if (response === SysQueGaugeReturnCodes.ResetAll) {
+        var existingFittings = this.facade.getExistingFittings();
+        var dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+        dockState.fittingList = [];
+        for (var i = 0; i < existingFittings.length; i++) {
+          dockState.fittingList.push(existingFittings[i]);
+        }
+
+        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockState);
+        this.cd.detectChanges();
+      }
+      if (response === SysQueGaugeReturnCodes.Reset) {
+        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+      }
+      if (response === SysQueGaugeReturnCodes.FaceBased) {
+        this.getFaceBasedAlertInfo();
       }
     }
   }
@@ -456,6 +482,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.dialogBody = GlobalConstants.ReplaceItemContent + this.itemName + ' in ' + this.destSelectedSystem + '?';
     this.showDialog = true;
     this.duplicateListIndex++;
+  }
+
+  public getFaceBasedAlertInfo(): void {
+    this.dialogTitle =GlobalConstants.TitleForSysQueConnect;
+    this.dialogBody =GlobalConstants.BodyForSysQueConnect;
+    this.msgPopupVisible = true;    
   }
 
   public onReplaceClick(): void {

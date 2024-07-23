@@ -16,7 +16,7 @@ import {
   sendPopupRoutingAction,
   setAddFittingModeAction,
 } from '../toolbelt.actions';
-import { Observable, forkJoin, of } from 'rxjs';
+import { Observable, forkJoin, from, of } from 'rxjs';
 import { showAddFittingResultPanelAction } from '../curate-search/curate-search-actions';
 import { LocalStorageService } from '../../../../../../toolbelt/utils/src/lib/local-storage/local-storage.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -35,6 +35,9 @@ import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { WorksharingService } from '../../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -46,11 +49,15 @@ export class AppShellFacade implements IAppShellFacade {
     public readonly receiveMessageHandler: ReceiveMessageHandler,
     public backendService: BackendService,
     private worksharingService: WorksharingService,
-    private processingService: ProcessingService,
+    private processingService: ProcessingService
   ) {
     this.receiveMessageHandler.registerController(
       new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService)
     );
+  }
+
+  public getExistingFittings(): Item[] {
+    return this.localStorageService.getStorage(GlobalConstants.EXISTING_FITTING_LIST);
   }
 
   public dispatchShowSysquePopupAction(action: any): void {
@@ -81,7 +88,7 @@ export class AppShellFacade implements IAppShellFacade {
     return this.store.select(selectToolBeltItems);
   }
 
-  public getStorage(key: string): string {
+  public getStorage(key: string): string | SysqueElectricalState {
     return this.localStorageService.getStorage(key);
   }
 
@@ -134,6 +141,6 @@ export class AppShellFacade implements IAppShellFacade {
   }
 
   public updateLocalStorage(key: string, value: any): void {
-    this.localStorageService.updateStorage(key, value);
+    this.localStorageService.updateDispatchLocalStorage(key, value);
   }
 }

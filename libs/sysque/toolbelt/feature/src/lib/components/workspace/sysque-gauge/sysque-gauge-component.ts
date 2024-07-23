@@ -10,7 +10,6 @@ import {
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { SysQueGaugeReturnCodes } from '../../../models/sysque-gauge-return-codes';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -23,13 +22,13 @@ import { SysQueGaugeReturnCodes } from '../../../models/sysque-gauge-return-code
 export class SysqueGaugeComponent implements OnInit {
   public state: SysqueElectricalState = new SysqueElectricalState();
   public previousState: SysqueElectricalState = new SysqueElectricalState();
+  public rotationValue = 0;
+
   constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
 
-  ngOnInit(): void {
-    window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
+  public ngOnInit(): void {
     this.sysqueGaugeFacade.initializeSysQueGauge();
   }
-  public rotationValue = 0;
 
   /**
    * Updates the rotation value of the gauge component.
@@ -86,28 +85,15 @@ export class SysqueGaugeComponent implements OnInit {
   public async ApplyGaugeValue() {
     var result = (await this.sysqueGaugeFacade.applyGaugeValue()) as Item[];
     this.state = this.previousState = this.sysqueGaugeFacade.getSystemState();
-    this.sysqueGaugeFacade.updateLocalStorage("existingFittingList", this.state.fittingList);
-    this.state.fittingList = result;
-    this.sysqueGaugeFacade.updateSystemState(this.state);
-  }
 
-  public storageEventListener(event: StorageEvent): void {
-    debugger;
-    if (event.key === 'sysQueConnectResult') {
-      if (event.newValue === '') {
-        return;
-      }
-      const response = JSON.parse(event.newValue);
-      if (response === SysQueGaugeReturnCodes.ResetAll) {
-        console.log('SysQueConnectResult: ', response);
-        this.state.fittingList = this.previousState.fittingList;
-        this.sysqueGaugeFacade.updateSystemState(this.state);
-        this.sysqueGaugeFacade.updateLocalStorage("isSysQueConnectOn", false);
-      }
-      if (response === SysQueGaugeReturnCodes.Reset) {
-        console.log('SysQueConnectResultreset: ', response);
-       this.sysqueGaugeFacade.updateLocalStorage("isSysQueConnectOn", false);
-      }
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_FITTING_LIST, this.state.fittingList);
+    this.state.fittingList = [];
+    this.sysqueGaugeFacade.updateSystemState(this.state);
+    for (let i = 0; i < result.length; i++) {
+      this.state.fittingList.push(result[i]);
     }
+
+    this.sysqueGaugeFacade.updateSystemState(this.state);
+    this.sysqueGaugeFacade.closeWindow();
   }
 }
