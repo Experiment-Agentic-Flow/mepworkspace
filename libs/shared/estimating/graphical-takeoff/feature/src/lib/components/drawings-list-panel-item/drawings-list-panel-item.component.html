@@ -1,0 +1,34 @@
+
+<div 
+  *transloco="let t; read: 'sharedAnnotations.drawingsPanel'" 
+  class="drawing-item-container"
+  [ngClass]="{ 'active-drawing': drawing.id === activeDrawing.id }">
+  <div class="drawing-item" (click)="onSetActiveDrawing(drawing.id)" >
+    <div class="drawing-name" title="{{ drawing.name }}">{{ drawing.name }}</div>
+    <div class="scale-name">
+      {{ t('scale') }}:
+      <span [ngClass]="{ 'no-scale': !drawing.scale?.name }">{{ drawing.scale?.name || t('noScale') }}</span>
+    </div>
+    <div class="drawing-status">
+      <span>{{ t('status') }}:</span>
+      <span class="drawing-status-badge" [ngStyle]="{
+        'background': statusItems[drawing.status]?.background,
+        'color': statusItems[drawing.status]?.textColor,
+      }">
+        {{ statusItems[drawing.status]?.text }}
+      </span> 
+    </div>
+  </div>
+
+  <div class="actions">
+    <div *ngIf="drawing.hasAnnotations">
+      <img src="assets/images/has_annotations.svg" title="{{ t('drawingHasAnnotations') }}" />
+    </div>
+
+    <div class="open-newTab" *ngIf="!detachedMode && drawing.isDigitalDrawing">
+      <a (click)="onOpenInDetachedWindow(drawing.id)" target="_blank" title="{{ t('detachedWindowTooltip') }}">
+        <i class="ticons ticons-launch" id="detachedWindow{{ index }}"></i>
+      </a>
+    </div>
+  </div>
+</div>
