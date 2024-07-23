@@ -58,11 +58,13 @@ describe('TypicalItemsGridConfig', () => {
     });
   });
 
-  it('should provide currency to TakeoffAuditTrail grid for NA Electrical', () => {
+  it('should provide the options when getGridOptions is called', () => {
     const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
     hcuiEstimatesApi.currencySymbol$ = of('$');
 
     const config = TestBed.inject(TypicalItemsGridConfig);
+    config.getGridOptions();
+
     expect(config.options.currencySymbol).toEqual('$');
   });
 

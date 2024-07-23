@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { TypicalItemsGridComponent } from './typical-items-grid.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -40,10 +39,7 @@ describe('TypicalItemsGridComponent', () => {
         },
       ],
       stateStoring: { storageKey: '' },
-      dataSource: [
-        { id: '1', name: 'dummy1' },
-        { id: '2', name: 'dummy2' },
-      ],
+      toolbarOptions: {},
     };
   };
 
@@ -52,18 +48,17 @@ describe('TypicalItemsGridComponent', () => {
       laborUnit: {},
       pricePerUnit: {},
       priceUnit: {},
-      workBreakdownExtendedColumns: []
+      workBreakdownExtendedColumns: [],
     };
 
     const gridConfigStub = {
       getGridOptions() {
         return getMockGridOptions();
-      }
+      },
     };
 
     TestBed.configureTestingModule({
       imports: [
-        TypicalItemsGridComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -71,28 +66,32 @@ describe('TypicalItemsGridComponent', () => {
             defaultLang: 'en',
           },
         }),
+        TypicalItemsGridComponent,
       ],
-      providers:[
-        { provide: TypicalItemsGridColumnDefinition, useFactory: () => { columnDefinitionsStub } },
-        { provide: TypicalItemsGridConfig, useValue: gridConfigStub },
-      ]
+      providers: [
+        { provide: TypicalItemsGridConfig, useFactory: () => gridConfigStub },
+        { provide: TypicalItemsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+      ],
     })
-    .overrideComponent(TypicalItemsGridComponent, {
-      set: {
-        providers: [
-          { provide: TypicalItemsGridColumnDefinition, useValue: columnDefinitionsStub },
-          { provide: TypicalItemsGridConfig, useValue: gridConfigStub },
-        ],
-      },
-    })
-    .compileComponents();
+      .overrideComponent(TypicalItemsGridComponent, {
+        set: {
+          providers: [
+            { provide: TypicalItemsGridColumnDefinition, useValue: columnDefinitionsStub },
+            { provide: TypicalItemsGridConfig, useValue: gridConfigStub },
+          ],
+        },
+      })
+      .compileComponents();
+  });
 
+  function initComponent() {
     fixture = TestBed.createComponent(TypicalItemsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
   it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
   });
 
@@ -107,7 +106,6 @@ describe('TypicalItemsGridComponent', () => {
       };
 
       const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
-    
       columnDefinitions.length = { dataField: 'length' };
       columnDefinitions.count = { dataField: 'count' };
 
