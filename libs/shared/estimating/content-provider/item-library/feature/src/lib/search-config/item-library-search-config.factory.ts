@@ -36,6 +36,7 @@ export class ItemLibrarySearchConfigFactory {
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.estimateApi.selectedEstimate$.pipe(switchMap(selectedEstimate => {
         if (this.featureFlagMultipleLaborColumns) {
+          //TODO HON-27772 - After the FF is removed move this method will be called and renamed  
           return this.columnFactory.getNewColumns(selectedEstimate.laborUnits)
         } else {
           return this.columnFactory.getColumns();
