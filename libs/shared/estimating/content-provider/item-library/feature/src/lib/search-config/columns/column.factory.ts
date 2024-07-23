@@ -170,9 +170,7 @@ export class ColumnFactory {
     let laborColumn = this.getLaborColumn(labor);
     let providerColumns = [];
 
-    console.log("Labor ");
-    console.log(laborColumn);
-    if (laborColumn !== '') {
+    if (laborColumn) {
       providerColumns = ColumnFactory.newColumns.map(column => {
 
         if (column.dataField === laborColumn) {
@@ -182,7 +180,7 @@ export class ColumnFactory {
       });
     } else {
       providerColumns = ColumnFactory.newColumns.map(column => {
-        if (column.dataField === 'itemProps.laborHours') {
+        if (column.dataField === LaborCustomDataField .laborHours) {
           return { ...column, visible: true, dataField: '' };
         }
         return column;
@@ -221,14 +219,8 @@ export class ColumnFactory {
         return LaborCustomDataField.labor2Hours;
       case LaborUnits.TrimbleLabor:
         return LaborCustomDataField.laborHours;
-      case LaborUnits.NECANormal:
-        return LaborCustomDataField.necaLaborNormal;
-      case LaborUnits.NECADifficult:
-        return LaborCustomDataField.necaLaborDifficult;
-      case LaborUnits.NECAVeryDifficult:
-        return LaborCustomDataField.necaLaborVeryDifficult;
       default:
-        return '';
+        return undefined;
     }
   }
 }
