@@ -374,18 +374,17 @@ export class CanvasManager {
     canvasId: string;
     subJobId: string;
     activeUserId: string;
+    activeUserName: string;
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
     adderValue: number;
     showAdderAndElevation?: boolean;
-    canvasLock: any;
     callback: (typeof CallbackInvoker)['invoke'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
     maxZoomLevel?: number;
-    activeUserName: string;
   }) {
     for (var i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
 
@@ -435,7 +434,6 @@ export class CanvasManager {
     //callbacks
     CallbackInvoker.invoke = options.callback;
 
-    ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
     ActiveCanvas.canvas.stateful = false;
 
@@ -591,10 +589,6 @@ export class CanvasManager {
   setActiveLayer(layer: any) {
     ActiveCanvas.activeLayer = layer.name;
     ActiveCanvas.activeLayerId = layer.id;
-  }
-
-  lockCanvas(state: boolean) {
-    ActiveCanvas.canvasLock = state;
   }
 
   setAdderValue(adderValue: number) {
