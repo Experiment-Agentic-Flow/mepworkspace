@@ -17,6 +17,7 @@ import {
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
   drawingsLoaded,
+  editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
   editDrawingOrder,
@@ -40,6 +41,9 @@ import {
   loadDrawings,
   nextDrawingSuccess,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
   saveAndSwapDrawingOverlaySuccess,
@@ -89,6 +93,7 @@ export interface DrawingsState {
 
   //Overlays
   drawingOverlayList: DrawingOverlay[];
+  drawingsRealigned: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -112,6 +117,7 @@ export const initialState: DrawingsState = {
   renameContext: 'none',
 
   drawingOverlayList: [],
+  drawingsRealigned: false,
 };
 
 const reducer = createReducer(
@@ -425,6 +431,10 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.oldScaleId),
   })),
+  on(editDrawingMatrixSuccess, (state, action) => ({
+    ...state,
+    drawingsList: setProperty(state.drawingsList, action.drawingId, 'transformMatrix', action.matrix),
+  })),
   on(calibratedScaleSaved, (state, action) => {
     const oldScales = state.scales.filter((d) => d.drawingId !== state.selectedId);
     const newScalesList = [...oldScales, action.calibratedScale];
@@ -604,7 +614,21 @@ const reducer = createReducer(
   on(getDrawingOverlaysError, (state, action) => ({
     ...state,
     drawingOverlayList: [],
-  }))
+  })),
+  on(realignDrawingOverlay, realignDrawingOverlayError, (state, action) => {
+    state = {
+      ...state,
+      drawingsRealigned: false,
+    };
+    return state;
+  }),
+  on(realignDrawingOverlaySuccess, (state, action) => {
+    state = {
+      ...state,
+      drawingsRealigned: true,
+    };
+    return state;
+  })
 );
 
 export function drawingsReducer(state: DrawingsState | undefined, action: Action) {
