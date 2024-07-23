@@ -116,7 +116,7 @@ import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
-export const DEFAULT_LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing.default';
+export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 
 @Injectable({
   providedIn: 'root',
@@ -686,7 +686,7 @@ export class CanvasManager {
   }
 
   async loadDrawing(drawing: Drawing) {
-    await this.requestUtils.honorMostRecent(DEFAULT_LOAD_DRAWING_REQUEST_TAG, () => this._loadDrawing(drawing));
+    await this.requestUtils.honorMostRecent(LOAD_DRAWING_REQUEST_TAG, () => this._loadDrawing(drawing));
   }
 
   private async _loadDrawing(drawing: Drawing) {
