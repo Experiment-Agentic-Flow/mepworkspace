@@ -54,7 +54,7 @@ import { fabric } from 'fabric';
 import includes from 'lodash/includes';
 import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
-import { distinctUntilChanged, map, take } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
 import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
@@ -63,7 +63,7 @@ import ActiveTool from './+state/active-tool';
 import ActiveUser from './+state/active-user';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
@@ -114,6 +114,9 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
+import { RequestUtils } from './utils/request-utils';
+
+export const DEFAULT_LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing.default';
 
 @Injectable({
   providedIn: 'root',
@@ -175,7 +178,8 @@ export class CanvasManager {
     private patternUtils: PatternUtils,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private requestUtils: RequestUtils,
   ) {
     fabricExtensionsService.initialize();
 
@@ -682,6 +686,10 @@ export class CanvasManager {
   }
 
   async loadDrawing(drawing: Drawing) {
+    await this.requestUtils.honorMostRecent(DEFAULT_LOAD_DRAWING_REQUEST_TAG, () => this._loadDrawing(drawing));
+  }
+
+  private async _loadDrawing(drawing: Drawing) {
     if (!drawing) {
       return;
     }
