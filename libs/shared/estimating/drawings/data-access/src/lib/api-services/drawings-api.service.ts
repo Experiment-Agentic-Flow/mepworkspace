@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Drawing, DrawingOverlay, RenameDrawingContext, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
@@ -25,6 +25,7 @@ export class DrawingsApiService implements DrawingsApi {
   readonly allActiveAndInactiveDrawings$ = this.drawingsFacade.allActiveAndInactiveDrawings$;
   readonly renameContext$ = this.drawingsFacade.renameContext$;
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
+  readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
@@ -52,8 +53,16 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   }
 
+  realignDrawingOverlay(drawingOverlay: Partial<DrawingOverlay>) {
+    this.drawingsFacade.realignDrawingOverlay(drawingOverlay);
+  }
+
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
+  }
+
+  updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix) {
+    this.drawingsFacade.editDrawingMatrix(drawingId, transformMatrix);
   }
 
   getDrawingsWithAnnotations(estimateId: string) {
