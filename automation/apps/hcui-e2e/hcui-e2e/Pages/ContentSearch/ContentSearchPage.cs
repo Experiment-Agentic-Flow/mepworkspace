@@ -24,6 +24,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byContentSearchInput = By.Id("contentSearchInput");
     private By _byContentSources = By.Id("content-sources");
     private By _byCountTxtBox = By.CssSelector("#countInput > div > div.dx-texteditor-input-container > input");
+    private By _byDeleteContainer = By.Id("deleteContainer");
     private By _byDescription = By.Id("itemDescriptionTextArea");
     private By _byEstimateTakeoffAuditTrail = By.Id("estimateTakeoffAuditTrail");
     private By _byFavoritesFirstItem = By.CssSelector(".dx-treelist-text-content");
@@ -40,13 +41,13 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
     private By _byHowManyCell = By.CssSelector("#assemblyItemsGrid div[data-test-field=\"quantity\"]");
     private By _byHowManyTxtCell = By.CssSelector("#assemblyItemsGrid .dx-texteditor-input");
+    private By _byHowOftenCell = By.CssSelector("#assemblyItemsGrid div[data-test-field=\"frequency\"]");
     private By _byItemDescription = By.CssSelector("div[data-test-info-text='itemDescription']");
     private By _byItemType = By.Id("measureType");
     private By _bylaborUnit = By.CssSelector("div[data-test-field='laborQuantity']");
     private By _byLabour = By.CssSelector("div[data-test-field='labor']");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
-    private By _byMeasureTypeCell = By.CssSelector("[data-test-row=\"0\"][data-test-field=\"measureType\"]");
     private By _byNotUniqueDescription = By.ClassName("theme-input-error-message");
     private By _byPrice = By.CssSelector("div[data-test-field='price']");
     private By _byPriceField = By.CssSelector("[data-test-field='price']");
@@ -183,13 +184,13 @@ namespace hcui_e2e.Pages.ContentSearch
     {
       ActionsHelper.Click(_byHowManyCell);
       ActionsHelper.Clear(_byHowManyTxtCell);
-      ActionsHelper.SendKeys(_byHowManyTxtCell, data);
+      IsDeleteContainerEnabled();
+      ActionsHelper.SendKeys(_byHowManyTxtCell, data + Keys.Enter);
     }
 
-    public void ClickMeasureTypeCell()
-    {
-      ActionsHelper.Click(_byMeasureTypeCell);
-    }
+    public void ClickHowOftenCell() => ActionsHelper.Click(_byHowOftenCell);
+
+    private void IsDeleteContainerEnabled() => ActionsHelper.IsElementEnabled(_byDeleteContainer, Times.THREE_SECONDS);
 
     public void ReplaceDataInLengthTextbox(string data)
     {
