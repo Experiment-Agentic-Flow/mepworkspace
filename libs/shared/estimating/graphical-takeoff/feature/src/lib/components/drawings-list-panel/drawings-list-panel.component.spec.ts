@@ -150,7 +150,7 @@ describe('DrawingsListPanelComponent', () => {
         },
         3: {
           text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
-          background: '#006638',
+          background: '#0063A3',
           textColor: '#FFFFFF',
         },
       });
