@@ -9,13 +9,15 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 
 import { AssemblyContentSearchComponent } from './assembly-content-search.component';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { Guid } from 'guid-typescript';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('AssemblyContentSearchComponent', () => {
   let component: AssemblyContentSearchComponent;
@@ -37,6 +39,10 @@ describe('AssemblyContentSearchComponent', () => {
   const assembliesFacadeStub = {
     addAssemblyItem() { },
   };
+
+  const applicationSettingsApi = MockService(ApplicationSettingsApi, {
+    region: signal('US' as Region)
+  });
 
   beforeEach(async () => {
     const translocoServiceStub: TranslocoService = <any>{
@@ -70,6 +76,7 @@ describe('AssemblyContentSearchComponent', () => {
           useFactory: () => stateServiceStub,
         },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ItemLibrarySearchConfigFactory, useValue: { getSearchConfig() { return EMPTY; } } },
       ],

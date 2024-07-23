@@ -128,7 +128,8 @@
     "drawingStatus": {
       "none": "Keiner",
       "inProgress": "In Bearbeitung",
-      "complete": "Abgeschlossen"
+      "complete": "Abgeschlossen",
+      "newVersion": "[New Version]"
     },
     "editDrawingStatusError": "Fehler beim Aktualisieren des status auf ",
     "selectContextMenu": {

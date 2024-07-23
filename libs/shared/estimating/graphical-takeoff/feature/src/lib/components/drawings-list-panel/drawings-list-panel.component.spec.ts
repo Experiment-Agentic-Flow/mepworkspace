@@ -136,6 +136,7 @@ describe('DrawingsListPanelComponent', () => {
         0: 'drawingsFeature.newDrawingList.drawingStatus.none',
         1: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
         2: 'drawingsFeature.newDrawingList.drawingStatus.complete',
+        3: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
       });
     });
 

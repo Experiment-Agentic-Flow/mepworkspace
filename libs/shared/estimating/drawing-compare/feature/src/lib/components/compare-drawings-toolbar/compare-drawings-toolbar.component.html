@@ -67,6 +67,7 @@
       *ngIf="!isInManualAlignMode && isInRealignMode"
       id="realignDrawingsButton"
       class="theme-button-primary"
+      (click)="onRealignDrawingOverlay()"
     >
       {{ t('finishRealignButton') }}
     </button>
