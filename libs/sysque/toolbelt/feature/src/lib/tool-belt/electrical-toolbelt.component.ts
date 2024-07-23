@@ -10,7 +10,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -18,7 +18,7 @@ import { BooleanObject } from '../models/boolean-object';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
-import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
@@ -44,8 +44,13 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExist = false;
   public isReportingDialog = false;
+  public fittingList$: Observable<Item[]>;
+  public fittings: Item[];
 
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {
+  constructor(
+    @Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
+    private cdr: ChangeDetectorRef
+  ) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
 
@@ -79,27 +84,6 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.cdr.detectChanges();
         break;
       default:
-        case 'sysQueConnectResult':
-       
-          if (event.newValue === '') {
-            return;
-          }
-          const response:SysQueGaugeReturnCodes = JSON.parse(event.newValue);
-          if (response === SysQueGaugeReturnCodes.ResetAll) {
-            console.log('SysQueConnectResult: ', response);
-            const fittings=this.facade.getLocalStorage("existingFittingList");
-           let dockState= this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
-            this.facade.updateLocalStorage("isSysQueConnectOn", false);
-dockState.fittingList=fittings;
-            this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,dockState)
-          }
-          if (response === SysQueGaugeReturnCodes.Reset) {
-            console.log('SysQueConnectResultreset: ', response);
-           this.facade.updateLocalStorage("isSysQueConnectOn", false);
-          }
-          break;
-        
-     
     }
     return;
   }
@@ -110,7 +94,7 @@ dockState.fittingList=fittings;
     this.processStatus$.subscribe((response) => {
       this.processStatus = response.value;
       this.dockedState.onlyFittingProcess = response.value;
-      this.facade.updateLocalStorage("isSysQueConnectOn", false);
+      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
     });
   }
@@ -182,7 +166,7 @@ dockState.fittingList=fittings;
       GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
       GlobalConstants.CONDUIT_REPORT_DIALOG,
       GlobalConstants.CABLETRAY_REPORT_DIALOG,
-      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG
+      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
     ];
     const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
@@ -193,9 +177,8 @@ dockState.fittingList=fittings;
       this.toggleNestedMenu(item);
     }
 
-    if(item.itemName === 'Direct Take Off')
-    {
-      this.facade.updateLocalStorage("isSysQueConnectOn", true);
+    if (item.itemName === 'Direct Take Off') {
+      this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, true);
     }
     if (item.itemName === GlobalConstants.AddDataParameters) {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
@@ -204,10 +187,13 @@ dockState.fittingList=fittings;
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
       return;
     }
-    if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle' || item.itemName === 'Direct Take Off')
-    {
-        this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
-        return;
+    if (
+      item.itemName === 'Check for Exceeding Fill %' ||
+      item.itemName === 'Check for Exceeding Max Angle' ||
+      item.itemName === 'Direct Take Off'
+    ) {
+      this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
+      return;
     }
 
     this.isReportingDialog = item.itemName === 'Reporting';
@@ -223,13 +209,15 @@ dockState.fittingList=fittings;
   isItemDisabled(item: MenuItem) {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
+    if (['Convert System', 'Place Coupling', 'Apply Equipment Details', 'Direct Take Off'].includes(item.itemName)) {
       let shouldBeDisabled = true;
 
       if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
         shouldBeDisabled = false;
       }
-
+      if (item.itemName === 'Direct Take Off') {
+        shouldBeDisabled = !this.facade.getLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED);
+      }
       item.disabled = shouldBeDisabled;
       return shouldBeDisabled;
     }

@@ -128,4 +128,9 @@ export class DockableReceiveController {
   public ProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
     this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
   }
+  
+  public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
+  }
+
 }
