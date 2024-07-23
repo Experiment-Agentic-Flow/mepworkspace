@@ -1,0 +1,6 @@
+import { createAction, props } from '@ngrx/store';
+
+export const drawingVersionCreated = createAction(
+  '[Drawings API Events] Drawing Version Created',
+  props<{ activeVersionId: string; inactiveVersionId: string }>()
+);
