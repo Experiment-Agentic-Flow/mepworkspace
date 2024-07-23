@@ -11,6 +11,7 @@ import {
   ListManagementSearchAdapter,
   ListManagementSearchAdapterFactory,
 } from '@hcworkspace/shared/content/list-management/data-access';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
@@ -65,6 +66,10 @@ describe('ItemLibrarySearchConfigFactory', () => {
           },
           multi: true,
         },
+        {
+          provide: RegionService,
+          useFactory: () => MockService(RegionService),
+        },
       ],
     });
   });
@@ -107,15 +112,15 @@ describe('ItemLibrarySearchConfigFactory', () => {
       const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
       jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
       const columnFactory = TestBed.inject(ColumnFactory);
-      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
-        of([{ dataField: 'column-a', caption: '', allowSearch: true }])
-      );
+      jest
+        .spyOn(columnFactory, 'getColumns')
+        .mockReturnValue(of([{ dataField: 'column-a', caption: '', allowSearch: true }]));
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
-        ['Estimating:ItemLibrary',],
+        ['Estimating:ItemLibrary'],
         [],
         ['column-a']
       );
@@ -146,10 +151,50 @@ describe('ItemLibrarySearchConfigFactory', () => {
         of([{ dataField: 'column-a', caption: '' }])
       );
 
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));    
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
       expect(columnFactory.getNewColumns).toHaveBeenCalled();
+    });
+
+    [
+      { region: 'UK', expected: '£' },
+      { region: 'US', expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const regionService = TestBed.inject(RegionService);
+        let searchConfig: ContentSearchProviderConfig;
+        const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+        
+        jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
+        subject.getSearchConfig(testCase.region).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.currencySymbol).toEqual(
+          testCase.expected
+        );
+      });
+    });
+
+    [
+      { region: 'UK', expected: '£' },
+      { region: 'US', expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const regionService = TestBed.inject(RegionService);
+        let searchConfig: ContentSearchProviderConfig;
+        const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+        
+        jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
+        subject.getSearchConfig(testCase.region).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.currencySymbol).toEqual(
+          testCase.expected
+        );
+      });
     });
   });
 
