@@ -2,11 +2,11 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
-import { Observable, Subject } from 'rxjs';
+import { ConfigurationLocationApplyReturnCodes, ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
+import { Subject } from 'rxjs';
 import { skip, take, takeUntil } from 'rxjs/operators';
 import {
   CONFIGURATION_LOCATION_FACADE_TOKEN,
@@ -43,9 +43,11 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   private unsubscribe$ = new Subject<void>();
   private readonly closed$ = new Subject<void>();
+  private shouldShowMessageLinkedProject = false;
 
   constructor(
-    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade, private sysqueStateService: SysQueStateService
+    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade, 
+    private sysqueStateService: SysQueStateService
   ) {}
 
   public ngOnInit(): void {
@@ -129,6 +131,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   public onApplyClick() {
     const result = this.configurationLocationFacade.applyNewConfigurationLocation(this.folderName, this.linkProject);
     result.pipe(take(1)).subscribe((response) => {
+      if(response.item1 === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject){
+        this.shouldShowMessageLinkedProject = true;
+      }
       this.updateDockState(response.item2);
       this.closeWindow();
     });
@@ -142,6 +147,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   private closeWindow() {
+    if(this.shouldShowMessageLinkedProject){
+      this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
+    }
     this.configurationLocationFacade.closeWindow();
     this.close.emit();
   }

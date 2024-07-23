@@ -153,5 +153,18 @@
       </div>
     </dx-dialog>
   </div>
+
+  <div *ngIf="isTetherConfiguration" class="loading-overlay">
+    <dx-dialog>
+      <div class="dialog-content">
+        <p class="dialog-title">{{ popupDialogTitle }}</p>
+        <p class="dialog-body">{{ popupDialogBody }}</p>
+      </div>
+      <div class="button-grid">
+        <button class="button-yes-no" 
+          (click)="onOkClickTetherConfiguration()">OK</button>
+      </div>
+    </dx-dialog>
+  </div>
 </div>
 <div adPopupDirective></div>
