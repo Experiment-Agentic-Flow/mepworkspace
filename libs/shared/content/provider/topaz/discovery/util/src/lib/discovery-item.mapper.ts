@@ -210,6 +210,7 @@ const laborHoursFromLaborValue = (
 ): number => {
   let laborHours = defaultLaborHours;
 
+  //TODO HON-27777 Set zero the default laborHours even are not labor values 
   if (laborUnits && laborValues && Object.values(laborValues).length) {
     laborHours = laborValues[laborUnits] ?? 0;
   }
