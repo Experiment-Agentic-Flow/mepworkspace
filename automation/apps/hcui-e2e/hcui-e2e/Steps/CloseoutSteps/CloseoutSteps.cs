@@ -36,12 +36,5 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _navigationMenuPage.ClickLabourLink();
       _laborPage.ClickIndirectLabor();
     }
-    [Given(@"the estimator navigates to indirect labor page")]
-    public void GivenTheEstimatorNavigatesToIndirectLaborPage()
-    {
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickLabourLink();
-      _laborPage.ClickIndirectLabor();
-    }
   }
 }
