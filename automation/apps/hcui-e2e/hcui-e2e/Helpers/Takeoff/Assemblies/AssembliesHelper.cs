@@ -116,12 +116,10 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void EditAssemblyHowMany(string HowMany)
     {
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.THREE_SECONDS);
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentSearchPage.ReplaceDataInHowMany(HowMany);
-      _contentSearchPage.ClickMeasureTypeCell();
+      _spinner.WaitForWhiteBlueSpinnerToBeVisible(Times.THREE_SECONDS);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _contentSearchPage.ClickHowOftenCell();
     }
 
     public void OpenAssemblyInSlider(int index)
