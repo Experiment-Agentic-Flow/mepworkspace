@@ -24,7 +24,6 @@
       (scaleChanged)="onScaleChanged($event)"
       (calibrateClickedEvent)="startCalibration()"
       [isDebugToolsEnabled]="isDebugToolsPanelOpen"
-      [isRenameDrawingEnabled]="showRenameCurrentDrawingForm"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress$ | async"
       [mepSpinner]="(isMeasurementReportInProgress$ | async) || (isMigratingCompanyStylesInProgress$ | async)"
       mepSpinnerSize="large"
@@ -169,28 +168,7 @@
   (popups, dx side panels, snackbars, etc.).
 -->
 <ng-container>
-  <dx-popup
-    id="renameDrawingMenuDropdown"
-    height="auto"
-    width="auto"
-    #renameDrawingMenuDropdown
-    *ngIf="showRenameCurrentDrawingForm"
-    container="#{{ renameCurrentDrawingToolId }}"
-    [shading]="false"
-    [showCloseButton]="false"
-    [showTitle]="false"
-    [visible]="true"
-    [wrapperAttr]="{ id: 'renameDrawingMenuDropdown', class: 'graphical-takeoff-dialog rename-drawing-menu-dropdown' }"
-  >
-    <div *dxTemplate="let data of 'content'">
-      <div *ngIf="showRenameMenu" class="rename-drawing-menu-container">
-        <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
-      </div>
-      <div *ngIf="showManualRename" class="rename-drawing-container">
-        <mep-rename-drawing></mep-rename-drawing>
-      </div>
-    </div>
-  </dx-popup>
+  <mep-rename-drawing-popup [containerElement]="'#' + renameCurrentDrawingToolId"></mep-rename-drawing-popup>
 
   <div id="deleteTakeOffDialogContainer" *transloco="let d; read: 'sharedAnnotations.deleteTakeoff'">
     <dx-popup

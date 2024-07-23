@@ -20,6 +20,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
   {
     #region Common Annotation Data
 
+    private static CommonAnnotationData _customAnnotationDescription;
+    private static CommonAnnotationData _customPointStyle;
+    private static CommonAnnotationData _customPointText;
     private static CommonAnnotationData _customStyleData;
     private static CommonAnnotationData _defaultStyleData;
     private static CommonAnnotationData _expectedAnnotationType;
@@ -68,6 +71,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -89,6 +93,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       CanvasSetupHelper canvasSetupHelper,
       DebugToolsSidePanelHelper debugToolsSidePanelHelper,
       GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       HeaderPage headerPage,
@@ -109,12 +114,12 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _headerPage = headerPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _settingsStyleHelper = settingsStyleHelper;
       _manualCountHelper = manualCountHelper;
-
       _waitHelper = waitHelper;
 
       InitializeData();
@@ -136,6 +141,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _uncountUnlinkedManualPoint = data[4];
       _manualCountUndoPointGroup = data[5];
       _deleteContinuationPoint = toaster[8];
+      _customPointStyle = common[18];
+      _customPointText = common[19];
+      _customAnnotationDescription = common[20];
     }
 
     #endregion Constructor
@@ -500,5 +508,50 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     }
 
     #endregion Scenario: Draw a 5 point unlinked manual count annotation using polar mode
+
+    #region Scenario: Update unlinked manual count annotation style properties
+
+    [Then(@"the estimator updates the individual style properties")]
+    public void ThenTheEstimatorUpdatesTheIndividualStyleProperties()
+    {
+      PointCoords[] lastManualCountPoint = { new(250, 85) };
+
+      _graphicalTakeoffAnnotationSidePanelHelper.UpdatePointStyleAnnotationProperties();
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("Annotation Description");
+      _waitHelper.PowerNap("large");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
+      _waitHelper.PowerNap("large");
+      _manualCountHelper.ManualCountUpdatedPropertiesValidation(_customPointStyle, _customPointText, _customAnnotationDescription);
+    }
+
+    [When(@"the etimator applies a new style preset to the unlinked manual count annotation")]
+    public void WhenTheEtimatorAppliesANewStylePresetToTheUnlinkedManualCountAnnotation()
+    {
+      PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
+      PointCoords[] lastManualCountPoint = { new(250, 85) };
+
+      _expectedStyleData = _defaultStyleData;
+      _expectedLinkState = _unlinkedState;
+      _expectedAnnotationType = _typeManualCount;
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
+      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
+      _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
+    }
+
+    #endregion Scenario: Update unlinked manual count annotation style properties
   }
 }

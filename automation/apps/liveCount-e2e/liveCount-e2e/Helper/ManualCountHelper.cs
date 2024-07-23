@@ -98,6 +98,15 @@ namespace liveCount_e2e.Helper
       _assertHelper.ManualCountTotalCountAssertHelper(expectedTotalCount);
     }
 
+    public void ManualCountUpdatedPropertiesValidation(CommonAnnotationData expectedStyleData, CommonAnnotationData expectedPointTextData, CommonAnnotationData expectedAnnotationDescription)
+    {
+      _assertHelper.FillOutlineAssertHelper(expectedStyleData);
+      _assertHelper.PointPropertiesAssertHelper(expectedStyleData);
+      _assertHelper.PointTextAssertHelper(expectedPointTextData);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _assertHelper.AnnotationDescriptionAssertHelper(expectedAnnotationDescription);
+    }
+
     public void MergeManualCountAnnotation(int xCoord, int yCoord, PointCoords[] xyCoords)
     {
       _waitHelper.PowerNap("large");
