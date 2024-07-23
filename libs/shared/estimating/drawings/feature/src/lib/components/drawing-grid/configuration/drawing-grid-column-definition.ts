@@ -30,6 +30,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     { id: 0, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none') },
     { id: 1, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress') },
     { id: 2, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete') },
+    { id: 3, value: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion') },
   ];
   scalesData: Array<Scale> = [];
 

@@ -315,12 +315,17 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickColumnGrouping();
     }
 
-    public void VerifySummaryAfterSupplierPriced(string contentType, List<EstimateLineItemData> summaryGridDataList, ToastMessage toastMessage, EstimateLineItemData userNotification)
+    public void VerifySummaryAfterSupplierPriced(EstimateLineItemData summaryGridDataList, ToastMessage toastMessage, EstimateLineItemData userNotification, bool alternates = true, bool scrollRequired = false)
     {
       _summaryPage.VerifyGreenToastMessage(toastMessage.Message);
       _summaryPage.WaitForGreenToastMessageToBeInVisible();
       _summaryPage.IsNetPriceSupplierPriced(userNotification.Notification);
-      CommonStepsToVerifyTheItemDetailsInTheSummaryGrid(contentType, summaryGridDataList);
+      if (alternates)
+      {
+        _summaryPage.IsAlternativeIconVisible();
+      }
+      _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList, 0, scrollRequired);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }
