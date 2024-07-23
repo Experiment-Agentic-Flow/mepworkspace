@@ -22,6 +22,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
   editDrawingRotation,
@@ -35,6 +36,7 @@ import {
   nextDrawing,
   orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
+  realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
   restoreDrawing,
@@ -66,6 +68,8 @@ export class DrawingsFacade {
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
+
+  drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
 
@@ -215,6 +219,10 @@ export class DrawingsFacade {
     this.store.dispatch(selectNextSelectedDrawing());
   }
 
+  editDrawingMatrix(drawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(editDrawingMatrix({ drawingId, matrix }));
+  }
+
   editDrawingName(drawingId: string, newName: string, oldName: string) {
     this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
   }
@@ -289,6 +297,10 @@ export class DrawingsFacade {
     } else {
       this.store.dispatch(saveDrawingOverlay({ overlay }));
     }
+  }
+
+  realignDrawingOverlay(overlay: Partial<DrawingOverlay>) {
+    this.store.dispatch(realignDrawingOverlay({ overlay }));
   }
 
   replaceDrawingOverlay(overlay: DrawingOverlay) {

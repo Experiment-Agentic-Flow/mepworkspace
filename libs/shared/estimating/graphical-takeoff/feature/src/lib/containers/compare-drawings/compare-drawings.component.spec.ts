@@ -25,6 +25,7 @@ import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-lay
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('CompareDrawingsComponent', () => {
   let component: CompareDrawingsComponent;
@@ -37,6 +38,7 @@ describe('CompareDrawingsComponent', () => {
   let resetMatrixSpy;
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
@@ -81,6 +83,12 @@ describe('CompareDrawingsComponent', () => {
 
     dialogService = MockService(MepDialogService);
 
+    drawingsApi = <any>{
+      drawingsRealigned$: of(false),
+      realignDrawingOverlay() {},
+      updateDrawingMatrix() {},
+    }
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -109,6 +117,7 @@ describe('CompareDrawingsComponent', () => {
         { provide: StateService, useFactory: () => stateServiceMock },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
+        { provide: DrawingsApi, useFactory: () => drawingsApi },
       ],
     }).compileComponents();
   });
@@ -1699,6 +1708,132 @@ describe('CompareDrawingsComponent', () => {
         expect(test3).toEqual(true);
         expect(test4).toEqual(true);
       });
+    });
+  });
+
+  describe('onRealignDrawingOverlay', () => {
+    it('should realign the existing overlay and deactivate drawing compare mode', () => {
+      const stateService = TestBed.inject(StateService);
+
+      const existingOverlay1 = {
+        id: 'testId',
+        name: 'Test Overlay',
+        estimateId: 'EST_123',
+        initialDrawingId: '123456',
+        initialDrawingPath: 'PNG_Path_Original',
+        initialDrawingMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
+        initialDrawingColor: '#A10000',
+        initialDrawingTransparency: 0,
+        revisedDrawingId: '5779877',
+        revisedDrawingPath: 'PNG_Path_Revised',
+        revisedDrawingMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
+        revisedDrawingColor: '#012394',
+        revisedDrawingTransparency: 35,
+      };
+
+      const existingOverlay2 = {
+        id: null,
+        name: 'Test Overlay 2',
+        estimateId: 'EST_123',
+        initialDrawingId: '678910',
+        initialDrawingPath: 'PNG_Path_Original',
+        initialDrawingMatrix: { a: 1, b: 1, c: 1, d: 1, tx: 1, ty: 1 },
+        initialDrawingColor: '#A10000',
+        initialDrawingTransparency: 0,
+        revisedDrawingId: '1234567',
+        revisedDrawingPath: 'PNG_Path_Revised',
+        revisedDrawingMatrix: { a: 1, b: 1, c: 1, d: 1, tx: 1, ty: 1 },
+        revisedDrawingColor: '#012394',
+        revisedDrawingTransparency: 35,
+      };
+
+      stateService.drawingOverlays$ = of(<any>[existingOverlay1, existingOverlay2]);
+      drawingsApi.drawingsRealigned$ = of(true);
+
+      const drawingCompareConfig = <any>{
+        originalDrawing: {
+          id: '123456',
+          estimateId: 'EST_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          imagePath: 'Original_Test_Path',
+          pngPath: 'PNG_Path_Original',
+        },
+        revisedDrawing: {
+          id: '5779877',
+          estimateId: 'EST_123',
+          imagePath: 'Revised_Test_path',
+          pngPath: 'PNG_Path_Revised',
+        },
+      };
+
+      component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+      component.drawingCompareConfig = drawingCompareConfig;
+
+      const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
+      const updateDrawingMatrixSpy = spyOn(drawingsApi, 'updateDrawingMatrix');
+      const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      component.onRealignDrawingOverlay();
+
+      const realignedOverlayResult = {
+        id: 'testId',
+        initialDrawingMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        revisedDrawingMatrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 },
+      };
+
+      expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(realignedOverlayResult);
+      expect(updateDrawingMatrixSpy).toHaveBeenCalledWith(drawingCompareConfig.revisedDrawing.id, component.currentMatrix);
+      expect(deactivateDrawingCompareModeSpy).toHaveBeenCalledWith(null);
+    });
+
+    it('should NOT realign the existing overlay nor deactivate drawing compare mode if no existing overlay is found', () => {
+      const stateService = TestBed.inject(StateService);
+
+      const existingOverlay2 = {
+        id: null,
+        name: 'Test Overlay 2',
+        estimateId: 'EST_123',
+        initialDrawingId: '678910',
+        initialDrawingPath: 'PNG_Path_Original',
+        initialDrawingMatrix: { a: 1, b: 1, c: 1, d: 1, tx: 1, ty: 1 },
+        initialDrawingColor: '#A10000',
+        initialDrawingTransparency: 0,
+        revisedDrawingId: '1234567',
+        revisedDrawingPath: 'PNG_Path_Revised',
+        revisedDrawingMatrix: { a: 1, b: 1, c: 1, d: 1, tx: 1, ty: 1 },
+        revisedDrawingColor: '#012394',
+        revisedDrawingTransparency: 35,
+      };
+
+      stateService.drawingOverlays$ = of(<any>[existingOverlay2]);
+      drawingsApi.drawingsRealigned$ = of(false);
+
+      const drawingCompareConfig = <any>{
+        originalDrawing: {
+          id: '123456',
+          estimateId: 'EST_123',
+          transformMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+          imagePath: 'Original_Test_Path',
+          pngPath: 'PNG_Path_Original',
+        },
+        revisedDrawing: {
+          id: '5779877',
+          estimateId: 'EST_123',
+          imagePath: 'Revised_Test_path',
+          pngPath: 'PNG_Path_Revised',
+        },
+      };
+
+      component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+      component.drawingCompareConfig = drawingCompareConfig;
+
+      const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
+      const updateDrawingMatrixSpy = spyOn(drawingsApi, 'updateDrawingMatrix');
+      const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      component.onRealignDrawingOverlay();
+
+      expect(realignDrawingOverlaySpy).not.toHaveBeenCalled();
+      expect(updateDrawingMatrixSpy).not.toHaveBeenCalled();
+      expect(deactivateDrawingCompareModeSpy).not.toHaveBeenCalled();
     });
   });
 
