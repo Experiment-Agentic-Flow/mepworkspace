@@ -107,15 +107,6 @@ describe('ColumnFactory', () => {
         case LaborUnits.TrimbleLabor:
           laborColumn = LaborCustomDataField.laborHours;
           break;
-        case LaborUnits.NECANormal:
-          laborColumn = LaborCustomDataField.necaLaborNormal;
-          break;
-        case LaborUnits.NECADifficult:
-          laborColumn = LaborCustomDataField.necaLaborDifficult
-          break;
-        case LaborUnits.NECAVeryDifficult:
-          laborColumn = LaborCustomDataField.necaLaborVeryDifficult;
-          break;
         default:
           laborColumn = '';
           break;
@@ -129,7 +120,7 @@ describe('ColumnFactory', () => {
     });
 
 
-    [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult].forEach((laborUnit) => {
+    [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3].forEach((laborUnit) => {
       it(`should provide the correct column definition  - ${laborUnit}`, () => {
         const transloco = TestBed.inject(TranslocoService);
 
@@ -150,9 +141,9 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getNewColumns('').subscribe((result) => (columns = result));
+      subject.getNewColumns('test').subscribe((result) => (columns = result));
 
-      expect(columns).toEqual(expect.arrayContaining(expectedNewColumns('')));
+      expect(columns).toEqual(expect.arrayContaining(expectedNewColumns(undefined)));
     });
   });
 

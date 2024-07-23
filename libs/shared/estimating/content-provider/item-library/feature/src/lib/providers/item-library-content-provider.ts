@@ -21,7 +21,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
   getContentDetails(itemId: string): Observable<ContentItem> {
     return this.contentListManagementService.getItem(itemId).pipe(
       map((itemLibraryItem) => {
-
         const item = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.itemProps.size,

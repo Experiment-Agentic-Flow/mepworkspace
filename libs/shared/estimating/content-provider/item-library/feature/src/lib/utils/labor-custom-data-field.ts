@@ -4,5 +4,5 @@ export enum LaborCustomDataField {
     labor3Hours ="itemProps.labor3Hours",
     necaLaborNormal ="itemProps.necaLaborNormal",
     necaLaborDifficult ="itemProps.necaLaborDifficult" , 
-    necaLaborVeryDifficult ="itemProps.necaLaborVeryDifficulty" 
+    necaLaborVeryDifficult ="itemProps.necaLaborVeryDifficult" 
 }
