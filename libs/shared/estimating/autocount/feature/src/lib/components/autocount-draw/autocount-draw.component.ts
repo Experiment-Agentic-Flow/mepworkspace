@@ -36,6 +36,7 @@ export class AutocountDrawComponent implements OnDestroy {
   allResultsSelected = false;
   isAnyMatchSelected = false;
   private readonly unsubscribe$ = new Subject<void>();
+  private primarySearchName: string;
 
   constructor(
     private autocountFacade: AutocountFacade,
@@ -65,6 +66,7 @@ export class AutocountDrawComponent implements OnDestroy {
       .subscribe((activeDrawingSearchResult) => {
         this.searchId = activeDrawingSearchResult.searchId;
         this.subSearchId = subSearchId;
+        this.primarySearchName = activeDrawingSearchResult.name;
 
         if (subSearchId) {
           this.searchResult = activeDrawingSearchResult.subSearches.find(
@@ -139,6 +141,7 @@ export class AutocountDrawComponent implements OnDestroy {
             layerId: this.selectedAutoCountLayerId,
             sourceName: this.searchResult.name,
             addingMissedSymbols: false,
+            annotationDescription: this.primarySearchName,
           };
           this.autocountFacade.drawResults(resultsToDraw);
 

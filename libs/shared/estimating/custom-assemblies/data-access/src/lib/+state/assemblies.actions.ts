@@ -12,164 +12,164 @@ import {
 import { createAction, props } from '@ngrx/store';
 
 export const setSelectedCategories = createAction(
-  '[Assemblies_new] Select Categories',
+  '[Assemblies] Select Categories',
   props<{ categories: ListCategories }>()
 );
 
 export const loadLists = createAction(
-  '[Assemblies_new] Load Lists',
+  '[Assemblies] Load Lists',
   props<{ categories: ListCategories, parentListId: string }>()
 );
 
 export const loadListsSuccess = createAction(
-  '[Assemblies_new] Load Lists Success',
+  '[Assemblies] Load Lists Success',
   props<{ lists: ContentList[] }>()
 );
-export const loadListsFailure = createAction('[Assemblies_new] Load Lists Failure', props<{ error: any }>());
+export const loadListsFailure = createAction('[Assemblies] Load Lists Failure', props<{ error: any }>());
 
 // Will check for duplicates and then call createList
 export const tryCreateList = createAction(
-  '[Assemblies_new] Try Create List',
+  '[Assemblies] Try Create List',
   props<{ categories: ListCategories, contentList : ContentList }>()
 );
 
 export const createList = createAction(
-  '[Assemblies_new] Create List',
+  '[Assemblies] Create List',
   props<{ categories: ListCategories, contentList : ContentList }>()
 );
 export const createListSuccess = createAction(
-  '[Assemblies_new] Create List Success',
+  '[Assemblies] Create List Success',
   props<{ categories: ListCategories, newList: ContentList }>()
 );
-export const createListFailure = createAction('[Assemblies_new] Create List Failure', props<{ error: any }>());
+export const createListFailure = createAction('[Assemblies] Create List Failure', props<{ error: any }>());
 
 export const deleteAssemblyItem = createAction(
-  '[Assemblies_new] Delete Assembly Item',
+  '[Assemblies] Delete Assembly Item',
   props<{ id: string }>()
 );
 
 export const loadAssemblyItems = createAction(
-  '[Assemblies_new] Load Assembly Items',
+  '[Assemblies] Load Assembly Items',
   props<{ selectedAssemblyId: string }>()
 );
 export const loadAssemblyItemsSuccess = createAction(
-  '[Assemblies_new] Load Assembly Items Success',
+  '[Assemblies] Load Assembly Items Success',
   props<{ assemblyId: string, items: AssemblyItemUi[] }>()
 );
 
 export const loadAssemblyItemsFailure = createAction(
-  '[Assemblies_new] Load Assembly Items Failure',
+  '[Assemblies] Load Assembly Items Failure',
   props<{ error: any }>()
 );
 
-export const deleteList = createAction('[Assemblies_new] Delete List', props<{ listId: string }>());
-export const deleteListSuccess = createAction('[Assemblies_new] Delete List Success', props<{ listId: string }>());
-export const deleteListFailure = createAction('[Assemblies_new] Delete List Failure', props<{ error: any }>());
+export const deleteList = createAction('[Assemblies] Delete List', props<{ listId: string }>());
+export const deleteListSuccess = createAction('[Assemblies] Delete List Success', props<{ listId: string }>());
+export const deleteListFailure = createAction('[Assemblies] Delete List Failure', props<{ error: any }>());
 
 export const selectList = createAction(
-  '[Assemblies_new] Select List',
+  '[Assemblies] Select List',
   props<{ selectedList: ContentList; }>()
 );
 
-export const resetError = createAction('[Assemblies_new] Reset error');
+export const resetError = createAction('[Assemblies] Reset error');
 
-export const selectAssembly = createAction('[Assemblies_new] Select Assembly', props<{ assembly: Assembly }>());
+export const selectAssembly = createAction('[Assemblies] Select Assembly', props<{ assembly: Assembly }>());
 
-export const createAssembly = createAction('[Assemblies_new] Create Assembly');
-export const createAssemblySuccess = createAction('[Assemblies_new] Create Assembly Success');
-export const createAssemblyFailure = createAction('[Assemblies_new] Create Assembly Failure', props<{ error: any }>());
+export const createAssembly = createAction('[Assemblies] Create Assembly');
+export const createAssemblySuccess = createAction('[Assemblies] Create Assembly Success');
+export const createAssemblyFailure = createAction('[Assemblies] Create Assembly Failure', props<{ error: any }>());
 
-export const saveAssembly = createAction('[Assemblies_new] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
-export const saveNewAssembly = createAction('[Assemblies_new] Save New Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
-export const saveAssemblySuccess = createAction('[Assemblies_new] Save Assembly Success', props<{ assembly: Assembly, itemsResponse: ItemsResponse }>());
-export const saveAssemblyFailure = createAction('[Assemblies_new] Save Assembly Failure', props<{ error: any }>());
-export const saveAssemblyEditAssembly = createAction('[Assemblies_new] Save Assembly Edit Assembly', props<{ replaceAssemblyRequest: ReplaceAssemblyRequest }>());
-export const saveAssemblyEditAssemblySucces = createAction('[Assemblies_new] Save Assembly Edit Assembly Success', props<{ assembly: Assembly }>());
-export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies_new] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
-export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies_new] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
+export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
+export const saveNewAssembly = createAction('[Assemblies] Save New Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
+export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success', props<{ assembly: Assembly, itemsResponse: ItemsResponse }>());
+export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Failure', props<{ error: any }>());
+export const saveAssemblyEditAssembly = createAction('[Assemblies] Save Assembly Edit Assembly', props<{ replaceAssemblyRequest: ReplaceAssemblyRequest }>());
+export const saveAssemblyEditAssemblySucces = createAction('[Assemblies] Save Assembly Edit Assembly Success', props<{ assembly: Assembly }>());
+export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
+export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 
-export const addAssemblyItem = createAction('[Assemblies_new] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
+export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', props<{ assemblyItem: AssemblyItemUi }>());
 
-export const addAssemblyItems = createAction('[Assemblies_new] Add Assembly Items', props<{ assemblyItems: AssemblyItemUi[] }>());
+export const addAssemblyItems = createAction('[Assemblies] Add Assembly Items', props<{ assemblyItems: AssemblyItemUi[] }>());
 
 export const updateAssemblyItem = createAction(
-  '[Assemblies_new] Update Assembly Item',
+  '[Assemblies] Update Assembly Item',
   props<{ id: string; quantity: number }>()
 );
 
-//TODO - Rename after assemblyItemsEnhancements feature flag is enabled
+//TODO HON-27391 - Rename after assemblyItemsEnhancements feature flag is enabled
 export const updateAssemblyItemNew = createAction(
-  '[Assemblies_new] Update Assembly Item New',
+  '[Assemblies] Update Assembly Item New',
   props<{ assemblyItemUpdate: AssemblyItemUpdate }>()
 );
 
-export const searchForItems = createAction('[Assemblies_new] Search Items', props<{ assemblyItems: AssemblyItemUi[] }>());
-export const searchForItemsSuccess = createAction('[Assemblies_new] Search Items Success');
+export const searchForItems = createAction('[Assemblies] Search Items', props<{ assemblyItems: AssemblyItemUi[] }>());
+export const searchForItemsSuccess = createAction('[Assemblies] Search Items Success');
 export const searchForItemsFailure = createAction(
-  '[Assemblies_new] Search Items Failure',
+  '[Assemblies] Search Items Failure',
   props<{ error: any }>()
 );
 
 export const moveAssembly = createAction(
-  '[Assemblies_new] Move Assembly',
+  '[Assemblies] Move Assembly',
   props<{ assemblyId: string; moveRequest: ReplaceAssemblyRequest }>()
 );
 
-export const moveAssemblySuccess = createAction('[Assemblies_new] Move Assembly Success', props<{ assemblyId: string }>());
-export const moveAssemblyFailure = createAction('[Assemblies_new] Move Assembly Failure');
+export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success', props<{ assemblyId: string }>());
+export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
 
 export const renameList = createAction(
-  '[Assemblies_new] Rename List',
+  '[Assemblies] Rename List',
   props<{ selectedList: ContentList; newListDescription: string }>()
 );
 export const renameListSuccess = createAction(
-  '[Assemblies_new] Rename List Success',
+  '[Assemblies] Rename List Success',
   props<{ editedListId: string, newListDescription: string }>()
 );
-export const renameListFailure = createAction('[Assemblies_new] Rename List Failure', props<{ error: any }>());
+export const renameListFailure = createAction('[Assemblies] Rename List Failure', props<{ error: any }>());
 
 export const moveList = createAction(
-  '[Assemblies_new] Move List',
+  '[Assemblies] Move List',
   props<{ categories: ListCategories, listId: string; destinationListId: string }>()
 );
 export const moveListSuccess = createAction(
-  '[Assemblies_new] Move List Success',
+  '[Assemblies] Move List Success',
   props<{ categories: ListCategories, listId: string, newParentId: string }>()
 );
-export const moveListFailure = createAction('[Assemblies_new] Move List Failure');
+export const moveListFailure = createAction('[Assemblies] Move List Failure');
 
 export const addExpandedListKey = createAction(
-  '[Assemblies_new] Add Expanded List Key',
+  '[Assemblies] Add Expanded List Key',
   props<{ categories: ListCategories, listKey: string }>()
 );
 
 export const removeExpandedListKey = createAction(
-  '[Assemblies_new] Remove Expanded List Key',
+  '[Assemblies] Remove Expanded List Key',
   props<{ listKey: string }>()
 );
 
-export const loadAssemblies = createAction('[Assemblies_new] Load Assemblies', props<{ listId: string }>());
+export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ listId: string }>());
 export const loadAssembliesSuccess = createAction(
-  '[Assemblies_new] Load Assemblies Success',
+  '[Assemblies] Load Assemblies Success',
   props<{ assemblies: Assembly[] }>()
 );
-export const loadAssembliesFailure = createAction('[Assemblies_new] Load Assemblies Failure', props<{ error: any }>());
+export const loadAssembliesFailure = createAction('[Assemblies] Load Assemblies Failure', props<{ error: any }>());
 
-export const deleteAssembly = createAction('[Assemblies_new] Delete Assembly', props<{ assemblyId: string }>());
+export const deleteAssembly = createAction('[Assemblies] Delete Assembly', props<{ assemblyId: string }>());
 export const deleteAssemblySuccess = createAction(
-  '[Assemblies_new] Delete Assembly Success',
+  '[Assemblies] Delete Assembly Success',
   props<{ assemblyId: string }>()
 );
-export const deleteAssemblyFailure = createAction('[Assemblies_new] Delete Assembly Failure');
+export const deleteAssemblyFailure = createAction('[Assemblies] Delete Assembly Failure');
 
-export const duplicateAssembly = createAction('[Assemblies_new] Duplicate Assembly', props<{ createAssemblyRequest: CreateAssemblyRequest }>());
+export const duplicateAssembly = createAction('[Assemblies] Duplicate Assembly', props<{ createAssemblyRequest: CreateAssemblyRequest }>());
 export const duplicateAssemblySuccess = createAction(
-  '[Assemblies_new] Duplicate Assembly Success',
+  '[Assemblies] Duplicate Assembly Success',
   props<{ assembly: Assembly }>()
 );
-export const duplicateAssemblyFailure = createAction('[Assemblies_new] Duplicate Assembly Failure');
+export const duplicateAssemblyFailure = createAction('[Assemblies] Duplicate Assembly Failure');
 
 export const saveSplitterConfiguration = createAction(
-  '[Assemblies_new] Save Splitter Configuration',
+  '[Assemblies] Save Splitter Configuration',
   props<{ config: SplitterConfig }>()
 );

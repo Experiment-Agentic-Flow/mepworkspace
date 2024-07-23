@@ -75,7 +75,8 @@
     "linkedDrawingsHeader": "Gelinkte tekeningen",
     "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
     "link": "Linken",
-    "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie"
+    "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie",
+    "unlinkButtonTooltip": "Link verwijderen"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",
@@ -131,7 +132,8 @@
     "drawingStatus": {
       "none": "Geen",
       "inProgress": "In uitvoering",
-      "complete": "Gereed"
+      "complete": "Gereed",
+      "newVersion": "Nieuwe versie"
     },
     "editDrawingStatusError": "Kan de tekeningstatus niet bijwerken naar",
     "selectContextMenu": {

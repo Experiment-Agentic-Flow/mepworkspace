@@ -40,6 +40,7 @@ namespace hcui_e2e.Steps.SummarySteps
     private EstimateLineItemData EditDiscountMultiplier = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[22];
     private EstimateLineItemData EditLabor = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[23];
     private ToastMessage greenToastMessage_quoteRequestSent = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[2];
+    private List<ToastMessage> toastMessages = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
     private List<EstimateLineItemData> customItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"));
     private List<EstimateLineItemData> tradeserviceItemDataList = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private EstimateLineItemData _lengthBasedTradeService = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[9];
@@ -125,7 +126,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the Quote details are displayed in the Summary grid")]
     public void ThenTheQuoteDetailsAreDisplayedInTheSummaryGrid()
     {
-      _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_quoteRequestSent.Message);
+      _auditTrailPage.VerifyGreenToastMessage(toastMessages[2].Message);
       var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[30], summaryDataList[31], summaryDataList[32] };
       _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
     }
@@ -236,6 +237,27 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage.SubmitSendQuote();
     }
 
+    [When(@"the estimator choose to get the item priced by a supplier")]
+    public void WhenTheEstimatorChooseToGetTheItemPricedByASupplier()
+    {
+      WhenTheEstimatorNavigatesToSummary();
+      _summaryPage.ClickRowCheckBox();
+      _summaryPage.ClickGetSupplierPricesButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+    }
+
+    [Then(@"the summary grid will be updated with the values provided by the supplier pricing")]
+    public void ThenTheSummaryGridWillBeUpdatedWithTheValuesProvidedByTheSupplierPricing()
+    {
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[56], toastMessages[13], summaryDataList[56], false, true);
+    }
+
+    [Then(@"the summary grid will be updated with the alternate item and prices")]
+    public void ThenTheSummaryGridWillBeUpdatedWithTheAlternateItemAndPrices()
+    {
+      _summaryHelper.VerifySummaryAfterSupplierPriced(summaryDataList[57], toastMessages[13], summaryDataList[57], true, true);
+    }
+
     [Given(@"the estimator apply the notification of empty price item")]
     [When(@"the estimator apply the notification of empty price item")]
     public void WhenTheEstimatorApplyTheNotificationOfEmptyPriceItem()
@@ -246,7 +268,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Given(@"the estimator navigate to summary page after takeoff a count based Trade Service item in Fullscreen Takeoff")]
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffACountBasedTradeServiceItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(tradeserviceItemDataList[1].Source, tradeserviceItemDataList[1].CatalogNumber);
       _navigationMenuPage.ClickSummaryLink();
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
@@ -255,7 +277,7 @@ namespace hcui_e2e.Steps.SummarySteps
     [Given(@"the estimator navigate to summary page after takeoff multiple Trade Service item in Fullscreen Takeoff")]
     public void GivenTheEstimatorNavigatetoSummaryPageAfterTakeoffAMultipleTradeServiceItemInFullscreenTakeoff()
     {
-      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen();
+      _commonHelper.CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(tradeserviceItemDataList[1].Source, tradeserviceItemDataList[1].CatalogNumber);
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
       _navigationMenuPage.ClickSummaryLink();

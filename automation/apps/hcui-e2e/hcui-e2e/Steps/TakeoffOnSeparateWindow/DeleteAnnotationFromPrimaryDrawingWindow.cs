@@ -1,4 +1,3 @@
-using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
@@ -19,23 +18,20 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private AuditTrailPage _auditTrailPage;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
-    private CommonHelper _commonHelper;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
-    //private int[] xyCoords = { 200, 200, 400, 400 };
     private int[] xyCoords = { -725, -205, -525, -5 };
+    private int[] xyCoordsToSeletAnnotation = { 406, 340 };
 
     public DeleteAnnotationFromPrimaryDrawingWindow
     (AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
-    CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
-    ProjectHelper projectHelper)
+    GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
     {
       _auditTrailPage = auditTrailPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
-      _commonHelper = commonHelper;
       _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _projectHelper = projectHelper;
     }
@@ -54,7 +50,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeOffHelper.DeleteAnnotationFromContextMenu(xyCoords[0], xyCoords[1], "delete");
+      _graphicalTakeOffHelper.DeleteAnnotationFromContextMenu(xyCoordsToSeletAnnotation[0], xyCoordsToSeletAnnotation[1], "delete");
     }
 
     [When(@"the estimator cancels delete the annotation")]
@@ -62,7 +58,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeOffHelper.CancelDeleteAnnotation(xyCoords[0], xyCoords[1], "delete");
+      _graphicalTakeOffHelper.CancelDeleteAnnotation(xyCoordsToSeletAnnotation[0], xyCoordsToSeletAnnotation[1], "delete");
     }
 
     [Then(@"the annotation is deleted from the Primary Window")]
@@ -70,7 +66,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _auditTrailPage.WaitForNoDataTextToBeVisible();
-      Assert.Equal(_cancelContent.NoData, _auditTrailPage.ReturnTextForNoData());
+      Assert.Contains(_cancelContent.NoData, _auditTrailPage.ReturnTextForNoData());
       _graphicalTakeOffHelper.CombineWindows();
       _projectHelper.DeleteAllProjects();
     }

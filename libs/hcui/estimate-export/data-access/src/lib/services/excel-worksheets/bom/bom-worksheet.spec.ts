@@ -131,15 +131,15 @@ describe('BomWorksheet', () => {
 
       expect(worksheet.getCell('A2').value).toEqual('Description row 1');
       expect(worksheet.getCell('B2').value).toEqual('size row 1');
-      expect(worksheet.getCell('C2').value).toEqual('1.00');
-      expect(worksheet.getCell('D2').value).toEqual('105.56');
-      expect(worksheet.getCell('E2').value).toEqual('1.236');
+      expect(worksheet.getCell('C2').value).toEqual(1);
+      expect(worksheet.getCell('D2').value).toEqual(105.56);
+      expect(worksheet.getCell('E2').value).toEqual(1.23574);
 
       expect(worksheet.getCell('A3').value).toEqual('Description row 2');
       expect(worksheet.getCell('B3').value).toEqual('size row 2');
-      expect(worksheet.getCell('C3').value).toEqual('2.00');
-      expect(worksheet.getCell('D3').value).toEqual('2,898.45');
-      expect(worksheet.getCell('E3').value).toEqual('2.482');
+      expect(worksheet.getCell('C3').value).toEqual(2);
+      expect(worksheet.getCell('D3').value).toEqual(2898.45);
+      expect(worksheet.getCell('E3').value).toEqual(2.482128);
      });
   });
 });

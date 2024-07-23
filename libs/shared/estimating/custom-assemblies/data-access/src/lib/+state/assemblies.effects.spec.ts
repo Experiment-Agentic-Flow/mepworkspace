@@ -566,7 +566,7 @@ describe('AssembliesEffects', () => {
         calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count
       } as AssemblyItemUi;
-    
+
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
 
@@ -620,13 +620,13 @@ describe('AssembliesEffects', () => {
 
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of([]));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of( [contentListItem]));
 
       actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [assemblyItemToAdd] }) });
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems:[ assemblyItem ]}) })
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItem] }) })
       );
     });
 
@@ -816,7 +816,7 @@ describe('AssembliesEffects', () => {
       } as ContentListItem;
 
       customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of( [contentListItem]));
 
       actions$ = hot('-a-|', {
         a: AssembliesActions.searchForItems({
@@ -916,6 +916,61 @@ describe('AssembliesEffects', () => {
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toBeObservable(
         hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItemTopaz, assemblyItemContent] }) })
+      );
+    });
+
+    it('should dispatch addTopazItem on success of Search For Items, no content item - assemblyItemsEnhancements is true', () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+      const topazItems = [
+        {
+          componentId: '1',
+          product: {
+            name: 'Stud (Wedge) Anchor - Plated Steel',
+            manufacturerName: 'Powers Fasteners',
+            class: 'Anchors',
+            line: 'Plated Steel Anchors',
+            type: 'Wedge Anchor',
+          },
+          componentName: '3/8-16 x 2-1/4"',
+          attributes: { measureType: MeasureType.Length, material: 'Steel' },
+          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
+          componentGroup: 'Hardware',
+          contributors: [
+            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
+            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
+            { provider: 'materia' },
+          ],
+        },
+      ] as DiscoveryItemResponse[];
+
+      const assemblyItemTopaz = {
+        id: '1',
+        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
+        size: '3/8-16 x 2-1/4"',
+        price: 20.2,
+        labor: 30,
+        priceUnit: 2,
+        sourceId: '1',
+        laborUnit: 3,
+        calculationBase: CalculationBaseType.Length,
+        measureType: MeasureType.Length,
+        source: ItemSourceType.Topaz,
+      } as AssemblyItemUi;
+
+      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
+      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([]));
+
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.searchForItems({
+          assemblyItems: [
+            { id: '1', calculationBase: CalculationBaseType.Length, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi
+          ]
+        })
+      });
+
+      const effect = TestBed.inject(AssembliesEffects);
+      expect(effect.searchForItems$).toBeObservable(
+        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItemTopaz] }) })
       );
     });
   });

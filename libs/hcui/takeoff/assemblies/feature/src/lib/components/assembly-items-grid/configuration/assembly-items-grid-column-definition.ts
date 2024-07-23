@@ -6,10 +6,22 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
+export enum CalculationBaseTypeCombination {
+  CountAndLength,
+  CountAndAbsolute,
+  LengthAndAbsolute,
+  All,
+};
+
+type AllowedBaseValuesDelegate = (options: { data?: any; key?: any }) => CalculationBaseTypeCombination;
+
+
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
+  private allowedBaseValuesCallback: AllowedBaseValuesDelegate = null;
+
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   private countCalculationBaseEntry = {
@@ -25,26 +37,17 @@ export class AssemblyItemsGridDefinition {
     baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
   };
 
-  private allowedCalculationBaseValues = 
+  private defaultCalculationBaseValues = 
     [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private countAndAbsoluteCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private lengthAndAbsoluteCalculationBaseValues = 
+    [this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private countAndLengthCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
 
-  setAllowedBaseValuesToDefault() {
-    this.allowedCalculationBaseValues.length = 0;
-    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
-  }
-
-  setAllowedBaseValuesToCountAndAbsolute() {
-    this.allowedCalculationBaseValues.length = 0;
-    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
-  }
-
-  setAllowedBaseValuesToLengthAndAbsolute() {
-    this.allowedCalculationBaseValues.length = 0;
-    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
+    this.allowedBaseValuesCallback = callback;
   }
     
   itemDescription = createColumnOptions({
@@ -103,9 +106,9 @@ export class AssemblyItemsGridDefinition {
     calculateDisplayValue: this.baseNewCalculateDisplayValue.bind(this),
     width: '12%',
     lookup: {
-      dataSource: () => {
+      dataSource: (options: { data?: any; key?: any }) => {
         return {
-          store: this.getBaseNewValues(),
+          store: this.getBaseNewValues(options),
         };
       },
       valueExpr: 'baseKey',
@@ -189,7 +192,7 @@ export class AssemblyItemsGridDefinition {
       : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
   }
 
-  baseNewCalculateDisplayValue(lineItem) {
+  baseNewCalculateDisplayValue(lineItem) { // to be renamed when CT_AssemblyItemsEnhancements is removed
     const calculationBase = lineItem.calculationBase;
     if (calculationBase === CalculationBaseType.Count) {
       return this.countCalculationBaseEntry.baseTranslation;
@@ -213,8 +216,20 @@ export class AssemblyItemsGridDefinition {
     ];
   };
 
-  getBaseNewValues = () => {
-    return this.allowedCalculationBaseValues;
+  getBaseNewValues = (options: { data?: any; key?: any }) => { // to be renamed when CT_AssemblyItemsEnhancements is removed
+    if (this.allowedBaseValuesCallback) {
+      const allowedValues = this.allowedBaseValuesCallback(options);
+      switch (allowedValues) {
+        case CalculationBaseTypeCombination.CountAndLength:
+          return this.countAndLengthCalculationBaseValues;
+        case CalculationBaseTypeCombination.CountAndAbsolute:
+          return this.countAndAbsoluteCalculationBaseValues;
+        case CalculationBaseTypeCombination.LengthAndAbsolute:
+          return this.lengthAndAbsoluteCalculationBaseValues;
+      }
+    }
+
+    return this.defaultCalculationBaseValues;
   };
 }
 

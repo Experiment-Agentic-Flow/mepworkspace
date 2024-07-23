@@ -1,44 +1,31 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
-
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingPopupComponent } from './add-fitting-popup.component';
-import { initialState } from '../../+state/tool-belt.reducer';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
-import { AddFittingPopupFacade } from '../../+state/add-fitting-popup/add-fitting-popup-facade';
-import { ADD_FITTING_POPUP_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
+import { ADD_FITTING_POPUP_FACADE_TOKEN, IAddFittingPopupFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingPopupComponent;
   let fixture: ComponentFixture<AddFittingPopupComponent>;
-  let facade = <AddFittingPopupFacade>{};
-  facade.selectManageMode = jest.fn().mockReturnValue(of(false));
-  facade.InitializeSystemInfo = jest.fn();
-  facade.setManageModeAction = jest.fn();
-  facade.sendClosePopupAction = jest.fn();
+  let facadeMock: Partial<IAddFittingPopupFacade>;
 
   beforeEach(async () => {
+    facadeMock = {
+      InitializeSystemInfo: jest.fn(),
+      selectManageMode: jest.fn().mockReturnValue(of(false)),
+      setManageModeAction: jest.fn(),
+      sendClosePopupAction: jest.fn(),
+      sendClosePopupActionForManageMode: jest.fn(),
+    };
+
     await TestBed.configureTestingModule({
       declarations: [AddFittingPopupComponent],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        provideMockStore({
-          initialState,
-        }),
-        { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facade },
+        { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facadeMock },
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(AddFittingPopupComponent);
     component = fixture.componentInstance;
-    component.isManageMode = false;
-    component.isManageMode$ = of(false);
-    component.isManageModeSubscription = of(false).subscribe();
     fixture.detectChanges();
   });
 
@@ -46,35 +33,40 @@ describe('AddFittingPopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should dispatch InitializeSystemDefon init', () => {
-    const spy = jest.spyOn(component.facade, 'InitializeSystemInfo');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+  it('should initialize with default values and call InitializeSystemInfo on init', () => {
+    expect(component.componentTitle).toEqual('Add Fittings');
+    expect(facadeMock.InitializeSystemInfo).toHaveBeenCalled();
+    expect(facadeMock.selectManageMode).toHaveBeenCalled();
   });
 
-  it('should set isManageMode to true when ngOnInit is called', () => {
-    const spy = jest.spyOn(component.facade, 'selectManageMode');
-    component.ngOnInit();
-    expect(spy).toHaveBeenCalled();
+  it('should set isManageMode based on facade selectManageMode observable', (done) => {
+    component.isManageMode$.subscribe((isManageMode) => {
+      expect(isManageMode).toBe(false);
+      expect(component.isManageMode).toBe(isManageMode);
+      done();
+    });
   });
 
-  it('should dispatch setManageModeAction', () => {
-    const spy = jest.spyOn(component.facade, 'setManageModeAction');
+  it('should call setManageModeAction with false when onDoneClick is called in manage mode', () => {
     component.isManageMode = true;
     component.onDoneClick();
-    expect(spy).toHaveBeenCalled();
+    expect(facadeMock.setManageModeAction).toHaveBeenCalledWith(false);
   });
 
-  it('should dispatch sendClosePopupAction', () => {
-    const spy = jest.spyOn(component.facade, 'sendClosePopupAction');
+  it('should call sendClosePopupAction when onDoneClick is called not in manage mode', () => {
     component.isManageMode = false;
     component.onDoneClick();
-    expect(spy).toHaveBeenCalled();
+    expect(facadeMock.sendClosePopupAction).toHaveBeenCalled();
   });
 
-  it('should unsubscribe from isManageMode$ when component is destroyed', () => {
-    const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
+  it('should call sendClosePopupActionForManageMode with false when onManageModeDoneClick is called', () => {
+    component.onManageModeDoneClick();
+    expect(facadeMock.sendClosePopupActionForManageMode).toHaveBeenCalledWith(false);
+  });
+
+  it('should unsubscribe from isManageModeSubscription on destroy', () => {
+    const unsubscribeSpy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
     component.ngOnDestroy();
-    expect(spy).toHaveBeenCalled();
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 });

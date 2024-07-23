@@ -10,7 +10,7 @@ import { Observable, Subscription } from 'rxjs';
 import {
   APPLY_ID_FACADE_TOKEN,
   IApplyIdFacade,
-} from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+} from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
 
@@ -22,84 +22,103 @@ import { GlobalConstants } from '../../../constants/global-constants';
 export class ApplyIdComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
   public data: ApplyIdInfo = {
-    textId : '',
-    buttonName : ''
-  }
+    textId: '',
+    buttonName: '',
+  };
   public componentTitle = '';
-  id: string = '';
-  isApplyButtonDisabled: boolean = true;
-  invalidSelection: boolean = false;
-  validSelection$: Observable<any>;
-  validSelectionSubscription: Subscription;
-  alertType: string;
-  warningMessage: string;
-  alertHeight = 334;
-  nonAlertHeight = 242;
-  alertWidth = 416;
-  nonAlertWidth = 350;
+  public id = '';
+  public isApplyButtonDisabled = true;
+  public invalidSelection = false;
+  public alertType: string;
+  public warningMessage: string;
 
-  constructor(@Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade, private route: ActivatedRoute) {}
+  private alertHeight = 308;
+  private nonAlertHeight = 228;
+  private alertWidth = 386;
+  private nonAlertWidth = 320;
 
-  ngOnInit(): void {
+  private validSelection$: Observable<any>;
+  private validSelectionSubscription: Subscription;
+
+  constructor(
+    @Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade,
+    private route: ActivatedRoute
+  ) {}
+
+  public ngOnInit(): void {
     this.data.buttonName = GlobalConstants.ApplyButton;
-    this.route.data.subscribe(data => {
-      if(data.isConduitIdDialog === true){
+    this.route.data.subscribe((data) => {
+      if (data.isConduitIdDialog === true) {
         this.data.textId = GlobalConstants.ConduitId;
         this.componentTitle = GlobalConstants.APPLY_CONDUIT_ID_DIALOG;
-      }
-      else if(data.isConduitIdDialog === false){
+      } else if (data.isConduitIdDialog === false) {
         this.data.textId = GlobalConstants.EquipmentDeviceId;
         this.componentTitle = GlobalConstants.APPLY_EQUIPMENT_DEVICE_ID_DIALOG;
       }
     });
-    
+
     this.verifySelection();
-    window.addEventListener('storage', this.handleStorageEvent.bind(this));
+    window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
-  closeWindow() {
+  public closeWindow() {
     this.close.emit();
   }
 
-  onUserInputChanged() {
+  public onUserInputChanged(): void {
     this.validateApplyButton();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'applyIdResponse') {
+    if (event.key === GlobalConstants.ApplyIdResponseKey) {
       if (event.newValue === '') {
         return;
       }
       const response = JSON.parse(event.newValue);
       if (response == ApplyConduitIdReturnCodes.Success) {
-        this.showAlert('Conduit ID successfully applied.', AlertType.Success);
+        this.showAlert(GlobalConstants.ConduitIdSuccessfullyApplied, AlertType.Success);
+        setTimeout(() => {
+          this.applyIdFacade.closePopupAction();
+        }, 1000);
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.Success) {
-        this.showAlert('Equipment/Device ID successfully applied.', AlertType.Success);
+        this.showAlert(GlobalConstants.EquipmentIdSuccessfullyApplied, AlertType.Success);
+        setTimeout(() => {
+          this.applyIdFacade.closePopupAction();
+        }, 1000);
+      } else if (
+        response == ApplyConduitIdReturnCodes.NoSelection ||
+        response == ApplyEquipmentDeviceIdReturnCodes.NoSelection
+      ) {
+        this.showAlert(GlobalConstants.SelectionInvalidSelectSomething, AlertType.Warning);
+      } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {
+        this.showAlert(GlobalConstants.SelectionInvalidSelectConduit, AlertType.Warning);
+      } else if (response == ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection) {
+        this.showAlert(GlobalConstants.SelectionInvalidSelectEquipment, AlertType.Warning);
       }
     }
   }
 
-  validateApplyButton() {
+  public validateApplyButton(): void {
     this.isApplyButtonDisabled = !this.id || (this.id && this.id.length < 1) || (this.id && this.id.trim() === '');
     if (this.isApplyButtonDisabled) {
-      this.showAlert('Please enter a valid ID', AlertType.Info);
+      this.showAlert(GlobalConstants.PleaseEnterValidId, AlertType.Info);
     } else {
       this.hideAlert();
     }
   }
 
-  showAlert(message: string, alertType: string) {
+  public showAlert(message: string, alertType: string): void {
     this.applyIdFacade.windowResize(this.alertHeight, this.alertWidth);
     this.warningMessage = message;
     this.alertType = alertType;
   }
 
-  hideAlert() {
+  public hideAlert(): void {
     this.applyIdFacade.windowResize(this.nonAlertHeight, this.nonAlertWidth);
     this.warningMessage = '';
   }
 
-  verifySelection() {
+  public verifySelection(): void {
     this.validSelection$ = this.applyIdFacade.validateApplySelection();
     this.validSelectionSubscription = this.validSelection$.subscribe((response) => {
       if (
@@ -108,28 +127,32 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
       ) {
         this.hideAlert();
         this.invalidSelection = false;
-      } else if (
+      }  else if (
         response == ApplyConduitIdReturnCodes.NoSelection ||
         response == ApplyEquipmentDeviceIdReturnCodes.NoSelection
       ) {
-        this.showAlert('Selection invalid, please select something.', AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectSomething, AlertType.Warning);
         this.invalidSelection = true;
       } else if (response == ApplyConduitIdReturnCodes.NoConduitSelection) {
-        this.showAlert('Selection invalid, please select conduit selection.', AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectConduit, AlertType.Warning);
         this.invalidSelection = true;
       } else if (response == ApplyEquipmentDeviceIdReturnCodes.NoEquipmentDeviceSelection) {
-        this.showAlert('Selection invalid, please select equipment or device selection.', AlertType.Warning);
+        this.showAlert(GlobalConstants.SelectionInvalidSelectEquipment, AlertType.Warning);
         this.invalidSelection = true;
       }
     });
   }
 
-  applyId() {
+  public applyId(): void {
     this.applyIdFacade.applyIdClick(this.id);
   }
 
-  ngOnDestroy(): void {
-    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+  public onAlertCloseButtonClick(): void {
+    this.hideAlert();
+  }
+
+  public ngOnDestroy(): void {
+    window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
     if (this.validSelectionSubscription) {
       this.validSelectionSubscription.unsubscribe();
     }

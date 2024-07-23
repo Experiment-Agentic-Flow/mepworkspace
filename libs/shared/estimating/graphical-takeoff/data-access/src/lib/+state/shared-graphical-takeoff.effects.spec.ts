@@ -16,6 +16,8 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import * as SharedGraphicalTakeoffCommands from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -30,7 +32,6 @@ import { CanvasManager } from '../framework/canvas-manager';
 import * as SharedGraphicalTakeoffActions from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffEffects } from './shared-graphical-takeoff.effects';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
-import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('SharedGraphicalTakeoffEffects', () => {
   let actions: Observable<Action>;
@@ -490,34 +491,39 @@ describe('SharedGraphicalTakeoffEffects', () => {
     });
   });
 
-  it('restoreAnnotationGroupInCanvas$ should call restoreAnnotationGroup method', () => {
-    const annotationGroupId = 'test-group-id';
+  [
+    SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas,
+    SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas,
+  ].forEach((annotationAction) => {
+    it('restoreAnnotationGroupInCanvas$ should call restoreAnnotationGroup method', () => {
+      const annotationGroupId = 'test-group-id';
 
-    const annotationGroup1 = {
-      id: annotationGroupId,
-      estimateLineItemId: 'test-takeoff-id',
-      annotations: [],
-    } as AnnotationGroup;
+      const annotationGroup1 = {
+        id: annotationGroupId,
+        estimateLineItemId: 'test-takeoff-id',
+        annotations: [],
+      } as AnnotationGroup;
 
-    const annotationGroup2 = {
-      id: 'groupId2',
-      estimateLineItemId: 'takeoffId2',
-      annotations: [],
-    } as AnnotationGroup;
+      const annotationGroup2 = {
+        id: 'groupId2',
+        estimateLineItemId: 'takeoffId2',
+        annotations: [],
+      } as AnnotationGroup;
 
-    const annotationsFacade = TestBed.inject(AnnotationsFacade);
-    annotationsFacade.annotationGroups$ = of([annotationGroup1, annotationGroup2]);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+      annotationsFacade.annotationGroups$ = of([annotationGroup1, annotationGroup2]);
 
-    actions = hot('a', {
-      a: SharedGraphicalTakeoffActions.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+      actions = hot('a', {
+        a: annotationAction({ groupId: annotationGroupId }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
+
+      effects.restoreAnnotationGroupInCanvas$.subscribe();
+      getTestScheduler().flush();
+
+      expect(canvasManager.restoreAnnotationGroup).toHaveBeenCalledWith(annotationGroup1);
     });
-
-    effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-
-    effects.restoreAnnotationGroupInCanvas$.subscribe();
-    getTestScheduler().flush();
-
-    expect(canvasManager.restoreAnnotationGroup).toHaveBeenCalledWith(annotationGroup1);
   });
 
   it('deleteAnnotationGroupByIdError$ should dispatch restoreAnnotationGroupInCanvas', () => {

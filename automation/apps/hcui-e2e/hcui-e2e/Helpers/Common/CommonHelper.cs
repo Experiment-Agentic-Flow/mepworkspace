@@ -65,7 +65,7 @@ namespace hcui_e2e.Helpers.Common
     private GeneralExpensesHelper _generalExpensesHelper;
     private RentalEquipmentPage _rentalEquipmentPage;
     private RentalEquipmentHelper _rentalEquipmentHelper;
-    private SubContractorsHelper _subContractorsHelper; 
+    private SubContractorsHelper _subContractorsHelper;
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private DrawingsHelper _lcuiDrawingHelper;
@@ -636,10 +636,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen()
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _tradeServiceHelper.SearchForContent(source, catalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
 
@@ -1087,6 +1087,14 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsAfterTakeoff();
     }
 
+    public void CommonStepsAfterEditingAssemblyAfterTakeoff()
+    {
+      _estimateAssembliesHelper.MakeEstimateAssembliesDescriptionUnique();
+      _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void CommonStepsToCreateList(string menu)
     {
       SelectMenuFromMyContent(menu);
@@ -1156,6 +1164,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
+
     public void CommonStepsToTakeoffCustomItemAndAddRentalEquipmentAndNavigateToFinalPricing()
     {
       CommonStepsTillTakeOffWithoutDrawings();
@@ -1171,6 +1180,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
+
     public void CommonStepsToTakeoffCustomItemAndAddSubcontractorsAndNavigateToFinalPricing()
     {
       CommonStepsTillTakeOffWithoutDrawings();
@@ -1186,6 +1196,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
+
     public string GenerateRandomValue()
     {
       Random random = new Random();
