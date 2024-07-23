@@ -49,12 +49,62 @@
 
             <div class="pd-sel-content-container">
                 <div class="pd-sel-content-sub-container">
+                    <ng-container *ngIf="isSelectedItemVisible()">
+                        <div class="pd-sel-content-current-selection-container">
+                            <!--Current Selection stuff comes here-->
+                            <label class="pd-sel-content-current-sel-text">{{t('pd.selector.currentSelection')}}</label>
+                            <div id="selectionItem" class="pd-sel-card-container">
 
-                    <div class="pd-sel-content-current-selection-container">
-                        <!--Current Selection stuff comes here-->
-                    </div>
-                    <div class="pd-sel-content-filter-chips-container">
-                        <!--Filter Chips section-->
+                                <div class="pd-sel-card-details-container">
+
+                                    <div class="pd-sel-card-details-header">
+                                        <label
+                                            class="pd-sel-card-details-header-text">{{currentlySelectedDevice.deviceData.manufacturer}}</label>
+                                        <label class="pd-sel-card-details-header-text"
+                                            style="font-weight: 500;">{{currentlySelectedDevice.deviceData.family}}</label>
+                                    </div>
+                                    <div class="pd-sel-card-details-body-container">
+                                        <label
+                                            class="pd-sel-card-details-body-text">{{currentlySelectedDevice.deviceData.type}}</label>
+                                        <i style="font-size: 8px;" class="modus-icons"
+                                            aria-hidden="true">snow_particle</i>
+                                        <label
+                                            class="pd-sel-card-details-body-text">{{currentlySelectedDevice.deviceData.protection}}</label>
+                                    </div>
+                                    <div class="pd-sel-card-details-chips-container">
+                                    </div>
+                                </div>
+
+                                <div class="pd-sel-card-details-ratings-btn-container">
+                                    <div class="dropdown-container">
+                                        <div class="dropdown-input-container" style="width:120px">
+                                            <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
+                                                [(ngModel)]="currentlySelectedDevice.rating">
+                                                <mat-option class="dropdown-input-text dropdown-option-notick"
+                                                    *ngFor="let rating of currentlySelectedDevice.ratings"
+                                                    [value]="rating">
+                                                    {{ getRatingDisplayValue(rating) }}
+                                                </mat-option>
+                                            </mat-select>
+                                        </div>
+                                    </div>
+                                    <modus-button id="select" button-style="outline" color="primary"
+                                        (click)="select(currentlySelectedDevice)" style="align-content: center;">
+                                        {{t('pd.general.select')}}
+                                    </modus-button>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                    <!-- <div class="pd-sel-content-filter-chips-container">
+                        Filter Chips section
+                    </div> -->
+                    <div class="pd-sel-content-results-container">
+                        <ng-container *ngIf="selectionItems !== undefined && selectionItems.length > 0"
+                            class="selection-filter-title">
+                            <label class="pd-sel-content-results-text"> {{t('pd.selector.results')}}:
+                                {{totalItems}}</label>
+                        </ng-container>
                     </div>
                     <div class="pd-sel-content-selection-cards-container">
                         <ng-container *ngFor="let item of selectionItems">
