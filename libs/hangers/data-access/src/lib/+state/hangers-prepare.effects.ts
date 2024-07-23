@@ -62,60 +62,64 @@ export class HangersPrepareEffects {
   pollUploadModelStatus = createEffect(() =>
     this.action$.pipe(
       // TODO Uncomment after fixing failling tests
-    //   ofType(prepareActions.PollUploadModelStatus),
-    //   map(async () => {
-    //     if (!this.controller.isAvailable()) {
-    //       return prepareActions.PollUploadModelStatusSuccess();
-    //     }
-    //     const transferStatus = await this.controller.getTransferStatus();
-    //     if (transferStatus.returnCode === ReturnCodes.Failed) {
-    //       const issues: Issue[] = [
-    //         {
-    //           id: 'Error! Model uploading failed!',
-    //           issueType: 'Error',
-    //           affectedEntities: [],
-    //         },
-    //       ];
+      ofType(prepareActions.PollUploadModelStatus),
+      map(() => {
+        if (!this.controller.isAvailable()) {
+          return prepareActions.PollUploadModelStatusSuccess();
+        }
 
-    //       const issueDefinitions: IssueDefinition[] = [
-    //         {
-    //           definitions: [],
-    //           id: 'Error! Model uploading failed!',
-    //           name: '',
-    //           longName: '',
-    //           description: 'Model uploading failed!',
-    //           tags: [],
-    //         },
-    //       ];
-
-    //       return prepareActions.PrepareDistributionFailure({ issues, issueDefinitions });
-    //     }
-
-    //     if (transferStatus.returnCode === ReturnCodes.Canceled) {
-    //       return prepareActions.PrepareDistributionIgnore();
-    //     }
-
-    //     if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-    //       return prepareActions.PollUploadModelStatusSuccess();
-    //     }
-
-    //     setTimeout(() => {
-    //       this.store$.dispatch(prepareActions.PollUploadModelStatus());
-    //     }, 500);
-
-    //     return prepareActions.PollUploadModelStatusProgress({
-    //       status: transferStatus.status,
-    //     });
-    //   })
+        this.controller.getTransferStatus().subscribe((transferStatus) =>
+        {
+          if (transferStatus.returnCode === ReturnCodes.Failed) {
+            const issues: Issue[] = [
+              {
+                id: 'Error! Model uploading failed!',
+                issueType: 'Error',
+                affectedEntities: [],
+              },
+            ];
+  
+            const issueDefinitions: IssueDefinition[] = [
+              {
+                definitions: [],
+                id: 'Error! Model uploading failed!',
+                name: '',
+                longName: '',
+                description: 'Model uploading failed!',
+                tags: [],
+              },
+            ];
+  
+            return prepareActions.PrepareDistributionFailure({ issues, issueDefinitions });
+          }
+  
+          if (transferStatus.returnCode === ReturnCodes.Canceled) {
+            return prepareActions.PrepareDistributionIgnore();
+          }
+  
+          if (transferStatus.returnCode === ReturnCodes.Succeeded) {
+            return prepareActions.PollUploadModelStatusSuccess();
+          }
+  
+          setTimeout(() => {
+            this.store$.dispatch(prepareActions.PollUploadModelStatus());
+          }, 500);
+  
+          return prepareActions.PollUploadModelStatusProgress({
+            status: transferStatus.status,
+          });
+        });
+      })
     )
   );
 
   pollUploadModelStatusSuccess = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatusSuccess),
-      map(async () => {
-        const sessionId = await this.controller.getSessionId();
-        return startActions.StartDistribution({ sessionId });
+      map(() => {
+        this.controller.getSessionId().subscribe((sessionId) => {
+          return startActions.StartDistribution({ sessionId });
+        });
       })
     )
   );
