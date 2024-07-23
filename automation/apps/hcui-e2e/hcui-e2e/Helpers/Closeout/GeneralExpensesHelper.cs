@@ -1,6 +1,7 @@
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using MEP.automation.core.Helpers;
+using Xunit;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
@@ -35,6 +36,18 @@ namespace hcui_e2e.Helpers.AuditTrail
       _generalExpensesPage.EnterTax(editEstimateLineItemData.Tax, editIndexRow);
       _generalExpensesPage.EnterOverhead(editEstimateLineItemData.Overhead, editIndexRow);
       _generalExpensesPage.EnterMarkup(editEstimateLineItemData.Markup, editIndexRow);
+    }
+    public void VerifyGeneralExpensesValues(CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(calculatedTotalValues.GeneralExpense, _generalExpensesPage.ReturnDescription(2));
+      Assert.Equal(calculatedTotalValues.Quantity, _generalExpensesPage.ReturnQuantity(2));
+      Assert.Equal(calculatedTotalValues.Cost, _generalExpensesPage.ReturnCost(2));
+      Assert.Equal(calculatedTotalValues.Tax, _generalExpensesPage.ReturnTax(2));
+      Assert.Equal(calculatedTotalValues.Overhead, _generalExpensesPage.ReturnOverhead(2));
+      Assert.Equal(calculatedTotalValues.Markup, _generalExpensesPage.ReturnMarkup(2));
+      Assert.Equal(calculatedTotalValues.InitialCostInFooter, _generalExpensesPage.ReturnInitialGeneralExpensesCostInFooter());
+      Assert.Equal(calculatedTotalValues.TotalCostInFooter, _generalExpensesPage.ReturnGeneralExpensesTotalCostInFooter());
     }
   }
 }
