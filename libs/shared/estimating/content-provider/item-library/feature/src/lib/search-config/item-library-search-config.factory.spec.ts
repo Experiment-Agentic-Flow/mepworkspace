@@ -153,8 +153,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
 
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));    
 
-      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
-      expect(columnFactory.getNewColumns).toHaveBeenCalled();
+     expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+     expect(columnFactory.getNewColumns).toHaveBeenCalled();
     });
 
     [
@@ -165,6 +165,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
         const regionService = TestBed.inject(RegionService);
         let searchConfig: ContentSearchProviderConfig;
+        licenseApi.getFeatureFlagStatus = () => of(false);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
         
         jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
@@ -185,6 +186,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
         const regionService = TestBed.inject(RegionService);
         let searchConfig: ContentSearchProviderConfig;
+        licenseApi.getFeatureFlagStatus = () => of(false);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
         
         jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
