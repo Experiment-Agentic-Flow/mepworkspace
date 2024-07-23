@@ -6,6 +6,7 @@ export const environment: IEnvironment = {
   applicationId: 'sxmobile',
   applicationName: 'SupplierXchange Mobile',
   clientIdQ: '&client_id=',
+  mobileProcurementURI: 'https://dev-supply-chain.mepdevelopment.net/mobile-procurement',
   consumerKey: '648ec034-8748-4b50-acf4-e14acc2f63ff',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
