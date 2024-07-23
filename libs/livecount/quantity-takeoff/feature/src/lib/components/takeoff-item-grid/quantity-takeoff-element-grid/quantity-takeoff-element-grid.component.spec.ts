@@ -388,7 +388,7 @@ describe('TakeoffElementGridComponent', () => {
       searchText: '',
     } as any;
 
-    component.ngOnChanges({ gridState: { currentValue: component.gridState } });
+    component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
     expect(component.gridState).toEqual(component.gridState);
     expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
   });

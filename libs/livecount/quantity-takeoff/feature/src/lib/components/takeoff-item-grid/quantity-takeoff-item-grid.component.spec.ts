@@ -1288,7 +1288,7 @@ describe('TakeoffItemGridComponent', () => {
   });
 
   describe('onCellPrepared', () => {
-    it('should show loader if the item row is expanded', () => {
+    it('should show loader if the item row is expanded', fakeAsync(() => {
       createComponent();
       let event = {
         rowType: 'data',
