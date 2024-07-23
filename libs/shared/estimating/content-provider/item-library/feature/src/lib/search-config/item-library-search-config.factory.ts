@@ -11,6 +11,7 @@ import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/conten
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../utils/flags';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
@@ -23,7 +24,8 @@ export class ItemLibrarySearchConfigFactory {
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
     private estimateApi: EstimatesApi,
-    private licenseApi: LicenseApi
+    private licenseApi: LicenseApi,
+    private regionService: RegionService
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
     this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
@@ -31,7 +33,7 @@ export class ItemLibrarySearchConfigFactory {
     })
   }
 
-  getSearchConfig(sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(region:string = '', sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.estimateApi.selectedEstimate$.pipe(switchMap(selectedEstimate => {
@@ -52,6 +54,8 @@ export class ItemLibrarySearchConfigFactory {
           searchFields
         );
         searchAdapter.keywordSearchSupported = true;
+        const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(region);
+
         const config = {
           searchAdapter: searchAdapter,
           providerName,
@@ -59,7 +63,7 @@ export class ItemLibrarySearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                gridOptions: createGridOptions({ columns }),
+                gridOptions: createGridOptions({ columns, currencySymbol }),
               },
             },
           },

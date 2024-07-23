@@ -95,8 +95,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
-    // TODOSS - remove AssemblyComponent and consolidate the LengthCountAssemblyComponent type (pick better name)
-    // All ifs should be handled in assemblyLibrarySearchService
+    // TODO HON-27770 - Refactor data model to clarify what fields are actually available
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
   ): ContentItem[] {
     const mappedItems = assemblyComponents.map(

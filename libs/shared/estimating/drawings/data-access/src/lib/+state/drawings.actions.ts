@@ -241,6 +241,21 @@ export const editMultipleDrawingsScaleSuccess = createAction('[Drawings] Edit Mu
 
 export const editMultipleDrawingsScaleError = createAction('[Drawings] Edit Multiple Drawings Scale Error');
 
+export const editDrawingMatrix = createAction(
+  '[Drawings] Edit Drawing Matrix',
+  props<{ drawingId: string, matrix: TransformMatrix }>()
+);
+
+export const editDrawingMatrixSuccess = createAction(
+  '[Drawings] Edit Drawing Matrix Success',
+  props<{ drawingId: string, matrix: TransformMatrix }>()
+);
+
+export const editDrawingMatrixError = createAction(
+  '[Drawings] Edit Drawing Matrix Error',
+  props<{ error: any }>()
+);
+
 export const saveCalibratedDrawingScale = createAction(
   '[Drawing Scales] Save Calibrated Drawing Scale',
   props<{ calibratedScale: Scale }>()
@@ -324,6 +339,21 @@ export const saveDrawingOverlaySuccess = createAction(
 );
 
 export const saveDrawingOverlayError = createAction('[Drawings] Save Drawing Overlay Error', props<{ error }>());
+
+export const realignDrawingOverlay = createAction(
+  '[Drawings] Realign Drawing Overlay',
+  props<{ overlay: Partial<DrawingOverlay> }>()
+);
+
+export const realignDrawingOverlaySuccess = createAction(
+  '[Drawings] Realign Drawing Overlay Success',
+  props<{ overlay: DrawingOverlay }>()
+);
+
+export const realignDrawingOverlayError = createAction(
+  '[Drawings] Realign Drawing Overlay Error',
+  props<{ error }>()
+);
 
 export const replaceDrawingOverlay = createAction(
   '[Drawings] Replace Drawing Overlay',

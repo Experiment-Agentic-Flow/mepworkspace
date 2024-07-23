@@ -141,6 +141,7 @@ export class ColumnFactory {
       dataField: 'itemProps.unitPrice',
       caption: 'price',
       cellTemplate: 'precisionTwoCell',
+      headerCellTemplate: 'currencyHeaderCell',
       alignment: 'right',
     }),
     createColumnOptions({
