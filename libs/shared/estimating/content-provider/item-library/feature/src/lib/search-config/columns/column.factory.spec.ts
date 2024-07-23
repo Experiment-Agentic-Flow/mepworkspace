@@ -15,7 +15,6 @@ import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
 describe('ColumnFactory', () => {
   beforeEach(() => {
     const scopes = [];
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -27,13 +26,10 @@ describe('ColumnFactory', () => {
         }),
       ],
       providers: [
-
-
         ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
       ],
     });
-
   });
 
   describe('Columns Configuration', () => {

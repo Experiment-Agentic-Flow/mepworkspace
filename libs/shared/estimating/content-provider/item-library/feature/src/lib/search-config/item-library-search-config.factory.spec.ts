@@ -23,12 +23,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
   estimatesApi = MockService(EstimatesApi);
   estimatesApi.selectedEstimate$ = of({
     id: '1111',
-    name: 'test',
-    physicalDrawings: [],
-    version: 2,
     laborUnits: LaborUnits.TrimbleLabor
   } as Estimate);
-
 
   licenseApi = MockService(LicenseApi);
   licenseApi.getFeatureFlagStatus = () => of(false);
@@ -71,8 +67,6 @@ describe('ItemLibrarySearchConfigFactory', () => {
         },
       ],
     });
-
-
   });
 
   describe('Provider Details', () => {
@@ -132,18 +126,30 @@ describe('ItemLibrarySearchConfigFactory', () => {
     it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is false', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
+        of([{ dataField: 'column-a', caption: '' }])
+      );
+
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+      expect(columnFactory.getColumns).toHaveBeenCalled();
     });
 
     it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is true', () => {
       let searchConfig: ContentSearchProviderConfig;
-      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       licenseApi.getFeatureFlagStatus = () => of(true);
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getNewColumns').mockReturnValue(
+        of([{ dataField: 'column-a', caption: '' }])
+      );
+
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+      expect(columnFactory.getNewColumns).toHaveBeenCalled();
     });
   });
 
