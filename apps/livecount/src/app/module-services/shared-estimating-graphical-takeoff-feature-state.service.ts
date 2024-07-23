@@ -141,13 +141,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     this.drawingsFacade.selectNextSelectedDrawing();
   }
 
-  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
-    this.drawingService.drawingNameExists(estimateId, drawingName);
-
-  renameDrawing(drawingId: string, newName: string, oldName: string) {
-    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
-  }
-
   orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
     this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
   }
