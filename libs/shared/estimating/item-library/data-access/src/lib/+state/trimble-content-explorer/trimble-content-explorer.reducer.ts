@@ -60,11 +60,13 @@ export function updateProperty(
   if (itemProps.customLabor !== undefined) {
     updatedItem.itemProps.customLabor = itemProps.customLabor;
   }
-  if (itemProps.discountMultiplier !== undefined) {
+  if (itemProps.discountMultiplier !== undefined && itemProps.netPrice === null) {
     updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier;
-  }
-  if (itemProps.netPrice !== undefined) {
     updatedItem.itemProps.netPrice = itemProps.netPrice;
+  }
+  if (itemProps.netPrice !== undefined && itemProps.discountMultiplier === null) {
+    updatedItem.itemProps.netPrice = itemProps.netPrice;
+    updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier;
   }
 
   return updatedItem;
