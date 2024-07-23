@@ -9,6 +9,7 @@ import {
   FILE_TYPE,
   FOLDER_TYPE,
   Legend,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -45,6 +46,9 @@ import {
   drawingCreated,
   drawingsLoaded,
   drawingsLoadError,
+  editDrawingMatrix,
+  editDrawingMatrixError,
+  editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
   editDrawingOrder,
@@ -77,6 +81,8 @@ import {
   orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
   refreshDrawings,
   refreshDrawingsSuccess,
   replaceDrawingOverlay,
@@ -1105,6 +1111,50 @@ describe('DrawingsEffects', () => {
     });
   });
 
+  describe('editDrawingMatrix$', () => {
+    it('it should call the drawings service to update the matrix', () => {
+      actions$ = hot('a', { a: editDrawingMatrix({
+        drawingId: 'drawing-a',
+        matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
+      })});
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = spyOn(drawingsServiceStub, 'updateDrawingMatrix').and.returnValue(cold('a|', {}));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      const expected = hot('a', { a: editDrawingMatrixSuccess({
+        drawingId: 'drawing-a',
+        matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
+      })});
+
+      expect(subject.editDrawingMatrix$).toBeObservable(expected);
+      expect(updateSpy).toHaveBeenCalledWith('drawing-a', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+    });
+
+    it('it should call the toast service when an error occurs and emit an error action', () => {
+      actions$ = hot('a', { a: editDrawingMatrix({
+        drawingId: 'drawing-a',
+        matrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
+      })});
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      spyOn(drawingsServiceStub, 'updateDrawingMatrix').and.returnValue(cold('#', {}));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = spyOn(translocoService, 'translate');
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      expect(subject.editDrawingMatrix$).toBeObservable(
+        hot('a', { a: editDrawingMatrixError({error: 'error'}) })
+      );
+      expect(toastSpy).toHaveBeenCalled();
+      expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('saveCalibratedDrawingScales$', () => {
     it('should call updateDrawingFullScale()', () => {
       const drawingService: DrawingsService = TestBed.inject(DrawingsService);
@@ -1509,6 +1559,43 @@ describe('DrawingsEffects', () => {
       actions$ = hot('a', { a: saveDrawingOverlay({ overlay: mockOverlay }) });
 
       expect(subject.saveDrawingOverlay$).toBeObservable(hot('a', { a: saveDrawingOverlayError({ error: expected }) }));
+    });
+  });
+
+  describe('realignDrawingOverlay$', () => {
+    it('should call patchDrawingOverlay()', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const mockOverlay: Partial<DrawingOverlay>= <Partial<DrawingOverlay>>{
+        initialDrawingMatrix: {},
+        revisedDrawingMatrix: {},
+        id: 'abc123'
+      };
+      const realignSpy = spyOn(drawingService, 'patchDrawingOverlay').and.returnValue(cold('a|', {}));
+      actions$ = hot('a', { a: realignDrawingOverlay({ overlay: mockOverlay }) });
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      subject.realignDrawingOverlay$.subscribe();
+      getTestScheduler().flush();
+
+      expect(realignSpy).toHaveBeenCalledWith(mockOverlay, 'abc123');
+      expect(subject.realignDrawingOverlay$).toBeObservable(hot('-'));
+    });
+
+    it('should handle errors by returning a realignDrawingOverlayError action and notify the user', () => {
+      const drawingService: DrawingsService = TestBed.inject(DrawingsService);
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+      const mockOverlay: DrawingOverlay = <DrawingOverlay>{
+        initialDrawingMatrix: {},
+        revisedDrawingMatrix: {},
+        id: 'abc123'
+      };
+      const err = 'error saving drawing realign overlay';
+      drawingService.patchDrawingOverlay = () => throwError(() => err);
+
+      actions$ = hot('a', { a: realignDrawingOverlay({ overlay: mockOverlay }) });
+
+      expect(subject.realignDrawingOverlay$).toBeObservable(
+        hot('a', { a: realignDrawingOverlayError({error: err}) })
+      );
     });
   });
 

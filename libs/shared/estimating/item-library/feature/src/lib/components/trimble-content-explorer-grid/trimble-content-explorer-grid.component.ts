@@ -1,4 +1,4 @@
-import { CommonModule, getCurrencySymbol } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
@@ -8,7 +8,6 @@ import {
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import {
   MEPColumnOptions,
   MEPGridComponent,
@@ -22,13 +21,14 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import isEqual from 'lodash/isEqual';
-import { BehaviorSubject, filter, first, map, Observable, Observer, of, raceWith, Subject, take, tap } from 'rxjs';
+import { BehaviorSubject, filter, first, map, Observable, Observer, raceWith } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -66,7 +66,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private readonly UNIT_PRICE_COLUMN = 'unitPrice';
   private readonly LABOR_HOURS_COLUMN = 'laborHours';
   private readonly PRICE_QUANTITY_COLUMN = 'priceQuantity';
-  private currencySymbol: string;
   selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   gridOptions: MEPGridOptions;
   enableMultiSelect = false;
@@ -78,17 +77,18 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition,
     private applicationSettingsApi: ApplicationSettingsApi,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
-    private destroyRef: DestroyRef
-  ) {
-    let region = this.applicationSettingsApi.region();
-    let currency = this.getCurrencyBasedOnRegion(region);
-    this.currencySymbol = getCurrencySymbol(currency.toString(), 'narrow');
-  }
+    private destroyRef: DestroyRef,
+    private regionService: RegionService
+  ) {}
 
   ngOnInit(): void {
     this.trimbleContentExplorerFacade.loadList();
     this.gridOptions = cloneDeep(this.config.gridOptions);
-    this.gridOptions.currencySymbol = this.currencySymbol;
+
+    this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(
+      this.applicationSettingsApi.region()
+    );
+
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
     this.gridDataSource = new DataSource(
       new CustomStore({
@@ -261,15 +261,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     const index = columns.findIndex((column) => column.dataField === dataField);
     if (index !== -1 && column) {
       columns.splice(index + 1, 0, column);
-    }
-  }
-
-  private getCurrencyBasedOnRegion(region): Currency {
-    switch (region) {
-      case 'UK':
-        return Currency.GBP;
-      default:
-        return Currency.USD;
     }
   }
 

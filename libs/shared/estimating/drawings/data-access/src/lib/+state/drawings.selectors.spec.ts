@@ -85,6 +85,7 @@ describe('Drawings Selectors', () => {
         activeSort: { sortBy: 'scale', sortOrder: 'asc' },
         drawingsListFilterText: '',
         drawingOverlayList: [],
+        drawingsRealigned: true,
       } as DrawingsState,
       [PROJECTS_FEATURE_KEY]: {
         projects: [
@@ -356,6 +357,12 @@ describe('Drawings Selectors', () => {
 
   it("getDrawingsLoaded() should return the current 'loaded' status", () => {
     const result = drawingsQuery.getDrawingsLoaded(storeState);
+
+    expect(result).toBe(true);
+  });
+
+  it("getDrawingsRealigned() should return the current 'drawingsRealigned' status", () => {
+    const result = drawingsQuery.getDrawingsRealigned(storeState);
 
     expect(result).toBe(true);
   });
