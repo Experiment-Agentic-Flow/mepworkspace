@@ -34,11 +34,10 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private DirectLaborHelper _directLaborHelper;
     private BreakdownFactoringHelper _breakdownFactoringHelper;
     private IndirectLaborHelper _indirectLaborHelper;
-    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[3];
+    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
     private CreateEstimateDataModel _createEstimateBasedOnTemplateData1 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[4];
     private CreateEstimateDataModel _createEstimateBasedOnTemplateData2 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[5];
     private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"));
-    private CreateEstimateDataModel _createEstimateBasedOnDirectLaborTemplate = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[4];
     private List<CloseoutLineItemData> closeoutDirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/DirectLabor.json"));
     private List<CloseoutLineItemData> closeoutBreakdownFactoringDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private List<CloseoutLineItemData> closeoutIndirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
@@ -238,13 +237,13 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void GivenTheEstimatorCreatedAProjectAndTemplateEstimate()
     {
       _commonHelper.CommonStepsToCreateProject();
-      _estimateHelper.CreateTemplateEstimate();
+      _estimateHelper.CreateEstimate();
     }
 
     [Given(@"the estimator creates a template estimate by selecting Create New Project")]
     public void GivenTheEstimatorCreatesATemplateEstimateBySelectingCreateNewProject()
     {
-      _estimateHelper.CreateTemplateEstimateFromProjectsPage();
+      _estimateHelper.CreateEstimateFromProjectPageNewProject();
     }
 
     [Given(@"the estimator navigates to estimates page")]
@@ -253,14 +252,14 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimateHelper.NavigateToEstimates();
     }
 
-    [When(@"the estimator creates an estimate based on existing estimate with same estimate details")]
-    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimateWithSameEstimateDetails()
+    [When(@"the estimator creates an estimate based on template estimate with same estimate details")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnTemplateEstimateWithSameEstimateDetails()
     {
       _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData1, _templateEstimateData);
     }
 
-    [When(@"the estimator creates an estimate based on existing estimate with different estimate details")]
-    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimateWithDifferentEstimateDetails()
+    [When(@"the estimator creates an estimate based on template estimate with different estimate details")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnTemplateEstimateWithDifferentEstimateDetails()
     {
       _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData2, _templateEstimateData);
     }
@@ -297,8 +296,8 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _estimateHelper.CancelEditEstimateWithCreateNewProject();
     }
 
-    [When(@"the estimator creates an estimate based on existing estimate")]
-    public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimate()
+    [When(@"the estimator creates an estimate based on template estimate")]
+    public void WhenTheEstimatorCreatesAnEstimateBasedOnTemplateEstimate()
     {
       _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData1, _templateEstimateData);
     }

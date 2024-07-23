@@ -1,8 +1,11 @@
 using hcui_e2e.Helpers.Closeout;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
+using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -19,14 +22,20 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private FinalPricingPage _finalPricingPage;
     private ProjectHelper _projectHelper;
     private WaitHelper _waitHelper;
+    private NavigationMenuPage _navigationMenuPage;
+    private LaborPage _laborPage;
+    private EstimateHelper _estimateHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
-    public IndirectLaborSteps(IndirectLaborHelper indirectLaborHelper, IndirectLaborPage indirectLaborPage, FinalPricingPage finalPricingPage,ProjectHelper projectHelper,WaitHelper waitHelper)
+    public IndirectLaborSteps(IndirectLaborHelper indirectLaborHelper, IndirectLaborPage indirectLaborPage, FinalPricingPage finalPricingPage,ProjectHelper projectHelper,WaitHelper waitHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, EstimateHelper estimateHelper)
     {
       _indirectLaborHelper = indirectLaborHelper;
       _indirectLaborPage = indirectLaborPage;
       _finalPricingPage = finalPricingPage;
       _projectHelper = projectHelper;
       _waitHelper = waitHelper;
+      _navigationMenuPage = navigationMenuPage;
+      _laborPage = laborPage;
+      _estimateHelper = estimateHelper;
     }
 
     [When(@"the estimator adds indirect labor")]
@@ -78,6 +87,16 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void WhenTheEstimatorClicksOnViewLinkInIndirectLaborSection()
     {
       _finalPricingPage.ClickIndirectLaborViewLink();
+    }
+
+    [Given(@"the estimator navigates to closeout indirect labor and adds indirect labor")]
+    public void GivenTheEstimatorNavigatesToCloseoutIndirectLaborAndAddsIndirectLabor()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickLabourLink();
+      _laborPage.ClickIndirectLabor();
+      GivenTheEstimatorAddsIndirectLabor();
+      _estimateHelper.NavigateToEstimates();
     }
   }
 }

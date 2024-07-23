@@ -1,4 +1,5 @@
 using hcui_e2e.Helpers.Closeout;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
@@ -22,8 +23,9 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private FinalPricingPage _finalPricingPage;
     private WaitHelper _waitHelper;
     private ProjectHelper _projectHelper;
+    private EstimateHelper _estimateHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
-    public BreakdownFactoringSteps(NavigationMenuPage navigationMenuPage, LaborPage laborPage, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringPage breakdownFactoringPage,FinalPricingPage finalPricingPage, WaitHelper waitHelper,ProjectHelper projectHelper)
+    public BreakdownFactoringSteps(NavigationMenuPage navigationMenuPage, LaborPage laborPage, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringPage breakdownFactoringPage,FinalPricingPage finalPricingPage, WaitHelper waitHelper,ProjectHelper projectHelper, EstimateHelper estimateHelper)
     {
       _navigationMenuPage = navigationMenuPage;
       _laborPage = laborPage;
@@ -32,6 +34,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _finalPricingPage = finalPricingPage;
       _waitHelper = waitHelper;
       _projectHelper = projectHelper;
+      _estimateHelper = estimateHelper;
     }
 
     [When(@"the estimator navigates to labor breakdown factoring page")]
@@ -124,10 +127,12 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _projectHelper.DeleteAllProjects();
     }
 
-    [Given(@"the estimator edits global factor for breakdown factoring")]
-    public void GivenTheEstimatorEditsGlobalFactorForBreakdownFactoring()
+    [Given(@"the estimator clicks on closeout breakdown factoring and edits global factor")]
+    public void GivenTheEstimatorClicksOnCloseoutBreakdownFactoringAndEditsGlobalFactor()
     {
+      _navigationMenuPage.ClickCloseoutLink();
       WhenTheEstimatorEditsGlobalFactorForBreakdownFactoring();
+      _estimateHelper.NavigateToEstimates();
     }
   }
 }
