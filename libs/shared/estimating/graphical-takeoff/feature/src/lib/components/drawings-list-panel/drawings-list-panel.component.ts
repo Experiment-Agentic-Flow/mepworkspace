@@ -25,6 +25,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
   STATUS_IN_PROGRESS_COLOUR = '#FBAD26';
   STATUS_COMPLETED_COLOUR = '#006638';
   TRIMBLE_GRAY = '#252A2E';
+  TRIMBLE_BLUE = '#0063A3';
   WHITE = '#FFFFFF';
 
   @ViewChild(CdkVirtualScrollViewport) cdkVirtualScrollViewport: CdkVirtualScrollViewport;
@@ -47,7 +48,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
     },
     3: {
       text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
-      background: this.TRIMBLE_GRAY,
+      background: this.TRIMBLE_BLUE,
       textColor: this.WHITE,
     },
   };
