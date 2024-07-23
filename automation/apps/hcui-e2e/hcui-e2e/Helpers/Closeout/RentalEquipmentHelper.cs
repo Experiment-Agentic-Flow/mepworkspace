@@ -1,7 +1,6 @@
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using MEP.automation.core.Helpers;
-using Xunit;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
@@ -48,20 +47,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _rentalEquipmentPage.EnterTax(editEstimateLineItemData.Tax, editIndexRow);
       _rentalEquipmentPage.EnterOverhead(editEstimateLineItemData.Overhead, editIndexRow);
       _rentalEquipmentPage.EnterMarkup(editEstimateLineItemData.Markup, editIndexRow);
-    }
-    public void VerifyRentalEquipmentsValues(CloseoutLineItemData calculatedTotalValues)
-    {
-      _waitHelper.PowerNap("large");
-      Assert.Equal(calculatedTotalValues.Equipment, _rentalEquipmentPage.ReturnDescription(2));
-      Assert.Equal(calculatedTotalValues.Quantity, _rentalEquipmentPage.ReturnQuantity(2));
-      Assert.Equal(calculatedTotalValues.RentalLength, _rentalEquipmentPage.ReturnRentallength(2));
-      Assert.Equal(calculatedTotalValues.RateType, _rentalEquipmentPage.ReturnRatetype(2));
-      Assert.Equal(calculatedTotalValues.RentalRate, _rentalEquipmentPage.ReturnRentalRate(2));
-      Assert.Equal(calculatedTotalValues.Tax, _rentalEquipmentPage.ReturnTax(2));
-      Assert.Equal(calculatedTotalValues.Overhead, _rentalEquipmentPage.ReturnOverhead(2));
-      Assert.Equal(calculatedTotalValues.Markup, _rentalEquipmentPage.ReturnMarkup(2));
-      Assert.Equal(calculatedTotalValues.EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
-      Assert.Equal(calculatedTotalValues.TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }
   }
 }

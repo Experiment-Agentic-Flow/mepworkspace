@@ -1,6 +1,5 @@
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
@@ -18,7 +17,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
   public class GeneralExpensesSteps
   {
     private CommonHelper _commonHelper;
-    private EstimateHelper _estimateHelper;
     private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
@@ -30,10 +28,9 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private int index = 1;
     private int selectRowIndex = 2;
 
-    public GeneralExpensesSteps(EstimateHelper estimateHelper, ProjectHelper projectHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage)
+    public GeneralExpensesSteps(ProjectHelper projectHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage)
     {
       _projectHelper = projectHelper;
-      _estimateHelper = estimateHelper;
       _rentalEquipmentPage = rentalEquipmentPage;
       _generalExpensesHelper = generalExpensesHelper;
       _generalExpensesPage = generalExpensesPage;
@@ -43,29 +40,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _commonHelper = commonHelper;
     }
 
-    [Given(@"the estimator adds a new General Expenses in template estimate")]
-    public void GivenTheEstimatorAddsANewGeneralExpensesInTemplateEstimate()
-    {
-      _commonHelper.CommonStepsToCreateProject();
-      _estimateHelper.CreateTemplateEstimate();
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickGeneralExpensesLink();
-      _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
-      _generalExpensesPage.ClickAddGeneralExpensesButton();
-      _generalExpensesHelper.AddANewGeneralExpenses(closeoutDataList[0]);
-      _waitHelper.PowerNap("large");
-      _estimateHelper.NavigateToEstimates();
-    }
-
-    [Then(@"Closeout General Expenses details in newly created estimate equal to the original estimate")]
-    public void ThenCloseoutGeneralExpensesDetailsInNewlyCreatedEstimateEqualToTheOriginalEstimate()
-    {
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickGeneralExpensesLink();
-      _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
-      _generalExpensesHelper.VerifyGeneralExpensesValues(closeoutDataList[0]);
-      _projectHelper.DeleteAllProjects();
-    }
     [Then(@"general expenses deleted item price should not be shown in the Final Pricing page")]
     public void ThenGeneralExpensesDeletedItemPriceShouldNotBeShownInTheFinalPricingPage()
     {
