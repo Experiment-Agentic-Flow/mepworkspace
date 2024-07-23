@@ -9,6 +9,9 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryUKContentProvider } from './discovery-uk-content-provider';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('Discovery Uk Content Provider', () => {
   beforeEach(() => {
@@ -19,6 +22,10 @@ describe('Discovery Uk Content Provider', () => {
     });
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
 
+    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
+    });
+
     TestBed.configureTestingModule({
       imports: [
       ],
@@ -26,6 +33,7 @@ describe('Discovery Uk Content Provider', () => {
         DiscoveryUKContentProvider,
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
       ],
     });
   });
@@ -45,12 +53,15 @@ describe('Discovery Uk Content Provider', () => {
   it('should provide UK search configuration', () => {
     const expectedConfig = { provider: 'uk' } as any;
     const configFactory = TestBed.inject(ComponentSearchConfigFactory);
+    const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+
     jest.spyOn(configFactory, 'getSearchConfig').mockReturnValue(of(expectedConfig));
+    jest.spyOn(applicationSettingsApi, 'region').mockReturnValue('UK' as Region)
 
     const subject = TestBed.inject(DiscoveryUKContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
-    expect(configFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.UK, LaborUnits.TrimbleLabor);
+    expect(configFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, 'UK' as Region);
   });
 
   describe('Content Details', () => {

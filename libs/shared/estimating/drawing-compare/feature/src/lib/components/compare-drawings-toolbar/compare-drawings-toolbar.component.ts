@@ -25,6 +25,7 @@ export class CompareDrawingsToolbarComponent {
   @Output() manualAlignNext = new EventEmitter<void>();
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
+  @Output() realignDrawingOverlay = new EventEmitter<void>();
 
   constructor(
     private annotationsFacade: AnnotationsFacade
@@ -71,5 +72,9 @@ export class CompareDrawingsToolbarComponent {
 
   onSaveOverlay() {
     this.saveOverlay.emit();
+  }
+
+  onRealignDrawingOverlay() {
+    this.realignDrawingOverlay.emit();
   }
 }
