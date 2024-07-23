@@ -1,4 +1,6 @@
 using hcui_e2e.Helpers.Closeout;
+using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
@@ -15,19 +17,50 @@ namespace hcui_e2e.Steps.CloseoutSteps
   [Binding]
   public class SubContractorsSteps
   {
+    private CommonHelper _commonHelper;
+    private EstimateHelper _estimateHelper;
+    private NavigationMenuPage _navigationMenuPage;
+    private WaitHelper _waitHelper;
     private SubContractorsHelper _subContractorsHelper;
     private SubContractorsPage _subContractorsPage;
     private FinalPricingPage _finalPricingPage;
     private ProjectHelper _projectHelper;
     private NavigationHelper _navigationHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
-    public SubContractorsSteps(SubContractorsHelper subContractorsHelper, SubContractorsPage subContractorsPage, FinalPricingPage finalPricingPage, ProjectHelper projectHelper, NavigationHelper navigationHelper)
+    public SubContractorsSteps(NavigationMenuPage navigationMenuPage, CommonHelper commonHelper, WaitHelper waitHelper, EstimateHelper estimateHelper, SubContractorsHelper subContractorsHelper, SubContractorsPage subContractorsPage, FinalPricingPage finalPricingPage, ProjectHelper projectHelper, NavigationHelper navigationHelper)
     {
       _subContractorsHelper = subContractorsHelper;
       _subContractorsPage = subContractorsPage;
       _finalPricingPage = finalPricingPage;
       _projectHelper = projectHelper;
       _navigationHelper = navigationHelper;
+      _waitHelper = waitHelper;
+      _estimateHelper = estimateHelper;
+      _navigationMenuPage = navigationMenuPage;
+      _commonHelper = commonHelper;
+    }
+
+    [Given(@"the estimator adds a new Sub-Contractor in template estimate")]
+    public void GivenTheEstimatorAddsANewSub_ContractorInTemplateEstimate()
+    {
+      _commonHelper.CommonStepsToCreateProject();
+      _estimateHelper.CreateTemplateEstimate();
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickSubContractorsLink();
+      _subContractorsHelper.AddSubContractorsGroup(closeoutDataList[0]);
+      _subContractorsHelper.AddQuote(closeoutDataList[0]);
+      _subContractorsHelper.EnterAndUseQuoteValues(closeoutDataList[0]);
+      _waitHelper.PowerNap("large");
+      _estimateHelper.NavigateToEstimates();
+    }
+
+    [Then(@"Closeout Sub-Contractor details in newly created estimate equal to the original estimate")]
+    public void ThenCloseoutSub_ContractorDetailsInNewlyCreatedEstimateEqualToTheOriginalEstimate()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickSubContractorsLink();
+      _subContractorsHelper.VerifySubcontractorValues(closeoutDataList[1]);
+      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"the estimator adds a sub-contractor group and quote")]

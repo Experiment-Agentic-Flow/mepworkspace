@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
@@ -17,6 +18,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
   public class RentalEquipmentSteps
   {
     private CommonHelper _commonHelper;
+    private EstimateHelper _estimateHelper;
     private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
@@ -27,15 +29,40 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private int index = 1;
     private int selectRowIndex = 2;
 
-    public RentalEquipmentSteps(ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper)
+    public RentalEquipmentSteps(EstimateHelper estimateHelper, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper)
     {
       _projectHelper = projectHelper;
       _rentalEquipmentHelper = rentalEquipmentHelper;
+      _estimateHelper = estimateHelper;
       _rentalEquipmentPage = rentalEquipmentPage;
       _waitHelper = waitHelper;
       _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
       _commonHelper = commonHelper;
+    }
+
+    [Given(@"the estimator adds a new Rental Equipment in template estimate")]
+    public void GivenTheEstimatorAddsANewRentalEquipmentInTemplateEstimate()
+    {
+      _commonHelper.CommonStepsToCreateProject();
+      _estimateHelper.CreateTemplateEstimate();
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickRentalEquipmentLink();
+      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+      _rentalEquipmentPage.ClickAddRentalEquipmentButton();
+      _rentalEquipmentHelper.AddANewRentalEquipment(closeoutDataList[0]);
+      _waitHelper.PowerNap("large");
+      _estimateHelper.NavigateToEstimates();
+    }
+
+    [Then(@"Closeout Rental Equipment details in newly created estimate equal to the original estimate")]
+    public void ThenCloseoutRentalEquipmentDetailsInNewlyCreatedEstimateEqualToTheOriginalEstimate()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickRentalEquipmentLink();
+      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+      _rentalEquipmentHelper.VerifyRentalEquipmentsValues(closeoutDataList[0]);
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"deleted item price should not be shown in the Final Pricing page")]
