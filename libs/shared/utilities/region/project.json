@@ -1,0 +1,24 @@
+{
+  "name": "shared-utilities-region",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/utilities/region/src",
+  "prefix": "mep",
+  "tags": ["scope:shared", "type:util"],
+  "projectType": "library",
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-region"],
+      "options": {
+        "jestConfig": "libs/shared/utilities/region/jest.config.ts",
+        "tsConfig": "libs/shared/utilities/region/tsconfig.spec.json"
+      },
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  }
+}
