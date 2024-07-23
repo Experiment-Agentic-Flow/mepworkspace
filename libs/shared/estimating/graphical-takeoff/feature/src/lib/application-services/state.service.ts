@@ -1,5 +1,5 @@
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { Count, MatchSelection, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
@@ -64,7 +64,7 @@ export abstract class StateService {
   abstract setActiveStyle(styleId: string): void;
   abstract setDrawingsListFilterText(filteredText: string);
   abstract setScaleOnDrawing(scale, activeDrawing): void;
-  abstract swapDrawings(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
+  abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number);
   abstract updateSelectedMatches(matchSelections: MatchSelection[]);
   abstract checkDrawingNameExistance(estimateId: string, drawingName: string): Observable<boolean>;
