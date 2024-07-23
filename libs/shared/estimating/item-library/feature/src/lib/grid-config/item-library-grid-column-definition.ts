@@ -17,7 +17,7 @@ export class ItemLibraryGridColumnDefinition {
 
   getColumns(isMultipleLaborEnabled): MEPColumnOptions[] {
     //If the multiple labor FF is enabeld add labor2 and labor3 columns 
-    //TODO - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the columns declaration in setup
+    //TODO HON-27772 - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the columns declaration in setup
     if (isMultipleLaborEnabled) {
       this.columns.splice(9, 0,
         createColumnOptions({

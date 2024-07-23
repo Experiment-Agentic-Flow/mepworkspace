@@ -8,6 +8,7 @@ import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import * as LivecountProjectsActions from './projects.actions';
 import { LivecountProjectsEffects } from './projects.effects';
 import { LivecountProjectsFacade } from './projects.facade';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('LivecountProjectsEffects', () => {
   let actions$: Observable<any>;
@@ -23,7 +24,7 @@ describe('LivecountProjectsEffects', () => {
       },
       langChanges$: of(),
     };
-    const LivecountProjectsFacadeStub = MockService(LivecountProjectsFacade, {
+    const livecountProjectsFacade = MockService(LivecountProjectsFacade, {
       connectLicenseId$: of('LIC_123456'),
     });
 
@@ -32,10 +33,11 @@ describe('LivecountProjectsEffects', () => {
       imports: [],
       providers: [
         LivecountProjectsEffects,
-        { provide: ProjectsService, useFactory: () => MockService(ProjectsService) },
-        { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: LivecountProjectsFacade, useFactory: () => LivecountProjectsFacadeStub },
+        { provide: LivecountProjectsFacade, useValue: livecountProjectsFacade },
+        { provide: ProfilesService, useValue: MockService(ProfilesService) },
+        { provide: ProjectsService, useValue: MockService(ProjectsService) },
+        { provide: ToastService, useValue: MockService(ToastService) },
+        { provide: TranslocoService, useValue: translocoServiceStub },
         provideMockActions(() => actions$),
       ],
     });

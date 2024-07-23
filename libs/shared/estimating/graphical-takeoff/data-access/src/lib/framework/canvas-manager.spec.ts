@@ -21,6 +21,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -66,7 +67,7 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
@@ -98,6 +99,7 @@ import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
+import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
 import { CircleAnnotationTool } from './tools/circle-annotation.tool';
 import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
 import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
@@ -115,8 +117,6 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -1377,7 +1377,10 @@ describe('CanvasManager', () => {
         overlayColor: '#rd1234',
       });
 
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous', globalCompositeOperation: 'multiply' });
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
+        crossOrigin: 'anonymous',
+        globalCompositeOperation: 'multiply',
+      });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
@@ -1438,7 +1441,10 @@ describe('CanvasManager', () => {
       });
 
       expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous', globalCompositeOperation: 'multiply' });
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
+        crossOrigin: 'anonymous',
+        globalCompositeOperation: 'multiply',
+      });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
@@ -3377,6 +3383,7 @@ describe('CanvasManager', () => {
         },
         layerId: 'layerId',
         sourceName: 'recepticle',
+        annotationDescription: 'primary search',
       };
     });
 
@@ -3406,7 +3413,7 @@ describe('CanvasManager', () => {
         ActiveTool.properties.pointText = null;
       });
 
-      it('drawSearchResults: should draw search results for the given matches', () => {
+      it('should draw search results for the given matches', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
         expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
@@ -3436,6 +3443,7 @@ describe('CanvasManager', () => {
             top: coords.y,
             layerId: resultsToDraw.layerId,
             sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3444,7 +3452,7 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('drawSearchResults: should set the sourceName on the shape from the results to draw', () => {
+      it('should set the sourceName on the shape from the results to draw', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
         expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
@@ -3474,6 +3482,7 @@ describe('CanvasManager', () => {
             top: coords.y,
             layerId: resultsToDraw.layerId,
             sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3482,7 +3491,7 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
+      it('should draw search results for the given matches when center x and y are 0', () => {
         resultsToDraw.matches.forEach((result) => {
           result.parentCenterX = 0;
           result.parentCenterY = 0;
@@ -3517,6 +3526,7 @@ describe('CanvasManager', () => {
             top: coords.y,
             layerId: resultsToDraw.layerId,
             sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);

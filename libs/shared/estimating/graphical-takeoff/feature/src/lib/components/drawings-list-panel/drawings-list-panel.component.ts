@@ -44,7 +44,12 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
       text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
       background: this.STATUS_COMPLETED_COLOUR,
       textColor: this.WHITE,
-    }
+    },
+    3: {
+      text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
+      background: this.TRIMBLE_GRAY,
+      textColor: this.WHITE,
+    },
   };
 
   constructor(

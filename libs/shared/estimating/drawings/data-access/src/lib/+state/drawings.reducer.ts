@@ -1,5 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import isEqual from 'lodash/isEqual';
 import {
@@ -17,6 +17,7 @@ import {
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
   drawingsLoaded,
+  editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
   editDrawingOrder,
@@ -40,6 +41,9 @@ import {
   loadDrawings,
   nextDrawingSuccess,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
   saveAndSwapDrawingOverlaySuccess,
@@ -54,6 +58,7 @@ import {
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
   setDrawingsListFilterText,
+  setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
@@ -62,7 +67,10 @@ export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export interface DrawingsState {
   convertingList: Partial<Drawing>[];
-  drawingsList: Drawing[]; // list of Drawings; analogous to a sql normalized table
+  /**
+   * Drawings for the current estimate (as requested by `loadDrawings` or `refreshDrawings`).
+   */
+  drawingsList: Drawing[];
   previousSelectedIds: string[];
   nextSelectedIds: string[];
   scales: Scale[];
@@ -81,8 +89,11 @@ export interface DrawingsState {
   activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
   drawingsListFilterText: string;
 
+  renameContext: RenameDrawingContext;
+
   //Overlays
   drawingOverlayList: DrawingOverlay[];
+  drawingsRealigned: boolean;
 }
 
 export const initialState: DrawingsState = {
@@ -95,6 +106,7 @@ export const initialState: DrawingsState = {
   selectedDrawingScaleId: null,
   selectedDrawingIds: [],
   busy: false,
+
   idsOfDrawingsWithAnnotations: [],
   isDrawingSwapComplete: false,
   isDrawingSwapError: false,
@@ -102,7 +114,10 @@ export const initialState: DrawingsState = {
   activeSort: { sortBy: 'name', sortOrder: 'asc' },
   drawingsListFilterText: '',
 
+  renameContext: 'none',
+
   drawingOverlayList: [],
+  drawingsRealigned: false,
 };
 
 const reducer = createReducer(
@@ -416,6 +431,10 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'scaleId', action.oldScaleId),
   })),
+  on(editDrawingMatrixSuccess, (state, action) => ({
+    ...state,
+    drawingsList: setProperty(state.drawingsList, action.drawingId, 'transformMatrix', action.matrix),
+  })),
   on(calibratedScaleSaved, (state, action) => {
     const oldScales = state.scales.filter((d) => d.drawingId !== state.selectedId);
     const newScalesList = [...oldScales, action.calibratedScale];
@@ -522,6 +541,10 @@ const reducer = createReducer(
     ...state,
     drawingsListFilterText: action.text || '',
   })),
+  on(setRenameDrawingContext, (state, action) => ({
+    ...state,
+    renameContext: action.context,
+  })),
   on(sortDrawings, (state, action) => ({
     ...state,
     activeSort: {
@@ -591,7 +614,21 @@ const reducer = createReducer(
   on(getDrawingOverlaysError, (state, action) => ({
     ...state,
     drawingOverlayList: [],
-  }))
+  })),
+  on(realignDrawingOverlay, realignDrawingOverlayError, (state, action) => {
+    state = {
+      ...state,
+      drawingsRealigned: false,
+    };
+    return state;
+  }),
+  on(realignDrawingOverlaySuccess, (state, action) => {
+    state = {
+      ...state,
+      drawingsRealigned: true,
+    };
+    return state;
+  })
 );
 
 export function drawingsReducer(state: DrawingsState | undefined, action: Action) {
