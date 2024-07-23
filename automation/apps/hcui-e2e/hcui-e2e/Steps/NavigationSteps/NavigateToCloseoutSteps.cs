@@ -35,6 +35,5 @@ namespace hcui_e2e.Steps.NavigationSteps
     {
       WhenTheEstimatorClicksOnCloseoutLink();
     }
-
   }
 }

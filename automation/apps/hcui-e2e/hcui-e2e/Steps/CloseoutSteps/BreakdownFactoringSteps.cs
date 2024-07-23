@@ -129,6 +129,5 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       WhenTheEstimatorEditsGlobalFactorForBreakdownFactoring();
     }
-
   }
 }

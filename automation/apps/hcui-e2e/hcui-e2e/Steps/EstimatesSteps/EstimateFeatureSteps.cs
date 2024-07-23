@@ -9,7 +9,6 @@ using hcui_e2e.Pages.NavigationMenu;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
-using Microsoft.AspNetCore.Mvc.Razor;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -330,6 +329,5 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _laborPage.ClickIndirectLabor();
       _indirectLaborHelper.VerifyIndirectLaborValues(closeoutIndirectLaborDataList[2]);
     }
-
   }
 }
