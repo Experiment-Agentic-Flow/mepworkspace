@@ -339,8 +339,6 @@ export class WbsEffects {
             categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
           }
 
-          categoriesToCreate.push({ treeId: treeInformation.treeId, treeName: treeInformation.treeName });
-
           loadCategoriesRequests.push(getCategoryRequest);
         });
 
