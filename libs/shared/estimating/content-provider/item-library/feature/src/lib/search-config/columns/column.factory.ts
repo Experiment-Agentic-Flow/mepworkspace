@@ -102,6 +102,7 @@ export class ColumnFactory {
     }),
   ];
 
+ //TODO HON-27772 - After the FF is removed move this list will be deleted   
   static columns = [
     createColumnOptions({
       dataField: 'itemProps.catalogNumber',
@@ -198,6 +199,7 @@ export class ColumnFactory {
     return forkJoin(translatedColumns);
   }
 
+  //TODO HON-27772 - After the FF is removed move this method will be deleted   
   getColumns(): Observable<Array<MEPColumnOptions>> {
     const providerColumns = ColumnFactory.columns;
 
