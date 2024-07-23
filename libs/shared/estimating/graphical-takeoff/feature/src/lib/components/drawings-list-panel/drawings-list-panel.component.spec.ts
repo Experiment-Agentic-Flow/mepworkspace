@@ -147,7 +147,12 @@ describe('DrawingsListPanelComponent', () => {
           text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
           background: '#006638',
           textColor: '#FFFFFF',
-        }
+        },
+        3: {
+          text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
+          background: '#006638',
+          textColor: '#FFFFFF',
+        },
       });
     });
 

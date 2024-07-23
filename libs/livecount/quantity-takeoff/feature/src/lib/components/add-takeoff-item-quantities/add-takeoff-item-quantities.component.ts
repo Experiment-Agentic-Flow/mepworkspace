@@ -14,7 +14,7 @@ import { FormlyFieldConfig} from '@ngx-formly/core';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypesQuantitiesMapping } from '../../assets/default-data/item-types-quantities-mapping';
-import { QuantitiesAnnotationTypeMapping } from '../../assets/default-data/quantities-annotation-type-mapping';
+import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 
 @Component({
   selector: 'mep-add-takeoff-item-quantities',
@@ -47,7 +47,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
-    private quantitiesAnnotationTypeMapping: QuantitiesAnnotationTypeMapping
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
   ) { }
 
   ngOnInit(): void {
@@ -144,7 +144,7 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
         value: quantity.value,
         annotationId: quantity.annotationId
       };
-      if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[quantityName]) || this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[quantityName])) {
+      if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[quantityName]) || this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[quantityName])) {
         quantityValue.annotationId = this.hasAnnotation && quantity.value ? this.currentAnnotationId : null;
       }
 
@@ -173,13 +173,13 @@ export class AddTakeoffItemQuantitiesComponent implements OnInit, OnDestroy {
   }
 
   getAnnotationTypeByQuantity(quantityName: string): QuantityAnnotationType {
-    if (this.quantitiesAnnotationTypeMapping.countTypeQuantities.includes(QuantityNames[quantityName])) {
+    if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[quantityName])) {
       return QuantityAnnotationType.count;
     }
-    else if (this.quantitiesAnnotationTypeMapping.lengthTypeQuantities.includes(QuantityNames[quantityName])) {
+    else if (this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[quantityName])) {
       return QuantityAnnotationType.length;
     }
-    else if (this.quantitiesAnnotationTypeMapping.areaTypeQuantities.includes(QuantityNames[quantityName]) || this.quantitiesAnnotationTypeMapping.perimeterTypesQuantities.includes(QuantityNames[quantityName])) {
+    else if (this.quantitiesUnitTypeMapping.areaTypeQuantities.includes(QuantityNames[quantityName]) || this.quantitiesUnitTypeMapping.perimeterTypesQuantities.includes(QuantityNames[quantityName])) {
       return QuantityAnnotationType.area;
     }
   }
