@@ -72,27 +72,6 @@ export class ColumnFactory {
       visible: false,
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.necaLaborNormal,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
-      dataField: LaborCustomDataField.necaLaborDifficult,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
-      dataField: LaborCustomDataField.necaLaborVeryDifficult,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
       dataField: 'itemProps.priceQuantity',
       caption: 'priceQuantity',
     }),
