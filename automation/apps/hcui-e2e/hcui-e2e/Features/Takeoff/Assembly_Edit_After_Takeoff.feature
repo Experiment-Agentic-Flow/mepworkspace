@@ -39,3 +39,16 @@ Examples:
   | regionIndustry |
   | USElec         |
 
+  Scenario: Edit How Many Count Only Assembly in Fullscreen
+	Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and clicks the takeoff without drawings button
+  And the estimator choose to take off a count based assembly
+	When the estimator edits the How Many of first item in the edit takeoff assembly slider
+	Then the edited count only assembly is displayed in Estimate Assemblies
+
+    
+Examples:
+  | regionIndustry |
+  | USElec         |
+
+

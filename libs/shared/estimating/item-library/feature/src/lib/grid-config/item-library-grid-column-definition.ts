@@ -99,6 +99,7 @@ export class ItemLibraryGridColumnDefinition {
         dataField: 'itemProps.unitPrice',
         dataType: 'number',
         cellTemplate: 'precisionTwoCell',
+        headerCellTemplate: 'currencyHeaderCell',
         editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
         validationRules: [
           createRangeRule({
