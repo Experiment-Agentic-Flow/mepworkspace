@@ -6,6 +6,7 @@
         [gridState]="currentGridStateInfo"
         [selectedEstimateId]="selectedEstimateId"
         [scrollLeft]="scrollLeft"
+        (elementUpdated)="onElementUpdated($event)"
       ></mep-quantity-takeoff-element-grid>
     </div>
   </mep-grid>
