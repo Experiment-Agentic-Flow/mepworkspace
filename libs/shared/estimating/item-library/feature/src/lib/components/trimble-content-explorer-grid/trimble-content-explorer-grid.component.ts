@@ -129,13 +129,11 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           } else if (hasSameValuesAsTopaz) {
             this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
           } else {
-            //TODO: for the moment it is as describe in HON-27120,
-            //but it should be changed to update both values and put the flags about which one is updated HON-26848
-            if (values.netPrice) {
-              values.discountMultiplier = null;
-            } else if (values.discountMultiplier) {
-              values.netPrice = null;
-            }
+            // if (values.netPrice) {
+            //   values.discountMultiplier = null;
+            // } else if (values.discountMultiplier) {
+            //   values.netPrice = null;
+            // }
 
             this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, values);
           }
@@ -319,12 +317,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           const data = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-            
+
             return {
               ...item,
               discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
               netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
-              customLabor: foundExtendedAttributesItem?.itemProps.customLabor ?? Number(item.laborHours),
+              customLabor:
+                foundExtendedAttributesItem?.itemProps.customLabor ??
+                (item.laborHours !== null && item.laborHours !== undefined ? Number(item.laborHours) : item.laborHours), //laborHours is string in topaz
               extendedDataId: foundExtendedAttributesItem?.id,
             };
           });
@@ -344,7 +344,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private hasSameValuesAsTopaz(foundItem: any, values: Partial<TrimbleContentProps>): boolean {
     const item = { ...foundItem, ...values };
-    return item.netPrice === item.unitPrice && item.discountMultiplier === 1 && item.customLabor === Number(item.laborHours);
+    const priceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
+    const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
+    return priceIsEqual && item.discountMultiplier === 1 && laborIsEqual;
   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
@@ -361,5 +363,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       );
       success$.pipe(raceWith(failureWithError$), first()).subscribe(observer);
     });
+  }
+
+  private areNumbersEqual(num1, num2): boolean {
+    if (num1 === null || num1 === undefined) {
+      return num2 === null || num2 === undefined;
+    }
+    return Number(num1) === Number(num2);
   }
 }
