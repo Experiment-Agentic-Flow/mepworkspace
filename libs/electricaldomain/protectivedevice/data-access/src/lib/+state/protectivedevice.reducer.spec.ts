@@ -39,7 +39,8 @@ describe('Protectivedevice Reducer', () => {
           type: "t1_display",
           protection: "p1_display",
           ratings: [1, 2, 3, 4],
-          hasRcd: true
+          hasRcd: true,
+          hasAfdd: true
         }],
         options: {
           categories: [{ value: "c1", count: 1 }],
@@ -62,7 +63,7 @@ describe('Protectivedevice Reducer', () => {
   });
 
   describe('getCombinationSuccess action', () => {
-    it('should update ocpd and rcd in the state with the getCombinationSuccess data', () => {
+    it('should update ocpd, rcd and afdd in the state with the getCombinationSuccess data', () => {
       initialProtectivedeviceState.ocpd = null;
 
       let getCombinationResponse = {
@@ -86,7 +87,8 @@ describe('Protectivedevice Reducer', () => {
             protection: "p1_display",
           },
           isMandatory: true,
-          hasRcd: true
+          hasRcd: true,
+          hasAfdd: true
         },
         rcd: {
           id: "rcd_id1",
@@ -105,6 +107,24 @@ describe('Protectivedevice Reducer', () => {
           family: "f11_display",
           type: "t11_display",
           protection: "p11_display",
+        },
+        afdd: {
+          id: "afdd_id1",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m111",
+              family: "f111",
+              type: "t111",
+              protection: "p111"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
+          },
+          isAutoRating: true,
+          rating: -1,
+          manufacturer: "m111_display",
+          family: "f111_display",
+          type: "t111_display",
+          protection: "p111_display",
         }
       };
 
@@ -113,7 +133,8 @@ describe('Protectivedevice Reducer', () => {
       let expectedResult = {
         loaded: true,
         ocpd: getCombinationResponse.ocpd,
-        rcd: getCombinationResponse.rcd
+        rcd: getCombinationResponse.rcd,
+        afdd: getCombinationResponse.afdd
       };
 
       expect(result).toEqual(expectedResult);
@@ -142,7 +163,8 @@ describe('Protectivedevice Reducer', () => {
           protection: "p1_display",
         },
         isMandatory: true,
-        hasRcd: false
+        hasRcd: false,
+        hasAfdd: false
       };
 
       let getDeviceResponse = {
@@ -158,7 +180,8 @@ describe('Protectivedevice Reducer', () => {
         type: "t2_display",
         protection: "p2_display",
         ratings: [1, 2, 3, 4],
-        hasRcd: true
+        hasRcd: true,
+        hasAfdd: true
       };
       let deviceType = CircuitProtectionDeviceType.Ocpd;
 
@@ -186,7 +209,8 @@ describe('Protectivedevice Reducer', () => {
             protection: "p2_display",
           },
           isMandatory: true,
-          hasRcd: true
+          hasRcd: true,
+          hasAfdd: true
         }
       };
 
@@ -214,7 +238,8 @@ describe('Protectivedevice Reducer', () => {
           protection: "p1_display",
         },
         isMandatory: true,
-        hasRcd: false
+        hasRcd: false,
+        hasAfdd: false
       };
 
       let getDeviceResponse = {
@@ -230,7 +255,8 @@ describe('Protectivedevice Reducer', () => {
         type: "t2_display",
         protection: "p2_display",
         ratings: [1, 2, 3, 4],
-        hasRcd: true
+        hasRcd: true,
+        hasAfdd: true
       };
       let deviceType = CircuitProtectionDeviceType.Ocpd;
       // rating 5 is not included in getDeviceResponse.ratings: [1, 2, 3, 4]
@@ -262,7 +288,8 @@ describe('Protectivedevice Reducer', () => {
             protection: "p2_display",
           },
           isMandatory: true,
-          hasRcd: true
+          hasRcd: true,
+          hasAfdd: true
         }
       };
 
@@ -290,7 +317,8 @@ describe('Protectivedevice Reducer', () => {
           protection: "p1_display",
         },
         isMandatory: true,
-        hasRcd: false
+        hasRcd: false,
+        hasAfdd: false
       };
 
       let getDeviceResponse = {
@@ -306,7 +334,8 @@ describe('Protectivedevice Reducer', () => {
         type: "t2_display",
         protection: "p2_display",
         ratings: [1, 2, 3, 4],
-        hasRcd: true
+        hasRcd: true,
+        hasAfdd: true
       };
       let deviceType = 42; // Nonexistent deviceType
 
@@ -341,7 +370,8 @@ describe('Protectivedevice Reducer', () => {
           protection: "p1_display",
         },
         isMandatory: true,
-        hasRcd: false
+        hasRcd: false,
+        hasAfdd: false
       };
 
       let getDeviceResponse = {
@@ -352,7 +382,8 @@ describe('Protectivedevice Reducer', () => {
         type: "t2_display",
         protection: "p2_display",
         ratings: [1, 2, 3, 4],
-        hasRcd: true
+        hasRcd: true,
+        hasAfdd: true
       };
       let deviceType = CircuitProtectionDeviceType.Ocpd;
 
@@ -380,7 +411,8 @@ describe('Protectivedevice Reducer', () => {
             protection: "p2_display",
           },
           isMandatory: true,
-          hasRcd: true
+          hasRcd: true,
+          hasAfdd: true
         }
       };
 
@@ -423,7 +455,8 @@ describe('Protectivedevice Reducer', () => {
         type: "t22_display",
         protection: "p22_display",
         ratings: [1, 2, 3, 4],
-        hasRcd: false
+        hasRcd: false,
+        hasAfdd: false
       };
       let deviceType = CircuitProtectionDeviceType.AddOnRcd;
 
@@ -476,7 +509,8 @@ describe('Protectivedevice Reducer', () => {
               type: "t1_display",
               protection: "p1_display",
               ratings: [1, 2, 3, 4],
-              hasRcd: true
+              hasRcd: true,
+              hasAfdd: true
           };
   
           const action = getCurrentlySelectedDeviceSuccess({ getDeviceResponse: getDeviceResponse});
