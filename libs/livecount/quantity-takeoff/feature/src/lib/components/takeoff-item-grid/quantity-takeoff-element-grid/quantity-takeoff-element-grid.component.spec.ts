@@ -18,6 +18,8 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { TakeoffItemGridColumnDefinition } from './../configuration/takeoff-item-grid-column-definition';
 import { TakeoffElementGridComponent } from './quantity-takeoff-element-grid.component';
 import { StateService } from '../../../application-services/state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -56,6 +58,11 @@ describe('TakeoffElementGridComponent', () => {
     getItemTypes: () => <any>{},
   });
 
+  const estimatesApiStub = MockService(EstimatesApi);
+  estimatesApiStub.selectedEstimate$ = of({
+    measurementSystem: 'US customary units (feet, inches)',
+  } as Estimate);
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -76,6 +83,7 @@ describe('TakeoffElementGridComponent', () => {
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         provideMockStore(),
         provideMockActions(() => actions$),
       ],

@@ -1,5 +1,4 @@
 @import 'trimbleThemes/theme.scss';
-@import 'trimbleThemes/theme';
 
 #rename-drawing-menu-container {
   box-shadow: 0px 0px 4px rgb(54 53 69 / 40%);
@@ -16,6 +15,7 @@
     color: $col_trimble_gray;
     border: none;
     background-color: $col_white;
+    font-size: $font-size-regular;
 
     &:hover {
       cursor: pointer;

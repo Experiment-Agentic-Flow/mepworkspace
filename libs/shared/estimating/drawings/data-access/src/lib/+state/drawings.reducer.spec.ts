@@ -52,6 +52,7 @@ import {
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
   setDrawingsListFilterText,
+  setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
@@ -1135,6 +1136,16 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingsListFilterText).toEqual('');
+    });
+  });
+
+  describe('setRenameDrawingContext', () => {
+    it('should set renameContext in state', () => {
+      const action = setRenameDrawingContext({ context: 'chooseManualOrAuto' });
+      const state: DrawingsState = <DrawingsState>{ renameContext: 'none' };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.renameContext).toEqual('chooseManualOrAuto');
     });
   });
 
