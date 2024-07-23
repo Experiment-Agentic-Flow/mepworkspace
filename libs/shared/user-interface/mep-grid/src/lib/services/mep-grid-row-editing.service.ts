@@ -43,7 +43,7 @@ export class MepGridRowEditingService {
   }
 
   onCellPrepared(e) {
-    if(this.isRowEditing() && this.editingRowKeySignal() === e.key && (!e.row || !e.row.isEditing)) {
+    if(this.isRowEditing() && this.editingRowKeySignal() === e.key && !e.row.isEditing) {
       this.editingRowKeySignal.set(undefined);
       this.isRowEditingSignal.set(false);
       this.isRowDirtySignal.set(false);
