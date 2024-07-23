@@ -219,7 +219,6 @@ export class AddFittingPanelFrameComponent implements OnInit, OnDestroy {
   
     this.fittingList$.pipe(take(1)).subscribe({
       next: response => {
-        console.log('category-change', response);
         this.sysqueStateService.updateProperty('fittingList', response);
         this.fittingList = response;
       },
