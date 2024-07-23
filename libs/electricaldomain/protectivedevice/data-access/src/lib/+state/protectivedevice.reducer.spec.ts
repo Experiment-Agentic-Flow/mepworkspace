@@ -487,11 +487,81 @@ describe('Protectivedevice Reducer', () => {
       expect(result).toEqual(expectedResult);
     });
   });
+
+  describe('getDeviceSuccess action for afdd', () => {
+    it('should update afdd (without updatedRating) in the state with the getDeviceSuccess data', () => {
+      initialProtectivedeviceState.ocpd = undefined
+      initialProtectivedeviceState.rcd = undefined
+      initialProtectivedeviceState.afdd = {
+        id: "afdd_id1",
+        protectiveDeviceType: {
+          pdKey: {
+            manufacturer: "m11",
+            family: "f11",
+            type: "t11",
+            protection: "p11"
+          },
+          circuitProtectionDeviceType: CircuitProtectionDeviceType.AddOnAfdd,
+        },
+        isAutoRating: true,
+        rating: -1,
+        manufacturer: "m11_display",
+        family: "f11_display",
+        type: "t11_display",
+        protection: "p11_display",
+      };
+
+      let getDeviceResponse = {
+        id: {
+          manufacturer: "m22",
+          family: "f22",
+          type: "t22",
+          protection: "p22"
+        },
+        category: "c22",
+        manufacturer: "m22_display",
+        family: "f22_display",
+        type: "t22_display",
+        protection: "p22_display",
+        ratings: [1, 2, 3, 4],
+        hasRcd: false,
+        hasAfdd: false
+      };
+      let deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+
+      const action = getDeviceSuccess({ getDeviceResponse: getDeviceResponse, deviceType: deviceType, isAutoRating: false, rating: 4 });
+      const result = protectivedeviceReducer(initialProtectivedeviceState, action);
+      let expectedResult = {
+        loaded: true,
+        afdd: {
+          id: "afdd_id1",
+          protectiveDeviceType: {
+            pdKey: {
+              manufacturer: "m22",
+              family: "f22",
+              type: "t22",
+              protection: "p22"
+            },
+            circuitProtectionDeviceType: CircuitProtectionDeviceType.AddOnAfdd,
+          },
+          isAutoRating: false,
+          rating: 4,
+          manufacturer: "m22_display",
+          family: "f22_display",
+          type: "t22_display",
+          protection: "p22_display",
+        }
+      };
+
+      expect(result).toEqual(expectedResult);
+    });
+  });
   describe('getCurrentlySelectedDeviceSuccess action', () => {
       it('should update currentlySelectedDevice in the state with the getCurrentlySelectedDeviceSuccess data', () => {
 
           initialProtectivedeviceState.ocpd = undefined;
           initialProtectivedeviceState.rcd = undefined;  
+          initialProtectivedeviceState.afdd = undefined;
           initialProtectivedeviceState.getFilteredResponse = undefined;
 
           initialProtectivedeviceState.currentlySelectedDeviceData = undefined;

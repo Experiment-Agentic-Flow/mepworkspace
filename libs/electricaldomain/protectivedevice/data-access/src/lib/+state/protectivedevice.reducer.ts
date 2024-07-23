@@ -109,6 +109,26 @@ const reducer = createReducer(
           loaded: true,
           rcd: updatedRcd
         };
+        case CircuitProtectionDeviceType.AddOnAfdd:
+        let updatedAfdd = {
+          ...state.afdd,
+          protectiveDeviceType: {
+            ...state.afdd?.protectiveDeviceType,
+            pdKey: pdkey,
+          },
+          isAutoRating: isAutoRating,
+          rating: updatedRating,
+          manufacturer: getDeviceResponse.manufacturer,
+          family: getDeviceResponse.family,
+          type: getDeviceResponse.type,
+          protection: getDeviceResponse.protection,
+        } as ProtectiveDevice;
+
+        return {
+          ...state,
+          loaded: true,
+          afdd: updatedAfdd
+        };
       default:
         return {
           ...state,
