@@ -13,6 +13,8 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { combineLatest } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -45,6 +47,7 @@ export class AssemblyContentSearchComponent implements OnInit {
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
+    private applicationSettingsApi: ApplicationSettingsApi,
   ) {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -72,7 +75,7 @@ export class AssemblyContentSearchComponent implements OnInit {
         this.assemblyItemsEnhancements = assemblyItemsEnhancements
       });
     const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
-      .getSearchConfig()
+      .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));
 
     return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
