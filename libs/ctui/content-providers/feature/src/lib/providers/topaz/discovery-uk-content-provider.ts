@@ -11,6 +11,8 @@ import {
 import { map } from 'rxjs/operators';
 import { CtuiContentProvidersFeatureModule } from '../../ctui-content-providers-feature.module';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+
 
 @Injectable({ providedIn: CtuiContentProvidersFeatureModule })
 export class DiscoveryUKContentProvider implements ContentProvider {
@@ -19,10 +21,11 @@ export class DiscoveryUKContentProvider implements ContentProvider {
 
   constructor(
     private discoverySearchService: DiscoverySearchService,
-    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory
+    private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
+    private applicationSettingsApi: ApplicationSettingsApi,
   ) {
     this.topazComponentSearchConfigFactory
-      .getSearchConfig(TopazComponentProvider.UK, LaborUnits.TrimbleLabor)
+      .getSearchConfig(TopazComponentProvider.UK, LaborUnits.TrimbleLabor, this.applicationSettingsApi.region())
       .subscribe((config) => {
         this.contentSearchConfig = config;
       });
