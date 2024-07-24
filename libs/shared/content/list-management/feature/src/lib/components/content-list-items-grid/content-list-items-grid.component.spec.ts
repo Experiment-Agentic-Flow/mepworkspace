@@ -21,6 +21,9 @@ import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/shared/application-settings/model';
+import { RegionService } from "@hcworkspace/shared/utilities/region";
 
 describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
@@ -45,6 +48,10 @@ describe('ContentListItemsGridComponent', () => {
 
     const mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
+    });
+
+    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
     });
 
     await TestBed.configureTestingModule({
@@ -80,6 +87,9 @@ describe('ContentListItemsGridComponent', () => {
           provide: MepDialogService,
           useFactory: () => mepDialogService,
         },
+        { provide: ApplicationSettingsApi,
+          useFactory: () => applicationSettingsApi 
+        },
         {
           provide: OperationToastService,
           useValue: MockService(OperationToastService),
@@ -87,6 +97,10 @@ describe('ContentListItemsGridComponent', () => {
         {
           provide: TooltipProvider,
           useValue: MockService(TooltipProvider),
+        },
+        {
+          provide: RegionService,
+          useValue: MockService(RegionService),
         },
       ],
     })
@@ -164,7 +178,25 @@ describe('ContentListItemsGridComponent', () => {
       expect(resolvedListId).toEqual('1234');
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
     });
-  });
+
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+    it('should set currency symbol for gridOptions', () => {
+      const regionService = TestBed.inject(RegionService);
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      
+      jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
+      jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
+      initializeComponent();
+
+      expect(regionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+      expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+    });
+  })});
 
   describe('No data infographic', () => {
     it('should show an add items image', () => {

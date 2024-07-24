@@ -68,22 +68,6 @@
       margin: 16px 0 0 8px;
     }
   }
-
-  &.rename-drawing-menu-dropdown {
-    .dx-overlay-content {
-      transform: none !important;
-      box-shadow: none !important;
-      padding: 0;
-      top: 33px !important;
-      left: unset !important;
-      right: 0 !important;
-      border-radius: 0 !important;
-    }
-    .dx-popup-content {
-      padding: 0;
-      border: none;
-    }
-  }
 }
 
 ::ng-deep .drawing-compare-dialog {

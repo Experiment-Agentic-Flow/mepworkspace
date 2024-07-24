@@ -12,3 +12,4 @@ export const getFilteredResponse = createSelector(selectProtectivedeviceState, (
 export const getCurrentlySelectedDeviceResponse = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.currentlySelectedDeviceData);
 export const ocpd = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.ocpd);
 export const rcd = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.rcd);
+export const afdd = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.afdd);

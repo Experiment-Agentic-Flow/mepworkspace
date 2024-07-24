@@ -389,6 +389,9 @@ export interface Ocpd {
 
     // Specifies whether the OCPD has RCD.
     hasRcd: boolean;
+
+    // Specifies whether the OCPD has AFDD.
+    hasAfdd: boolean;
 }
 
 // Data about a device.

@@ -68,6 +68,7 @@ import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/
 import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
 import { SxmobileProjectsFeatureModule } from "@hcworkspace/sxmobile/projects/feature";
 import { AppEndpointModule } from "./app-endpoint.module";
+import { DxSelectBoxModule, DxTemplateModule } from "devextreme-angular";
 
 @NgModule({
   declarations: [AppComponent],
@@ -78,7 +79,6 @@ import { AppEndpointModule } from "./app-endpoint.module";
     CommonModule,
     HttpClientModule,
     AppRoutingModule,
-    RouterModule.forRoot([], {}),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {
@@ -110,6 +110,8 @@ import { AppEndpointModule } from "./app-endpoint.module";
     SharedPlatformGainsightUtilModule,
     SxmobileProjectsDataAccessModule,
     SxmobileProjectsFeatureModule,
+    DxSelectBoxModule,
+    DxTemplateModule,
   ],
   providers: [
     {
