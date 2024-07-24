@@ -1,10 +1,46 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState } from './projects.selectors';
+import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
+import { projectsQuery } from "./projects.selectors";
 
 describe('Projects Selectors', () => {
+
+  let storeState: {
+    projects: SxmobileProjectsState;
+  };
+
+  const mockProjects: ProcurementProject[] = [
+    {
+      id: '1',
+      projectName: 'Westminster Building',
+      managerName: 'Tom Green',
+      formattedAddress: '123 A St. Beverly Hills, CA 90210',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+    {
+      id: '2',
+      projectName: 'Children’s Hospital #223',
+      managerName: 'Tom Green',
+      formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+  ];
+
+  beforeEach(() => {
+    storeState = {
+      projects: {
+        projects: { items: mockProjects } as Paginated<ProcurementProject>,
+      },
+    };
+  });
+
   describe('getProjectsState', () => {
     it('should select the feature state', () => {
-      const mockProjectsState: SxmobileProjectsState = {};
+      const mockProjectsState: SxmobileProjectsState = {
+        projects: { items: mockProjects } as Paginated<ProcurementProject>
+      };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState
       };
@@ -12,6 +48,11 @@ describe('Projects Selectors', () => {
       const result = getProjectsState(state);
 
       expect(result).toBe(mockProjectsState);
+    });
+
+    it('getAllProjects should return the current projects', () => {
+      const result = projectsQuery.getAllProjects(storeState);
+      expect(result).toEqual({ items: mockProjects });
     });
   });
 });
