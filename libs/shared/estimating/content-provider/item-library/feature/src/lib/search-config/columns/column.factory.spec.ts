@@ -103,47 +103,30 @@ describe('ColumnFactory', () => {
   });
 
   describe(' New columns Configuration', () => {
-    let expectedNewColumns = (laborUnits) => ColumnFactory.newColumns.map((column) => {
 
-      let laborColumn = '';
-      switch (laborUnits) {
-        case LaborUnits.Labor3:
-          laborColumn = LaborCustomDataField.labor3Hours;
-          break;
-        case LaborUnits.Labor2:
-          laborColumn = LaborCustomDataField.labor2Hours
-          break;
-        case LaborUnits.TrimbleLabor:
-          laborColumn = LaborCustomDataField.laborHours;
-          break;
-        default:
-          laborColumn = '';
-          break;
-      }
-      if (column.dataField === laborColumn && laborColumn !== '') {
-        return { ...column, caption: '', visible: true };
-      } else if (column.dataField === LaborCustomDataField.laborHours && laborColumn === '') {
-        return { ...column, visible: true, dataField: '', caption: '' };
-      }
-      return { ...column, caption: '' }
-    });
+    const expectedLabor1Columns = ColumnFactory.newColumns.map((column) => (column.dataField === LaborCustomDataField.laborHours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor2Columns = ColumnFactory.newColumns.map((column) => (column.dataField === LaborCustomDataField.labor2Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor3Columns = ColumnFactory.newColumns.map((column) => (column.dataField === LaborCustomDataField.labor3Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === LaborCustomDataField.laborHours ? { ...column, dataField: '' } : { ...column, caption: '' }));
 
+    [{ laborUnit: LaborUnits.TrimbleLabor, expectedColumn: expectedLabor1Columns },
+    { laborUnit: LaborUnits.Labor2, expectedColumn: expectedLabor2Columns },
+    { laborUnit: LaborUnits.Labor3, expectedColumn: expectedLabor3Columns }]
+      .forEach((testCase) => {
+        it(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
+          const transloco = TestBed.inject(TranslocoService);
 
-    [LaborUnits.TrimbleLabor, LaborUnits.Labor2, LaborUnits.Labor3].forEach((laborUnit) => {
-      it(`should provide the correct column definition  - ${laborUnit}`, () => {
-        const transloco = TestBed.inject(TranslocoService);
+          jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
-        jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+          const subject = TestBed.inject(ColumnFactory);
+          let columns: MEPColumnOptions[];
+          subject.getNewColumns(testCase.laborUnit).subscribe((result) => (columns = result));
 
-        const subject = TestBed.inject(ColumnFactory);
-        let columns: MEPColumnOptions[];
-        subject.getNewColumns(laborUnit).subscribe((result) => (columns = result));
-
-        expect(columns).toEqual(expect.arrayContaining(expectedNewColumns(laborUnit)));
+          expect(columns).toEqual(expect.arrayContaining(testCase.expectedColumn));
+        });
       });
-    });
 
-    it(`should provide the correct column definition`, () => {
+    it(`should provide the correct column definition when labor is not found in supported labor columns `, () => {
       const transloco = TestBed.inject(TranslocoService);
 
       jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
@@ -152,7 +135,7 @@ describe('ColumnFactory', () => {
       let columns: MEPColumnOptions[];
       subject.getNewColumns('test').subscribe((result) => (columns = result));
 
-      expect(columns).toEqual(expect.arrayContaining(expectedNewColumns(undefined)));
+      expect(columns).toEqual(expect.arrayContaining(expectedNoLaborColumns));
     });
   });
 
