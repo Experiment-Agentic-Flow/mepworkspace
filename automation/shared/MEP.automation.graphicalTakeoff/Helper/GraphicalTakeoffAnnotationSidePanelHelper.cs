@@ -42,10 +42,43 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
     }
 
+    public void MoveAnnotationPropertiesPanelToBottom()
+    {
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _actionsHelper.PressEndKey();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SelectNoteFont()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificNoteFontInDropdown("Comic Sans");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SelectNoteFontSize()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontSizeDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificNoteFontSizeOption("24");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SelectNoteFontWeight()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontWeightDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontWeightOption("Bold");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
     public void SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel()
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesStyleDropdown();
       _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordStyleComboBox("Default");
+      _waitHelper.PowerNap("large");
     }
 
     public void SetAnnotationDescription(string description)
@@ -53,6 +86,49 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationDescriptionField();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysAnnotationDescriptionField(description);
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+    }
+
+    public void SetFillColorPink()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickFillColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorPink();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetOutlineColorPurple()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickOutlineColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorPurple();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointStyleAnnotationProperties(string pointSyle)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointStyleSelectBox();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordPointStyleSelectBox(pointSyle);
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointText(string pointText)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextField();
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysToPointTextField(pointText);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointTextBackgroundColorGreen()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextBackgroundColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorGreen();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointTextColorYellow()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorYellow();
+      _waitHelper.PowerNap("large");
     }
 
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
@@ -100,55 +176,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       {
         _graphicalTakeoffWorkspacePage.ClickUpdateWorkspaceMetricScale(); // 1:50
       }
-    }
-
-    private void MoveAnnotationPropertiesPanelToBottom()
-    {
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _actionsHelper.PressEndKey();
-      _waitHelper.PowerNap("large");
-    }
-
-    private void SetFillColorPink()
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickFillColorPicker();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickColorPink();
-    }
-
-    private void SetOutlineColorPurple()
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickOutlineColorPicker();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickColorPurple();
-      _waitHelper.PowerNap("large");
-    }
-
-    private void SetPointStyleAnnotationProperties(string pointSyle)
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickPointStyleSelectBox();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordPointStyleSelectBox(pointSyle);
-    }
-
-    private void SetPointText(string pointText)
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextField();
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysToPointTextField(pointText);
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
-    }
-
-    private void SetPointTextBackgroundColorGreen()
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextBackgroundColorPicker();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickColorGreen();
-      _waitHelper.PowerNap("large");
-    }
-
-    private void SetPointTextColorYellow()
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextColorPicker();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickColorYellow();
-      _waitHelper.PowerNap("large");
     }
   }
 }

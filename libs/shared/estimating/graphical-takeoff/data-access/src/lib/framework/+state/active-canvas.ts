@@ -17,7 +17,7 @@ export default class ActiveCanvas {
   private static _position$ = new BehaviorSubject({ scale: 1, x: 0, y: 0, width: 0, height: 0 });
   static get position$() {
     return this._position$.asObservable();
-  };
+  }
 
   static zoom$ = this.position$.pipe(map((position) => position.scale));
 
@@ -284,7 +284,13 @@ export default class ActiveCanvas {
     ActiveCanvas.applyImageOptions(image, transformMatrix, angle, opacity);
   }
 
-  static applyImageOptions(image: fabric.Image, transformMatrix: TransformMatrix, angle: number, opacity?: number, globalCompositeOperation?: string) {
+  static applyImageOptions(
+    image: fabric.Image,
+    transformMatrix: TransformMatrix,
+    angle: number,
+    opacity?: number,
+    globalCompositeOperation?: string
+  ) {
     const imageOptions = {
       top: Config.DEFAULT_CENTER_TOP,
       left: Config.DEFAULT_CENTER_LEFT,
@@ -300,7 +306,7 @@ export default class ActiveCanvas {
       delete imageOptions.opacity;
     }
 
-    //Set here because the values are required when calculating the translations in applyTransfrom
+    //Set here because the values are required when calculating the translations in applyTransform
     image.top = Config.DEFAULT_CENTER_TOP;
     image.left = Config.DEFAULT_CENTER_LEFT;
 
@@ -402,8 +408,6 @@ export default class ActiveCanvas {
   static layer: string;
   static layerId: string;
   static activeLayerId: string;
-
-  static canvasLock: any;
 
   static calibratingScale = false;
   static adderValue = 0;
