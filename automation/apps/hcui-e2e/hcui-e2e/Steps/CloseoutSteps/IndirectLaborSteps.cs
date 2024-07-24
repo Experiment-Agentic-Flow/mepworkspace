@@ -96,7 +96,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _navigationMenuPage.ClickLabourLink();
       _laborPage.ClickIndirectLabor();
       GivenTheEstimatorAddsIndirectLabor();
-      _estimateHelper.NavigateToEstimates();
     }
   }
 }

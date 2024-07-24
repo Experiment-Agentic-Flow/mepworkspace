@@ -299,6 +299,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator creates an estimate based on template estimate")]
     public void WhenTheEstimatorCreatesAnEstimateBasedOnTemplateEstimate()
     {
+      GivenTheEstimatorNavigatesToEstimatesPage();
       _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData1, _templateEstimateData);
     }
 

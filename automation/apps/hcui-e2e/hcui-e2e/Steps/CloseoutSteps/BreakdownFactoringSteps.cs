@@ -132,7 +132,6 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _navigationMenuPage.ClickCloseoutLink();
       WhenTheEstimatorEditsGlobalFactorForBreakdownFactoring();
-      _estimateHelper.NavigateToEstimates();
     }
   }
 }
