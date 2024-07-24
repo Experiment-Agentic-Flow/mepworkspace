@@ -7,7 +7,6 @@ export interface IEnvironment {
   readonly applicationName: string;
   readonly clientIdQ: string;
   readonly featureFlagURI: string;
-  readonly mobileProcurementURI: string;
   readonly consumerKey: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
@@ -33,7 +32,6 @@ export class IEnvironmentTest implements IEnvironment {
   applicationName = null;
   clientIdQ = null;
   featureFlagURI = null;
-  mobileProcurementURI = null;
   consumerKey = null;
   loggerURI = null;
   logoutUrl = null;

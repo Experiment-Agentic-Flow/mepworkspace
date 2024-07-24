@@ -65,11 +65,10 @@ import {
   SharedUserInterfaceMepNavigationBreadcrumbsModule
 } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
-import { ProjectsConfig, SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
+import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
 import { SxmobileProjectsFeatureModule } from "@hcworkspace/sxmobile/projects/feature";
 import { AppEndpointModule } from "./app-endpoint.module";
 import { DxSelectBoxModule, DxTemplateModule } from "devextreme-angular";
-import { projectsConfig } from "./module-configs/projects.config";
 
 @NgModule({
   declarations: [AppComponent],
@@ -145,10 +144,6 @@ import { projectsConfig } from "./module-configs/projects.config";
     },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-    {
-      provide: ProjectsConfig,
-      useValue: projectsConfig,
-    },
   ],
   bootstrap: [AppComponent],
 })

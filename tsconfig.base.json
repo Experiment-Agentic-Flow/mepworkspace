@@ -651,6 +651,7 @@
       "@hcworkspace/sxmobile/projects/data-access": ["libs/sxmobile/projects/data-access/src/index.ts"],
       "@hcworkspace/sxmobile/projects/feature": ["libs/sxmobile/projects/feature/src/index.ts"],
       "@hcworkspace/sxmobile/projects/model": ["libs/sxmobile/projects/model/src/index.ts"],
+      "@hcworkspace/sxmobile/projects/tokens": ["libs/sxmobile/projects/tokens.ts"],
       "@hcworkspace/sysque/shared/ui": ["libs/sysque/shared/ui/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/data-access": ["libs/sysque/toolbelt/data-access/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],

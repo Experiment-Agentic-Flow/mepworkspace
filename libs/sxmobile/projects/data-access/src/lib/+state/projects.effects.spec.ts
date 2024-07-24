@@ -3,15 +3,14 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { of, ReplaySubject, throwError } from 'rxjs';
 import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
-import { ProjectsConfig } from "../config/projectsConfig";
 import { SxmobileProjectsService } from "../services/projects.service";
 import * as ProjectsActions from "./projects.actions";
 import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
+import { MOBILE_PROCUREMENT_BASE_URI } from "@hcworkspace/sxmobile/projects/tokens";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
   let effects: SxmobileProjectsEffects;
-  const config: ProjectsConfig = <any>{};
   let service: SxmobileProjectsService;
 
   const mockProjects: ProcurementProject[] = [
@@ -49,7 +48,7 @@ describe('ProjectsEffects', () => {
         SxmobileProjectsEffects,
         { provide: SxmobileProjectsFacade, useFactory: () => sxmobileProjectsFacadeStub },
         provideMockActions(() => actions$),
-        { provide: ProjectsConfig, useFactory: () => config },
+        { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
       ],
     });
