@@ -61,6 +61,12 @@ export class DrawingsService {
     ]);
   }
 
+  updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix) {
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
+      { op: 'replace', path: '/transformMatrix', value: transformMatrix },
+    ]);
+  }
+
   updateDrawingVersionText(drawingId: string, newVersionText: string) {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/versionText', value: newVersionText },
@@ -175,5 +181,16 @@ export class DrawingsService {
 
   deleteAllAssociatedOverlaysForDrawing(drawingId: string) {
     return this.httpClient.delete(`${this.drawingsBaseUri}/overlay/drawing/${drawingId}`);
+  }
+
+  patchDrawingOverlay(patchOverlay: Partial<DrawingOverlay>, overlayId: string) {
+    const operations = Object.entries(patchOverlay).reduce((accumulator, [key, value]) => {
+      if (key === 'id') {
+        return accumulator;
+      }
+      accumulator.push({ op: 'replace', path: `/${key}`, value: patchOverlay[key] });
+      return accumulator;
+    }, [] as Array<{op: string, path: string, value: any}>);
+    return this.httpClient.patch<DrawingOverlay>(`${this.drawingsBaseUri}/overlay/${overlayId}`, operations);
   }
 }

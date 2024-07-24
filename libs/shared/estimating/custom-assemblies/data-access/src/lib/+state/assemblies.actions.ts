@@ -97,7 +97,7 @@ export const updateAssemblyItem = createAction(
   props<{ id: string; quantity: number }>()
 );
 
-//TODO - Rename after assemblyItemsEnhancements feature flag is enabled
+//TODO HON-27391 - Rename after assemblyItemsEnhancements feature flag is enabled
 export const updateAssemblyItemNew = createAction(
   '[Assemblies] Update Assembly Item New',
   props<{ assemblyItemUpdate: AssemblyItemUpdate }>()
