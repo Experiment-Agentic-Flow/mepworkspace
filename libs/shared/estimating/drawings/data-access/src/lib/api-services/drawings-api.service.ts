@@ -88,7 +88,6 @@ export class DrawingsApiService implements DrawingsApi {
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   }
-  }  
 
   createVersionDrawingHubConnection(estimateId: string) {
     this.versionDrawingFacade.createVersionDrawingHubConnection(estimateId);

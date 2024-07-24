@@ -78,22 +78,19 @@ describe('CompareDrawingsComponent', () => {
 
     resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
-    drawingsApiMock = MockService(DrawingsApi, {
+    drawingsApi = MockService(DrawingsApi, {
       createVersionDrawingHubConnection(estimateId: string) {},
       disconnectVersionDrawingHub(estimateId: string) {},
+      drawingsRealigned$: of(false),
+      realignDrawingOverlay() {},
+      updateDrawingMatrix() {},
     });
-    spyOn(drawingsApiMock, 'createVersionDrawingHubConnection');
+    spyOn(drawingsApi, 'createVersionDrawingHubConnection');
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
 
     dialogService = MockService(MepDialogService);
-
-    drawingsApi = <any>{
-      drawingsRealigned$: of(false),
-      realignDrawingOverlay() {},
-      updateDrawingMatrix() {},
-    }
 
     await TestBed.configureTestingModule({
       imports: [
@@ -170,7 +167,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should connect to the signalR hub', () => {
-      expect(drawingsApiMock.createVersionDrawingHubConnection).toHaveBeenCalledWith('selectedEstimate');
+      expect(drawingsApi.createVersionDrawingHubConnection).toHaveBeenCalledWith('selectedEstimate');
     });
   });
 
