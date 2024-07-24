@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { SysQueGaugeFacade } from './sysque-gauge-facade';
 import { SysQueGaugeService } from '../../../../../utils/src/lib/sysque-backend/sysque-gauge-service';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
@@ -282,66 +286,6 @@ describe('SysQueGaugeFacade', () => {
     facade.initializeSysQueGauge();
     expect(gaugeService.initializeSysQueGauge).toHaveBeenCalled();
   });
-
-//   it('should get fittings', (done) => {
-//     const items: Item = {
-//       descriptionInstance: '',
-//       descriptionType: '',
-//       id: '',
-//       isDefault: false,
-//       defaultFor: '',
-//       displayPosition: '',
-//       position: '',
-//       image: '',
-//       isDisabled: false,
-//       tooltipItems: [],
-//       specId: '',
-//       name: '',
-//       fittingType: '',
-//       connectors: '',
-//       shape: '',
-//       lengthTooltip: '',
-//       manufacturer: '',
-//       sizeRange: '',
-//       serviceType: '',
-//       serviceTypeColor: '',
-//       bendRadius: '',
-//       leadLength: '',
-//       angle: '',
-//       category: '',
-//       unit: '',
-//       spacing: '',
-//       distFromFittings: '',
-//       distFromCouplings: '',
-//       distFromBeam: '',
-//       diameter: '',
-//       depth: '',
-//       width: '',
-//       errorRodLength: '',
-//       errorHangerColor: '',
-//       rodDiameter: '',
-//       noOverride: false,
-//       itemType: '',
-//       isEditViewSettings: false,
-//       isHanger: '',
-//       isSysQueConnectOn: false,
-//       offsetType: '',
-//       bendType: '',
-//       imageDescriptionType: ImageDescriptionType.INN,
-//       itemPath: '',
-//       centerRadius: '',
-//       height: '',
-//       fullPath: '',
-//     };
-//     const systemName = 'testSystemName';
-//     const categoryName = 'testCategoryName';
-//     const expectedItems: Item[] = []; // Add expected items here
-//     jest.spyOn(gaugeService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(items));
-//     facade.getFittings(systemName, categoryName).subscribe((result) => {
-//       expect(result).toEqual(expectedItems);
-//       done();
-//     });
-//   });
 
   it('should close window', () => {
     facade.closeWindow();

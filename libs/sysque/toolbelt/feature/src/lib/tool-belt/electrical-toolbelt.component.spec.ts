@@ -269,7 +269,6 @@ describe('ElectricalToolbeltComponent', () => {
   });
 
   it('should not disable item if selected category is field fab', () => {
-  
     jest.spyOn(facade, 'getLocalStorage').mockReturnValue(true);
     const item: MenuItem = {
       itemName: 'Direct Take Off',

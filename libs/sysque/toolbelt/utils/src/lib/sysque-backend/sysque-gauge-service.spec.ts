@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { SysQueGaugeService } from './sysque-gauge-service';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';

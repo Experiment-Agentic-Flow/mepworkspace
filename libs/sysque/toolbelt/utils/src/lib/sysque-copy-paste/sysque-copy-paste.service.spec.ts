@@ -58,7 +58,8 @@ describe('SysQueCopyPasteService', () => {
     offsetType: '',
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
-    itemPath: ''
+    itemPath: '',
+    fullPath: ''
   };
 
   beforeEach(() => {
