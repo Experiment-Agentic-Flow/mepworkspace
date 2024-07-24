@@ -73,5 +73,11 @@ namespace hcui_e2e.Helpers.Closeout
       _breakdownFactoringPage.ClickDeleteBreakdownIcon();
       _breakdownFactoringPage.ClickRemoveBreakdownButton();
     }
+    public void VerifyGlobalFactorValue(CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(calculatedTotalValues.GlobalFactor, _breakdownFactoringPage.ReturnGlobalFactor());
+      _projectHelper.DeleteAllProjects();
+    }
   }
 }
