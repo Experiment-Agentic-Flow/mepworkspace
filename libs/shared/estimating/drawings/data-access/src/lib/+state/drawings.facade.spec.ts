@@ -7,6 +7,7 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
   Legend,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -21,6 +22,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
   editDrawingRotation,
@@ -34,6 +36,7 @@ import {
   nextDrawing,
   orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
+  realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
   restoreDrawing,
@@ -92,6 +95,20 @@ describe('DrawingsFacade', () => {
       subject.loaded$.subscribe((loaded) => (loadedResult = loaded));
 
       expect(loadedResult).toEqual(true);
+    });
+  });
+
+  describe('drawingsRealigned$', () => {
+    it('should provide the drawings realigned boolean from state', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(drawingsQuery.getDrawingsRealigned, true);
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      let drawingsRealignedResult;
+      subject.drawingsRealigned$.subscribe((drawingsRealigned) => (drawingsRealignedResult = drawingsRealigned));
+
+      expect(drawingsRealignedResult).toEqual(true);
     });
   });
 
@@ -561,6 +578,23 @@ describe('DrawingsFacade', () => {
     });
   });
 
+  describe('editDrawingMatrix', () => {
+    it('should dispatch a editDrawingMatrix action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingMatrix('drawing-id', <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        editDrawingMatrix({
+          drawingId: 'drawing-id',
+          matrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
+        })
+      );
+    });
+  });
+
   describe('orchestrateCopyAnnotations', () => {
     it('should dispatch a orchestrateCopyAnnotationsToNewDrawing action', () => {
       const mockStore = TestBed.inject(Store);
@@ -855,6 +889,21 @@ describe('DrawingsFacade', () => {
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         saveAndSwapDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay })
+      );
+    });
+  });
+
+  describe('realignDrawingOverlay', () => {
+    it('should dispatch a realignDrawingOverlay action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jasmine.createSpy('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const mockOverlay = { name: 'Test ' } as DrawingOverlay;
+
+      subject.realignDrawingOverlay(mockOverlay);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        realignDrawingOverlay({ overlay: { name: 'Test ' } as DrawingOverlay})
       );
     });
   });

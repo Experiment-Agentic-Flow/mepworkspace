@@ -44,6 +44,6 @@ describe('SupplyProtectionComponent', () => {
     // Remark:
     // The logic inside the showPdc method is thoroughly tested in the protectivedevice.facade.spec.ts file.
     // This test is mainly created to call component.showPdc.
-    component.showPdc(undefined, undefined);
+    component.showPdc(undefined, undefined, undefined);
   });
 });
