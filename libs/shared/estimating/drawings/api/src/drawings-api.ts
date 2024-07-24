@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Drawing, DrawingOverlay, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 /**
@@ -22,6 +22,11 @@ export abstract class DrawingsApi {
    * List of all drawing overlays that have been loaded for the currently selected estimate
    */
   drawingOverlays$: Observable<DrawingOverlay[]>;
+
+  /**
+   * Represents if drawings have been realigned
+   */
+  drawingsRealigned$: Observable<boolean>;
 
   /**
    * Current active drawing for the currently selected estimate
@@ -56,9 +61,19 @@ export abstract class DrawingsApi {
   abstract deleteDrawingOverlay(drawingOverlayId: string);
 
   /**
+   * Realign the drawing overlay
+   */
+  abstract realignDrawingOverlay(drawingOverlay: Partial<DrawingOverlay>);
+
+  /**
    * Update the specified overlay
    */
   abstract updateDrawingOverlay(drawingOverlay: DrawingOverlay): void;
+
+  /**
+   * Update the drawing matrix
+   */
+  abstract updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix);
 
   abstract getDrawingsWithAnnotations(estimateId: string): void;
 

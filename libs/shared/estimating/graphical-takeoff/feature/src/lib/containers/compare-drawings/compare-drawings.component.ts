@@ -17,6 +17,7 @@ import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { ToolsProvider } from '../../services/tools.provider';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -57,7 +58,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private translocoService: TranslocoService,
     public snackbarService: DrawingCompareSnackbarService,
-    private dialogService: MepDialogService
+    private dialogService: MepDialogService,
+    private drawingsApi: DrawingsApi
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
@@ -305,6 +307,33 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     };
   }
 
+  onRealignDrawingOverlay() {
+    this.stateService.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
+      const existingOverlay = drawingOverlays.find((overlay) => {
+        return (
+          overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
+          overlay.revisedDrawingId === this.drawingCompareConfig.revisedDrawing.id
+        );
+      });
+
+      if (existingOverlay) {
+        const realignedOverlay = {
+          id: existingOverlay.id,
+          initialDrawingMatrix: this.drawingCompareConfig.originalDrawing.transformMatrix,
+          revisedDrawingMatrix: this.currentMatrix,
+        } as Partial<DrawingOverlay>;
+
+        this.drawingsApi.realignDrawingOverlay(realignedOverlay);
+        this.drawingsApi.updateDrawingMatrix(this.drawingCompareConfig.revisedDrawing.id, this.currentMatrix);
+        this.drawingsApi.drawingsRealigned$.pipe(take(2)).subscribe((drawingsRealigned) => {
+          if(drawingsRealigned) {
+            this.deactivateDrawingCompareMode(null);
+          }
+        });
+      }
+    });
+  }
+
   saveOverlaySubmitButtonIsEnabled(input: string) {
     if (!input) {
       return false;
@@ -365,7 +394,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         this.drawingCompareConfig.revisedDrawing.imagePath || this.drawingCompareConfig.revisedDrawing.pngPath,
       revisedDrawingMatrix: this.currentMatrix,
       revisedDrawingColor: '#012394',
-      revisedDrawingTransparency: 35, // this is 0.65 opacity
+      revisedDrawingTransparency: 0, // this is 1.0 opacity
     };
 
     return overlay;
