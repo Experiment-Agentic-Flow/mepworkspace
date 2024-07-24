@@ -28,6 +28,5 @@ export const reducer = createReducer(
     on(projectsActions.loadProjectsSuccess, (state, action) => ({
         ...state,
         projects: action.projects,
-        loaded: true,
     })),
 );
