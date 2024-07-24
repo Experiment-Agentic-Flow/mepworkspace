@@ -88,7 +88,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({annotationtakeoffids: ['item1', 'item2']}));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({annotationTakeoffIds: ['item1', 'item2']}));
     });
 
     it('should emit error on failure', () => {
