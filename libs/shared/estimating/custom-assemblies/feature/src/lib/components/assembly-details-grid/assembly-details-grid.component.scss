@@ -1,5 +1,28 @@
 @import 'trimbleThemes/theme.scss';
 
+::ng-deep .dx-list-item.dx-list-item-selected,
+::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected.dx-state-active,
+::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected,
+::ng-deep .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-list-item-selected.dx-state-hover:not(.dx-state-focused) {
+  color: $col_blue_light_1 ;
+  background-color: $col_white;
+  font-weight: 700;
+}
+
+::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-hover,
+::ng-deep.dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item.dx-state-active,
+::ng-deep.dx-list-item.dx-state-hover:not(.dx-list-item-selected), .dx-list-item.dx-state-active:not(.dx-list-item-selected) {
+  background-color: $col_blue_pale_2;
+  color: $col_trimble_gray ;
+}
+::ng-deep.dx-dropdowneditor-button.dx-state-active .dx-dropdowneditor-icon, 
+::ng-deep.dx-dropdowneditor.dx-dropdowneditor-active .dx-dropdowneditor-icon,
+::ng-deep.dx-dropdowneditor.dx-state-hover:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
+::ng-deep.dx-dropdowneditor.dx-state-active:not(.dx-custom-button-hovered) .dx-dropdowneditor-icon,
+::ng-deep.dx-dropdowneditor-icon {
+  background-color: $col_white;
+}
+
 #assemblyDetailsGridContainer {
   height: 100%;
   overflow: hidden;

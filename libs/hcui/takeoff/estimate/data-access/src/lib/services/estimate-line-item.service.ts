@@ -84,12 +84,11 @@ export class EstimateLineItemService {
         measureType: child.measureType,
         priceQuantity: child.priceQuantity,
         laborQuantity: child.laborQuantity,
-        //Set assembly properties only when CT_AssemblyItemsEnhancements is enabled
-        assemblyProperties: this.isAssemblyItemsEnhancementsEnabled ? {
+        assemblyProperties: {
           itemFrequency: child.assemblyProperties.itemFrequency,
           itemQuantity: child.assemblyProperties.itemQuantity,
           calculationBase: child.assemblyProperties.calculationBase
-        } : undefined
+        } 
       })),
     };
 

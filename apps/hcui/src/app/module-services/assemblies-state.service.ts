@@ -13,7 +13,7 @@ export class AssembliesStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
-  assemblyItemsEnhancements$: Observable<boolean>;
+  $: Observable<boolean>;
   accessCraftTableEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   constructor(
@@ -27,7 +27,6 @@ export class AssembliesStateService extends StateService {
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
     this.selectedCustomerId$ = this.customerFacade.selectedCustomerId$;
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.assemblyItemsEnhancements$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.CT_AssemblyItemsEnhancements));
     this.accessCraftTableEnabled$ = of(true);
     this.isAssembliesTakeoffEnabled$ = of(false);
   }

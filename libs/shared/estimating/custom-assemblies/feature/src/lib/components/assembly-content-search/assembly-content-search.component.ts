@@ -69,11 +69,6 @@ export class AssemblyContentSearchComponent implements OnInit {
           .map((provider) => provider.contentSearchConfig)
       )
     );
-    this.stateService.assemblyItemsEnhancements$
-      .pipe(take(1))
-      .subscribe((assemblyItemsEnhancements) => {
-        this.assemblyItemsEnhancements = assemblyItemsEnhancements
-      });
     const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
       .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));

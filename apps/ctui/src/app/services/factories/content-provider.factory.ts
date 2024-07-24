@@ -23,17 +23,14 @@ export class ContentProviderFactory {
   ) {
     this.contentProviders$ = combineLatest([this.featureFlagsFacade.isUkLicenseFlag$, this.featureFlagsFacade.featureFlagData$]).pipe(
       take(1),
-      map(([isUKLicense, data]) => {
-        const isAssemmblyEnchancementsEnabled = data.CT_AssemblyItemsEnhancements ?? false;
+      map(([isUKLicense]) => {
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           contentProviders.push(this.discoveryUKProvider);
         } else {
           contentProviders.push(this.discoveryNAProvider);
         }
-        if (isAssemmblyEnchancementsEnabled) {
-          contentProviders.push(this.itemLibraryProvider);
-        }
+        contentProviders.push(this.itemLibraryProvider);
         return contentProviders;
       })
     );
