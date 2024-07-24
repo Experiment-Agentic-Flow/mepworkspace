@@ -44,6 +44,15 @@ describe('ColumnFactory', () => {
 
       expect(columns).toEqual(expect.arrayContaining(expectedColumns));
     });
+
+    it('should contain currency for price column', () => {
+      const subject = TestBed.inject(ColumnFactory);
+      let columns: MEPColumnOptions[];
+      subject.getColumns().subscribe((result) => (columns = result));
+
+      const columnConfiguration = columns.find((c) => c.caption === 'columns.price');
+      expect(columnConfiguration.headerCellTemplate).toEqual('currencyHeaderCell');
+    });
   });
 
   describe('Column heading translation', () => {

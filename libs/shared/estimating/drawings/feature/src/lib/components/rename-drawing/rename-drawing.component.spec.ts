@@ -1,13 +1,13 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { RenameDrawingComponent } from './rename-drawing.component';
-import { By } from '@angular/platform-browser';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { StateService } from '../../application-services/state.service';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Directive({ selector: '[formGroup]' })
 class FormGroupStubDirective {
@@ -17,16 +17,14 @@ class FormGroupStubDirective {
 describe('RenameDrawingComponent', () => {
   let component: RenameDrawingComponent;
   let fixture: ComponentFixture<RenameDrawingComponent>;
-  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let stateService: StateService;
+
+  let drawingsFacade: DrawingsFacade;
+  let drawingsService: DrawingsService;
 
   beforeEach(async () => {
-    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade);
-    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
     const formBuilder: FormBuilder = new FormBuilder();
 
-    stateService = <any>{
+    drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing$: of({
         id: 'mockDrawingId1',
         name: 'MockSVGDrawing',
@@ -34,7 +32,6 @@ describe('RenameDrawingComponent', () => {
           id: 'scale1',
           name: "1' = 10 feet",
           screenLength: 1.0,
-          scaleType: 'Engineering',
           screenUoM: {
             id: '5786b056abcf3357ba547080',
             name: 'Inches',
@@ -48,32 +45,34 @@ describe('RenameDrawingComponent', () => {
             abbreviation: 'ft',
             isMetric: false,
           },
-          order: 200,
         },
         imagePath: 'mock-image-path',
         pngPath: 'mock-png-path',
-      }),
-      checkDrawingNameExistance: of(false),
-      renameDrawing: jasmine.createSpy('renameDrawing'),
-    };
+      } as Drawing),
+    });
+    spyOnAllFunctions(drawingsFacade);
+
+    drawingsService = MockService(DrawingsService);
+    spyOnAllFunctions(drawingsService);
 
     await TestBed.configureTestingModule({
-      imports: [FormsModule, 
+      imports: [
+        FormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        ReactiveFormsModule
+        ReactiveFormsModule,
       ],
       declarations: [RenameDrawingComponent, FormGroupStubDirective],
       providers: [
         FormBuilder,
-        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: StateService, useValue: stateService },
         { provide: FormBuilder, useValue: formBuilder },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: DrawingsService, useValue: drawingsService },
       ],
     }).compileComponents();
   });
@@ -97,7 +96,7 @@ describe('RenameDrawingComponent', () => {
     });
 
     it('Get selected drawing and it is undefined', () => {
-      stateService.selectedDrawing$ = of(undefined);
+      drawingsFacade.selectedDrawing$ = of(undefined);
 
       component.ngOnInit();
 
@@ -116,13 +115,16 @@ describe('RenameDrawingComponent', () => {
   });
 
   describe('selectInputText', () => {
-    it('should select the entire name of the drawing',() => {
+    it('should select the entire name of the drawing', (done) => {
       const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
       spyOn(drawingName, 'select');
 
       component.selectInputText();
 
-      expect(drawingName.select).toHaveBeenCalled();
+      requestAnimationFrame(() => {
+        expect(drawingName.select).toHaveBeenCalled();
+        done();
+      });
     });
   });
 
@@ -136,18 +138,19 @@ describe('RenameDrawingComponent', () => {
 
   describe('onClose', () => {
     it('Get selected drawing and set value on input', () => {
-      const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary')).nativeElement as HTMLButtonElement;
+      const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary'))
+        .nativeElement as HTMLButtonElement;
       cancelButton.click();
 
       expect(component.submitted).toBeFalsy();
-      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
     });
   });
 
   describe('onCommit', () => {
     it('Toggle rename current drawing form and proceed with renaming', () => {
-      stateService.checkDrawingNameExistance = (estimateId, newName) => of(false);
+      drawingsService.drawingNameExists = () => of(false);
       component.renameDrawingForm.patchValue({ drawingName: 'Value' });
 
       const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
@@ -155,18 +158,18 @@ describe('RenameDrawingComponent', () => {
 
       expect(component.duplicateName).toBeFalsy();
       expect(component.submitted).toBeTruthy();
-      expect(stateService.renameDrawing).toHaveBeenCalledTimes(1);
-      expect(stateService.renameDrawing).toHaveBeenCalledWith(
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith(
         component.selectedDrawing.id,
         'Value',
         component.selectedDrawing.name
       );
-      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(1);
-      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledWith(false);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
     });
 
     it('Set duplicate name flag up', () => {
-      stateService.checkDrawingNameExistance = (estimateId, newName) => of(true);
+      drawingsService.drawingNameExists = () => of(true);
       component.renameDrawingForm.patchValue({ drawingName: 'Value' });
 
       const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
@@ -174,7 +177,7 @@ describe('RenameDrawingComponent', () => {
 
       expect(component.duplicateName).toBeTruthy();
       expect(component.submitted).toBeTruthy();
-      expect(sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm).toHaveBeenCalledTimes(0);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(0);
     });
   });
 });
