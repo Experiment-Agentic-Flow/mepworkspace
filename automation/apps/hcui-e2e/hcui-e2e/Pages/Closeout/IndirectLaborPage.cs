@@ -15,6 +15,11 @@ namespace hcui_e2e.Pages.Closeout
     private By _byIndirectLaborContent = By.ClassName("indirect-labor-content");
     private By _byAddIndirectLaborButton = By.Id("btnAddLabor");
     private By _byDescription = By.CssSelector("[data-test-field='description']");
+    private By _byHours = By.CssSelector("[data-test-field='hours']");
+    private By _byCost = By.CssSelector("[data-test-field='cost']");
+    private By _byBurden = By.CssSelector("[data-test-field='burden']");
+    private By _byFringe = By.CssSelector("[data-test-field='fringe']");
+    private By _byTotal = By.CssSelector("[data-test-field=\"total\"] > div");
     private By _byDescriptionTxtbox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
     private By _byHoursTxtbox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
     private By _byCostTxtbox = By.CssSelector("[aria-colindex = '3'] [class='dx-texteditor-input']");
@@ -57,6 +62,36 @@ namespace hcui_e2e.Pages.Closeout
     {
       ActionsHelper.IsElementVisible(_byFringeTxtbox, index);
       ActionsHelper.SendKeys(_byFringeTxtbox, fringe + Keys.Enter);
+    }
+    public string ReturnDescription(int index)
+    {
+      List<string> description = ActionsHelper.ReturnTextFromWebElementsCollection(_byDescription);
+      return description[index];
+    }
+    public string ReturnHours(int index)
+    {
+      List<string> hours = ActionsHelper.ReturnTextFromWebElementsCollection(_byHours);
+      return hours[index];
+    }
+    public string ReturnCost(int index)
+    {
+      List<string> cost = ActionsHelper.ReturnTextFromWebElementsCollection(_byCost);
+      return cost[index];
+    }
+    public string ReturnBurden(int index)
+    {
+      List<string> burden = ActionsHelper.ReturnTextFromWebElementsCollection(_byBurden);
+      return burden[index];
+    }
+    public string ReturnFringe(int index)
+    {
+      List<string> fringe = ActionsHelper.ReturnTextFromWebElementsCollection(_byFringe);
+      return fringe[index];
+    }
+    public string ReturnTotal(int index)
+    {
+      List<string> total = ActionsHelper.ReturnTextFromWebElementsCollection(_byTotal);
+      return total[index];
     }
     public string ReturnHourlyCost()
     {
