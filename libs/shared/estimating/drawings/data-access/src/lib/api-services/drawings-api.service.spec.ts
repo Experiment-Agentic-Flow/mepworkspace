@@ -22,7 +22,7 @@ describe('DrawingsApiService', () => {
 
     estimatesApi = MockService(EstimatesApi, {});
 
-    const versionDrawingFacade = MockService(VersionDrawingsFacade);
+    const versionDrawingFacade = MockService(VersionDrawingsFacade); 
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
