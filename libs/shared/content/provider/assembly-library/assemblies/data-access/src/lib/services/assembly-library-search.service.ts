@@ -198,13 +198,10 @@ export class AssemblyLibrarySearchService {
         this.featureAssemblyItemsEnhancements
       );
       
-      //TODO HON-27391 - Removed after enabling CT_AssemblyItemsEnhancements 
-      //Temporary fix until assemblyItem is updated to use calculationBase
+      //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
-      if (this.featureAssemblyItemsEnhancements) {
-        lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
-        lengthCountAssemblyComponent.catalog = Catalog.TopazComponent;
-      }
+      lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
+      lengthCountAssemblyComponent.catalog = Catalog.TopazComponent;
       return lengthCountAssemblyComponent;
     });
   }
@@ -221,8 +218,7 @@ export class AssemblyLibrarySearchService {
         component
       );
 
-      //TODO HON-27391 - Removed after enabling CT_AssemblyItemsEnhancements 
-      //Temporary fix until assemblyItem is updated to use calculationBase
+      //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
       lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
 

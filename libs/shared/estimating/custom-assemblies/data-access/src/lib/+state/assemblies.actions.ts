@@ -93,12 +93,6 @@ export const addAssemblyItem = createAction('[Assemblies] Add Assembly Item', pr
 export const addAssemblyItems = createAction('[Assemblies] Add Assembly Items', props<{ assemblyItems: AssemblyItemUi[] }>());
 
 export const updateAssemblyItem = createAction(
-  '[Assemblies] Update Assembly Item',
-  props<{ id: string; quantity: number }>()
-);
-
-//TODO HON-27391 - Rename after assemblyItemsEnhancements feature flag is enabled
-export const updateAssemblyItemNew = createAction(
   '[Assemblies] Update Assembly Item New',
   props<{ assemblyItemUpdate: AssemblyItemUpdate }>()
 );
