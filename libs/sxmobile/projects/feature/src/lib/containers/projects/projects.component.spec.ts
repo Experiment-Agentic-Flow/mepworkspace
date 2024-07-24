@@ -4,7 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Router } from "@angular/router";
 import { of } from "rxjs";
-import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { MockService } from "ng-mocks";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 
@@ -72,5 +72,15 @@ describe('ProjectsComponent', () => {
     component.projects = mockProjects;
     component.onProjectClick(component.projects[1]);
     expect(routerSpy).toHaveBeenCalledWith(['/projects/2']);
+  });
+
+  it('should set projects', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.allUserProjects$ = of({
+      items: mockProjects,
+    } as Paginated<ProcurementProject>);
+
+    component.ngOnInit();
+    expect(component.projects).toEqual(mockProjects);
   });
 });
