@@ -10,12 +10,53 @@
       <span [ngClass]="{ 'no-scale': !drawing.scale?.name }">{{ drawing.scale?.name || t('noScale') }}</span>
     </div>
     <div class="drawing-status">
-      <span>{{ t('status') }}:</span>
-      <span class="drawing-status-badge" [ngStyle]="{
+      <span class="status-label">{{ t('status') }}:</span>
+      <span *ngIf="drawing.id !== activeDrawing.id" class="drawing-status-badge" [ngStyle]="{
         'background': statusItems[drawing.status]?.background,
         'color': statusItems[drawing.status]?.textColor,
       }">
         {{ statusItems[drawing.status]?.text }}
+      </span> 
+
+      <span *ngIf="drawing.id === activeDrawing.id" >
+
+        <ng-select
+          class="status-drop-down"
+          id="status-selector"
+          [clearable]="false"
+          [searchable]="false"
+          [items]="statusItems"
+          [(ngModel)]="selectedStatus"         
+          [closeOnSelect]="true"  
+          bindLabel="text" 
+          bindValue="id"   
+          appendTo="body"
+        >
+        <ng-template ng-option-tmp let-item="item">
+          <span class="drawing-status-badge-drop-down-option" [ngStyle]="{
+            'background': item.background,
+            'color': item.textColor,
+          }">
+            {{ item.text }}
+        </span> 
+        </ng-template>
+        <!-- <ng-template ng-option-selected let-item="item">
+          <span class="drawing-status-badge-selected-item" [ngStyle]="{
+            'background': item.background,
+            'color': item.textColor,
+          }">
+            {{ item.text }}
+        </span> 
+        </ng-template> -->
+        <ng-template ng-label-tmp let-item="item">
+          <div class="drawing-status-badge-drop-down-label" [ngStyle]="{
+            'background': item.background,
+            'color': item.textColor,
+          }">
+            {{ item.text }}
+          </div> 
+        </ng-template>
+      </ng-select>
       </span> 
     </div>
   </div>
