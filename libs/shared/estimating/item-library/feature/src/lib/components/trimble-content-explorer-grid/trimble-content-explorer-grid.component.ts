@@ -128,13 +128,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             });
           } else if (hasSameValuesAsTopaz) {
             this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
-          } else {
-            // if (values.netPrice) {
-            //   values.discountMultiplier = null;
-            // } else if (values.discountMultiplier) {
-            //   values.netPrice = null;
-            // }
-
+          } else {            
             this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, values);
           }
 
@@ -335,8 +329,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private hasSameValuesAsTopaz(foundItem: any, values: Partial<TrimbleContentProps>): boolean {
     const item = { ...foundItem, ...values };
-    const priceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
-    const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
+    const priceIsEqual = item.netPrice=== item.unitPrice;
+    const laborIsEqual = item.customLabor=== item.laborHours;
     return priceIsEqual && item.discountMultiplier === 1 && laborIsEqual;
   }
 
@@ -355,11 +349,5 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       success$.pipe(raceWith(failureWithError$), first()).subscribe(observer);
     });
   }
-
-  private areNumbersEqual(num1, num2): boolean {
-    if (num1 === null || num1 === undefined) {
-      return num2 === null || num2 === undefined;
-    }
-    return Number(num1) === Number(num2);
-  }
+ 
 }
