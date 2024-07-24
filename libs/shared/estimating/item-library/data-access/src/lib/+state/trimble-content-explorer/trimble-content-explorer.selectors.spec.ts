@@ -6,6 +6,7 @@ import {
   TrimbleContentExplorerState,
 } from './trimble-content-explorer.reducer';
 import { trimbleContentExplorerQuery } from './trimble-content-explorer.selectors';
+import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 
 describe('TrimbleContentExplorer Selectors', () => {
   let storeState: TrimbleContentExplorerPartialState;
@@ -22,12 +23,9 @@ describe('TrimbleContentExplorer Selectors', () => {
     const mockStateData = [
       {
         id: '242756',
-        topazId: '04757',
-        discountMultiplier: 2,
-        netPrice: 36,
-        customLabor: 1,
+        itemProps: { netPrice: 8, customLabor: 8, discountMultiplier: 8 },
       },
-    ];
+    ] as TrimbleContentListItem[];
     trimbleContentExplorerState.extendedData = mockStateData;
 
     const result = trimbleContentExplorerQuery.getExtendedData(storeState);

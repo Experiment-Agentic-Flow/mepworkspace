@@ -14,15 +14,21 @@ export class TrimbleContentExplorerFacade {
   createExtendedDataItemSuccess$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.createExtendedDataItemSuccess)
   );
-  updateExtendedDataItemSuccess$ = this.actions$.pipe(
-    ofType(TrimbleContentExplorerActions.updateExtendedDataItemSuccess)
-  );
   createExtendedDataItemFailure$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.createExtendedDataItemFailure)
   );
-  updateExtendedDataItemFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.updateExtendedDataItemFailure));
-  itemDeletedSuccess$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.deleteExtendedDataItemSuccess));
-  itemDeletedFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.deleteExtendedDataItemFailure));
+  updateExtendedDataItemSuccess$ = this.actions$.pipe(
+    ofType(TrimbleContentExplorerActions.updateExtendedDataItemSuccess)
+  );
+  updateExtendedDataItemFailure$ = this.actions$.pipe(
+    ofType(TrimbleContentExplorerActions.updateExtendedDataItemFailure)
+  );
+  deleteExtendedDataItemSuccess$ = this.actions$.pipe(
+    ofType(TrimbleContentExplorerActions.deleteExtendedDataItemSuccess)
+  );
+  deleteExtendedDataItemFailure$ = this.actions$.pipe(
+    ofType(TrimbleContentExplorerActions.deleteExtendedDataItemFailure)
+  );
 
   constructor(private actions$: Actions, protected store: Store<TrimbleContentExplorerPartialState>) {}
 

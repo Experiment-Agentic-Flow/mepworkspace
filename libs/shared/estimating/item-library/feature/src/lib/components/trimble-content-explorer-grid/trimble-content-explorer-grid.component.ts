@@ -140,13 +140,13 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           const success$ = this.trimbleContentExplorerFacade.createExtendedDataItemSuccess$.pipe(
             raceWith(
-              this.trimbleContentExplorerFacade.itemDeletedSuccess$,
+              this.trimbleContentExplorerFacade.deleteExtendedDataItemSuccess$,
               this.trimbleContentExplorerFacade.updateExtendedDataItemSuccess$
             )
           );
           const failure$ = this.trimbleContentExplorerFacade.createExtendedDataItemFailure$.pipe(
             raceWith(
-              this.trimbleContentExplorerFacade.itemDeletedFailure$,
+              this.trimbleContentExplorerFacade.deleteExtendedDataItemFailure$,
               this.trimbleContentExplorerFacade.updateExtendedDataItemFailure$
             )
           );

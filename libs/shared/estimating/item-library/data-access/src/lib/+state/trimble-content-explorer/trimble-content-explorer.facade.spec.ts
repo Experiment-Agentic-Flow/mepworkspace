@@ -5,12 +5,13 @@ import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade'
 import { trimbleContentExplorerQuery } from './trimble-content-explorer.selectors';
 import { ReplaySubject } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { TrimbleContentListItemCreation } from '../../models/trimble-content-list-item.model';
+import { TrimbleContentListItem, TrimbleContentListItemCreation } from '../../models/trimble-content-list-item.model';
+
 describe('TrimbleContentExplorerFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore;
   let facade: TrimbleContentExplorerFacade;
-  
+
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
@@ -29,12 +30,9 @@ describe('TrimbleContentExplorerFacade', () => {
       const extendedData = [
         {
           id: '242756',
-          topazId: '04757',
-          discountMultiplier: 2,
-          netPrice: 36,
-          customLabor: 1,
+          itemProps: { netPrice: 4, customLabor: 1, discountMultiplier: 1 },
         },
-      ];
+      ] as TrimbleContentListItem[];
       store.overrideSelector(trimbleContentExplorerQuery.getExtendedData, extendedData);
 
       const emits = [];
@@ -44,56 +42,93 @@ describe('TrimbleContentExplorerFacade', () => {
     });
   });
 
-  describe('itemSavedSuccess$', () => {
-    it('should provide itemSavedSuccess from action', () => {
+  describe('createExtendedDataItemSuccess$', () => {
+    it('should provide createExtendedDataItemSuccess from action', () => {
       const emits = [];
+      const trimbleContentListItem = {
+        id: '242756',
+        itemProps: { netPrice: 4, customLabor: 1, discountMultiplier: 1 },
+      } as TrimbleContentListItem;
 
-      facade.itemSavedSuccess$.subscribe((emit) => emits.push(emit));
+      facade.createExtendedDataItemSuccess$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(TrimbleContentExplorerActions.itemSavedSuccess());
+      actions$.next(TrimbleContentExplorerActions.createExtendedDataItemSuccess({ item: trimbleContentListItem }));
 
       // Assert
       expect(emits.length).toEqual(1);
     });
   });
 
-  describe('itemSavedFailure$', () => {
-    it('should provide itemSavedFailure from action', () => {
+  describe('createExtendedDataItemFailure$', () => {
+    it('should provide createExtendedDataItemFailure from action', () => {
       const emits = [];
 
-      facade.itemSavedFailure$.subscribe((emit) => emits.push(emit));
+      facade.createExtendedDataItemFailure$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(TrimbleContentExplorerActions.itemSavedFailure({ error: 'error' }));
+      actions$.next(TrimbleContentExplorerActions.createExtendedDataItemFailure({ error: 'error' }));
 
       // Assert
       expect(emits.length).toEqual(1);
     });
   });
 
-  describe('itemDeletedSuccess$', () => {
-    it('should provide itemDeletedSuccess from action', () => {
+  describe('updateExtendedDataItemSuccess$', () => {
+    it('should provide updateExtendedDataItemSuccess from action', () => {
       const emits = [];
 
-      facade.itemDeletedSuccess$.subscribe((emit) => emits.push(emit));
+      facade.updateExtendedDataItemSuccess$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(TrimbleContentExplorerActions.itemDeletedSuccess());
+      actions$.next(
+        TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
+          id: '242756',
+          itemProps: { netPrice: 4, customLabor: 1, discountMultiplier: 1 },
+        })
+      );
 
       // Assert
       expect(emits.length).toEqual(1);
     });
   });
 
-  describe('itemDeletedFailure$', () => {
-    it('should provide itemDeletedFailure from action', () => {
+  describe('updateExtendedDataItemFailure$', () => {
+    it('should provide updateExtendedDataItemFailure from action', () => {
       const emits = [];
 
-      facade.itemDeletedFailure$.subscribe((emit) => emits.push(emit));
+      facade.updateExtendedDataItemFailure$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(TrimbleContentExplorerActions.itemDeletedFailure({ error: 'error' }));
+      actions$.next(TrimbleContentExplorerActions.updateExtendedDataItemFailure({ error: 'error' }));
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
+  });
+
+  describe('deleteExtendedDataItemSuccess$', () => {
+    it('should provide deleteExtendedDataItemSuccess from action', () => {
+      const emits = [];
+
+      facade.deleteExtendedDataItemSuccess$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(TrimbleContentExplorerActions.deleteExtendedDataItemSuccess({ itemId: '242756' }));
+
+      // Assert
+      expect(emits.length).toEqual(1);
+    });
+  });
+
+  describe('deleteExtendedDataItemFailure$', () => {
+    it('should provide deleteExtendedDataItemFailure from action', () => {
+      const emits = [];
+
+      facade.deleteExtendedDataItemFailure$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(TrimbleContentExplorerActions.deleteExtendedDataItemFailure({ error: 'error' }));
 
       // Assert
       expect(emits.length).toEqual(1);
@@ -110,7 +145,7 @@ describe('TrimbleContentExplorerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(TrimbleContentExplorerActions.getExtendedData({ topazIds }));
     });
   });
-  
+
   describe('loadList', () => {
     it('should dispatch the loadList action', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
@@ -129,7 +164,9 @@ describe('TrimbleContentExplorerFacade', () => {
       const itemProps = { customLabor: 1 };
       facade.updateExtendedDataItem(itemId, itemProps);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, itemProps }));
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, itemProps })
+      );
     });
   });
 
