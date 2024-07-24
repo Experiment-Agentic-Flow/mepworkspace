@@ -1,9 +1,10 @@
 import { Injectable } from '@angular/core';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, take } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AssemblyComponent,
+  LaborValues,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
@@ -15,18 +16,22 @@ import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlags } from '../../utils/flags';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
   featureAssemblyItemsEnhancements: boolean;
+  featureFlagMultipleLaborColumns: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
+    private licenseApi: LicenseApi,
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
@@ -35,6 +40,11 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntilDestroyed()).subscribe((featureAssemblyItemsEnhancements) => {
       this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
     });
+
+    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
+      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+    })
+
   }
 
   getContentDetails(assemblyId: string) {
@@ -149,11 +159,41 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
       laborHours = component.labor.value;
     }
 
-    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
+    return this.featureFlagMultipleLaborColumns ? this.getlaborHoursFromLaborValue(laborHours, laborValues, this.laborUnits) :
+      discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
   private getMeasureType(component): string {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
   }
+
+  private getlaborHoursFromLaborValue(
+    defaultLaborHours: number,
+    laborValues: LaborValues,
+    laborUnits: LaborUnits
+  ) {
+    let laborHours = defaultLaborHours;
+
+    if (laborUnits && laborValues && Object.values(laborValues).length) {
+
+      //TODOMMAR: this will be adjuted based on what is in the content list manager database 
+      if (laborUnits === LaborUnits.Labor2) {
+        laborHours = laborValues["labor2Hours"] ?? 0;
+
+      } else if (laborUnits === LaborUnits.Labor3) {
+
+        laborHours = laborValues["labor3Hours"] ?? 0;
+
+      } else if (laborUnits === LaborUnits.TrimbleLabor) {
+        laborHours = laborValues["laborHours"] ?? 0;
+
+      } else {
+        laborHours = laborValues[laborUnits] ?? 0;
+      }
+    }
+
+    return laborHours;
+  };
+
 }
