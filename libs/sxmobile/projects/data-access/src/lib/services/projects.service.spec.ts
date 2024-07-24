@@ -3,10 +3,9 @@ import { TestBed } from '@angular/core/testing';
 import { SxmobileProjectsService } from './projects.service';
 import { MockModule } from 'ng-mocks';
 import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
-import { ProjectsConfig } from "../config/projectsConfig";
+import { MOBILE_PROCUREMENT_BASE_URI } from "@hcworkspace/sxmobile/projects/tokens";
 
 describe('ProjectsService', () => {
-  const config: ProjectsConfig = <any>{};
 
   beforeEach(() => {
 
@@ -17,7 +16,7 @@ describe('ProjectsService', () => {
       ],
       providers: [
         SxmobileProjectsService,
-        { provide: ProjectsConfig, useFactory: () => config }
+        { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' }
       ],
     });
   });
@@ -28,15 +27,14 @@ describe('ProjectsService', () => {
   });
 
   it('should get all of the projects', () => {
-    const config: ProjectsConfig = TestBed.inject(ProjectsConfig);
-    config.mobileProcurementURI = 'http://projects.service';
+    const mobileProcurementURI = TestBed.inject(MOBILE_PROCUREMENT_BASE_URI);
 
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: SxmobileProjectsService = TestBed.inject(SxmobileProjectsService);
 
     subject.getAllProjects().subscribe();
 
-    const request = httpTestingController.expectOne('http://projects.service/projects');
+    const request = httpTestingController.expectOne( `${mobileProcurementURI}/projects`);
     expect(request.request.method).toEqual('GET');
   });
 });
