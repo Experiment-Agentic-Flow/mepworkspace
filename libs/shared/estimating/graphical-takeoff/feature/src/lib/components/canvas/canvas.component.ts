@@ -127,7 +127,6 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
         adderValue: this.adderValue,
         showAdderAndElevation: showVerticalLength,
-        canvasLock: false,
         callback: this.callbackDelegate,
         perimeterText: this.translocoService.translate('canvas.perimeter'),
         areaText: this.translocoService.translate('canvas.area'),

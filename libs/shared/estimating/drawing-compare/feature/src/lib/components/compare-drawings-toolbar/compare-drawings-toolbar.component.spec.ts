@@ -141,6 +141,16 @@ describe('CompareDrawingsToolbarComponent', () => {
     });
   });
 
+  describe('onRealignDrawingOverlay', () => {
+    it('should emit realignDrawingOverlay', () => {
+      jest.spyOn(component.realignDrawingOverlay, 'emit');
+
+      component.onRealignDrawingOverlay();
+
+      expect(component.realignDrawingOverlay.emit).toHaveBeenCalled();
+    });
+  });
+
   describe('onCopyAllAnnotations', () => {
     it('should emit copyAllAnnotations', () => {
       jest.spyOn(component.copyAllAnnotations, 'emit');

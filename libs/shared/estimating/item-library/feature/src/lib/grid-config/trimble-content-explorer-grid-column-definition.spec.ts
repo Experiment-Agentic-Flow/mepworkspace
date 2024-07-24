@@ -132,6 +132,11 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const rowData = { customLabor: 30 };
       expect(column.calculateCellValue(rowData)).toBe(30);
     });
+
+    it('should show values with 3 decimals', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.cellTemplate).toEqual('precisionThreeCell');
+    });
   });
 
   describe('LaborUnit', () => {
