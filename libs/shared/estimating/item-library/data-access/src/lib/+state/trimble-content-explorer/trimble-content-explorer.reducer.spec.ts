@@ -1,3 +1,4 @@
+import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 import { trimbleContentExplorerReducer, TrimbleContentExplorerState } from './trimble-content-explorer.reducer';
 describe('TrimbleContentExplorer Reducer', () => {
@@ -34,14 +35,14 @@ describe('TrimbleContentExplorer Reducer', () => {
     });
   });
 
-  describe('loadListIdSuccess', () => {
+  describe('loadListSuccess', () => {
     it('should set listId from the service response', () => {
       const mockListId = '21757';
       const state = Object.freeze({ ...initialState, listId: undefined });
 
       const newState = trimbleContentExplorerReducer(
         state,
-        TrimbleContentExplorerActions.loadListIdSuccess({ ListId: mockListId })
+        TrimbleContentExplorerActions.loadListSuccess({ ListId: mockListId })
       );
       expect(newState).toEqual({
         ...state,
@@ -54,10 +55,94 @@ describe('TrimbleContentExplorer Reducer', () => {
     it('should set extendedData to undefined', () => {
       const state = Object.freeze({ ...initialState, extendedData: [] });
 
-      const newState = trimbleContentExplorerReducer(state, TrimbleContentExplorerActions.getExtendedData({ topazIds: [] }));
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.getExtendedData({ topazIds: [] })
+      );
       expect(newState).toEqual({
         ...state,
         extendedData: undefined,
+      });
+    });
+  });
+
+  describe('createExtendedDataItemSuccess', () => {
+    it('should set extendedData to the created extended data item', () => {
+      const state = Object.freeze({ ...initialState, extendedData: [] });
+      const trimbleContentListItem = {
+        id: '242756',
+        itemProps: { netPrice: 4, customLabor: 1, discountMultiplier: 1 },
+      } as TrimbleContentListItem;
+      const expectedExtendedData = [trimbleContentListItem] as TrimbleContentListItem[];
+
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.createExtendedDataItemSuccess({ item: trimbleContentListItem })
+      );
+      expect(newState).toEqual({
+        ...state,
+        extendedData: expectedExtendedData,
+      });
+    });
+  });
+
+  describe('updateExtendedDataItemSuccess', () => {
+    [
+      {
+        item: { customLabor: 1, discountMultiplier: undefined, netPrice: undefined },
+        expected: { customLabor: 1, discountMultiplier: 8, netPrice: 8 },
+      },
+      {
+        item: { customLabor: undefined, discountMultiplier: 5, netPrice: undefined },
+        expected: { customLabor: 8, discountMultiplier: 5, netPrice: 8 },
+      },
+      {
+        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: 6 },
+        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 6 },
+      },
+      {
+        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: undefined },
+        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 8 },
+      },
+      {
+        item: { customLabor: 1, discountMultiplier: 2, netPrice: 3 },
+        expected: { customLabor: 1, discountMultiplier: 2, netPrice: 3 },
+      },
+    ].forEach((testCase) => {
+      it(`should set updated value for each of the itemProps only if they are defined when updating extended data item`, () => {
+        const trimbleContentListItem = {
+          id: '242756',
+          itemProps: { netPrice: 8, customLabor: 8, discountMultiplier: 8 },
+        } as TrimbleContentListItem;
+        const state = Object.freeze({
+          ...initialState,
+          extendedData: [trimbleContentListItem] as TrimbleContentListItem[],
+        });
+        const expectedExtendedData = [
+          {
+            id: '242756',
+            itemProps: {
+              netPrice: testCase.expected.netPrice,
+              customLabor: testCase.expected.customLabor,
+              discountMultiplier: testCase.expected.discountMultiplier,
+            },
+          },
+        ] as TrimbleContentListItem[];
+        const newState = trimbleContentExplorerReducer(
+          state,
+          TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
+            id: '242756',
+            itemProps: {
+              netPrice: testCase.item.netPrice,
+              customLabor: testCase.item.customLabor,
+              discountMultiplier: testCase.item.discountMultiplier,
+            },
+          })
+        );
+        expect(newState).toEqual({
+          ...state,
+          extendedData: expectedExtendedData,
+        });
       });
     });
   });
