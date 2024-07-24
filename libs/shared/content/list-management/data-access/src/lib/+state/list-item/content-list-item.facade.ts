@@ -4,7 +4,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs/operators';
 import * as ListItemActions from './content-list-item.actions';
-import { getCustomData, getIsAddItemSpinnerVisible } from './content-list-item.selectors';
+import { getIsAddItemSpinnerVisible } from './content-list-item.selectors';
 
 @Injectable({ providedIn: 'root' })
 export class ContentListItemFacade {

@@ -1,16 +1,12 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'assemblies',
   applicationId: 'craft-table',
   aptrinsicKey: 'AP-DWFABTWVGCBM-2',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   consumerKey: '3ae742e9-e7b3-4120-97aa-ddbb88c729d2',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
@@ -25,11 +21,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://dev-ctui.trimbleplatform.ninja/login',
   region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
-  regionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-  ],
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   tpassUrl:

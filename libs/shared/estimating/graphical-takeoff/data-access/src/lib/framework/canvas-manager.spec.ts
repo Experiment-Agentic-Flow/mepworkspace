@@ -1,5 +1,5 @@
 import { Injector } from '@angular/core';
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
   ActionType,
@@ -21,6 +21,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -66,7 +67,7 @@ import ActiveTool from './+state/active-tool';
 import { ActiveCanvasService } from './+state/active.canvas.service';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
-import Constants, { MODES, REVIEW_COLOR, TOOLS } from './config/constants';
+import Constants, { MODES, REVIEW_COLOR } from './config/constants';
 import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
@@ -98,6 +99,7 @@ import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { ArrowAnnotationTool } from './tools/arrow-annotation.tool';
 import { AutoCountTakeoffAnnotationTool } from './tools/auto-count-takeoff-annotation.tool';
+import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
 import { CircleAnnotationTool } from './tools/circle-annotation.tool';
 import { DimensionAnnotationTool } from './tools/dimension-annotation.tool';
 import { FreehandHighlighterAnnotationTool } from './tools/freehand-highlighter-annotation.tool';
@@ -115,8 +117,7 @@ import { RectangularWorkspaceAnnotationTool } from './tools/rectangular-workspac
 import { ScaleCalibrationTool } from './tools/scale-calibration.tool';
 import { AnnotationToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountMissedSymbolsTool } from './tools/autocount-missed-symbols.tool';
+import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
   let activeCanvasService: ActiveCanvasService;
@@ -364,6 +365,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        // using actual implementation of RequestUtils
 
         // injected by tool classes (which are not mocked) with injector
         { provide: AutocountApi, useValue: {} },
@@ -404,6 +406,8 @@ describe('CanvasManager', () => {
     });
 
     it('should initialize ActiveTool.setToolCallback', () => {
+      const requestUtils = TestBed.inject(RequestUtils);
+
       ActiveTool.setToolCallback = undefined;
       canvasManager = new CanvasManager(
         fabricExtensionsService,
@@ -436,7 +440,8 @@ describe('CanvasManager', () => {
         patternUtils,
         translocoService,
         utilities,
-        workspaceUtil
+        workspaceUtil,
+        requestUtils
       );
 
       expect(ActiveTool.setToolCallback).toBeDefined();
@@ -1377,7 +1382,10 @@ describe('CanvasManager', () => {
         overlayColor: '#rd1234',
       });
 
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous', globalCompositeOperation: 'multiply' });
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
+        crossOrigin: 'anonymous',
+        globalCompositeOperation: 'multiply',
+      });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
@@ -1438,7 +1446,10 @@ describe('CanvasManager', () => {
       });
 
       expect(overlayImage.dispose).toHaveBeenCalledBefore(ActiveCanvas.setOverlayImageAsync);
-      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', { crossOrigin: 'anonymous', globalCompositeOperation: 'multiply' });
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
+        crossOrigin: 'anonymous',
+        globalCompositeOperation: 'multiply',
+      });
       expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
       expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
         { a: 4, b: 3, c: 2, d: 1, tx: 6, ty: 5 },
@@ -1964,6 +1975,111 @@ describe('CanvasManager', () => {
       canvasManager.setDrawingScale(newScale);
       expect(canvasManager.setIsoMode).toHaveBeenCalledWith(true);
     });
+
+    it('should only honor the first and last drawing load request when multiple requests are launched', fakeAsync(() => {
+      const defaultScale = Config.getDefaultScale();
+      const scale1 = { ...defaultScale, drawingLength: 1 };
+      const scale2 = { ...defaultScale, drawingLength: 2 };
+      const scale3 = { ...defaultScale, drawingLength: 3 };
+
+      const drawing1 = {
+        id: 'testDrawing1',
+        userId: 'testUser',
+        name: 'Test Drawing 1',
+        originalFileName: 'Test Drawing 1',
+        pngPath: 'png-path1',
+        imagePath: 'image-path',
+        thumbnailPath: 'thumbnail-path',
+        estimateId: 'testEstimateId',
+        scaleId: 'testScaleId',
+        scale: scale1,
+      } as Drawing;
+
+      const drawing2 = {
+        id: 'testDrawing2',
+        userId: 'testUser',
+        name: 'Test Drawing 2',
+        originalFileName: 'Test Drawing 2',
+        pngPath: 'png-path2',
+        imagePath: 'image-path',
+        thumbnailPath: 'thumbnail-path',
+        estimateId: 'testEstimateId',
+        scaleId: 'testScaleId',
+        scale: scale2,
+      } as Drawing;
+
+      const drawing3 = {
+        id: 'testDrawing3',
+        userId: 'testUser',
+        name: 'Test Drawing 3',
+        originalFileName: 'Test Drawing 3',
+        pngPath: 'png-path3',
+        imagePath: 'image-path',
+        thumbnailPath: 'thumbnail-path',
+        estimateId: 'testEstimateId',
+        scaleId: 'testScaleId',
+        scale: scale3,
+      } as Drawing;
+
+      spyOn(canvasManager, 'setDrawingId');
+      spyOn(canvasManager, 'setDrawingName');
+      spyOn(canvasManager, 'setDrawingScale');
+
+      const requestUtils = TestBed.inject(RequestUtils);
+      spyOn(requestUtils, 'honorMostRecent').and.callThrough();
+
+      (canvasBackgroundManager.loadBackground as jasmine.Spy).and.callFake((bgSource) => {
+        return new Promise((resolve) => {
+          // this is needed to verify that if the first requested drawing's background loads slower than the any
+          // subsequent requested drawings backgrounds, it should not override the last requested drawing's id, name
+          // and scale
+          //
+          // Expected sequence:
+          // - Drawing 1 is requested
+          // - Drawing 2 is requested
+          // - Drawing 3 is requested
+          // - Drawing 1 background loads after 300 ms
+          // - Drawing 1 id and scale are set
+          // - Drawing 2 background does not load, Drawing 3 is a more recent request
+          // - Drawing 3 background loads after 100 ms
+          // - Drawing 3 id and scale are set
+          //
+          // See bug HON-27751 - before the fix, Drawing 1 id and scale were set after Drawing 3 id and scale
+
+          const timeoutMs = {
+            [drawing1.pngPath]: 300,
+            [drawing2.pngPath]: 200,
+            [drawing3.pngPath]: 100,
+          };
+          console.log(timeoutMs, bgSource.id);
+          setTimeout(() => resolve(true), timeoutMs[bgSource.pngPath]);
+        });
+      });
+
+      canvasManager.loadDrawing(drawing1);
+      tick(10);
+      canvasManager.loadDrawing(drawing2);
+      tick(10);
+      canvasManager.loadDrawing(drawing3);
+
+      tick(600);
+
+      expect(requestUtils.honorMostRecent).toHaveBeenCalledTimes(3);
+
+      expect(canvasManager.setDrawingId).toHaveBeenCalledWith('testDrawing1');
+      expect(canvasManager.setDrawingName).toHaveBeenCalledWith('Test Drawing 1');
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(scale1);
+
+      expect(canvasManager.setDrawingId).not.toHaveBeenCalledWith('testDrawing2');
+      expect(canvasManager.setDrawingName).not.toHaveBeenCalledWith('Test Drawing 2');
+      expect(canvasManager.setDrawingScale).not.toHaveBeenCalledWith(scale2);
+
+      expect(canvasManager.setDrawingId).toHaveBeenCalledWith('testDrawing3');
+      expect(canvasManager.setDrawingName).toHaveBeenCalledWith('Test Drawing 3');
+      expect(canvasManager.setDrawingScale).toHaveBeenCalledWith(scale3);
+
+      expect((canvasManager.setDrawingScale as jasmine.Spy).calls.mostRecent().args[0]).toBe(scale3);
+    }));
   });
 
   describe('toggleAutoCountResults', () => {
@@ -3377,6 +3493,7 @@ describe('CanvasManager', () => {
         },
         layerId: 'layerId',
         sourceName: 'recepticle',
+        annotationDescription: 'primary search',
       };
     });
 
@@ -3406,7 +3523,7 @@ describe('CanvasManager', () => {
         ActiveTool.properties.pointText = null;
       });
 
-      it('drawSearchResults: should draw search results for the given matches', () => {
+      it('should draw search results for the given matches', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
         expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
@@ -3436,6 +3553,7 @@ describe('CanvasManager', () => {
             top: coords.y,
             layerId: resultsToDraw.layerId,
             sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3444,7 +3562,7 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('drawSearchResults: should set the sourceName on the shape from the results to draw', () => {
+      it('should set the sourceName on the shape from the results to draw', () => {
         canvasManager.drawSearchResults(resultsToDraw);
 
         expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
@@ -3474,6 +3592,7 @@ describe('CanvasManager', () => {
             top: coords.y,
             layerId: resultsToDraw.layerId,
             sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);
@@ -3482,7 +3601,7 @@ describe('CanvasManager', () => {
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
 
-      it('drawSearchResults: should draw search results for the given matches when center x and y are 0', () => {
+      it('should draw search results for the given matches when center x and y are 0', () => {
         resultsToDraw.matches.forEach((result) => {
           result.parentCenterX = 0;
           result.parentCenterY = 0;
@@ -3517,6 +3636,7 @@ describe('CanvasManager', () => {
             top: coords.y,
             layerId: resultsToDraw.layerId,
             sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
           };
 
           expect(objectFactory.buildCircle).toHaveBeenCalledWith(options, coords.x, coords.y);

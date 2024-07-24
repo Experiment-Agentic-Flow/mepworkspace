@@ -114,6 +114,10 @@ describe('ImportItemsEffects', () => {
         importStatus: ImportItemsStatus.fileExtractionFailed,
         action: ImportItemsActions.fileExtractionFailed(),
       },
+      {
+        importStatus: ImportItemsStatus.dataMigrationInProgress,
+        action: ImportItemsActions.dataMigrationInProgress(),
+      },
     ].forEach((input) => {
       it(`should start hub, handle status updated event for ${input.importStatus}`, () => {
         const hub = {

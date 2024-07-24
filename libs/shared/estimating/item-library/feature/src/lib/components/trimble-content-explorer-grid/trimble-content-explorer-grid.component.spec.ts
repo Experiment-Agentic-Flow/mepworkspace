@@ -1,12 +1,10 @@
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
-import { ListManagementApi } from '@hcworkspace/shared/list-management/api';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -14,13 +12,17 @@ import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerGridComponent>;
   let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
   let applicationSettingsApi: ApplicationSettingsApi;
-  let listManagementApi: ListManagementApi;
+  let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
+  let regionService: RegionService;
 
   beforeEach(async () => {
     trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
@@ -32,28 +34,31 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
-    applicationSettingsApi = MockService(ApplicationSettingsApi);
-    applicationSettingsApi.region = signal('US' as Region);
-
-    listManagementApi = MockService(ListManagementApi, {
-      loadCustomData: () => EMPTY
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
     });
-    listManagementApi.customData$ = of([
+
+    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
+      getExtendedData: () => EMPTY,
+    });
+    trimbleContentExplorerFacade.extendedData$ = of([
       {
         id: '21757',
         topazId: '32742',
         discountMultiplier: 20,
         netPrice: 75,
-        customLabor: 6
+        customLabor: 6,
       },
       {
         id: '242756',
         topazId: '04757',
         discountMultiplier: 2,
         netPrice: 36,
-        customLabor: 1
-      }
+        customLabor: 1,
+      },
     ]);
+
+    regionService = MockService(RegionService);
 
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
@@ -71,7 +76,8 @@ describe('TrimbleContentExplorerGridComponent', () => {
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
         { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
-        { provide: ListManagementApi, useValue: listManagementApi },
+        { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
+        { provide: RegionService, useValue: regionService },
       ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {
@@ -515,9 +521,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
-
-      applicationSettingsApi.region = signal('US' as Region);
-
       component.resultsGrid = {
         dxGrid: {
           pager: {
@@ -542,33 +545,11 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
     }));
-    [
-      { region: "UK", expected: '£' },
-      { region: "US", expected: '$' },
-      { region: 'CA', expected: '$' },
-    ].forEach((testCase) => {
-      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, fakeAsync(() => {
-
-        applicationSettingsApi.region = signal(testCase.region as Region);
-
-        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-        const component = fixture.componentInstance;
-
-        component.config = {
-          gridOptions: createGridOptions({
-            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-          }),
-        };
-
-        fixture.detectChanges();
-        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
-
-      }))
-    });
 
     it('should return no data when there are no topaz items from the result', fakeAsync(() => {
       const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance; component.config = {
+      const component = fixture.componentInstance;
+      component.config = {
         gridOptions: createGridOptions({
           columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
         }),
@@ -587,31 +568,32 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       const expectedResult = [];
       let resultData;
-      gridDataSource.load().then((data) => resultData = data);
+      gridDataSource.load().then((data) => (resultData = data));
       tick(100);
 
       expect(resultData).toEqual(expectedResult);
     }));
 
     it('should return mapped data correctly', fakeAsync(() => {
-      listManagementApi.customData$ = of([
+      trimbleContentExplorerFacade.extendedData$ = of([
         {
           id: '21757',
           topazId: '587',
           discountMultiplier: 20,
           netPrice: 75,
-          customLabor: 6
+          customLabor: 6,
         },
         {
           id: '242756',
           topazId: '04757',
           discountMultiplier: 2,
           netPrice: 36,
-          customLabor: 1
-        }
+          customLabor: 1,
+        },
       ]);
       const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance; component.config = {
+      const component = fixture.componentInstance;
+      component.config = {
         gridOptions: createGridOptions({
           columns: [
             { dataField: 'id' },
@@ -636,16 +618,16 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       const mockSearchResults = [
         {
-          'id': '587',
-          'unitPrice': 458,
-          'laborHours': 85,
+          id: '587',
+          unitPrice: 458,
+          laborHours: 85,
         },
         {
-          'id': '7458',
-          'unitPrice': 758,
-          'laborHours': 62,
-        }
-      ]
+          id: '7458',
+          unitPrice: 758,
+          laborHours: 62,
+        },
+      ];
       component.setSearchResults(mockSearchResults);
 
       const expectedResult = [
@@ -655,7 +637,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           discountMultiplier: 20,
           netPrice: 75,
           laborHours: 85,
-          customLabor: 6
+          customLabor: 6,
         },
         {
           id: '7458',
@@ -663,14 +645,39 @@ describe('TrimbleContentExplorerGridComponent', () => {
           discountMultiplier: 1,
           netPrice: 758,
           laborHours: 62,
-          customLabor: 62
-        }
+          customLabor: 62,
+        },
       ];
       let resultData;
-      gridDataSource.load().then((data) => resultData = data);
+      gridDataSource.load().then((data) => (resultData = data));
       tick(100);
 
       expect(resultData).toEqual(expectedResult);
-    }))
+    }));
+
+    [
+      { region: "UK", expected: '£' },
+      { region: "US", expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+
+        jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region)
+        jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+
+        fixture.detectChanges();
+
+        expect(regionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+      });
+    });
   });
 });

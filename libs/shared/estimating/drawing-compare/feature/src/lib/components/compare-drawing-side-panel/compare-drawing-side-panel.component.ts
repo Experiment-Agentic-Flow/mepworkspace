@@ -7,6 +7,7 @@ import { SavedOverlaysComponent } from '@hcworkspace/shared/estimating/drawing-c
 import { OverlaySettingsComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-drawing-compare-side-panel',
@@ -47,8 +48,9 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     private drawingsApi: DrawingsApi,
     private canvasManager: CanvasManager,
     private translocoService: TranslocoService,
+    private estimatesApi: EstimatesApi
   ) {
-    this.drawingsApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
       this.drawingsApi.getDrawingOverlays(estimateId);
     });
 

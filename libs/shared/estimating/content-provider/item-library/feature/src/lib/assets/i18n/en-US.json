@@ -3,7 +3,7 @@
     "catalogNumber": "Catalog Number",
     "description": "Item Description",
     "itemType": "Item Type",
-    "labor": "Labor (Hours)",
+    "labor": "Labor (Hrs)",
     "laborQuantity": "Labor Unit",
     "manufacturer": "Manufacturer",
     "material": "Material",
