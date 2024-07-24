@@ -24,7 +24,6 @@ export class SysqueGaugeComponent implements OnInit {
   public state: SysqueElectricalState = new SysqueElectricalState();
   public previousState: SysqueElectricalState = new SysqueElectricalState();
   public rotationValue = 0;
-  public fittingList$: Observable<Item[]>;
 
   constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
 

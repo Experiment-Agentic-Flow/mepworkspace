@@ -44,8 +44,6 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExist = false;
   public isReportingDialog = false;
-  public fittingList$: Observable<Item[]>;
-  public fittings: Item[];
 
   constructor(
     @Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
@@ -166,7 +164,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
       GlobalConstants.CONDUIT_REPORT_DIALOG,
       GlobalConstants.CABLETRAY_REPORT_DIALOG,
-      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
+      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG
     ];
     const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
