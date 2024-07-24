@@ -12,6 +12,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { By } from '@angular/platform-browser';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExtendedView } from '../../models/extended-view';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -56,7 +57,6 @@ describe('ViewsPanelComponent', () => {
       linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id1',
-      drawingName: 'DrawingName1',
     },
     {
       id: '12032acd-5261-4957-b5cc-2ec2b2cce42a',
@@ -75,7 +75,6 @@ describe('ViewsPanelComponent', () => {
       linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id1',
-      drawingName: 'DrawingName1',
     },
     {
       id: '6f431d06-a79a-4ca7-b252-60763e15580b',
@@ -94,7 +93,6 @@ describe('ViewsPanelComponent', () => {
       linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id1',
-      drawingName: 'DrawingName1',
     },
     {
       id: '1',
@@ -113,7 +111,6 @@ describe('ViewsPanelComponent', () => {
       linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id2',
-      drawingName: 'DrawingName2',
     },
     {
       id: '2',
@@ -132,7 +129,6 @@ describe('ViewsPanelComponent', () => {
       linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id2',
-      drawingName: 'DrawingName2',
     },
     {
       id: 'linked 1',
@@ -150,7 +146,6 @@ describe('ViewsPanelComponent', () => {
       linkedViewId: 'linked 2',
       annotationGroupId: null,
       drawingId: 'id3',
-      drawingName: 'DrawingName3',
     },
     {
       id: 'linked 2',
@@ -168,7 +163,6 @@ describe('ViewsPanelComponent', () => {
       linkedViewId: 'linked 1',
       annotationGroupId: null,
       drawingId: 'id3',
-      drawingName: 'DrawingName3',
     },
   ];
 
@@ -440,16 +434,16 @@ describe('ViewsPanelComponent', () => {
       fixture.detectChanges();
     });
 
-    it('should return all pinned views in alphabetical order if no filter is applied', () => {
+    it('should return all pinned views in alphabetical order with their associated drawing name if no filter is applied', () => {
       component.filterViews('');
 
       const expected = [
-        allViewsMockData[3],
-        allViewsMockData[4],
-        allViewsMockData[0],
-        allViewsMockData[1],
-        allViewsMockData[2],
-      ];
+        {...allViewsMockData[3], drawingName: 'DrawingName2'},
+        {...allViewsMockData[4], drawingName: 'DrawingName2'},
+        {...allViewsMockData[0], drawingName: 'DrawingName1'},
+        {...allViewsMockData[1], drawingName: 'DrawingName1'},
+        {...allViewsMockData[2], drawingName: 'DrawingName1'},
+      ] as ExtendedView[];
 
       const result = component.filteredViews;
       expect(result.length).toEqual(5);
