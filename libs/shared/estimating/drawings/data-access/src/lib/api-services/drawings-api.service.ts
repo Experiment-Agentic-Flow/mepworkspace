@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Store } from '@ngrx/store';
-import { Observable, map, switchMap } from 'rxjs';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, RenameDrawingContext, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
@@ -19,21 +19,24 @@ import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
   providedIn: 'root',
 })
 export class DrawingsApiService implements DrawingsApi {
-  readonly allActiveDrawings$: Observable<Drawing[]>;
-  readonly drawingOverlays$: Observable<DrawingOverlay[]>;
-  readonly selectedDrawing$: Observable<Drawing>;
-  readonly selectedEstimateId$: Observable<string>;
+  readonly allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
+  readonly drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
+  readonly selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
+  readonly activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
+  readonly allActiveAndInactiveDrawings$ = this.drawingsFacade.allActiveAndInactiveDrawings$;
+  readonly renameContext$ = this.drawingsFacade.renameContext$;
+  readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
+  readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
     private versionDrawingFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService
-  ) {
-    this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
-    this.drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
-    this.selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
-    this.selectedEstimateId$ = this.estimatesApi.selectedEstimateId$;
+  ) {}
+
+  setRenameDrawingContext(context: RenameDrawingContext): void {
+    this.drawingsFacade.setRenameDrawingContext(context);
   }
 
   checkDrawingNameExists(drawingName: string): Observable<boolean> {
@@ -46,14 +49,45 @@ export class DrawingsApiService implements DrawingsApi {
 
   getDrawingOverlays(estimateId: string) {
     this.drawingsFacade.getDrawingOverlays(estimateId);
-  }  
+  }
 
   deleteDrawingOverlay(drawingOverlayId: string) {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
-  }  
+  }
+
+  realignDrawingOverlay(drawingOverlay: Partial<DrawingOverlay>) {
+    this.drawingsFacade.realignDrawingOverlay(drawingOverlay);
+  }
 
   updateDrawingOverlay(drawingOverlay: DrawingOverlay) {
     this.drawingsFacade.updateDrawingOverlay(drawingOverlay);
+  }
+
+  updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix) {
+    this.drawingsFacade.editDrawingMatrix(drawingId, transformMatrix);
+  }
+
+  getDrawingsWithAnnotations(estimateId: string) {
+    this.drawingsFacade.getDrawingsWithAnnotations(estimateId);
+  }
+
+  loadAll(estimateId: string) {
+    this.drawingsFacade.loadAll(estimateId);
+  }
+
+  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
+    if (scale && activeDrawing) {
+      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
+    }
+  }
+
+  selectDrawing(drawingId: string) {
+    this.drawingsFacade.selectDrawing(drawingId);
+  }
+
+  saveCalibratedDrawingScale(calibratedScale: Scale) {
+    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  }
   }  
 
   createVersionDrawingHubConnection(estimateId: string) {

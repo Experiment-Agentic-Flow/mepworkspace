@@ -45,6 +45,7 @@ export class ColumnFactory {
         dataField: 'unitPrice',
         alignment: 'right',
         cellTemplate: 'precisionTwoCell',
+        headerCellTemplate: 'currencyHeaderCell',
       }),
       createColumnOptions({
         dataField: 'laborHours',

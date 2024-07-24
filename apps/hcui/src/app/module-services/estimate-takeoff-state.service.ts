@@ -196,7 +196,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
       this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
-      // TODOSS - according to the conversations with David (PM) we should always have assemblies takeoff enabled
+      // TODO HON-26867 - according to the conversations with David (PM) we should always have assemblies takeoff enabled
       // check if this can be removed completely or replaced with an actual licence check.
       map(([estimateIndustry, applicationSettings, isNALicense, isUkLicense]) => {
         return this.regionsIndustriesHelper.checkIfSelectedRegionAndIndustriesAreSupported(
@@ -251,14 +251,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
   startDeleteTakeoff(deleteItem: { estimateLineItemId: string; annotationGroupId: string; estimateId: string }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItem);
-  }
-
-  createTakeoffHubConnection(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.createTakeoffHubConnection(estimateId, userId);
-  }
-
-  disconnectTakeoffHub(estimateId: string, userId: string) {
-    this.takeoffOrchestratorFacade.disconnectTakeoffHub(estimateId, userId);
   }
 
   ngOnDestroy() {
