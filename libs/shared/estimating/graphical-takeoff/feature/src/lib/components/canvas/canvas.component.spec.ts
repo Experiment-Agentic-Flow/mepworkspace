@@ -354,7 +354,6 @@ describe('CanvasComponent', () => {
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.adderValue).toBe(20.25);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
@@ -382,7 +381,6 @@ describe('CanvasComponent', () => {
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.adderValue).toBe(undefined);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');

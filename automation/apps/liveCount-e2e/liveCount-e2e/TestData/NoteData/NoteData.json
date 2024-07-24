@@ -1,5 +1,26 @@
 [
   {
+    // 1 Default Note Properties
+    "fillColor": "#ffff00",
+    "fontSize": "18",
+    "fontStyle": "Helvetica",
+    "fontWeight": "Regular",
     "noteText": "LCN NOTE"
+  },
+  {
+    // 2 Custom Note Style with default text
+    "fillColor": "#ff00ff",
+    "fontSize": "24",
+    "fontStyle": "Comic Sans",
+    "fontWeight": "Bold",
+    "noteText": "LCN NOTE"
+  },
+  {
+    // 2 Custom Note Style with default text
+    "fillColor": "#ffff00",
+    "fontSize": "18",
+    "fontStyle": "Helvetica",
+    "fontWeight": "Regular",
+    "noteText": "UpdatedText"
   }
 ]
