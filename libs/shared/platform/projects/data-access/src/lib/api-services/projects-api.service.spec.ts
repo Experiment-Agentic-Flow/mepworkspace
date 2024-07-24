@@ -14,6 +14,8 @@ describe('ProjectsApiService', () => {
     });
     store = TestBed.inject(MockStore);
     projectsApiService = TestBed.inject(ProjectsApiService);
+
+    store.dispatch = jest.fn(() => 'dispatch');
   });
 
   afterEach(() => {
@@ -46,8 +48,6 @@ describe('ProjectsApiService', () => {
 
   describe('resetSelectedProject$', () => {
     it('should reset the selected project', () => {
-      store.dispatch = jasmine.createSpy('dispatch');
-
       projectsApiService.resetSelectedProject();
 
       expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.resetSelectedProject());
@@ -56,8 +56,6 @@ describe('ProjectsApiService', () => {
 
   describe('setProjectWithoutAccess', () => {
     it('should set a project without access in state', () => {
-      store.dispatch = jasmine.createSpy('dispatch');
-
       projectsApiService.setProjectWithoutAccess('testId');
 
       expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.setProjectWithoutAccess('testId'));
