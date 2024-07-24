@@ -1,9 +1,7 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 
 export const environment: IEnvironment = {
   applicationHome: 'assemblies',
@@ -21,11 +19,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
-  regionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-  ],
   showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   tpassUrl:

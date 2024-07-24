@@ -4,11 +4,13 @@
         "on": "Aan",
         "changeDevice": "Toestel wijzigen",
         "auto": "Automatisch",
-        "rcdCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een aardlekbeveiligingsfunctie."        
+        "rcdCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een aardlekbeveiligingsfunctie.",
+        "afddCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een vlamboogdetectiefunctie."
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel",
-        "residualCurrentDevice": "Aardlekschakelaar"
+        "residualCurrentDevice": "Aardlekschakelaar",
+        "arcFaultDetectionDevice": "Vlamboogdetectieapparaat"
     },
     "pageNotFound": {
         "title": "Pagina niet gevonden",

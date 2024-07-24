@@ -13,6 +13,7 @@ import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { TopazComponentSearchConfig } from './topaz-component-search.config';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentSearchConfigFactory {
@@ -24,12 +25,13 @@ export class ComponentSearchConfigFactory {
     private adapterFactory: DiscoverySearchAdapterFactory,
     private columnFactory: ColumnFactory,
     private resultFilterFactory: ResultFilterFactory,
-    private sourceFilterFactory: SourceFilterFactory
+    private sourceFilterFactory: SourceFilterFactory,
+    private regionService: RegionService
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits) {
+  getSearchConfig(provider: TopazComponentProvider, laborUnits: LaborUnits, region:string = '') {
     const config$ = forkJoin([
       this.columnFactory.getColumns(),
       this.getProviderName(provider),
@@ -41,7 +43,8 @@ export class ComponentSearchConfigFactory {
           TOPAZ_COMPONENT_PROVIDER_KEY,
           name,
           this.adapterFactory.createAdapter(sourceFilters, resultFilters, laborUnits),
-          columns
+          columns,
+          this.regionService.getCurrencySymbolBasedOnRegion(region)
         );
       })
     );

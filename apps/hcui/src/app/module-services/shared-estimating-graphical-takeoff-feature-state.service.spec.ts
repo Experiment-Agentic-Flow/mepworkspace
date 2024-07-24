@@ -506,23 +506,4 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       subject.linkAnnotationGroup();
     }).toThrow();
   });
-
-  it('Should call editDrawingName and rename drawing through drawings service', () => {
-    const drawingsFacade = TestBed.inject(DrawingsFacade) as DrawingsFacade;
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.renameDrawing('drawingId', 'drawing1', 'drawing2');
-
-    expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
-  });
-
-  it('Should get drawingNameExists observable from drawings service', () => {
-    const drawingsService = TestBed.inject(DrawingsService) as DrawingsService;
-    const drawingNameExists = spyOn(drawingsService, 'drawingNameExists');
-
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    subject.checkDrawingNameExistance('drawingId', 'drawing1');
-
-    expect(drawingNameExists).toHaveBeenCalledTimes(1);
-  });
 });

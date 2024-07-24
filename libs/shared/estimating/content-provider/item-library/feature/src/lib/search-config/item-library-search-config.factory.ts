@@ -8,7 +8,7 @@ import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
-import { Region } from '@hcworkspace/data-models/estimate-models';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
@@ -19,12 +19,13 @@ export class ItemLibrarySearchConfigFactory {
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
     private translocoService: TranslocoService,
-    private columnFactory: ColumnFactory
+    private columnFactory: ColumnFactory,
+    private regionService: RegionService
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getSearchConfig(sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(region:string = '', sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       this.columnFactory.getColumns(),
@@ -38,6 +39,8 @@ export class ItemLibrarySearchConfigFactory {
           searchFields
         );
         searchAdapter.keywordSearchSupported = true;
+        const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(region);
+
         const config = {
           searchAdapter: searchAdapter,
           providerName,
@@ -45,7 +48,7 @@ export class ItemLibrarySearchConfigFactory {
           components: {
             resultsComponent: {
               componentConfig: {
-                gridOptions: createGridOptions({ columns }),
+                gridOptions: createGridOptions({ columns, currencySymbol }),
               },
             },
           },

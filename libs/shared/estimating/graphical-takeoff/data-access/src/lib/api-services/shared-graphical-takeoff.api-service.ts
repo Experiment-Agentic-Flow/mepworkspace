@@ -27,8 +27,6 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   loadedDrawingId$ = this.activeCanvasService.loadedDrawingId$;
 
-  showRenameCurrentDrawingForm$ = this.sharedGraphicalTakeoffFacade.showRenameCurrentDrawingForm$;
-
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
 
   constructor(
@@ -79,9 +77,4 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   resetActiveTool(): void {
     this.sharedGraphicalTakeoffFacade.resetActiveTool();
   }
-
-  toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm: boolean): void {
-    this.sharedGraphicalTakeoffFacade.toggleRenameCurrentDrawingForm(showRenameCurrentDrawingForm);
-  }
- 
 }

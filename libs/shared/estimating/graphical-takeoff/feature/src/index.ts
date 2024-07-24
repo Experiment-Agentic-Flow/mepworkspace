@@ -1,5 +1,4 @@
 export * from './lib/application-services/state.service';
-export * from './lib/components/rename-drawing/rename-drawing.component';
 export * from './lib/containers/compare-drawings/compare-drawings.component';
 export * from './lib/detached-graphical-takeoff.module';
 export * from './lib/services/drawing-canvas-snackbar-service';
@@ -12,7 +11,6 @@ export * from './lib/components/canvas-navigation-toolbar/canvas-navigation-tool
 export * from './lib/components/canvas/canvas.component';
 export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 export * from './lib/services/canvas-callback.handler';
-export * from './lib/components/rename-drawing-menu/rename-drawing-menu.component';
 export * from './lib/components/canvas/layout/canvas-layout.component';
 export * from './lib/components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 export * from './lib/components/hover-panel/hover-panel.component';

@@ -1,5 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -19,7 +18,6 @@ export interface IEnvironment {
   readonly redirectUrl: string;
   readonly region: string;
   readonly regionLocales: LocalesRecord;
-  readonly regionsIndustries: RegionIndustries[]; // TODO - not required anymore, to be removed when the Replace flag is deleted
   readonly showToasts: boolean;
   readonly termsCommonTag: string;
   readonly tpassUrl: string;
@@ -46,7 +44,6 @@ export class IEnvironmentTest implements IEnvironment {
   redirectUrl = null;
   region = null;
   regionLocales = null;
-  regionsIndustries = null;
   showToasts = null;
   termsCommonTag = null;
   tpassUrl = null;

@@ -14,6 +14,7 @@ import { ComponentSearchConfigFactory } from './component-search-config.factory'
 import { ResultFilterFactory } from './result-filters/results-filter.factory';
 import { SourceFilterFactory } from './source-filters/source-filter.factory';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 describe('ComponentSearchConfigFactory', () => {
   beforeEach(() => {
@@ -28,6 +29,8 @@ describe('ComponentSearchConfigFactory', () => {
     const sourceFilterFactory = MockService(SourceFilterFactory, {
       getFilters: () => [],
     });
+
+    const regionService = MockService(RegionService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -45,6 +48,7 @@ describe('ComponentSearchConfigFactory', () => {
         { provide: ResultFilterFactory, useFactory: () => resultFilterFactory },
         { provide: SourceFilterFactory, useFactory: () => sourceFilterFactory },
         { provide: DiscoverySearchAdapterFactory, useFactory: () => searchAdapterFactory },
+        { provide: RegionService, useFactory: () => regionService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
       ],
     });
@@ -161,6 +165,32 @@ describe('ComponentSearchConfigFactory', () => {
         .subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
+
+    [
+      { region: 'UK', expected: '£' },
+      { region: 'US', expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+
+        const columnFactory = TestBed.inject(ColumnFactory);
+        spyOn(columnFactory, 'getColumns').withArgs().and.returnValue(of(expectedColumns));
+
+        const regionService = TestBed.inject(RegionService);
+        spyOn(regionService, 'getCurrencySymbolBasedOnRegion').and.returnValue(testCase.expected);
+
+        let searchConfig: ContentSearchProviderConfig;
+        const subject = TestBed.inject(ComponentSearchConfigFactory);
+        subject
+          .getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor, testCase.region)
+          .subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.currencySymbol).toEqual(
+          testCase.expected
+        );
+      });
     });
   });
 
