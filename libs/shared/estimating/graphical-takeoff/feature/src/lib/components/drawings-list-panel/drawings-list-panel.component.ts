@@ -7,6 +7,7 @@ import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-drawings-list-panel',
@@ -27,6 +28,7 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
     private detachedGraphicalTakeoffStore: DetachedGraphicalTakeoffStore,
     private stateService: StateService,
     private router: Router,
+    private drawingsApi: DrawingsApi
   ) {
     combineLatest([
       this.stateService.currentActiveDrawings$,
@@ -116,5 +118,9 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
         this.cdkVirtualScrollViewport.scrollToIndex(index, 'smooth');
       }
     }, 100);
+  }
+
+  onDrawingStatusChanged(event) {
+    this.drawingsApi.editDrawingStatus(event.drawing.id, event.newStatus.id, event.drawing.status);
   }
 }

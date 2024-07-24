@@ -26,6 +26,7 @@
         [index]="index"
         (openInDetachedWindow)="onOpenInDetachedWindow($event)"
         (setActiveDrawing)="setActiveDrawing($event)"
+        (drawingStatusChanged)="onDrawingStatusChanged($event)"
       ></mep-drawings-list-panel-item>
     </div>
   </cdk-virtual-scroll-viewport>
