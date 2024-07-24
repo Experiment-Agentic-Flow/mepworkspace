@@ -3,9 +3,8 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -1280,52 +1279,6 @@ describe('ManageEstimateComponent', () => {
         component.onSubmit();
 
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
-      });
-
-      it('should call manageEstimateWithNewProject if the form is valid and user creates estimate with Create New Project option', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-
-        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => {}
-        );
-
-        initComponent();
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = true;
-        component.selectedProject = { isCreateNewProjectOption: true };
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
-          component.estimateViewModel,
-          PendingEstimateMode.Create
-        );
-      });
-
-      it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
-        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => {}
-        );
-        initComponent();
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = false;
-        component.selectedProject = { isCreateNewProjectOption: true };
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
-          component.estimateViewModel,
-          PendingEstimateMode.Edit
-        );
       });
 
       it('should store the selected industry in local storage if selectIndustryEnabled is true', () => {

@@ -2,10 +2,9 @@ import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, 
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -410,29 +409,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     let isTemplateEstimateSelected =
       this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
-    if (isTemplateEstimateSelected && this.isNewEstimate) {
-      this.handleCreateEstimateFromTemplate();
+    if (isTemplateEstimateSelected || this.isNewEstimate) {
+      this.handleCreateEstimate();
     } else {
-      if (this.isNewEstimate) {
-        this.handleCreateEstimateFromTemplate();
-        return;
-      }
-
-      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-        this.estimateFacade.manageEstimateWithNewProject(
-          this.estimateViewModel,
-          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit
-        );
-        return;
-      }
-
-      if (this.isNewEstimate) {
-        this.storeSelectedIndustry();
-        this.estimateStateService.setProjectId(this.selectedProjectId);
-        this.estimateFacade.createEstimate(this.estimateViewModel);
-      } else {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
-      }
+      this.estimateFacade.editEstimate(this.estimateViewModel);
     }
   }
 
@@ -539,19 +519,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.validateInvalidCharactersInEstimateName();
   }
 
-  private getTreeListForCurrentIndustry() {
-    return this.referenceWbsTreeListForRegion
-      .filter((tree) => tree.industry === this.currentIndustry.type)
-      .map((wbsTree) => {
-        return <WorkBreakdownTree>{
-          id: wbsTree.treeId,
-          name: wbsTree.treeName,
-          color: wbsTree.color,
-        };
-      });
-  }
-
-  private handleCreateEstimateFromTemplate() {
+  private handleCreateEstimate() {
     let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
       projectId: this.selectedProjectId,
     } as any;
