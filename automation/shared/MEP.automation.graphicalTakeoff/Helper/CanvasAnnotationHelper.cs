@@ -71,6 +71,17 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _actions.MoveToElement(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), xyCoords[0], xyCoords[1]).KeyDown(Keys.Shift).SendKeys(Keys.Delete).Perform();
     }
 
+    public void DeleteAnnotationWithShiftDelete(PointCoords[] points)
+    {
+      _actions.Reset();
+      foreach (PointCoords point in points)
+      {
+        _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), point.X, point.Y).KeyDown(Keys.Shift).SendKeys(Keys.Delete).Perform();
+      }
+
+      _actions.Perform();     
+    }
+
     public void MoveMouseToXYCoordRightClick(int xCoord, int yCoord)
     {
       _actions.Reset();
@@ -112,6 +123,28 @@ namespace MEP.automation.graphicalTakeoff.Helper
       foreach (PointCoords point in points)
       {
         _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), point.X, point.Y).Click().Build();
+      }
+
+      _actions.Perform();
+    }
+
+    public void MoveMouseToXYCoordFromTopLeftRightClick(PointCoords[] points)
+    {
+      _actions.Reset();
+      foreach (PointCoords point in points)
+      {
+        _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), point.X, point.Y).ContextClick().Build();
+      }
+
+      _actions.Perform();
+    }
+
+    public void MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(PointCoords[] points)
+    {
+      _actions.Reset();
+      foreach (PointCoords point in points)
+      {
+        _actions.MoveToElementFromTopLeft(_graphicalTakeoffAnnotationPage.AnnotationCanvas(), point.X, point.Y).DoubleClick().Build();
       }
 
       _actions.Perform();
