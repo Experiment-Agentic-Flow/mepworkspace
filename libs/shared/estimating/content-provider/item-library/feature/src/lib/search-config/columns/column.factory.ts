@@ -81,7 +81,7 @@ export class ColumnFactory {
     }),
   ];
 
-  //TODO HON-27772 - After the FF is removed move this list will be deleted   
+  //TODO HON-27772 - After the multiple labor feature flag will is removed, this list will be deleted   
   static columns = [
     createColumnOptions({
       dataField: 'itemProps.catalogNumber',
@@ -146,7 +146,7 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getNewColumns(labor: string): Observable<Array<MEPColumnOptions>> {
+  getNewColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
     let laborColumn = this.getLaborColumn(labor);
     let providerColumns = [];
 
@@ -177,7 +177,7 @@ export class ColumnFactory {
     return forkJoin(translatedColumns);
   }
 
-  //TODO HON-27772 - After the FF is removed move this method will be deleted   
+  //TODO HON-27772 - After the multiple labor feature flag will is removed, this method will be deleted   
   getColumns(): Observable<Array<MEPColumnOptions>> {
     const providerColumns = ColumnFactory.columns;
 
@@ -191,7 +191,7 @@ export class ColumnFactory {
     return forkJoin(translatedColumns);
   }
 
-  private getLaborColumn(labor: string): string {
+  private getLaborColumn(labor: LaborUnits): string {
     switch (labor) {
       case LaborUnits.Labor3:
         return LaborCustomDataField.labor3Hours;

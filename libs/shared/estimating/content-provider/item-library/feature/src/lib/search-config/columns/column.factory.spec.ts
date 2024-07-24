@@ -133,7 +133,7 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getNewColumns('test').subscribe((result) => (columns = result));
+      subject.getNewColumns(LaborUnits.NECADifficult).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(expect.arrayContaining(expectedNoLaborColumns));
     });
