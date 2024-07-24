@@ -68,6 +68,7 @@ describe('ManageModeComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   beforeEach(async () => {

@@ -62,6 +62,7 @@ describe('AppShellComponent', () => {
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
+    getExistingFittings: jest.fn()
   };
 
   const item1: Item = {
@@ -112,6 +113,7 @@ describe('AppShellComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   let mockWorksharingService = <WorksharingService>(<unknown>{
@@ -1295,6 +1297,79 @@ describe('AppShellComponent', () => {
     expect(component.duplicateItemList).toBeNull();
     expect(component.duplicateListIndex).toBe(0);
     expect(component.replaceAll).toBeFalsy();
+  });
+
+  it('should handle storage event', () => {
+    const result: Item[] = [{
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: '',
+      fullPath: '',
+    }];
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSQUE_CONNECT_RESULT,
+      newValue: JSON.stringify('5'),
+    });
+  
+    component.msgPopupVisible = true;
+    component.dialogTitle = 'Test Title';
+    component.dialogBody = 'Test Body';
+  
+    
+    jest.spyOn(component.facade, 'updateStorage');
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');
+    jest.spyOn(component.facade,'getExistingFittings').mockReturnValue(result);
+  
+    component.handleStorageEvent(event);
+  
+    expect(component.msgPopupVisible).toBe(false);
+    expect(component.dialogTitle).toBe('Test Title');
+    expect(component.dialogBody).toBe('Test Body');
+    expect(component.facade.updateStorage).toHaveBeenCalled();
+    expect(component.facade.getStorage).toHaveBeenCalled();
   });
 
   it('should hide the message popup and clear the dialog properties on okClickPopupMessage(Duplicate)', () => {

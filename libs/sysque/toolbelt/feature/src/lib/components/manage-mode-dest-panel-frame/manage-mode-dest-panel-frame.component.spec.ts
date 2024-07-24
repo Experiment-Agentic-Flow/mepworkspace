@@ -81,6 +81,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   const item2: Item = {
@@ -131,6 +132,7 @@ describe('ManageModeDestPanelFrameComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
   const destState: SysqueElectricalState = {
     selectedSystem: 'System1',

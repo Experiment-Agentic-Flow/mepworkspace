@@ -81,6 +81,7 @@ describe('ManageModePanelFrameFacade', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   beforeEach(() => {
@@ -393,6 +394,7 @@ describe('ManageModePanelFrameFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -509,6 +511,7 @@ describe('ManageModePanelFrameFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');

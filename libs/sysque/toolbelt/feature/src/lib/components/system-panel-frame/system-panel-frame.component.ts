@@ -475,11 +475,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
         }
         if( this.selectedCategory == GlobalConstants.FieldFabConduit)
         {
-          this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED,false);
+          this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, false);
         }
         else
         {
-          this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED,true);
+          this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, true);
         }
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
       });

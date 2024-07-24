@@ -87,7 +87,8 @@ describe('ProjectDataComponent', () => {
     takeUp: '',
     extraField: '',
     familyCategoryName: '',
-     leadOutLength: ''
+    leadOutLength: '',
+    fullPath: ''
   };
   const paramSize: ParamSize[] = [{ id: '1', value: 'size1' }];
   const revitParamList: Param[] = [
@@ -234,7 +235,8 @@ describe('ProjectDataComponent', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-       leadOutLength: ''
+       leadOutLength: '',
+       fullPath: ''
     };
 
     component.editFamilyItem.parameters = paramList;

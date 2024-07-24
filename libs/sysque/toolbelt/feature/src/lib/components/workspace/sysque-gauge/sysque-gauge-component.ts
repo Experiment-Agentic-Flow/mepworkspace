@@ -6,10 +6,11 @@ import { Component, Inject, OnInit } from '@angular/core';
 import {
   ISysQueGaugeFacade,
   SYSQUE_GAUGE_FACADE_TOKEN,
-} from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
+} from '../../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -23,9 +24,14 @@ export class SysqueGaugeComponent implements OnInit {
   public state: SysqueElectricalState = new SysqueElectricalState();
   public previousState: SysqueElectricalState = new SysqueElectricalState();
   public rotationValue = 0;
+  public fittingList$: Observable<Item[]>;
 
   constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
 
+  /**
+   * Initializes the component after Angular initializes the data-bound input properties.
+   * This lifecycle hook is called once after the first `ngOnChanges` hook is called.
+   */
   public ngOnInit(): void {
     this.sysqueGaugeFacade.initializeSysQueGauge();
   }
@@ -82,6 +88,10 @@ export class SysqueGaugeComponent implements OnInit {
     this.sysqueGaugeFacade.rotateSysQueConnect(this.rotationValue.toString());
   }
 
+  /**
+   * Applies the gauge value and updates the system state.
+   * @returns {Promise<void>} A promise that resolves when the gauge value is applied.
+   */
   public async ApplyGaugeValue() {
     var result = (await this.sysqueGaugeFacade.applyGaugeValue()) as Item[];
     this.state = this.previousState = this.sysqueGaugeFacade.getSystemState();

@@ -267,4 +267,14 @@ describe('ElectricalToolbeltComponent', () => {
     };
     expect(component.isItemDisabled(item)).toBe(false);
   });
+
+  it('should not disable item if selected category is field fab', () => {
+  
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(true);
+    const item: MenuItem = {
+      itemName: 'Direct Take Off',
+      itemIcon: '',
+    };
+    expect(component.isItemDisabled(item)).toBe(false);
+  });
 });
