@@ -1,53 +1,7 @@
 @import '../../../../../../common/styles/common.styles.scss';
 
-div.table {
-    display: table;
-}
-
-div.row {
-    display: table-row;
-}
-
-div.col {
-    display: table-cell;
-}
-
-.col-centre-align {
-    width: 1200px;
-    display: table-cell;
-    text-align: center;
-}
-
-.filter-title-area {
-    width: 266px;
-    padding: 0 4px;
-}
-
-.clear-filters-button {
-    float: right;
-    margin-right: 16px;
-}
-
-.selection-filter-title {
-    color: #000000;
-    /* Standard/H3 */
-    font-family: "Open Sans", sans-serif;
-    font-size: 14px;
-    font-style: bold;
-    font-weight: 600;
-    line-height: 27px;
-    /* 150% */
-    letter-spacing: 0.027px;
-}
-
-////////////////////////////////////////////////////////////////////////////////
-
 .pd-sel-window-container {
     display: flex;
-    // width: 1536px;
-    // height: 1075px;
-    // width: 100vw;
-    // height: 100vh;
     flex-direction: column;
     align-items: flex-start;
     border-radius: 12px;
@@ -64,12 +18,9 @@ div.col {
 }
 
 .pd-sel-body-container {
-    //rename??
     display: flex;
     align-items: flex-start;
     background: var(--Neutral-Gray-Light, #F1F1F6);
-    // width: 100vw;
-    // height: 100vh;
     width: 100%;
     padding-top: 16px;
 }
@@ -85,13 +36,11 @@ div.col {
 .pd-sel-content-container {
     display: flex;
     width: 1232px;
-
     flex-direction: column;
     align-items: flex-start;
 }
 
 .pd-sel-content-sub-container {
-    //rename?
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -146,7 +95,6 @@ div.col {
 
 .pd-sel-content-selection-cards-container {
     display: flex;
-    //height: 1445.49px;
     padding: 14px 20px 17px 20px;
     flex-direction: column;
     align-items: flex-start;
@@ -161,20 +109,17 @@ div.col {
     align-items: flex-end;
     gap: 10px;
     align-self: stretch;
-
     border-radius: 8px;
     background: #FFF;
     box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.17);
 }
 
 .pd-sel-content-current-sel-text {
-
     display: flex;
     width: 219px;
     height: 32px;
     flex-direction: column;
     justify-content: center;
-
     color: var(--Primary-Palette-Trimble-Gray, #252A2E);
     font-feature-settings: 'clig' off, 'liga' off;
     /* Standard/H5 */
@@ -217,7 +162,6 @@ div.col {
     display: flex;
     align-items: center;
     gap: 8px;
-    //padding-top: 16px;
 }
 
 .pd-sel-card-details-body-text {
@@ -249,7 +193,6 @@ div.col {
 .pd-sel-card-details-ratings-btn-container {
     display: flex;
     justify-content: flex-end;
-    //align-items: flex-start;
     gap: 8px;
     flex: 1 0 0;
     height: 34px
@@ -284,16 +227,6 @@ div.col {
 }
 
 .pd-sel-pagination-label-text {
-    // color: var(--Primary-Palette-Trimble-Gray, #252A2E);
-    // font-feature-settings: 'clig' off, 'liga' off;
-    // font-family: "Open Sans";
-    // font-size: 18px;
-    // font-style: normal;
-    // font-weight: 600;
-    // line-height: 24px;
-    // /* 133.333% */
-    // letter-spacing: 0.15px;
-
     color: var(--Primary-Palette-Trimble-Gray, #252A2E);
     font-feature-settings: 'clig' off, 'liga' off;
     font-family: "Open Sans";
@@ -303,15 +236,3 @@ div.col {
     line-height: 24px;
     letter-spacing: 0.15px;
 }
-
-// .pd-sel-card-details-btn {
-//     display: flex;
-//     padding: 4px 8px;
-//     justify-content: center;
-//     align-items: center;
-//     border-radius: 4px;
-//     border: 1px solid var(--Primary-Palette-Trimble-Blue, #0063A3);
-// }
-
-
-////////////////////////////////////////////////////////////////////////////////
