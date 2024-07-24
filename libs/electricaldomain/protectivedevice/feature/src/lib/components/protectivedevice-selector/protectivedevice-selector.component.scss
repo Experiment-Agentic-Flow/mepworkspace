@@ -1,5 +1,29 @@
 @import '../../../../../../common/styles/common.styles.scss';
 
+.selection-filter-title {
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-feature-settings: 'clig' off, 'liga' off;
+    /* Standard/H5 */
+    font-family: "Open Sans", sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+    /* 171.429% */
+    letter-spacing: 0.15px;
+}
+
+.filter-title-area { //TODO: Replace this with the actual style when the filter sections are also synced with figma.
+    width: 266px;
+    padding: 0 4px;
+}
+
+.clear-filters-button {
+    float: right;
+    margin-right: 16px;
+}
+
+
 .pd-sel-window-container {
     display: flex;
     flex-direction: column;
