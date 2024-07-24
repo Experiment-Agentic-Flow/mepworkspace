@@ -31,7 +31,7 @@ export class AppComponent implements OnInit {
   }
 
   getUILanguage(): Observable<string> {
-    return from(this.messageHandler.sendRequestAsync('GetUILanguage')).pipe(
+    return from<any>(this.messageHandler.sendRequestAsync('GetUILanguage')).pipe(
       map(language => {
         switch(language) {
           case 'en-en':

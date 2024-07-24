@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, tap, withLatestFrom } from 'rxjs/operators';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { ReturnCodes } from '../models/transfer-status.model';
@@ -17,6 +17,7 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
+import * as statusActions from './hangers-status.actions';
 import { IssueTypes } from '../models/issue-types.model';
 import { of } from 'rxjs';
 
@@ -61,7 +62,6 @@ export class HangersPrepareEffects {
 
   pollUploadModelStatus = createEffect(() =>
     this.action$.pipe(
-      // TODO Uncomment after fixing failling tests
       ofType(prepareActions.PollUploadModelStatus),
       map(() => {
         if (!this.controller.isAvailable()) {
@@ -70,6 +70,7 @@ export class HangersPrepareEffects {
 
         this.controller.getTransferStatus().subscribe((transferStatus) =>
         {
+          console.log(transferStatus);
           if (transferStatus.returnCode === ReturnCodes.Failed) {
             const issues: Issue[] = [
               {
@@ -98,10 +99,11 @@ export class HangersPrepareEffects {
           }
   
           if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-            return prepareActions.PollUploadModelStatusSuccess();
+            return this.store$.dispatch(prepareActions.PollUploadModelStatusSuccess());
           }
   
           setTimeout(() => {
+            console.log('Timeout');
             this.store$.dispatch(prepareActions.PollUploadModelStatus());
           }, 500);
   
@@ -109,6 +111,8 @@ export class HangersPrepareEffects {
             status: transferStatus.status,
           });
         });
+      
+        return statusActions.NoAction();
       })
     )
   );
@@ -118,8 +122,11 @@ export class HangersPrepareEffects {
       ofType(prepareActions.PollUploadModelStatusSuccess),
       map(() => {
         this.controller.getSessionId().subscribe((sessionId) => {
-          return startActions.StartDistribution({ sessionId });
+          console.log(sessionId);
+          return this.store$.dispatch(startActions.StartDistribution({ sessionId }));
         });
+
+        return statusActions.NoAction();
       })
     )
   );
