@@ -2,6 +2,9 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
+/**
+ * Enumeration of return codes for the SysQue gauge.
+ */
 export enum SysQueGaugeReturnCodes {
   Success = 0,
   NoSelection = 1,

@@ -484,12 +484,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.duplicateListIndex++;
   }
 
-  public getFaceBasedAlertInfo(): void {
-    this.dialogTitle =GlobalConstants.TitleForSysQueConnect;
-    this.dialogBody =GlobalConstants.BodyForSysQueConnect;
-    this.msgPopupVisible = true;    
-  }
-
   public onReplaceClick(): void {
     if (this.replaceAll) {
       this.updateItemsOnReplaceAllCheck();
@@ -717,5 +711,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';
     this.popupDialogBody = value ? GlobalConstants[bodyKey] : '';
     this.cd.detectChanges();
+  }
+
+  private getFaceBasedAlertInfo(): void {
+    this.dialogTitle =GlobalConstants.TitleForSysQueConnect;
+    this.dialogBody =GlobalConstants.BodyForSysQueConnect;
+    this.msgPopupVisible = true;    
   }
 }

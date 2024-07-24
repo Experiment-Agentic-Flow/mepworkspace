@@ -50,6 +50,10 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     }
   }
 
+  public getSysqueConnectState(): boolean {
+    return this.localStorageService.getStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON);
+  }
+
   public sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void {
     this.backendService.messageHandler.sendRequestAsync(drawingAction, [drawingObjectProperties]);
   }
@@ -157,36 +161,36 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
           })
         );
         break;
-        case AddFamilyInformationTypeDialog.FieldFabDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-        case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
-        case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
-          createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
-          this.store.dispatch(
-            sendPopupRoutingAction({
-              route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
-              width: sysquePopupConfig.width,
-              height: sysquePopupConfig.height,
-            })
-          );
-          break;
+      case AddFamilyInformationTypeDialog.FieldFabDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.FIELD_FAB_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
+      case AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog:
+        createDialog(sysquePopupConfig, GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG);
+        this.store.dispatch(
+          sendPopupRoutingAction({
+            route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+            width: sysquePopupConfig.width,
+            height: sysquePopupConfig.height,
+          })
+        );
+        break;
       default:
         break;
     }

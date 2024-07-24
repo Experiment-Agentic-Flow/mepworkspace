@@ -332,7 +332,8 @@ describe('ProjectDataFacade', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      fullPath: ''
     };
     jest.spyOn(localStorageService, 'getStorage').mockReturnValue(mockResponse);
 

@@ -584,10 +584,8 @@ export class GlobalConstants {
   public static CopyCategory = 'copyCategory';
 
   //Keys for sysque gauge
-
   public static TitleForSysQueConnect = 'SysQue Connect';
   public static BodyForSysQueConnect = 'Face-Based Fittings is Not Operational in SysQueConnect. So that SysQueConnect will be deleted.';
-
 
   //Keys for messages
   public static TitleForUnableToDownloadLatestFitting = 'Unable to download latest fitting';

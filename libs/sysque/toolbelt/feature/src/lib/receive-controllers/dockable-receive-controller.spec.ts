@@ -11,6 +11,7 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -233,5 +234,14 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(processingService, 'setProcessingConduitRunsAngleError');
     controller.ProcessingConduitRunsAngleError(3, 9);
     expect(spy).toHaveBeenCalledWith(3, 9);
+  });
+
+  it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
+    const response: SysQueGaugeReturnCodes = SysQueGaugeReturnCodes.Success;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+  
+    controller.SysQueConnectResult(response);
+  
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   });
 });

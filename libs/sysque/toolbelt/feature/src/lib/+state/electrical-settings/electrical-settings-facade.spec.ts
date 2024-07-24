@@ -195,6 +195,7 @@ describe('ElectricalSettingsFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

@@ -12,9 +12,8 @@ export interface ISysQueGaugeFacade {
   rotateSysQueConnect( angle:string): void;
   getSystemState(): SysqueElectricalState;
   updateSystemState(state : SysqueElectricalState): void 
-  applyGaugeValue():Promise<Item[]>;
+  applyGaugeValue(): Promise<Item[]>;
   updateLocalStorage(key: string, value: any): void;
-  getFittings(systemName: string, categoryName: string): Observable<Item[]>
   closeWindow(): void;
 }
 

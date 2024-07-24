@@ -125,6 +125,7 @@ describe('AddFittingPanelFrameComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   const item2: Item = {
@@ -175,6 +176,7 @@ describe('AddFittingPanelFrameComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   beforeEach(async () => {

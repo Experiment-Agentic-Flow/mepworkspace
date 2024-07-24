@@ -82,6 +82,7 @@ describe('AddFittingPopupComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   beforeEach(async () => {

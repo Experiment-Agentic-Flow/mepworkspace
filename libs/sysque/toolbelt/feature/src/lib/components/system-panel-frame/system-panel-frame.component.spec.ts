@@ -119,6 +119,7 @@ describe('SystemPanelFrameComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   const item2: Item = {
@@ -169,6 +170,7 @@ describe('SystemPanelFrameComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
+    fullPath: ''
   };
 
   beforeEach(async () => {

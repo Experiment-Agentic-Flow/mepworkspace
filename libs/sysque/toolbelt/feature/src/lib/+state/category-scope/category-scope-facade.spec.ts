@@ -127,6 +127,7 @@ describe('CategoryScopeFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(
@@ -190,6 +191,7 @@ describe('CategoryScopeFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -252,6 +254,7 @@ describe('CategoryScopeFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -314,6 +317,7 @@ describe('CategoryScopeFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -376,6 +380,7 @@ describe('CategoryScopeFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
@@ -437,6 +442,7 @@ describe('CategoryScopeFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -517,6 +523,7 @@ describe('CategoryScopeFacade', () => {
       itemPath: '',
       centerRadius: '',
       height: '',
+      fullPath: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
@@ -806,7 +813,8 @@ describe('CategoryScopeFacade', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      fullPath: ''
     };
 
     jest.spyOn(storeMock, 'dispatch');

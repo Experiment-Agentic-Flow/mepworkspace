@@ -4,14 +4,83 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueGaugeComponent } from './sysque-gauge-component';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { GlobalConstants } from '../../../constants/global-constants';
+import {
+  SYSQUE_GAUGE_FACADE_TOKEN
+} from '../../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('SysqueGaugeComponent', () => {
   let component: SysqueGaugeComponent;
   let fixture: ComponentFixture<SysqueGaugeComponent>;
-
+  const mockFacade = {
+    initializeSysQueGauge: jest.fn(),
+    rotateSysQueConnect: jest.fn(),
+    getSystemState: jest.fn(),
+    updateSystemState: jest.fn(),
+    applyGaugeValue: jest.fn(),
+    updateLocalStorage: jest.fn(),
+    getFittings: jest.fn(),
+    closeWindow: jest.fn(),
+  }
+  const fittingItem1: Item = {
+    descriptionInstance: 'Test Description',
+    descriptionType: 'Test Description',
+    angle: '45',
+    connectors: '2',
+    displayPosition: '4',
+    manufacturer: 'Test Manufacturer',
+    sizeRange: 'Test Size Range',
+    serviceTypeColor: 'Test Service Color',
+    shape: 'Test Shape',
+    serviceType: 'Test Service Type',
+    leadLength: '5',
+    bendRadius: '2',
+    id: '123',
+    isDefault: false,
+    image: '',
+    isDisabled: false,
+    tooltipItems: [],
+    lengthTooltip: '10',
+    name: 'Test Name',
+    fittingType: 'Elbow',
+    category: 'Test Category',
+    unit: '',
+    spacing: '',
+    distFromFittings: '',
+    distFromCouplings: '',
+    distFromBeam: '',
+    diameter: '',
+    depth: '',
+    width: '',
+    errorRodLength: '',
+    errorHangerColor: '',
+    rodDiameter: '',
+    noOverride: false,
+    tooltipVisible: true,
+    itemType: '',
+    isEditViewSettings: false,
+    isHanger: '',
+    isSysQueConnectOn: false,
+    offsetType: '',
+    bendType: '',
+    specId: '',
+    defaultFor: '',
+    position: '',
+    imageDescriptionType: ImageDescriptionType.INN,
+    itemPath: '',
+    centerRadius: '',
+    height: '',
+    fullPath: ''
+  };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueGaugeComponent],
+      providers: [
+        { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
+      ]
     }).compileComponents();
   });
 
@@ -72,5 +141,41 @@ describe('SysqueGaugeComponent', () => {
     // For this example, we assume a specific expected value based on the mock data
     const expectedRotationValue = 45; // This value should be adjusted based on the actual logic
     expect(component.rotationValue).toBe(expectedRotationValue);
+  });
+
+  it('should apply gauge value and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const dockedState = {
+      selectedSystem: 'system',
+      selectedCategory: 'category',
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+    };
+   const applyGaugeValue = jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+   const rotateSysQueConnect = jest.spyOn(mockFacade, 'rotateSysQueConnect');
+   const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+   const updateLocalStorage = jest.spyOn(mockFacade, 'updateLocalStorage');
+   const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+   const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+   component.state = new SysqueElectricalState();
+   component.state.fittingList = [fittingItem1]; 
+    // Step 2: Call the ApplyGaugeValue method
+    await component.ApplyGaugeValue();
+  
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(applyGaugeValue).toHaveBeenCalled();
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.EXISTING_FITTING_LIST,
+      component.state.fittingList
+    );
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+  
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
   });
 });

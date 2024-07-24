@@ -10,7 +10,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN,
+  TOOLBELT_FACADE_TOKEN
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -180,18 +180,20 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (item.itemName === 'Direct Take Off') {
       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, true);
     }
+
     if (item.itemName === GlobalConstants.AddDataParameters) {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
+
     if (dialogConstants.includes(item.itemName)) {
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
       return;
     }
+
     if (
       item.itemName === 'Check for Exceeding Fill %' ||
       item.itemName === 'Check for Exceeding Max Angle' ||
-      item.itemName === 'Direct Take Off'
-    ) {
+      item.itemName === 'Direct Take Off') {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
       return;
     }

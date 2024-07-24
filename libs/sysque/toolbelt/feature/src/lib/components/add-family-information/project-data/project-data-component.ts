@@ -36,7 +36,8 @@ export class ProjectDataComponent implements OnInit {
   public editFamilyItem: IFamilyInformationItem;
   public selectedParameter: string;
   public projectParameters: Param[] = [];
-
+  component: { descriptionInstance: string; descriptionType: string; id: string; isDefault: false; displayPosition: string; image: string; isDisabled: false; tooltipItems: any[]; name: string; fittingType: string; connectors: string; shape: string; lengthTooltip: string; manufacturer: string; sizeRange: string; serviceType: string; serviceTypeColor: string; bendRadius: string; leadLength: string; angle: string; category: string; unit: string; spacing: string; distFromFittings: string; distFromCouplings: string; distFromBeam: string; diameter: string; depth: string; width: string; errorRodLength: string; errorHangerColor: string; rodDiameter: string; noOverride: false; itemType: string; isEditViewSettings: false; isHanger: string; isSysQueConnectOn: false; offsetType: string; bendType: string; defaultFor: string; position: string; specId: string; imageDescriptionType: import("d:/SourceCode/SysQue/mepworkspace/libs/sysque/shared/ui/src/lib/enums/image-description-type").ImageDescriptionType.INN; itemPath: string; systemName: string; electricalType: string; isClearence: false; partType: string; isWall: false; connectorCount: number; lineWeight: string; linePattern: string; length: string; serviceTypes: any[]; supportDiscipline: string; parameters: any; pushParameters: string; material: string; csvName: string; panelCircuitChecked: false; totalBendRun: string; addedWireLength: string; isEquipment: false; centerRadius: string; height: string; isFromEdit: false; isFromDuplicate: false; jBoxType: string; pdfLocation: string; isUpgradeFieldFabBend: string; takeUp: string; extraField: string; familyCategoryName: string; leadOutLength: string; };
+ 
   constructor(@Inject(PROJECT_DATA_FACADE_TOKEN) private facade: IProjectDataFacade) {}
 
   //#region Public methods

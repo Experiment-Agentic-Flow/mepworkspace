@@ -808,7 +808,8 @@ describe('ConduitFamilyInformationComponent', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      fullPath: '',
     };
 
     // Act

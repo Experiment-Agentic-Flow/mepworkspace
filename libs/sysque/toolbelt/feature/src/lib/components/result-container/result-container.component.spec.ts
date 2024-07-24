@@ -275,7 +275,8 @@ describe('ResultContainerComponent', () => {
       imageDescriptionType: ImageDescriptionType.IDS,
       itemPath: '',
       centerRadius: '',
-      height: ''
+      height: '',
+      fullPath: ''
     };
 
     const item = component.setItemProperties();
