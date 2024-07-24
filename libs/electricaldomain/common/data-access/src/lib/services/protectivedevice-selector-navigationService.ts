@@ -32,10 +32,10 @@ export class ProtectivedeviceSelectorNavigationService {
     this.deviceUseCase = null;
   }
 
-  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
+  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined, afdd: ProtectiveDevice | undefined): boolean {
     if (ocpd !== undefined && ocpd !== null &&
       ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined &&
-      rcd !== undefined) {
+      rcd !== undefined && afdd !== undefined) {
       if (this.action === NavigationServiceAction.Select) {
         if (this.selectionDetailsRetrieved) {
           this.action = NavigationServiceAction.Cancel;
