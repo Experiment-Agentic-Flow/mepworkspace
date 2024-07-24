@@ -43,9 +43,7 @@ describe('EstimatesComponent', () => {
         return of({});
       },
       clearSelectedEstimate() {},
-      selectEstimate(id: string) {},
-      disconnectCreateEstimateHub(userId: string) {},
-      createEstimateHubConnection(userId: string) {},
+      selectEstimate(id: string) {}
     };
 
     activatedRouteStub = <ActivatedRoute>{
@@ -282,20 +280,6 @@ describe('EstimatesComponent', () => {
       expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
     });
 
-    it('should call createEstimateHubConnectionSpy and set userId with stateService.userId$', () => {
-      const userId = 'UserId';
-      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
-
-      const createEstimateHubConnectionSpy = spyOn(estimateFacadeStub, 'createEstimateHubConnection');
-
-      const fixture = TestBed.createComponent(EstimatesComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(subject.userId).toEqual(userId);
-      expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
-    });
-
     [true, false].forEach((isOnManageEstimate) => {
       it('should set isOnManageEstimate based on value from estimatesFacade', () => {
         spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
@@ -306,21 +290,6 @@ describe('EstimatesComponent', () => {
 
         expect(component.isOnManageEstimate).toEqual(isOnManageEstimate);
       });
-    });
-
-    it('should call disconnectCreateEstimateHub with the userId', () => {
-      const userId = 'userId1';
-      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
-
-      const disconnectCreateEstimateHubSpy = spyOn(estimateFacadeStub, 'disconnectCreateEstimateHub');
-
-      const fixture = TestBed.createComponent(EstimatesComponent);
-      const subject = fixture.componentInstance;
-      fixture.detectChanges();
-
-      subject.ngOnDestroy();
-
-      expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
     });
   });
 

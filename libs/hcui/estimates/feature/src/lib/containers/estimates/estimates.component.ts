@@ -21,7 +21,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   projectId: string;
   queryParamsEstimateId: string;
   autoCreateEstimateMode = false;
-  userId: string;
   isOnManageEstimate = false;
 
   constructor(

@@ -309,33 +309,4 @@ describe('ProjectsComponent', () => {
       expect(clearSelectedProjectUsersSpy).toHaveBeenCalled();
     });
   });
-
-  it('should call createEstimateHubConnection with the userId', () => {
-    const stateService = TestBed.inject(StateService);
-    const userId = 'UserId';
-    stateService.userId$ = of(userId);
-    const createEstimateHubConnectionSpy = spyOn(stateService, 'createEstimateHubConnection');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(subject.userId).toEqual(userId);
-    expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
-  });
-
-  it('should call disconnectCreateEstimateHub with the userId', () => {
-    const stateService: StateService = TestBed.inject(StateService);
-    const userId = 'userId1';
-    stateService.userId$ = of(userId);
-    const disconnectCreateEstimateHubSpy = spyOn(stateService, 'disconnectCreateEstimateHub');
-
-    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
-    const subject = fixture.componentInstance;
-    fixture.detectChanges();
-
-    subject.ngOnDestroy();
-
-    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
-  });
 });

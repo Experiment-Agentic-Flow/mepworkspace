@@ -17,7 +17,7 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
-  estimateToCreate: any;
+  estimateToCreate?: any
 }
 
 export interface EstimatesPartialState {
@@ -64,6 +64,7 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.startCreateEstimateJob, (state, action) => ({
     ...state,
     estimateToCreate: action.estimateToCreate,
+    createEstimateInformation: undefined,
     isSpinnerVisible: true,
   })),
   on(HcuiEstimateActions.clearEstimateToCreate, (state) => ({
