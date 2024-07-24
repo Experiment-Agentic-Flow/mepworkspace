@@ -8,6 +8,7 @@ using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using Xunit;
 using static hcui_e2e.Hooks.RegionHooks;
 
@@ -115,7 +116,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
     }
 
     public void CreateEstimateItemUsingCoordinatesInTheCanvas
-      (EstimateLineItemData estimateItemData, int[] xyCoords, bool doneInSplit = false, bool takeoffPanel = false)
+      (EstimateLineItemData estimateItemData, PointCoords[] drawingPointCoords, bool doneInSplit = false, bool takeoffPanel = false)
     {
       _customItemPage.ClickCreateButton();
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
@@ -130,13 +131,13 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       {
         _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
         _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       }
       else
       {
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+        _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
       }
       _waitHelper.PowerNap("large");
 
