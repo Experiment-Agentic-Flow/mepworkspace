@@ -97,7 +97,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateLineItemData.Source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
     }
 
-    public void AssertHelper_SummaryGrid(EstimateLineItemData summaryGridData, int lineItemRowindex)
+    public void AssertHelper_SummaryGrid(EstimateLineItemData summaryGridData, int lineItemRowindex, bool scrollRequired = false)
     {
       Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
       Assert.Equal(summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
@@ -110,6 +110,10 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
       Assert.Equal(summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
       Assert.Equal(summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
+      if (scrollRequired)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
       Assert.Equal(summaryGridData.Labor, _summaryPage.ReturnTextForLabor(lineItemRowindex));
       Assert.Equal(summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
       Assert.Equal(summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
@@ -184,6 +188,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
       Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
       Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
+    }
+
+    public void AssertEstimateAssembliesGrid(string estimateAssemblyName)
+    {
+      Assert.Equal(estimateAssemblyName, _contentSearchPage.ReturnTextForEstimateAssembliesDescription());
+      Assert.Contains(DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesCreatedDate());
+      Assert.Contains(DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesModifiedDate());
     }
 
     public void AssertItemsGrid(EstimateLineItemData estimateLineItemData, int lineItemRowindex)

@@ -1161,16 +1161,20 @@ describe('AddFittingPanelFrameComponent', () => {
   });
 
   it('should handle LINE_GRAPHICS_SUCCESS event', () => {
+    component.categoryMenuItems = [
+      { disabled: false },
+      { disabled: false },
+      { disabled: false }
+    ];
+  
     const testEvent = new StorageEvent(GlobalConstants.STORAGE, {
       key: GlobalConstants.LINE_GRAPHICS_SUCCESS,
       newValue: 'true',
     });
     component.selectedCategory = 'Category1';
-
     jest.spyOn(component, 'onCategoryChanged');
-
+    jest.spyOn(component.facade, 'notifyGetFittingsListAction').mockReturnValue(of([]));  
     component.storageEventListener(testEvent);
-
     expect(component.onCategoryChanged).toHaveBeenCalledWith({ value: "Category1" });
   });
 });

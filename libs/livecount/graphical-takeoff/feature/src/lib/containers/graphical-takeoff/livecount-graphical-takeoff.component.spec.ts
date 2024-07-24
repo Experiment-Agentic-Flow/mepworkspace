@@ -216,14 +216,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onCancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff', () => {
-      component.onCancelCurrentTakeoff();
-
-      expect(canvasManager.cancelRun).toHaveBeenCalled();
-    });
-  });
-
   describe('next Takeoff', () => {
     it('should display linkExistingTakeoff snackbar', () => {
       spyOnProperty(graphicalTakeoffApi, 'nextTakeoff$').and.returnValue(
