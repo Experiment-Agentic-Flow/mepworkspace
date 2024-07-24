@@ -26,6 +26,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
 
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
+    private By _byAnnotationPropertiesHeaderText = By.Id("annotation-title");
     private By _byAnnotationStateBadge = By.ClassName("annotation-badge");
     private By _byAnnotationType = By.CssSelector(".annotation-type > span:first-child");
     private By _byAreaQuantity = By.CssSelector("#annotation-content div:nth-of-type(1) > .annotation-detail-value");
@@ -39,6 +40,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLinePatternComboBox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byLineStyle = By.CssSelector("[formcontrolname='linePattern'] .dx-texteditor-input");
+    private By _byNoteFontDropdown = By.CssSelector("[formcontrolname=\"fontFamily\"]");
+    private By _byNoteFontOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byNoteFontSizeDropdown = By.CssSelector("[formcontrolname=\"fontSize\"]");
+    private By _byNoteFontSizeOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
+    private By _byNoteFontSizeValue = By.CssSelector("[class=\"dx-texteditor-input\"]");
+    private By _byNoteFontStyleValue = By.CssSelector("[class=\"dx-texteditor-input\"]");
+    private By _byNoteFontWeightDropdown = By.CssSelector("[formcontrolname=\"fontWeight\"]");
+    private By _byNoteFontWeightOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byNoteTextField = By.Id("updateNoteTextInput");
     private By _byOutlineColor = By.XPath("//div[contains(@class,'colors-container')]//div[contains(@class,'pick-color') and contains(.,'Outline')]//input");
     private By _byPerimeterQuantity = By.CssSelector("#annotation-content div:nth-of-type(2) > .annotation-detail-value");
@@ -75,6 +84,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAnnotationDescriptionField() => ActionsHelper.Click(_byAnnotationDescriptionField);
 
+    public void ClickAnnotationPropertiesHeaderText() => ActionsHelper.Click(_byAnnotationPropertiesHeaderText);
+
     public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown);
 
     public void ClickColorGreen() => ActionsHelper.Click(_byPresetColorPalette, index: 74);
@@ -93,6 +104,14 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickLinePatternDropdown() => ActionsHelper.Click(_byLinePatternDropdown, 0);
 
+    public void ClickNoteFontDropdown() => ActionsHelper.Click(_byNoteFontDropdown);
+
+    public void ClickNoteFontSizeDropdown() => ActionsHelper.Click(_byNoteFontSizeDropdown);
+
+    public void ClickNoteFontWeightDropdown() => ActionsHelper.Click(_byNoteFontWeightDropdown);
+
+    public void ClickNoteFontWeightOption(string fontWeight) => ActionsHelper.ClickOnEqualText(_byNoteFontWeightOptions, fontWeight);
+
     public void ClickOutlineColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 1);
 
     public void ClickPointStyleSelectBox() => ActionsHelper.Click(_byPointStyleSelectBox);
@@ -108,6 +127,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickSaveStyleChangesButton() => ActionsHelper.Click(_bySaveStyleChangesButton);
 
     public void ClickSpecificLinePatternInDropdown(string linePattern) => ActionsHelper.ClickOnEqualText(_byLinePatternComboBox, linePattern);
+
+    public void ClickSpecificNoteFontInDropdown(string noteFont) => ActionsHelper.ClickOnEqualText(_byNoteFontOptions, noteFont);
+
+    public void ClickSpecificNoteFontSizeOption(string fontSize) => ActionsHelper.ClickOnEqualText(_byNoteFontSizeOptions, fontSize);
 
     public void ClickSpecificRecordPointStyleSelectBox(string pointName) => ActionsHelper.ClickOnEqualText(_byPointStyleOptions, pointName);
 
@@ -148,6 +171,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextLineColorValue() => ActionsHelper.ReturnAttributeValue(_byLineColor, "value");
 
     public string ReturnTextLineStyleValueField() => ActionsHelper.ReturnAttributeValue(_byLineStyle, "value");
+
+    public string ReturnTextNoteFontDropdown() => ActionsHelper.ReturnAttributeValue(_byNoteFontStyleValue, "value");
+
+    public string ReturnTextNoteFontSizeDropdown() => ActionsHelper.ReturnAttributeValue(_byNoteFontSizeValue, "value", 1);
+
+    public string ReturnTextNoteFontWeightDropdown() => ActionsHelper.ReturnAttributeValue(_byNoteFontSizeValue, "value", 2);
 
     public string ReturnTextNoteText() => ActionsHelper.ReturnAttributeValue(_byNoteTextField, "value");
 
@@ -195,6 +224,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Clear(_byJobStyleNameField);
       ActionsHelper.SendKeys(_byJobStyleNameField, styleName);
+    }
+
+    public void SendKeysNoteTextField(string noteText)
+    {
+      ActionsHelper.Clear(_byNoteTextField);
+      ActionsHelper.SendKeys(_byNoteTextField, noteText);
     }
 
     public void SendKeysPointSizeField(string pointSize)
