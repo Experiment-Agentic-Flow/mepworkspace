@@ -81,7 +81,7 @@ export class ColumnFactory {
     }),
   ];
 
- //TODO HON-27772 - After the FF is removed move this list will be deleted   
+  //TODO HON-27772 - After the FF is removed move this list will be deleted   
   static columns = [
     createColumnOptions({
       dataField: 'itemProps.catalogNumber',
@@ -160,7 +160,7 @@ export class ColumnFactory {
       });
     } else {
       providerColumns = ColumnFactory.newColumns.map(column => {
-        if (column.dataField === LaborCustomDataField .laborHours) {
+        if (column.dataField === LaborCustomDataField.laborHours) {
           return { ...column, visible: true, dataField: '' };
         }
         return column;
