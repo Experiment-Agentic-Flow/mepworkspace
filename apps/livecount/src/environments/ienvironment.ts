@@ -15,8 +15,6 @@ export interface IEnvironment {
   productId: string;
   logoutUrl: string;
   featureFlagURI: string;
-  readonly licenseURIv3: string;
-  readonly licenseURIv4: string;
   readonly scalesURI: string;
   readonly regionLocales: LocalesRecord;
   readonly features: IEnvironmentFeatures;
@@ -82,8 +80,6 @@ export class IEnvironmentTest implements IEnvironment {
   productId = null;
   logoutUrl = null;
   featureFlagURI = null;
-  licenseURIv3 = null;
-  licenseURIv4 = null;
   notificationsSettings = null;
   regionLocales = null;
   features = null;
