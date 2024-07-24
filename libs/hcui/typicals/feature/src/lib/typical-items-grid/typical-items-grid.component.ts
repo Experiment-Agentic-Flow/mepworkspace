@@ -10,9 +10,11 @@ import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -28,10 +30,12 @@ export class TypicalItemsGridComponent implements OnInit {
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
 
   estimateWbsTrees: WorkBreakdownTree[] = [];
+  sourceValues: CatalogTranslated[] = [];
 
   constructor(
     private typicalItemsGridConfig: TypicalItemsGridConfig,
-    private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition
+    private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
+    private hcuiEstimatesApi: HcuiEstimatesApi
   ) {
     this.items = <any[]>[
       {
@@ -50,6 +54,7 @@ export class TypicalItemsGridComponent implements OnInit {
         material: null,
         measureType: 'count',
         netPrice: 25,
+        catalog: "Custom",
         priceLaborUnit: 0,
         priceOrigin: null,
         priceQuantity: 1,
@@ -100,6 +105,7 @@ export class TypicalItemsGridComponent implements OnInit {
         manufacturer: 'test1',
         material: null,
         measureType: 'length',
+        catalog:"ItemLibrary",
         netPrice: 30,
         priceLaborUnit: 0,
         priceOrigin: null,
@@ -141,8 +147,21 @@ export class TypicalItemsGridComponent implements OnInit {
     this.gridOptions = typicalItemsGridConfig.getGridOptions();
 
     this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
-      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData
+      lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
+      loadWbsLookUpData: this.loadWbsLookUpData,
     });
+
+    this.sourceValues = this.typicalItemsGridConfig.getSourceFilterValues();
+    this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
+      dataSource: (options) => {
+        return {
+          store: this.sourceValues,
+          filter: options.data ? ['Catalog', '=', options.data.Catalog] : null,
+        };
+      },
+      valueExpr: 'key',
+      displayExpr: 'translation',
+    };
   }
 
   ngOnInit() {
@@ -154,6 +173,9 @@ export class TypicalItemsGridComponent implements OnInit {
     });
 
     this.gridOptions.editing.mode = 'cell';
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
+      this.estimateWbsTrees = estimateTrees;
+    })
   }
 
   lengthAndCountCellLookupData = (cell) => {
@@ -204,5 +226,30 @@ export class TypicalItemsGridComponent implements OnInit {
     }
 
     return quantityToDisplay;
+  };
+
+  loadWbsLookUpData = (cell) => {
+    const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
+    const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
+    const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
+    const wbsColumn = this.typicalItemsColumnDefinition.workBreakdownExtendedColumns.find(
+      (col) => col.name === cell.column.name
+    );
+
+    if (cell.column.name === wbsColumn?.name) {
+      return {
+        wbsNodes: activeCategoryNodes,
+        color: categoryColor,
+      };
+    }
+  };
+
+  getWbsTreeNameFromDatafield(dataField: string) {
+    if (dataField === 'workBreakdown1') {
+      return 'Work Breakdown';
+    } else {
+      const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
+      return fieldName;
+    }
   }
 }
