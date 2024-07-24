@@ -17,6 +17,10 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone"
     },
+    "grid": {
+      "name": "Nom",
+      "Quantity": "Quantité"
+    },
     "createTypicalSucces": "Le typique a été enregistré avec succès"
   },
   "typicalItems": {
