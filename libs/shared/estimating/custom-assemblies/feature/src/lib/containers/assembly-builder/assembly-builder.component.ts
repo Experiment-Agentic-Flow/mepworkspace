@@ -110,7 +110,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
-    const dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
+    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     const hasUnsavedChanges =
       (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
       (this.assemblyName !== this.trackingAssemblyName);
@@ -214,7 +214,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   onSaveAssembly() {
     let dataGrid;
-    dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
+    dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {
