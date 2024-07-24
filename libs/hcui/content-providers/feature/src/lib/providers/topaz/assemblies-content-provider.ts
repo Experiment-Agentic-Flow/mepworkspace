@@ -29,7 +29,7 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
   }
 
   getContentDetails(assemblyId: string) {
-    return this.assemblySearchService.getAssemblyDetails(assemblyId, this.isAssemblyItemsEnhancementsEnabled).pipe(
+    return this.assemblySearchService.getAssemblyDetails(assemblyId).pipe(
       map((assembly: LengthCountAssemblyDetail) => {
         const item: ContentItem = {
           assemblyType: assembly.assemblyType as AssemblyType,

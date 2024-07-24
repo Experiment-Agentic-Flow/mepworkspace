@@ -159,8 +159,7 @@ const determineModelSources = (response: DiscoveryItemResponse): string[] => {
 
 const mapFromDiscoveryItemResponse = (
   discoveryItem: DiscoveryItemResponse,
-  assemblyComponent: LengthCountAssemblyComponent,
-  isAssemblyItemsEnhancementsEnabled: boolean
+  assemblyComponent: LengthCountAssemblyComponent
 ): LengthCountAssemblyComponent => {
   if (!discoveryItem) {
     throw new Error('item details not found');
@@ -182,9 +181,7 @@ const mapFromDiscoveryItemResponse = (
   mappedData.productLine = discoveryItem.product.line;
   mappedData.material = discoveryItem.attributes.material;
   mappedData.manufacturerName = discoveryItem.product.manufacturerName;
-  if (isAssemblyItemsEnhancementsEnabled) {
-    mappedData.measureType = discoveryItem.attributes.measureType;
-  }
+  mappedData.measureType = discoveryItem.attributes.measureType;
 
   mappedData.pricing = <any>{
     provider: 'traser',

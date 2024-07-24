@@ -46,10 +46,6 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
       this.estimateId = estimateId;
     });
 
-    this.stateService.featureAssemblyItemsEnhancements$.pipe(take(1)).subscribe((featureAssemblyItemsEnhancements) => {
-      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
-    });
-
     this.assemblyFacade.assemblyCatalog$
       .pipe(
         filter((catalog) => !!catalog),

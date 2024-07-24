@@ -31,10 +31,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
-
-    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntilDestroyed()).subscribe((featureAssemblyItemsEnhancements) => {
-      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
-    });
   }
 
   getContentDetails(assemblyId: string) {
