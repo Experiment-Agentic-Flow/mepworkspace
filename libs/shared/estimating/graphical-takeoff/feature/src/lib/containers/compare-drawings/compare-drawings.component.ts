@@ -126,9 +126,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
           }
         }
       });
-      // this.stateService.userId$.subscribe(userId => {
-      //   this.userId = userId;
-      // });
   }
 
   getBaseMatrix(matrix: TransformMatrix): string {
