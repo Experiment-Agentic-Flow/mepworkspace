@@ -46,7 +46,8 @@ import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/i
 import {
   AUTHENTICATION_HOST_URI_OVERRIDE,
   AUTHORIZATION_HOST_URI_OVERRIDE,
-} from '@hcworkspace/shared-platform-mep-authenticate-tokens';
+} from '@hcworkspace/shared/platform/mep-authenticate/tokens';
+import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
 
 @NgModule({
   providers: [
@@ -84,6 +85,7 @@ import {
     // { provide: IMPORT_ITEMS_HOST_URI_OVERRIDE, useValue: 'https://localhost:48959' },
     // { provide: AUTHORIZATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
     // { provide: AUTHENTICATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:57642' },
+    // { provide: LICENSE_HOST_URI_OVERRIDE, useValue: 'http://localhost:5000' },
   ],
 })
 export class AppEndpointModule {}
