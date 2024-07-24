@@ -198,7 +198,7 @@ export class AssemblyLibrarySearchService {
         this.featureAssemblyItemsEnhancements
       );
       
-      //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
+      //TODO HON-27391 - Removed after enabling CT_AssemblyItemsEnhancements 
       //Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
       if (this.featureAssemblyItemsEnhancements) {
@@ -221,7 +221,7 @@ export class AssemblyLibrarySearchService {
         component
       );
 
-      //TODO - Removed after enabling CT_AssemblyItemsEnhancements 
+      //TODO HON-27391 - Removed after enabling CT_AssemblyItemsEnhancements 
       //Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
       lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
