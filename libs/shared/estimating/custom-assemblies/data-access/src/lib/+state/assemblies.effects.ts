@@ -280,9 +280,7 @@ export class AssembliesEffects {
             const modifiedItems = contentListManagerItems.map((item) => {
               const matchingContentItem = contentItems.find((contentItem) => contentItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
-              if (!this.assemblyItemsEnhancements) {
-                assemblyItem.calculationBase = CalculationBaseType.Count;
-              }
+         
               return assemblyItem;
             });
             return modifiedItems;
@@ -295,9 +293,7 @@ export class AssembliesEffects {
             const modifiedItems = topazItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertTopaztemToAssemblyItemUi(matchingTopazItem, item);
-              if (!this.assemblyItemsEnhancements) {
-                assemblyItem.calculationBase = CalculationBaseType.Count;
-              }
+
               return assemblyItem;
             });
             return modifiedItems;
