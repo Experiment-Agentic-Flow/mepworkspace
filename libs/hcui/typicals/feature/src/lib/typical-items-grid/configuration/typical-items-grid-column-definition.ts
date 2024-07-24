@@ -15,10 +15,10 @@ import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/es
 @Injectable()
 export class TypicalItemsGridColumnDefinition implements OnDestroy {
   isAlive = true;
-  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+  wbsColumns: MEPColumnOptions[] = [];
 
   drawings: Drawing[];
-  selectedEstimatePhysicalDrawings: PhysicalDrawing[];
+  physicalDrawings: PhysicalDrawing[];
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
     private translocoService: TranslocoService,
@@ -31,7 +31,7 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
         takeWhile(() => this.isAlive)
       )
       .subscribe((wbsTrees) => {
-        this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
+        this.wbsColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
@@ -51,9 +51,7 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
 
     this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings$
       .pipe(takeUntil(this.unsubscribe$))
-      .subscribe(
-        (selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
-      );
+      .subscribe((physicalDrawings) => (this.physicalDrawings = physicalDrawings));
   }
 
   catalogNumber = createColumnOptions({
@@ -251,7 +249,7 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy {
   drawingCalculateDisplayValue(lineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
     return lineItem.origin === Origin.Model3D
-      ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
+      ? this.physicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
         ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
         : drawing.name;

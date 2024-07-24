@@ -232,7 +232,7 @@ export class TypicalItemsGridComponent implements OnInit {
     const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
-    const wbsColumn = this.typicalItemsColumnDefinition.workBreakdownExtendedColumns.find(
+    const wbsColumn = this.typicalItemsColumnDefinition.wbsColumns.find(
       (col) => col.name === cell.column.name
     );
 

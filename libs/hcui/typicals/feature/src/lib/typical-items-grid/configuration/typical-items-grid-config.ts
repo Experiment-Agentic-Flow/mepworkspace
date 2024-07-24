@@ -37,7 +37,7 @@ export class TypicalItemsGridConfig implements OnDestroy {
       this.columnDefinitions.material,
       this.columnDefinitions.color,
       this.columnDefinitions.finish,
-      ...this.columnDefinitions.workBreakdownExtendedColumns,
+      ...this.columnDefinitions.wbsColumns,
       this.columnDefinitions.drawing,
       this.columnDefinitions.quantityCountLength,
       this.columnDefinitions.price,
