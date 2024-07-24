@@ -109,7 +109,7 @@ describe('TrimbleContentExplorer Reducer', () => {
         expected: { customLabor: 1, discountMultiplier: 2, netPrice: 3 },
       },
     ].forEach((testCase) => {
-      it(`should set updated value for each of the itemProps only if they are defined when updating extended data item`, () => {
+      it(`should set updated value for each of the itemProps only if they are defined when updating found extended data item`, () => {
         const trimbleContentListItem = {
           id: '242756',
           itemProps: { netPrice: 8, customLabor: 8, discountMultiplier: 8 },
@@ -143,6 +143,57 @@ describe('TrimbleContentExplorer Reducer', () => {
           ...state,
           extendedData: expectedExtendedData,
         });
+      });
+    });
+
+    it(`should not set updated values in itemProps if extended data item was not found`, () => {
+      const trimbleContentListItem = {
+        id: '111',
+        itemProps: { netPrice: 8, customLabor: 8, discountMultiplier: 8 },
+      } as TrimbleContentListItem;
+      const state = Object.freeze({
+        ...initialState,
+        extendedData: [trimbleContentListItem] as TrimbleContentListItem[],
+      });
+      const expectedExtendedData = [trimbleContentListItem] as TrimbleContentListItem[];
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
+          id: '242756',
+          itemProps: {
+            netPrice: 3,
+            customLabor: 4,
+            discountMultiplier: 10,
+          },
+        })
+      );
+      expect(newState).toEqual({
+        ...state,
+        extendedData: expectedExtendedData,
+      });
+    });
+  });
+
+  describe('deleteExtendedDataItemSuccess', () => {
+    it('should delete the extended data item from extendedData', () => {
+      const trimbleContentListItem = {
+        id: '242756',
+        itemProps: { netPrice: 4, customLabor: 1, discountMultiplier: 1 },
+      } as TrimbleContentListItem;
+      const state = Object.freeze({
+        ...initialState,
+        extendedData: [trimbleContentListItem] as TrimbleContentListItem[],
+      });
+
+      const expectedExtendedData = [] as TrimbleContentListItem[];
+
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.deleteExtendedDataItemSuccess({ itemId: '242756' })
+      );
+      expect(newState).toEqual({
+        ...state,
+        extendedData: expectedExtendedData,
       });
     });
   });
