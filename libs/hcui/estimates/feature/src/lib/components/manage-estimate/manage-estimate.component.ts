@@ -415,6 +415,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     } else {
       if (this.isNewEstimate) {
         this.handleCreateEstimateFromTemplate();
+        return;
       }
 
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
