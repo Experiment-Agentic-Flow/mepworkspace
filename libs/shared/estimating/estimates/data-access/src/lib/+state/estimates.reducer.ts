@@ -29,7 +29,7 @@ export interface EstimatesState {
     systemOfMeasurement?: MeasurementSystem;
     industry?: DiscriminatorIndustry;
   };
-  estimateToCreate: Estimate;
+  estimateToCreate?: any;
 }
 
 export interface EstimatePartialState {

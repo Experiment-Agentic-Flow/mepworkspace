@@ -4,7 +4,13 @@ import { createAction, props } from '@ngrx/store';
 
 export const startCreateEstimateJob = createAction(
   '[Estimates] Start Create Estimate Job',
-   props<{ estimateToCreate: any }>()
+  props<{ estimateToCreate: {
+    transactionId: string;
+    estimateViewModel: Estimate;
+    generateNewProject: boolean;
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+    templateEstimateId?: string;
+  } }>()
 );
 
 export const clearEstimateToCreate = createAction('[Estimates] Clear Estimate To Create');
@@ -46,8 +52,6 @@ export const createEstimateJobFailed = createAction(
   '[Estimates] Create Estimate Job Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
-
-export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
 
 export const setIsOnManageEstimate = createAction(
   '[Estimates] Set isOnManageEstimate',
