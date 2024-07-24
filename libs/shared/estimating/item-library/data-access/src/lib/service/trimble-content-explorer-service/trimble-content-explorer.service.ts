@@ -21,9 +21,9 @@ export class TrimbleContentExplorerService {
     const queryParams = new URLSearchParams();
     queryParams.append('categories', this.TRIMBLE_LIBRARY_CATEGORY);
 
-    return this.httpClient
-      .get<ContentList[]>(`${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`)
-      .pipe(map((lists) => lists[0]));
+    return this.httpClient.get<ContentList[]>(
+      `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
+    ).pipe(map(lists => lists[0]));
   }
 
   createList(): Observable<ContentList> {
@@ -56,7 +56,7 @@ export class TrimbleContentExplorerService {
   }
 
   deleteItem(listId: string, itemId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);
+    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);  
   }
 
   private generatePatchOperations(contentProps: Partial<TrimbleContentProps>): any[] {
