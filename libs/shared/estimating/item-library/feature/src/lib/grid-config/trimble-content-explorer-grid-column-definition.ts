@@ -33,7 +33,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
   customLabor = createColumnOptions({
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.customLabor`),
     dataField: 'customLabor',
-    cellTemplate: 'precisionTwoCell',
+    cellTemplate: 'precisionThreeCell',
     alignment: 'right',
     allowEditing: true,
     calculateCellValue: (rowData) => rowData.customLabor ? rowData.customLabor : rowData.laborHours,
