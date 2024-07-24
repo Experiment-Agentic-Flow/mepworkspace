@@ -3,6 +3,8 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { TypicalItemsGridColumnDefinition } from './typical-items-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { Subject, takeUntil } from 'rxjs';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class TypicalItemsGridConfig implements OnDestroy {
@@ -10,7 +12,8 @@ export class TypicalItemsGridConfig implements OnDestroy {
   private unsubscribe$ = new Subject<void>();
   constructor(
     private columnDefinitions: TypicalItemsGridColumnDefinition,
-    private hcuiEstimatesApi: HcuiEstimatesApi
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private translocoService: TranslocoService
   ) {
     this.hcuiEstimatesApi.currencySymbol$.pipe(takeUntil(this.unsubscribe$)).subscribe((currencySymbol) => {
       this.options = createGridOptions({
@@ -50,6 +53,45 @@ export class TypicalItemsGridConfig implements OnDestroy {
     ];
 
     return columns;
+  }
+
+  getSourceFilterValues() {
+    const sourceFilterValues: CatalogTranslated[] = [
+      {
+        key: Catalog.Custom,
+        translation: this.translocoService.translate(`typicals.typicalItems.source.EstimateItems`),
+      },
+      {
+        key: Catalog.ItemLibrary,
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.ItemLibrary}`),
+      },
+      {
+        key: Catalog.TopazComponent,
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.Luckins}`),
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.UpcCode}`),
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.EstimateAssembly}`),
+      },
+      {
+        key: Catalog.CustomAssembly,
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.EstimateAssembly}`),
+      },
+      {
+        key: Catalog.Assemblies,
+        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+      },
+    ];
+
+    return sourceFilterValues;
   }
 
   ngOnDestroy() {
