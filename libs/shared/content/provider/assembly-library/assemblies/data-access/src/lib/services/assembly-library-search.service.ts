@@ -194,8 +194,7 @@ export class AssemblyLibrarySearchService {
 
       let lengthCountAssemblyComponent = discoveryItemMapper.mapFromDiscoveryItemResponse(
         disoveryItems.find((x) => x.componentId === component.sourceId),
-        component,
-        this.featureAssemblyItemsEnhancements
+        component
       );
       
       //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase

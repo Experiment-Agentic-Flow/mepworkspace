@@ -53,10 +53,6 @@ export class AssembliesNAContentProvider implements ContentProvider {
       this.laborUnits = laborUnits;
     });
 
-    this.stateService.featureAssemblyItemsEnhancements$.subscribe((isAssemblyItemsEnhancementsEnabled) => {
-       this.isAssemblyItemsEnhancementsEnabled = isAssemblyItemsEnhancementsEnabled
-    });
-
     this.translocoService.events$
       .pipe(
         filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === featureScopeName),
@@ -85,11 +81,11 @@ export class AssembliesNAContentProvider implements ContentProvider {
     ]).pipe(
       switchMap((assembly) => {
         if (assembly[0]) {
-          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[0]), this.isAssemblyItemsEnhancementsEnabled);
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[0]));
         } else if (assembly[1]) {
-          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[1]), this.isAssemblyItemsEnhancementsEnabled);
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[1]));
         }
-        return this.assemblySearchService.getAssemblyDetails(assemblyId, this.isAssemblyItemsEnhancementsEnabled);
+        return this.assemblySearchService.getAssemblyDetails(assemblyId);
       }),
       map((assembly) => {
         const item: ContentItem = {
