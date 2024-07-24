@@ -13,10 +13,10 @@
     <div class="drawing-status" *ngIf="drawing.id !== activeDrawing.id">
       <span >{{ t('status') }}:</span>
       <span  class="drawing-status-badge" [ngStyle]="{
-        'background': statusItems[drawing.status]?.background,
-        'color': statusItems[drawing.status]?.textColor,
+        'background': selectedStatusItem?.background,
+        'color': selectedStatusItem?.textColor,
       }">
-        {{ statusItems[drawing.status]?.text }}
+        {{ selectedStatusItem?.text }}
       </span> 
     </div>
 
@@ -34,6 +34,7 @@
           bindLabel="text" 
           bindValue="id"   
           appendTo="body"
+          (change)="onChange($event)"
         >
         <ng-template ng-option-tmp let-item="item">
           <span class="drawing-status-badge-drop-down-option" [ngStyle]="{

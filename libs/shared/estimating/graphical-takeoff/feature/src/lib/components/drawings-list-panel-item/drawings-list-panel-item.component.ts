@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { importLayersFromLayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
@@ -15,6 +15,7 @@ export class DrawingsListPanelItemComponent implements OnInit  {
   @Input() index: number;
   @Output() setActiveDrawing = new EventEmitter<string>(); 
   @Output() openInDetachedWindow: EventEmitter<string> = new EventEmitter<string>(); 
+  @Output() drawingStatusChanged: EventEmitter<{drawing: Drawing, newStatus: StatusType }> = new EventEmitter<any>();
 
   drawingSearchText = '';
   STATUS_NONE_COLOUR = '#CBCDD6';
@@ -31,6 +32,13 @@ export class DrawingsListPanelItemComponent implements OnInit  {
       background: this.STATUS_NONE_COLOUR,
       textColor: this.TRIMBLE_GRAY,
     },
+    //this is here in the array, so that it is displayed second in the drop down even though it is 4th in the statusType enum
+    {
+      id: 3,
+      text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
+      background: this.TRIMBLE_BLUE,
+      textColor: this.WHITE,
+    },
     {
       id: 1,
       text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress'),
@@ -43,15 +51,11 @@ export class DrawingsListPanelItemComponent implements OnInit  {
       background: this.STATUS_COMPLETED_COLOUR,
       textColor: this.WHITE,
     },
-    {
-      id: 3,
-      text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
-      background: this.TRIMBLE_BLUE,
-      textColor: this.WHITE,
-    }
+   
   ];
 
-  selectedStatus = this.statusItems[0].id;
+  selectedStatus: number;
+  selectedStatusItem: any;
   
 
   constructor(   
@@ -59,6 +63,10 @@ export class DrawingsListPanelItemComponent implements OnInit  {
   ) { }
 
   ngOnInit(): void {
+    this.selectedStatus = this.drawing.status;
+  
+    //This is to allow for the fact that the drawing status number is different to the index in the array
+    this.selectedStatusItem = this.statusItems.find(x => x.id === this.drawing.status);
   }
 
   onOpenInDetachedWindow(drawingId: string) {
@@ -71,10 +79,8 @@ export class DrawingsListPanelItemComponent implements OnInit  {
   }
 
   onChange(e){
-
+    this.selectedStatusItem = this.statusItems.find(x => x.id === e.id);
+    this.drawingStatusChanged.emit({drawing: this.drawing, newStatus: e});
   }
-
-  onClose(){
-
-  }
+ 
 }
