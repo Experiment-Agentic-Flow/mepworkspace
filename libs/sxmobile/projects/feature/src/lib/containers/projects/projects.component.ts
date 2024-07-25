@@ -21,7 +21,7 @@ export class ProjectsComponent implements OnDestroy {
 
   ngOnInit() {
     this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
-      this.projects = projects.items;
+      this.projects = [...this.projects, ...projects.items];
     });
   }
 

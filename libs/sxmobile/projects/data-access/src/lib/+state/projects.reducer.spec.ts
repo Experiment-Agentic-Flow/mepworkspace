@@ -1,4 +1,4 @@
-import { initialState, reducer } from "@hcworkspace/sxmobile/projects/data-access";
+import { initialState, reducer, SxmobileProjectsState } from "@hcworkspace/sxmobile/projects/data-access";
 import { Action } from "@ngrx/store";
 import * as ProjectsActions from "./projects.actions";
 import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
@@ -41,6 +41,21 @@ describe('Projects Reducer', () => {
       const newState = reducer(initialState, action);
 
       expect(newState.projects).toEqual({items:mockProjects} as Paginated<ProcurementProject>);
+    });
+  });
+
+  describe('Refresh Projects', () => {
+    it('should clear list of projects when refresh action was called', () => {
+      const action = ProjectsActions.refreshProjects();
+
+      const result = reducer(
+          <SxmobileProjectsState>{
+            projects: { items: mockProjects },
+          },
+          action
+      );
+
+      expect(result.projects).toEqual(undefined);
     });
   });
 });

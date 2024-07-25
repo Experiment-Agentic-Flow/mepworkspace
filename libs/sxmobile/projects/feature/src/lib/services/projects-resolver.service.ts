@@ -3,7 +3,10 @@ import { Injectable } from '@angular/core';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { mapTo, take } from 'rxjs/operators';
-import { SxmobileProjectsActions, SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
+import {
+  SxmobileProjectsActions,
+} from "@hcworkspace/sxmobile/projects/data-access";
+import { ProjectsService } from "./projects.service";
 
 @Injectable({
   providedIn: 'root',
@@ -11,11 +14,11 @@ import { SxmobileProjectsActions, SxmobileProjectsFacade } from "@hcworkspace/sx
 export class ProjectsResolverService  {
   constructor(
     private actions$: Actions,
-    private projectsFacade: SxmobileProjectsFacade,
+    private projectsService: ProjectsService,
   ) {}
 
   resolve() {
-    this.projectsFacade.loadProjects();
+    this.projectsService.loadAllProjects();
 
     const success$ = this.actions$.pipe(ofType(SxmobileProjectsActions.loadProjectsSuccess), mapTo(true));
 
