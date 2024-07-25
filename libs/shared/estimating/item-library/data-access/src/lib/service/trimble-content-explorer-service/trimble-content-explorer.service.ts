@@ -12,14 +12,14 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleContentExplorerService {
-  private readonly TRIMBLE_LIBRARY_CATEGORY = 'TRIMBLE_LIBRARY';
+  private readonly trimbleLibraryCategory = 'TRIMBLE_LIBRARY';
   private readonly trimbleLibraryDescription = 'Trimble Library';
 
   constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
 
   getList(): Observable<ContentList> {
     const queryParams = new URLSearchParams();
-    queryParams.append('categories', this.TRIMBLE_LIBRARY_CATEGORY);
+    queryParams.append('categories', this.trimbleLibraryCategory);
 
     return this.httpClient.get<ContentList[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
@@ -28,7 +28,7 @@ export class TrimbleContentExplorerService {
 
   createList(): Observable<ContentList> {
     const body = {
-      categories: [this.TRIMBLE_LIBRARY_CATEGORY],
+      categories: [this.trimbleLibraryCategory],
       description: this.trimbleLibraryDescription,
       parentId: null,
     };
