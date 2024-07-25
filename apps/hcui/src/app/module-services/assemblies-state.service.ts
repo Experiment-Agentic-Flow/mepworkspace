@@ -13,7 +13,6 @@ export class AssembliesStateService extends StateService {
   contentProviders$: Observable<ContentProvider[]>;
   selectedCustomerId$: Observable<string>;
   applicationSettings$: Observable<ApplicationSettings>;
-  $: Observable<boolean>;
   accessCraftTableEnabled$: Observable<boolean>;
   isAssembliesTakeoffEnabled$: Observable<boolean>;
   constructor(
