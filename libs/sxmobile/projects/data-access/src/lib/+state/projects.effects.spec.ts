@@ -54,6 +54,7 @@ describe('ProjectsEffects', () => {
     });
 
     effects = TestBed.inject(SxmobileProjectsEffects);
+    service = TestBed.inject(SxmobileProjectsService);
   });
 
   it('should be created', () => {

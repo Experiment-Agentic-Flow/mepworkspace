@@ -1,33 +1,33 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
+import { takeUntil } from 'rxjs/operators';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-projects',
   styleUrl: './projects.component.scss',
   templateUrl: './projects.component.html',
 })
-export class ProjectsComponent {
-  mockProjects: ProcurementProject[] = [
-    {
-      id: '1',
-      projectName: 'Westminster Building',
-      managerName: 'Tom Green',
-      formattedAddress: '123 A St. Beverly Hills, CA 90210',
-      createdAt: new Date('01 July 2001').toDateString(),
-      startDate: new Date('17 July 2001').toDateString(),
-    },
-    {
-      id: '2',
-      projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
-      formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
-      createdAt: new Date('01 July 2001').toDateString(),
-      startDate: new Date('17 July 2001').toDateString(),
-    },
-  ];
+export class ProjectsComponent implements OnDestroy {
+  projects: ProcurementProject[] = [];
+  private readonly unsubscribe = new Subject<void>();
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private projectsFacade: SxmobileProjectsFacade
+  ) {}
+
+  ngOnInit() {
+    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
+      this.projects = [...this.projects, ...projects.items];
+    });
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
+  }
 
   onProjectClick(project: ProcurementProject) {
     this.router.navigate([`/projects/${project.id}`]);

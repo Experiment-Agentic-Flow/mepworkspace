@@ -11,6 +11,7 @@ using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -38,10 +39,6 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private ItemLibraryHelper _itemLibraryHelper;
     private Spinners _spinner;
-
-    //int[] xyCoords = { 500, 373, 600, 250 };
-    private int[] xyCoords = { -725, -205, -525, -5 };
-
     private ScenarioContext _scenarioContext;
     private string _scenarioRegionIndustry;
 
@@ -62,6 +59,8 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private EstimateLineItemData _lengthAndCountBasedAssemblyContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     private EstimateLineItemData _lengthBasedTradeServiceFavoriteItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[35];
     private EstimateLineItemData _lengthItemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[15];
+    PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
+    RectangleCoords xyRecCoords = new(185, 157, 433, 437);
 
     public TakeoffAndCommitItemInPrimaryDrawingWindow(AssertHelper assertHelper, AssembliesHelper assembliesHelper, AuditTrailPage auditTrailPage,
       CommonHelper commonHelper, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, EstimateItemsHelper estimateItemsHelper, FavoritesHelper favoritesHelper, GraphicalTakeOffHelper graphicalTakeOffHelper,
@@ -164,7 +163,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeOffHelper.SeparateWindows();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords, true, true);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, drawingPointCoords, true, true);
     }
 
     //Commented to due bug HON-26368
@@ -287,7 +286,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       Assert.True(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _graphicalTakeOffHelper.CombineWindows();
