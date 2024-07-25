@@ -29,4 +29,8 @@ export const reducer = createReducer(
         ...state,
         projects: action.projects,
     })),
+    on(projectsActions.refreshProjects, state => ({
+        ...state,
+        projects: undefined,
+    })),
 );

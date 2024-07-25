@@ -32,9 +32,9 @@ describe('ProjectsService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: SxmobileProjectsService = TestBed.inject(SxmobileProjectsService);
 
-    subject.getAllProjects().subscribe();
+    subject.getProjects(1,1).subscribe();
 
-    const request = httpTestingController.expectOne( `${mobileProcurementURI}/projects`);
+    const request = httpTestingController.expectOne( `${mobileProcurementURI}/projects?PageNumber=1&PageSize=1`);
     expect(request.request.method).toEqual('GET');
   });
 });

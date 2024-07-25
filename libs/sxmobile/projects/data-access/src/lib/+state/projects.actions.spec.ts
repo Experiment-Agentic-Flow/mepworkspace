@@ -3,7 +3,7 @@ import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/mo
 
 describe('Projects Actions', () => {
     it('should return loadProjects action', () => {
-        expect(ProjectsActions.loadProjects().type).toBe('[Projects] Load Projects');
+        expect(ProjectsActions.loadProjects({pageNumber: 1, pageSize: 1}).type).toBe('[Projects] Load Projects');
     });
 
     it('should return loadProjectsSuccess action', () => {

@@ -37,7 +37,7 @@ describe('ProjectsEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SxmobileProjectsService = <any>{
-      getAllProjects() {
+      getProjects() {
         return of([]);
       },
     };
@@ -64,24 +64,24 @@ describe('ProjectsEffects', () => {
 
   describe('loadProjects$', () => {
     it('should fetch all projects for the user and dispatch loadProjectsSuccess', () => {
-      jest.spyOn(service, 'getAllProjects').mockReturnValue(of({items:mockProjects} as Paginated<ProcurementProject>));
+      jest.spyOn(service, 'getProjects').mockReturnValue(of({items:mockProjects} as Paginated<ProcurementProject>));
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
 
-      actions$.next(ProjectsActions.loadProjects());
+      actions$.next(ProjectsActions.loadProjects({pageNumber: 1, pageSize: 1}));
 
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(service.getProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: {items:mockProjects} as Paginated<ProcurementProject> }));
     });
 
-    it('should dispatch loadProjectsError action when error is thrown from getAllProjects on the service ', () => {
-      jest.spyOn(service, 'getAllProjects').mockReturnValue(throwError('error'));
+    it('should dispatch loadProjectsError action when error is thrown from getProjects on the service ', () => {
+      jest.spyOn(service, 'getProjects').mockReturnValue(throwError('error'));
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
 
-      actions$.next(ProjectsActions.loadProjects());
+      actions$.next(ProjectsActions.loadProjects({pageNumber: 1, pageSize: 1}));
 
-      expect(service.getAllProjects).toHaveBeenCalledTimes(1);
+      expect(service.getProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
     });
   });

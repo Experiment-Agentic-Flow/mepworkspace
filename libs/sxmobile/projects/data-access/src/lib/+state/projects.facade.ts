@@ -16,7 +16,11 @@ export class SxmobileProjectsFacade {
     ) {
     }
 
-    loadProjects() {
-        this.store.dispatch(SxmobileProjectsActions.loadProjects());
+    loadProjects(pageNumber: number, pageSize: number) {
+        this.store.dispatch(SxmobileProjectsActions.loadProjects({pageNumber, pageSize}));
+    }
+
+    refreshProjects() {
+        this.store.dispatch(SxmobileProjectsActions.refreshProjects());
     }
 }

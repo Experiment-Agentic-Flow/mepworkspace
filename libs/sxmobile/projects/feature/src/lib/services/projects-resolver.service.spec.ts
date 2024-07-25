@@ -3,11 +3,10 @@ import { TestBed } from '@angular/core/testing';
 import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
-import { MockService } from 'ng-mocks';
-import { Subject } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ProjectsResolverService } from './projects-resolver.service';
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
+import { ProjectsService } from "./projects.service";
 
 describe('ProjectsResolverService', () => {
   let actions$: Subject<any>;
@@ -16,9 +15,11 @@ describe('ProjectsResolverService', () => {
     dispatch() {},
   };
 
-  const projectsFacadeStub = <any>{
-    loadProjects() {},
-  };
+  const projectsServiceStub = {
+    loadAllProjects: (pageNumber = 1, pageSize = 100) => {
+      return of(pageNumber, pageSize);
+    }
+  }
 
   beforeEach(() => {
     actions$ = new Subject();
@@ -27,8 +28,8 @@ describe('ProjectsResolverService', () => {
       providers: [
         ProjectsResolverService,
         { provide: Store, useFactory: () => storeStub },
-        { provide: SxmobileProjectsFacade, useFactory: () => MockService(SxmobileProjectsFacade, projectsFacadeStub) },
         provideMockActions(() => actions$),
+        { provide: ProjectsService, useFactory: () => projectsServiceStub },
       ],
     });
   });
@@ -39,8 +40,8 @@ describe('ProjectsResolverService', () => {
   });
 
   it('should loadProjects on the projects facade', () => {
-    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    const loadProjectsSpy = jest.spyOn(projectsFacade, 'loadProjects');
+    const projectsService = TestBed.inject(ProjectsService);
+    const loadProjectsSpy = jest.spyOn(projectsService, 'loadAllProjects');
 
     const emits = [];
     const service = TestBed.inject(ProjectsResolverService);

@@ -52,7 +52,7 @@ export class AppComponent implements OnInit, OnDestroy {
       }
     });
     this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
-      this.projects = projects.items;
+      this.projects = [...this.projects, ...projects.items];
     });
   }
 
