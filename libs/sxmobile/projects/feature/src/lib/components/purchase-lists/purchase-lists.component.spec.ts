@@ -6,6 +6,11 @@ import { EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { OrderDetailsComponent } from '../../../../../../../sxui/orders/feature/src/lib/components/order-details/order-details.component';
+import { ProjectDetailsComponent } from '../project-details/project-details.component';
+import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
@@ -16,8 +21,23 @@ describe('PurchaseListsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseListsComponent, MockComponent(MepBreadcrumbComponent)],
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+      declarations: [
+        PurchaseListsComponent,
+        MockComponent(MepBreadcrumbComponent),
+        MockComponent(ProjectDetailsComponent),
+        MockComponent(PurchaseListItemComponent),
+      ],
       providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListsComponent);
