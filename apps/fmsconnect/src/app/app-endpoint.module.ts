@@ -3,7 +3,7 @@ import { NgModule } from '@angular/core';
 import {
   AUTHENTICATION_HOST_URI_OVERRIDE,
   AUTHORIZATION_HOST_URI_OVERRIDE,
-} from '@hcworkspace/shared-platform-mep-authenticate-tokens';
+} from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 
 @NgModule({
   providers: [

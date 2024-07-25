@@ -34,6 +34,9 @@
                 <div *ngIf="rcdCannotBeSelected()" class="device-warning-container">
                     <label class="device-warning-text">{{t('common.device.rcdCannotBeSelected')}}</label>
                 </div>
+                <div *ngIf="afddCannotBeSelected()" class="device-warning-container">
+                    <label class="device-warning-text">{{t('common.device.afddCannotBeSelected')}}</label>
+                </div>
             </div>
         </ng-container>
     </div>

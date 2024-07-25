@@ -484,10 +484,10 @@ const alignCalculationBase = (item: AssemblyItem, assemblyType: AssemblyType, an
   }
 };
 
+// TODO HON-27771 review implementation and usage after 
 const getCalculationBase = (assemblyItem: AssemblyItem): CalculationBaseType => {
-  //Fallback to Count
+  //Fallback to Count 
   let calculationBase = CalculationBaseType.Count;
-
   if (assemblyItem.calculationBase) {
     calculationBase = assemblyItem.calculationBase;
   } else {
