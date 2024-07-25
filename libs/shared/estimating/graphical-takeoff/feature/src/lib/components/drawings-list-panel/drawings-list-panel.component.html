@@ -29,7 +29,15 @@
           {{ t('scale') }}:
           <span [ngClass]="{ 'no-scale': !drawing.scale?.name }">{{ drawing.scale?.name || t('noScale') }}</span>
         </div>
-        <div class="drawing-status">{{ t('status') }}: {{ statusItems[drawing.status] }}</div>
+        <div class="drawing-status">
+          <span>{{ t('status') }}:</span>
+          <span class="drawing-status-badge" [ngStyle]="{
+            'background': statusItems[drawing.status]?.background,
+            'color': statusItems[drawing.status]?.textColor,
+          }">
+            {{ statusItems[drawing.status]?.text }}
+          </span> 
+        </div>
       </div>
 
       <div class="actions">
