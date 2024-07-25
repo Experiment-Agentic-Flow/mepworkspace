@@ -42,7 +42,7 @@ namespace hcui_e2e.Helpers.Closeout
       _subContractorsPage.EnterTax(subContractorsGroupData.Tax);
       _subContractorsPage.EnterOverhead(subContractorsGroupData.Overhead);
       _subContractorsPage.EnterMarkup(subContractorsGroupData.Markup);
-      _waitHelper.PowerNap("small");
+      _waitHelper.PowerNap("large");
       _subContractorsPage.ClickUseQuoteLink();
       _waitHelper.PowerNap("large");
     }

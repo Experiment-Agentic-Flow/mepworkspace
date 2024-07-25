@@ -43,18 +43,14 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _commonHelper = commonHelper;
     }
 
-    [Given(@"the estimator adds a new General Expenses in template estimate")]
-    public void GivenTheEstimatorAddsANewGeneralExpensesInTemplateEstimate()
+    [Given(@"the estimator navigates to closeout indirect labor and adds General Expenses")]
+    public void GivenTheEstimatorNavigatesToCloseoutIndirectLaborAndAddsGeneralExpenses()
     {
-      _commonHelper.CommonStepsToCreateProject();
-      _estimateHelper.CreateTemplateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickGeneralExpensesLink();
       _generalExpensesPage.IsAddGeneralExpensesButtonVisible();
       _generalExpensesPage.ClickAddGeneralExpensesButton();
       _generalExpensesHelper.AddANewGeneralExpenses(closeoutDataList[0]);
-      _waitHelper.PowerNap("large");
-      _estimateHelper.NavigateToEstimates();
     }
 
     [Then(@"Closeout General Expenses details in newly created estimate equal to the original estimate")]
