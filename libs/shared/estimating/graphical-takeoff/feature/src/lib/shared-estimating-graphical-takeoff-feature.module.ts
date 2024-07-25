@@ -49,7 +49,6 @@ import { DrawingsListPanelComponent } from './components/drawings-list-panel/dra
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { featureScopeFactory } from './transloco.scope';
@@ -68,7 +67,6 @@ import { featureScopeFactory } from './transloco.scope';
     DxContextMenuModule,
     DxTooltipModule,
     NgSelectModule,
-    SharedEstimatingDrawingCompareFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
     SharedEstimatingAutomateTakeoffFeatureModule,
@@ -109,7 +107,6 @@ import { featureScopeFactory } from './transloco.scope';
     CanvasLayoutComponent,
     CanvasNavigationToolbarComponent,
     CanvasToolbarComponent,
-    CompareDrawingsComponent,
     DetachedGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingsListPanelComponent,
@@ -119,7 +116,6 @@ import { featureScopeFactory } from './transloco.scope';
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
-    CompareDrawingsComponent,
     CanvasLayoutComponent,
     DrawingsListPanelComponent,
     CanvasComponent,
@@ -127,6 +123,7 @@ import { featureScopeFactory } from './transloco.scope';
     HoverPanelComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
+    CanvasToolbarComponent,
   ],
   providers: [
     DetachedGraphicalTakeoffStore,
