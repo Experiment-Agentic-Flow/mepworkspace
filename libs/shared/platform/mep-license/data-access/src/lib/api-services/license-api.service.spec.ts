@@ -30,8 +30,6 @@ describe('LicenseApiService', () => {
   describe('SharedMepLicenseDataAccessModule', () => {
     it('should provide the LicenseApi when forRoot is called', () => {
       const config: MepLicenseConfig = {
-        licenseURI: 'testURI',
-        licenseURIv4: 'testURIv4',
         features: [],
         maxPooledLicenseRenewalLimit: 1,
         useLicenseV4: LicenseV4Using.On,

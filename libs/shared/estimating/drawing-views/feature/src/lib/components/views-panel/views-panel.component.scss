@@ -13,14 +13,19 @@
 #saveViewSection {
   & #saveViewLabel {
     margin-bottom: 5px;
+    font-weight: bold;
   }
+}
 
-  & #btnSaveView {
-    margin-top: 8px;
-    margin-left: auto;
-    margin-right: 0;
-    display: block;
-  }
+#saveView {
+    & #btnSaveView {
+      margin-left: 5px;
+      margin-right: 0;
+      display: block;
+    }
+
+  display: flex;
+  justify-content: space-between;
 }
 
 #viewListSection {
@@ -44,11 +49,24 @@
   justify-content: space-between;
   padding: 4px 0;
 
+  & .view-panel-icon {
+    margin-right: 10px;
+  }
+
   & .name {
     flex: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-weight: bold;
+
+    & #viewDrawingName {
+      font-weight: normal;
+      margin-top: 5px;
+      font-size: small;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   & .delete-icon {
@@ -58,15 +76,33 @@
 
 .view-container:hover,
 .selected-pinned-view {
-  background-color: $col_gray_light;
+  background-color: $col_blue_pale;
+  color: $col_blue;
   cursor: pointer;
+
 }
 
 .view-container:hover .delete-icon {
   display: block;
   cursor: pointer;
-
+  
   & i {
     line-height: 1.3em;
+  }
+}
+
+.view-container:hover .view-panel-icon {
+  filter: invert(20%) sepia(54%) saturate(4379%) hue-rotate(188deg) brightness(92%) contrast(101%);
+}
+
+.views-filter {
+  position: relative;
+  margin-bottom: 16px;
+
+  & div.theme-input-icon {
+    top: 7px;
+    left: 8px;
+    color: $col_gray_5;
+    font-size: 20px;
   }
 }

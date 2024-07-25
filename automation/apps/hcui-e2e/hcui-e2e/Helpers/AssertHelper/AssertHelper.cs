@@ -190,6 +190,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
     }
 
+    public void AssertEstimateAssembliesGrid(string estimateAssemblyName)
+    {
+      Assert.Equal(estimateAssemblyName, _contentSearchPage.ReturnTextForEstimateAssembliesDescription());
+      Assert.Contains(DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesCreatedDate());
+      Assert.Contains(DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesModifiedDate());
+    }
+
     public void AssertItemsGrid(EstimateLineItemData estimateLineItemData, int lineItemRowindex)
     {
       Assert.Equal(estimateLineItemData.CatalogNumber, _itemsPage.ReturnTextForCatalogNumber(lineItemRowindex));
