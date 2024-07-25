@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import * as fromProjects from './projects.reducer';
 import { Actions } from '@ngrx/effects';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import * as ProjectsActions from './project.actions';
+import * as ProjectsActions from './projects.actions';
 import * as ProjectsSelectors from './projects.selectors';
 
 @Injectable()

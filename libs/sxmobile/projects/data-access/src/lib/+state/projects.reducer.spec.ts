@@ -1,7 +1,8 @@
-import { initialState, reducer } from '@hcworkspace/sxmobile/projects/data-access';
+import { initialState, reducer, SxmobileProjectsState } from '@hcworkspace/sxmobile/projects/data-access';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import * as ProjectsActions from './project.actions';
+import * as ProjectsActions from './projects.actions';
+import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -16,6 +17,25 @@ describe('Projects Reducer', () => {
       path: 'test-path-2',
     },
   ] as Breadcrumb[];
+
+  const mockProjects: ProcurementProject[] = [
+    {
+      id: '1',
+      projectName: 'Westminster Building',
+      managerName: 'Tom Green',
+      formattedAddress: '123 A St. Beverly Hills, CA 90210',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+    {
+      id: '2',
+      projectName: 'Children’s Hospital #223',
+      managerName: 'Tom Green',
+      formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+  ];
 
   it('should return the initial state', () => {
     const action = {} as Action;
