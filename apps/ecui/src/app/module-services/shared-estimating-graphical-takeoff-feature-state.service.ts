@@ -3,8 +3,8 @@ import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access'
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
@@ -14,7 +14,7 @@ import {
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest, of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -100,7 +100,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   constructor(
     private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
     private licenseFacade: LicenseFacade,
