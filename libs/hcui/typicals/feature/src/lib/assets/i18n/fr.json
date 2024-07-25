@@ -10,15 +10,54 @@
     "workBreakdownQuantity": "Subdivision et quantité",
     "workBreakdown": "Subdivision",
     "placeholder": "Sélectionner la subdivision",
-    "infoText":"Sélectionnez votre subdivision et spécifiez les occurrences du typique par subdivision.",
+    "infoText": "Sélectionnez votre subdivision et spécifiez les occurrences du typique par subdivision.",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone"
-    }
+    },
+    "createTypicalSucces": "Le typique a été enregistré avec succès"
   },
   "typicalItems": {
-    "items": "Articles"
+    "items": "Articles",
+    "grid": {
+      "source": "Source",
+      "catalogueNumber": "Référence catalogue",
+      "itemDescription": "Description de l'article",
+      "material": "Matériel",
+      "itemIs": "L'article est basé sur",
+      "itemType": "Type d'article",
+      "installationType": "Type d'installation",
+      "color": "Couleur",
+      "finish": "Finition",
+      "manufacturer": "Fabricant",
+      "quantityIs": "La quantité est",
+      "size": "Dimension",
+      "quantity": "Quantité",
+      "price": "Prix",
+      "discountMultiplier": "Facteur de réduction",
+      "labor": "Main d'oeuvre",
+      "hrs": "hrs",
+      "priceLaborUnit": "Unité Main d'œuvre / Prix",
+      "priceUnit": "Unité de prix",
+      "laborUnit": "Unité de travail",
+      "netPrice": "Prix net",
+      "pricePer": "Prix par",
+      "totalPrice": "Prix total",
+      "totalLabor": "Total de la main d'oeuvre",
+      "priceQuantity": "Unité de prix",
+      "laborQuantity": "Unité de travail",
+      "noData": "Pas de données",
+      "noDataText": "Il n'y a pas d'articles à afficher.",
+      "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
+      "noItemsDescription": "Allez dans l'onglet <b>Favoris</b>, <b>Assemblages</b>, <b>Bibliothèque</b> ou <b>Articles d'estimation</b> pour ajouter des articles.",
+      "count": "Compte",
+      "length": "Longueur",
+      "workBreakdown": "Subdivision",
+      "drawing": "Dessin",
+      "noDrawing": "Aucun dessin",
+      "origin": "Origine"
+    }
   }
 }

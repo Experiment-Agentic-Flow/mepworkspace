@@ -11,21 +11,25 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import {
-  DxTooltipModule,
-  DxSelectBoxModule,
-  DxScrollViewModule,
-} from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ProjectsComponent } from "./containers/projects/projects.component";
+import { ProjectsComponent } from './containers/projects/projects.component';
+import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
+import { ProjectItemComponent } from './components/project-item/project-item.component';
+import { ProjectDetailsComponent } from "./components/project-details/project-details.component";
 
 export const projectRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
+  },
+  {
+    path: ':projectId',
+    pathMatch: 'full',
+    component: ProjectDetailsComponent,
   },
 ];
 @NgModule({
@@ -46,13 +50,14 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
     TranslocoDirective,
+    SharedUserInterfaceMepCardModule,
   ],
   declarations: [
     ProjectsComponent,
+    ProjectItemComponent,
+    ProjectDetailsComponent
   ],
-  exports: [
-    ProjectsComponent,
-  ],
+  exports: [ProjectsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

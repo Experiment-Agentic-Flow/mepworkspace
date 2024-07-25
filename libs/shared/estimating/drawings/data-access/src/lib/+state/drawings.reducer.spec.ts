@@ -1,5 +1,5 @@
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DocumentToConvert, Drawing, DrawingOverlay, Legend } from '@hcworkspace/shared/estimating/drawings/model';
+import { DocumentToConvert, Drawing, DrawingOverlay, Legend, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   beginConversionError,
   calibratedScaleSaved,
@@ -15,6 +15,7 @@ import {
   deleteDrawingSuccess,
   deleteDrawingsSuccess,
   drawingsLoaded,
+  editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
   editDrawingOrder,
@@ -38,6 +39,9 @@ import {
   loadDrawings,
   nextDrawingSuccess,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
   saveAndSwapDrawingOverlaySuccess,
@@ -52,6 +56,7 @@ import {
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
   setDrawingsListFilterText,
+  setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
@@ -837,6 +842,23 @@ describe('Drawings Reducer', () => {
       expect(result).toEqual(<any>{ busy: false });
     });
 
+    it('editDrawingMatrixSuccess - should set transformMatrix to matrix', () => {
+      const drawings = [
+        { id: 'drawing-1', transformMatrix: <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+        { id: 'drawing-2', transformMatrix: <TransformMatrix>{ a: 2, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+        { id: 'drawing-3', transformMatrix: <TransformMatrix>{ a: 3, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+      ];
+
+      const matrix = <TransformMatrix>{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+
+      const state = { drawingsList: drawings };
+      const result = drawingsReducer(
+        <any>state,
+        editDrawingMatrixSuccess({ drawingId: 'drawing-1', matrix: { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 } })
+      );
+      expect(result.drawingsList[0].transformMatrix).toEqual(matrix);
+    });
+
     it('RevertDrawingOrder - should set the drawing order to the specified previous value, for the correct drawing', () => {
       const drawings = [
         { id: 'drawing-1', order: 1 },
@@ -1138,6 +1160,16 @@ describe('Drawings Reducer', () => {
     });
   });
 
+  describe('setRenameDrawingContext', () => {
+    it('should set renameContext in state', () => {
+      const action = setRenameDrawingContext({ context: 'chooseManualOrAuto' });
+      const state: DrawingsState = <DrawingsState>{ renameContext: 'none' };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.renameContext).toEqual('chooseManualOrAuto');
+    });
+  });
+
   describe('saveDrawingOverlaySuccess', () => {
     it('should add item to drawingOverlayList in state', () => {
       const action = saveDrawingOverlaySuccess({ overlay: { name: 'Test' } as DrawingOverlay });
@@ -1244,6 +1276,52 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingOverlayList).toEqual([<any>{ id: '123', name: 'fake' }]);
+    });
+  });
+
+  describe('realignDrawingOverlay', () => {
+    it('should set drawingsRealigned to false from state', () => {
+      const action = realignDrawingOverlay({ overlay: {
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay});
+      const state: DrawingsState = <DrawingsState>{
+        drawingsRealigned: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsRealigned).toEqual(false);
+    });
+  });
+
+  describe('realignDrawingOverlayError', () => {
+    it('should set drawingsRealigned to false from state', () => {
+      const action = realignDrawingOverlayError({ error: 'err' });
+      const state: DrawingsState = <DrawingsState>{
+        drawingsRealigned: true
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsRealigned).toEqual(false);
+    });
+  });
+
+  describe('realignDrawingOverlaySuccess', () => {
+    it('should set drawingsRealigned to true from state', () => {
+      const action = realignDrawingOverlaySuccess({ overlay: {
+        id: '789',
+        name: 'fake_new',
+        initialDrawingId: 'DRAW_1',
+        revisedDrawingId: 'DRAW_2',
+      } as DrawingOverlay});
+      const state: DrawingsState = <DrawingsState>{
+        drawingsRealigned: false
+      };
+      const result: DrawingsState = drawingsReducer(state, action);
+
+      expect(result.drawingsRealigned).toEqual(true);
     });
   });
 });

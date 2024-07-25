@@ -15,7 +15,7 @@ export class ApplyEquipmentIdDialog implements PopupDialog{
             (sysquePopupConfig.data as ApplyIdInfo).textId = "Equipment / Device ID";
             (sysquePopupConfig.data as ApplyIdInfo).buttonName = "Apply";
             sysquePopupConfig.width = 320;
-            sysquePopupConfig.height = 238;
+            sysquePopupConfig.height = 242;
             sysquePopupConfig.componentTitle = "Apply Equipment / Device ID";
         }
 }

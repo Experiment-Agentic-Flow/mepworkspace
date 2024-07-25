@@ -8,7 +8,6 @@ export const environment: IEnvironment = {
   consumerKey: '4dc5de7a-eaf4-4bdb-939c-81d7d96e279e',
   extendedProjectsURI: 'https://eu1.api.trimble.com/estimation-mep/extendedprojects/v1',
   loggerURI: '',
-  licenseURIv4: '',
   productId: 'bb3e6fc1-596b-4259-92bd-d75751abcb40',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   licenseFeatures: [null],
