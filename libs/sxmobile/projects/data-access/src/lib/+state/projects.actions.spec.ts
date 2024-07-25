@@ -1,5 +1,6 @@
 import * as ProjectsActions from "./projects.actions";
 import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
+import { refreshProjects } from "./projects.actions";
 
 describe('Projects Actions', () => {
     it('should return loadProjects action', () => {
@@ -13,6 +14,12 @@ describe('Projects Actions', () => {
     it('should return loadProjectsFailure action', () => {
         expect(ProjectsActions.loadProjectsFailure({errorMessage: 'failed'}).type).toBe(
             '[Projects] Load Projects Failure'
+        );
+    });
+
+    it('should return refreshProjects action', () => {
+        expect(ProjectsActions.refreshProjects().type).toBe(
+            '[Projects] Refresh Projects'
         );
     });
 });
