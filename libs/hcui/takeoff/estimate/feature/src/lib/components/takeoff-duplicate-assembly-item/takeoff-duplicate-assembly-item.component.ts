@@ -54,7 +54,6 @@ export class TakeoffDuplicateAssemblyItemComponent implements OnInit, OnChanges,
   selectedKeys: string[];
   countQuantity = 0;
   lengthQuantity = 0;
-  isAssemblyItemsEnhancementsEnabled = false;
 
   get countControl() {
     return this.lengthCountAssemblyComponent?.lengthCountForm?.get('count');
