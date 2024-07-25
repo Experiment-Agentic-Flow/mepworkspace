@@ -12,6 +12,9 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { DiscoveryNAContentProvider } from './discovery-na-content-provider';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 
 describe('Discovery NA Content Provider', () => {
   beforeEach(() => {
@@ -22,12 +25,17 @@ describe('Discovery NA Content Provider', () => {
     });
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
 
+    const applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region)
+    });
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         DiscoveryNAContentProvider,
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
       ],
     });
   });
@@ -52,7 +60,7 @@ describe('Discovery NA Content Provider', () => {
     const subject = TestBed.inject(DiscoveryNAContentProvider);
 
     expect(subject.contentSearchConfig).toEqual(expectedConfig);
-    expect(configFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.NA, LaborUnits.TrimbleLabor);
+    expect(configFactory.getSearchConfig).toHaveBeenCalledWith(TopazComponentProvider.NA, LaborUnits.TrimbleLabor, 'US' as Region);
   });
 
   describe('Content Details', () => {

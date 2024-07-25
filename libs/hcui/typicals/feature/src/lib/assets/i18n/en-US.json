@@ -10,15 +10,54 @@
     "workBreakdownQuantity": "Work Breakdown and Quantity",
     "workBreakdown": "Work Breakdown",
     "placeholder": "Select Work Breakdown",
-    "infoText":"Select your work breakdown and specify the occurrences of the typical per breakdown tag.",
+    "infoText": "Select your work breakdown and specify the occurrences of the typical per breakdown tag.",
     "treeNames": {
       "Work Breakdown": "Work Breakdown",
       "WorkBreakdown2": "System",
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area"
-     }
+    },
+    "createTypicalSucces": "Typical successfully saved"
   },
   "typicalItems": {
-    "items": "Items"
+    "items": "Items",
+    "grid": {
+      "source": "Source",
+      "catalogueNumber": "Catalog Number",
+      "itemDescription": "Item Description",
+      "material": "Material",
+      "itemIs": "Item Is",
+      "itemType": "Item Type",
+      "installationType": "Installation Type",
+      "color": "Color",
+      "finish": "Finish",
+      "manufacturer": "Manufacturer",
+      "quantityIs": "Quantity Is",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Discount Multiplier",
+      "labor": "Labor",
+      "hrs": "Hrs",
+      "priceLaborUnit": "Price / Labor Unit",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labor Unit",
+      "netPrice": "Net Price",
+      "pricePer": "Price per",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labor",
+      "priceQuantity": "Price Unit",
+      "laborQuantity": "Labor Unit",
+      "noData": "No data",
+      "noDataText": "There are no items to display.",
+      "auditTrailEmpty": "Your Audit Trail is Currently Empty",
+      "noItemsDescription": "Go to <b>Favorites</b>, <b>Library</b>, <b>Assemblies</b> or <b>Estimate Items</b> tab to add items.",
+      "count": "Count",
+      "length": "Length",
+      "workBreakdown": "Work Breakdown",
+      "drawing": "Drawing",
+      "noDrawing": "No drawing",
+      "origin": "Origin"
+    }
   }
 }
