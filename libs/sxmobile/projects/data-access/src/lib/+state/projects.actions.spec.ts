@@ -1,6 +1,5 @@
 import * as ProjectsActions from "./projects.actions";
 import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { refreshProjects } from "./projects.actions";
 
 describe('Projects Actions', () => {
     it('should return loadProjects action', () => {
