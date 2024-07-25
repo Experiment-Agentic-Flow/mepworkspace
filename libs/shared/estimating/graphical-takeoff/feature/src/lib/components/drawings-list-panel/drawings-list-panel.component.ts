@@ -121,6 +121,6 @@ export class DrawingsListPanelComponent implements AfterViewInit, OnChanges {
   }
 
   onDrawingStatusChanged(event) {
-    this.drawingsApi.editDrawingStatus(event.drawing.id, event.newStatus.id, event.drawing.status);
+    this.drawingsApi.editDrawingStatus(event.drawing.id, event.newStatus, event.drawing.status);
   }
 }

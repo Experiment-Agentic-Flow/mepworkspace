@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { importLayersFromLayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -8,8 +7,21 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './drawings-list-panel-item.component.html',
   styleUrls: ['./drawings-list-panel-item.component.scss'],
 })
-export class DrawingsListPanelItemComponent implements OnInit  {
-  @Input() drawing: Drawing;
+export class DrawingsListPanelItemComponent {
+
+  private _drawing: Drawing;
+  @Input()
+  set drawing(value: Drawing) {
+    this._drawing = value;
+    this.selectedStatus = this.drawing?.status;
+  
+    //This is to allow for the fact that the drawing status number is different to the index in the array
+    this.selectedStatusItem = this.statusItems.find(x => x.id === this.drawing?.status);
+  }
+  get drawing(): Drawing {
+    return this._drawing;
+  }
+
   @Input() activeDrawing: Drawing;
   @Input() detachedMode: boolean = false;
   @Input() index: number;
@@ -61,13 +73,7 @@ export class DrawingsListPanelItemComponent implements OnInit  {
   constructor(   
     private translocoService: TranslocoService
   ) { }
-
-  ngOnInit(): void {
-    this.selectedStatus = this.drawing.status;
   
-    //This is to allow for the fact that the drawing status number is different to the index in the array
-    this.selectedStatusItem = this.statusItems.find(x => x.id === this.drawing.status);
-  }
 
   onOpenInDetachedWindow(drawingId: string) {
     this.openInDetachedWindow.emit(drawingId);
@@ -80,7 +86,7 @@ export class DrawingsListPanelItemComponent implements OnInit  {
 
   onChange(e){
     this.selectedStatusItem = this.statusItems.find(x => x.id === e.id);
-    this.drawingStatusChanged.emit({drawing: this.drawing, newStatus: e});
+    this.drawingStatusChanged.emit({drawing: this.drawing, newStatus: e.id});
   }
  
 }
