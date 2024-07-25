@@ -90,13 +90,13 @@ export class ColumnFactory {
   }
 
   getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborColumn = this.getLaborColumn(labor);
+    let laborDataField = this.selectLaborDataField(labor);
     let providerColumns = [];
 
-    if (laborColumn) {
+    if (laborDataField) {
       providerColumns = ColumnFactory.columns.map(column => {
 
-        if (column.dataField === laborColumn) {
+        if (column.dataField === laborDataField) {
           return { ...column, visible: true };
         }
         return column;
@@ -120,7 +120,7 @@ export class ColumnFactory {
     return forkJoin(translatedColumns);
   }
 
-  private getLaborColumn(labor: LaborUnits): string {
+  private selectLaborDataField(labor: LaborUnits): string {
     switch (labor) {
       case LaborUnits.Labor3:
         return LaborCustomDataField.labor3Hours;
