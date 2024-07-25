@@ -110,6 +110,7 @@ describe('HcuiEstimatesReducer', () => {
             transactionId: 'test',
             estimateViewModel: { id: 'test' } as Estimate,
             generateNewProject: false,
+            customerForest: 'customerForest'
           },
         })
       );
@@ -117,7 +118,8 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.estimateToCreate).toEqual({
           transactionId: 'test',
           estimateViewModel: { id: 'test' } as Estimate,
-          generateNewProject: false
+          generateNewProject: false,
+          customerForest: 'customerForest'
       });
       expect(result.createEstimateInformation).toBeUndefined();
       expect(result.isSpinnerVisible).toEqual(true);

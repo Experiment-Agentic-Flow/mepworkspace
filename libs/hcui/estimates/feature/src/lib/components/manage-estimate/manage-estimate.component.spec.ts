@@ -76,7 +76,8 @@ describe('ManageEstimateComponent', () => {
       },
       setProjectId(id: string) { },
       trimbleConnectLicenseId$: EMPTY,
-      userId$: EMPTY
+      userId$: EMPTY,
+      customerForest$: EMPTY,
     };
 
     const estimatesFacadeStub = {
@@ -358,6 +359,17 @@ describe('ManageEstimateComponent', () => {
         type: DiscriminatorIndustry.Electrical,
         name: 'mepEstimates.industry.electrical',
       });
+    });
+
+    it('should set customerForest', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      const expectedCustomerForest = 'customerForest11';
+      stateServiceStub.customerForest$ = of(expectedCustomerForest);
+      const fixture = TestBed.createComponent(ManageEstimateComponent);
+      const component = fixture.componentInstance;
+
+      fixture.detectChanges();
+      expect(component.customerForest).toEqual(expectedCustomerForest);
     });
   });
 
@@ -2678,6 +2690,8 @@ describe('ManageEstimateComponent', () => {
 
         const transactionId = 'transactionId1';
         Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+        const expectedCustomerForest = 'custForest11';
+        stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2698,7 +2712,8 @@ describe('ManageEstimateComponent', () => {
           projectInfo: {
             projectId: undefined,
           },
-          templateEstimateId: testData.selectedEstimateForCopy?.id
+          templateEstimateId: testData.selectedEstimateForCopy?.id,
+          customerForest: expectedCustomerForest
         });
       });
     });
@@ -2724,6 +2739,8 @@ describe('ManageEstimateComponent', () => {
 
         const transactionId = 'transactionId1';
         Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+        const expectedCustomerForest = 'custForest11';
+        stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2752,7 +2769,8 @@ describe('ManageEstimateComponent', () => {
           projectInfo: {
             projectId: selectedProject.id,
           },
-          templateEstimateId: testData.selectedEstimateForCopy?.id
+          templateEstimateId: testData.selectedEstimateForCopy?.id,
+          customerForest: expectedCustomerForest
         });
       });
     });
@@ -2780,6 +2798,8 @@ describe('ManageEstimateComponent', () => {
 
         const transactionId = 'transactionId1';
         Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+        const expectedCustomerForest = 'custForest11';
+        stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2810,6 +2830,7 @@ describe('ManageEstimateComponent', () => {
               trimbleConnectLicenseId: trimbleConnectLicenseId,
             },
             templateEstimateId: testData.selectedEstimateForCopy?.id,
+            customerForest: expectedCustomerForest
           },
         );
       });
@@ -2866,6 +2887,9 @@ describe('ManageEstimateComponent', () => {
       const trimbleConnectLicenseId = 'connectlicenseid1';
       stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
       const transactionId = 'transactionId1';
+      Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+      const expectedCustomerForest = 'custForest11';
+      stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
       initComponent();
       spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -2897,6 +2921,7 @@ describe('ManageEstimateComponent', () => {
           trimbleConnectLicenseId: trimbleConnectLicenseId,
         },
         templateEstimateId: selectedEstimateForCopy?.id,
+        customerForest: expectedCustomerForest
       });
     });
   });

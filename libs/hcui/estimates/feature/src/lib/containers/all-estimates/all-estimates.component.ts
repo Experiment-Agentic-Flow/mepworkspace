@@ -22,8 +22,6 @@ export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
     afterClosed$: Observable<boolean>;
   };
 
-  private userId: string;
-
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private projectsApi: ProjectsApi,

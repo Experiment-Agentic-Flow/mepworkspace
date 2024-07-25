@@ -77,6 +77,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   trimbleConnectLicenseId: string;
   lastCreatedEstimateId: string;
   userId: string;
+  customerForest?: string;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -104,9 +105,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
-      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-    })
+    this.licenseApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
+      .pipe(take(1))
+      .subscribe((featureFlagMultipleLabor) => {
+        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -170,6 +174,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     this.estimateStateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.userId = userId;
     });
+
+    this.estimateStateService.customerForest$
+      .pipe(take(1))
+      .subscribe((customerForest) => (this.customerForest = customerForest));
   }
 
   private storeSelectedIndustry() {
@@ -474,7 +482,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   private setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
-
       switch (laborUnit) {
         case LaborUnits.Labor2:
         case LaborUnits.Labor3:
@@ -588,7 +595,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       estimateViewModel: { ...this.estimateViewModel },
       generateNewProject: generateNewProject,
       projectInfo: projectInfo,
-      templateEstimateId: this.selectedTemplateEstimateInfo?.id
+      templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+      customerForest: this.customerForest 
     });
 
     this.storeSelectedIndustry();

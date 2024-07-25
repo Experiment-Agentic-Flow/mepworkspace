@@ -17,7 +17,14 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
-  estimateToCreate?: any
+  estimateToCreate?: {
+    transactionId: string;
+    estimateViewModel: Estimate;
+    generateNewProject: boolean;
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+    templateEstimateId?: string;
+    customerForest?: string;
+  };
 }
 
 export interface EstimatesPartialState {
@@ -31,7 +38,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimateMode: PendingEstimateMode.None,
   createEstimateInformation: null,
   isOnManageEstimate: false,
-  estimateToCreate: null
+  estimateToCreate: null,
 };
 
 const estimatesReducer = createReducer(

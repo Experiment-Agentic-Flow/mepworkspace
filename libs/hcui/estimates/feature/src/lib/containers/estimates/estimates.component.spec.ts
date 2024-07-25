@@ -70,9 +70,6 @@ describe('EstimatesComponent', () => {
       get allUserProjects$() {
         return of({});
       },
-      get userId$() {
-        return of({});
-      },
       setProjectId(projectId) {},
     };
 
