@@ -1,4 +1,4 @@
-<div class="pd-sel-window-container" fullscreen *ngIf="showProtectiveDeviceSelector()">
+<div class="pd-sel-window-container" fullscreen *ngIf="showProtectiveDeviceSelector()" style="overflow: hidden;">
     <ng-container *transloco="let t">
         <div style="width:100%">
             <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
@@ -53,7 +53,7 @@
                         <div class="pd-sel-content-current-selection-container">
                             <!--Current Selection stuff comes here-->
                             <label class="pd-sel-content-current-sel-text">{{t('pd.selector.currentSelection')}}</label>
-                            <div id="selectionItem" class="pd-sel-card-container">
+                            <div id="selectionItem" class="pd-sel-card-container" style="margin-right: 8px;">
 
                                 <div class="pd-sel-card-details-container">
 
@@ -149,7 +149,7 @@
                             </div>
                         </ng-container>
                     </div>
-                    <div class="pd-sel-pagination-container">
+                    <!-- <div class="pd-sel-pagination-container">
                         <div class="pd-sel-pagination-content">
                             <label class="pd-sel-pagination-label-text">{{t('pd.general.countShow',
                                 {current:selectionItems!.length,
@@ -159,11 +159,22 @@
                             color="primary" (click)="showMore()">
                             {{t('pd.general.showMore')}}
                         </modus-button>
-                    </div>
+                    </div> -->
                 </div>
 
             </div>
 
+        </div>
+        <div class="pd-sel-pagination-container">
+            <div class="pd-sel-pagination-content">
+                <label class="pd-sel-pagination-label-text">{{t('pd.general.countShow',
+                    {current:selectionItems!.length,
+                    total:totalItems})}}</label>
+            </div>
+            <modus-button *ngIf="isShowMoreButtonVisible()" id="showMore" button-style="outline"
+                color="primary" (click)="showMore()">
+                {{t('pd.general.showMore')}}
+            </modus-button>
         </div>
 
         <!-- </div> -->

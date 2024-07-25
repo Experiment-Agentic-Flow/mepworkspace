@@ -28,7 +28,6 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    border-radius: 12px;
 }
 
 .pd-sel-button-container {
@@ -51,10 +50,13 @@
 
 .pd-sel-filter-container {
     display: flex;
-    width: 304px;
+    min-width: 304px;
+    max-width: 334px;
     padding: 0px 8px 4px 22px;
     flex-direction: column;
     align-items: flex-start;
+    height: 832px;
+    overflow-y: scroll;
 }
 
 .pd-sel-content-container {
@@ -124,11 +126,19 @@
     align-items: flex-start;
     gap: 12px;
     align-self: stretch;
+    height: 832px;
+    min-width: 725px;
+    overflow: scroll;
+}
+
+.pd-sel-content-selection-cards-container::-webkit-scrollbar-corner{
+    background-color: transparent;
 }
 
 
 .pd-sel-card-container {
     display: flex;
+    min-width: 725px;
     padding: 8px 8px 8px 12px;
     align-items: flex-end;
     gap: 10px;
@@ -239,8 +249,12 @@
     align-items: center;
     gap: 22px;
     align-self: stretch;
-
     background: #F1F1F6;
+    width: 100%;
+    height: 32px;
+    position: fixed;
+    bottom: 0%;
+    
 }
 
 .pd-sel-pagination-content {
