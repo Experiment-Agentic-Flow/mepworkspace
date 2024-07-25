@@ -63,7 +63,7 @@ export const projectRoutes: Route[] = [
     ProjectDetailsComponent,
     PurchaseListItemComponent,
   ],
-  exports: [ProjectsComponent],
+  exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
