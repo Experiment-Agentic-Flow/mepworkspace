@@ -215,7 +215,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
         shouldBeDisabled = false;
       }
-      if (item.itemName === 'Direct Take Off') {
+      if (item.itemName === 'Direct Take Off' && dockedState.selectedSystem) {
         shouldBeDisabled = !this.facade.getLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED);
       }
       item.disabled = shouldBeDisabled;
