@@ -28,7 +28,7 @@ export class HangersApplyModelEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         this.clientController.applyModel();
-        return HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
+        return this.store$.dispatch(HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true }));
       })
     )
   );
@@ -42,9 +42,9 @@ export class HangersApplyModelEffects {
         {
           switch (transferStatus.returnCode) {
             case ReturnCodes.Succeeded:
-              return HangersApplyModelActions.ApplyModelSuccess();
+              return this.store$.dispatch(HangersApplyModelActions.ApplyModelSuccess());
             case ReturnCodes.Failed:
-              return HangersApplyModelActions.ApplyModelFailed();
+              return this.store$.dispatch(HangersApplyModelActions.ApplyModelFailed());
             case ReturnCodes.InProgress:
             default:
               setTimeout(
@@ -67,7 +67,7 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.ApplyModelSuccess),
       map(() => {
-        return HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false });
+        return this.store$.dispatch(HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }));
       })
     )
   );
@@ -76,7 +76,7 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.ApplyModelFailed),
       map(() => {
-        return HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false });
+        return this.store$.dispatch(HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }));
       })
     )
   );

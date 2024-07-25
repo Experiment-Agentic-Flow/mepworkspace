@@ -39,9 +39,9 @@ export class HangersPrepareEffects {
       concatMap(([_, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
           map((properties) => {
-            return prepareActions.LoadUserPreferencesSuccess({
+            return this.store$.dispatch(prepareActions.LoadUserPreferencesSuccess({
               distributionProperties: properties,
-            });
+            }));
           }),
           catchError(() => of(prepareActions.LoadUserPreferencesFailure()))
         );
@@ -55,7 +55,7 @@ export class HangersPrepareEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         console.error('Loading property model failed!');
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );
@@ -65,7 +65,7 @@ export class HangersPrepareEffects {
       ofType(prepareActions.PollUploadModelStatus),
       map(() => {
         if (!this.controller.isAvailable()) {
-          return prepareActions.PollUploadModelStatusSuccess();
+          return this.store$.dispatch(prepareActions.PollUploadModelStatusSuccess());
         }
 
         this.controller.getTransferStatus().subscribe((transferStatus) =>
@@ -91,11 +91,11 @@ export class HangersPrepareEffects {
               },
             ];
   
-            return prepareActions.PrepareDistributionFailure({ issues, issueDefinitions });
+            return this.store$.dispatch(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
           }
   
           if (transferStatus.returnCode === ReturnCodes.Canceled) {
-            return prepareActions.PrepareDistributionIgnore();
+            return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
           }
   
           if (transferStatus.returnCode === ReturnCodes.Succeeded) {
@@ -107,9 +107,9 @@ export class HangersPrepareEffects {
             this.store$.dispatch(prepareActions.PollUploadModelStatus());
           }, 500);
   
-          return prepareActions.PollUploadModelStatusProgress({
+          return this.store$.dispatch(prepareActions.PollUploadModelStatusProgress({
             status: transferStatus.status,
-          });
+          }));
         });
       
         return statusActions.NoAction();
@@ -122,7 +122,6 @@ export class HangersPrepareEffects {
       ofType(prepareActions.PollUploadModelStatusSuccess),
       map(() => {
         this.controller.getSessionId().subscribe((sessionId) => {
-          console.log(sessionId);
           return this.store$.dispatch(startActions.StartDistribution({ sessionId }));
         });
 
@@ -135,7 +134,7 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.PrepareDistributionFailure),
       map(() => {
-        return prepareActions.PrepareDistributionIgnore(); //todo - navigate errors?
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore()); //todo - navigate errors?
       })
     )
   );
@@ -155,7 +154,7 @@ export class HangersPrepareEffects {
           }
         );
 
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );
@@ -196,10 +195,10 @@ export class HangersPrepareEffects {
             this.store$.dispatch(prepareActions.PollCheckStatus());
           }, 500);
 
-          prepareActions.PollUploadModelStatusProgress({ status });
+          this.store$.dispatch(prepareActions.PollUploadModelStatusProgress({ status }));
         });
 
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );
@@ -231,7 +230,7 @@ export class HangersPrepareEffects {
           });
         });
 
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );
