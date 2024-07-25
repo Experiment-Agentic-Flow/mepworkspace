@@ -40,8 +40,8 @@ export class FabricExtensionsStickyNote {
 
       resizeToTextWidth(this: fabric.StickyNote) {
         const width = Math.ceil(this.calcTextWidth());
-        if (width !== this.width) {
-          this.set({ width: width });
+        if (width !== this.width && width > 0) {
+          this.set({ width });
         }
       },
     };

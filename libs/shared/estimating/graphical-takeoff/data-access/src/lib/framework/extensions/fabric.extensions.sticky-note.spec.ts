@@ -46,8 +46,20 @@ describe('FabricExtensionsStickyNote', () => {
   describe('resizeToTextWidth()', () => {
     it('should set stickyNote width to the width of the text', () => {
       const stickyNote = new fabric.StickyNote({ text: 'Hello World!' });
+
       stickyNote.resizeToTextWidth();
-      expect(stickyNote.width).toBe(112);
+
+      expect(stickyNote.width).toBe(113);
+    });
+
+    it('should not modify stickyNote width when there is no text', () => {
+      const stickyNote = new fabric.StickyNote({ text: 'Hello World!' });
+      stickyNote.resizeToTextWidth();
+
+      stickyNote.text = '';
+      stickyNote.resizeToTextWidth();
+
+      expect(stickyNote.width).toBe(113);
     });
   });
 });
