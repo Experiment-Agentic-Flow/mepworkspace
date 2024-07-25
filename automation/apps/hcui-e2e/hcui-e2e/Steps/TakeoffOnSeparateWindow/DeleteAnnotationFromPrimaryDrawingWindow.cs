@@ -23,6 +23,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private ProjectHelper _projectHelper;
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
 
+    PointCoords singlePoint = new(407, 400);
     PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     RectangleCoords xyRecCoords = new(185, 157, 433, 437);
 
@@ -44,7 +45,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
-      _graphicalTakeOffHelper.DeleteAnnotationWithShiftDelete(singlePointCoordsSelection);
+      _graphicalTakeOffHelper.DeleteAnnotationWithShiftDelete(singlePoint);
     }
 
     [When(@"the estimator deletes from context menu the annotation")]
