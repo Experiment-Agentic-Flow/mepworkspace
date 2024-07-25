@@ -778,6 +778,7 @@ describe('TakeoffItemGridComponent', () => {
     component.ngOnInit();
     
     expect(component.hasAnnotation).toBeFalsy();
+    expect(deleteAnnotationGroupSpy).not.toHaveBeenCalled();
     expect(successSpy).toHaveBeenCalledWith(
       translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
     );
