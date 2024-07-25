@@ -49,6 +49,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
+
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',

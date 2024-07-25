@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Router } from "@angular/router";
 
 @Component({
   selector: 'mep-projects',
@@ -25,4 +26,14 @@ export class ProjectsComponent {
       startDate: new Date('17 July 2001').toDateString(),
     },
   ];
+
+  constructor(private router: Router) {
+  }
+
+  ngOnInit() {
+  }
+
+  onProjectClick(project: ProcurementProject) {
+    this.router.navigate([`/projects/${project.id}`]);
+  }
 }

@@ -249,7 +249,7 @@
       "@hcworkspace/shared-platform-mep-authenticate-feature": [
         "libs/shared/platform/mep-authenticate/feature/src/index.ts"
       ],
-      "@hcworkspace/shared-platform-mep-authenticate-tokens": ["libs/shared/platform/mep-authenticate/tokens.ts"],
+      "@hcworkspace/shared/platform/mep-authenticate/tokens": ["libs/shared/platform/mep-authenticate/tokens.ts"],
       "@hcworkspace/shared-platform-mep-contacts-data-access": [
         "libs/shared/platform/mep-contacts/data-access/src/index.ts"
       ],
@@ -542,6 +542,7 @@
       ],
       "@hcworkspace/shared/platform/mep-license/feature": ["libs/shared/platform/mep-license/feature/src/index.ts"],
       "@hcworkspace/shared/platform/mep-license/model": ["libs/shared/platform/mep-license/model/src/index.ts"],
+      "@hcworkspace/shared/platform/mep-license/tokens": ["libs/shared/platform/mep-license/tokens.ts"],
       "@hcworkspace/shared/platform/project-files/data-access": [
         "libs/shared/platform/project-files/data-access/src/index.ts"
       ],
@@ -617,6 +618,7 @@
       "@hcworkspace/shared/utilities/svg-loader": ["libs/shared/utilities/svg-loader/src/index.ts"],
       "@hcworkspace/shared/utilities/transloco": ["libs/shared/utilities/transloco/src/index.ts"],
       "@hcworkspace/shared/utilities/web-storage": ["libs/shared/utilities/web-storage/src/index.ts"],
+      "@hcworkspace/shared/utilities/region": ["libs/shared/utilities/region/src/index.ts"],
       "@hcworkspace/spdui/projects/data-access": ["libs/spdui/projects/data-access/src/index.ts"],
       "@hcworkspace/spdui/projects/feature": ["libs/spdui/projects/feature/src/index.ts"],
       "@hcworkspace/spdui/projects/model": ["libs/spdui/projects/model/src/index.ts"],

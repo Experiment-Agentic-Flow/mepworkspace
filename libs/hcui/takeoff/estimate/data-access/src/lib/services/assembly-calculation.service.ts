@@ -46,8 +46,10 @@ export class AssemblyCalculationService {
     return (assemblyLengthOrCount * (estimateLineItem.assemblyProperties?.itemQuantity ?? 1)) / estimateLineItem.assemblyProperties.itemFrequency;
   }
 
+  // TODO HON-27771 should be removed and the field used directly - the fallback is 
+  // also different than the other implementation (it was also like this before this method was added)
   getCalculationBase(assemblyItem: EstimateLineItem): CalculationBaseType {
-    //Fallback to Length
+    //Fallback to Length     
     let calculationBase = CalculationBaseType.Length;
 
     if (assemblyItem.assemblyProperties && assemblyItem.assemblyProperties.calculationBase) {

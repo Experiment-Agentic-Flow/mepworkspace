@@ -118,6 +118,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
       _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
       _waitHelper.PowerNap("large");
@@ -133,7 +134,6 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
     [When(@"the estimator repeats a primary search to multiple drawings and workspaces")]
     public void WhenTheEstimatorRepeatsAPrimarySearchToMultipleDrawingsAndWorkspaces()
     {
-
       RectangleCoords xyRecCoords = new(510, 459, 558, 543);
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
