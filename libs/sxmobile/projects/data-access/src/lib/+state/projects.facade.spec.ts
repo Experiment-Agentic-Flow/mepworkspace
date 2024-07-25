@@ -36,10 +36,10 @@ describe('ProjectsFacade', () => {
       storeMock.dispatch = jest.fn(() => 'dispatch');
 
       const subject = TestBed.inject(SxmobileProjectsFacade);
-      subject.setProjectBreadcrumbs([{ name: 'orders', path: '/orders' }]);
+      subject.setProjectBreadcrumbs([{ name: 'project', path: '/project' }]);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.setProjectsBreadcrumbs({ projectBreadcrumbs: [{ name: 'orders', path: '/orders' }] })
+        ProjectsActions.setProjectsBreadcrumbs({ projectBreadcrumbs: [{ name: 'project', path: '/project' }] })
       );
     });
   });
