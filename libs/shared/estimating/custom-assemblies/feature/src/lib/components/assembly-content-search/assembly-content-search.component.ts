@@ -38,7 +38,6 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 })
 export class AssemblyContentSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
-  assemblyItemsEnhancements: boolean = false;
   private readonly Items_Limit = 100;
 
   constructor(
@@ -118,7 +117,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.Topaz,
-      calculationBase: CalculationBaseType.Count, //The item type should always be count
+      calculationBase: itemData0.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
       measureType: itemData0.measureType, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
@@ -129,12 +128,6 @@ export class AssemblyContentSearchComponent implements OnInit {
       priceUnit: priceUnit,
       laborUnit: laborUnit
     };
-
-    //Set the correct calculation base if the feature flag is enabled
-    if (this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length
-        ? CalculationBaseType.Length : CalculationBaseType.Count;
-    }
 
     return assemblyItem;
   }
@@ -159,7 +152,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.ContentListManager,
-      calculationBase: CalculationBaseType.Count, //The item type should always be count
+      calculationBase: itemData0.itemProps.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
       measureType: itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
@@ -169,12 +162,6 @@ export class AssemblyContentSearchComponent implements OnInit {
       labor: itemData0.itemProps.laborHours ?? 0,
       priceUnit: priceUnit,
       laborUnit: laborUnit
-    }
-
-    //Set the correct calculation base if the feature flag is enabled
-    if (this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length
-        ? CalculationBaseType.Length : CalculationBaseType.Count;
     }
 
     return assemblyItem;

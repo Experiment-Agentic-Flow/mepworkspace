@@ -338,10 +338,6 @@ export const assemblyTakeoffReducer = createReducer(
     ...state,
     contentCatalog: Catalog.EstimateAssembly,
   })),
-  on(AssemblyItemsAction.assemblyItemsEnhancementsLoaded, (state, action) => ({
-    ...state,
-    isCTAssemblyItemsEnhancementsEnabled: action.assemblyItemsEnhancementsEnabled,
-  }))
 );
 
 /**

@@ -30,7 +30,6 @@ export class AssembliesNAContentProvider implements ContentProvider {
   contentSearchConfig: ContentSearchProviderConfig;
   assemblySearchAdapter: AssemblySearchAdapter;
   private laborUnits: LaborUnits;
-  private isAssemblyItemsEnhancementsEnabled: boolean;
 
   constructor(
     private assemblySearchService: AssemblySearchService,

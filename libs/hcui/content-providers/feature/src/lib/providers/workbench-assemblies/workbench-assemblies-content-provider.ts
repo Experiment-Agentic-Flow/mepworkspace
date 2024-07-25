@@ -20,7 +20,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
-  featureAssemblyItemsEnhancements: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
@@ -105,13 +104,13 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: this.featureAssemblyItemsEnhancements ? component.measureType : this.getMeasureType(component),
+          measureType: this.getMeasureType(component),
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: this.featureAssemblyItemsEnhancements ? component.catalog : WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          catalog: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
         }
