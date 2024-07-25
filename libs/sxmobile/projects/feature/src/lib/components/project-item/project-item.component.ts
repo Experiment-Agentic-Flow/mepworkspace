@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-project-item',
@@ -10,9 +9,5 @@ import { Router } from '@angular/router';
 export class ProjectItemComponent {
   @Input() project: ProcurementProject;
 
-  constructor(private router: Router) {}
-
-  navigateToPurchaseLists(projectId: string): void {
-    this.router.navigate([`/projects/${projectId}`]);
-  }
+  constructor() {}
 }
