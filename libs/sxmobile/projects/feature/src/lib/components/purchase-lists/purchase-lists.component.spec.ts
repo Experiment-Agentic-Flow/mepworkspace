@@ -4,8 +4,6 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
-import { QuoteAndOrderListComponent } from '@hcworkspace/sxui/orders/feature';
 import { By } from '@angular/platform-browser';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 
