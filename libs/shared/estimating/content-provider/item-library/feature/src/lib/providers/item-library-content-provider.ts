@@ -12,6 +12,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../utils/flags';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborHelper } from '../utils/labor-heleper';
+import { LaborCustomDataField } from '../utils/labor-custom-data-field';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryContentProvider implements ContentProvider {
@@ -36,26 +38,14 @@ export class ItemLibraryContentProvider implements ContentProvider {
       withLatestFrom(this.estimateApi.selectedEstimate$),
       map(([itemLibraryItem, selectedEstimate]) => {
 
-        let laborUnit = '';
+        let laborUnit = undefined;
         if (this.featureFlagMultipleLaborColumns) {
-
-          switch (selectedEstimate?.laborUnits) {
-            case LaborUnits.Labor3:
-              laborUnit = 'labor3Hours';
-              break;
-            case LaborUnits.Labor2:
-              laborUnit = 'labor2Hours';
-              break;
-            case LaborUnits.TrimbleLabor:
-              laborUnit = 'laborHours';
-              break;
-            default:
-              laborUnit = '';
-              break;
-          }
+          LaborHelper.getLaborUnit(selectedEstimate.laborUnits);
         } else {
-          laborUnit = 'laborHours';
+          laborUnit = LaborCustomDataField.laborHours;
         }
+
+        let labourHoursValue = itemLibraryItem.itemProps[laborUnit] || 0;
         const item = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.itemProps.size,
@@ -65,13 +55,13 @@ export class ItemLibraryContentProvider implements ContentProvider {
           itemId: itemLibraryItem.id,
           manufacturerName: itemLibraryItem.itemProps.manufacturer,
           catalogNumber: itemLibraryItem.itemProps.catalogNumber,
-          laborHours: itemLibraryItem.itemProps[laborUnit] || 0,
+          laborHours: labourHoursValue,
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
           itemType: itemLibraryItem.itemProps.itemType,
           materialName: itemLibraryItem.itemProps.material,
           catalog: Catalog.ItemLibrary,
 
-          itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem) || {},
+          itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem, labourHoursValue) || {},
         };
         return item;
       })
