@@ -5,7 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as ProjectsActions from './project.actions';
+import * as ProjectsActions from "./projects.actions";
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;

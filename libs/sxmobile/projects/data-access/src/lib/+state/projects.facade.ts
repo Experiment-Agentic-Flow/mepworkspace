@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromProjects from './projects.reducer';
 import { Actions } from '@ngrx/effects';
+import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import * as ProjectsSelectors from './projects.selectors';
 
 @Injectable()
 export class SxmobileProjectsFacade {
-  projectBreadcrumbs$ = this.store.select(ProjectsSelectors.getProjectBreadcrumbs);
+  projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
+  allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -25,5 +26,13 @@ export class SxmobileProjectsFacade {
 
   projectBreadcrumbsChanged(index: number) {
     this.store.dispatch(ProjectsActions.projectsBreadcrumbsChanged({ index }));
+  }
+
+  loadProjects(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
+  }
+
+  refreshProjects() {
+    this.store.dispatch(ProjectsActions.refreshProjects());
   }
 }
