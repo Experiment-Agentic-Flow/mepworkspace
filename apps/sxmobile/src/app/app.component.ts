@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { filter, takeUntil } from "rxjs/operators";
-import { TranslocoService } from "@ngneat/transloco";
-import { Subject } from "rxjs";
-import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
+import { filter, takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 @Component({
   selector: 'mep-root',
@@ -10,12 +10,12 @@ import { NavigationFacade } from "@hcworkspace/shared/application/navigation/dat
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit, OnDestroy {
-
   private unsubscribe = new Subject<void>();
 
-  constructor(private translocoService: TranslocoService,
-              private navigationFacade: NavigationFacade) {
-  }
+  constructor(
+    private translocoService: TranslocoService,
+    private navigationFacade: NavigationFacade
+  ) {}
 
   ngOnInit() {
     this.translocoService.events$
@@ -29,7 +29,7 @@ export class AppComponent implements OnInit, OnDestroy {
             id: 'companySettingsMenuLink',
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
-            isVisible: true,
+            isVisible: false,
           },
         ]);
       });
