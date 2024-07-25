@@ -20,6 +20,7 @@ import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-inter
 import { ProjectItemComponent } from './components/project-item/project-item.component';
 import { PurchaseListsComponent } from './components/purchase-lists/purchase-lists.component';
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
+import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -53,7 +54,13 @@ export const projectRoutes: Route[] = [
     TranslocoDirective,
     SharedUserInterfaceMepCardModule,
   ],
-  declarations: [ProjectsComponent, ProjectItemComponent, PurchaseListsComponent, ProjectDetailsComponent],
+  declarations: [
+    ProjectsComponent,
+    ProjectItemComponent,
+    PurchaseListsComponent,
+    ProjectDetailsComponent,
+    PurchaseListItemComponent,
+  ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
     {

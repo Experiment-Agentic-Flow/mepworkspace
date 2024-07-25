@@ -1,6 +1,14 @@
-<div class="breadcrumbs-container">
-  <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
-                  maxItemsShown="2"></mep-breadcrumb>
+<div class="project-details-container">
+  <div class="breadcrumbs-container">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
+                    maxItemsShown="2"></mep-breadcrumb>
+  </div>
+  <mep-project-details></mep-project-details>
 </div>
-<mep-project-details></mep-project-details>
 
+<div class="purchase-list-container" *transloco="let t; read: 'procurementProjects'">
+  <h4 class="list-title">Purchase lists</h4>
+  <mep-purchase-list-item *ngFor="let list of mockLists" [item]="list"></mep-purchase-list-item>
+  <h4 class="list-title">Trimble Preset Lists</h4>
+  <mep-purchase-list-item [item]="mockLists[0]" [isPresetList]="true"></mep-purchase-list-item>
+</div>
