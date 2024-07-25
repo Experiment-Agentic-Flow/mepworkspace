@@ -1,3 +1,5 @@
 ﻿{
-  "projects": "Projekte"
+  "projects": "Projekte",
+  "dateFormat": "dd/MM/yyyy",
+  "purchase_lists": "Purchase lists"
 }

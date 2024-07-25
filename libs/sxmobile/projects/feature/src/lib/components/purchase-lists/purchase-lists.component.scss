@@ -1,4 +1,36 @@
+$project-details-xs-height: 203px;
+$project-details-md-height: 180px;
+$project-details-margin: 20px;
+$navbar-height: 56px;
+
 .breadcrumbs-container {
   padding: 24px 24px 0;
   background-color: #fff;
+}
+
+.project-details-container {
+  margin-bottom: $project-details-margin;
+}
+
+.purchase-list-container {
+  padding: 0 24px 24px;
+  max-height: calc(100dvh - ($project-details-xs-height + $project-details-margin + $navbar-height + 2px));
+  overflow-y: auto;
+}
+
+mep-purchase-list-item {
+  + mep-purchase-list-item {
+    margin-top: 8px;
+    display: block;
+  }
+}
+
+.list-title {
+  font-size: 20px;
+  font-weight: normal;
+  line-height: 30px;
+
+  &:not(:first-child) {
+    margin-top: 24px;
+  }
 }
