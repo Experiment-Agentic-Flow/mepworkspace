@@ -1,11 +1,14 @@
-import { Action, createReducer, on } from '@ngrx/store';
+import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import * as ProjectAction from './project.actions';
+
+import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import * as projectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
 
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
+  projects: Paginated<ProcurementProject>;
 }
 
 export interface ProjectsPartialState {
@@ -14,28 +17,39 @@ export interface ProjectsPartialState {
 
 export const initialState: SxmobileProjectsState = {
   projectBreadcrumbs: [],
+  projects: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
 };
 
-const projectsReducer = createReducer(
+export const projectsReducer = createReducer(
   initialState,
-  on(ProjectAction.setProjectsBreadcrumbs, (state, { projectBreadcrumbs }) => ({
+  on(projectsActions.setProjectsBreadcrumbs, (state, { projectBreadcrumbs }) => ({
     ...state,
     projectBreadcrumbs,
   })),
-  on(ProjectAction.addNewBreadcrumb, (state, { projectBreadcrumb }) => {
+  on(projectsActions.addNewBreadcrumb, (state, { projectBreadcrumb }) => {
     const isAlreadyLast = state.projectBreadcrumbs[state.projectBreadcrumbs.length - 1]?.id === projectBreadcrumb.id;
     return {
       ...state,
       projectBreadcrumbs: isAlreadyLast ? state.projectBreadcrumbs : [...state.projectBreadcrumbs, projectBreadcrumb],
     };
   }),
-  on(ProjectAction.projectsBreadcrumbsChanged, (state, { index }) => ({
+  on(projectsActions.projectsBreadcrumbsChanged, (state, { index }) => ({
     ...state,
     projectBreadcrumbs: state.projectBreadcrumbs.slice(0, index + 1),
+  })),
+  on(projectsActions.loadProjectsSuccess, (state, action) => ({
+    ...state,
+    projects: action.projects,
+  })),
+  on(projectsActions.refreshProjects, (state) => ({
+    ...state,
+    projects: undefined,
   }))
 );
-
-export const reducer = (state: SxmobileProjectsState | undefined, action: Action) => {
-  const sxmobileProjectsState = { projectBreadcrumbs: state.projectBreadcrumbs };
-  return projectsReducer(sxmobileProjectsState, action);
-};

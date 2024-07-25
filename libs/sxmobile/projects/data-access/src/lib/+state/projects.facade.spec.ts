@@ -10,6 +10,7 @@ import * as ProjectsActions from './project.actions';
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
+  let projectsFacade: SxmobileProjectsFacade;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -19,6 +20,8 @@ describe('ProjectsFacade', () => {
     });
 
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
+    projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    jest.spyOn(store, 'dispatch');
   });
 
   afterEach(() => {
@@ -28,6 +31,23 @@ describe('ProjectsFacade', () => {
   it('should be created', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     expect(projectsFacade).toBeTruthy();
+  });
+
+  it('loadProjects should dispatch a loadProjects action', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.loadProjects(1, 1);
+
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }));
+  });
+
+  it('should dispatch an action to refresh projects from state', () => {
+    const storeMock = TestBed.inject(Store);
+    const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+    const subject = TestBed.inject(SxmobileProjectsFacade);
+    subject.refreshProjects();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.refreshProjects());
   });
 
   describe('setProjectBreadcrumbs', () => {

@@ -1,13 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { filter, takeUntil } from 'rxjs/operators';
-import { TranslocoService } from "@ngneat/transloco";
-import { Subject } from "rxjs";
-import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
+import { TranslocoService } from '@ngneat/transloco';
+import { Subject } from 'rxjs';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Router } from '@angular/router';
-import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import DevExpress from "devextreme";
+import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import DevExpress from 'devextreme';
+import { NavigationStateService } from './module-services/navigation-state.service';
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
-import { NavigationStateService } from "./module-services/navigation-state.service";
 
 @Component({
   selector: 'mep-root',
@@ -15,7 +15,6 @@ import { NavigationStateService } from "./module-services/navigation-state.servi
   styleUrl: './app.component.scss',
 })
 export class AppComponent implements OnInit, OnDestroy {
-
   tabletView = false;
   private unsubscribe = new Subject<void>();
   mockProjects: ProcurementProject[] = [
@@ -102,11 +101,12 @@ export class AppComponent implements OnInit, OnDestroy {
   ];
   selectedProjectId = this.mockProjects[0].id;
 
-  constructor(private translocoService: TranslocoService,
-              private navigationFacade: NavigationFacade,
-              private router: Router,
-              private navigationStateService: NavigationStateService) {
-  }
+  constructor(
+    private translocoService: TranslocoService,
+    private navigationFacade: NavigationFacade,
+    private router: Router,
+    private navigationStateService: NavigationStateService
+  ) {}
 
   ngOnInit() {
     this.translocoService.events$
@@ -126,11 +126,11 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.tabletView = this.navigationStateService.tabletView;
-    this.navigationStateService.projectId$.subscribe(projectId => {
+    this.navigationStateService.projectId$.subscribe((projectId) => {
       if (projectId) {
         this.selectedProjectId = projectId;
       }
-    })
+    });
   }
 
   isProjectsRoute() {
