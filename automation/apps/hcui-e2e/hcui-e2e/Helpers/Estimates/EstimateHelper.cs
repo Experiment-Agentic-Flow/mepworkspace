@@ -229,25 +229,6 @@ namespace hcui_e2e.Helpers.Estimates
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
     }
-
-    public void CreateTemplateEstimate()
-    {
-      _estimatesPage.ClickCreateEstimateButton();
-      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
-      _estimatePopUpPage.ClickCreateButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
-    public void CreateTemplateEstimateFromProjectsPage()
-    {
-      _projectHelper.NavigateToProjects();
-      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
-      CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, _createTemplateEstimateData);
-      _estimatePopUpPage.SelectCreatNewProject();
-      _estimatePopUpPage.ClickCreateButton();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-    }
-
     public void CreateEstimateBasedOnExistingEstimate(CreateEstimateDataModel createEstimateBasedOnTemplateData, CreateEstimateDataModel templateEstimateData)
     {
       _estimatesPage.ClickCreateEstimateButton();

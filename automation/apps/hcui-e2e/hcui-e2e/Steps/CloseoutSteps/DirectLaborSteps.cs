@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
@@ -24,8 +25,9 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private NavigationHelper _navigationHelper;
     private FinalPricingPage _finalPricingPage;
     private ProjectHelper _projectHelper;
+    private EstimateHelper _estimateHelper;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/DirectLabor.json"));
-    public DirectLaborSteps(CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, DirectLaborHelper directLaborHelper, DirectLaborPage directLaborPage, NavigationHelper navigationHelper, ProjectHelper projectHelper, FinalPricingPage finalPricingPage)
+    public DirectLaborSteps(CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, DirectLaborHelper directLaborHelper, DirectLaborPage directLaborPage, NavigationHelper navigationHelper, ProjectHelper projectHelper, EstimateHelper estimateHelper,FinalPricingPage finalPricingPage)
     {
       _commonHelper = commonHelper;
       _navigationMenuPage = navigationMenuPage;
@@ -34,6 +36,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _directLaborPage = directLaborPage;
       _navigationHelper = navigationHelper;
       _projectHelper = projectHelper;
+      _estimateHelper = estimateHelper;
       _finalPricingPage = finalPricingPage;
     }
 
@@ -112,6 +115,13 @@ namespace hcui_e2e.Steps.CloseoutSteps
     public void WhenTheEstimatorClicksOnViewLinkInDirectLaborSection()
     {
       _finalPricingPage.ClickDirectLaborViewLink();
+    }
+
+    [Given(@"the estimator clicks on closeout direct labor and adds average crew rate")]
+    public void GivenTheEstimatorClicksOnCloseoutDirectLaborAndAddsAverageCrewRate()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      WhenTheEstimatorAddsAverageCrewRateForDirectLabor();
     }
   }
 }
