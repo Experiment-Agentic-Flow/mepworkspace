@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { Url } from '@hcworkspace/sxui/procurement-projects/feature';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Observable, Subject } from 'rxjs';
 
@@ -21,12 +21,12 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
       {
         id: 'projects',
         name: 'Projects',
-        path: Url.projects,
+        path: Urls.projects,
       },
       {
         id: 'projectName',
         name: 'Westminster Building',
-        path: `${Url.projects}/1`,
+        path: `${Urls.projects}/1`,
       },
     ]);
 

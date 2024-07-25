@@ -1,13 +1,25 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
+import { MockComponent, MockService } from 'ng-mocks';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { EMPTY, of } from 'rxjs';
+import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
+import { QuoteAndOrderListComponent } from '@hcworkspace/sxui/orders/feature';
+import { By } from '@angular/platform-browser';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
   let fixture: ComponentFixture<PurchaseListsComponent>;
+  const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
+    projectBreadcrumbs$: EMPTY,
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PurchaseListsComponent],
+      declarations: [PurchaseListsComponent, MockComponent(MepBreadcrumbComponent)],
+      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListsComponent);
@@ -17,5 +29,59 @@ describe('PurchaseListsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should add breadcrumb to state', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      jest.spyOn(projectsFacade, 'setProjectBreadcrumbs');
+
+      fixture = TestBed.createComponent(PurchaseListsComponent);
+
+      fixture.detectChanges();
+
+      expect(projectsFacade.setProjectBreadcrumbs).toHaveBeenCalled();
+    });
+
+    it('should set this.breadCrumbs$', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.projectBreadcrumbs$ = of([
+        {
+          id: 'projects',
+          name: 'Projects',
+          path: Urls.projects,
+        },
+        {
+          id: 'projectName',
+          name: 'Westminster Building',
+          path: `${Urls.projects}/1`,
+        },
+      ]);
+
+      fixture = TestBed.createComponent(PurchaseListsComponent);
+
+      fixture.detectChanges();
+
+      const breadCrumbComponent = fixture.debugElement
+        .query(By.directive(MepBreadcrumbComponent))
+        .injector.get(MepBreadcrumbComponent);
+
+      expect(breadCrumbComponent.breadcrumbList.length).toEqual(2);
+    });
+  });
+
+  describe('onItemSelected', () => {
+    it('should change breadcrumbs when ', () => {
+      fixture = TestBed.createComponent(PurchaseListsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      jest.spyOn(projectsFacade, 'projectBreadcrumbsChanged');
+
+      fixture.componentInstance.onItemSelected(2);
+
+      expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
+    });
   });
 });

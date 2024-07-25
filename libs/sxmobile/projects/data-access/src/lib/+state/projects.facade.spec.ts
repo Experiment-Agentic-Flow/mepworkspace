@@ -5,21 +5,17 @@ import { ReplaySubject } from 'rxjs';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
+import * as ProjectsActions from './project.actions';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
   let store: MockStore<ProjectsPartialState>;
 
   beforeEach(() => {
-
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [
-        SxmobileProjectsFacade,
-        provideMockStore(),
-        provideMockActions(() => actions$)
-      ],
+      providers: [SxmobileProjectsFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
@@ -32,5 +28,44 @@ describe('ProjectsFacade', () => {
   it('should be created', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     expect(projectsFacade).toBeTruthy();
+  });
+
+  describe('setProjectBreadcrumbs', () => {
+    it('should dispatch an action to set projects breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.setProjectBreadcrumbs([{ name: 'orders', path: '/orders' }]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.setProjectsBreadcrumbs({ projectBreadcrumbs: [{ name: 'orders', path: '/orders' }] })
+      );
+    });
+  });
+
+  describe('addNewBreadcrumb', () => {
+    it('should dispatch an action to add new breadcrumb', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.addNewBreadcrumb({ name: 'projects', path: '/projects' });
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.addNewBreadcrumb({ projectBreadcrumb: { name: 'projects', path: '/projects' } })
+      );
+    });
+  });
+
+  describe('projectBreadcrumbsChanged', () => {
+    it('should dispatch an action to change breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.projectBreadcrumbsChanged(2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.projectsBreadcrumbsChanged({ index: 2 }));
+    });
   });
 });
