@@ -4,10 +4,12 @@ import { throwError } from 'rxjs';
 import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AssemblyComponent,
+  LaborValues,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { AssemblyItemSourceType, AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -171,4 +173,18 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
   }
+
+  getlaborHoursFromLaborValue(
+    defaultLaborHours: number,
+    laborValues: LaborValues,
+    laborUnits: LaborUnits
+  ) {
+    let laborHours = defaultLaborHours;
+
+    if (laborUnits && laborValues && Object.values(laborValues).length) {
+      return laborValues[LaborHelper.getLaborUnit(laborUnits)];
+    }
+    return laborHours;
+  }
+
 }
