@@ -6,6 +6,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
+import { LaborHelper } from '../../utils/labor-heleper';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -146,8 +147,8 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getNewColumns(labor: string): Observable<Array<MEPColumnOptions>> {
-    let laborColumn = this.getLaborColumn(labor);
+  getNewColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
+    let laborColumn = `itemProps.${LaborHelper.getLaborUnit(labor)}`.toString();
     let providerColumns = [];
 
     if (laborColumn) {
@@ -191,16 +192,5 @@ export class ColumnFactory {
     return forkJoin(translatedColumns);
   }
 
-  private getLaborColumn(labor: string): string {
-    switch (labor) {
-      case LaborUnits.Labor3:
-        return LaborCustomDataField.labor3Hours;
-      case LaborUnits.Labor2:
-        return LaborCustomDataField.labor2Hours;
-      case LaborUnits.TrimbleLabor:
-        return LaborCustomDataField.laborHours;
-      default:
-        return undefined;
-    }
-  }
+
 }

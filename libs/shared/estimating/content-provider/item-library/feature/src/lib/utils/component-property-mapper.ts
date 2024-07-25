@@ -6,7 +6,7 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 export class ComponentPropertyMapper {
   constructor() {}
 
-  mapLibraryItemToComponent(itemLibraryItem: ContentListItem): Component | null {
+  mapLibraryItemToComponent(itemLibraryItem: ContentListItem, laborHours:any): Component | null {
     if(!itemLibraryItem) return null;
 
     const component = {
@@ -15,7 +15,9 @@ export class ComponentPropertyMapper {
       itemId: itemLibraryItem.id,
       itemType: itemLibraryItem.itemProps.itemType,
       labor: {
-        laborHours: itemLibraryItem.itemProps.laborHours,
+
+        /// aici mai trebuie modificat 
+        laborHours: laborHours,
         laborQuantity: itemLibraryItem.itemProps.laborQuantity,
       },
       manufacturerName: itemLibraryItem.itemProps.manufacturer,

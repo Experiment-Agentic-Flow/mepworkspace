@@ -4,12 +4,11 @@ import { throwError } from 'rxjs';
 import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
   AssemblyComponent,
-  LaborValues,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyItemSourceType, AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
@@ -18,6 +17,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../utils/flags';
+import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
@@ -32,6 +32,8 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private stateService: StateService,
     private toastService: MepToastService,
     private licenseApi: LicenseApi,
+    private componentPropertyMapper: ComponentPropertyMapper,
+
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
@@ -159,7 +161,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
       laborHours = component.labor.value;
     }
 
-    return this.featureFlagMultipleLaborColumns ? this.getlaborHoursFromLaborValue(laborHours, laborValues, this.laborUnits) :
+    // The setting of labor is different for custom items because we have support for labor2 and labor 
+    const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
+    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? this.componentPropertyMapper.getlaborHoursFromLaborValue(laborHours, laborValues, this.laborUnits) :
       discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
@@ -167,33 +171,4 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     const measureType = component.measureType ?? component.calculationType;
     return measureType ? measureType.toLowerCase() : 'count';
   }
-
-  private getlaborHoursFromLaborValue(
-    defaultLaborHours: number,
-    laborValues: LaborValues,
-    laborUnits: LaborUnits
-  ) {
-    let laborHours = defaultLaborHours;
-
-    if (laborUnits && laborValues && Object.values(laborValues).length) {
-
-      //TODOMMAR: this will be adjuted based on what is in the content list manager database 
-      if (laborUnits === LaborUnits.Labor2) {
-        laborHours = laborValues["labor2Hours"] ?? 0;
-
-      } else if (laborUnits === LaborUnits.Labor3) {
-
-        laborHours = laborValues["labor3Hours"] ?? 0;
-
-      } else if (laborUnits === LaborUnits.TrimbleLabor) {
-        laborHours = laborValues["laborHours"] ?? 0;
-
-      } else {
-        laborHours = laborValues[laborUnits] ?? 0;
-      }
-    }
-
-    return laborHours;
-  };
-
 }
