@@ -52,7 +52,9 @@
         </div>
         <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
 
-        <mep-typical-items></mep-typical-items>
+         <div *ngIf="typicalItems$ | async"> 
+          <mep-typical-items></mep-typical-items>
+       </div> 
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
