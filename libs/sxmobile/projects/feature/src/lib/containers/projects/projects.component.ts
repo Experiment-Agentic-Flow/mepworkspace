@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
-import { Router } from "@angular/router";
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-projects',
@@ -27,11 +27,7 @@ export class ProjectsComponent {
     },
   ];
 
-  constructor(private router: Router) {
-  }
-
-  ngOnInit() {
-  }
+  constructor(private router: Router) {}
 
   onProjectClick(project: ProcurementProject) {
     this.router.navigate([`/projects/${project.id}`]);
