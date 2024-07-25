@@ -274,6 +274,6 @@ describe('ElectricalToolbeltComponent', () => {
       itemName: 'Direct Take Off',
       itemIcon: '',
     };
-    expect(component.isItemDisabled(item)).toBe(false);
+    expect(component.isItemDisabled(item)).toBe(true);
   });
 });
