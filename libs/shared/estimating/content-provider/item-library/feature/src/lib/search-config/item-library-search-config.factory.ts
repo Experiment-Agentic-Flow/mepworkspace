@@ -12,6 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../utils/flags';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
@@ -39,9 +40,9 @@ export class ItemLibrarySearchConfigFactory {
       this.estimateApi.selectedEstimate$.pipe(switchMap(selectedEstimate => {
         if (this.featureFlagMultipleLaborColumns) {
           //TODO HON-27772 - After the FF is removed move this method will be called and renamed  
-          return this.columnFactory.getNewColumns(selectedEstimate.laborUnits)
+          return this.columnFactory.getColumns(selectedEstimate.laborUnits)
         } else {
-          return this.columnFactory.getColumns();
+          return this.columnFactory.getColumns(LaborUnits.TrimbleLabor);
         }
       }), take(1)),
     ]).pipe(

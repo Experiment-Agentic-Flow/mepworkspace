@@ -139,7 +139,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
-      expect(columnFactory.getColumns).toHaveBeenCalled();
+      expect(columnFactory.getColumns).toHaveBeenCalledWith(LaborUnits.TrimbleLabor);
     });
 
     it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is true', () => {
@@ -147,14 +147,14 @@ describe('ItemLibrarySearchConfigFactory', () => {
       licenseApi.getFeatureFlagStatus = () => of(true);
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
       const columnFactory = TestBed.inject(ColumnFactory);
-      jest.spyOn(columnFactory, 'getNewColumns').mockReturnValue(
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
         of([{ dataField: 'column-a', caption: '' }])
       );
 
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));    
 
      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
-     expect(columnFactory.getNewColumns).toHaveBeenCalled();
+     expect(columnFactory.getColumns).toHaveBeenCalled();
     });
 
     [
