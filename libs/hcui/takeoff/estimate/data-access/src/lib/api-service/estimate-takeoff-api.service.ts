@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 /**
  * `EstimateTakeoffApiService`
@@ -20,8 +21,11 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
   }>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
 
+  readonly typicalItems$: Observable<{ items: EstimateLineItem[] }>;
+
   constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;
     this.toggleTakeoff$ = this.estimateTakeoffFacade.toggleTakeoff$;
+    this.typicalItems$ = this.estimateTakeoffFacade.typicalItems$;
   }
 }

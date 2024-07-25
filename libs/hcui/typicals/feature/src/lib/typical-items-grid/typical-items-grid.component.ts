@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
@@ -15,6 +15,7 @@ import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { take } from 'rxjs';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -24,20 +25,25 @@ import { take } from 'rxjs';
   styleUrl: './typical-items-grid.component.scss',
   providers: [TypicalItemsGridConfig, TypicalItemsGridColumnDefinition],
 })
-export class TypicalItemsGridComponent implements OnInit {
+export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
-  items: any[];
+  typicalItems: EstimateLineItem[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
 
   estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
+  mockedItems: any[];
+  alive = true;
+
+  dataSource: DataSource;
 
   constructor(
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
-    private hcuiEstimatesApi: HcuiEstimatesApi
+    private hcuiEstimatesApi: HcuiEstimatesApi,
+    private estimateTakeoffApi: EstimateTakeoffApi
   ) {
-    this.items = <any[]>[
+    this.mockedItems = <any[]>[
       {
         id: '763d34ca-ef20-42fb-d8ad-aac3d8639cf7',
         catalogNumber: 'Catal4589',
@@ -54,7 +60,7 @@ export class TypicalItemsGridComponent implements OnInit {
         material: null,
         measureType: 'count',
         netPrice: 25,
-        catalog: "Custom",
+        catalog: 'Custom',
         priceLaborUnit: 0,
         priceOrigin: null,
         priceQuantity: 1,
@@ -105,7 +111,7 @@ export class TypicalItemsGridComponent implements OnInit {
         manufacturer: 'test1',
         material: null,
         measureType: 'length',
-        catalog:"ItemLibrary",
+        catalog: 'ItemLibrary',
         netPrice: 30,
         priceLaborUnit: 0,
         priceOrigin: null,
@@ -144,6 +150,10 @@ export class TypicalItemsGridComponent implements OnInit {
       },
     ];
 
+    // this.estimateTakeoffApi.typicalItems$.subscribe((items) => {
+    //   debugger;
+    //   this.typicalItems = items.items;
+
     this.gridOptions = typicalItemsGridConfig.getGridOptions();
 
     this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
@@ -162,20 +172,22 @@ export class TypicalItemsGridComponent implements OnInit {
       valueExpr: 'key',
       displayExpr: 'translation',
     };
+    // });
   }
 
   ngOnInit() {
-    this.gridOptions.dataSource = new DataSource({
+    this.dataSource = new DataSource({
       store: new ArrayStore({
         key: 'id',
-        data: this.items,
+        data: this.mockedItems,
       }),
     });
 
+    this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.editing.mode = 'cell';
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
-    })
+    });
   }
 
   lengthAndCountCellLookupData = (cell) => {
@@ -226,15 +238,13 @@ export class TypicalItemsGridComponent implements OnInit {
     }
 
     return quantityToDisplay;
-  };
+  }
 
   loadWbsLookUpData = (cell) => {
     const treeName = this.getWbsTreeNameFromDatafield(cell.column.dataField);
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
-    const wbsColumn = this.typicalItemsColumnDefinition.wbsColumns.find(
-      (col) => col.name === cell.column.name
-    );
+    const wbsColumn = this.typicalItemsColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
 
     if (cell.column.name === wbsColumn?.name) {
       return {
@@ -252,4 +262,9 @@ export class TypicalItemsGridComponent implements OnInit {
       return fieldName;
     }
   }
+
+  ngOnDestroy() {
+    this.alive = false;
+  }
 }
+
