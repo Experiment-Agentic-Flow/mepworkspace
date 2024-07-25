@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'procurementProjects'">
+<div *transloco="let t; read: 'procurementProjects'" (click)="navigateToPurchaseLists(project.id)">
   <mep-card
     id="projectItemCard"
     [showBorders]="false"
@@ -24,7 +24,7 @@
               </div>
             </div>
           </div>
-          <div class="flex-column justify-content-center d-flex card-link align-content-end">
+          <div class="flex-column justify-content-center d-flex card-link align-content-end" >
            <i class="icon icon-chevron-right"></i>
           </div>
         </div>

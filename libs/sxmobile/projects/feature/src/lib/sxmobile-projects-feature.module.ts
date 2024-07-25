@@ -18,12 +18,19 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { ProjectsComponent } from './containers/projects/projects.component';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { ProjectItemComponent } from './components/project-item/project-item.component';
+import { PurchaseListsComponent } from './components/purchase-lists/purchase-lists.component';
+import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 
 export const projectRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
+  },
+  {
+    path: ':projectId',
+    pathMatch: 'full',
+    component: PurchaseListsComponent,
   },
 ];
 @NgModule({
@@ -46,8 +53,8 @@ export const projectRoutes: Route[] = [
     TranslocoDirective,
     SharedUserInterfaceMepCardModule,
   ],
-  declarations: [ProjectsComponent, ProjectItemComponent],
-  exports: [ProjectsComponent],
+  declarations: [ProjectsComponent, ProjectItemComponent, PurchaseListsComponent, ProjectDetailsComponent],
+  exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

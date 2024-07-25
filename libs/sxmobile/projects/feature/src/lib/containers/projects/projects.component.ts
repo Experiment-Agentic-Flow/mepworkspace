@@ -1,5 +1,4 @@
 import { Component } from '@angular/core';
-import { ProjectModel } from '@hcworkspace/shared/platform/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
