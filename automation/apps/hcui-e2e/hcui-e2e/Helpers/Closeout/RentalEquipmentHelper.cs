@@ -35,6 +35,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _rentalEquipmentPage.EnterTax(addEstimateLineItemData.Tax, addIndexRow);
       _rentalEquipmentPage.EnterOverhead(addEstimateLineItemData.Overhead, addIndexRow);
       _rentalEquipmentPage.EnterMarkup(addEstimateLineItemData.Markup, addIndexRow);
+      _waitHelper.PowerNap("xlarge");
     }
 
     public void EditARentalEquipment(CloseoutLineItemData editEstimateLineItemData)

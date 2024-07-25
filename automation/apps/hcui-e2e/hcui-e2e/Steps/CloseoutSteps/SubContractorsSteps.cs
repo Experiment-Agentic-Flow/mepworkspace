@@ -40,19 +40,17 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _commonHelper = commonHelper;
     }
 
-    [Given(@"the estimator adds a new Sub-Contractor in template estimate")]
-    public void GivenTheEstimatorAddsANewSub_ContractorInTemplateEstimate()
+    [Given(@"the estimator navigates to closeout indirect labor and adds Sub-Contractor")]
+    public void GivenTheEstimatorNavigatesToCloseoutIndirectLaborAndAddsSub_Contractor()
     {
-      _commonHelper.CommonStepsToCreateProject();
-      _estimateHelper.CreateTemplateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickSubContractorsLink();
       _subContractorsHelper.AddSubContractorsGroup(closeoutDataList[0]);
       _subContractorsHelper.AddQuote(closeoutDataList[0]);
       _subContractorsHelper.EnterAndUseQuoteValues(closeoutDataList[0]);
-      _waitHelper.PowerNap("large");
-      _estimateHelper.NavigateToEstimates();
+      _waitHelper.PowerNap("xlarge");
     }
+
 
     [Then(@"Closeout Sub-Contractor details in newly created estimate equal to the original estimate")]
     public void ThenCloseoutSub_ContractorDetailsInNewlyCreatedEstimateEqualToTheOriginalEstimate()

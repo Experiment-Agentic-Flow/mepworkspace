@@ -41,19 +41,16 @@ namespace hcui_e2e.Steps.CloseoutSteps
       _commonHelper = commonHelper;
     }
 
-    [Given(@"the estimator adds a new Rental Equipment in template estimate")]
-    public void GivenTheEstimatorAddsANewRentalEquipmentInTemplateEstimate()
+    [Given(@"the estimator navigates to closeout indirect labor and adds Rental Equipment")]
+    public void GivenTheEstimatorNavigatesToCloseoutIndirectLaborAndAddsRentalEquipment()
     {
-      _commonHelper.CommonStepsToCreateProject();
-      _estimateHelper.CreateTemplateEstimate();
       _navigationMenuPage.ClickCloseoutLink();
       _navigationMenuPage.ClickRentalEquipmentLink();
       _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
       _rentalEquipmentPage.ClickAddRentalEquipmentButton();
       _rentalEquipmentHelper.AddANewRentalEquipment(closeoutDataList[0]);
-      _waitHelper.PowerNap("large");
-      _estimateHelper.NavigateToEstimates();
     }
+
 
     [Then(@"Closeout Rental Equipment details in newly created estimate equal to the original estimate")]
     public void ThenCloseoutRentalEquipmentDetailsInNewlyCreatedEstimateEqualToTheOriginalEstimate()

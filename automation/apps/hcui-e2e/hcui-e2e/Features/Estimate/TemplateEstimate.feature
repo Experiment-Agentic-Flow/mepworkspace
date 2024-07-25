@@ -78,30 +78,33 @@ Scenario: Create estimate based on template estimate with indirect labor details
 		| USElec         |
 
     
-Scenario: Create and copy estimate Rental Equipment closeout details based on existing estimate
+Scenario: Create estimate based on template estimate with Rental Equipment details
 	Given the estimator for <regionIndustry> has logged in
-  And the estimator adds a new Rental Equipment in template estimate
-  When the estimator creates an estimate based on existing estimate
+  And the estimator created a project and template estimate
+  And the estimator navigates to closeout indirect labor and adds Rental Equipment
+  When the estimator creates an estimate based on template estimate
 	Then Closeout Rental Equipment details in newly created estimate equal to the original estimate
 
 	Examples:
 		| regionIndustry |
 		| USElec         |
 
-Scenario: Create and copy estimate General Expenses closeout details based on existing estimate
+Scenario: Create estimate based on template estimate with General Expenses details
 	Given the estimator for <regionIndustry> has logged in
-  And the estimator adds a new General Expenses in template estimate
-  When the estimator creates an estimate based on existing estimate
+  And the estimator created a project and template estimate
+  And the estimator navigates to closeout indirect labor and adds General Expenses
+  When the estimator creates an estimate based on template estimate
 	Then Closeout General Expenses details in newly created estimate equal to the original estimate
 
 	Examples:
 		| regionIndustry |
 		| USElec         |
 
-Scenario: Create and copy estimate Sub-Contractor closeout details based on existing estimate
+Scenario: Create estimate based on template estimate with Sub-Contractor details
 	Given the estimator for <regionIndustry> has logged in
-  And the estimator adds a new Sub-Contractor in template estimate
-  When the estimator creates an estimate based on existing estimate
+  And the estimator created a project and template estimate
+  And the estimator navigates to closeout indirect labor and adds Sub-Contractor
+  When the estimator creates an estimate based on template estimate
 	Then Closeout Sub-Contractor details in newly created estimate equal to the original estimate
 
 	Examples:

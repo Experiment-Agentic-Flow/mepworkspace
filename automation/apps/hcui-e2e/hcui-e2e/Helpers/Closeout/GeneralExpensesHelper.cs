@@ -19,13 +19,14 @@ namespace hcui_e2e.Helpers.AuditTrail
     }
     public void AddANewGeneralExpenses(CloseoutLineItemData addEstimateLineItemData)
     {
-      _waitHelper.PowerNap("small");
+      _waitHelper.PowerNap("large");
       _generalExpensesPage.EnterDescription(addEstimateLineItemData.GeneralExpense);
       _generalExpensesPage.EnterQuantity(addEstimateLineItemData.Quantity, addIndexRow);
       _generalExpensesPage.EnterCost(addEstimateLineItemData.Cost, addIndexRow);
       _generalExpensesPage.EnterTax(addEstimateLineItemData.Tax, addIndexRow);
       _generalExpensesPage.EnterOverhead(addEstimateLineItemData.Overhead, addIndexRow);
       _generalExpensesPage.EnterMarkup(addEstimateLineItemData.Markup, addIndexRow);
+      _waitHelper.PowerNap("xlarge");
     }
     public void EditAGeneralExpenses(CloseoutLineItemData editEstimateLineItemData)
     {
