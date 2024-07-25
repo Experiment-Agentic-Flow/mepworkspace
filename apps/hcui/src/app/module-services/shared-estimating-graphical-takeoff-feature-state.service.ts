@@ -31,7 +31,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
@@ -51,7 +50,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   enableTrimbleConnectProjects$ = of(true);
 
-  isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
@@ -79,9 +77,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureDrawingVersioningSagaEnabled$ = this.licenseFacade.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_DrawingVersioningSaga)
-  );
 
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
@@ -89,14 +84,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   getDrawingOverlays = (estimateId: string) => {
     this.drawingsFacade.getDrawingOverlays(estimateId);
   };
-  replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
-  saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
-    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
-  selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
+ 
   setActiveStyle = (styleId: string) => this.stylesFacade.setActiveStyle(styleId);
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
-  createDrawingVersion = (originalDrawingId, revisedDrawingId, revisedDrawingMatrix) =>
-    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
@@ -133,9 +123,5 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
-  }
-
-  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
-    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
   }
 }
