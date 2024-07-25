@@ -11,78 +11,6 @@ import { LaborHelper } from '../../utils/labor-heleper';
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
-  static newColumns = [
-    createColumnOptions({
-      dataField: 'itemProps.catalogNumber',
-      caption: 'catalogNumber',
-      allowSearch: true,
-    }),
-    createColumnOptions({
-      dataField: 'description',
-      caption: 'description',
-      allowSearch: true,
-    }),
-    createColumnOptions({
-      dataField: 'itemProps.size',
-      caption: 'size',
-      allowSearch: true,
-    }),
-    createColumnOptions({
-      dataField: 'itemProps.material',
-      caption: 'material',
-      allowFiltering: true,
-      allowSearch: true,
-    }),
-    createColumnOptions({
-      dataField: 'itemProps.itemType',
-      caption: 'itemType',
-      allowFiltering: true,
-      allowSearch: true,
-    }),
-    createColumnOptions({
-      dataField: 'itemProps.manufacturer',
-      caption: 'manufacturer',
-      allowFiltering: true,
-      allowSearch: true,
-    }),
-    createColumnOptions({
-      dataField: 'itemProps.unitPrice',
-      caption: 'price',
-      cellTemplate: 'precisionTwoCell',
-      alignment: 'right',
-    }),
-    createColumnOptions({
-      dataField: LaborCustomDataField.laborHours,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
-      dataField: LaborCustomDataField.labor2Hours,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
-      dataField: LaborCustomDataField.labor3Hours,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
-      dataField: 'itemProps.priceQuantity',
-      caption: 'priceQuantity',
-    }),
-    createColumnOptions({
-      dataField: 'itemProps.laborQuantity',
-      caption: 'laborQuantity'
-    }),
-  ];
-
-  //TODO HON-27772 - After the FF is removed move this list will be deleted   
   static columns = [
     createColumnOptions({
       dataField: 'itemProps.catalogNumber',
@@ -128,7 +56,22 @@ export class ColumnFactory {
       dataField: LaborCustomDataField.laborHours,
       caption: 'labor',
       alignment: 'right',
-      cellTemplate: 'precisionThreeCell'
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: LaborCustomDataField.labor2Hours,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: LaborCustomDataField.labor3Hours,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
     }),
     createColumnOptions({
       dataField: 'itemProps.priceQuantity',
@@ -147,20 +90,20 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getNewColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborColumn = `itemProps.${LaborHelper.getLaborUnit(labor)}`.toString();
+  getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
+    let laborDataField = `itemProps.${LaborHelper.getLaborUnit(labor)}`;
     let providerColumns = [];
 
-    if (laborColumn) {
-      providerColumns = ColumnFactory.newColumns.map(column => {
+    if (laborDataField) {
+      providerColumns = ColumnFactory.columns.map(column => {
 
-        if (column.dataField === laborColumn) {
+        if (column.dataField === laborDataField) {
           return { ...column, visible: true };
         }
         return column;
       });
     } else {
-      providerColumns = ColumnFactory.newColumns.map(column => {
+      providerColumns = ColumnFactory.columns.map(column => {
         if (column.dataField === LaborCustomDataField.laborHours) {
           return { ...column, visible: true, dataField: '' };
         }
@@ -177,20 +120,5 @@ export class ColumnFactory {
 
     return forkJoin(translatedColumns);
   }
-
-  //TODO HON-27772 - After the FF is removed move this method will be deleted   
-  getColumns(): Observable<Array<MEPColumnOptions>> {
-    const providerColumns = ColumnFactory.columns;
-
-    const translatedColumns = providerColumns.map((column) => {
-      return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
-        map((translatedCaption) => ({ ...column, caption: translatedCaption } as MEPColumnOptions)),
-        take(1)
-      );
-    });
-
-    return forkJoin(translatedColumns);
-  }
-
 
 }
