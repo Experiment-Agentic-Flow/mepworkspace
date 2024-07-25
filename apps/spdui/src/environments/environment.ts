@@ -11,7 +11,6 @@ export const environment: IEnvironment = {
   productId: 'e7149d23-0631-42db-9942-fe9cdc25b051',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [null],
-  licenseURIv4: '',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',

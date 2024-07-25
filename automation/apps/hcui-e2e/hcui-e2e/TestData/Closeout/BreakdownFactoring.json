@@ -46,5 +46,9 @@
     "TotalLaborHoursFactoringFooter": "1,999.800",
     "TotalLaborHours": "1,999.800",
     "ProjectTotal": "$444.00"
+  },
+  //Global Factor Details
+  {
+    "GlobalFactor": "2.000"
   }
 ]

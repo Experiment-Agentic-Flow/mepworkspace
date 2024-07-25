@@ -111,7 +111,7 @@ describe('ImportScheduleComponent', () => {
     });
     component.scheduleName = 'Test Schedule';
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>"' + component.scheduleName + '"</b> was imported successfully');
+    expect(component.warningMessage).toEqual('<b>"Test Schedule"</b> was imported successfully');
   });
 
   it('should show the alert Error message when OnImportClick returns ExcelNotFound', () => {
