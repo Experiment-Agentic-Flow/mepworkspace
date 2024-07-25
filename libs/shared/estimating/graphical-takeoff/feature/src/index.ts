@@ -8,6 +8,7 @@ export * from './lib/shared-estimating-graphical-takeoff-feature.module';
 export * from './lib/api-services/shared-estimating-graphical-takeoff-feature.api-service';
 export * from './lib/components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
 export * from './lib/components/canvas/canvas.component';
+export * from './lib/components/canvas-toolbar/canvas-toolbar.component';
 export * from './lib/components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
 export * from './lib/services/canvas-callback.handler';
 export * from './lib/components/canvas/layout/canvas-layout.component';

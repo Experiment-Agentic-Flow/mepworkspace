@@ -17,15 +17,24 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { CanvasNavigationToolbarComponent } from '../../components/canvas-navigation-toolbar/canvas-navigation-toolbar.component';
-import { CanvasToolbarComponent } from '../../components/canvas-toolbar/canvas-toolbar.component';
-import { CanvasComponent } from '../../components/canvas/canvas.component';
-import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { ToolsProvider } from '../../services/tools.provider';
 import { CompareDrawingsComponent } from './compare-drawings.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent, CanvasToolbarComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { LicenseApiService } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+
+
+function spyOnAllFunctions(obj: any) {
+  for (const key in obj) {
+    if (typeof obj[key] === 'function') {
+      jest.spyOn(obj, key);
+    }
+  }
+}
+
 
 describe('CompareDrawingsComponent', () => {
   let component: CompareDrawingsComponent;
@@ -33,12 +42,13 @@ describe('CompareDrawingsComponent', () => {
   let canvasManager: CanvasManager;
   let annotationsFacade: AnnotationsFacade;
   let annotationsConfig: AnnotationsConfig;
-  let toolsProvider: ToolsProvider;
-  let stateServiceMock: StateService;
+  let toolsProvider: ToolsProvider;  
   let resetMatrixSpy;
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
+  let licenseApi: LicenseApi
+  let estimatesApi: EstimatesApiService;
 
   beforeEach(async () => {
     canvasManager = MockService(CanvasManager);
@@ -66,28 +76,19 @@ describe('CompareDrawingsComponent', () => {
         };
       },
     };
-    stateServiceMock = <any>{
-      createDrawingVersion() {},
-      selectDrawing() {},
-      selectedEstimateId$: of('selectedEstimate'),
-      featureDrawingVersioningSagaEnabled$: of(false),
-      saveDrawingOverlay() {},
-      replaceDrawingOverlay() {},
-      orchestrateCopyAnnotations() {},
-    };
+ 
+    estimatesApi = MockService(EstimatesApiService);
 
-    resetMatrixSpy = spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
+    resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
 
     dialogService = MockService(MepDialogService);
 
-    drawingsApi = <any>{
-      drawingsRealigned$: of(false),
-      realignDrawingOverlay() {},
-      updateDrawingMatrix() {},
-    }
+    drawingsApi = MockService(DrawingsApiService);
+
+    licenseApi = MockService(LicenseApiService);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -114,10 +115,11 @@ describe('CompareDrawingsComponent', () => {
         { provide: AnnotationsConfig, useFactory: () => annotationsConfig },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ToolsProvider, useValue: toolsProvider },
-        { provide: StateService, useFactory: () => stateServiceMock },
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
+        { provide: LicenseApi, useFactory: () => licenseApi },
+        { provide: EstimatesApiService, useFactory: () => estimatesApi },
       ],
     }).compileComponents();
   });
@@ -196,7 +198,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should call getBaseMatrix', () => {
-      const matrixSpy = spyOn(component, 'getBaseMatrix');
+      const matrixSpy = jest.spyOn(component, 'getBaseMatrix');
       component.ngOnInit();
       expect(matrixSpy).toHaveBeenCalledWith(undefined);
       expect(matrixSpy).toHaveBeenCalledTimes(1);
@@ -206,7 +208,7 @@ describe('CompareDrawingsComponent', () => {
       it('should call loadDrawingsForCompare when the matrix in state changes', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
         component.drawingCompareMode = DrawingCompareMode.manual;
 
@@ -245,7 +247,7 @@ describe('CompareDrawingsComponent', () => {
       it('should invert the positive and negative skews of teh returned matrix and the drawing compare mode is manual', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
         component.drawingCompareMode = DrawingCompareMode.manual;
 
@@ -284,7 +286,7 @@ describe('CompareDrawingsComponent', () => {
       it('should not invert the positive and negative skews of thh returned matrix if the drawing compare mode is automatic', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
         component.drawingCompareMode = DrawingCompareMode.auto;
 
@@ -314,7 +316,7 @@ describe('CompareDrawingsComponent', () => {
       it('should set the current matrix to default (no transformation) if the matrix in state is a blank object', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
         component.drawingCompareMode = DrawingCompareMode.manual;
 
         const returnedMatrix = {};
@@ -343,7 +345,7 @@ describe('CompareDrawingsComponent', () => {
       it('should display a snackbar for automatic alignment success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
         const returnedMatrix = {};
 
@@ -364,7 +366,7 @@ describe('CompareDrawingsComponent', () => {
       it('should display a snackbar for manual alignment success', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
         const returnedMatrix = {};
 
@@ -396,7 +398,7 @@ describe('CompareDrawingsComponent', () => {
           realignMode: true,
         };
 
-        spyOn(canvasManager, 'loadDrawingsForCompare').and.returnValue(Promise.resolve());
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve());
         annotationsFacade.drawingCompareMatrix$ = of(<any>{}, returnedMatrix);
         component.drawingCompareConfig = drawingCompareConfig;
         component.drawingCompareMode = DrawingCompareMode.manual;
@@ -410,7 +412,7 @@ describe('CompareDrawingsComponent', () => {
       it('should NOT display a snackbar if not valid drawing compare mode', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        spyOn(canvasManager, 'loadDrawingsForCompare');
+        jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
         const returnedMatrix = {};
 
@@ -434,7 +436,7 @@ describe('CompareDrawingsComponent', () => {
     it('should NOT display a snackbar if isDrawingAlignError is true', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(canvasManager, 'loadDrawingsForCompare');
+      jest.spyOn(canvasManager, 'loadDrawingsForCompare');
 
       const returnedMatrix = {};
 
@@ -457,8 +459,8 @@ describe('CompareDrawingsComponent', () => {
 
     it('should call automaticallyAlignDrawing on annotationsFacade', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const alignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
-      const manualAlignSpy = spyOn(component, 'onActivateManualAlignMode');
+      const alignSpy = jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      const manualAlignSpy = jest.spyOn(component, 'onActivateManualAlignMode');
       const annotationsConfig = TestBed.inject(AnnotationsConfig);
       annotationsConfig.drawingCompareSettings = {
         drawingCompareAutoURI: 'testAuto',
@@ -485,8 +487,8 @@ describe('CompareDrawingsComponent', () => {
 
     it('should set realign matrix and activate manual align mode if realignMode is true', fakeAsync(() => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const autoAlignSpy = spyOn(annotationsFacade, 'automaticallyAlignDrawings');
-      const manualAlignSpy = spyOn(component, 'onActivateManualAlignMode');
+      const autoAlignSpy = jest.spyOn(annotationsFacade, 'automaticallyAlignDrawings');
+      const manualAlignSpy = jest.spyOn(component, 'onActivateManualAlignMode');
       const drawingCompareConfig = <any>{
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
@@ -502,7 +504,7 @@ describe('CompareDrawingsComponent', () => {
         ty: 0,
       };
 
-      spyOn(canvasManager, 'loadDrawingsForCompare').and.returnValue(Promise.resolve());
+      jest.spyOn(canvasManager, 'loadDrawingsForCompare').mockReturnValue(Promise.resolve());
       component.drawingCompareConfig = drawingCompareConfig;
       component.ngOnInit();
 
@@ -519,7 +521,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('deactivateDrawingCompareMode()', () => {
     it('should emit deactivate drawing compare event with success message if drawing compare is complete', () => {
-      spyOn(component.deactivateDrawingCompare, 'emit');
+      jest.spyOn(component.deactivateDrawingCompare, 'emit');
 
       component.deactivateDrawingCompareMode(true);
 
@@ -530,7 +532,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should emit deactivate drawing compare event with failure message if drawing compare fails', () => {
-      spyOn(component.deactivateDrawingCompare, 'emit');
+      jest.spyOn(component.deactivateDrawingCompare, 'emit');
 
       component.deactivateDrawingCompareMode(false);
 
@@ -580,7 +582,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('onManualAlignNextClick()', () => {
     it('should call onActivateStep2ManualAlignMode() if on step 1 of manual align mode', () => {
-      const onActivateStep2ManualAlignModeSpy = spyOn(component, 'onActivateStep2ManualAlignMode');
+      const onActivateStep2ManualAlignModeSpy = jest.spyOn(component, 'onActivateStep2ManualAlignMode');
 
       component.manualAlignStep = ManualAlignStep.step1;
       component.onManualAlignNextClick();
@@ -589,7 +591,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should call onManualAlignmentComplete() if on step 2 of manual align mode', () => {
-      const onManualAlignmentCompleteSpy = spyOn(component, 'onManualAlignmentComplete');
+      const onManualAlignmentCompleteSpy = jest.spyOn(component, 'onManualAlignmentComplete');
 
       component.manualAlignStep = ManualAlignStep.step2;
       component.onManualAlignNextClick();
@@ -600,7 +602,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('onActivateStep2ManualAlignMode()', () => {
     it('should set manualAlignmentStep to step2 and activate step 2 of manual align mode', () => {
-      spyOn(canvasManager, 'activateStep2ManualAlignmentMode');
+      jest.spyOn(canvasManager, 'activateStep2ManualAlignmentMode');
 
       component.onActivateStep2ManualAlignMode();
 
@@ -613,7 +615,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('onCancelDrawingCompareMode()', () => {
     it('should deactivate drawing compare by calling deactivateDrawingCompareMode()', () => {
-      const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
 
       component.onCancelDrawingCompareMode();
 
@@ -623,7 +625,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('onManualAlignCancel()', () => {
     it('should call canvasManager cancel run', () => {
-      spyOn(canvasManager, 'cancelRun');
+      jest.spyOn(canvasManager, 'cancelRun');
 
       component.onManualAlignCancel();
 
@@ -634,10 +636,10 @@ describe('CompareDrawingsComponent', () => {
   describe('cancelManualAlignMode()', () => {
     it('should reset manual alignment values and call automaticallyAlignDrawings', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(component.toggleSpinner, 'emit');
-      spyOn(canvasManager, 'resetDrawingCompare');
-      spyOn(component, 'automaticallyAlignDrawings');
-      spyOn(component, 'onCancelDrawingCompareMode');
+      jest.spyOn(component.toggleSpinner, 'emit');
+      jest.spyOn(canvasManager, 'resetDrawingCompare');
+      jest.spyOn(component, 'automaticallyAlignDrawings');
+      jest.spyOn(component, 'onCancelDrawingCompareMode');
       const drawingConfig = {
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
@@ -669,10 +671,10 @@ describe('CompareDrawingsComponent', () => {
 
     it('should reset manual alignment values and call onCancelDrawingCompareMode if in realignMode', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      spyOn(component.toggleSpinner, 'emit');
-      spyOn(canvasManager, 'resetDrawingCompare');
-      spyOn(component, 'automaticallyAlignDrawings');
-      spyOn(component, 'onCancelDrawingCompareMode');
+      jest.spyOn(component.toggleSpinner, 'emit');
+      jest.spyOn(canvasManager, 'resetDrawingCompare');
+      jest.spyOn(component, 'automaticallyAlignDrawings');
+      jest.spyOn(component, 'onCancelDrawingCompareMode');
       const drawingConfig = {
         originalDrawing: { name: 'abc' },
         revisedDrawing: { name: 'def' },
@@ -705,7 +707,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('onToolSelected', () => {
     it('should call undo in canvas manager if undo command is provided', () => {
-      spyOn(canvasManager, 'undo');
+      jest.spyOn(canvasManager, 'undo');
       const command = <any>{ id: 'undo123', executeImmediately: true, command: COMMAND.undo };
       component.activeCommand = null;
 
@@ -745,7 +747,7 @@ describe('CompareDrawingsComponent', () => {
       component.manualAlignStep1Annotations = null;
       component.manualAlignStep2Annotations = null;
       component.isNextBtnDisabled = true;
-      spinnerSpy = spyOn(component.toggleSpinner, 'emit');
+      spinnerSpy = jest.spyOn(component.toggleSpinner, 'emit');
     });
 
     describe('when values are invalid', () => {
@@ -865,7 +867,7 @@ describe('CompareDrawingsComponent', () => {
     describe('when drawing compare has failed', () => {
       it('should call onCancelDrawingCompareMode', () => {
         mockNotifyEvent.name = CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack;
-        spyOn(component, 'onCancelDrawingCompareMode');
+        jest.spyOn(component, 'onCancelDrawingCompareMode');
 
         component.onNotifyUser(mockNotifyEvent);
 
@@ -876,7 +878,7 @@ describe('CompareDrawingsComponent', () => {
     describe('when manual align is cancelled', () => {
       it('should call cancelManualAlignMode', () => {
         mockNotifyEvent.name = CANVAS_CALLBACK_NAME.cancelRunCallBack;
-        spyOn(component, 'cancelManualAlignMode');
+        jest.spyOn(component, 'cancelManualAlignMode');
 
         component.onNotifyUser(mockNotifyEvent);
 
@@ -887,7 +889,7 @@ describe('CompareDrawingsComponent', () => {
     describe('when next it selected using the contact menu', () => {
       it('should call onManualAlignNextClick ', () => {
         mockNotifyEvent.name = CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack;
-        spyOn(component, 'onManualAlignNextClick');
+        jest.spyOn(component, 'onManualAlignNextClick');
 
         component.onNotifyUser(mockNotifyEvent);
 
@@ -904,8 +906,8 @@ describe('CompareDrawingsComponent', () => {
       ];
       component.manualAlignStep2Annotations = [...component.manualAlignStep1Annotations];
 
-      spyOn(component.toggleSpinner, 'emit');
-      spyOn(canvasManager, 'endRun');
+      jest.spyOn(component.toggleSpinner, 'emit');
+      jest.spyOn(canvasManager, 'endRun');
       component.isInManualAlignMode = true;
 
       component.onManualAlignmentComplete();
@@ -917,7 +919,7 @@ describe('CompareDrawingsComponent', () => {
 
     it('should call manuallyAlignDrawing with the 4 points that were set', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'manuallyAlignDrawings');
+      jest.spyOn(annotationsFacade, 'manuallyAlignDrawings');
 
       component.manualAlignStep1Annotations = [<any>{ left: 10, top: 5 }, <any>{ left: 500, top: 200 }];
 
@@ -940,15 +942,21 @@ describe('CompareDrawingsComponent', () => {
 
     it('should call canvasManager.endRun after manuallyAlignDrawing', () => {
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      spyOn(annotationsFacade, 'manuallyAlignDrawings');
-      spyOn(canvasManager, 'endRun');
+      const manualAlignSpy = jest.spyOn(annotationsFacade, 'manuallyAlignDrawings');
+      const endRunSpy = jest.spyOn(canvasManager, 'endRun');
 
       component.manualAlignStep1Annotations = [<any>{ left: 10, top: 5 }, <any>{ left: 500, top: 200 }];
       component.manualAlignStep2Annotations = [<any>{ left: 56, top: 25 }, <any>{ left: 700, top: 600 }];
 
       component.onManualAlignmentComplete();
 
-      expect(annotationsFacade.manuallyAlignDrawings).toHaveBeenCalledBefore(canvasManager.endRun);
+      const firstInvocationCallOrder =   manualAlignSpy.mock.invocationCallOrder; 
+      const secondInvocationCallOrder = endRunSpy.mock.invocationCallOrder;
+
+      const firstSmallest = firstInvocationCallOrder.reduce((acc, cur) => (acc < cur ? acc : cur));
+      const secondSmallest = secondInvocationCallOrder.reduce((acc, cur) => (acc < cur ? acc : cur));
+    
+      expect(firstSmallest).toBeLessThan(secondSmallest);
     });
   });
 
@@ -969,9 +977,9 @@ describe('CompareDrawingsComponent', () => {
 
     describe('saveOverlays', () => {
       it('should create an overlay that represents the matrix created in copy annotations', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isDrawingsLoaded$ = of(false);
-        stateService.drawingOverlays$ = of([]);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.isDrawingsLoaded$ = of(false);
+        drawingsApi.drawingOverlays$ = of([]);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
         component.estimateId = 'Est_56789';
@@ -991,7 +999,7 @@ describe('CompareDrawingsComponent', () => {
             pngPath: 'http://test_revised_pngPath',
           },
         };
-        const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
+        const saveDrawingOverlaySpy = jest.spyOn(drawingsApi, 'saveDrawingOverlay');
 
         component.onCopyAllAnnotations();
 
@@ -1021,18 +1029,18 @@ describe('CompareDrawingsComponent', () => {
         ].forEach((overlay) => {
           it('should show a confirmation message to the user explaing that any existing overlays associated with the drawing will be deleted on ok save overlays and swap drawings', () => {
             const annotationsFacade = TestBed.inject(AnnotationsFacade);
-            spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+            jest.spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
-            const stateService = TestBed.inject(StateService);
-            stateService.isDrawingsLoaded$ = of(false);
-            stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
-            spyOn(stateService, 'saveDrawingOverlay');
-            spyOn(stateService, 'createDrawingVersion');
+            const drawingsApi = TestBed.inject(DrawingsApi);
+            drawingsApi.isDrawingsLoaded$ = of(false);
+            drawingsApi.drawingOverlays$ = of(<any>[{ ...overlay }]);
+            jest.spyOn(drawingsApi, 'saveDrawingOverlay');
+            jest.spyOn(drawingsApi, 'createDrawingVersion');
 
             const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-            spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+            jest.spyOn(confirmationDialog, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
 
-            spyOn(component.toggleSpinner, 'emit');
+            jest.spyOn(component.toggleSpinner, 'emit');
 
             annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
             annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
@@ -1085,8 +1093,8 @@ describe('CompareDrawingsComponent', () => {
               secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
             });
 
-            expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(expectedOverlay, true);
-            expect(stateService.createDrawingVersion).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
+            expect(drawingsApi.saveDrawingOverlay).toHaveBeenCalledWith(expectedOverlay, true);
+            expect(drawingsApi.createDrawingVersion).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
               a: 7,
               b: 8,
               c: 9,
@@ -1105,18 +1113,18 @@ describe('CompareDrawingsComponent', () => {
         ].forEach((overlay) => {
           it('should show a confirmation message to the user explaing that any existing overlays associated with the drawing will be deleted on cancel not save overlay or copy annotations', () => {
             const annotationsFacade = TestBed.inject(AnnotationsFacade);
-            spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+            jest.spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
-            const stateService = TestBed.inject(StateService);
-            stateService.isDrawingsLoaded$ = of(false);
-            stateService.drawingOverlays$ = of(<any>[{ ...overlay }]);
-            spyOn(stateService, 'saveDrawingOverlay');
-            spyOn(stateService, 'createDrawingVersion');
+            const drawingsApi = TestBed.inject(DrawingsApi);
+            drawingsApi.isDrawingsLoaded$ = of(false);
+            drawingsApi.drawingOverlays$ = of(<any>[{ ...overlay }]);
+            jest.spyOn(drawingsApi, 'saveDrawingOverlay');
+            jest.spyOn(drawingsApi, 'createDrawingVersion');
 
             const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-            spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+            jest.spyOn(confirmationDialog, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
 
-            spyOn(component.toggleSpinner, 'emit');
+            jest.spyOn(component.toggleSpinner, 'emit');
 
             annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
             annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
@@ -1140,8 +1148,8 @@ describe('CompareDrawingsComponent', () => {
 
             component.onCopyAllAnnotations();
 
-            expect(stateService.saveDrawingOverlay).not.toHaveBeenCalled();
-            expect(stateService.createDrawingVersion).not.toHaveBeenCalled();
+            expect(drawingsApi.saveDrawingOverlay).not.toHaveBeenCalled();
+            expect(drawingsApi.createDrawingVersion).not.toHaveBeenCalled();
 
             expect(annotationsFacade.cloneAndUnlinkAnnotations).not.toHaveBeenCalled();
             expect(component.toggleSpinner.emit).not.toHaveBeenCalled();
@@ -1149,9 +1157,9 @@ describe('CompareDrawingsComponent', () => {
         });
 
         it('should create an overlay that represents the matrix created in copy annotations and use the png path if no image path exists', () => {
-          const stateService = TestBed.inject(StateService);
-          stateService.isDrawingsLoaded$ = of(false);
-          stateService.drawingOverlays$ = of([]);
+          const drawingsApi = TestBed.inject(DrawingsApi);
+          drawingsApi.isDrawingsLoaded$ = of(false);
+          drawingsApi.drawingOverlays$ = of([]);
           annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
           annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
           component.estimateId = 'Est_56789';
@@ -1171,7 +1179,7 @@ describe('CompareDrawingsComponent', () => {
                 pngPath: 'http://test_revised_pngPath',
               },
             });
-          const saveDrawingOverlaySpy = spyOn(stateService, 'saveDrawingOverlay');
+          const saveDrawingOverlaySpy = jest.spyOn(drawingsApi, 'saveDrawingOverlay');
 
           component.onCopyAllAnnotations();
 
@@ -1195,10 +1203,10 @@ describe('CompareDrawingsComponent', () => {
         });
       });
     });
-    it('should call stateService.createDrawingVersion() with original drawing id, revised drawing id, the current transform matrix', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDrawingsLoaded$ = of(false);
-      stateService.drawingOverlays$ = of([]);
+    it('should call drawingsApi.createDrawingVersion() with original drawing id, revised drawing id, the current transform matrix', () => {
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.isDrawingsLoaded$ = of(false);
+      drawingsApi.drawingOverlays$ = of([]);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
@@ -1206,7 +1214,7 @@ describe('CompareDrawingsComponent', () => {
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
       };
-      const swapDrawingsSpy = spyOn(stateService, 'createDrawingVersion');
+      const swapDrawingsSpy = jest.spyOn(drawingsApi, 'createDrawingVersion');
 
       component.onCopyAllAnnotations();
 
@@ -1214,9 +1222,9 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should call annotationsFacade.cloneAndUnlinkAnnotations() with original drawing id and revised drawing id', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDrawingsLoaded$ = of(false);
-      stateService.drawingOverlays$ = of([]);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.isDrawingsLoaded$ = of(false);
+      drawingsApi.drawingOverlays$ = of([]);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
@@ -1224,7 +1232,7 @@ describe('CompareDrawingsComponent', () => {
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
       };
-      const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+      const cloneUnlinkSpy = jest.spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
       component.onCopyAllAnnotations();
 
@@ -1232,9 +1240,9 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should show the loading spinner', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDrawingsLoaded$ = of(false);
-      stateService.drawingOverlays$ = of([]);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.isDrawingsLoaded$ = of(false);
+      drawingsApi.drawingOverlays$ = of([]);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
@@ -1242,7 +1250,7 @@ describe('CompareDrawingsComponent', () => {
         originalDrawing: { id: 'orig_1234', name: 'Original_Drawing' },
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
       };
-      const spinnerSpy = spyOn(component.toggleSpinner, 'emit');
+      const spinnerSpy = jest.spyOn(component.toggleSpinner, 'emit');
 
       component.onCopyAllAnnotations();
 
@@ -1265,9 +1273,9 @@ describe('CompareDrawingsComponent', () => {
       it(`should not swap drawings or clone annotations when originalDrawingId is ${originalDrawingId}, revisedDrawingId is ${revisedDrawingId}, and currentMatrix is ${JSON.stringify(
         currentMatrix
       )}`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isDrawingsLoaded$ = of(false);
-        stateService.drawingOverlays$ = of([]);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.isDrawingsLoaded$ = of(false);
+        drawingsApi.drawingOverlays$ = of([]);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
@@ -1276,8 +1284,8 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawing: { id: revisedDrawingId, name: 'Revised' },
         };
         component.currentMatrix = currentMatrix;
-        const swapDrawingsSpy = spyOn(stateService, 'createDrawingVersion');
-        const cloneUnlinkSpy = spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
+        const swapDrawingsSpy = jest.spyOn(drawingsApi, 'createDrawingVersion');
+        const cloneUnlinkSpy = jest.spyOn(annotationsFacade, 'cloneAndUnlinkAnnotations');
 
         component.onCopyAllAnnotations();
 
@@ -1287,9 +1295,9 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should return the user to graphical takeoff after cloning annotations and reloading drawings, and ensure the revised drawing is selected', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDrawingsLoaded$ = of(true);
-      stateService.drawingOverlays$ = of([]);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.isDrawingsLoaded$ = of(true);
+      drawingsApi.drawingOverlays$ = of([]);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(true);
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
@@ -1299,8 +1307,8 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawing: { id: 'rev_5678', name: 'Revised' },
       };
       component.currentMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-      const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
-      const selectSpy = spyOn(stateService, 'selectDrawing');
+      const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
+      const selectSpy = jest.spyOn(drawingsApi, 'selectDrawing');
 
       component.onCopyAllAnnotations();
 
@@ -1310,8 +1318,9 @@ describe('CompareDrawingsComponent', () => {
 
     it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id
     and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureDrawingVersioningSagaEnabled$ = of(true);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      jest.spyOn(licenseApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      
       const fixture = TestBed.createComponent(CompareDrawingsComponent);
       const component = fixture.componentInstance;
       component.estimateId = 'Est_56789';
@@ -1331,12 +1340,12 @@ describe('CompareDrawingsComponent', () => {
           pngPath: 'http://test_revised_pngPath',
         },
       };
-      spyOn(stateService, 'orchestrateCopyAnnotations');
+      jest.spyOn(drawingsApi, 'orchestrateCopyAnnotations');
       fixture.detectChanges();
 
       component.onCopyAllAnnotations();
 
-      expect(stateService.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
+      expect(drawingsApi.orchestrateCopyAnnotations).toHaveBeenCalledWith('orig_1234', 'rev_5678', {
         a: 7,
         b: 8,
         c: 9,
@@ -1347,9 +1356,9 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should return the user to graphical takeoff after cloning annotations fails and reloading drawings, and ensure the revised drawing is selected', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.isDrawingsLoaded$ = of(true);
-      stateService.drawingOverlays$ = of([]);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.isDrawingsLoaded$ = of(true);
+      drawingsApi.drawingOverlays$ = of([]);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(false);
       annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(true);
@@ -1359,7 +1368,7 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawing: { id: null, name: 'Revised' },
       };
       component.currentMatrix = null;
-      const deactivateSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
 
       component.onCopyAllAnnotations();
 
@@ -1372,9 +1381,9 @@ describe('CompareDrawingsComponent', () => {
       { isCloneAndUnlinkAnnotationsComplete: false, isDrawingsLoaded: false },
     ].forEach(({ isCloneAndUnlinkAnnotationsComplete, isDrawingsLoaded }) => {
       it(`should not return the user to graphical takeoff when isCloneAndUnlinkAnnotationsComplete$ is ${isCloneAndUnlinkAnnotationsComplete} and isDrawingsLoaded is ${isDrawingsLoaded}`, () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.isDrawingsLoaded$ = of(isDrawingsLoaded);
-        stateService.drawingOverlays$ = of([]);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.isDrawingsLoaded$ = of(isDrawingsLoaded);
+        drawingsApi.drawingOverlays$ = of([]);
         annotationsFacade.isCloneAndUnlinkAnnotationsComplete$ = of(isCloneAndUnlinkAnnotationsComplete);
         annotationsFacade.isCloneAndUnlinkAnnotationsError$ = of(false);
 
@@ -1395,8 +1404,8 @@ describe('CompareDrawingsComponent', () => {
           },
         };
         component.currentMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-        const deactivateSpy = spyOn(component, 'deactivateDrawingCompare');
-        const selectSpy = spyOn(stateService, 'selectDrawing');
+        const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompare');
+        const selectSpy = jest.spyOn(drawingsApi, 'selectDrawing');
 
         component.onCopyAllAnnotations();
 
@@ -1419,7 +1428,7 @@ describe('CompareDrawingsComponent', () => {
       it('should select the overlay name input', fakeAsync(() => {
         const input = document.createElement('input');
         input.select = jasmine.createSpy();
-        spyOn(document, 'getElementById').and.returnValue(input);
+        jest.spyOn(document, 'getElementById').mockReturnValue(input);
 
         component.onModalShown();
         tick();
@@ -1448,7 +1457,7 @@ describe('CompareDrawingsComponent', () => {
             hide() {},
           },
         };
-        const hideSpy = spyOn(component.modal.instance, 'hide');
+        const hideSpy = jest.spyOn(component.modal.instance, 'hide');
 
         component.modalHide(null);
 
@@ -1457,12 +1466,12 @@ describe('CompareDrawingsComponent', () => {
     });
 
     describe('modalCallback', () => {
-      it('should call modal.instance.hide and saveDrawingOverlay from stateService with a DrawingOverlay constructed from the drawing compare config and the modal input', () => {
+      it('should call modal.instance.hide and saveDrawingOverlay from drawingsApi with a DrawingOverlay constructed from the drawing compare config and the modal input', () => {
         const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-        spyOn(confirmationDialog, 'customDialog');
+        jest.spyOn(confirmationDialog, 'customDialog');
 
-        const stateService = TestBed.inject(StateService);
-        stateService.drawingOverlays$ = of([]);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.drawingOverlays$ = of([]);
         const drawingCompareConfig = <any>{
           originalDrawing: {
             id: '123456',
@@ -1484,8 +1493,8 @@ describe('CompareDrawingsComponent', () => {
             hide() {},
           },
         };
-        spyOn(component.modal.instance, 'hide');
-        spyOn(stateService, 'saveDrawingOverlay');
+        jest.spyOn(component.modal.instance, 'hide');
+        jest.spyOn(drawingsApi, 'saveDrawingOverlay');
 
         component.modalCallback({ input: 'Test Overlay' });
         const overlayResult = {
@@ -1504,7 +1513,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingTransparency: 0,
         };
 
-        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
+        expect(drawingsApi.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
         expect(component.modal.instance.hide).toHaveBeenCalled();
         expect(confirmationDialog.customDialog).not.toHaveBeenCalled();
       });
@@ -1513,10 +1522,10 @@ describe('CompareDrawingsComponent', () => {
         it(`should show a confirmation message to the user explaing that an overlay already exists and will be deleted
         - on ok replace the DrawingOverlay with a DrawingOverlay constructed from the drawing compare config and the modal input`, () => {
           const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-          spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+          jest.spyOn(confirmationDialog, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
 
-          const stateService = TestBed.inject(StateService);
-          stateService.drawingOverlays$ = of(<any>[{ initialDrawingId: '123456', revisedDrawingId: '5779877' }]);
+          const drawingsApi = TestBed.inject(DrawingsApi);
+          drawingsApi.drawingOverlays$ = of(<any>[{ initialDrawingId: '123456', revisedDrawingId: '5779877' }]);
           const drawingCompareConfig = <any>{
             originalDrawing: {
               id: '123456',
@@ -1538,8 +1547,8 @@ describe('CompareDrawingsComponent', () => {
               hide() {},
             },
           };
-          spyOn(component.modal.instance, 'hide');
-          spyOn(stateService, 'replaceDrawingOverlay');
+          jest.spyOn(component.modal.instance, 'hide');
+          jest.spyOn(drawingsApi, 'replaceDrawingOverlay');
 
           component.modalCallback({ input: 'Test Overlay' });
           const overlayResult = {
@@ -1567,17 +1576,17 @@ describe('CompareDrawingsComponent', () => {
             primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
             secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
           });
-          expect(stateService.replaceDrawingOverlay).toHaveBeenCalledWith(overlayResult);
+          expect(drawingsApi.replaceDrawingOverlay).toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();
         });
 
         it(`should show a confirmation message to the user explaing that an overlay already exists and will be deleted
         - on cancel not save a new overlay`, () => {
           const confirmationDialog: MepDialogService = TestBed.inject(MepDialogService);
-          spyOn(confirmationDialog, 'customDialog').and.returnValue({ afterClosed$: of(false) });
+          jest.spyOn(confirmationDialog, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
 
-          const stateService = TestBed.inject(StateService);
-          stateService.drawingOverlays$ = of(<any>[{ initialDrawingId: '123456', revisedDrawingId: '5779877' }]);
+          const drawingsApi = TestBed.inject(DrawingsApi);
+          drawingsApi.drawingOverlays$ = of(<any>[{ initialDrawingId: '123456', revisedDrawingId: '5779877' }]);
           const drawingCompareConfig = <any>{
             originalDrawing: {
               id: '123456',
@@ -1599,8 +1608,8 @@ describe('CompareDrawingsComponent', () => {
               hide() {},
             },
           };
-          spyOn(component.modal.instance, 'hide');
-          spyOn(stateService, 'replaceDrawingOverlay');
+          jest.spyOn(component.modal.instance, 'hide');
+          jest.spyOn(drawingsApi, 'replaceDrawingOverlay');
 
           component.modalCallback({ input: 'Test Overlay' });
           const overlayResult = {
@@ -1628,14 +1637,14 @@ describe('CompareDrawingsComponent', () => {
             primaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.okButton',
             secondaryButtonText: 'sharedAnnotations.drawingCompare.scaleChangeNotificationMsg.cancelButton',
           });
-          expect(stateService.replaceDrawingOverlay).not.toHaveBeenCalledWith(overlayResult);
+          expect(drawingsApi.replaceDrawingOverlay).not.toHaveBeenCalledWith(overlayResult);
           expect(component.modal.instance.hide).toHaveBeenCalled();
         });
       });
 
       it('should save using the pngPath if no imagePath is available', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.drawingOverlays$ = of([]);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.drawingOverlays$ = of([]);
         const drawingCompareConfig = <any>{
           originalDrawing: {
             id: '123456',
@@ -1657,8 +1666,8 @@ describe('CompareDrawingsComponent', () => {
             hide() {},
           },
         };
-        spyOn(component.modal.instance, 'hide');
-        spyOn(stateService, 'saveDrawingOverlay');
+        jest.spyOn(component.modal.instance, 'hide');
+        jest.spyOn(drawingsApi, 'saveDrawingOverlay');
 
         component.modalCallback({ input: 'Test Overlay' });
         const overlayResult = {
@@ -1677,7 +1686,7 @@ describe('CompareDrawingsComponent', () => {
           revisedDrawingTransparency: 0,
         };
 
-        expect(stateService.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
+        expect(drawingsApi.saveDrawingOverlay).toHaveBeenCalledWith(overlayResult, false);
         expect(component.modal.instance.hide).toHaveBeenCalled();
       });
     });
@@ -1713,7 +1722,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('onRealignDrawingOverlay', () => {
     it('should realign the existing overlay and deactivate drawing compare mode', () => {
-      const stateService = TestBed.inject(StateService);
+      const drawingsApi = TestBed.inject(DrawingsApi);
 
       const existingOverlay1 = {
         id: 'testId',
@@ -1747,7 +1756,7 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawingTransparency: 35,
       };
 
-      stateService.drawingOverlays$ = of(<any>[existingOverlay1, existingOverlay2]);
+      drawingsApi.drawingOverlays$ = of(<any>[existingOverlay1, existingOverlay2]);
       drawingsApi.drawingsRealigned$ = of(true);
 
       const drawingCompareConfig = <any>{
@@ -1769,9 +1778,9 @@ describe('CompareDrawingsComponent', () => {
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       component.drawingCompareConfig = drawingCompareConfig;
 
-      const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
-      const updateDrawingMatrixSpy = spyOn(drawingsApi, 'updateDrawingMatrix');
-      const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      const realignDrawingOverlaySpy = jest.spyOn(drawingsApi, 'realignDrawingOverlay');
+      const updateDrawingMatrixSpy = jest.spyOn(drawingsApi, 'updateDrawingMatrix');
+      const deactivateDrawingCompareModeSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 
       const realignedOverlayResult = {
@@ -1786,7 +1795,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should NOT realign the existing overlay nor deactivate drawing compare mode if no existing overlay is found', () => {
-      const stateService = TestBed.inject(StateService);
+      const drawingsApi = TestBed.inject(DrawingsApi);
 
       const existingOverlay2 = {
         id: null,
@@ -1804,7 +1813,7 @@ describe('CompareDrawingsComponent', () => {
         revisedDrawingTransparency: 35,
       };
 
-      stateService.drawingOverlays$ = of(<any>[existingOverlay2]);
+      drawingsApi.drawingOverlays$ = of(<any>[existingOverlay2]);
       drawingsApi.drawingsRealigned$ = of(false);
 
       const drawingCompareConfig = <any>{
@@ -1826,9 +1835,9 @@ describe('CompareDrawingsComponent', () => {
       component.currentMatrix = { a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
       component.drawingCompareConfig = drawingCompareConfig;
 
-      const realignDrawingOverlaySpy = spyOn(drawingsApi, 'realignDrawingOverlay');
-      const updateDrawingMatrixSpy = spyOn(drawingsApi, 'updateDrawingMatrix');
-      const deactivateDrawingCompareModeSpy = spyOn(component, 'deactivateDrawingCompareMode');
+      const realignDrawingOverlaySpy = jest.spyOn(drawingsApi, 'realignDrawingOverlay');
+      const updateDrawingMatrixSpy = jest.spyOn(drawingsApi, 'updateDrawingMatrix');
+      const deactivateDrawingCompareModeSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 
       expect(realignDrawingOverlaySpy).not.toHaveBeenCalled();
@@ -1839,7 +1848,7 @@ describe('CompareDrawingsComponent', () => {
 
   describe('ngOnDestroy', () => {
     it('should call next on unsubscribe to terminate subscriptions', () => {
-      const subSpy = spyOn(component.unsubscribe$, 'next');
+      const subSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
     });
