@@ -1,5 +1,4 @@
 export * from './lib/application-services/state.service';
-export * from './lib/containers/compare-drawings/compare-drawings.component';
 export * from './lib/detached-graphical-takeoff.module';
 export * from './lib/services/drawing-canvas-snackbar-service';
 export * from './lib/services/export.service';
