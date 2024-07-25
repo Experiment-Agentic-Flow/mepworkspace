@@ -3,17 +3,17 @@ import { createAction, props } from '@ngrx/store';
 import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
-  '[Project] Set Projects BreadCrumbs',
+  '[Projects] Set Projects BreadCrumbs',
   props<{ projectBreadcrumbs: Breadcrumb[] }>()
 );
 
 export const addNewBreadcrumb = createAction(
-  '[Project] Add New Breadcrumb',
+  '[Projects] Add New Breadcrumb',
   props<{ projectBreadcrumb: Breadcrumb }>()
 );
 
 export const projectsBreadcrumbsChanged = createAction(
-  '[Project] Projects Breadcrumbs Changed',
+  '[Projects] Projects Breadcrumbs Changed',
   props<{ index: number }>()
 );
 

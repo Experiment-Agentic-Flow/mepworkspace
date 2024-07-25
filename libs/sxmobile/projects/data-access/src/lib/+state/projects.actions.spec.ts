@@ -18,7 +18,21 @@ describe('Projects Actions', () => {
     );
   });
 
-  it('should return refreshProjects action', () => {
-    expect(ProjectsActions.refreshProjects().type).toBe('[Projects] Refresh Projects');
+  it('should return setProjectsBreadcrumbs action', () => {
+    expect(ProjectsActions.setProjectsBreadcrumbs({ projectBreadcrumbs: [] }).type).toBe(
+      '[Projects] Set Projects BreadCrumbs'
+    );
+  });
+
+  it('should return addNewBreadcrumb action', () => {
+    expect(ProjectsActions.addNewBreadcrumb({ projectBreadcrumb: { path: '/projects', name: 'projects' } }).type).toBe(
+      '[Projects] Add New Breadcrumb'
+    );
+  });
+
+  it('should return projectsBreadcrumbsChanged action', () => {
+    expect(ProjectsActions.projectsBreadcrumbsChanged({ index: 1 }).type).toBe(
+      '[Projects] Projects Breadcrumbs Changed'
+    );
   });
 });

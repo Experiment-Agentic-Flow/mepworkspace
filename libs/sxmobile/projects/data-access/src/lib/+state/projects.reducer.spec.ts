@@ -1,4 +1,4 @@
-import { initialState, reducer, SxmobileProjectsState } from '@hcworkspace/sxmobile/projects/data-access';
+import { initialState, projectsReducer, SxmobileProjectsState } from '@hcworkspace/sxmobile/projects/data-access';
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
@@ -39,9 +39,17 @@ describe('Projects Reducer', () => {
 
   it('should return the initial state', () => {
     const action = {} as Action;
-    const result = reducer(
+    const result = projectsReducer(
       {
         projectBreadcrumbs: [],
+        projects: {
+          items: [],
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          pageNumber: null,
+          pageSize: null,
+        },
       },
       action
     );
@@ -55,7 +63,7 @@ describe('Projects Reducer', () => {
         projectBreadcrumbs: [{ name: 'project', path: '/project' }],
       });
 
-      const result = reducer(initialState, action);
+      const result = projectsReducer(initialState, action);
 
       expect(result.projectBreadcrumbs).toEqual([{ name: 'project', path: '/project' }]);
     });
@@ -68,7 +76,7 @@ describe('Projects Reducer', () => {
       });
 
       const originalState = { ...initialState, projectBreadcrumbs: mockBreadcrumbs };
-      const result = reducer(originalState, action);
+      const result = projectsReducer(originalState, action);
 
       expect(result.projectBreadcrumbs.length).toEqual(3);
     });
@@ -79,7 +87,7 @@ describe('Projects Reducer', () => {
       });
 
       const originalState = { ...initialState, projectBreadcrumbs: mockBreadcrumbs };
-      const result = reducer(originalState, action);
+      const result = projectsReducer(originalState, action);
 
       expect(result.projectBreadcrumbs.length).toEqual(2);
     });
@@ -90,7 +98,7 @@ describe('Projects Reducer', () => {
       const action = ProjectsActions.projectsBreadcrumbsChanged({ index: 0 });
 
       const originalState = { ...initialState, projectBreadcrumbs: mockBreadcrumbs };
-      const result = reducer(originalState, action);
+      const result = projectsReducer(originalState, action);
 
       expect(result.projectBreadcrumbs.length).toEqual(1);
     });
@@ -98,14 +106,13 @@ describe('Projects Reducer', () => {
 
   describe('loadProjectsSuccess', () => {
     it('should set projects with projects result', () => {
-
       const action = ProjectsActions.loadProjectsSuccess({
-        projects: {items:mockProjects} as Paginated<ProcurementProject>,
+        projects: { items: mockProjects } as Paginated<ProcurementProject>,
       });
 
-      const newState = reducer(initialState, action);
+      const newState = projectsReducer(initialState, action);
 
-      expect(newState.projects).toEqual({items:mockProjects} as Paginated<ProcurementProject>);
+      expect(newState.projects).toEqual({ items: mockProjects } as Paginated<ProcurementProject>);
     });
   });
 
@@ -113,7 +120,7 @@ describe('Projects Reducer', () => {
     it('should clear list of projects when refresh action was called', () => {
       const action = ProjectsActions.refreshProjects();
 
-      const result = reducer(
+      const result = projectsReducer(
         <SxmobileProjectsState>{
           projects: { items: mockProjects },
         },
