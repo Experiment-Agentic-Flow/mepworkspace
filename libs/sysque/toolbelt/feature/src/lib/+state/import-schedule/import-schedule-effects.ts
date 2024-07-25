@@ -26,7 +26,7 @@ export class ImportScheduleEffects {
     return this.actions$.pipe(
       ofType(ChangeDialogHeight),
       concatMap((action) => {
-        this.service.onWindowResize(GlobalConstants.OnCloseWindow, action.height);
+        this.service.onWindowResize(GlobalConstants.ChangeHeight, action.height);
         return of(ChangeDialogHeightSuccess({ response: 'OK' }));
       })
     );
@@ -36,7 +36,7 @@ export class ImportScheduleEffects {
     return this.actions$.pipe(
       ofType(BrowseClick),
       concatMap(() =>
-        this.backendService.browseClick().pipe(map((data) => data && BrowseClickSuccess({ response: data })))
+        this.backendService.browseClick().pipe(map((data) => BrowseClickSuccess({ response: data })))
       )
     );
   });
