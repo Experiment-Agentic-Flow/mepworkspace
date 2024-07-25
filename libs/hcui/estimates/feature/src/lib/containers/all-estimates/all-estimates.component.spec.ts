@@ -34,9 +34,6 @@ describe('AllEstimatesComponent', () => {
       get isAuthenticated$() {
         return of({});
       },
-      get userId$() {
-        return of({});
-      },
     };
     spyOnAllFunctions(stateServiceStub);
 

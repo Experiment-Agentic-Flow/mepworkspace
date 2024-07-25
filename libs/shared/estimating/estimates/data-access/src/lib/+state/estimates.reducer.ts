@@ -29,7 +29,6 @@ export interface EstimatesState {
     systemOfMeasurement?: MeasurementSystem;
     industry?: DiscriminatorIndustry;
   };
-  estimateToCreate?: any;
 }
 
 export interface EstimatePartialState {
@@ -47,7 +46,6 @@ export const initialState: EstimatesState = {
   isActionResultSuccessfull: false,
   selectedSubJob: null,
   nextEstimate: null,
-  estimateToCreate: null,
 };
 
 const estimatesReducer = createReducer(

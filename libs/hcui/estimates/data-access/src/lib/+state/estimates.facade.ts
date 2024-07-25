@@ -44,7 +44,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     estimateViewModel: Estimate,
     generateNewProject: boolean,
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
-    templateEstimateId?: string
+    templateEstimateId?: string,
+    customerForest: string,
   }) {
     this.store.dispatch(HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate }));
   }

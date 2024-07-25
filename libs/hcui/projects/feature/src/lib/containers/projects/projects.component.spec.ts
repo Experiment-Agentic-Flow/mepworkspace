@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { StateService } from '../../application-services/state.service';
@@ -58,10 +58,7 @@ describe('ProjectsComponent', () => {
     const stateServiceStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       clearSelectedEstimate() {},
-      userId$: EMPTY,
       featureDuplicateEstimate$: EMPTY,
-      disconnectCreateEstimateHub() {},
-      createEstimateHubConnection() {},
     };
 
     const projectsFacadeStub = <any>{

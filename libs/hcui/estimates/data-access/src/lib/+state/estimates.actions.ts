@@ -10,6 +10,7 @@ export const startCreateEstimateJob = createAction(
     generateNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
     templateEstimateId?: string;
+    customerForest: string;
   } }>()
 );
 
