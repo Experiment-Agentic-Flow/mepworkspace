@@ -30,8 +30,6 @@ export class HangersStartEffects {
           })
           .pipe(
             map((_) => {
-              console.log('A intrat pe start distribution');
-              console.log(storeState.progressStatus);
               return storeState.progressStatus === 'Cancel'
                 ? startActions.StartDistributionCanceled()
                 : startActions.StartDistributionSuccess();
