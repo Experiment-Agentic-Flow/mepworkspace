@@ -3,7 +3,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
-import { map, switchMap, take } from 'rxjs/operators';
+import { map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
@@ -18,7 +18,6 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 export class ItemLibrarySearchConfigFactory {
   private translationScope: ProviderScope | undefined;
   private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary';
-  private featureFlagMultipleLaborColumns = false;
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
@@ -29,16 +28,13 @@ export class ItemLibrarySearchConfigFactory {
     private regionService: RegionService
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
-      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-    })
   }
 
-  getSearchConfig(region:string = '', sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(region: string = '', sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.estimateApi.selectedEstimate$.pipe(switchMap(selectedEstimate => {
-        if (this.featureFlagMultipleLaborColumns) {
+      this.estimateApi.selectedEstimate$.pipe(withLatestFrom(this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)), switchMap(([selectedEstimate, featureFlagMultipleLaborColumns]) => {
+        if (featureFlagMultipleLaborColumns) {
           //TODO HON-27772 - After the FF is removed move this method will be called and renamed  
           return this.columnFactory.getColumns(selectedEstimate.laborUnits)
         } else {
