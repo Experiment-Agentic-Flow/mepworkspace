@@ -24,4 +24,5 @@ Given the estimator for LcSelenium has logged in
 When the estimator draws a note annotation on custom layer with custom style 
 And the estimator updates the note layer
 Then the estimator moves the note to a new location
+And the estimator deletes the annotation
 

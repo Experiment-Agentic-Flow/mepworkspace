@@ -205,6 +205,7 @@ namespace liveCount_e2e.Helper
       Assert.Equal(noteData.fontStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontDropdown());
       Assert.Equal(noteData.fontSize, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontSizeDropdown());
       Assert.Equal(noteData.fontWeight, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontWeightDropdown());
+      Assert.Equal(noteData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void PointPropertiesAssertHelper(CommonAnnotationData commonAnnotationData)
