@@ -38,11 +38,11 @@ export class TrimbleContentExplorerEffects {
         return this.trimbleContentExplorerService.getList().pipe(
           switchMap((list) => {
             if (list) {
-              return of(TrimbleContentExplorerActions.loadListSuccess({ ListId: list.id }));
+              return of(TrimbleContentExplorerActions.loadListSuccess({ listId: list.id }));
             } else {
               return this.trimbleContentExplorerService.createList().pipe(
                 map((list) => {
-                  return TrimbleContentExplorerActions.createListSuccess({ ListId: list.id });
+                  return TrimbleContentExplorerActions.createListSuccess({ listId: list.id });
                 }),
                 catchError((error) => {
                   return of(TrimbleContentExplorerActions.createListFailure({ error }));
