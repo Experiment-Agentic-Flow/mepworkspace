@@ -32,7 +32,6 @@ describe('AssembliesNAContentProvider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-      featureAssemblyItemsEnhancements$: of(false)
     }); 
 
     TestBed.configureTestingModule({

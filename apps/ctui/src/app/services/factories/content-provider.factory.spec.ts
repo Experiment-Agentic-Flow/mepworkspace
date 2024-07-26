@@ -71,27 +71,4 @@ describe('ContentProviderFactory', () => {
 
     expect(provider).toEqual([expectedDiscoveryContentProvider]);
   });
-
-  it('should return the NA Discovery provider when UK license is not used and Item library provider when CT_AssemblyItemsEnhancements is true ', (done) => {
-    const expectedDiscoveryContentProvider = TestBed.inject(DiscoveryNAContentProvider);
-    expectedDiscoveryContentProvider.providerKey = Catalog.TopazNaElectrical;
-    const expectedItemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-    expectedItemLibraryContentProvider.providerKey = Catalog.ItemLibrary;
-
-    const featureFlagsDataMock = {
-      CT_AssemblyItemsEnhancements: true,
-    } as FeatureToggleData;
-
-    featureFlagsFacade.featureFlagData$ = of(featureFlagsDataMock)
-    featureFlagsFacade.isUkLicenseFlag$ = of(false);
-    const subject = TestBed.inject(ContentProviderFactory);
-
-    let providers;
-    subject.contentProviders$.subscribe((p) => {
-      providers = p;
-      done();
-    });
-
-    expect(providers).toEqual([expectedDiscoveryContentProvider, expectedItemLibraryContentProvider]);
-  });
 });
