@@ -33,16 +33,16 @@ describe('ColumnFactory', () => {
   });
 
   describe('Columns Configuration', () => {
-    const expectedLabor1Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.LaborHours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
-    const expectedLabor2Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.Labor2Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
-    const expectedLabor3Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.Labor3Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
-    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === LaborCustomDataField.LaborHours ? { ...column, dataField: '' } : { ...column, caption: '' }));
+    const expectedLabor1Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor2Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor2Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor3Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor3Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, dataField: '' } : { ...column, caption: '' }));
 
     [{ laborUnit: LaborUnits.TrimbleLabor, expectedColumn: expectedLabor1Columns },
     { laborUnit: LaborUnits.Labor2, expectedColumn: expectedLabor2Columns },
     { laborUnit: LaborUnits.Labor3, expectedColumn: expectedLabor3Columns }]
       .forEach((testCase) => {
-        fit(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
+        it(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
           const transloco = TestBed.inject(TranslocoService);
 
           jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));

@@ -19,7 +19,6 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../utils/flags';
-import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
@@ -33,9 +32,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
-    private licenseApi: LicenseApi,
-    private componentPropertyMapper: ComponentPropertyMapper,
-
+    private licenseApi: LicenseApi
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;

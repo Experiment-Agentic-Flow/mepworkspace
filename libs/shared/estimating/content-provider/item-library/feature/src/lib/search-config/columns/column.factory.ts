@@ -94,6 +94,7 @@ export class ColumnFactory {
     let laborDataField = `itemProps.${LaborHelper.getLaborDataField(labor)}`;
     let providerColumns = [];
 
+    console.log(laborDataField);
     if (laborDataField) {
       providerColumns = ColumnFactory.columns.map(column => {
 
