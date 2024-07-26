@@ -17,6 +17,7 @@ namespace hcui_e2e.Pages.Closeout
     private By _byBurden = By.CssSelector("[data-test-field=\"burden\"]");
     private By _byFringe = By.CssSelector("[data-test-field=\"fringe\"]");
     private By _byFringe2 = By.CssSelector("[aria-label=\"Column Fringe\"]");
+    private By _byTotal = By.CssSelector("[data-test-field=\"total\"]");
     private By _byTextbox = By.CssSelector(".dx-texteditor-input-container .dx-texteditor-input");
     private By _byCostTxtBox = By.CssSelector("[aria-colindex = '1'] [class='dx-texteditor-input']");
     private By _byBurdenTxtBox = By.CssSelector("[aria-colindex = '2'] [class='dx-texteditor-input']");
@@ -85,6 +86,26 @@ namespace hcui_e2e.Pages.Closeout
     }
 
     public void ClickBackToLaborLink() => ActionsHelper.Click(_byBackToLaborLink);
+    public string ReturnCost()
+    {
+      string cost = ActionsHelper.ReturnText(_byCost);
+      return cost;
+    }
+    public string ReturnBurden()
+    {
+      string burden = ActionsHelper.ReturnText(_byBurden);
+      return burden;
+    }
+    public string ReturnFringe()
+    {
+      string fringe = ActionsHelper.ReturnText(_byFringe);
+      return fringe;
+    }
+    public string ReturnTotal()
+    {
+      string total = ActionsHelper.ReturnText(_byTotal);
+      return total;
+    }
 
     #endregion methods
   }

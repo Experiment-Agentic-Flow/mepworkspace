@@ -17,8 +17,6 @@ export const environment: IEnvironment = {
   jobContentUrl: 'https://cloud.api.trimble.com/estimation-mep/fileuploads/v1',
   modelItemUrl: 'https://cloud.api.trimble.com/supplychain/modellineitem/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
-  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',

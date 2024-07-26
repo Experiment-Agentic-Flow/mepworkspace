@@ -38,6 +38,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   protections$: Observable<{
     ocpd: Ocpd | null | undefined;
     rcd: ProtectiveDevice | null | undefined;
+    afdd: ProtectiveDevice | null | undefined;
   }>;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService,
@@ -53,7 +54,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
     this.protections$ = combineLatest({
       ocpd: protectivedeviceFacade.ocpd$,
-      rcd: protectivedeviceFacade.rcd$
+      rcd: protectivedeviceFacade.rcd$,
+      afdd: protectivedeviceFacade.afdd$
     });
   }
 
@@ -61,7 +63,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
   }
 
-  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
-    return this.navigationService.showPdc(ocpd, rcd);
+  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined, afdd: ProtectiveDevice | undefined): boolean {
+    return this.navigationService.showPdc(ocpd, rcd, afdd);
   }
 }
