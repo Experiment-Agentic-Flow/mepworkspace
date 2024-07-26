@@ -12,7 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../utils/flags';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborHelper } from '../utils/labor-heleper';
+import { LaborHelper } from '../utils/labor-helper';
 import { LaborCustomDataField } from '../utils/labor-custom-data-field';
 
 @Injectable({ providedIn: 'root' })
