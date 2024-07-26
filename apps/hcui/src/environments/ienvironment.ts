@@ -40,9 +40,6 @@ export interface IEnvironment {
   readonly itemManagerFolderURI: string;
   readonly itemManagerPartURI: string;
   readonly licenseFeatures: Array<Feature>;
-  readonly licenseURI: string;
-  readonly licenseURIv2: string;
-  readonly licenseURIv4: string;
   readonly lmpURI: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
@@ -54,7 +51,7 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
-  readonly workbenchRegionsIndustries: RegionIndustries[];
+  readonly workbenchRegionsIndustries: RegionIndustries[]; // TODO HON-26867 The assemblies are now industry independent, so this should be removed
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -115,9 +112,6 @@ export class IEnvironmentTest implements IEnvironment {
   itemManagerFolderURI = null;
   itemManagerPartURI = null;
   licenseFeatures = null;
-  licenseURI = null;
-  licenseURIv2 = null;
-  licenseURIv4 = null;
   lmpURI = null;
   loggerURI = null;
   logoutUrl = null;

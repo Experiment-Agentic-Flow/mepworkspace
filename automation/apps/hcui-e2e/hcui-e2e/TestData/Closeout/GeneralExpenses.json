@@ -3,9 +3,9 @@
   {
     "GeneralExpense": "GeneralExpense1",
     "Quantity": "2",
-    "Cost": "10",
-    "Tax": "3",
-    "Overhead": "5",
+    "Cost": "10.00",
+    "Tax": "3.00",
+    "Overhead": "5.00",
     "Markup": "7.50",
     "InitialCostInFooter": "$20.00",
     "TotalCostInFooter": "$23.25"

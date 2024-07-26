@@ -2,6 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from '../transloco.scope';
+import { TypicalItemsGridComponent } from "../typical-items-grid/typical-items-grid.component";
 
 @Component({
   selector: 'mep-typical-items',
@@ -10,7 +11,8 @@ import { featureScopeFactory } from '../transloco.scope';
     TranslocoDirective,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
-  ],
+    TypicalItemsGridComponent
+],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

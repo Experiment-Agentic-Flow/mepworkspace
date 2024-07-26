@@ -95,6 +95,15 @@ describe('ColumnFactory', () => {
     expect(translateSubject.observers.length).toBe(0);
   });
 
+  it('should contain currency for price column', () => {
+    const subject = TestBed.inject(ColumnFactory);
+    let columns: MEPColumnOptions[];
+    subject.getColumns().subscribe((result) => (columns = result));
+    
+    const columnConfiguration = columns.find((c) => c.caption === 'columns.unitPrice');
+    expect(columnConfiguration.headerCellTemplate).toEqual('currencyHeaderCell');
+  });
+
   it(`should lazily load translations for the current feature scope`, () => {
     const expectedScope = { scope: featureScopeName };
     let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
