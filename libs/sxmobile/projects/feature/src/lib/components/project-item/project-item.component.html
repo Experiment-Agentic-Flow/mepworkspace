@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'procurementProjects'">
+<div>
   <mep-card
     id="projectItemCard"
     [showBorders]="false"
@@ -15,7 +15,7 @@
             <div class="item-description-container flex-row flex-wrap d-flex">
               <div class="item-description flex-row align-items-center font-weight-bold d-flex">
                 <span class="item-description-label">Start Date:</span>
-                <span class="item-description-value">{{ project.startDate | date: t('dateFormat') }}</span>
+                <span class="item-description-value">{{ project.startDate | date: 'MM/dd/yyyy' }}</span>
                 <span class="item-description-divider">|</span>
               </div>
               <div class="item-description flex-row align-items-center font-weight-bold d-flex">
