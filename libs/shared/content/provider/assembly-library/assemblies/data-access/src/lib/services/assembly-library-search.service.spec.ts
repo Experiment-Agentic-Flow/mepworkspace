@@ -16,12 +16,12 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssembliesApi } from '../../../../api/src';
 import { AssemblyItemSourceType } from '../models/assembly-item-source-type'
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
-    const assembliesApi = MockService({
+    const featureFlagsApi = MockService({
       featureAssemblyItemsEnhancements$: of(false),
     });
 
@@ -33,7 +33,7 @@ describe('AssemblyLibrarySearchService', () => {
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
-        { provide: AssembliesApi, useValue: assembliesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -44,8 +44,8 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   it('should set featureAssemblyItemsEnhancements', () => {
-    const assembliesApi = TestBed.inject(AssembliesApi);
-    assembliesApi.featureAssemblyItemsEnhancements$ = of(true);
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.featureAssemblyItemsEnhancements$ = of(true);
 
     const subject = TestBed.inject(AssemblyLibrarySearchService);
     expect(subject).toBeDefined();
@@ -950,7 +950,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output, when featureAssemblyItemsEnhancements is true`, () => {
-      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
       featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
@@ -1089,7 +1089,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output, when featureAssemblyItemsEnhancements is true and no contentList items`, () => {
-      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
       featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
@@ -1186,7 +1186,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output, when featureAssemblyItemsEnhancements is true and no topaz items`, () => {
-      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
       featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
@@ -1267,7 +1267,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output, when featureDevAssemblyItemsEnhancements is true and and requestedcount is equal with missing count `, () => {
-      const featureFlagsFacadeStub = TestBed.inject(AssembliesApi) as AssembliesApi;
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
       featureFlagsFacadeStub.featureAssemblyItemsEnhancements$ = of(true)
 
       const topazSearchService = TestBed.inject(DiscoverySearchService);

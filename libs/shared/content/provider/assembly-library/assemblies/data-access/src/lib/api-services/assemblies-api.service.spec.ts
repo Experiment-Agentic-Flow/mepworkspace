@@ -11,15 +11,12 @@ describe('AssembliesApiService', () => {
   let actions$: ReplaySubject<any>;
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    const licenseFacadeStub = MockService(LicenseFacade, {
-      featureAssemblyItemsEnhancements$: of(false)
-    });
+    
     TestBed.configureTestingModule({
       providers: [
         AssembliesApiService,
         provideMockStore({}), 
-        provideMockActions(() => actions$),
-        { provide: LicenseFacade, useValue: licenseFacadeStub },
+        provideMockActions(() => actions$),       
       ],
     });
   });
@@ -28,13 +25,9 @@ describe('AssembliesApiService', () => {
     TestBed.inject(MockStore).resetSelectors();
   });
 
-  describe('featureAssemblyItemsEnhancements$', () => {
-    it('should provide the feature flag from license facade', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
-      const subject = TestBed.inject(AssembliesApiService);
-
-      subject.featureAssemblyItemsEnhancements$.subscribe((featureFlag) => { expect(featureFlag).toBe(true); });     
-    });
+  it('should be created', () => {
+    const service: AssembliesApiService = TestBed.inject(AssembliesApiService);
+    expect(service).toBeTruthy();
   });
+
 });

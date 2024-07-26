@@ -14,8 +14,8 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssembliesApi } from '../../../../api/src';
 import { AssemblyItemSourceType } from '../models/assembly-item-source-type';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -29,9 +29,9 @@ export class AssemblyLibrarySearchService {
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagementService,
-    private assembliesApi: AssembliesApi
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.assembliesApi.featureAssemblyItemsEnhancements$.subscribe((value) => {
+    this.featureFlagsApi.featureAssemblyItemsEnhancements$.subscribe((value) => {
       this.featureAssemblyItemsEnhancements = value;
     });
   }

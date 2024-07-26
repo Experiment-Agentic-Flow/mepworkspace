@@ -11,17 +11,11 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 describe('AssemblyLibrarySearchAdapter', () => {
-  let licenseFacade: LicenseFacade;
-  beforeEach(() => {
-    const licenseFacade = MockService(LicenseFacade, {
-      featureAssemblyItemsEnhancements$: of(false)
-    });
+   beforeEach(() => {
+    
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
-    const assembliesApi = MockService( {
-      featureAssemblyItemsEnhancements$: of(false),
-    });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -41,8 +35,6 @@ describe('AssemblyLibrarySearchAdapter', () => {
           provide: TranslocoService,
           useFactory: () => translocoServiceStub,
         },
-        { provide: LicenseFacade, useValue: licenseFacade },
-        { provide: AssembliesApi, useValue: assembliesApi },
       ],
     });
   });

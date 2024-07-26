@@ -3,7 +3,6 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { BehaviorSubject, Observable, Subject, combineLatest, map, takeUntil } from 'rxjs';
 import {
-  EstimateLineItemSummaryService,
   ManufacturerPriceUpdateFacade,
   ManufacturerPriceUpdateService,
   ManufacturerPriceUpdateStatus,
@@ -17,7 +16,6 @@ import {
   createToolbarItem,
   defaultCustomButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -56,7 +54,6 @@ export class SummaryComponent implements CanComponentDeactivate {
     private summaryFacade: SummaryFacade,
     private dialogService: MepDialogService,
     private stateService: StateService,
-    private licenseFacade: LicenseFacade,
     private translocoService: TranslocoService,
     private dialog: DialogService,
     private procurementService: ProcurementService,
