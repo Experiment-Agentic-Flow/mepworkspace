@@ -2,12 +2,42 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectsComponent } from './projects.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Router } from "@angular/router";
+import { of } from "rxjs";
+import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { MockService } from "ng-mocks";
+import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;
   let fixture: ComponentFixture<ProjectsComponent>;
+  let projectsFacade: SxmobileProjectsFacade;
+
+  const mockProjects: ProcurementProject[] = [
+    {
+      id: '1',
+      projectName: 'Westminster Building',
+      managerName: 'Tom Green',
+      formattedAddress: '123 A St. Beverly Hills, CA 90210',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+    {
+      id: '2',
+      projectName: 'Children’s Hospital #223',
+      managerName: 'Tom Green',
+      formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
+      createdAt: new Date('01 July 2001').toDateString(),
+      startDate: new Date('17 July 2001').toDateString(),
+    },
+  ];
 
   beforeEach(async () => {
+
+    projectsFacade = MockService(SxmobileProjectsFacade, {
+      allUserProjects$: of()
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -19,6 +49,9 @@ describe('ProjectsComponent', () => {
         }),
       ],
       declarations: [ProjectsComponent],
+      providers: [
+        { provide: SxmobileProjectsFacade, useValue: projectsFacade },
+      ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
@@ -31,5 +64,23 @@ describe('ProjectsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should handle onProjectClick', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+    component.projects = mockProjects;
+    component.onProjectClick(component.projects[1]);
+    expect(routerSpy).toHaveBeenCalledWith(['/projects/2']);
+  });
+
+  it('should set projects', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.allUserProjects$ = of({
+      items: mockProjects,
+    } as Paginated<ProcurementProject>);
+
+    component.ngOnInit();
+    expect(component.projects).toEqual(mockProjects);
   });
 });

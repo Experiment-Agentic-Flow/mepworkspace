@@ -132,7 +132,8 @@
     "drawingStatus": {
       "none": "Geen",
       "inProgress": "In uitvoering",
-      "complete": "Gereed"
+      "complete": "Gereed",
+      "newVersion": "Nieuwe versie"
     },
     "editDrawingStatusError": "Kan de tekeningstatus niet bijwerken naar",
     "selectContextMenu": {

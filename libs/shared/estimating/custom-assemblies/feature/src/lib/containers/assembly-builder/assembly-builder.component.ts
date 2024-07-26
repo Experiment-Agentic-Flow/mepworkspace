@@ -107,7 +107,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
 
-      //TODO - Remove after the feature flag will be enabled
+      //TODO HON-27391 - Remove after the feature flag will be enabled
       //Overwrite the default splitter config 
       if (this.assemblyItemsEnhancements && this.config.columns[0].size < 29) {
         this.config.columns[0].size = 29;
@@ -125,7 +125,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
     let dataGrid;
-    //TODO - Remove after the feature flag will be enabled
+    //TODO HON-27391 - Remove after the feature flag will be enabled
     //Prevent accessing a non existing component
     if (this.assemblyItemsEnhancements) {
       dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
