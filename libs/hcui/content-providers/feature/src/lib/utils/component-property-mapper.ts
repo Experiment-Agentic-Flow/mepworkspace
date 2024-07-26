@@ -1,17 +1,15 @@
 import { Injectable } from '@angular/core';
 import { Component, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchResultsViewModel } from '@hcworkspace/hcui/content-provider/item-library/data-access';
-import { LaborValues } from '@hcworkspace/shared/content/provider/model';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentPropertyMapper {
-  constructor() { }
+  constructor() {}
 
   mapDiscoveryItemToComponent(discoveryItem: DiscoveryItem): Component | null {
-    if (!discoveryItem) return null;
-
+    if(!discoveryItem) return null;
+    
     return {
       catalogNumber: discoveryItem.catalogNumber,
       description: discoveryItem.itemDescription,
@@ -32,7 +30,7 @@ export class ComponentPropertyMapper {
   }
 
   mapLibraryItemToComponent(itemLibraryItem: ItemLibrarySearchResultsViewModel): Component | null {
-    if (!itemLibraryItem) return null;
+    if(!itemLibraryItem) return null;
 
     const component = {
       catalogNumber: itemLibraryItem.catalogNumber,

@@ -36,12 +36,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
       withLatestFrom(this.estimateApi.selectedEstimate$),
       map(([itemLibraryItem, selectedEstimate]) => {
 
-        let laborUnit = undefined;
-        if (this.featureFlagMultipleLaborColumns) {
-          laborUnit = LaborHelper.getLaborUnit(selectedEstimate.laborUnits);
-        } else {
-          laborUnit = LaborCustomDataField.laborHours;
-        }
+        let laborUnit = this.featureFlagMultipleLaborColumns ? LaborHelper.getLaborUnit(selectedEstimate.laborUnits) : LaborCustomDataField.LaborHours;
 
         let labourHoursValue = itemLibraryItem.itemProps[laborUnit] || 0;
         const item = {
