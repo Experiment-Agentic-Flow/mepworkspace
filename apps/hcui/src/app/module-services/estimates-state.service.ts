@@ -13,12 +13,12 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, combineLatest } from 'rxjs';
 import { switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -49,17 +49,17 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     applicationSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
     private wbsFacade: WbsFacade,
     private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
-    private projectsFacade: ProjectsFacade
+    private projectsFacade: ProjectsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
-    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
-    this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
-    this.isEUContent$ = licenseFacade.isEUContent$;
-    this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.isUkLicense$ = featureFlagsApi.isUkLicenseFlag$;
+    this.featureMCAALabor$ = featureFlagsApi.featureMCAALabor$;
+    this.isEUContent$ = featureFlagsApi.isEUContent$;
+    this.featureFlagData$ = featureFlagsApi.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
@@ -72,9 +72,9 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.isProjectsLoaded$ = this.projectsFacade.isLoaded$;
-    this.featureEstimateLevelWBS$ = licenseFacade.featureEstimateLevelWBS$;
+    this.featureEstimateLevelWBS$ = featureFlagsApi.featureEstimateLevelWBS$;
 
-    this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$, this.licenseFacade.featureEstimateLevelWBS$]).pipe(
+    this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.featureFlagsApi.featureProFixedWBS$, this.featureFlagsApi.featureEstimateLevelWBS$]).pipe(
       takeWhile(() => this.alive),
       switchMap(([region, featureProFixedWBS, featureEstimateLevelWBS]) => {
         if (!featureEstimateLevelWBS) {
