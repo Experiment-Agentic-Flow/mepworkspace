@@ -163,9 +163,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
       laborHours = component.labor.value;
     }
 
-    // The setting of labor is different for custom items because we have support for labor2 and labor 
+    // The setting of labor is different for custom items because we have support for labor2 and labor3 
     const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
-    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? this.getlaborHoursFromLaborValue(laborHours, laborValues, this.laborUnits) :
+    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? this.getLaborHoursFromLaborValue(laborHours, laborValues, this.laborUnits) :
       discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 
@@ -174,7 +174,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return measureType ? measureType.toLowerCase() : 'count';
   }
 
-  getlaborHoursFromLaborValue(
+  getLaborHoursFromLaborValue(
     defaultLaborHours: number,
     laborValues: LaborValues,
     laborUnits: LaborUnits
@@ -182,7 +182,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     let laborHours = defaultLaborHours;
 
     if (laborUnits && laborValues && Object.values(laborValues).length) {
-      return laborValues[LaborHelper.getLaborUnit(laborUnits)];
+      return laborValues[LaborHelper.getLaborUnit(laborUnits)] ?? 0;
     }
     return laborHours;
   }

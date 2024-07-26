@@ -11,7 +11,6 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../utils/flags';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborHelper } from '../utils/labor-helper';
 import { LaborCustomDataField } from '../utils/labor-custom-data-field';
 
@@ -30,7 +29,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
     this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
-
   }
 
   getContentDetails(itemId: string): Observable<ContentItem> {
@@ -40,7 +38,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
 
         let laborUnit = undefined;
         if (this.featureFlagMultipleLaborColumns) {
-          LaborHelper.getLaborUnit(selectedEstimate.laborUnits);
+          laborUnit = LaborHelper.getLaborUnit(selectedEstimate.laborUnits);
         } else {
           laborUnit = LaborCustomDataField.laborHours;
         }
