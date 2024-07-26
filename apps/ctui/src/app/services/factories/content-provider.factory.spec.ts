@@ -28,7 +28,7 @@ describe('ContentProviderFactory', () => {
         { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
         { provide: DiscoveryNAContentProvider, useValue: dummyProvider },
         { provide: DiscoveryUKContentProvider, useValue: dummyProvider },
-        { provide: ItemLibraryContentProvider, useValue: dummyProvider },
+        { provide: ItemLibraryContentProvider, useValue: 'sadas' },
       ],
     });
   });

@@ -50,7 +50,6 @@ jest.mock('lodash/cloneDeep', () => {
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
   let customAssembliesApi: CustomAssembliesApi;
-  let stateService: StateService;
   let assembliesFacade: AssembliesFacade;
 
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
@@ -63,9 +62,6 @@ describe('AssembliesEffects', () => {
 
   beforeEach(() => {
     customAssembliesApi = MockService(CustomAssembliesApi);
-    stateService = MockService(StateService, {
-      assemblyItemsEnhancements$: of(false)
-    });
     assembliesFacade = MockService(AssembliesFacade);
 
     assembliesFacade.selectedList$ = EMPTY;
@@ -760,92 +756,6 @@ describe('AssembliesEffects', () => {
             type: 'Wedge Anchor',
           },
           componentName: '3/8-16 x 2-1/4"',
-          attributes: { measureType: MeasureType.Count, material: 'Steel' },
-          references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
-          componentGroup: 'Hardware',
-          contributors: [
-            { provider: 'accubid', data: { accubidLabor: 30, uomQuantity: 3 } },
-            { provider: 'traser', data: {}, pricing: { list: 20.2, uomQuantity: 2, currencyCode: 'USD' } },
-            { provider: 'materia' },
-          ],
-        },
-      ] as DiscoveryItemResponse[];
-
-      const assemblyItemTopaz = {
-        id: '1',
-        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-        size: '3/8-16 x 2-1/4"',
-        price: 20.2,
-        labor: 30,
-        priceUnit: 2,
-        sourceId: '1',
-        laborUnit: 3,
-        calculationBase: CalculationBaseType.Count,
-        measureType: MeasureType.Count,
-        source: ItemSourceType.Topaz,
-      } as AssemblyItemUi;
-
-      const assemblyItemContent = {
-        id: '2',
-        itemDescription: 'Stud (Wedge) Anchor - Plated Steel',
-        size: '3/8-16 x 2-1/4"',
-        price: 2,
-        labor: 3,
-        priceUnit: 20.2,
-        sourceId: '1',
-        laborUnit: 30,
-        calculationBase: CalculationBaseType.Count,
-        measureType: MeasureType.Count,
-        source: ItemSourceType.ContentListManager,
-      } as AssemblyItemUi;
-
-      const contentListItem = {
-        id: '1',
-        description: 'Stud (Wedge) Anchor - Plated Steel',
-        itemProps: {
-          size: '3/8-16 x 2-1/4"',
-          measureType: 'count',
-          priceQuantity: 20.2,
-          laborQuantity: 30,
-          unitPrice: 2,
-          laborHours: 3
-        },
-        listId: '1',
-        source: "contentListManager",
-        sourceIdentifier: "1"
-      } as ContentListItem;
-
-      customAssembliesApi.getTopazItemsDetails = jest.fn().mockReturnValue(of(topazItems));
-      customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of( [contentListItem]));
-
-      actions$ = hot('-a-|', {
-        a: AssembliesActions.searchForItems({
-          assemblyItems: [
-            { id: '1', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.Topaz } as AssemblyItemUi,
-            { id: '2', calculationBase: CalculationBaseType.Count, sourceId: '1', source: ItemSourceType.ContentListManager } as AssemblyItemUi
-          ]
-        })
-      });
-
-      const effect = TestBed.inject(AssembliesEffects);
-      expect(effect.searchForItems$).toBeObservable(
-        hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [assemblyItemTopaz, assemblyItemContent] }) })
-      );
-    });
-
-    it('should dispatch addTopazItem on success of Search For Items - assemblyItemsEnhancements is true', () => {
-      stateService.assemblyItemsEnhancements$ = of(true);
-      const topazItems = [
-        {
-          componentId: '1',
-          product: {
-            name: 'Stud (Wedge) Anchor - Plated Steel',
-            manufacturerName: 'Powers Fasteners',
-            class: 'Anchors',
-            line: 'Plated Steel Anchors',
-            type: 'Wedge Anchor',
-          },
-          componentName: '3/8-16 x 2-1/4"',
           attributes: { measureType: MeasureType.Length, material: 'Steel' },
           references: { catalogNumber: '7410SD1', internalSources: ['buildingData'] } as any,
           componentGroup: 'Hardware',
@@ -919,8 +829,7 @@ describe('AssembliesEffects', () => {
       );
     });
 
-    it('should dispatch addTopazItem on success of Search For Items, no content item - assemblyItemsEnhancements is true', () => {
-      stateService.assemblyItemsEnhancements$ = of(true);
+    it('should dispatch addTopazItem on success of Search For Items, no content item', () => {
       const topazItems = [
         {
           componentId: '1',
