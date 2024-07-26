@@ -21,7 +21,7 @@ export class EstimateTakeoffApiService implements EstimateTakeoffApi {
   }>;
   readonly toggleTakeoff$: Observable<{ toggleTakeoff: boolean }>;
 
-  readonly typicalItems$: Observable<{ items: EstimateLineItem[] }>;
+  readonly typicalItems$: Observable<EstimateLineItem[]>;
 
   constructor(private estimateTakeoffFacade: EstimateTakeoffFacade) {
     this.linkAnnotation$ = this.estimateTakeoffFacade.linkAnnotation$;

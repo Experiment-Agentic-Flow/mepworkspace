@@ -21,7 +21,6 @@ import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
-import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
   selector: 'manage-typicals',
@@ -70,10 +69,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   constructor(
     private router: Router,
-    private typicalsFacade: TypicalsFacade,
-    private estimateTakeoffApi: EstimateTakeoffApi
+    private typicalsFacade: TypicalsFacade
   ) {
-    this.typicalItems$ = this.estimateTakeoffApi.typicalItems$;
   }
 
   ngOnInit(): void {
