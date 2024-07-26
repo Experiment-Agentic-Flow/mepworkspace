@@ -21,6 +21,7 @@ import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'manage-typicals',
@@ -64,11 +65,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
   manageTypicalsForm: FormGroup;
+  estimateId: string;
 
-  constructor(
-    private router: Router,
-    private typicalsFacade: TypicalsFacade
-  ) {
+  constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi) {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
+      this.estimateId = selectedEstimateId;
+    });
   }
 
   ngOnInit(): void {
@@ -78,12 +80,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     });
 
     this.typicalsFacade.isTypicalSuccessfullyCreated$
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe((isTypicalCreated) => {
-      if (isTypicalCreated) {
-        this.closePopUp();
-      }
-    });
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isTypicalCreated) => {
+        if (isTypicalCreated) {
+          this.closePopUp();
+        }
+      });
   }
 
   ngOnChanges(): void {
@@ -97,7 +99,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
     this.typicalsFacade.resetTypicalCreated();
-    
+
     //remove outlet route
     const outlets = {};
     outlets[this.TYPICALS_OUTLET_NAME] = null;
@@ -114,6 +116,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   createTypicals() {
-    this.typicalsFacade.createTypical(true);
+    const typicalsName = this.manageTypicalsForm.get('typicalsName').value;
+    const createTypicalRequest = { estimateId: this.estimateId, name: typicalsName };
+    this.typicalsFacade.createTypical(createTypicalRequest);
   }
 }

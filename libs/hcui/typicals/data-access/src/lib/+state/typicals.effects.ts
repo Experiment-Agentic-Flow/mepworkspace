@@ -19,9 +19,9 @@ export class TypicalsEffects {
     this.actions$.pipe(
       ofType(TypicalsActions.createTypical),
       switchMap((action) => {
-        return this.typicalsService.createTypical().pipe(
+        return this.typicalsService.createTypical(action.typicalData).pipe(
           map((result) => {
-            if (result == true) {
+            if (result.isCompletedSuccessfully === true) {
               return TypicalsActions.createTypicalSuccess({ response: result });
             } else {
               return;
@@ -32,11 +32,14 @@ export class TypicalsEffects {
     )
   );
 
-  createTypicalSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TypicalsActions.createTypicalSuccess),
-      map(() => this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSucces')))
-    ),
+  createTypicalSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TypicalsActions.createTypicalSuccess),
+        map(() =>
+          this.toastService.success(this.translocoService.translate('typicals.workBreakdown.createTypicalSucces'))
+        )
+      ),
     { dispatch: false }
   );
 }
