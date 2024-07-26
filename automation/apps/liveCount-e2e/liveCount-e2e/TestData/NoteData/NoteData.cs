@@ -7,5 +7,6 @@ namespace liveCount_e2e.TestData.NoteData
     public string fontStyle { get; set; }
     public string fontWeight { get; set; }
     public string noteText { get; set; }
+    public string transparency { get; set; }
   }
 }

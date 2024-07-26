@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
-  createColumnOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';

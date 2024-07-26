@@ -15,6 +15,8 @@ declare global {
       readonly groupType: AnnotationGroupType.note;
       constructor(options?: ITextboxOptions);
       initialize(this: StickyNote, options?: ITextboxOptions): StickyNote;
+      calcTextWidth(this: StickyNote): number;
+      resizeToTextWidth(this: StickyNote): void;      
     }
   }
 }
