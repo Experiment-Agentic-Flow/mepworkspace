@@ -148,9 +148,4 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     }
     return false;
   }
-
-  onAddTypicalsClicked(items: EstimateLineItem[]) {
-    const typicalItems = cloneDeep(items);
-    this.estimateTakeoffFacade.addItemsToTypical(typicalItems);
-  }
 }
