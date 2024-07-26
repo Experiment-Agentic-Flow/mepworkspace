@@ -50,8 +50,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
     private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
-    //private int[] xyCoords = { 200, 200, 400, 400 };
-    private int[] xyCoords = { -725, -205, -525, -5 };
+    PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
 
     public GraphicalTakeOff_CustomItemSteps(
         AssertHelper assertHelper, ContentSearchPage contentSearchPage,
@@ -139,7 +138,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, drawingPointCoords);
       CancelInTheCanvas();
     }
 
@@ -148,7 +147,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, drawingPointCoords);
       CancelInTheCanvas();
     }
 
@@ -157,7 +156,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, drawingPointCoords);
       UndoAndThenCommitInTheCanvas();
     }
 
@@ -166,7 +165,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, drawingPointCoords);
       UndoAndThenCommitInTheCanvas();
     }
 
@@ -175,7 +174,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createCountBasedCustomItem, drawingPointCoords);
       CommitInTheCanvas();
     }
 
@@ -184,7 +183,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_createLengthBasedCustomItem, drawingPointCoords);
       CommitInTheCanvas();
     }
 
@@ -192,7 +191,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
     private void CancelInTheCanvas()
     {
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "cancel");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _contentsearchPage.ClickAuditTrailLink();
@@ -200,20 +199,20 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
 
     private void CommitInTheCanvas()
     {
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "commit");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     private void UndoAndThenCommitInTheCanvas()
     {
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "undo");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
       _waitHelper.PowerNap("large");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "commit");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }

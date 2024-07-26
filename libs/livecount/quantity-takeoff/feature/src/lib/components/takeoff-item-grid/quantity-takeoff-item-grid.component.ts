@@ -79,6 +79,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   private visibleColumnsListChange$ = new BehaviorSubject<{ id: string; text: string }[]>([]);
   selectedEstimateId: string;
   loaderEnabled: boolean;
+  ExpandedRowKeys: string[] = [];
   isRowSelected: boolean;
   elementRowSelected: boolean;
   scrollLeft: number;
@@ -345,7 +346,9 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         this.scrollLeft = scroll.scrollLeft();
       });
     });
-    this.updatedCurrentGridStateInfo();
+    if (this.ExpandedRowKeys.length > 0) {
+      this.updatedCurrentGridStateInfo();
+    }
     if (this.isColumnFilterActive) {
       this.addNoDataText(event);
     }
@@ -362,10 +365,14 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   };
 
   private onCellPrepared(e: any) {
-    if (!!e.row && e.row.isExpanded) {
+    if (!!e.row && e.row.isExpanded && !this.ExpandedRowKeys.includes(e.row.key)) {
+      this.ExpandedRowKeys.push(e.row.key);
       this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
       this.loaderEnabled = true;
-    }
+      setTimeout(() => {
+        this.updatedCurrentGridStateInfo();
+      }, 2000);
+    } 
   }
 
   private currentGridState(gridState: any) {
@@ -458,10 +465,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   downloadTakeoffItems() {
-    this.exportDataGrid();
-  }
-
-  exportDataGrid() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
 
