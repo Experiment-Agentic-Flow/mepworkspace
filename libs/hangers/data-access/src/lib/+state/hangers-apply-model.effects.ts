@@ -10,7 +10,6 @@ import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ClientController } from '../services/client-controller';
 import { ReturnCodes } from '../models/transfer-status.model';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class HangersApplyModelEffects {
@@ -57,7 +56,7 @@ export class HangersApplyModelEffects {
               break;
           }
 
-          return HangersApplyModelActions.ApplyModelIgnore();
+          return this.store$.dispatch(HangersApplyModelActions.ApplyModelIgnore());
         });
       })
     )
