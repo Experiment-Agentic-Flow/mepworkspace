@@ -69,17 +69,14 @@ export const loadList = createAction('[Trimble Content Explorer] Load List');
 
 export const loadListSuccess = createAction(
   '[Trimble Content Explorer] Load List Success',
-  props<{ ListId: string }>()
+  props<{ listId: string }>()
 );
 
-export const loadListFailure = createAction(
-  '[Trimble Content Explorer] Create List Failure',
-  props<{ error: any }>()
-);
+export const loadListFailure = createAction('[Trimble Content Explorer] Create List Failure', props<{ error: any }>());
 
 export const createListSuccess = createAction(
   '[Trimble Content Explorer] Create List Success',
-  props<{ ListId: string }>()
+  props<{ listId: string }>()
 );
 
 export const createListFailure = createAction(

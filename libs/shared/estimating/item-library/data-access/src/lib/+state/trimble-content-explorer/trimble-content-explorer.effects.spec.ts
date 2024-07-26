@@ -110,7 +110,7 @@ describe('TrimbleContentExplorerEffects', () => {
       expect(effects.loadList$).toBeObservable(
         hot('-a', {
           a: TrimbleContentExplorerActions.loadListSuccess({
-            ListId: mockServiceResponse.id,
+            listId: mockServiceResponse.id,
           }),
         })
       );
@@ -153,7 +153,7 @@ describe('TrimbleContentExplorerEffects', () => {
       expect(effects.loadList$).toBeObservable(
         hot('-a', {
           a: TrimbleContentExplorerActions.createListSuccess({
-            ListId: mockServiceResponse.id,
+            listId: mockServiceResponse.id,
           }),
         })
       );

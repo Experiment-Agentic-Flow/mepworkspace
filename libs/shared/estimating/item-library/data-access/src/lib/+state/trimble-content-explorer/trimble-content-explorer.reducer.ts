@@ -26,7 +26,7 @@ const reducer = createReducer(
   })),
   on(TrimbleContentExplorerActions.loadListSuccess, (state, action) => ({
     ...state,
-    listId: action.ListId,
+    listId: action.listId,
   })),
   on(TrimbleContentExplorerActions.getExtendedData, (state) => ({
     ...state,

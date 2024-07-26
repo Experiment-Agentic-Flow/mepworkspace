@@ -42,7 +42,7 @@ describe('TrimbleContentExplorer Reducer', () => {
 
       const newState = trimbleContentExplorerReducer(
         state,
-        TrimbleContentExplorerActions.loadListSuccess({ ListId: mockListId })
+        TrimbleContentExplorerActions.loadListSuccess({ listId: mockListId })
       );
       expect(newState).toEqual({
         ...state,

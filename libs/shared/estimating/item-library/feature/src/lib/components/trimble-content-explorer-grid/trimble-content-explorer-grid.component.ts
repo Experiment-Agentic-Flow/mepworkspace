@@ -128,7 +128,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
             });
           } else if (hasSameValuesAsTopaz) {
             this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
-          } else {            
+          } else {
             this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, values);
           }
 
@@ -329,8 +329,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private hasSameValuesAsTopaz(foundItem: any, values: Partial<TrimbleContentProps>): boolean {
     const item = { ...foundItem, ...values };
-    const priceIsEqual = item.netPrice=== item.unitPrice;
-    const laborIsEqual = item.customLabor=== item.laborHours;
+    const priceIsEqual = item.netPrice === item.unitPrice;
+    const laborIsEqual = item.customLabor === item.laborHours;
     return priceIsEqual && item.discountMultiplier === 1 && laborIsEqual;
   }
 
@@ -349,5 +349,4 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       success$.pipe(raceWith(failureWithError$), first()).subscribe(observer);
     });
   }
- 
 }
