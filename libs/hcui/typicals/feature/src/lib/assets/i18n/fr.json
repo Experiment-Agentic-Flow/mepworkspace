@@ -19,7 +19,7 @@
     },
     "grid": {
       "name": "Nom",
-      "Quantity": "Quantité"
+      "quantity": "Quantité"
     },
     "createTypicalSucces": "Le typique a été enregistré avec succès"
   },

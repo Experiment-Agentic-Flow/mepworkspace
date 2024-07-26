@@ -4,7 +4,7 @@ import { WorkBreakdownQuantityGridColumnDefinition } from './work-breakdown-quan
 import { Subject } from 'rxjs';
 
 @Injectable()
-export class TypicalItemsGridConfig implements OnDestroy {
+export class TypicalWbsGridConfig implements OnDestroy {
   options: MEPGridOptions;
   private unsubscribe$ = new Subject<void>();
   constructor(

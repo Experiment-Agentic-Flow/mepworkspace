@@ -20,7 +20,7 @@ export class WorkBreakdownQuantityGridColumnDefinition {
 
   name = createColumnOptions({
     dataField: 'name',
-    caption: this.translocoService.translate('typicals.workBreakdown.grid.catalogueNumber'),
+    caption: this.translocoService.translate('typicals.workBreakdown.grid.name'),
     alignment: 'left',
     allowSorting: false,
   });
