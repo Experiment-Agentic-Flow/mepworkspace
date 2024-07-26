@@ -1,41 +1,262 @@
 @import '../../../../../../common/styles/common.styles.scss';
 
-div.table {
-    display: table;
+.selection-filter-title {
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-feature-settings: 'clig' off, 'liga' off;
+    /* Standard/H5 */
+    font-family: "Open Sans", sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+    /* 171.429% */
+    letter-spacing: 0.15px;
 }
 
-div.row {
-    display: table-row;
-}
-
-div.col {
-    display: table-cell;
-}
-
-.col-centre-align {
-    width: 1200px;
-    display: table-cell;
-    text-align: center;
-}
-
-.filter-title-area{
+.filter-title-area { //TODO: Replace this with the actual style when the filter sections are also synced with figma.
     width: 266px;
     padding: 0 4px;
 }
 
-.clear-filters-button{
-    float:right;
+.clear-filters-button {
+    float: right;
     margin-right: 16px;
 }
 
-.selection-filter-title{
-    color: #000000;
-    /* Standard/H3 */
+
+.pd-sel-window-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    border-radius: 12px;
+}
+
+.pd-sel-button-container {
+    display: flex;
+    padding: 8px 0px 8px 0px;
+    align-items: center;
+    gap: 13px;
+    align-self: stretch;
+    background: #FFF;
+    height: 24px;
+}
+
+.pd-sel-body-container {
+    display: flex;
+    align-items: flex-start;
+    background: var(--Neutral-Gray-Light, #F1F1F6);
+    width: 100%;
+    padding-top: 16px;
+}
+
+.pd-sel-filter-container {
+    display: flex;
+    width: 304px;
+    padding: 0px 8px 4px 22px;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.pd-sel-content-container {
+    display: flex;
+    width: 1232px;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.pd-sel-content-sub-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: stretch;
+}
+
+.pd-sel-content-current-selection-container {
+    display: flex;
+    padding: 8px 22px 7px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    align-self: stretch;
+}
+
+.pd-sel-content-filter-chips-container {
+    display: flex;
+    padding: 16px 8px 8px 22px;
+    align-items: center;
+    gap: 8px;
+    align-self: stretch;
+}
+
+.pd-sel-content-results-container {
+    display: flex;
+    height: 38px;
+    padding: 4px 22px 0px 22px;
+    justify-content: space-between;
+    align-items: flex-start;
+    align-self: stretch;
+}
+
+.pd-sel-content-results-text {
+    display: flex;
+    width: 219px;
+    height: 32px;
+    flex-direction: column;
+    justify-content: center;
+
+    color: var(--Neutral-Gray-9, #353A40);
+    font-feature-settings: 'clig' off, 'liga' off;
+
+    /* Standard/H4 */
+    font-family: "Open Sans", sans-serif;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 24px;
+    /* 150% */
+    letter-spacing: 0.15px;
+}
+
+.pd-sel-content-selection-cards-container {
+    display: flex;
+    padding: 14px 20px 17px 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    align-self: stretch;
+}
+
+
+.pd-sel-card-container {
+    display: flex;
+    padding: 8px 8px 8px 12px;
+    align-items: flex-end;
+    gap: 10px;
+    align-self: stretch;
+    border-radius: 8px;
+    background: #FFF;
+    box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.17);
+}
+
+.pd-sel-content-current-sel-text {
+    display: flex;
+    width: 219px;
+    height: 32px;
+    flex-direction: column;
+    justify-content: center;
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-feature-settings: 'clig' off, 'liga' off;
+    /* Standard/H5 */
     font-family: "Open Sans", sans-serif;
     font-size: 14px;
-    font-style: bold;
-    font-weight: 600;
-    line-height: 27px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+    /* 171.429% */
+    letter-spacing: 0.15px;
+}
+
+.pd-sel-card-details-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    flex: 1 0 0;
+}
+
+.pd-sel-card-details-header {
+    display: flex;
+    height: 31px;
+    align-items: center;
+    gap: 6px;
+}
+
+.pd-sel-card-details-header-text {
+    color: var(--Blue-Trimble-Blue, #0063A3);
+    font-family: "Open Sans", sans-serif;
+    font-size: 19px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 36px;
+    /* 189.474% */
+    letter-spacing: 0.095px;
+}
+
+.pd-sel-card-details-body-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pd-sel-card-details-body-text {
+    color: var(--Neutral-Gray-9, #353A40);
+    font-family: "Open Sans", sans-serif;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 21px;
     /* 150% */
-    letter-spacing: 0.027px;
+    letter-spacing: 0.021px;
+}
+
+.pd-sel-card-details-chips-container {
+    display: flex;
+    padding: 8px 0px 4px 0px;
+    align-items: center;
+    gap: 10px;
+    align-self: stretch;
+}
+
+.pd-sel-card-details-chips {
+    display: flex;
+    padding: 3px 12px;
+    flex-direction: column;
+    align-items: center;
+}
+
+.pd-sel-card-details-ratings-btn-container {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex: 1 0 0;
+    height: 34px
+}
+
+.pd-sel-card-details-ratings {
+
+    display: flex;
+    width: 141px;
+    max-width: 300px;
+    flex-direction: column;
+    align-items: flex-end;
+
+}
+
+.pd-sel-pagination-container {
+    display: flex;
+    padding: 18px 16px 31px 16px;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    align-self: stretch;
+
+    background: #F1F1F6;
+}
+
+.pd-sel-pagination-content {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 24px;
+}
+
+.pd-sel-pagination-label-text {
+    color: var(--Primary-Palette-Trimble-Gray, #252A2E);
+    font-feature-settings: 'clig' off, 'liga' off;
+    font-family: "Open Sans", sans-serif;
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: 0.15px;
 }

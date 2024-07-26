@@ -1,0 +1,43 @@
+<mep-card
+  id="projectItemCard"
+  [showBorders]="false"
+  [navOnClick]="true"
+  class="custom-card purchase-list-item"
+  [isHeaderHidden]="true"
+>
+
+  <ng-template #bodyTemplate>
+    <div class="custom-card-body">
+      <div class="d-flex flex-row justify-content-between">
+        <div class="flex-column">
+          <h5>{{ item.name }}</h5>
+          <div class="item-description-container flex-row flex-wrap d-flex">
+            <div class="item-description flex-row align-items-center font-weight-bold d-flex">
+              <span class="item-description-label">Items:</span>
+              <span class="item-description-value">{{ item.itemCount }}</span>
+              <span class="item-description-divider">|</span>
+            </div>
+            <div class="item-description flex-row align-items-center font-weight-bold d-flex">
+              <span class="item-description-label">Updated:</span>
+              <span class="item-description-value">{{ item.updatedAt | date: 'MM/dd/yyyy' }}</span>
+              <span class="item-description-divider">|</span>
+            </div>
+            <div class="item-description flex-row align-items-center font-weight-bold d-flex">
+              <span class="item-description-label">Owner:</span>
+              <span class="item-description-value">{{ item.ownerName }}</span>
+            </div>
+            <div class="flex-column justify-content-center d-flex card-link align-content-end" >
+              <i class="icon icon-chevron-right"></i>
+            </div>
+          </div>
+        </div>
+        <div class="flex-column justify-content-center d-flex card-link align-content-end" >
+          <i class="icon icon-chevron-right"></i>
+        </div>
+      </div>
+      <div class="flex-col list-description">
+        {{item.description}}
+      </div>
+    </div>
+  </ng-template>
+</mep-card>
