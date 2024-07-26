@@ -4,10 +4,11 @@
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { map, Observable, } from 'rxjs';
-import { hot } from 'jasmine-marbles';
+import { map, Observable, of, } from 'rxjs';
+import { getTestScheduler, hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 
+import * as HangersApplyModelActions from './hangers-apply-model.actions';
 import * as applyModelActions from './hangers-apply-model.actions';
 import { HangersApplyModelEffects } from './hangers-apply-model.effects';
 import { ClientController } from '../services/client-controller';
@@ -64,63 +65,81 @@ describe('Apply Model Effects Test', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
     const action = applyModelActions.StartApplyModel();
+    const successAction = HangersApplyModelActions.ApplyModelSuccess();
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const spyDispatch = spyOn(store, 'dispatch');
 
     // Act
     actions = hot('-a', { a: action });
 
     // Assert
-    effects.startApplyModel.pipe(map((applyModel) => {
+    effects.startApplyModel.subscribe((applyModel) => {
       expect(applyModel).toBeObservable(
         hot('-a', {
           a: applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true }),
         })
       );
-    }));
+      expect(spyDispatch).toHaveBeenCalledWith(successAction);
+    });
+
+    // Trigger the observable
+    getTestScheduler().flush();
   });
 
   it('PollApplyModel should dispatch ApplyModelSuccess', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
     const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
+    const successAction = HangersApplyModelActions.ApplyModelSuccess();
     const controller = TestBed.inject<ClientController>(ClientController);
-
-    spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
-
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const spyDispatch = spyOn(store, 'dispatch');
+  
+    spyOn(controller, 'isAvailable').and.returnValue(true);
+    spyOn(controller, 'getTransferStatus').and.returnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
+  
     // Act
     actions = hot('-a', { a: action });
-
-    // Assert
-    jasmine.clock().tick(500);
-    effects.pollApplyModel.pipe(map((applyModel) => {
-      expect(applyModel).toBeObservable(
+    effects.pollApplyModel.subscribe((result) => {
+      // Assert
+      expect(result).toBeObservable(
         hot('-a', {
           a: applyModelActions.ApplyModelSuccess(),
-        })
-      );
-    }));
+        }));
+      expect(spyDispatch).toHaveBeenCalledWith(successAction);
+    });
+  
+    // Trigger the observable
+    getTestScheduler().flush();
   });
 
   it('PollApplyModel should dispatch ApplyModelFailed', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
     const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
+    const failAction = HangersApplyModelActions.ApplyModelFailed();
     const controller = TestBed.inject<ClientController>(ClientController);
+    const store = TestBed.inject<Store<HangersState>>(Store);
+    const spyDispatch = spyOn(store, 'dispatch');
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Failed; status: 'dummy' }));
 
     // Act
     actions = hot('-a', { a: action });
 
     // Assert
-    effects.pollApplyModel.pipe(map((applyModel) => {
+    effects.pollApplyModel.subscribe((applyModel) => {
       expect(applyModel).toBeObservable(
         hot('-a', {
           a: applyModelActions.ApplyModelFailed(),
         })
       );
-    }));
+      expect(spyDispatch).toHaveBeenCalledWith(failAction);
+    });
+
+    // Trigger the observable
+    getTestScheduler().flush();
   });
 
   it('PollApplyModel should dispatch PollApplyModel - Return Code: InProgress', () => {

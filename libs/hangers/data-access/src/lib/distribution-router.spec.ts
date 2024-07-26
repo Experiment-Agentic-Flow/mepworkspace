@@ -4,15 +4,14 @@
 
 import { TestBed } from '@angular/core/testing';
 import { DistributionRouter } from './distribution-router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 
 describe('Hanger Distribution Router', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [],
     })
   );
 
