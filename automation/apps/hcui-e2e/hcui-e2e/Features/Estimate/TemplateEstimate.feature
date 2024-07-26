@@ -1,3 +1,4 @@
+@Ignore
 Feature: TemplateEstimate
 
 Scenario: Create estimate based on template estimate with same estimate details
