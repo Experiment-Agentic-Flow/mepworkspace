@@ -6,7 +6,7 @@ import { MepAuthenticateDataAccessConfig } from '../config/mep-authenticate-data
 import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
 import { Router } from '@angular/router';
-import { AUTHORIZATION_BASE_URI, AUTHENTICATION_BASE_URI } from '@hcworkspace/shared-platform-mep-authenticate-tokens';
+import { AUTHORIZATION_BASE_URI, AUTHENTICATION_BASE_URI } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 
 @Injectable({
   providedIn: 'root',
