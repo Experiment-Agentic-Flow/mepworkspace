@@ -13,15 +13,10 @@ describe('ProjectsFacade', () => {
   let projectsFacade: SxmobileProjectsFacade;
 
   beforeEach(() => {
-
     actions$ = new ReplaySubject(1);
 
     TestBed.configureTestingModule({
-      providers: [
-        SxmobileProjectsFacade,
-        provideMockStore(),
-        provideMockActions(() => actions$)
-      ],
+      providers: [SxmobileProjectsFacade, provideMockStore(), provideMockActions(() => actions$)],
     });
 
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
@@ -34,14 +29,15 @@ describe('ProjectsFacade', () => {
   });
 
   it('should be created', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     expect(projectsFacade).toBeTruthy();
   });
 
   it('loadProjects should dispatch a loadProjects action', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    projectsFacade.loadProjects(1,1);
+    projectsFacade.loadProjects(1, 1);
 
-    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjects({pageNumber: 1, pageSize: 1}));
+    expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }));
   });
 
   it('should dispatch an action to refresh projects from state', () => {
@@ -52,5 +48,44 @@ describe('ProjectsFacade', () => {
     subject.refreshProjects();
 
     expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.refreshProjects());
+  });
+
+  describe('setProjectBreadcrumbs', () => {
+    it('should dispatch an action to set projects breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.setProjectBreadcrumbs([{ name: 'project', path: '/project' }]);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.setProjectsBreadcrumbs({ projectBreadcrumbs: [{ name: 'project', path: '/project' }] })
+      );
+    });
+  });
+
+  describe('addNewBreadcrumb', () => {
+    it('should dispatch an action to add new breadcrumb', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.addNewBreadcrumb({ name: 'projects', path: '/projects' });
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        ProjectsActions.addNewBreadcrumb({ projectBreadcrumb: { name: 'projects', path: '/projects' } })
+      );
+    });
+  });
+
+  describe('projectBreadcrumbsChanged', () => {
+    it('should dispatch an action to change breadcrumbs', () => {
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
+
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.projectBreadcrumbsChanged(2);
+
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.projectsBreadcrumbsChanged({ index: 2 }));
+    });
   });
 });

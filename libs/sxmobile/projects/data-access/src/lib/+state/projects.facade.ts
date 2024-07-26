@@ -2,25 +2,37 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromProjects from './projects.reducer';
 import { Actions } from '@ngrx/effects';
-import * as SxmobileProjectsActions from "./projects.actions";
-import { projectsQuery } from "./projects.selectors";
+import { projectsQuery } from './projects.selectors';
+import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import * as ProjectsActions from './projects.actions';
 
 @Injectable()
 export class SxmobileProjectsFacade {
+  projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
+  allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
 
-    allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
+  constructor(
+    protected store: Store<fromProjects.ProjectsPartialState>,
+    protected actions$: Actions
+  ) {}
 
-    constructor(
-        protected store: Store<fromProjects.ProjectsPartialState>,
-        protected actions$: Actions,
-    ) {
-    }
+  setProjectBreadcrumbs(projectBreadcrumbs: Breadcrumb[]) {
+    this.store.dispatch(ProjectsActions.setProjectsBreadcrumbs({ projectBreadcrumbs }));
+  }
 
-    loadProjects(pageNumber: number, pageSize: number) {
-        this.store.dispatch(SxmobileProjectsActions.loadProjects({pageNumber, pageSize}));
-    }
+  addNewBreadcrumb(projectBreadcrumb: Breadcrumb) {
+    this.store.dispatch(ProjectsActions.addNewBreadcrumb({ projectBreadcrumb }));
+  }
 
-    refreshProjects() {
-        this.store.dispatch(SxmobileProjectsActions.refreshProjects());
-    }
+  projectBreadcrumbsChanged(index: number) {
+    this.store.dispatch(ProjectsActions.projectsBreadcrumbsChanged({ index }));
+  }
+
+  loadProjects(pageNumber: number, pageSize: number) {
+    this.store.dispatch(ProjectsActions.loadProjects({ pageNumber, pageSize }));
+  }
+
+  refreshProjects() {
+    this.store.dispatch(ProjectsActions.refreshProjects());
+  }
 }
