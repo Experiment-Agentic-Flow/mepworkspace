@@ -165,7 +165,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
     // The setting of labor is different for custom items because we have support for labor2 and labor3 
     const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
-    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? LaborHelper.getCustomItemLaborValue(laborHours, laborValues, this.laborUnits) :
+    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? LaborHelper.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits) :
       discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 

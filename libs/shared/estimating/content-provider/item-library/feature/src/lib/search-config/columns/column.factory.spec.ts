@@ -42,7 +42,7 @@ describe('ColumnFactory', () => {
     { laborUnit: LaborUnits.Labor2, expectedColumn: expectedLabor2Columns },
     { laborUnit: LaborUnits.Labor3, expectedColumn: expectedLabor3Columns }]
       .forEach((testCase) => {
-        it(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
+        fit(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
           const transloco = TestBed.inject(TranslocoService);
 
           jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));

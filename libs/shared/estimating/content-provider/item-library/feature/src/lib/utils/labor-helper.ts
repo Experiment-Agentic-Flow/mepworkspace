@@ -3,7 +3,7 @@ import { LaborCustomDataField } from "./labor-custom-data-field";
 import { LaborValues } from '@hcworkspace/shared/content/provider/model';
 
 export class LaborHelper {
-  static getLaborUnit(laborUnits: LaborUnits): string {
+  static getLaborDataField(laborUnits: LaborUnits): string {
     switch (laborUnits) {
       case LaborUnits.Labor3:
         return LaborCustomDataField.Labor3Hours;
@@ -16,16 +16,26 @@ export class LaborHelper {
     }
   }
 
-  static getCustomItemLaborValue(
+  static getCustomItemLaborValueFromLaborValues(
     defaultLaborHours: number,
     laborValues: LaborValues,
     laborUnits: LaborUnits
   ) {
     let laborHours = defaultLaborHours;
-
     if (laborUnits && laborValues && Object.values(laborValues).length) {
-      return laborValues[LaborHelper.getLaborUnit(laborUnits)] ?? 0;
+      return laborValues[LaborHelper.getLaborDataField(laborUnits)] ?? 0;
     }
     return laborHours;
+  }
+
+  static getCustomItemLaborValueFromItemProps(
+    itemProps: any,
+    laborUnits: LaborUnits,
+    defaultTrimbleLabor
+  ) {
+    if (defaultTrimbleLabor) {
+      return itemProps[LaborCustomDataField.LaborHours] || 0;
+    }
+    return itemProps[LaborHelper.getLaborDataField(laborUnits)] ?? 0;
   }
 }

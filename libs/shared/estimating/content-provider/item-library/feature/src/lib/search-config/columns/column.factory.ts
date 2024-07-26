@@ -91,7 +91,7 @@ export class ColumnFactory {
   }
 
   getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborDataField = `itemProps.${LaborHelper.getLaborUnit(labor)}`;
+    let laborDataField = `itemProps.${LaborHelper.getLaborDataField(labor)}`;
     let providerColumns = [];
 
     if (laborDataField) {
