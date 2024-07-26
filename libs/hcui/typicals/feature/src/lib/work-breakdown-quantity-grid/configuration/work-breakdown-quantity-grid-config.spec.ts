@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TypicalItemsGridConfig } from './work-breakdown-quantity-grid-config';
+import { TypicalWbsGridConfig } from './work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './work-breakdown-quantity-grid-column-definition';
 
 describe('TypicalItemsGridConfig', () => {
@@ -21,7 +21,7 @@ describe('TypicalItemsGridConfig', () => {
         }),
       ],
       providers: [
-        TypicalItemsGridConfig,
+        TypicalWbsGridConfig,
         { provide: WorkBreakdownQuantityGridColumnDefinition, useFactory: () => columnDefinitionsStub },
       ],
     });
@@ -40,7 +40,7 @@ describe('TypicalItemsGridConfig', () => {
       'quantity',
     ];
 
-    const config = TestBed.inject(TypicalItemsGridConfig);
+    const config = TestBed.inject(TypicalWbsGridConfig);
 
     expect(config.options.columns.length).toEqual(columnNames.length);
     columnNames.forEach((name, index) => {

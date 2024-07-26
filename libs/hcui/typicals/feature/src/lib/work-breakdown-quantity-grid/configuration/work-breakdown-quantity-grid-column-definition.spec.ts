@@ -1,10 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownQuantityGridColumnDefinition } from './work-breakdown-quantity-grid-column-definition';
-import { TranslocoService } from '@ngneat/transloco';
-import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { EMPTY } from 'rxjs';
 
 describe('WorkBreakdownQuantityGridColumnDefinition', () => {
   beforeEach(() => {
@@ -12,15 +9,6 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
       translate() {
         return <any>'caption';
       },
-    };
-
-    const hcuiEstimatesApiStub = {
-      estimateWbsTreeList$: EMPTY,
-      selectedEstimatePhysicalDrawings$: EMPTY,
-    };
-
-    const drawingsApiStub = {
-      allActiveDrawings$: EMPTY,
     };
 
     TestBed.configureTestingModule({
@@ -36,8 +24,6 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
       providers: [
         WorkBreakdownQuantityGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
-        { provide: DrawingsApi, useFactory: () => drawingsApiStub },
       ],
     });
   });

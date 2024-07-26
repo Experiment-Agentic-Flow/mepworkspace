@@ -19,7 +19,7 @@
     },
     "grid": {
       "name": "Name",
-      "Quantity": "Quantity"
+      "quantity": "Quantity"
     },
     "createTypicalSucces": "Typical successfully saved"
   },
