@@ -4,8 +4,7 @@
 
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { map, Observable, of } from 'rxjs';
+import { map, Observable, } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 
@@ -47,7 +46,7 @@ describe('Apply Model Effects Test', () => {
     }
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [],
       providers: [
         provideMockActions(() => actions),
         { provide: ClientController, useFactory: () => clientController },

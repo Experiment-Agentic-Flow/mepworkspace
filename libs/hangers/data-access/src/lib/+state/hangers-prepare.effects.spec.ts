@@ -5,13 +5,12 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 
 import { HangersPrepareEffects } from './hangers-prepare.effects';
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
-import * as statusActions from './hangers-status.actions';
 import { map, Observable, of, throwError } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
@@ -218,7 +217,6 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
     const controller = TestBed.inject<ClientController>(ClientController);
     const store = TestBed.inject<Store<HangersState>>(Store);
-
     const spyDispatch = spyOn(store, 'dispatch');
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
@@ -235,6 +233,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         })
       );
     }));
+
     jasmine.clock().tick(700);
     effects.pollUploadModelStatus.pipe(map(() =>
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
@@ -304,6 +303,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         tags: [],
       },
     ];
+
     actions = hot('-a', { a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }) }); //todo gfo, navigate errors?
 
     // Assert
@@ -434,6 +434,7 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
         tags: [],
       },
     ];
+    
     spyOn(service, 'getDistributionStatus').and.returnValue(of('Failed'));
 
     // Act
