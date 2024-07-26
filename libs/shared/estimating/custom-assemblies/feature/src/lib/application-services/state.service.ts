@@ -7,6 +7,5 @@ export abstract class StateService {
   abstract contentProviders$: Observable<ContentProvider[]>;
   abstract selectedCustomerId$: Observable<string>;
   abstract applicationSettings$: Observable<ApplicationSettings>;
-  abstract accessCraftTableEnabled$: Observable<boolean>;
   abstract isAssembliesTakeoffEnabled$: Observable<boolean>;
 }

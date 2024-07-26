@@ -5,10 +5,7 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-
-import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class CtuiAssembliesStateService extends StateService {
@@ -21,7 +18,6 @@ export class CtuiAssembliesStateService extends StateService {
     private contentProviderFactory: ContentProviderFactory,
     private customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private featureFlagsFacade: FeatureFlagsFacade
   ) {
     super();
 
