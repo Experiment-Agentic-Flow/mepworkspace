@@ -19,6 +19,7 @@ import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -66,14 +67,14 @@ export class SharedAnnotationStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private licenseFacade: LicenseFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private scalesFacade: ScalesFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private viewsFacade: ViewsFacade
+    private viewsFacade: ViewsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
-    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
+    this.featureFlagData$ = this.featureFlagsApi.featureFlagData$;
     this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
@@ -90,10 +91,10 @@ export class SharedAnnotationStateService extends StateService {
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
     const environmentFeatures = environment.features;
-    this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
+    this.enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.featureShowSourceName$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_ShowSourceName));
+    this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_DEV_ShowSourceName));
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );

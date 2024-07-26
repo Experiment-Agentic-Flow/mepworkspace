@@ -21,10 +21,7 @@ export class NavigationStateService implements StateService {
   constructor(
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade
   ) {
-    const featureFlagData$ = this.licenseFacade.featureFlagData$;
-    const environmentFeatures = environment.features;
     this.isAuthenticated$ = this.mepAuthenticationFacade.isAuthenticated$;
     this.canSignOut$ = of(true);
     this.userName$ = this.mepAuthenticationFacade.userName$;

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 /**
  * `AssembliesApiService`
@@ -14,7 +15,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 export class AssembliesApiService implements AssembliesApi {
   featureAssemblyItemsEnhancements$: Observable<boolean>;
 
-  constructor(private licenceFacade: LicenseFacade) {
-    this.featureAssemblyItemsEnhancements$ = this.licenceFacade.featureAssemblyItemsEnhancements$;
+  constructor(private featureFlagsApi: FeatureFlagsApi ) {
+    this.featureAssemblyItemsEnhancements$ = this.featureFlagsApi.featureAssemblyItemsEnhancements$;
   }
 }
