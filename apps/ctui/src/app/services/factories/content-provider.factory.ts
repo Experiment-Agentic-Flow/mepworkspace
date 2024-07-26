@@ -21,9 +21,9 @@ export class ContentProviderFactory {
     private itemLibraryProvider: ItemLibraryContentProvider,
     private featureFlagsFacade: FeatureFlagsFacade,
   ) {
-    this.contentProviders$ = combineLatest([this.featureFlagsFacade.isUkLicenseFlag$]).pipe(
+    this.contentProviders$ = this.featureFlagsFacade.isUkLicenseFlag$.pipe(
       take(1),
-      map(([isUKLicense]) => {
+      map((isUKLicense) => {
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           contentProviders.push(this.discoveryUKProvider);
