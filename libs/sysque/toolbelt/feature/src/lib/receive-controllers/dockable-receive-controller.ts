@@ -178,9 +178,9 @@ export class DockableReceiveController {
     this.dockableMessagesService.setProcessingApplySystemData(count);
   }
 
-  public UpdatingNominalSizeStatus(count: number, totalCount: number)
+  public UpdatingNominalSizeStatus(totalCount: number)
   {
-    this.dockableMessagesService.setUpdatingNominalSizeStatus(count,totalCount);
+    this.dockableMessagesService.setUpdatingNominalSizeStatus(totalCount);
   }
 
 }

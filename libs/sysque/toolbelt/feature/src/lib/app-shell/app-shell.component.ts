@@ -106,17 +106,17 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#region Dockable Error Message Popup
 
-    public isSelectionMismatchCableTray = false;
-    public isInvalidSelection = false;
-    public isStructureSelectionMissing = false;
-    public isSelectionMismatchConduits = false;
-    public isFittingsOrStraightsSelectionRequired = false;
-    public isSystemSelectionRequired = false;
-    public isConduitSelectionNominalSize = false;
-    public isFamilyNotExists = false;
-    public isSelectionMismatchEquipment = false;
-    public isSpecificationMissing = false;
-    public isCodeCheckingExceedingMaximumAngle = false;
+  public isSelectionMismatchCableTray = false;
+  public isInvalidSelection = false;
+  public isStructureSelectionMissing = false;
+  public isSelectionMismatchConduits = false;
+  public isFittingsOrStraightsSelectionRequired = false;
+  public isSystemSelectionRequired = false;
+  public isConduitSelectionNominalSize = false;
+  public isFamilyNotExists = false;
+  public isSelectionMismatchEquipment = false;
+  public isSpecificationMissing = false;
+  public isCodeCheckingExceedingMaximumAngle = false;
 
   //#endregion
 
@@ -137,7 +137,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     private dockableMessagesService: DockableMessagesService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
-  ) {}
+  ) { }
 
   public ngOnDestroy(): void {
     window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
@@ -165,25 +165,25 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public shouldDisplayPopup(): boolean {
     return (
-        this.isProcessingNoAccess || this.isProcessingNoActiveDocument || this.isInvalidSelection ||
+      this.isProcessingNoAccess || this.isProcessingNoActiveDocument || this.isInvalidSelection ||
       this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound || this.isProcessingExtendTrimError ||
-        this.isProcessingConduitRunsBendAngleError || this.isProcessingConduitRunsAngleError || this.isSelectionMismatchCableTray ||
-        this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment || this.isSystemSelectionRequired ||
-        this.isFamilyNotExists || this.isStructureSelectionMissing || this.isFittingsOrStraightsSelectionRequired ||
-        this.isFittingsOrStraightsSelectionRequired || this.isSpecificationMissing || this.isCodeCheckingExceedingMaximumAngle
+      this.isProcessingConduitRunsBendAngleError || this.isProcessingConduitRunsAngleError || this.isSelectionMismatchCableTray ||
+      this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment || this.isSystemSelectionRequired ||
+      this.isFamilyNotExists || this.isStructureSelectionMissing || this.isFittingsOrStraightsSelectionRequired ||
+      this.isFittingsOrStraightsSelectionRequired || this.isSpecificationMissing || this.isCodeCheckingExceedingMaximumAngle
     );
   }
 
   public getPopupMessageType(): string {
     if (this.isProcessingNoAccess) {
       return 'ProcessingNoAccess';
-    } 
+    }
     if (this.isProcessingNoActiveDocument) {
       return 'ProcessingNoActiveDocument';
-    } 
+    }
     if (this.isWorksharingSyncNecessary) {
       return 'SyncNecessary';
-    } 
+    }
     if (this.isDuplicateTypeNotFound) {
       return 'NoDuplicateType';
     }
@@ -196,38 +196,37 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (this.isProcessingConduitRunsAngleError) {
       return 'ProcessingConduitRunsAngleError';
     }
-    if(this.isSelectionMismatchCableTray){
+    if (this.isSelectionMismatchCableTray) {
       return 'SelectionMismatchCableTray';
     }
-    if(this.isInvalidSelection){
+    if (this.isInvalidSelection) {
       return 'InvalidSelection';
     }
-    if(this.isStructureSelectionMissing){
+    if (this.isStructureSelectionMissing) {
       return 'StructureSelectionMissing';
     }
-    if(this.isSelectionMismatchConduits){
+    if (this.isSelectionMismatchConduits) {
       return 'SelectionMismatchConduits';
     }
-    if(this.isSelectionMismatchEquipment){
+    if (this.isSelectionMismatchEquipment) {
       return 'SelectionMismatchEquipment';
     }
-    if(this.isConduitSelectionNominalSize){
+    if (this.isConduitSelectionNominalSize) {
       return 'ConduitSelectionNominalSize';
     }
-    if(this.isFamilyNotExists){
+    if (this.isFamilyNotExists) {
       return 'FamilyNotExists';
     }
-    if(this.isFittingsOrStraightsSelectionRequired){
+    if (this.isFittingsOrStraightsSelectionRequired) {
       return 'FittingsOrStraightsSelectionRequired';
     }
-    if(this.isSystemSelectionRequired){
+    if (this.isSystemSelectionRequired) {
       return 'SystemSelectionRequired';
     }
-    if(this.isSpecificationMissing){
+    if (this.isSpecificationMissing) {
       return 'SpecificationMissing';
     }
-    if(this.isCodeCheckingExceedingMaximumAngle)
-    {
+    if (this.isCodeCheckingExceedingMaximumAngle) {
       return 'CodeCheckingExceedingMaximumAngle';
     }
   }
@@ -427,10 +426,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case 'ProcessingNoAccess':
         this.processingService.setProcessingWorksharingNoAccess(false);
         break;
-        case 'ProcessingNoActiveDocument':
-            this.processingService.setProcessingNoActiveDocument(false);
-            break;
-     
+      case 'ProcessingNoActiveDocument':
+        this.processingService.setProcessingNoActiveDocument(false);
+        break;
+
       case 'ProcessingExtendTrimError':
         this.processingService.setProcessingExtendTrimError(false);
         break;
@@ -466,12 +465,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
         break;
       case 'SelectionMismatchEquipment':
         this.dockableMessagesService.setSelectionMismatchEquipment(false);
-        break; 
+        break;
       case 'SpecificationMissing':
         this.dockableMessagesService.setSpecificationMissing(false);
-        break;  
+        break;
       case 'CodeCheckingExceedingMaximumAngle':
-        this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(false,0,0);
+        this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(false, 0, 0);
         break;
     }
   }
@@ -622,67 +621,67 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .subscribe(([maxAngle, bendAngle]) => {
         this.maxAngle = maxAngle;
         this.bendAngle = bendAngle;
-        if(maxAngle !== 0 && bendAngle !== 0){
+        if (maxAngle !== 0 && bendAngle !== 0) {
           this.setPopupDialogTitleAndBody(true, 'ConduitRunsAngleError')
         } else {
           this.setPopupDialogTitleAndBody(false, 'ConduitRunsAngleError')
         }
-       
+
       });
 
-      this.dockableMessagesService.codeCheckingExceedingMaximumAngleSubject$
+    this.dockableMessagesService.codeCheckingExceedingMaximumAngle$
       .pipe(takeUntil(this.closed$))
-      .subscribe(([isExceeded,[ maxAngle, bendAngle]]) => {
-        this.isMaximumAngleExceeded= isExceeded;
+      .subscribe(([isExceeded, [maxAngle, bendAngle]]) => {
+        this.isMaximumAngleExceeded = isExceeded;
         this.maxAngle = maxAngle;
         this.bendAngle = bendAngle;
-        if(maxAngle !== 0 && bendAngle !== 0){
+        if (maxAngle !== 0 && bendAngle !== 0) {
           this.setPopupDialogTitleAndBody(true, 'CodeCheckingExceedingMaximumAngle')
         } else {
           this.setPopupDialogTitleAndBody(false, 'CodeCheckingExceedingMaximumAngle')
         }
-       
+
       });
 
     this.dockableMessagesService.selectionMismatchCodeChecking$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchCableTray'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchCableTray'));
 
     this.dockableMessagesService.invalidSelection$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'InvalidSelection'));
-    
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'InvalidSelection'));
+
     this.dockableMessagesService.structureSelectionMissing$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'StructureSelectionMissing'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'StructureSelectionMissing'));
 
     this.dockableMessagesService.selectionMismatchConduits$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchConduits'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchConduits'));
 
     this.dockableMessagesService.specificationMissing$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SpecificationMissing'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SpecificationMissing'));
 
     this.dockableMessagesService.selectionMismatchEquipment$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchEquipment'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchEquipment'));
 
     this.dockableMessagesService.familyNotExists$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FamilyNotExists'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FamilyNotExists'));
 
     this.dockableMessagesService.conduitSelectionNominalSize$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitSelectionNominalSize'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitSelectionNominalSize'));
 
     this.dockableMessagesService.systemSelectionRequired$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SystemSelectionRequired'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SystemSelectionRequired'));
 
     this.dockableMessagesService.fittingsOrStraightsSelectionRequired$
-    .pipe(takeUntil(this.closed$))
-    .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FittingsOrStraightsSelectionRequired'));
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FittingsOrStraightsSelectionRequired'));
 
 
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
@@ -721,9 +720,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.cd.detectChanges();
     });
 
-    this.dockableMessagesService.processingApplSystemDataSubject$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+    this.dockableMessagesService.processingApplySystemData$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       if (value !== 0) {
-        this.progressBarBody =  value + ' ' + GlobalConstants.ProcessingElements;
+        this.progressBarBody = value + ' ' + GlobalConstants.ProcessingElements;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
       } else {
         this.progressBarBody = '';
@@ -732,10 +731,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.cd.detectChanges();
     });
 
-    this.dockableMessagesService.updatingNominalSizeStatusSubject$.pipe(takeUntil(this.closed$)).subscribe(([count,totalCount]) => {
+    this.dockableMessagesService.updatingNominalSizeStatus$.pipe(takeUntil(this.closed$)).subscribe((totalCount) => {
       if (totalCount !== 0) {
-        this.progressBarBody =  GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + count + ' / ' + totalCount ;
-        this.progressBarTitle = GlobalConstants.UpdatingNominalSizeStatusBody;
+        this.progressBarBody = GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + totalCount;
+        this.progressBarTitle = GlobalConstants.UpdatingNominalSizeStatusTitle;
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
@@ -794,9 +793,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   private setPopupDialogTitleAndBody(
     value: boolean,
-      type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'ExtendTrimError' | 'ConduitRunsBendAngleError' | 'ConduitRunsAngleError'|
-          'SelectionMismatchCableTray' | 'InvalidSelection' | 'StructureSelectionMissing' | 'SelectionMismatchConduits' | 'FittingsOrStraightsSelectionRequired' | 
-          'SystemSelectionRequired' |'ConduitSelectionNominalSize' | 'FamilyNotExists' | 'SelectionMismatchEquipment' | 'SpecificationMissing' | 'CodeCheckingExceedingMaximumAngle'
+    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'ExtendTrimError' | 'ConduitRunsBendAngleError' | 'ConduitRunsAngleError' |
+      'SelectionMismatchCableTray' | 'InvalidSelection' | 'StructureSelectionMissing' | 'SelectionMismatchConduits' | 'FittingsOrStraightsSelectionRequired' |
+      'SystemSelectionRequired' | 'ConduitSelectionNominalSize' | 'FamilyNotExists' | 'SelectionMismatchEquipment' | 'SpecificationMissing' | 'CodeCheckingExceedingMaximumAngle'
   ): void {
     let titleKey = '';
     let bodyKey = '';
@@ -835,7 +834,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
           break;
         case 'ConduitRunsAngleError':
           this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
-          this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle + 
+          this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle +
             GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
           this.cd.detectChanges();
           this.isProcessingConduitRunsAngleError = true;
@@ -843,70 +842,68 @@ export class AppShellComponent implements OnInit, OnDestroy {
         case 'CodeCheckingExceedingMaximumAngle':
           this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
 
-           if(this.isMaximumAngleExceeded)
-            {
-               this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle + 
-                GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
-            }
-            else
-            {
-                this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleNotExceededBody + this.maxAngle + 
-                GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
-            }
-         
+          if (this.isMaximumAngleExceeded) {
+            this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle +
+              GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+          }
+          else {
+            this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleNotExceededBody + this.maxAngle +
+              GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+          }
+
           this.cd.detectChanges();
           this.isCodeCheckingExceedingMaximumAngle = true;
           return;
         case 'SelectionMismatchCableTray':
-            titleKey = 'SelectionMismatchCableTrayTitle';
-            bodyKey = 'SelectionMismatchCableTrayBody';
-            this.isSelectionMismatchCableTray = true;
-            break;
+          titleKey = 'SelectionMismatchCableTrayTitle';
+          bodyKey = 'SelectionMismatchCableTrayBody';
+          this.isSelectionMismatchCableTray = true;
+          break;
         case 'InvalidSelection':
-            titleKey = 'InvalidSelectionTitle';
-            bodyKey = 'InvalidSelectionBody';
-            this.isInvalidSelection = true;
-            break;
+          titleKey = 'InvalidSelectionTitle';
+          bodyKey = 'InvalidSelectionBody';
+          this.isInvalidSelection = true;
+          break;
         case 'StructureSelectionMissing':
-            titleKey = 'StructureSelectionMissingTitle';
-            bodyKey = 'StructureSelectionMissingBody';
-            this.isStructureSelectionMissing = true;
-            break;
+          titleKey = 'StructureSelectionMissingTitle';
+          bodyKey = 'StructureSelectionMissingBody';
+          this.isStructureSelectionMissing = true;
+          break;
         case 'SelectionMismatchConduits':
-            titleKey = 'SelectionMismatchConduitsTitle';
-            bodyKey = 'SelectionMismatchConduitsBody';
-            this.isSelectionMismatchConduits = true; 
-            break;
+          titleKey = 'SelectionMismatchCableTrayTitle';
+          bodyKey = 'SelectionMismatchConduitsBody';
+          this.isSelectionMismatchConduits = true;
+          break;
         case 'FittingsOrStraightsSelectionRequired':
-            titleKey = 'FittingsOrStraightsSelectionRequiredTitle';
-            bodyKey = 'FittingsOrStraightsSelectionRequiredBody';
-            this.isFittingsOrStraightsSelectionRequired = true; 
-            break;
+          titleKey = 'SystemSelectionRequiredTitle';
+          bodyKey = 'FittingsOrStraightsSelectionRequiredBody';
+          this.isFittingsOrStraightsSelectionRequired = true;
+          break;
         case 'SystemSelectionRequired':
-            titleKey = 'SystemSelectionRequiredTitle';
-            bodyKey = 'SystemSelectionRequiredBody';
-            this.isSystemSelectionRequired = true;
-            break;
+          titleKey = 'SystemSelectionRequiredTitle';
+          bodyKey = 'SystemSelectionRequiredBody';
+          this.isSystemSelectionRequired = true;
+          break;
         case 'ConduitSelectionNominalSize':
-            titleKey = 'ConduitSelectionNominalSizeTitle';
-            bodyKey = 'ConduitSelectionNominalSizeBody';
-            this.isConduitSelectionNominalSize = true; 
-            break;
+          titleKey = 'ConduitSelectionTitle';
+          bodyKey = 'ConduitSelectionBody';
+          this.isConduitSelectionNominalSize = true;
+          break;
         case 'FamilyNotExists':
-              titleKey = 'FamilyNotExistsTitle';
-              bodyKey = 'FamilyNotExistsBody';
-              this.isFamilyNotExists = true; 
-              break;
+          titleKey = 'FamilyNotExistsTitle';
+          bodyKey = 'FamilyNotExistsBody';
+          this.isFamilyNotExists = true;
+          break;
         case 'SelectionMismatchEquipment':
-              titleKey = 'SelectionMismatchEquipmentTitle';
-              bodyKey = 'FamilyNotExistsBody';
-              this.isSelectionMismatchEquipment = true;
-              break;
+          titleKey = 'SelectionMismatchCableTrayTitle';
+          bodyKey = 'SelectionMismatchEquipmentBody';
+          this.isSelectionMismatchEquipment = true;
+          break;
         case 'SpecificationMissing':
-              titleKey = 'SpecificationMissingTitle';
-              bodyKey = 'SpecificationMissingBody';
-              this.isSpecificationMissing = true;   
-              break;  
+          titleKey = 'SpecificationMissingTitle';
+          bodyKey = 'SpecificationMissingBody';
+          this.isSpecificationMissing = true;
+          break;
       }
     } else {
       this.isProcessingNoAccess = false;

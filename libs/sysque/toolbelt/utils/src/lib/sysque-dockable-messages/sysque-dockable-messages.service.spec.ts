@@ -15,7 +15,17 @@ describe('DockableMessagesService', () => {
     it('should be created', () => {
         expect(service).toBeTruthy();
       });
+      it('should set and get SelectionMismatchCodeChecking', () => {
+        expect(service).toBeTruthy();
+        service.setSelectionMismatchCodeChecking(true);
+        let result = service.getSelectionMismatchCodeChecking();
+        expect(result).toEqual(true);
     
+        service.setSelectionMismatchCodeChecking(false);
+        result = service.getSelectionMismatchCodeChecking();
+        expect(result).toEqual(false);
+    });
+
     it('should set and get InvalidSelection', () => {
         expect(service).toBeTruthy();
         service.setInvalidSelection(true);
@@ -24,17 +34,6 @@ describe('DockableMessagesService', () => {
     
         service.setInvalidSelection(false);
         result = service.getInvalidSelection();
-        expect(result).toEqual(false);
-    });
-
-    it('should set and get SelectionMismatchCodeChecking', () => {
-        expect(service).toBeTruthy();
-        service.setSelectionMismatchCodeChecking(true);
-        let result = service.getSelectionMismatchCodeChecking();
-        expect(result).toEqual(true);
-    
-        service.setSelectionMismatchCodeChecking(false);
-        result = service.getSelectionMismatchCodeChecking();
         expect(result).toEqual(false);
     });
 
@@ -135,5 +134,27 @@ describe('DockableMessagesService', () => {
         service.setCodeCheckingExceedingMaximumAngle(false,1,2);
         result = service.getCodeCheckingExceedingMaximumAngle();
         expect(result).toEqual([false,[1,2]]);
+    });
+
+    it('should set and get ProcessingApplySystemData', () => {
+        expect(service).toBeTruthy();
+        service.setProcessingApplySystemData(1);
+        let result = service.getProcessingApplySystemData();
+        expect(result).toEqual(1);
+    
+        service.setProcessingApplySystemData(0);
+        result = service.getProcessingApplySystemData();
+        expect(result).toEqual(0);
+    });
+
+    it('should set and get UpdatingNominalSizeStatus', () => {
+        expect(service).toBeTruthy();
+        service.setUpdatingNominalSizeStatus(1);
+        let result = service.getUpdatingNominalSizeStatus();
+        expect(result).toEqual(1);
+    
+        service.setUpdatingNominalSizeStatus(0);
+        result = service.getUpdatingNominalSizeStatus();
+        expect(result).toEqual(0);
     });
 });
