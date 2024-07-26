@@ -7,7 +7,7 @@ import { DistributionRouter } from './distribution-router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 describe('Hanger Distribution Router', () => {
   beforeEach(() =>
@@ -34,7 +34,7 @@ describe('Hanger Distribution Router', () => {
   it('should send request on swiching selection', () => {
     const distributionRouter: DistributionRouter = TestBed.inject(DistributionRouter);
     const dotNetRequest: DotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
-    const dotNetRequestSpy = spyOn(dotNetRequest, 'sendRequestAsync');
+    const dotNetRequestSpy = spyOn(dotNetRequest, 'sendRequestAsync').and.returnValue(Promise.resolve('response'));
     const selection = of('dummy-selection');
 
     distributionRouter.onSelectionCommand(selection);

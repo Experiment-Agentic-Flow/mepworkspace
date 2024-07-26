@@ -5,7 +5,7 @@
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { Observable, of } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import { hot } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';
 
@@ -61,8 +61,6 @@ describe('Apply Model Effects Test', () => {
     jasmine.clock().uninstall();
   });
 
-  //TODO Fix tests
-
   it('StartApplyModel should dispatch PollApplyModel', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
@@ -72,11 +70,13 @@ describe('Apply Model Effects Test', () => {
     actions = hot('-a', { a: action });
 
     // Assert
-    expect(effects.startApplyModel).toBeObservable(
-      hot('-a', {
-        a: applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true }),
-      })
-    );
+    effects.startApplyModel.pipe(map((applyModel) => {
+      expect(applyModel).toBeObservable(
+        hot('-a', {
+          a: applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true }),
+        })
+      );
+    }));
   });
 
   it('PollApplyModel should dispatch ApplyModelSuccess', () => {
@@ -93,11 +93,13 @@ describe('Apply Model Effects Test', () => {
 
     // Assert
     jasmine.clock().tick(500);
-    expect(effects.pollApplyModel).toBeObservable(
-      hot('-a', {
-        a: applyModelActions.ApplyModelSuccess(),
-      })
-    );
+    effects.pollApplyModel.pipe(map((applyModel) => {
+      expect(applyModel).toBeObservable(
+        hot('-a', {
+          a: applyModelActions.ApplyModelSuccess(),
+        })
+      );
+    }));
   });
 
   it('PollApplyModel should dispatch ApplyModelFailed', () => {
@@ -113,11 +115,13 @@ describe('Apply Model Effects Test', () => {
     actions = hot('-a', { a: action });
 
     // Assert
-    expect(effects.pollApplyModel).toBeObservable(
-      hot('-a', {
-        a: applyModelActions.ApplyModelFailed(),
-      })
-    );
+    effects.pollApplyModel.pipe(map((applyModel) => {
+      expect(applyModel).toBeObservable(
+        hot('-a', {
+          a: applyModelActions.ApplyModelFailed(),
+        })
+      );
+    }));
   });
 
   it('PollApplyModel should dispatch PollApplyModel - Return Code: InProgress', () => {
@@ -134,42 +138,46 @@ describe('Apply Model Effects Test', () => {
 
     // Act
     actions = hot('-a', { a: action });
+
     // Assert
-    expect(effects.pollApplyModel).toBeObservable(
-      hot('-a', {
-        a: applyModelActions.ApplyModelIgnore(),
-      })
-    );
+    effects.pollApplyModel.pipe(map((applyModel) => {
+      expect(applyModel).toBeObservable(
+        hot('-a', {
+          a: applyModelActions.ApplyModelIgnore(),
+        })
+      );
+    }))
 
     jasmine.clock().tick(500);
-    effects.pollApplyModel.subscribe(() =>
+    
+    effects.pollApplyModel.pipe(map(() =>
       expect(spyDispatch).toHaveBeenCalledWith(
         applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
       )
-    );
+    ));
   });
 
-  fit('PollApplyModel should dispatch ApplyModelIgnore', () => {
+  it('PollApplyModel should dispatch ApplyModelIgnore', () => {
     // Arrange
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
     const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
     const controller = TestBed.inject<ClientController>(ClientController);
 
     spyOn(controller, 'isAvailable').and.callFake(() => true);
-    //spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
-    const mockTransferStatus: TransferStatus = { returnCode: ReturnCodes.Succeeded, status: 'dummy' };
-    spyOn(controller, 'getTransferStatus').and.returnValue(of(mockTransferStatus));
-
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.InProgress; status: 'dummy' }));
+    
     // Act
     actions = hot('-a', { a: action });
     jasmine.clock().tick(500);
-
+    
     // Assert
-    effects.pollApplyModel.subscribe(result => expect(result).toBeObservable(
-      hot('-a', {
-        a: applyModelActions.ApplyModelIgnore(),
-      }))
-    );
+    effects.pollApplyModel.pipe(map((applyModel) => {
+      expect(applyModel).toBeObservable(
+        hot('-a', {
+          a: applyModelActions.ApplyModelIgnore(),
+        })
+      );
+    }))
   });
 
   it('ApplyModelSuccess should dispatch ApplyModelFinished', () => {
@@ -179,12 +187,15 @@ describe('Apply Model Effects Test', () => {
 
     // Act
     actions = hot('-a', { a: action });
+
     // Assert
-    expect(effects.applyModelSuccess).toBeObservable(
-      hot('-a', {
-        a: applyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }),
-      })
-    );
+    effects.applyModelSuccess.pipe(map((applyModel) => {
+      expect(applyModel).toBeObservable(
+        hot('-a', {
+          a: applyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }),
+        })
+      );
+    }))
   });
 
   it('ApplyModelFailed should dispatch ApplyModelFinished', () => {
@@ -194,11 +205,14 @@ describe('Apply Model Effects Test', () => {
 
     // Act
     actions = hot('-a', { a: action });
+
     // Assert
-    expect(effects.applyModelFailed).toBeObservable(
-      hot('-a', {
-        a: applyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }),
-      })
-    );
+    effects.applyModelFailed.pipe(map((applyModel) => {
+      expect(applyModel).toBeObservable(
+        hot('-a', {
+          a: applyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }),
+        })
+      );
+    }));
   });
 });

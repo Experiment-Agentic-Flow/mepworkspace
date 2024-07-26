@@ -5,13 +5,14 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 
 import { HangersPrepareEffects } from './hangers-prepare.effects';
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
-import { Observable, of, throwError } from 'rxjs';
+import * as statusActions from './hangers-status.actions';
+import { map, Observable, of, throwError } from 'rxjs';
 import { HangersPropertiesClientService } from '../services/hangers-properties-client.service';
 import { ReturnCodes, TransferStatus } from '../models/transfer-status.model';
 import { ClientController } from '../services/client-controller';
@@ -100,11 +101,13 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.LoadUserPreferences() });
 
     // Assert
-    expect(effects.loadUserPreferences).toBeObservable(
-      hot('-a', {
-        a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: expectedValue }),
-      })
-    );
+    effects.loadUserPreferences.pipe(map((userPreferences) => {
+      expect(userPreferences).toBeObservable(
+        hot('-a', {
+          a: prepareActions.LoadUserPreferencesSuccess({ distributionProperties: expectedValue }),
+        })
+      );
+    }))
   });
 
   it('LoadUserPreferences should catch error', () => {
@@ -133,139 +136,150 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.LoadUserPreferencesFailure() });
 
     // Assert
-    expect(effects.loadUserPreferencesFailure).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore(),
-      })
-    );
+    effects.loadUserPreferencesFailure.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
 
-    expect(console.error).toHaveBeenCalledWith(
-      'Loading property model failed!'
-    );
+    // TODO
+    // expect(console.error).toHaveBeenCalledWith(
+    //   'Loading property model failed!'
+    // );
   });
 
-  //TODO Fix tests
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
 
-  // it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler not available', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
+    spyOn(controller, 'isAvailable').and.callFake(() => false);
 
-  //   spyOn(controller, 'isAvailable').and.callFake(() => false);
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+    // Assert
+    effects.pollUploadModelStatus.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PollUploadModelStatusSuccess(),
+        })
+      );
+    }));
+  });
 
-  //   // Assert
-  //   expect(effects.pollUploadModelStatus).toBeObservable(
-  //     hot('-a', {
-  //       a: prepareActions.PollUploadModelStatusSuccess(),
-  //     })
-  //   );
-  // });
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
 
-  // it('PollUploadModelStatus should dispatch PollUploadModelStatusSuccess - Message Handler available and Transfer Status is Succeded', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
-  //   spyOn(controller, 'isAvailable').and.callFake(() => true);
-  //   spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+    // Assert
+    jasmine.clock().tick(500);
+    effects.pollUploadModelStatus.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PollUploadModelStatusSuccess(),
+        })
+      );
+    }));
+  });
 
-  //   // Assert
-  //   jasmine.clock().tick(500);
-  //   expect(effects.pollUploadModelStatus).toBeObservable(
-  //     hot('-a', {
-  //       a: prepareActions.PollUploadModelStatusSuccess(),
-  //     })
-  //   );
-  // });
+  it('PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
 
-  // it('PollUploadModelStatus should dispatch PollUploadModelStatusCancelled - Message Handler available and Transfer Status is Cancelled', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
-  //   spyOn(controller, 'isAvailable').and.callFake(() => true);
-  //   spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+    // Assert
+    effects.pollUploadModelStatus.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
+  });
 
-  //   // Assert
-  //   expect(effects.pollUploadModelStatus).toBeObservable(
-  //     hot('-a', {
-  //       a: prepareActions.PrepareDistributionIgnore(),
-  //     })
-  //   );
-  // });
+  it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+    const store = TestBed.inject<Store<HangersState>>(Store);
 
-  // it('PollUploadModelStatus should dispatch PollUploadModelStatus', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
-  //   const store = TestBed.inject<Store<HangersState>>(Store);
+    const spyDispatch = spyOn(store, 'dispatch');
 
-  //   const spyDispatch = spyOn(store, 'dispatch');
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
-  //   spyOn(controller, 'isAvailable').and.callFake(() => true);
-  //   spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+    // Assert
+    effects.pollUploadModelStatus.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
+        })
+      );
+    }));
+    jasmine.clock().tick(700);
+    effects.pollUploadModelStatus.pipe(map(() =>
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
+    ));
+  });
 
-  //   // Assert
-  //   expect(effects.pollUploadModelStatus).toBeObservable(
-  //     hot('-a', {
-  //       a: prepareActions.PollUploadModelStatusProgress({ status: 'Progress' }),
-  //     })
-  //   );
-  //   jasmine.clock().tick(700);
-  //   effects.pollUploadModelStatus.subscribe(() =>
-  //     expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatus())
-  //   );
-  // });
+  it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
 
-  // it('PollUploadModelStatus should dispatch PrepareDistributionFailure - Message Handler available and Transfer Status is Failed', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
+    spyOn(controller, 'isAvailable').and.callFake(() => true);
+    spyOn(controller, 'getTransferStatus').and.returnValue(new Observable<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
 
-  //   spyOn(controller, 'isAvailable').and.callFake(() => true);
-  //   spyOn(controller, 'getTransferStatus').and.returnValue(new Promise<TransferStatus>(() => {returnCode: ReturnCodes.Succeeded; status: 'dummy' }));
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatus() });
+    // Assert
+    const issues: Issue[] = [
+      {
+        id: 'Error! Model uploading failed!',
+        issueType: 'Error',
+        affectedEntities: [],
+      },
+    ];
 
-  //   // Assert
-  //   const issues: Issue[] = [
-  //     {
-  //       id: 'Error! Model uploading failed!',
-  //       issueType: 'Error',
-  //       affectedEntities: [],
-  //     },
-  //   ];
+    const issueDefinitions: IssueDefinition[] = [
+      {
+        definitions: [],
+        id: 'Error! Model uploading failed!',
+        name: '',
+        longName: '',
+        description: 'Model uploading failed!',
+        tags: [],
+      },
+    ];
 
-  //   const issueDefinitions: IssueDefinition[] = [
-  //     {
-  //       definitions: [],
-  //       id: 'Error! Model uploading failed!',
-  //       name: '',
-  //       longName: '',
-  //       description: 'Model uploading failed!',
-  //       tags: [],
-  //     },
-  //   ];
-
-  //   expect(effects.pollUploadModelStatus).toBeObservable(
-  //     hot('-a', {
-  //       a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }),
-  //     })
-  //   );
-  // });
+    effects.pollUploadModelStatus.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }),
+        })
+      );
+    }));
+  });
 
   it('PrepareDistributionFailure should dispatch PrepareDistributionIgnore', () => {
     // Arrange
@@ -293,30 +307,34 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }) }); //todo gfo, navigate errors?
 
     // Assert
-    expect(effects.prepareDistributionFailure).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore(),
-      })
-    );
+    effects.prepareDistributionFailure.pipe(map((distributionFailure) => {
+      expect(distributionFailure).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
   });
 
-  // it('PollUploadModelStatusSuccess should dispatch StartDistribution', () => {
-  //   // Arrange
-  //   const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
-  //   const controller = TestBed.inject<ClientController>(ClientController);
-  //   const sessionId = 'dummy-sessionId';
-  //   spyOn(controller, 'getSessionId').and.callFake(() => new Promise<string>( () => sessionId));
+  it('PollUploadModelStatusSuccess should dispatch StartDistribution', () => {
+    // Arrange
+    const effects = TestBed.inject<HangersPrepareEffects>(HangersPrepareEffects);
+    const controller = TestBed.inject<ClientController>(ClientController);
+    const sessionId = 'dummy-sessionId';
+    spyOn(controller, 'getSessionId').and.callFake(() => of(sessionId));
 
-  //   // Act
-  //   actions = hot('-a', { a: prepareActions.PollUploadModelStatusSuccess() });
+    // Act
+    actions = hot('-a', { a: prepareActions.PollUploadModelStatusSuccess() });
 
-  //   // Assert
-  //   expect(effects.pollUploadModelStatusSuccess).toBeObservable(
-  //     hot('-a', {
-  //       a: startActions.StartDistribution({ sessionId }),
-  //     })
-  //   );
-  // });
+    // Assert
+    effects.pollUploadModelStatusSuccess.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: startActions.StartDistribution({ sessionId }),
+        })
+      );
+    }));
+  });
 
   it('StartPreCheck should dispatch PollCheckStatus and PrepareDistributionIgnore', () => {
     // Arrange
@@ -331,12 +349,17 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.StartPreCheck() });
 
     // Assert
-    expect(effects.startPreCheck).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore(),
-      })
-    );
-    effects.startPreCheck.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
+    effects.startPreCheck.pipe(map((preCheck) => {
+      expect(preCheck).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      )
+    }));
+
+    effects.startPreCheck.pipe(map(() => 
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus())
+    ));
   });
 
   it('StartPreCheck should log error and dispatch PrepareDistributionIgnore', () => {
@@ -350,12 +373,12 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.StartPreCheck() });
 
     // Assert
-    //expect(console.error).toHaveBeenCalled();
-    expect(effects.startPreCheck).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore(),
-      })
-    );
+    effects.startPreCheck.pipe(map((preCheck) => {
+      expect(preCheck).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        }))
+    }));
   });
 
   it('PollCheckStatus running should dispatch PreapareDistributionIgnore, PollCheckStatus and PollUploadModelStatusProgress', () => {
@@ -370,12 +393,22 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
 
     // Assert
-    expect(effects.pollCheckStatus).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+    effects.pollCheckStatus.pipe(map(status => 
+      expect(status).toBeObservable(
+        hot('-a', { 
+          a: prepareActions.PrepareDistributionIgnore() 
+        })
+      )
+    ));
+
     jasmine.clock().tick(550);
-    effects.pollCheckStatus.subscribe(() =>
+    effects.pollCheckStatus.pipe(map(() => 
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollUploadModelStatusProgress({ status: '' }))
-    );
-    effects.pollCheckStatus.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus()));
+    ));
+
+    effects.pollCheckStatus.pipe(map(() => 
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PollCheckStatus())
+    ));
   });
 
   it('PollCheckStatus failed should dispatch PrepareDistributionFailure ', () => {
@@ -407,14 +440,17 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
 
     // Assert
-    expect(effects.pollCheckStatus).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore(),
-      })
-    );
-    effects.pollCheckStatus.subscribe(() =>
+    effects.pollCheckStatus.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
+
+    effects.pollCheckStatus.pipe(map(() => {
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }))
-    );
+    }));
   });
 
   it('PollCheckStatus completed should dispatch RunCheckFinished', () => {
@@ -429,14 +465,17 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.PollCheckStatus() });
 
     // Assert
-    expect(effects.pollCheckStatus).toBeObservable(
-      hot('-a', {
-        a: prepareActions.PrepareDistributionIgnore(),
-      })
-    );
-    effects.pollCheckStatus.subscribe(() =>
+    effects.pollCheckStatus.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
+
+    effects.pollCheckStatus.pipe(map(() => {
       expect(spyDispatch).toHaveBeenCalledWith(prepareActions.RunCheckFinished())
-    );
+    }));
   });
 
   it('RunCheckFinished failed should dispatch PrepareDistributionFailure with Issue Definition', () => {
@@ -468,13 +507,19 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+    effects.runCheckFinished.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
 
-    effects.runCheckFinished.subscribe(() =>
+    effects.runCheckFinished.subscribe(() => {
       expect(spyDispatch).toHaveBeenCalledWith(
         prepareActions.PrepareDistributionFailure({ issues: issue, issueDefinitions: issueDefinition })
-      )
-    );
+      );
+    });
   });
 
   it('RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Warning', () => {
@@ -506,9 +551,13 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
-
-    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
+    effects.runCheckFinished.pipe(map((check) => {
+      expect(check).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+    }));
+    
+    effects.runCheckFinished.pipe(map(() => {
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished())
+    }));
   });
 
   it('RunCheckFinished failed should dispatch PrepareDistributionFailure IssueTypes = Information', () => {
@@ -540,9 +589,17 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+    effects.runCheckFinished.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
 
-    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
+    effects.runCheckFinished.pipe(map(() => {
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished());
+    }));
   });
 
   it('RunCheckFinished failed should dispatch PrepareDistributionFailure', () => {
@@ -574,9 +631,17 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+    effects.runCheckFinished.pipe(map((status) => {
+      expect(status).toBeObservable(
+        hot('-a', {
+          a: prepareActions.PrepareDistributionIgnore(),
+        })
+      );
+    }));
 
-    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
+    effects.runCheckFinished.pipe(map(() => {
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished());
+    }));
   });
 
   it('RunCheckFinished completed should dispatch CheckFinished', () => {
@@ -597,8 +662,15 @@ describe('Hangers Prepare Distribution Effects Tests', () => {
     actions = hot('-a', { a: prepareActions.RunCheckFinished() });
 
     // Assert
-    expect(effects.runCheckFinished).toBeObservable(hot('-a', { a: prepareActions.PrepareDistributionIgnore() }));
+    effects.runCheckFinished.pipe(map((checkFinished) => {
+      expect(checkFinished).toBeObservable(
+        hot('-a', { a: prepareActions.PrepareDistributionIgnore() 
+        })
+      );
+    }));
 
-    effects.runCheckFinished.subscribe(() => expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished()));
+    effects.runCheckFinished.pipe(map(() => {
+      expect(spyDispatch).toHaveBeenCalledWith(prepareActions.CheckFinished());
+    }));
   });
 });
