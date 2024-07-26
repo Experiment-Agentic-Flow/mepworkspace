@@ -8,6 +8,7 @@ import { map, take } from 'rxjs/operators';
 import { LivecountConnectLicenseService } from '../module-services/livecount-connect-license.service';
 import { MenuDefinition } from './menu-definition';
 import { AllJobsMenuService } from '../services/all-jobs-menu.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +16,7 @@ import { AllJobsMenuService } from '../services/all-jobs-menu.service';
 export class MenuJobsConfig {
   constructor(
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private menuDefinition: MenuDefinition,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService,
@@ -25,7 +26,7 @@ export class MenuJobsConfig {
   public getMenuItems(): Observable<MenuOptions> {
     return combineLatest([
       this.mepAuthenticateFacade.hasIdToken$.pipe(take(1)),
-      this.licenseFacade.featureFlagData$.pipe(take(1)),
+      this.featureFlagsApi.featureFlagData$.pipe(take(1)),
       this.estimatesFacade.selectedEstimateId$.pipe(take(1)),
       this.livecountConnectLicenseService.enableTrimbleConnectProjects$.pipe(take(1)),
       this.allJobsService.allJobsMenu$.pipe(take(1)),

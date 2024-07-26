@@ -209,6 +209,7 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqDataLoader, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { CostItem } from '../../data/CostItem';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -494,11 +495,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
     private unitsFacade: UnitsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     // do this first
     if (this.licenseFacade) {
-      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+      this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
+        this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (flagLoaded && data != undefined) {
             this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
             this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;

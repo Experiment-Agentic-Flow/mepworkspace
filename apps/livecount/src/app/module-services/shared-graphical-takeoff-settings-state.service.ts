@@ -9,6 +9,7 @@ import { combineLatest, Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -22,7 +23,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
     private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
@@ -87,7 +88,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.allSelectedSymbolPointIds$;
-    this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
+    this.enableAddersElevationFeature$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
