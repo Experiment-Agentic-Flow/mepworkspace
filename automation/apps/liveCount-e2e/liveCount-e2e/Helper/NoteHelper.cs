@@ -114,6 +114,9 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelHelper.SelectNoteFont();
       _graphicalTakeoffAnnotationSidePanelHelper.SelectNoteFontSize();
       _graphicalTakeoffAnnotationSidePanelHelper.SelectNoteFontWeight();
+      _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
     }
   }
 }

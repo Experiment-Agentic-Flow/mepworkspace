@@ -7,7 +7,7 @@
 >
 
   <ng-template #bodyTemplate>
-    <div class="custom-card-body" *transloco="let t; read: 'procurementProjects'">
+    <div class="custom-card-body">
       <div class="d-flex flex-row justify-content-between">
         <div class="flex-column">
           <h5>{{ item.name }}</h5>
@@ -19,7 +19,7 @@
             </div>
             <div class="item-description flex-row align-items-center font-weight-bold d-flex">
               <span class="item-description-label">Updated:</span>
-              <span class="item-description-value">{{ item.updatedAt | date: t('dateFormat') }}</span>
+              <span class="item-description-value">{{ item.updatedAt | date: 'MM/dd/yyyy' }}</span>
               <span class="item-description-divider">|</span>
             </div>
             <div class="item-description flex-row align-items-center font-weight-bold d-flex">

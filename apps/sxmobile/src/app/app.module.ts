@@ -34,11 +34,7 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { loggerConfig } from './module-configs/logger.config';
-import {
-  MepFeatureApi,
-  MepFeatureAuthApi,
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import {
   SharedTermsOfServiceDataAccessModule,
@@ -56,21 +52,16 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface
-} from "@hcworkspace/shared/application/login-orchestration/data-access";
-import { LoginOrchestrationStateService } from "./module-services/login-ochestration-state.service";
-import { StoreDevtoolsModule } from "@ngrx/store-devtools";
-import {
-  SharedUserInterfaceMepNavigationBreadcrumbsModule
-} from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
-import { SharedPlatformGainsightUtilModule } from "@hcworkspace/shared/platform/gainsight/util";
-import { SxmobileProjectsDataAccessModule } from "@hcworkspace/sxmobile/projects/data-access";
-import { SxmobileProjectsFeatureModule } from "@hcworkspace/sxmobile/projects/feature";
-import { AppEndpointModule } from "./app-endpoint.module";
-import { DxSelectBoxModule, DxTemplateModule } from "devextreme-angular";
-import { FeatureFlagsApiService } from '../../../sxui/src/app/module-services/feature-flags-api.service';
-import { FeatureFlagsAuthService } from '../../../sxui/src/app/module-services/feature-flags-auth.service';
-
+  StateService as SharedLoginOrchestrationStateServiceInterface,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
+import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { SxmobileProjectsDataAccessModule } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileProjectsFeatureModule } from '@hcworkspace/sxmobile/projects/feature';
+import { AppEndpointModule } from './app-endpoint.module';
+import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 
 @NgModule({
   declarations: [AppComponent],

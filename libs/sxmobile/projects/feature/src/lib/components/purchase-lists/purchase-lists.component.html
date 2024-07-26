@@ -6,7 +6,7 @@
   <mep-project-details></mep-project-details>
 </div>
 
-<div class="purchase-list-container" *transloco="let t; read: 'procurementProjects'">
+<div class="purchase-list-container">
   <h4 class="list-title">Purchase lists</h4>
   <mep-purchase-list-item *ngFor="let list of mockLists" [item]="list"></mep-purchase-list-item>
   <h4 class="list-title">Trimble Preset Lists</h4>
