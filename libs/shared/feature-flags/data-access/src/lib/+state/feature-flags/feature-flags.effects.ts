@@ -21,7 +21,10 @@ export class FeatureFlagsEffects {
             let featureFlagsData: FeatureFlagsData.FeatureToggleData;
             const featureFlags = { ...featureFlagsData };
             data.forEach((item) => {
-              if (action.applicationSpecificFeatureFlags.includes(item)) {
+              if (!action.applicationSpecificFeatureFlags){
+                featureFlags[item] = true;
+              }
+              else if (action.applicationSpecificFeatureFlags.includes(item)) {
                 featureFlags[item] = true;
               }
             });
@@ -42,7 +45,10 @@ export class FeatureFlagsEffects {
             let featureFlagsData: FeatureFlagsData.FeatureToggleData;
             const featureFlags = { ...featureFlagsData };
             data.forEach((item) => {
-              if (action.applicationSpecificFeatureFlags.includes(item)) {
+              if (!action.applicationSpecificFeatureFlags){
+                featureFlags[item] = true;
+              }
+              else if (action.applicationSpecificFeatureFlags.includes(item)) {
                 featureFlags[item] = true;
               }
             });
@@ -66,7 +72,10 @@ export class FeatureFlagsEffects {
             const featureFlags = { ...featureFlagsData };
             flagsArrays.forEach((flags) => {
               flags.forEach((flag) => {
-                if (action.applicationSpecificFeatureFlags.includes(flag)) {
+                if (!action.applicationSpecificFeatureFlags){
+                  featureFlags[flag] = true;
+                }
+                else if (action.applicationSpecificFeatureFlags.includes(flag)) {
                   featureFlags[flag] = true;
                 }
               });

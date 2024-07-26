@@ -160,7 +160,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
       mergeMap(() => [
-        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: []}),
+        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}),
         new RequestLoadUserSettings(),
         loadScales(),
         LayersActions.initializeLayersForest(),
@@ -198,7 +198,7 @@ export class LoginOrchestrationEffects {
           OrchestrationActions.sendGainsightInfo(),
           FeatureFlagsActions.loadFeatureFlagsByGroups({
             groups: [action.applicationSettings.region, license?.accountId],
-             applicationSpecificFeatureFlags: []
+             applicationSpecificFeatureFlags: null
           }),
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ];
