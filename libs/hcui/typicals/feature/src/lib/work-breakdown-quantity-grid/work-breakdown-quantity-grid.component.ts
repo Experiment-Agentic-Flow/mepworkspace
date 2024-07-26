@@ -36,23 +36,12 @@ export class WorkBreakdownQuantityGridComponent implements OnInit {
         workBreakdownName: 'Phase A',
       },
     ];
-    this.gridOptions = this.typicalWbsGridConfig.options;
+    this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
   ngOnInit() {
     this.setGridOptions();
   }
-
-  // ngOnChanges() {
-  //   if (this.gridOptions) {
-  //     this.gridOptions.dataSource = new DataSource({
-  //       store: new ArrayStore({
-  //         key: 'id',
-  //         data: this.wbsList,
-  //       }),
-  //     });
-  //   }
-  // }
 
   private setGridOptions() {
     if (this.gridOptions) {

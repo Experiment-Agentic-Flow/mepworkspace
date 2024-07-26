@@ -27,12 +27,12 @@ describe('TypicalItemsGridConfig', () => {
     });
   });
 
-  // it('should provide the options when getGridOptions is called', () => {
-  //   const config = TestBed.inject(TypicalItemsGridConfig);
-  //   config.getGridOptions();
+  it('should provide the options when getGridOptions is called', () => {
+    const config = TestBed.inject(TypicalWbsGridConfig);
+    config.getGridOptions();
 
-  //   expect(config.options.currencySymbol).toEqual('$');
-  // });
+    expect(config.options.columns[0].name).toEqual('name');
+  });
 
   it('should provide the right columns to TypicalItemsGrid grid', () => {
     const columnNames = [

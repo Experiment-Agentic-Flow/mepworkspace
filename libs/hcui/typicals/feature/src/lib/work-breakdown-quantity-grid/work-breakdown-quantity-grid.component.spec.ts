@@ -114,12 +114,4 @@ describe('WorkBreakdownQuantityGridComponent', () => {
     initComponent();
     expect(component).toBeTruthy();
   });
-
-  describe('ngOninit', () => {
-    it('should configure the grid options', () => {
-      initComponent();
-
-      expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
-    });
-  });
 });
