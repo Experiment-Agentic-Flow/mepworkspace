@@ -35,5 +35,14 @@ export class FeatureFlagsFacade {
   featureMigrateLegacyItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_MigrateLegacyItems ?? false));
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine ?? false));
 
+  featureAssemblyItemsEnhancements$ = this.featureFlagData$.pipe(map((data) => data.CT_AssemblyItemsEnhancements));
+ 
+  featureBatchDrawingVersioning$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_BatchDrawingVersioning));
+  featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing));
+
+  featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals));
+
+
   constructor(private store: Store<fromFeatureFlags.FeatureFlagsPartialState>) { }
+
 }

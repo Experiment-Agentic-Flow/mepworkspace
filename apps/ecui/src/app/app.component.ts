@@ -29,6 +29,7 @@ import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/sha
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 validateDevExtremeLicense();
 
@@ -61,8 +62,8 @@ export class AppComponent implements OnInit {
   menuItems: MenuItem[] = null;
   featureMenuItems: FeatureMenuItem[] = [];
   graphicalTakeoffMenuItems: FeatureMenuItem[] = [];
-  featureFlagData$ = this.licenseFacade.featureFlagData$;
-  featureFlagLoaded$ = this.licenseFacade.flagsLoaded$;
+  featureFlagData$ = this.featureFlagsApi.featureFlagData$;
+  featureFlagLoaded$ = this.featureFlagsApi.flagsLoaded$;
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
@@ -159,7 +160,8 @@ export class AppComponent implements OnInit {
     private multiWindowService: MultiWindowService,
     private estimatesFacade: EstimatesFacade,
     private userAppSettingManager: UserAppSettingManager,
-    private sharedUserSettingsFacade: SharedUserSettingsFacade
+    private sharedUserSettingsFacade: SharedUserSettingsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.labEqDatabaseURL = '/labor/tables';
     this.labEqRateTableURL = '/labor/ratetable';
@@ -304,8 +306,8 @@ export class AppComponent implements OnInit {
 
       //TODO: Fix it once feature flag ready
       this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-        this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
-          this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+        this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
+          this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
             if (/*valid &&*/ flagsLoaded && data != null) {
               localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
 

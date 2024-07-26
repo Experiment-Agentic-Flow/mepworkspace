@@ -4,6 +4,7 @@ import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'mep-saved-overlays',
@@ -35,7 +36,7 @@ export class SavedOverlaysComponent implements OnChanges {
       this.resetActiveOverlay();
     })
 
-    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_RealignDrawings).pipe(takeUntilDestroyed())
+    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_RealignDrawings).pipe(take(1))
     .subscribe(featureFlag => this.featureRealignDrawingsEnabled = featureFlag);
   }
 

@@ -17,17 +17,17 @@ const getLicense = createSelector(getLicenseLoaded, getLicenseState, (isLoaded, 
   isLoaded ? state.license : null
 );
 
-const getFlagsLoaded = createSelector(getLicenseState, (state: LicenseState) => state.flagsLoaded);
+// const getFlagsLoaded = createSelector(getLicenseState, (state: LicenseState) => state.flagsLoaded);
 
-const getFlagsByGroupLoaded = createSelector(getLicenseState, (state: LicenseState) => state.flagsLoaded);
+// const getFlagsByGroupLoaded = createSelector(getLicenseState, (state: LicenseState) => state.flagsLoaded);
 
-const getFlagsData = createSelector(
-  getFlagsLoaded,
-  getFlagsByGroupLoaded,
-  getLicenseState,
-  (flagsLoaded, flagsByGroupLoaded, state: LicenseState) =>
-    flagsLoaded || flagsByGroupLoaded ? state.featureFlagsData : FeatureFlagsData.initialFeatureData
-);
+// const getFlagsData = createSelector(
+//   getFlagsLoaded,
+//   getFlagsByGroupLoaded,
+//   getLicenseState,
+//   (flagsLoaded, flagsByGroupLoaded, state: LicenseState) =>
+//     flagsLoaded || flagsByGroupLoaded ? state.featureFlagsData : FeatureFlagsData.initialFeatureData
+// );
 
 const getEmsV4Flag = createSelector(
   getLicenseState, (state: LicenseState) => state.flagEMS4
@@ -37,9 +37,9 @@ export const licenseQuery = {
   getLicenseLoaded,
   getLicenseError,
   getLicense,
-  getFlagsLoaded,
-  getFlagsByGroupLoaded,
-  getFlagsData,
+  // getFlagsLoaded,
+  // getFlagsByGroupLoaded,
+  // getFlagsData,
   licenseCheckedOut,
   getEmsV4Flag
 };

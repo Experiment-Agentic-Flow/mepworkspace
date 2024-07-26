@@ -7,6 +7,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-mcaa-user-setting',
@@ -22,11 +23,11 @@ export class McaaUserSettingComponent implements OnDestroy {
     private router: Router,
     private navigationFacade: NavigationFacade,
     private mcaaFacade: McaaFacade,
-    private licenseFacade: LicenseFacade,
-    private appSettingsFacade: ApplicationSettingsFacade
+    private appSettingsFacade: ApplicationSettingsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.showMcaa$ = combineLatest([
-      this.licenseFacade.featureMCAALabor$,
+      this.featureFlagsApi.featureMCAALabor$,
       this.appSettingsFacade.applicationSettings$,
     ]).pipe(
       takeUntil(this.unsubscribe),
