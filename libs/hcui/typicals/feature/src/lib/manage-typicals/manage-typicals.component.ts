@@ -65,8 +65,6 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   isDisabledSaveButton = false;
   manageTypicalsForm: FormGroup;
 
-  typicalItems$: Observable<any>;
-
   constructor(
     private router: Router,
     private typicalsFacade: TypicalsFacade
