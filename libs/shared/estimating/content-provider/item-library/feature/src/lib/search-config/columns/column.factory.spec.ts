@@ -33,10 +33,10 @@ describe('ColumnFactory', () => {
   });
 
   describe('Columns Configuration', () => {
-    const expectedLabor1Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.laborHours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
-    const expectedLabor2Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.labor2Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
-    const expectedLabor3Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.labor3Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
-    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === LaborCustomDataField.laborHours ? { ...column, dataField: '' } : { ...column, caption: '' }));
+    const expectedLabor1Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.LaborHours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor2Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.Labor2Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor3Columns = ColumnFactory.columns.map((column) => (column.dataField === LaborCustomDataField.Labor3Hours ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === LaborCustomDataField.LaborHours ? { ...column, dataField: '' } : { ...column, caption: '' }));
 
     [{ laborUnit: LaborUnits.TrimbleLabor, expectedColumn: expectedLabor1Columns },
     { laborUnit: LaborUnits.Labor2, expectedColumn: expectedLabor2Columns },

@@ -1,5 +1,5 @@
 export enum LaborCustomDataField {
-    laborHours ="laborHours", 
-    labor2Hours ="labor2Hours", 
-    labor3Hours ="labor3Hours"
+    LaborHours ="laborHours", 
+    Labor2Hours ="labor2Hours", 
+    Labor3Hours ="labor3Hours"
 }

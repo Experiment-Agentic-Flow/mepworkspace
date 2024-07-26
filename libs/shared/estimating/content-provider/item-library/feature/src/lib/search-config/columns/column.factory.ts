@@ -53,21 +53,21 @@ export class ColumnFactory {
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.laborHours,
+      dataField: LaborCustomDataField.LaborHours,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.labor2Hours,
+      dataField: LaborCustomDataField.Labor2Hours,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.labor3Hours,
+      dataField: LaborCustomDataField.Labor3Hours,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
@@ -104,7 +104,7 @@ export class ColumnFactory {
       });
     } else {
       providerColumns = ColumnFactory.columns.map(column => {
-        if (column.dataField === LaborCustomDataField.laborHours) {
+        if (column.dataField === LaborCustomDataField.LaborHours) {
           return { ...column, visible: true, dataField: '' };
         }
         return column;
