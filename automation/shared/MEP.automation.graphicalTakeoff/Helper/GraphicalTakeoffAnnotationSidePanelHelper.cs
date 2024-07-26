@@ -102,6 +102,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void SetPointSize(string pointSize)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
     public void SetPointStyleAnnotationProperties(string pointSyle)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickPointStyleSelectBox();
@@ -113,6 +121,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextField();
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysToPointTextField(pointText);
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
@@ -149,14 +158,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void UpdatePointStyleAnnotationProperties()
     {
       SetFillColorPink();
-      _waitHelper.PowerNap("large");
       SetOutlineColorPurple();
       SetPointStyleAnnotationProperties("GFI");
+      SetPointSize("15");
       SetPointText("LCN_Test");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField("15");
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       MoveAnnotationPropertiesPanelToBottom();
       SetPointTextColorYellow();
       SetPointTextBackgroundColorGreen();
