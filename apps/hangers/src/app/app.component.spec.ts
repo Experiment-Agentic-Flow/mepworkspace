@@ -52,59 +52,59 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
     const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(null));
-    fixture.componentInstance.getUILanguage().pipe(map((res) => {
+    fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('en');
-    }))
+    })
   });
 
   it('should send GetUILanguage request and return en if en-en', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
     const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('en-en'));
-    fixture.componentInstance.getUILanguage().pipe(map((res) => {
+    fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('en');
-    }))
+    })
   });
 
   it('should send GetUILanguage request and return nl if nl-nl', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
     const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('nl-nl'));
-    fixture.componentInstance.getUILanguage().pipe(map((res) => {
+    fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('nl');
-    }))
+    })
   });
 
   it('should send GetUILanguage request and return de if de-de', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
     const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('de-de'));
-    fixture.componentInstance.getUILanguage().pipe(map((res) => {
+    fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('de');
-    }))
+    })
   });
 
   it('should send GetUILanguage request and return de if fr-fr', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
     const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('fr-fr'));
-    fixture.componentInstance.getUILanguage().pipe(map((res) => {
+    fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('fr');
-    }))
+    })
   });
 
   it('should send GetUILanguage request and return ro if ro-ro', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const messageHandler = TestBed.inject(DotNetRequestMessageService);
     const messageHandlerSpy = spyOn(messageHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('ro-ro'));
-    fixture.componentInstance.getUILanguage().pipe(map((res) => {
+    fixture.componentInstance.getUILanguage().subscribe((res) => {
       expect(messageHandlerSpy).toHaveBeenCalled();
       expect(res).toEqual('ro');
-    }))
+    })
   });
 });
