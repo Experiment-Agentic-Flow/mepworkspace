@@ -10,6 +10,7 @@ import * as ProjectsActions from './projects.actions';
 export class SxmobileProjectsFacade {
   projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
+  allUserProjectsItems$ = this.store.select(projectsQuery.getAllProjectsItems);
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
