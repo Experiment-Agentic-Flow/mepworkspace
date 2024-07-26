@@ -393,7 +393,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   public estimateStatusBar: EstimateStatusBar;
   public statusbarEntries: ViewColumnInfo[] = [];
-  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
+  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {};
   get undoRedoStack(): UndoRedoStack {
     return this.transition.undoRedoStack;
   }
@@ -452,7 +452,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   constructor(
     public router: Router,
-    private route: ActivatedRoute,
     private navigationFacade: NavigationFacade,
     public viewState: ViewState,
     public changeHelper: EstimateChangeHelper,
@@ -465,7 +464,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly keyQuantityTypeService: KeyQuantityTypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
-    //private labEqDbsFacade: LabEqDbsFacade,
     private labEqDataLoader: LabEqDataLoader,
     private changeDetectionRef: ChangeDetectorRef,
     public transition: Transition,
@@ -473,11 +471,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private wbsItemNotifier: WbsItemNotifier,
     private wbsTypeNotifier: WbsTypeNotifier,
     private eiNotifier: EstimateItemNotifier,    
-    private licenseFacade: LicenseFacade,
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,    
     private readonly formulaRepository: FormulaRepository,
-    private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
+    assemblyFormulaRepository: AssemblyFormulaRepository,
     public readonly clipboard: SpreadsheetClipboard,
     public readonly unitRepository: UnitRepository,
     public readonly unitService: UnitService,
@@ -498,27 +495,27 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private featureFlagsApi: FeatureFlagsApi
   ) {
     // do this first
-    if (this.licenseFacade) {
-      this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-        this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-          if (flagLoaded && data != undefined) {
-            this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
-            this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
-            this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
-            this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
-            this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
-            this.includeWbsTableInViewManager = false; //this.featureEnableWbsQuantities;
-            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
+    
+    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
+      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+        if (flagLoaded && data != undefined) {
+          this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
+          this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
+          this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
+          this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
+          this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
+          this.includeWbsTableInViewManager = false; //this.featureEnableWbsQuantities;
+          this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
 
-            if (this.estimate) {
-              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
-              this.estimate.enableKeyQuantityTypes =
-                this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
-            }
+          if (this.estimate) {
+            this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
+            this.estimate.enableKeyQuantityTypes =
+              this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
           }
-        });
+        }
       });
-    }
+    });
+    
 
     this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor((viewRec: ViewRec, fieldName: string, value: any, method: ChangeMethod) => { return this.viewState.applyUserChange(viewRec, fieldName, value, method); }, translation);
     this.formulaRepository.getFormulas().subscribe((data) => {
@@ -824,7 +821,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let formulaRep = UnitRepository.createUnitRepositoryByKey(formulaUoms);
       let unitsOutOfSync = FormulaTools.formulaEngineUnitsNotInSync(formulaRep, units);
       if (unitsOutOfSync)
-        this.unitService.resetKafkaListeners().subscribe((done) => {
+        this.unitService.resetKafkaListeners().subscribe(() => {
           // this will cause the formula units to get reloaded
         });
     });
@@ -3856,7 +3853,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.chooseCrewDialog.hide();
   }
 
-  gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
+  gridCellClicked() { }
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);
