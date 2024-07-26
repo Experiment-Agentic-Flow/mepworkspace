@@ -5,7 +5,6 @@ import { Observable, of, Subject } from 'rxjs';
 import { takeUntil, tap } from 'rxjs/operators';
 import { MenuDefinition } from './menu-definition';
 import { SearchStateService } from '@hcworkspace/sxui/search/feature';
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
