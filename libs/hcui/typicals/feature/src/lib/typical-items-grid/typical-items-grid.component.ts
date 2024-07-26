@@ -54,8 +54,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   }
 
   configureGrid() {
-    this.estimateTakeoffApi.typicalItems$.pipe(take(1)).subscribe((items) => {
-      debugger;
+    this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
       this.typicalItems = items;
 
       this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
@@ -69,6 +68,9 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
       this.gridOptions.dataSource = this.dataSource;
       this.gridOptions.editing.mode = 'cell';
+      this.gridOptions.scrolling.showScrollbar = 'onHover';
+      this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+      this.gridOptions.scrolling.mode = 'virtual';
 
       this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
         lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,

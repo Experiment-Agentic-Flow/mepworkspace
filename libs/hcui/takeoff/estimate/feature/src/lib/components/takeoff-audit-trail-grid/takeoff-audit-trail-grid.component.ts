@@ -593,9 +593,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
-    const typicalItems = cloneDeep(selectedRowsData);
-    this.estimateTakeoffFacade.addItemsToTypical(typicalItems);
+    const selectedItems = cloneDeep(selectedRowsData);
+    this.estimateTakeoffFacade.setSelectedItems(selectedItems);
 
+     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 

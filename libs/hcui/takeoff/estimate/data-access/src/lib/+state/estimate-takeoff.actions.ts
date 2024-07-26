@@ -151,7 +151,7 @@ export const toggleTakeoff = createAction(
   props<{ toggleTakeoff: boolean }>()
 );
 
-export const addItemsToTypical = createAction("[EstimateTakeoff] Add items to typical", props<{ items: EstimateLineItem[] }>());
+export const setSelectedItems = createAction("[EstimateTakeoff] Set selected items", props<{ items: EstimateLineItem[] }>());
 
 
 const estimateTakeoffActions = union({
@@ -189,7 +189,7 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   linkAnnotation,
   toggleTakeoff,
-  addItemsToTypical
+  setSelectedItems
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
