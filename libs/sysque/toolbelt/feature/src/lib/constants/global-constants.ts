@@ -288,14 +288,14 @@ export class GlobalConstants {
   public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
   public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
   public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
-  public static ADD_PARAMETER_NAME_ERROR =  'Parameter Name is required';
-  public static ADD_PARAMETER_CATEGORIES_ERROR =  'Please select categories';
-  public static ADD_PROJECT_PARAMETER_RESPONSE =  'AddProjectParameterDataResult';
-  public static ADD_PROJECT_PARAMETER_SUCCESSFULLY =  'Project Parameter successfully created.';
-  public static ADD_SHARED_PARAMETER_SUCCESSFULLY =  'Shared Parameter successfully created.'
-  public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
-  public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
-  public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
+  public static ADD_PARAMETER_NAME_ERROR = 'Parameter Name is required';
+  public static ADD_PARAMETER_CATEGORIES_ERROR = 'Please select categories';
+  public static ADD_PROJECT_PARAMETER_RESPONSE = 'AddProjectParameterDataResult';
+  public static ADD_PROJECT_PARAMETER_SUCCESSFULLY = 'Project Parameter successfully created.';
+  public static ADD_SHARED_PARAMETER_SUCCESSFULLY = 'Shared Parameter successfully created.'
+  public static ADD_PROJECT_PARAMETER_ERROR = 'Project Parameter already exists. Please provide another name.';
+  public static ADD_SHARED_PARAMETER_ERROR = 'Shared Parameter already exists. Please provide another name.'
+  public static ADD_PROJECT_PARAMETER_REVIT_PARAMS = 'AddProjectParameterRevitParams';
   public static LINE_GRAPHICS_FAILED = "Failed to save line graphics info";
 
   // css classes keys
@@ -841,8 +841,8 @@ export class GlobalConstants {
   public static ProcessingTitle = 'Processing';
   public static ProcessingStartBody = 'Initializing...';
   public static ProcessingWorksharingNoAccessTitle = 'Permission checking';
-  public static ProcessingWorksharingNoAccessBody = 'You do not appear to have permission or access to this model.' + 
-  ' Please either try again with a different user name, modify the collaboration settings, or contact your admin.';
+  public static ProcessingWorksharingNoAccessBody = 'You do not appear to have permission or access to this model.' +
+    ' Please either try again with a different user name, modify the collaboration settings, or contact your admin.';
   public static ProcessingNoActiveDocumentTitle = 'No active document';
   public static ProcessingNoActiveDocumentBody = 'There\'s no active document in Revit';
   public static ProcessingElements = 'element(s) processed.';
@@ -855,8 +855,8 @@ export class GlobalConstants {
   public static ProcessingExtendTrimErrorBody = 'We\'re unable to process the fitting(s) because it is trying to connect to two different service types.';
   public static ProcessingConduitRunsBendAngleErrorTitle = 'Information';
   public static ProcessingConduitRunsBendAngleErrorBody = 'The conduit runs currently being processed exceed the maximum' +
-  ' bend angle and/or the maximum percent fill. Please run the maximum bend angle command and percent fill command from the' +
-  ' Tool Menu on each run to determine which run(s) has an error.';
+    ' bend angle and/or the maximum percent fill. Please run the maximum bend angle command and percent fill command from the' +
+    ' Tool Menu on each run to determine which run(s) has an error.';
   public static ProcessingConduitRunsAngleErrorBody = 'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
   public static ProcessingConduitRunsAngleErrorBodyCurrentRun = ', Current run = ';
   public static ProcessingConduitRunsAngleNotExceededBody = 'The total angle of this conduit run has not exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
@@ -865,38 +865,35 @@ export class GlobalConstants {
 
   //#region Dockable Error Messages
 
-  public static SelectionMismatchCableTrayTitle = 'Selection Mismatch';
+  public static SelectionMismatchCableTrayTitle = 'Selection mismatch';
   public static SelectionMismatchCableTrayBody = 'Selection has Cable Trays. Please select Conduits only and try again.';
 
-  public static SelectionMismatchConduitsTitle = 'Selection Mismatch';
-  public static SelectionMismatchConduitsBody = 'Selection has Conduits. Please select Cable rays only and try again.';
+  public static SelectionMismatchConduitsBody = 'Selection has Conduits. Please select Cable Trays only and try again.';
 
-  public static StructureSelectionMissingTitle = 'Structure Selection Required';
-  public static StructureSelectionMissingBody = 'Please select some Structure.';
+  public static StructureSelectionMissingTitle = 'Structure selection required';
+  public static StructureSelectionMissingBody = 'Please select some structure.';
 
-  public static SpecificationMissingTitle = 'Specification Missing';
+  public static SpecificationMissingTitle = 'Specification missing';
   public static SpecificationMissingBody = 'Please apply Specification and try again.';
-  
-  public static InvalidSelectionTitle = 'Invalid Selection.';
-  public static InvalidSelectionBody = 'Please select only one Structure at a time.';
 
-  public static SelectionMismatchEquipmentTitle = 'Selection Mismatch';
+  public static InvalidSelectionTitle = 'Invalid selection.';
+  public static InvalidSelectionBody = 'Please select only one structure at a time.';
+
   public static SelectionMismatchEquipmentBody = 'Please select only one Equipment/Device and try again.';
 
-  public static FamilyNotxistsTitle = 'Family Not Exists';
-  public static FamilyNotxistsBody = 'To apply Device/Equipment details, Family should be in physical path.';
+  public static FamilyNotExistsTitle = 'Family does not exist';
+  public static FamilyNotExistsBody = 'To apply Device/Equipment details, the family should be in the physical path.';
 
-  public static ConduitSelectionTitle = 'Nominal Size';
+  public static ConduitSelectionTitle = 'Nominal size';
   public static ConduitSelectionBody = 'Please select at least one conduit or fitting.';
 
-  public static SystemSelectionRequiredTitle = 'Apply System Data';
-  public static SystemSelectionRequiredBody = 'Please Select System.';
+  public static SystemSelectionRequiredTitle = 'Apply System data';
+  public static SystemSelectionRequiredBody = 'Please select system.';
 
-  public static FittingsOrStraightsSelectionRequiredTitle = 'Apply System Data';
   public static FittingsOrStraightsSelectionRequiredBody = 'Please select Fittings/Straights to proceed.';
 
-  public static UpdatingNominalSizeStatusTitle = 'Apply Nominal Size';
-  public static UpdatingNominalSizeStatusBody = 'Updating Nominal Sizes...'
+  public static UpdatingNominalSizeStatusTitle = 'Apply Nominal size';
+  public static UpdatingNominalSizeStatusBody = 'Updating Nominal sizes...'
   //#endregion
 }
 

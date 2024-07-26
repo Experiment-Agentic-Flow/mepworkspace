@@ -20,9 +20,9 @@ export class DockableMessagesService {
   private conduitSelectionNominalSizeSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private systemSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private fittingsOrStraightsSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private codeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false,[0,0]]);
-  private processingApplSystemDataSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
-  private updatingNominalSizeStatusSubject: BehaviorSubject<number[]> = new BehaviorSubject<number[]>([0, 0]);
+  private codeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false, [0, 0]]);
+  private processingApplySystemDataSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
+  private updatingNominalSizeStatusSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
   public selectionMismatchCodeChecking$: Observable<boolean> = this.selectionMismatchCodeCheckingSubject.asObservable();
   public invalidSelection$: Observable<boolean> = this.invalidSelectionSubject.asObservable();
@@ -34,12 +34,12 @@ export class DockableMessagesService {
   public conduitSelectionNominalSize$: Observable<boolean> = this.conduitSelectionNominalSizeSubject.asObservable();
   public systemSelectionRequired$: Observable<boolean> = this.systemSelectionRequiredSubject.asObservable();
   public fittingsOrStraightsSelectionRequired$: Observable<boolean> = this.fittingsOrStraightsSelectionRequiredSubject.asObservable();
-  public codeCheckingExceedingMaximumAngleSubject$: Observable<[boolean, number[]]> = this.codeCheckingExceedingMaximumAngleSubject.asObservable();
-  public processingApplSystemDataSubject$: Observable<number> = this.processingApplSystemDataSubject.asObservable();
-  public updatingNominalSizeStatusSubject$: Observable<number[]> = this.updatingNominalSizeStatusSubject.asObservable();
+  public codeCheckingExceedingMaximumAngle$: Observable<[boolean, number[]]> = this.codeCheckingExceedingMaximumAngleSubject.asObservable();
+  public processingApplySystemData$: Observable<number> = this.processingApplySystemDataSubject.asObservable();
+  public updatingNominalSizeStatus$: Observable<number> = this.updatingNominalSizeStatusSubject.asObservable();
 
   public setSelectionMismatchCodeChecking(value: boolean): void {
-    this.selectionMismatchCodeCheckingSubject.next(value);    
+    this.selectionMismatchCodeCheckingSubject.next(value);
   }
 
   public getSelectionMismatchCodeChecking(): boolean {
@@ -47,7 +47,7 @@ export class DockableMessagesService {
   }
 
   public setInvalidSelection(value: boolean): void {
-    this.invalidSelectionSubject.next(value);    
+    this.invalidSelectionSubject.next(value);
   }
 
   public getInvalidSelection(): boolean {
@@ -55,7 +55,7 @@ export class DockableMessagesService {
   }
 
   public setStructureSelectionMissing(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);    
+    this.structureSelectionMissingSubject.next(value);
   }
 
   public getStructureSelectionMissing(): boolean {
@@ -63,7 +63,7 @@ export class DockableMessagesService {
   }
 
   public setSelectionMismatchConduits(value: boolean): void {
-    this.selectionMismatchConduitsSubject.next(value);    
+    this.selectionMismatchConduitsSubject.next(value);
   }
 
   public getSelectionMismatchConduits(): boolean {
@@ -71,7 +71,7 @@ export class DockableMessagesService {
   }
 
   public setSpecificationMissing(value: boolean): void {
-    this.specificationMissingSubject.next(value);    
+    this.specificationMissingSubject.next(value);
   }
 
   public getSpecificationMissing(): boolean {
@@ -79,7 +79,7 @@ export class DockableMessagesService {
   }
 
   public setSelectionMismatchEquipment(value: boolean): void {
-    this.selectionMismatchEquipmentSubject.next(value);    
+    this.selectionMismatchEquipmentSubject.next(value);
   }
 
   public getSelectionMismatchEquipment(): boolean {
@@ -87,7 +87,7 @@ export class DockableMessagesService {
   }
 
   public setFamilyNotExists(value: boolean): void {
-    this.familyNotExistsSubject.next(value);    
+    this.familyNotExistsSubject.next(value);
   }
 
   public getFamilyNotExists(): boolean {
@@ -95,7 +95,7 @@ export class DockableMessagesService {
   }
 
   public setConduitSelectionNominalSize(value: boolean): void {
-    this.conduitSelectionNominalSizeSubject.next(value);    
+    this.conduitSelectionNominalSizeSubject.next(value);
   }
 
   public getConduitSelectionNominalSize(): boolean {
@@ -103,7 +103,7 @@ export class DockableMessagesService {
   }
 
   public setSystemSelectionRequired(value: boolean): void {
-    this.systemSelectionRequiredSubject.next(value);    
+    this.systemSelectionRequiredSubject.next(value);
   }
 
   public getSystemSelectionRequired(): boolean {
@@ -111,7 +111,7 @@ export class DockableMessagesService {
   }
 
   public setFittingsOrStraightsSelectionRequired(value: boolean): void {
-    this.fittingsOrStraightsSelectionRequiredSubject.next(value);    
+    this.fittingsOrStraightsSelectionRequiredSubject.next(value);
   }
 
   public getFittingsOrStraightsSelectionRequired(): boolean {
@@ -119,7 +119,7 @@ export class DockableMessagesService {
   }
 
   public setCodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
-    this.codeCheckingExceedingMaximumAngleSubject.next([isExceeded,[ maxAngle, bendAngle]]);    
+    this.codeCheckingExceedingMaximumAngleSubject.next([isExceeded, [maxAngle, bendAngle]]);
   }
 
   public getCodeCheckingExceedingMaximumAngle(): [boolean, number[]] {
@@ -127,19 +127,19 @@ export class DockableMessagesService {
   }
 
   public setProcessingApplySystemData(value: number): void {
-    this.processingApplSystemDataSubject.next(value);    
+    this.processingApplySystemDataSubject.next(value);
   }
 
   public getProcessingApplySystemData(): number {
-    return this.processingApplSystemDataSubject.getValue();
+    return this.processingApplySystemDataSubject.getValue();
   }
 
-  public setUpdatingNominalSizeStatus(count: number, totalCount: number): void {
-    this.updatingNominalSizeStatusSubject.next([ count, totalCount]);    
+  public setUpdatingNominalSizeStatus(totalCount: number): void {
+    this.updatingNominalSizeStatusSubject.next(totalCount);
   }
 
-  public getUpdatingNominalSizeStatus(): number[] {
+  public getUpdatingNominalSizeStatus(): number {
     return this.updatingNominalSizeStatusSubject.getValue();
   }
-  
+
 }
