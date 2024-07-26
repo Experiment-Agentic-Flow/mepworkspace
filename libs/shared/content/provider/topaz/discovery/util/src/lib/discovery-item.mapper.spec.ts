@@ -829,72 +829,7 @@ describe('Discovery Item Mapper', () => {
       });
     });
 
-    it('should map all properties correctly, isAssemblyItemsEnhancementsEnabled$ false', () => {
-      const topazRespnseItem: DiscoveryItemResponse = {
-        componentId: '517185',
-        componentName: 'Topaz Item',
-        references: { catalogNumber: 'SCH16B' } as DiscoveryReference,
-        attributes: { material: 'Metal', measureType: "Count" } as DiscoveryAttributes,
-        componentGroup: 'topaz group',
-        product: {
-          name: 'topaz item name',
-          class: 'topaz item class',
-          type: 'topaz item type',
-          line: 'topaz item line',
-          manufacturerName: 'topaz item manufacturer name',
-        } as DiscoveryProduct,
-        contributors: [
-          {
-            provider: 'traser',
-            data: {},
-            pricing: {
-              list: 123,
-              uomQuantity: 789,
-              currencyCode: 'USD',
-            },
-          },
-          { provider: 'accubid', data: { accubidLabor: 123, uomQuantity: 789, currency: 'USD' } },
-        ] as DiscoveryContributor[],
-      };
-      const assemblyComponentSummary: any = {
-        quantity: 1,
-        frequency: 1,
-        calculationType: 'Count',
-      };
-      const expectedLaborValues = { [LaborUnits.TrimbleLabor]: 123 };
-      const expectedResult = <LengthCountAssemblyComponent>{
-        componentId: '517185',
-        componentName: 'Topaz Item',
-        calculationType: 'Count',
-        quantity: 1,
-        frequency: 1,
-        catalogNumber: 'SCH16B',
-        productName: 'topaz item name',
-        componentGroup: 'topaz group',
-        productClass: 'topaz item class',
-        productType: 'topaz item type',
-        productLine: 'topaz item line',
-        material: 'Metal',
-        manufacturerName: 'topaz item manufacturer name',
-        pricing: {
-          provider: 'traser',
-          list: 123,
-          uomQuantity: 789,
-          currency: 'USD',
-        } as PricingData,
-        labor: {
-          provider: 'accubid',
-          value: 123,
-          uomQuantity: 789,
-          laborValues: expectedLaborValues,
-        } as LaborData
-      };
-
-      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazRespnseItem, assemblyComponentSummary, false);
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should map all properties correctly including measure type, isAssemblyItemsEnhancementsEnabled$ true', () => {
+    it('should map all properties correctly including measure type', () => {
       const topazRespnseItem: DiscoveryItemResponse = {
         componentId: '517185',
         componentName: 'Topaz Item',

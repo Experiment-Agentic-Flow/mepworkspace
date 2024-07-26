@@ -30,7 +30,6 @@ describe('EstimateLineItemService', () => {
 
     const stateServiceStub = MockService(StateService, {
       accessToken$: of(accessTokenValue),
-      featureAssemblyItemsEnhancements$: of(false)
     });
 
     const auditTrailLoadServiceStub: AuditTrailLoadService = <any>{
@@ -687,7 +686,6 @@ describe('EstimateLineItemService', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details - assembly item enhancement enabled', () => {
       const stateService: StateService = TestBed.inject(StateService);
       stateService.accessToken$ = of(accessTokenValue),
-      stateService.featureAssemblyItemsEnhancements$ = of(true);
       const assemblyCalculationService: AssemblyCalculationService = TestBed.inject(AssemblyCalculationService);
       const calculateTotalSpy = spyOn(assemblyCalculationService, 'calculateTotal');
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
