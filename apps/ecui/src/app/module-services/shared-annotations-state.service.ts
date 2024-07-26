@@ -14,7 +14,6 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';

@@ -11,12 +11,12 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -25,7 +25,7 @@ describe('EstimatesStateService', () => {
       regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
     };
 
-    const licenseFacadeStub: LicenseFacade = <any>{
+    const featureFlagsApiStub: FeatureFlagsApi = <any>{
       get featureProFixedWBS$() {
         return of(false);
       },
@@ -76,7 +76,7 @@ describe('EstimatesStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: McaaFacade, useFactory: () => MockService(McaaFacade) },
         { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade) },
@@ -122,8 +122,8 @@ describe('EstimatesStateService', () => {
     });
 
     it('should call getRegionalWbsReferenceDataByTier with Tier.Base when featureProFixedWBS is false', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(false));
+      const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      spyOnProperty(featureFlagsApi, 'featureProFixedWBS$').and.returnValue(of(false));
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       const region = 'UK';
       spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of(region));
@@ -164,8 +164,8 @@ describe('EstimatesStateService', () => {
     });
 
     it('should call getRegionalWbsReferenceDataByTier with Tier.Pro when featureProFixedWBS is true', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(true));
+      const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      spyOnProperty(featureFlagsApi, 'featureProFixedWBS$').and.returnValue(of(true));
 
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       const region = 'UK';
@@ -218,8 +218,8 @@ describe('EstimatesStateService', () => {
     });
 
     it('should call getRegionalWbsReferenceData when featureEstimateLevelWBS is true', () => {
-      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-      spyOnProperty(licenseFacade, 'featureEstimateLevelWBS$').and.returnValue(of(true));
+      const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      spyOnProperty(featureFlagsApi, 'featureEstimateLevelWBS$').and.returnValue(of(true));
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       const region = 'UK';
       spyOnProperty(appSettingsFacade, 'region$').and.returnValue(of(region));

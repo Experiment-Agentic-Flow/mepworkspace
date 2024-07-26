@@ -3,7 +3,6 @@ import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/mo
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -16,6 +15,7 @@ import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/w
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -98,7 +98,7 @@ describe('MenuEstimatesConfig', () => {
     allActiveDrawings$: of(<any>[]),
   };
 
-  const licenseFacadeStub = {
+  const featureFlagsApiStub = {
     featureProjectAttachments$: of(false),
     featureDistributorManagement$: of(false),
     featureEstimateLevelWBS$: of(false),
@@ -152,7 +152,7 @@ describe('MenuEstimatesConfig', () => {
           provide: MyContentMenuService,
           useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
         },
-        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
+        { provide: FeatureFlagsApi, useFactory: () => MockService(FeatureFlagsApi, featureFlagsApiStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
@@ -535,8 +535,8 @@ describe('MenuEstimatesConfig', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('1');
 
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(true);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureEstimateLevelWBS$ = of(true);
 
       const subject = TestBed.inject(MenuEstimatesConfig);
 
@@ -581,8 +581,8 @@ describe('MenuEstimatesConfig', () => {
      const projectsFacade = TestBed.inject(ProjectsFacade);
      projectsFacade.selectedProjectId$ = of('1');
 
-     const licenseFacade = TestBed.inject(LicenseFacade);
-     licenseFacade.featureEstimateLevelWBS$ = of(false);
+     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+     featureFlagsApi.featureEstimateLevelWBS$ = of(false);
 
      const subject = TestBed.inject(MenuEstimatesConfig);
 
@@ -665,8 +665,8 @@ describe('MenuEstimatesConfig', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('1');
 
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(true);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureEstimateLevelWBS$ = of(true);
 
       const subject = TestBed.inject(MenuEstimatesConfig);
 

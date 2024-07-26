@@ -18,7 +18,6 @@ export class SharedLayerStateService extends StateService {
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private stylesFacade: StylesFacade
   ) {
