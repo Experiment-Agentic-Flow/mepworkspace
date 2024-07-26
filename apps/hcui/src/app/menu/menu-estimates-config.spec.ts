@@ -15,7 +15,6 @@ import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/w
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -98,9 +97,6 @@ describe('MenuEstimatesConfig', () => {
     allActiveDrawings$: of(<any>[]),
   };
 
-  const licenseFacadeStub = {
-  };
-
   const projectsFacadeStub = {
     selectedProjectId$: of(undefined),
   };
@@ -149,7 +145,6 @@ describe('MenuEstimatesConfig', () => {
           provide: MyContentMenuService,
           useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
         },
-        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
