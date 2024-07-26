@@ -15,8 +15,6 @@ export class ComponentPropertyMapper {
       itemId: itemLibraryItem.id,
       itemType: itemLibraryItem.itemProps.itemType,
       labor: {
-
-        /// aici mai trebuie modificat 
         laborHours: laborHours,
         laborQuantity: itemLibraryItem.itemProps.laborQuantity,
       },

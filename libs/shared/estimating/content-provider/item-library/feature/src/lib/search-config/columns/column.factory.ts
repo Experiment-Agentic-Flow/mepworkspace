@@ -6,7 +6,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
-import { LaborHelper } from '../../utils/labor-heleper';
+import { LaborHelper } from '../../utils/labor-helper';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {

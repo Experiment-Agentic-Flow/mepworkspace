@@ -55,33 +55,4 @@ export class ComponentPropertyMapper {
 
     return component;
   }
-
-  getlaborHoursFromLaborValue(
-    defaultLaborHours: number,
-    laborValues: LaborValues,
-    laborUnits: LaborUnits
-  ) {
-    let laborHours = defaultLaborHours;
-
-    if (laborUnits && laborValues && Object.values(laborValues).length) {
-
-      switch (laborUnits) {
-        case LaborUnits.Labor2:
-          laborHours = laborValues["labor2Hours"] ?? 0;
-          break;
-        case LaborUnits.Labor3:
-          laborHours = laborValues["labor3Hours"] ?? 0;
-          break;
-        case LaborUnits.TrimbleLabor:
-          laborHours = laborValues["laborHours"] ?? 0;
-          break;
-        default:
-          laborHours = laborValues[laborUnits] ?? 0;
-          break;
-      }
-    }
-
-    return laborHours;
-  }
-
 }
