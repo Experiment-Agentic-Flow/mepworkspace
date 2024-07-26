@@ -8,8 +8,6 @@ import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
   providedIn: 'root',
 })
 export class AssemblyTakeoffService {
-  private : boolean;
-
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
