@@ -9,8 +9,6 @@ export const environment: IEnvironment = {
   consumerKey: '89ca8c3e-5e48-405a-b6aa-5271b88d466a',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://stg-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv4: 'https://stg-services.trimbleplatform.ninja/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   productId: '0f8b60e5-fa7c-4c20-a90b-d77e48de9856',
