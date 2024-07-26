@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, concatMap, map, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { ReturnCodes } from '../models/transfer-status.model';
@@ -70,7 +70,6 @@ export class HangersPrepareEffects {
 
         this.controller.getTransferStatus().subscribe((transferStatus) =>
         {
-          console.log(transferStatus);
           if (transferStatus.returnCode === ReturnCodes.Failed) {
             const issues: Issue[] = [
               {
@@ -103,7 +102,6 @@ export class HangersPrepareEffects {
           }
   
           setTimeout(() => {
-            console.log('Timeout');
             this.store$.dispatch(prepareActions.PollUploadModelStatus());
           }, 500);
   
