@@ -11,6 +11,7 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { ContentProcurementSignalrReceiverService, SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
 import { ContactResponse, Paginated, RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +32,7 @@ export class OrdersFeatureStateService extends StateService {
     private distributorManagementFacade: DistributorManagementFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private customerFacade: CustomerFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private signalR: ContentProcurementSignalrReceiverService
   ) {
     super();
@@ -40,8 +41,8 @@ export class OrdersFeatureStateService extends StateService {
     this.sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
     this.relationships$ = this.distributorManagementFacade.relationships$;
     this.contacts$ = this.distributorManagementFacade.contacts$;
-    this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
-    this.isDigitalOrdersEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
+    this.isSendToERPEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
+    this.isDigitalOrdersEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_Digital_Orders));
     this.deleteOrderCompleted$ = this.signalR.deleteOrderCompleted$;
   }
 

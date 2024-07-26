@@ -7,6 +7,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
 import { take, takeUntil } from "rxjs/operators";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 @Component({
   selector: "twineworkspace-labeqdb-crew-container",
@@ -40,21 +41,16 @@ export class LabEqCrewContainerComponent implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private route: ActivatedRoute,
     private translation: TranslocoService,
     private router: Router
   ) {
-    if (this.licenseFacade) {
-      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-          if (flagLoaded && data != undefined) {
-            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
-          }
-        });
+      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
       });
-    }
   }
+  
 
   ngOnInit(): void {
     this.labEqDbsFacade.allTrades$.pipe(takeUntil(this.unsubscribe)).subscribe((allTrades) => {
