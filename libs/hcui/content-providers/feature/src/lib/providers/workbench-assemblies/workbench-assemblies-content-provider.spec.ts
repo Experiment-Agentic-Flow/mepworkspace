@@ -44,7 +44,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-      featureAssemblyItemsEnhancements$: featureAssemblyItemsEnhancemfent$.asObservable(),
     });
 
     TestBed.configureTestingModule({

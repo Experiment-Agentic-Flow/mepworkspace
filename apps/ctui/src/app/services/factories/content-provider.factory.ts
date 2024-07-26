@@ -6,7 +6,7 @@ import {
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
 @Injectable({

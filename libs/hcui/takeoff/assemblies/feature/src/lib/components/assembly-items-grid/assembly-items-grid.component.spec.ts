@@ -12,7 +12,6 @@ import { BehaviorSubject, of } from 'rxjs';
 import { skip, take } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
 import { AssemblyItemsGridDefinition, CalculationBaseTypeCombination } from './configuration/assembly-items-grid-column-definition';
-import { TakeoffAssembliesFeatureStateServiceInterface as StateService } from '../../application-services/state.service';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
@@ -57,17 +56,10 @@ describe('AssemblyItemsGridComponent', () => {
     isMeasureLinked$: of(false)
   });
 
-  const stateServiceStub = {
-    get featureAssemblyItemsEnhancements$() {
-      return of(false);
-    },
-  };
-
   const assemblyItemsGridDefinitionStub = <AssemblyItemsGridDefinition>{
     itemDescription: { dataField: 'itemDescription' },
     sizeString: { dataField: 'size' },
-    base: { dataField: 'measureType' },
-    baseNew: { dataField: 'calculationBase' },
+    base: { dataField: 'calculationBase' },
     howMany: { dataField: 'quantity' },
     howOften: { dataField: 'frequency' },
     totalQuantity: { dataField: 'totalQuantity' },
@@ -96,7 +88,6 @@ describe('AssemblyItemsGridComponent', () => {
           useFactory: () => assemblyItemsGridDefinitionStub,
         },
         { provide: MepDialogService, useFactory: () => MockService(MepDialogService) },
-        { provide: StateService, useFactory: () => stateServiceStub },  
       ],
     })
       .overrideComponent(AssemblyItemsGridComponent, {
