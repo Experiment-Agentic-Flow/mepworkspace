@@ -60,7 +60,6 @@
       "itemType": "Elementtype",
       "itemDescriptionPlaceHolder": "Beschrijving",
       "itemTypePlaceHolder": "Elementtype selecteren",
-      "cancel": "Annuleren",
       "addTakeoff": "Hoeveelheid toevoegen",
       "takeoffQuantities": {
         "header": "Hoeveelheden",
@@ -98,7 +97,10 @@
   "deleteTakeoff": {
     "deleteItem": "Item verwijderen",
     "deleteSuccessful": "Succesvol verwijderd",
-    "deleteFailed": "Kon niet worden verwijderd"
+    "deleteFailed": "Kon niet worden verwijderd",
+    "deleteTakeoffHeader":"Item permanent verwijderen?",
+    "deleteTakeoffMessage":"Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
+    "delete":"Ja, verwijderen"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
@@ -118,5 +120,6 @@
     "tooltip": "Gegevens downloaden",
     "label": "Takeoff Items"
   },
-  "varies": "Varieert"
+  "varies": "Varieert",
+  "cancel": "Annuleren"
 }
