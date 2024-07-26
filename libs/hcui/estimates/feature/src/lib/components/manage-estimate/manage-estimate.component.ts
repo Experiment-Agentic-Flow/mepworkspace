@@ -420,7 +420,28 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
     if (isTemplateEstimateSelected || this.isNewEstimate) {
-      this.handleCreateEstimate();
+      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
+        projectId: this.selectedProjectId,
+      } as any;
+      let generateNewProject = false;
+      if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
+        generateNewProject = true;
+        projectInfo.projectName = this.estimateViewModel.name;
+        projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
+      }
+
+      let customerForestId: string = this.customerForest;
+
+      this.estimateFacade.createEstimateJob(
+        this.estimateViewModel,
+        generateNewProject,
+        this.userId,
+        projectInfo,
+        this.selectedTemplateEstimateInfo?.id,
+        customerForestId
+      );
+
+      this.storeSelectedIndustry();
     } else {
       this.estimateFacade.editEstimate(this.estimateViewModel);
     }
@@ -535,31 +556,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onEstimateNameChanged() {
     this.validateInvalidCharactersInEstimateName();
-  }
-
-  private handleCreateEstimate() {
-    let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
-      projectId: this.selectedProjectId,
-    } as any;
-    let generateNewProject = false;
-    if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-      generateNewProject = true;
-      projectInfo.projectName = this.estimateViewModel.name;
-      projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
-    }
-
-    let customerForestId: string = this.customerForest;
-
-    this.estimateFacade.createEstimateJob(
-      this.estimateViewModel,
-      generateNewProject,
-      this.userId,
-      projectInfo,
-      this.selectedTemplateEstimateInfo?.id,
-      customerForestId
-    );
-
-    this.storeSelectedIndustry();
   }
 
   private validateInvalidCharactersInEstimateName() {
