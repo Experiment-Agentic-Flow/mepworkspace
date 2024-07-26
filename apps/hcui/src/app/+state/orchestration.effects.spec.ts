@@ -56,11 +56,6 @@ describe('Orchestration effects', () => {
       getRegionalWbsReferenceDataByTierAndIndustry() {},
     };
 
-    const licenseFacadeStub: LicenseFacade = <any>{
-      featureProFixedWBS$: EMPTY,
-      featureEstimateLevelWBS$: EMPTY,
-    };
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -78,7 +73,6 @@ describe('Orchestration effects', () => {
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -156,13 +150,10 @@ describe('Orchestration effects', () => {
   });
 
   describe('createEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched and no featureEstimateLevelWBS', () => {
+    it('should dispatch actions to selectProject and createEstimate when createProjectFromEstimateCreationSuccess is dispatched', () => {
       const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.pendingEstimate$ = of(<any>{ projectId: null });
       estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Create);
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(false);
 
       actions$ = hot('a', {
         a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),

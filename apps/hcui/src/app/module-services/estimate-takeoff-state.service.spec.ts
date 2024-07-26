@@ -22,9 +22,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -35,6 +33,7 @@ import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { EstimateTakeoffStateService } from './estimate-takeoff-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimateTakeoffStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -60,7 +59,7 @@ describe('EstimateTakeoffStateService', () => {
         return EMPTY;
       },
     };
-    const licenseFacadeStub = <any>{
+    const featureFlagsApiStub = <any>{
       get featureProFixedWBS$() {
         return of(false);
       },
@@ -178,8 +177,8 @@ describe('EstimateTakeoffStateService', () => {
           useFactory: () => contentProviderFactoryStub,
         },
         {
-          provide: LicenseFacade,
-          useFactory: () => licenseFacadeStub,
+          provide: FeatureFlagsApi,
+          useFactory: () => featureFlagsApiStub,
         },
         {
           provide: DrawingsFacade,
@@ -458,9 +457,9 @@ describe('EstimateTakeoffStateService', () => {
     expect(estimatesFacade.toggleAttachmentsSlider).toHaveBeenCalledWith(true);
   });
 
-  it('should return isDuplicateRowAuditTrailEnabled$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDuplicateRowAuditTrail$ = of(true);
+  it('should return isDuplicateRowAuditTrailEnabled$ from FeatureFlagsApi', () => {
+    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.featureDuplicateRowAuditTrail$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -470,9 +469,9 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return featureHvacIndustry$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureHvacIndustry$ = of(true);
+  it('should return featureHvacIndustry$ from FeatureFlagsApi', () => {
+    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.featureHvacIndustry$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -713,15 +712,15 @@ describe('EstimateTakeoffStateService', () => {
         estimate industry ${testCase.estimateIndustry},
         isNaLicenseFlag ${testCase.isNaLicenseFlag}
         and isUkLicenseFlag ${testCase.isUkLicenseFlag}`, () => {
-        const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+        const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
         const applicationSettings: ApplicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
         const regionsIndustriesHelper: RegionsIndustriesHelper = TestBed.inject(RegionsIndustriesHelper);
 
         spyOnProperty(estimatesFacade, 'selectedEstimateIndustry$').and.returnValue(of(testCase.estimateIndustry));
         applicationSettings.applicationSettings$ = of({ region: testCase.region } as ApplicationSettings);
-        spyOnProperty(licenseFacade, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
-        spyOnProperty(licenseFacade, 'isUkLicenseFlag$').and.returnValue(of(testCase.isUkLicenseFlag));
+        spyOnProperty(featureFlagsApi, 'isNALicenseFlag$').and.returnValue(of(testCase.isNaLicenseFlag));
+        spyOnProperty(featureFlagsApi, 'isUkLicenseFlag$').and.returnValue(of(testCase.isUkLicenseFlag));
         spyOn(regionsIndustriesHelper, 'checkIfSelectedRegionAndIndustriesAreSupported').and.returnValue(
           testCase.assemblyHelperResult
         );
@@ -931,8 +930,8 @@ describe('EstimateTakeoffStateService', () => {
 
   [true, false].forEach((testcase) => {
     it('should set featureEstimateLevelWBS$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(testcase);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureEstimateLevelWBS$ = of(testcase);
 
       const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -943,9 +942,9 @@ describe('EstimateTakeoffStateService', () => {
     });
   });
 
-  it('should return featureRecommendedTakeoff$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevRecommendedTakeoff$ = of(true);
+  it('should return featureRecommendedTakeoff$ from FeatureFlagsApi', () => {
+    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.featureDevRecommendedTakeoff$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -955,9 +954,9 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return featureAssemblyItemsEnhancements$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
+  it('should return featureAssemblyItemsEnhancements$ from FeatureFlagsApi', () => {
+    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.featureAssemblyItemsEnhancements$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
@@ -967,9 +966,9 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return isTypicalsEnabled$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureDevTypicals$ = of(true);
+  it('should return isTypicalsEnabled$ from FeatureFlagsApi', () => {
+    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.featureDevTypicals$ = of(true);
 
     const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
 
