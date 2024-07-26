@@ -74,13 +74,13 @@ describe('ProjectsComponent', () => {
     expect(routerSpy).toHaveBeenCalledWith(['/projects/2']);
   });
 
-  it('should set projects', () => {
+  it('should set allUserProjectsItems$', (done) => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    projectsFacade.allUserProjects$ = of({
-      items: mockProjects,
-    } as Paginated<ProcurementProject>);
-
+    projectsFacade.allUserProjectsItems$ = of(mockProjects as ProcurementProject[]);
     component.ngOnInit();
-    expect(component.projects).toEqual(mockProjects);
+    component.allUserProjectsItems$.subscribe((projects) => {
+      expect(projects).toEqual(mockProjects);
+      done();
+    });
   });
 });
