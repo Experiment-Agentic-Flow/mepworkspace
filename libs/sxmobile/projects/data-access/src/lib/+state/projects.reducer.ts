@@ -46,10 +46,16 @@ export const projectsReducer = createReducer(
   })),
   on(projectsActions.loadProjectsSuccess, (state, action) => ({
     ...state,
-    projects: action.projects,
+    projects: {
+      ...action.projects,
+      items: [
+        ...state.projects.items,
+        ...(action.projects?.items ?? []),
+      ]
+    },
   })),
   on(projectsActions.refreshProjects, (state) => ({
     ...state,
-    projects: undefined,
+    projects: initialState.projects,
   }))
 );
