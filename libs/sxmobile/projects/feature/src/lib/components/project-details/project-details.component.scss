@@ -1,0 +1,18 @@
+:host {
+  background-color: #fff;
+  position: relative;
+  width: 100%;
+  display: block;
+
+  .project-details-container {
+    padding: 24px;
+
+    .project-name {
+      font-size: 24px;
+    }
+
+    .item-address {
+      margin: 6px 0;
+    }
+  }
+}

@@ -1,6 +1,7 @@
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using MEP.automation.core.Helpers;
+using Xunit;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
@@ -18,13 +19,14 @@ namespace hcui_e2e.Helpers.AuditTrail
     }
     public void AddANewGeneralExpenses(CloseoutLineItemData addEstimateLineItemData)
     {
-      _waitHelper.PowerNap("small");
+      _waitHelper.PowerNap("large");
       _generalExpensesPage.EnterDescription(addEstimateLineItemData.GeneralExpense);
       _generalExpensesPage.EnterQuantity(addEstimateLineItemData.Quantity, addIndexRow);
       _generalExpensesPage.EnterCost(addEstimateLineItemData.Cost, addIndexRow);
       _generalExpensesPage.EnterTax(addEstimateLineItemData.Tax, addIndexRow);
       _generalExpensesPage.EnterOverhead(addEstimateLineItemData.Overhead, addIndexRow);
       _generalExpensesPage.EnterMarkup(addEstimateLineItemData.Markup, addIndexRow);
+      _waitHelper.PowerNap("xlarge");
     }
     public void EditAGeneralExpenses(CloseoutLineItemData editEstimateLineItemData)
     {
@@ -35,6 +37,18 @@ namespace hcui_e2e.Helpers.AuditTrail
       _generalExpensesPage.EnterTax(editEstimateLineItemData.Tax, editIndexRow);
       _generalExpensesPage.EnterOverhead(editEstimateLineItemData.Overhead, editIndexRow);
       _generalExpensesPage.EnterMarkup(editEstimateLineItemData.Markup, editIndexRow);
+    }
+    public void VerifyGeneralExpensesValues(CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(calculatedTotalValues.GeneralExpense, _generalExpensesPage.ReturnDescription(2));
+      Assert.Equal(calculatedTotalValues.Quantity, _generalExpensesPage.ReturnQuantity(2));
+      Assert.Equal(calculatedTotalValues.Cost, _generalExpensesPage.ReturnCost(2));
+      Assert.Equal(calculatedTotalValues.Tax, _generalExpensesPage.ReturnTax(2));
+      Assert.Equal(calculatedTotalValues.Overhead, _generalExpensesPage.ReturnOverhead(2));
+      Assert.Equal(calculatedTotalValues.Markup, _generalExpensesPage.ReturnMarkup(2));
+      Assert.Equal(calculatedTotalValues.InitialCostInFooter, _generalExpensesPage.ReturnInitialGeneralExpensesCostInFooter());
+      Assert.Equal(calculatedTotalValues.TotalCostInFooter, _generalExpensesPage.ReturnGeneralExpensesTotalCostInFooter());
     }
   }
 }
