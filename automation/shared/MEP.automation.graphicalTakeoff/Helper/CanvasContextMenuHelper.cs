@@ -23,9 +23,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
             _canvasContextMenuPage.WaitForVisibilityOfCanvasContextMenu();
         }
 
-        public void RightClickXyCoordClickContextMenuOption(int xCoord, int yCoord, string menuOption)
+        public void RightClickXyCoordClickContextMenuOption(PointCoords[] pointCoords, string menuOption)
         {
-            _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(xCoord, yCoord);
+            _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(pointCoords);
             SelectMenuOption(menuOption);
         }
 

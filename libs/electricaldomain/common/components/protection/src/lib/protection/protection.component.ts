@@ -24,6 +24,7 @@ import { loader } from '../transloco.scope';
 export class ProtectionComponent {
   @Input({ required: true }) ocpd!: Ocpd;
   @Input({ required: true }) rcd!: ProtectiveDevice | null;
+  @Input({required: true}) afdd!: ProtectiveDevice | null;
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
   readonly lvOcpdUseCase: DeviceUseCase = {
@@ -34,5 +35,10 @@ export class ProtectionComponent {
   readonly lvRcdUseCase: DeviceUseCase = {
     voltageLevel: VoltageLevel.LowVoltage,
     deviceType: DeviceType.Rcd
+  };
+
+  readonly lvAfddUseCase: DeviceUseCase = {
+    voltageLevel: VoltageLevel.LowVoltage,
+    deviceType: DeviceType.Afdd
   };
 }
