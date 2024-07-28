@@ -1305,6 +1305,23 @@ describe('TakeoffItemGridComponent', () => {
     });
   });
 
+  describe('onElementUpdated', () => {
+    it('should reload the dataSource', () => {
+      createComponent();
+      const mockEvent = 'id';
+      let dataSource = new DataSource({
+        store: new ArrayStore({
+          key: 'id',
+          data: [{ id: '1' }],
+        }),
+      });
+      component.mepGrid.dxGrid.dataSource = dataSource;
+      const reloadDataSourceSpy = spyOn(dataSource, 'reload');
+      component.onElementUpdated(mockEvent);
+      expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('On selecting Takeoff Item Row, the selected row must be emitted', () => {
     createComponent();
     const selectedTakeoffRowSpy = spyOn(component.selectedTakeoffRow, 'emit');
