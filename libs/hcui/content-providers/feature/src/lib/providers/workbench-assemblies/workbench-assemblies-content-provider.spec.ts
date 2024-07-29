@@ -7,6 +7,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { AssemblyType, CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
+  AssemblyItemSourceType,
   AssemblyLibrarySearchService,
 } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import {
@@ -18,6 +19,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
@@ -140,68 +142,68 @@ describe('WorkbenchAssembliesContentProvider', () => {
     });
 
     [
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Count', measureType: 'count' },
         ],
-        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 1,      
+        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 1,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Length', measureType: 'length' },
         ],
-        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 2,     
+        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 2,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Absolute', measureType: 'count' },
         ],
-        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 3,        
+        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 3,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Count', measureType: 'count' },
           { calculationType: 'Count', measureType: 'count' },
         ],
-        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 4,        
+        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 4,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Count', measureType: 'count' },
           { calculationType: 'Length', measureType: 'length' },
         ],
-        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 5,        
+        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 5,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Count', measureType: 'count' },
           { calculationType: 'Absolute', measureType: 'count' },
         ],
-        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 6,        
+        expectedAssemblyType: AssemblyType.Count, expectedMeasureType: ItemMeasureType.Count, testNumber: 6,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Length', measureType: 'count' },
           { calculationType: 'Absolute', measureType: 'count' },
         ],
-        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 7,        
+        expectedAssemblyType: AssemblyType.Length, expectedMeasureType: ItemMeasureType.Length, testNumber: 7,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Length', measureType: 'length' },
           { calculationType: 'Count', measureType: 'count' },
           { calculationType: 'Absolute', measureType: 'length' },
         ],
-        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 8,        
+        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 8,
       },
-      { 
-        entries : [ 
+      {
+        entries: [
           { calculationType: 'Length', measureType: 'count' },
           { calculationType: 'Count', measureType: 'count' },
           { calculationType: 'Absolute', measureType: 'count' },
           { calculationType: 'Length', measureType: 'count' },
         ],
-        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 9,        
+        expectedAssemblyType: AssemblyType.LengthAndCount, expectedMeasureType: ItemMeasureType.Length, testNumber: 9,
       },
     ].forEach((testCase) => {
       it(`should determine assemblyType based on items children. Test case number: ${testCase.testNumber}`, () => {
@@ -215,11 +217,11 @@ describe('WorkbenchAssembliesContentProvider', () => {
             measureType: entry.measureType,
           }
         });
-  
+
         let assemblyDetails = {
-            assemblyId: '42336',
-            name: '100A 480V SERVICE',
-            items: assemblyItems 
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          items: assemblyItems
         };
         searchServiceNew.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
         const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
@@ -232,7 +234,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         expect(emits[0].measureType).toEqual(testCase.expectedMeasureType);
       });
     });
-    
+
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', () => {
       const searchService = TestBed.inject(AssemblyLibrarySearchService);
       const assemblyDetails: AssemblyDetail = {
@@ -382,10 +384,10 @@ describe('WorkbenchAssembliesContentProvider', () => {
         ],
       };
 
-        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+      spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
-        const emits: ContentItem[] = [];
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+      const emits: ContentItem[] = [];
+      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(emits[0].children).toEqual(
         jasmine.arrayContaining([

@@ -82,23 +82,25 @@ describe('Item Library Content Provider', () => {
         const subject = TestBed.inject(ItemLibraryContentProvider);
 
         let item: ContentItem;
-        subject.getContentDetails('item-id').subscribe((content) => (item = content));
+        subject.getContentDetails('item-id').subscribe((content) => {
+          item = content;
 
-        expect(item).toEqual({
-          catalog: Catalog.ItemLibrary,
-          catalogNumber: 'catalog-number',
-          itemDescription: 'item-description',
-          itemId: 'item-id',
-          itemType: 'item-type',
-          laborHours: 10,
-          manufacturerName: 'manufacturer',
-          materialName: 'material',
-          measureType: ItemMeasureType.Count,
-          priceQuantity: 100,
-          laborQuantity: 100,
-          size: 'size',
-          unitPrice: 50,
-          itemProps: { componentProp: 'value' },
+          expect(item).toEqual({
+            catalog: Catalog.ItemLibrary,
+            catalogNumber: 'catalog-number',
+            itemDescription: 'item-description',
+            itemId: 'item-id',
+            itemType: 'item-type',
+            laborHours: 10,
+            manufacturerName: 'manufacturer',
+            materialName: 'material',
+            measureType: ItemMeasureType.Count,
+            priceQuantity: 100,
+            laborQuantity: 100,
+            size: 'size',
+            unitPrice: 50,
+            itemProps: { componentProp: 'value' },
+          });
         });
       });
 
@@ -106,12 +108,11 @@ describe('Item Library Content Provider', () => {
         { estimateLabor: LaborUnits.Labor2, expectedLabor: 11 },
         { estimateLabor: LaborUnits.TrimbleLabor, expectedLabor: 10 },
         { estimateLabor: LaborUnits.Labor3, expectedLabor: 12 },
-        // this case is used for default case 
         { estimateLabor: LaborUnits.NECADifficult, expectedLabor: 0 }
       ].forEach((testCase) =>
         it('should return the correctly mapped content item, featureFlagMultipleLaborColumns is true', () => {
           const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-           licenseApi.getFeatureFlagStatus = () => of(true);
+          licenseApi.getFeatureFlagStatus = () => of(true);
           estimatesApi.selectedEstimate$ = of({ laborUnits: testCase.estimateLabor } as Estimate);
           jest
             .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
@@ -146,32 +147,34 @@ describe('Item Library Content Provider', () => {
           const subject = TestBed.inject(ItemLibraryContentProvider);
 
           let item: ContentItem;
-          subject.getContentDetails('item-id').subscribe((content) => (item = content));
+          subject.getContentDetails('item-id').subscribe((content) => {
+            item = content;
 
-          expect(item).toEqual({
-            catalog: Catalog.ItemLibrary,
-            catalogNumber: 'catalog-number',
-            itemDescription: 'item-description',
-            itemId: 'item-id',
-            itemType: 'item-type',
-            laborHours: testCase.expectedLabor,
-            manufacturerName: 'manufacturer',
-            materialName: 'material',
-            measureType: ItemMeasureType.Count,
-            priceQuantity: 100,
-            laborQuantity: 100,
-            size: 'size',
-            unitPrice: 50,
-            itemProps: { componentProp: 'value' },
+            expect(item).toEqual({
+              catalog: Catalog.ItemLibrary,
+              catalogNumber: 'catalog-number',
+              itemDescription: 'item-description',
+              itemId: 'item-id',
+              itemType: 'item-type',
+              laborHours: testCase.expectedLabor,
+              manufacturerName: 'manufacturer',
+              materialName: 'material',
+              measureType: ItemMeasureType.Count,
+              priceQuantity: 100,
+              laborQuantity: 100,
+              size: 'size',
+              unitPrice: 50,
+              itemProps: { componentProp: 'value' },
+            });
           });
         }));
 
       it('should set default values if the values are undefined or null for the mapped item', () => {
-        
+
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
         jest
-        .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
-        .mockReturnValue(undefined);
+          .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
+          .mockReturnValue(undefined);
         const searchService = TestBed.inject(ContentListManagementService);
         jest.spyOn(searchService, 'getItem').mockReturnValue(
           of({
@@ -199,25 +202,27 @@ describe('Item Library Content Provider', () => {
         const subject = TestBed.inject(ItemLibraryContentProvider);
 
         let item: ContentItem;
-        subject.getContentDetails('item-id').subscribe((content) => (item = content));
+        subject.getContentDetails('item-id').subscribe((content) => {
+          item = content;
 
-        expect(item).toEqual({
-          catalog: Catalog.ItemLibrary,
-          catalogNumber: 'catalog-number',
-          itemDescription: 'item-description',
-          itemId: 'item-id',
-          itemType: 'item-type',
-          laborHours: 0,
-          manufacturerName: 'manufacturer',
-          materialName: 'material',
-          measureType: ItemMeasureType.Length,
-          priceQuantity: 1,
-          laborQuantity: 1,
-          size: 'size',
-          unitPrice: 0,
-          itemProps: {
-            componentProp: "value",
-          }
+          expect(item).toEqual({
+            catalog: Catalog.ItemLibrary,
+            catalogNumber: 'catalog-number',
+            itemDescription: 'item-description',
+            itemId: 'item-id',
+            itemType: 'item-type',
+            laborHours: 0,
+            manufacturerName: 'manufacturer',
+            materialName: 'material',
+            measureType: ItemMeasureType.Length,
+            priceQuantity: 1,
+            laborQuantity: 1,
+            size: 'size',
+            unitPrice: 0,
+            itemProps: {
+              componentProp: "value",
+            }
+          });
         });
       });
     });

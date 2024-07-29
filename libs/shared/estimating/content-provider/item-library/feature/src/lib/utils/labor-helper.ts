@@ -34,7 +34,7 @@ export class LaborHelper {
     defaultTrimbleLabor
   ) {
     if (defaultTrimbleLabor) {
-      return itemProps[LaborCustomDataField.LaborHours] || 0;
+      return itemProps[LaborCustomDataField.LaborHours] ?? 0;
     }
     return itemProps[LaborHelper.getLaborDataField(laborUnits)] ?? 0;
   }

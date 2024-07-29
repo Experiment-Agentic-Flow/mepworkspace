@@ -53,21 +53,21 @@ export class ColumnFactory {
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.LaborHours,
+      dataField: `itemProps.${LaborCustomDataField.LaborHours}`,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.Labor2Hours,
+      dataField: `itemProps.${LaborCustomDataField.Labor2Hours}`,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.Labor3Hours,
+      dataField: `itemProps.${LaborCustomDataField.Labor3Hours}`,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
@@ -91,21 +91,19 @@ export class ColumnFactory {
   }
 
   getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborDataField = `itemProps.${LaborHelper.getLaborDataField(labor)}`;
+    let laborDataField = LaborHelper.getLaborDataField(labor);
     let providerColumns = [];
 
-    console.log(laborDataField);
     if (laborDataField) {
       providerColumns = ColumnFactory.columns.map(column => {
-
-        if (column.dataField === laborDataField) {
+        if (column.dataField === `itemProps.${laborDataField}`) {
           return { ...column, visible: true };
         }
         return column;
       });
     } else {
       providerColumns = ColumnFactory.columns.map(column => {
-        if (column.dataField === LaborCustomDataField.LaborHours) {
+        if (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}`) {
           return { ...column, visible: true, dataField: '' };
         }
         return column;
