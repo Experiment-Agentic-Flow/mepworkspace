@@ -1,32 +1,32 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
 
-import { EstimatesEffects } from './estimates.effects';
+import { cold, hot } from 'jasmine-marbles';
+import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
+import { EstimateService } from '../services/estimate.service';
 import {
-  LoadEstimates,
-  EstimatesLoaded,
-  EstimatesLoadError,
-  SelectEstimate,
-  EstimateSelected,
-  SelectEstimateError,
   CreateEstimate,
   CreateEstimateError,
-  EstimateCreated,
-  UpdateEstimate,
-  EstimateUpdated,
-  UpdateEstimateError,
   DeleteEstimate,
-  EstimateDeleted,
   DeleteEstimateError,
+  EstimateCreated,
+  EstimateDeleted,
+  EstimateSelected,
+  EstimateUpdated,
+  EstimatesLoadError,
+  EstimatesLoaded,
+  LoadEstimates,
+  SelectEstimate,
+  SelectEstimateError,
+  UpdateEstimate,
+  UpdateEstimateError,
 } from './estimates.actions';
-import { EstimateService } from '../services/estimate.service';
-import { MEPEstimateDto, CreateMEPEstimateDto } from '../models/dto/estimate';
-import { hot, cold } from 'jasmine-marbles';
+import { EstimatesEffects } from './estimates.effects';
 
 describe('EstimatesEffects', () => {
   let actions: Observable<any>;

@@ -1,21 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from "@angular/router/testing"
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
-import { FilterComboBoxComponent } from "./filter-combobox-component"
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from '../../buttons/secondary-button/secondary-button.component';
 import { ComboBoxComponent } from '../../combobox/combobox.component';
-import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
-import { InnerFilterComponent } from '../inner-filter.component/inner-filter.component';
-import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
 import { KeyboardEventKey } from '../../common/keyboard';
-import { NoneCondition } from '../filter-conditions/filter-conditions';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
+import { FilterItem, FilterSource } from '../filter-conditions/filter-source';
+import { InnerFilterComponent } from '../inner-filter.component/inner-filter.component';
+import { FilterComboBoxComponent } from "./filter-combobox-component";
 
 describe(FilterComboBoxComponent.name, () => {
     let component: FilterComboBoxComponent;
