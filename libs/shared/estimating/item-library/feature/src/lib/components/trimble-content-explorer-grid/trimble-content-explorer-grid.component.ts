@@ -122,7 +122,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
-          if (!foundItem.extendedDataId && !hasSameValuesAsTopaz) {
+          if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,
               description: foundItem.itemDescription,
@@ -331,9 +331,19 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private hasSameValuesAsTopaz(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>): boolean {
     const item = { ...foundItem, ...values };
-    const priceIsEqual = item.netPrice === item.unitPrice;
-    const laborIsEqual = item.customLabor === item.laborHours;
+    const priceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
+    const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
     return priceIsEqual && item.discountMultiplier === 1 && laborIsEqual;
+  }
+
+  private areNumbersEqual(num1, num2): boolean {
+    if (num1 === null || num1 === undefined) {
+      return num2 === null || num2 === undefined;
+    }
+    if (num2 === null || num2 === undefined) {
+      return num1 === null || num1 === undefined;
+    }
+    return Number(num1) === Number(num2);
   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
