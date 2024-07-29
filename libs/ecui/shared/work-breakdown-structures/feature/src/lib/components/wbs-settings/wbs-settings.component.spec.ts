@@ -1,37 +1,35 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { WbsSettingsComponent } from './wbs-settings.component';
-import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { FormsModule } from '@angular/forms';
-import { WbsType as WbsTypeVM } from '../../../../../data-access/src/lib/models/viewmodel/wbstype';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { of, throwError } from 'rxjs';
-import { StoreModule, Store } from '@ngrx/store';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
 import {
+  CostLibraryService,
   SystemwbsesFacade
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
-  CostLibraryService
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
-import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsComponent } from '../../containers/wbs/wbs.component';
-import {
   EditingWbsRow,
   HierarchyLevel,
-  WbsSettingsVM,
-  Wbs as WbsVM,
+  WbsItem,
   WbsItemsFacade,
+  WbsSettingsVM,
   WbsTypeClients,
-  WorkBreakdownStructuresConfig,
-  WbsItem
+  Wbs as WbsVM,
+  WorkBreakdownStructuresConfig
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { UiCommonModule, TextInputLogic, BsSimpleModalComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { BsSimpleModalComponent, KeyboardEventKey, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Store, StoreModule } from '@ngrx/store';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { of, throwError } from 'rxjs';
+import { WbsType as WbsTypeVM } from '../../../../../data-access/src/lib/models/viewmodel/wbstype';
+import { WbsComponent } from '../../containers/wbs/wbs.component';
+import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
+import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
+import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
+import { WbsSettingsComponent } from './wbs-settings.component';
 
 describe('WbsSettingsComponent', () => {
   let component: WbsSettingsComponent;

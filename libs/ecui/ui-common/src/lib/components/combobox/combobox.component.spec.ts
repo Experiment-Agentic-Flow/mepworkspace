@@ -1,13 +1,13 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { RouterTestingModule } from "@angular/router/testing"
-import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
-import { ComboBoxComponent, BaseComboComponent } from "./combobox.component";
 import { EventEmitter, SimpleChange } from "@angular/core";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { FormsModule } from "@angular/forms";
+import { RouterTestingModule } from "@angular/router/testing";
+import { ComboBoxComponent } from "./combobox.component";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { ComboHelper } from "./base-combo.component";
 import { KeyboardEventKey } from '../common/keyboard';
+import { ComboHelper } from "./base-combo.component";
 
 describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;

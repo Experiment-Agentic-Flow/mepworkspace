@@ -1,14 +1,14 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { Router } from '@angular/router';
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
-import { CreationWizardComponent } from './creation-wizard.component';
 import { KeyboardEventKey } from '../common/keyboard';
+import { CreationWizardComponent } from './creation-wizard.component';
 
 describe('CreationWizardComponent', () => {
   let component: CreationWizardComponent;
