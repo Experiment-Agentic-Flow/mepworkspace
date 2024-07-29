@@ -6,6 +6,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -31,6 +32,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private ToastMessage greenToastMessage_linkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[0];
     private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[1];
     private int lineItemRowindex = 0;
+    RectangleCoords xyRecCoords = new(185, 157, 433, 437);
 
     public LinkAndUnlinkHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, CommonHelper commonHelper,
@@ -53,9 +55,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
     public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
     {
-      //int[] xyCoords = { 500, 373, 600, 250 };
-      int[] xyCoords = { -725, -205, -525, -5 };
-
       _auditTrailPage.ClickOnLineItem(0);
 
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
@@ -67,7 +66,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       _waitHelper.PowerNap("large");
 
       _linkAndUnlinkAnnotationPage.IsLinkButtonEnabled();
@@ -120,9 +119,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
     public void CommonStepsToVerifyAnUnlinkedItem(string measureType, bool checkInSplit = false, bool navigateToPrimaryDrawingWindow = false, bool doneSplit = false)
     {
-      //int[] xyCoords = { 200, 200, 400, 400 };
-      int[] xyCoords = { -725, -205, -525, -5 };
-
       _auditTrailPage.VerifyGreenToastMessage(greenToastMessage_unlinkedItem.Message);
 
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -136,7 +132,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       }
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       _waitHelper.PowerNap("large");
 
       VerifyDataInAnnotationDetailsPanel(measureType, checkInSplit);

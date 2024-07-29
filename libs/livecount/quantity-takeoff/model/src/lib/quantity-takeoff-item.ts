@@ -1,6 +1,7 @@
 import { OriginType } from './quantity-origin-type';
 import { QuantityValue } from './quantity-value';
 import { Model3DIdentifier } from './model-3D-identifier';
+import { ModelProperties } from './model-properties';
 
 export interface QuantityTakeoffItem {
   id: string;
@@ -37,4 +38,5 @@ export interface QuantityTakeoffItem {
   treadSurfaceArea?: QuantityValue;
   sideSurfaceArea?: QuantityValue;
   model3DItemIdIndex?: Model3DIdentifier;
+  properties?:ModelProperties[];
 }

@@ -108,7 +108,7 @@
     font-feature-settings: 'clig' off, 'liga' off;
 
     /* Standard/H4 */
-    font-family: "Open Sans";
+    font-family: "Open Sans", sans-serif;
     font-size: 16px;
     font-style: normal;
     font-weight: 600;
@@ -147,7 +147,7 @@
     color: var(--Primary-Palette-Trimble-Gray, #252A2E);
     font-feature-settings: 'clig' off, 'liga' off;
     /* Standard/H5 */
-    font-family: "Open Sans";
+    font-family: "Open Sans", sans-serif;
     font-size: 14px;
     font-style: normal;
     font-weight: 700;
@@ -173,7 +173,7 @@
 
 .pd-sel-card-details-header-text {
     color: var(--Blue-Trimble-Blue, #0063A3);
-    font-family: "Open Sans";
+    font-family: "Open Sans", sans-serif;
     font-size: 19px;
     font-style: normal;
     font-weight: 700;
@@ -190,7 +190,7 @@
 
 .pd-sel-card-details-body-text {
     color: var(--Neutral-Gray-9, #353A40);
-    font-family: "Open Sans";
+    font-family: "Open Sans", sans-serif;
     font-size: 15px;
     font-style: normal;
     font-weight: 400;
@@ -253,7 +253,7 @@
 .pd-sel-pagination-label-text {
     color: var(--Primary-Palette-Trimble-Gray, #252A2E);
     font-feature-settings: 'clig' off, 'liga' off;
-    font-family: "Open Sans";
+    font-family: "Open Sans", sans-serif;
     font-size: 18px;
     font-style: normal;
     font-weight: 700;
