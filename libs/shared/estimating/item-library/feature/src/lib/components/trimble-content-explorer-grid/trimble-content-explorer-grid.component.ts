@@ -338,9 +338,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
     return new Promise((resolve, reject) => {
-      const observer: Observer<T> = {
+      const observer = {
         next: (item: T) => resolve(item),
-        error: (e: U) => reject(e),
+        error: (e) => reject(e),
         complete: () => {},
       };
       const failureWithError$ = failure$.pipe(
