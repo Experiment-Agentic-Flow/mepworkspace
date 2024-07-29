@@ -13,6 +13,8 @@ export class InputData {
     length: string;
     fittingType: string;
     offsetType: string;
+    category: string;
+    name: string;
     isFromEdit: boolean;
     isFromDuplicate: boolean;
 
@@ -25,6 +27,8 @@ export class InputData {
         this.length = item.length;
         this.fittingType = item.fittingType;
         this.offsetType = item.offsetType;
+        this.category = item.category;
+        this.name = item.name;
         this.isFromEdit = item.isFromEdit;
         this.isFromDuplicate = item.isFromDuplicate;
     }
@@ -76,6 +80,12 @@ export interface AddFamilyInformationData
     Manufacturer: string;
     FamilyCategoryName : string;
     OffsetType: string;
+    SupportDisciplines: string;
+    Model: string;
+    NominalSize: string;
+    PdfLocation: string;
+    Guid: string;
+    AddedWireLength: string;
 }
 
 export interface ServiceType {
