@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed, tick } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
@@ -583,32 +583,26 @@ describe('WorkbenchAssembliesContentProvider', () => {
       expect(translateSpy).toHaveBeenCalledWith('takeoff.assemblyLibraryUnavailable');
     });
 
-
     describe('Labor Hours', () => {
       let subject: WorkbenchAssembliesContentProvider;
+      const assemblyDetails = <any>{
+        components: [
+          {
+            labor: {
+              laborValues: {
+                [LaborUnits.TrimbleLabor]: 1,
+                [LaborUnits.MCAALabor]: 2,
+                [LaborUnits.NECANormal]: 3,
+                [LaborUnits.NECADifficult]: 4,
+                [LaborUnits.NECAVeryDifficult]: 5,
+              } as LaborValues,
+            },
+            laborHours: 0,
+          },
+        ],
+      };
       beforeEach(() => {
         subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-        const assemblyDetails = <any>{
-          components: [
-            {
-              source: AssemblyItemSourceType.ContentListManager,
-              labor: {
-                laborValues: {
-                  [LaborUnits.TrimbleLabor]: 1,
-                  [LaborUnits.MCAALabor]: 2,
-                  [LaborUnits.NECANormal]: 3,
-                  [LaborUnits.NECADifficult]: 4,
-                  [LaborUnits.NECAVeryDifficult]: 5,
-                  [LaborUnits.Labor2]: 6,
-                  [LaborUnits.Labor3]: 7,
-                } as LaborValues,
-              },
-              laborHours: 0,
-            },
-          ],
-        };
-        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
       });
 
       [
@@ -616,41 +610,58 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { laborUnits: LaborUnits.MCAALabor, expectedLaborHours: 2 },
         { laborUnits: LaborUnits.NECANormal, expectedLaborHours: 3 },
         { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
-        { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 }
+        { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
       ].forEach((testCase) => {
         it('should assign right labor hours for selected labor units', () => {
+          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+          spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
           laborUnits$.next(testCase.laborUnits);
 
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-            emits.push(assemblyDetail);
-            expect(emits[0].children).toEqual(
-              jasmine.arrayContaining([
-                jasmine.objectContaining({
-                  laborHours: testCase.expectedLaborHours,
-                }),
-              ])
-            );
-          });
-        });
-      });
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
-      it('should assign right labor hours for selected labor units for custom item', () => {
-        subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        licenseApi.getFeatureFlagStatus = () => of(true);
-        laborUnits$.next(LaborUnits.Labor2);
-
-        const emits: ContentItem[] = [];
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-          emits.push(assemblyDetail);
           expect(emits[0].children).toEqual(
             jasmine.arrayContaining([
               jasmine.objectContaining({
-                laborHours: 6
+                laborHours: testCase.expectedLaborHours,
               }),
             ])
           );
         });
+      });
+
+
+        it('should assign right labor hours for custom item ', () => {
+          subject = TestBed.inject(WorkbenchAssembliesContentProvider);  
+          licenseApi.getFeatureFlagStatus = () => of(true);
+          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+          const assemblyDetails = <any>{
+            components: [
+              {
+                source:AssemblyItemSourceType.ContentListManager,
+                labor: {
+                  laborValues: {
+                    [LaborUnits.Labor2]: 1
+                  } as LaborValues,
+                },
+                laborHours: 0,
+              },
+            ],
+          };
+          spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+          laborUnits$.next(LaborUnits.Labor2);
+
+          const emits: ContentItem[] = [];
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+          expect(emits[0].children).toEqual(
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                laborHours: 1,
+              }),
+            ])
+          );
+      
       });
     });
   });
