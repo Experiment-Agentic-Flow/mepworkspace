@@ -13,6 +13,16 @@ import { PurchaseList } from '../../../../../model/src/lib/models/purchase-list'
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
+  mockPresetLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+  ];
   mockLists: PurchaseList[] = [
     {
       id: '1',
