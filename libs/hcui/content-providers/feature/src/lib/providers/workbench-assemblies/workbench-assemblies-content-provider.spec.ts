@@ -4,7 +4,7 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import {
   AssemblyItemSourceType,
@@ -592,6 +592,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         const assemblyDetails = <any>{
           components: [
             {
+              source: AssemblyItemSourceType.ContentListManager,
               labor: {
                 laborValues: {
                   [LaborUnits.TrimbleLabor]: 1,
@@ -599,6 +600,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
                   [LaborUnits.NECANormal]: 3,
                   [LaborUnits.NECADifficult]: 4,
                   [LaborUnits.NECAVeryDifficult]: 5,
+                  [LaborUnits.Labor2]: 6,
+                  [LaborUnits.Labor3]: 7,
                 } as LaborValues,
               },
               laborHours: 0,
@@ -614,6 +617,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { laborUnits: LaborUnits.NECANormal, expectedLaborHours: 3 },
         { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
         { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
+        { laborUnits: LaborUnits.Labor2, expectedLaborHours: 6 },
+        { laborUnits: LaborUnits.Labor3, expectedLaborHours: 7 },
       ].forEach((testCase) => {
         it('should assign right labor hours for selected labor units', () => {
           laborUnits$.next(testCase.laborUnits);
@@ -629,6 +634,24 @@ describe('WorkbenchAssembliesContentProvider', () => {
             ])
           );
         });
+      });
+
+      it('should assign right labor hours for selected labor units for custom item', () => {
+        licenseApi.getFeatureFlagStatus = () => of(true);
+      
+        subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        laborUnits$.next(LaborUnits.Labor2);
+
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              laborHours: 6
+            }),
+          ])
+        );
       });
     });
   });
