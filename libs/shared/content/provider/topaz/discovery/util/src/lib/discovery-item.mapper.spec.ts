@@ -769,7 +769,7 @@ describe('Discovery Item Mapper', () => {
 
   describe('mapFromDiscoveryItemResponse', () => {
     it('should throw an error if item details is null', () => {
-      expect(() => discoveryItemMapper.mapFromDiscoveryItemResponse(null, null, false)).toThrowError();
+      expect(() => discoveryItemMapper.mapFromDiscoveryItemResponse(null, null)).toThrowError();
     });
 
     it('should map netPrice, pricePerUnit, currency, and priceQuantity to the pricing field', () => {
@@ -793,8 +793,7 @@ describe('Discovery Item Mapper', () => {
           componentGroup: '',
           product: {} as any,
         },
-        {} as LengthCountAssemblyComponent,
-        false
+        {} as LengthCountAssemblyComponent
       );
 
       expect(result.pricing).toEqual(<any>{
@@ -817,8 +816,7 @@ describe('Discovery Item Mapper', () => {
           componentGroup: '',
           product: {} as any,
         },
-        {} as LengthCountAssemblyComponent,
-        false
+        {} as LengthCountAssemblyComponent
       );
 
       expect(result.labor).toEqual(<any>{
@@ -891,7 +889,7 @@ describe('Discovery Item Mapper', () => {
         } as LaborData
       };
 
-      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazRespnseItem, assemblyComponentSummary, true);
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazRespnseItem, assemblyComponentSummary);
 
       expect(result).toEqual(expectedResult);
     });

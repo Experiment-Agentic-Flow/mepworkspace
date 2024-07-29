@@ -197,7 +197,7 @@ describe('AssemblyItemsGridDefinition', () => {
 
         const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
-        expect(assemblyGridDefinition.baseNewCalculateDisplayValue(lineItem)).toEqual(testCase.text);
+        expect(assemblyGridDefinition.baseCalculateDisplayValue(lineItem)).toEqual(testCase.text);
       });
     });
 
@@ -252,7 +252,7 @@ describe('AssemblyItemsGridDefinition', () => {
       expect(result).toEqual(expectedResult);
     });
 
-    it('should lookup the values for baseNew column', () => {
+    it('should lookup the values for base column', () => {
       const expectedResult = <any>[
         {
           baseKey: 'Count',
@@ -281,18 +281,18 @@ describe('AssemblyItemsGridDefinition', () => {
       };
 
       const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
-      const result = (gridConfigFactory.baseNew.lookup.dataSource as Function)().store;
+      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
 
       expect(result).toEqual(expectedResult);
     });
   });
 
-  describe('getBaseNewValues ', () => {
+  describe('getBaseValues ', () => {
     it('should call allowedBaseValuesCallback and return the expected entries', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
       assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.All);
 
-      const entries = assemblyGridDefinition.getBaseNewValues(null);
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(3);
       expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
       expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);
@@ -303,7 +303,7 @@ describe('AssemblyItemsGridDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
       assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.CountAndAbsolute);
 
-      const entries = assemblyGridDefinition.getBaseNewValues(null);
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(2);
       expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
       expect(entries[1].baseKey).toEqual(CalculationBaseType.Absolute);
@@ -313,7 +313,7 @@ describe('AssemblyItemsGridDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
       assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.LengthAndAbsolute);
 
-      const entries = assemblyGridDefinition.getBaseNewValues(null);
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(2);
       expect(entries[0].baseKey).toEqual(CalculationBaseType.Length);
       expect(entries[1].baseKey).toEqual(CalculationBaseType.Absolute);
@@ -323,7 +323,7 @@ describe('AssemblyItemsGridDefinition', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
       assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.CountAndLength);
 
-      const entries = assemblyGridDefinition.getBaseNewValues(null);
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(2);
       expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
       expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);
@@ -332,7 +332,7 @@ describe('AssemblyItemsGridDefinition', () => {
     it('should NOT call allowedBaseValuesCallback and return the expected entries', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
-      const entries = assemblyGridDefinition.getBaseNewValues(null);
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(3);
       expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
       expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);

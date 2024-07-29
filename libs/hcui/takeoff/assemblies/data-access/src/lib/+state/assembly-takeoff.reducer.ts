@@ -189,38 +189,7 @@ export const assemblyTakeoffReducer = createReducer(
       assemblyItems: items,
     };
   }),
-  on(AssemblyItemsAction.assemblyItemMeasureTypeChanged, (state, action) => {
-    const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
-    const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
 
-    if (!!item) {
-      let totalQuantity = 0;
-
-      if (action.measureType === ItemMeasureType.Count) {
-        totalQuantity = AssemblyCalc.calculateCountBasedTotalQuantity(
-          item.quantity,
-          state.assemblyCount,
-          item.frequency
-        );
-      } else if (action.measureType === ItemMeasureType.Length) {
-        totalQuantity = AssemblyCalc.calculateLengthBasedTotalQuantity(
-          item.quantity,
-          state.assemblyLength,
-          item.frequency
-        );
-      }
-
-      item.measureType = action.measureType;
-      item.totalQuantity = totalQuantity;
-    }
-
-    return {
-      ...state,
-      contentCatalog: Catalog.EstimateAssembly,
-      assemblyItems: items,
-      assemblyType: AssemblyCalc.recalculateAssemblyType(items),
-    };
-  }),
   on(AssemblyItemsAction.assemblyItemCalculationBaseChanged, (state, action) => {
     const items: AssemblyItem[] = cloneDeep(state.assemblyItems);
     const item = items.find((item) => item.assemblyItemId === action.assemblyItemId);
@@ -339,25 +308,6 @@ export const assemblyTakeoffReducer = createReducer(
     contentCatalog: Catalog.EstimateAssembly,
   })),
 );
-
-/**
- * When adding an item into an existing / recommended assembly that is linked to an annotation we must 
- * enforce the incoming item measure type to match that of the assembly when dealing with a count only or length only assembly
- * as we cannot change the assembly type once it is linked.
- */
-const alignItemMeasureType = (item: AssemblyItem, assemblyType: AssemblyType, annotationGroupId: string,
-  isExistingAssembly: boolean, isRecommendedAssembly: boolean) => {
-  if (annotationGroupId && (isExistingAssembly || isRecommendedAssembly)) {
-    if (assemblyType === AssemblyType.Count) {
-      // All items must be count based
-      item.measureType = ItemMeasureType.Count;
-    }
-    if (assemblyType === AssemblyType.Length) {
-      // All items must be length based
-      item.measureType = ItemMeasureType.Length;
-    }
-  }
-};
 
 /**
  * When adding an item into an existing / recommended assembly that is linked to an annotation we must 

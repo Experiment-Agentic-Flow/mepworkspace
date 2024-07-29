@@ -12,15 +12,15 @@ import {
   CalculationBaseType,
   ItemSourceType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyDetailsGridNewComponent } from './assembly-details-grid-new.component';
-import { AssemblyDetailsGridConfig } from '../configuration/assembly-details-grid-config';
+import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
+import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { CalculationBaseTypeCombination } from '../configuration/assembly-details-grid-column-definition';
+import { CalculationBaseTypeCombination } from './configuration/assembly-details-grid-column-definition';
 
-describe('AssemblyDetailsGridNewComponent', () => {
-  let component: AssemblyDetailsGridNewComponent;
-  let fixture: ComponentFixture<AssemblyDetailsGridNewComponent>;
+describe('AssemblyDetailsGridComponent', () => {
+  let component: AssemblyDetailsGridComponent;
+  let fixture: ComponentFixture<AssemblyDetailsGridComponent>;
   let assembliesFacade: AssembliesFacade;
 
   const mockGridOptions = {
@@ -43,7 +43,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
     assembliesFacade.lists$ = of([]);
 
     await TestBed.configureTestingModule({
-      imports: [AssemblyDetailsGridNewComponent],
+      imports: [AssemblyDetailsGridComponent],
       providers: [
         { provide: TranslocoService, useValue: { translate: (key) => { return key } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
@@ -51,7 +51,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
     }).compileComponents();
-    TestBed.overrideComponent(AssemblyDetailsGridNewComponent, {
+    TestBed.overrideComponent(AssemblyDetailsGridComponent, {
       set: {
         imports: [],
         schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -62,7 +62,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
   beforeEach(() => { });
 
   function initComponent() {
-    fixture = TestBed.createComponent(AssemblyDetailsGridNewComponent);
+    fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
@@ -74,7 +74,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
 
   describe('ngOnInit', () => {
     it('should set the grid options', () => {
-      fixture = TestBed.createComponent(AssemblyDetailsGridNewComponent);
+      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
 
@@ -104,7 +104,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
         } as AssemblyItemUi,
       ]);
 
-      const fixture = TestBed.createComponent(AssemblyDetailsGridNewComponent);
+      const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
       const component = fixture.componentInstance;
       const gridSetupStub = jest.spyOn(component, 'setupGridOptions');
       component.gridOptions = {} as MEPGridOptions;
@@ -302,7 +302,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
         data: updateAssemblyItem,
       };
 
-      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItemNew');
+      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItem');
 
       initComponent();
 
@@ -322,7 +322,7 @@ describe('AssemblyDetailsGridNewComponent', () => {
         data: updateAssemblyItem,
       };
 
-      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItemNew');
+      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItem');
 
       initComponent();
 

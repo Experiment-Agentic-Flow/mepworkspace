@@ -35,7 +35,6 @@ import { AssembliesFacade } from './assemblies.facade';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 
 jest.mock('lodash/cloneDeep', () => {
@@ -100,10 +99,6 @@ describe('AssembliesEffects', () => {
         {
           provide: CustomAssembliesApi,
           useValue: customAssembliesApi,
-        },
-        {
-          provide: StateService,
-          useValue: stateService,
         },
       ],
     });

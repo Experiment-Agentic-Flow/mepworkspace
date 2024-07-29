@@ -312,7 +312,7 @@ describe('AssemblyBuilderComponent', () => {
     });
   });
 
-  describe('splitterConfigurationForAssemblyBuilder with enhancements feature flag enabled', () => {
+  describe('splitterConfigurationForAssemblyBuilder', () => {
     it('should set up config correctly', () => {
       initComponent();
 
@@ -498,7 +498,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
     });
 
-    it('should call saveAssembly with pending data with enhancements feature flag to true ', async () => {
+    it('should call saveAssembly with pending data', async () => {
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
         {
@@ -534,7 +534,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
-        assemblyDetailsGridNew: {
+        assemblyDetailsGrid: {
           mepGrid: {
             dxGrid: {
               instance: dataGrid,
@@ -776,7 +776,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
-        assemblyDetailsGridNew: {
+        assemblyDetailsGrid: {
           mepGrid: {
             dxGrid: {
               instance: dataGrid,
