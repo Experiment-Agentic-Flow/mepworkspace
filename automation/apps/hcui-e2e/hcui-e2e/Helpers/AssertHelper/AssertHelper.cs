@@ -181,9 +181,16 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
     }
 
-    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
+    public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex,string templateEstimateName="Estimate Name",bool randomEstimateName=false)
     {
-      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      if(randomEstimateName)
+      {
+        Assert.Equal(templateEstimateName, _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      }
+      else
+      {
+        Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      }
       Assert.Equal(estimateGridData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateId(estimateIndex));
       Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
       Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
