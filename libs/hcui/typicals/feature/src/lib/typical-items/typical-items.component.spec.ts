@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TypicalItemsComponent } from './typical-items.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('TypicalItemsComponent', () => {
   let component: TypicalItemsComponent;
@@ -18,7 +20,9 @@ describe('TypicalItemsComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ]
+      ],
+      declarations: [MockComponent(TypicalItemsGridComponent)],
+      providers: []
     })
     .compileComponents();
 

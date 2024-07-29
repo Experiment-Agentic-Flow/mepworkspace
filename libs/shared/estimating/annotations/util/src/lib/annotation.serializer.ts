@@ -168,6 +168,7 @@ export class AnnotationSerializer {
         totalIsoLength: group.totalIsoLength,
         workspaceId: group.workspaceId,
         userName: group.user?.name,
+        userId: group.user?.id,
         sourceName: group.sourceName,
         ...annotation,
       } as UngroupedAnnotation<TAnnotation>;
