@@ -18,16 +18,23 @@ export class FeatureFlagsEffects {
       concatMap((action) =>
         this.featureFlagsService.requestFeatureFlags().pipe(
           map((data) => {
-            let featureFlagsData: FeatureFlagsData.FeatureToggleData;
-            const featureFlags = { ...featureFlagsData };
-            data.forEach((item) => {
-              if (!action.applicationSpecificFeatureFlags){
+            let featureFlags;
+            //seperate existing feature flag code from new application Specific Feature Flags
+            if (!action.applicationSpecificFeatureFlags){
+              featureFlags = { ...FeatureFlagsData.initialFeatureData };
+              data.forEach((item) => {
                 featureFlags[item] = true;
-              }
-              else if (action.applicationSpecificFeatureFlags.includes(item)) {
-                featureFlags[item] = true;
-              }
-            });
+              });
+            }
+            else 
+            {
+              featureFlags = { ...FeatureFlagsData.FeatureToggleData };
+              data.forEach((item) => {
+                if (action.applicationSpecificFeatureFlags.includes(item)) {
+                  featureFlags[item] = true;
+                }
+              });
+            }
             return FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: featureFlags });
           }),
           catchError((error) => of(FeatureFlagsActions.loadFeatureFlagsFailure(error)))
@@ -42,16 +49,23 @@ export class FeatureFlagsEffects {
       concatMap((action) =>
         this.featureFlagsService.getFeatureFlagsByGroup(action.region).pipe(
           map((data) => {
-            let featureFlagsData: FeatureFlagsData.FeatureToggleData;
-            const featureFlags = { ...featureFlagsData };
-            data.forEach((item) => {
-              if (!action.applicationSpecificFeatureFlags){
+            let featureFlags;
+            //seperate existing feature flag code from new application Specific Feature Flags
+            if (!action.applicationSpecificFeatureFlags){
+              featureFlags = { ...FeatureFlagsData.initialFeatureData };
+              data.forEach((item) => {
                 featureFlags[item] = true;
-              }
-              else if (action.applicationSpecificFeatureFlags.includes(item)) {
-                featureFlags[item] = true;
-              }
-            });
+              });
+            }
+            else 
+            {
+              featureFlags = { ...FeatureFlagsData.FeatureToggleData };
+              data.forEach((item) => {
+                if (action.applicationSpecificFeatureFlags.includes(item)) {
+                  featureFlags[item] = true;
+                }
+              });
+            }
             return FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlags });
           }),
           catchError((error) => of(FeatureFlagsActions.loadFeatureFlagsFailure(error)))
@@ -68,18 +82,26 @@ export class FeatureFlagsEffects {
         const joinedResults = forkJoin(results);
         return joinedResults.pipe(
           map((flagsArrays) => {
-            let featureFlagsData: FeatureFlagsData.FeatureToggleData;
-            const featureFlags = { ...featureFlagsData };
-            flagsArrays.forEach((flags) => {
-              flags.forEach((flag) => {
-                if (!action.applicationSpecificFeatureFlags){
+            let featureFlags;
+            //seperate existing feature flag code from new application Specific Feature Flags
+            if (!action.applicationSpecificFeatureFlags){
+              featureFlags = { ...FeatureFlagsData.initialFeatureData };
+              flagsArrays.forEach((flags) => {
+                flags.forEach((flag) => {
                   featureFlags[flag] = true;
-                }
-                else if (action.applicationSpecificFeatureFlags.includes(flag)) {
-                  featureFlags[flag] = true;
-                }
+                });
               });
-            });
+            }
+            else{
+              featureFlags = { ...FeatureFlagsData.FeatureToggleData };
+              flagsArrays.forEach((flags) => {
+                flags.forEach((flag) => {
+                  if (action.applicationSpecificFeatureFlags.includes(flag)) {
+                    featureFlags[flag] = true;
+                  }
+                });
+              });
+            }
             return FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlags });
           })
         );
