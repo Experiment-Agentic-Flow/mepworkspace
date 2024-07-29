@@ -1,5 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, AnnotationType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroupType,
+  AnnotationType,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
@@ -12,6 +17,7 @@ import {
   FABRIC_LEGEND_ID,
   FabricArrowAnnotation,
   FabricLegend,
+  FabricNoteAnnotation,
   FabricObjectWith,
   FabricRectangleAnnotation,
   MiscFabricGroupType,
@@ -460,6 +466,30 @@ describe('DataSerializer', () => {
         },
       ]);
       expect(callbackData.options).toEqual({ actionType: ActionType.split });
+    });
+
+    describe('applyChangesBeforeSave', () => {
+      it('should call resizeToTextWidth for sticky note annotations', () => {
+        const annotation = { groupType: AnnotationGroupType.note } as FabricNoteAnnotation;
+        annotation.resizeToTextWidth = jasmine.createSpy('resizeToTextWidth');
+
+        dataSerializer.saveAnnotationGroups(
+          [
+            {
+              group: [annotation],
+              crudOperation: CrudOperation.save,
+            },
+          ],
+          {
+            isNew: false,
+            unCount: false,
+            notify: true,
+            context: null,
+          }
+        );
+
+        expect(annotation.resizeToTextWidth).toHaveBeenCalledBefore(CallbackInvoker.invokeSaveAnnotationGroupsCallback);
+      });
     });
   });
 

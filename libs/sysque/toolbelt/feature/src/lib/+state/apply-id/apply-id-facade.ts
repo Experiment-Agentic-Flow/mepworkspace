@@ -6,12 +6,13 @@ import { Injectable } from '@angular/core';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Store } from '@ngrx/store';
 import { ApplyIdReceiveController } from '../../receive-controllers/apply-id-receive-controller';
-import { ApplyIdClick, ChangeDialogDimensions, ValidateSelection } from './apply-id-actions';
+import { ApplyIdClick, ChangeDialogDimensions, ClosePopupAction, ValidateSelection } from './apply-id-actions';
 import { selectValidSelection } from './apply-id-selector';
-import { IApplyIdFacade } from '../../../../../data-access/src/lib/domain/facades-models/apply-id-facade';
+import { IApplyIdFacade } from '../../../../../data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { Observable } from 'rxjs';
 import { ApplyIdState } from './apply-id-reducer';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../../constants/global-constants';
 
 @Injectable({
   providedIn: 'root',
@@ -25,17 +26,21 @@ export class ApplyIdFacade implements IApplyIdFacade {
     this.receiveMessageHandler.registerController(new ApplyIdReceiveController(localStorage));
   }
 
-  windowResize(height: number, width: number) {
+  public windowResize(height: number, width: number) {
     this.store.dispatch(ChangeDialogDimensions({ height: height, width: width }));
   }
 
-  validateApplySelection(): Observable<any> {
+  public validateApplySelection(): Observable<any> {
     this.store.dispatch(ValidateSelection());
     return this.store.select(selectValidSelection);
   }
 
-  applyIdClick(id: string) {
-    localStorage.setItem('applyIdResponse', '');
+  public applyIdClick(id: string) {
+    localStorage.setItem(GlobalConstants.ApplyIdResponseKey, '');
     this.store.dispatch(ApplyIdClick({ id: id }));
+  }
+
+  public closePopupAction(): void {
+    this.store.dispatch(ClosePopupAction());
   }
 }

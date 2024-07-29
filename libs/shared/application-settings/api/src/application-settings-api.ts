@@ -8,5 +8,5 @@ export abstract class ApplicationSettingsApi {
   /**
    * The region of the current company.
    */
-  abstract region: Signal<Region>;
+  abstract readonly region: Signal<Region>;
 }

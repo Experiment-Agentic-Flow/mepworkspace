@@ -44,8 +44,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-stg.trimblepaas.com/account',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   assembliesURI: 'https://dev-services.trimbleplatform.ninja/assemblyservices',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
@@ -64,9 +62,6 @@ export const environment: IEnvironment = {
   itemManagerFolderURI: 'https://dev-services.trimbleplatform.ninja/inventories/folder',
   itemManagerPartURI: 'https://dev-services.trimbleplatform.ninja/inventories/part',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv2: 'https://dev-services.trimbleplatform.ninja/licenses/v2',
-  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',

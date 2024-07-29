@@ -1,5 +1,6 @@
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Estimates;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.NavigationMenu;
@@ -17,6 +18,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
   public class RentalEquipmentSteps
   {
     private CommonHelper _commonHelper;
+    private EstimateHelper _estimateHelper;
     private NavigationHelper _navigationHelper;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
@@ -27,15 +29,37 @@ namespace hcui_e2e.Steps.CloseoutSteps
     private int index = 1;
     private int selectRowIndex = 2;
 
-    public RentalEquipmentSteps(ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper)
+    public RentalEquipmentSteps(EstimateHelper estimateHelper, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, WaitHelper waitHelper, NavigationHelper navigationHelper, NavigationMenuPage navigationMenuPage, CommonHelper commonHelper)
     {
       _projectHelper = projectHelper;
       _rentalEquipmentHelper = rentalEquipmentHelper;
+      _estimateHelper = estimateHelper;
       _rentalEquipmentPage = rentalEquipmentPage;
       _waitHelper = waitHelper;
       _navigationHelper = navigationHelper;
       _navigationMenuPage = navigationMenuPage;
       _commonHelper = commonHelper;
+    }
+
+    [Given(@"the estimator navigates to closeout indirect labor and adds Rental Equipment")]
+    public void GivenTheEstimatorNavigatesToCloseoutIndirectLaborAndAddsRentalEquipment()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickRentalEquipmentLink();
+      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+      _rentalEquipmentPage.ClickAddRentalEquipmentButton();
+      _rentalEquipmentHelper.AddANewRentalEquipment(closeoutDataList[0]);
+    }
+
+
+    [Then(@"Closeout Rental Equipment details in newly created estimate equal to the original estimate")]
+    public void ThenCloseoutRentalEquipmentDetailsInNewlyCreatedEstimateEqualToTheOriginalEstimate()
+    {
+      _navigationMenuPage.ClickCloseoutLink();
+      _navigationMenuPage.ClickRentalEquipmentLink();
+      _rentalEquipmentPage.IsAddRentalEquipmentButtonVisible();
+      _rentalEquipmentHelper.VerifyRentalEquipmentsValues(closeoutDataList[0]);
+      _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"deleted item price should not be shown in the Final Pricing page")]
@@ -79,7 +103,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"the footer is updated to show the total price")]
     public void ThenTheFooterIsUpdatedToShowTheTotalPrice()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(closeoutDataList[0].EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
       Assert.Equal(closeoutDataList[0].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }
@@ -87,7 +111,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"the footer should show the new edited total price")]
     public void ThenTheFooterShouldShowTheNewEditedTotalPrice()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(closeoutDataList[2].EquipCostInFooter, _rentalEquipmentPage.ReturnInitialCostInFooter());
       Assert.Equal(closeoutDataList[2].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }
@@ -95,7 +119,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     [Then(@"the item should be deleted from grid with footer price updated")]
     public void ThenTheItemShouldBeDeletedFromGridWithFooterPriceUpdated()
     {
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       Assert.Equal(2, _rentalEquipmentPage.ReturnNoOfRowsInGrid());
       Assert.Equal(closeoutDataList[4].TotalCostInFooter, _rentalEquipmentPage.ReturnTotalCostInFooter());
     }

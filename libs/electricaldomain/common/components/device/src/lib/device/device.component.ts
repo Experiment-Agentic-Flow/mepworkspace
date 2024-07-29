@@ -31,6 +31,7 @@ export class DeviceComponent {
   @Input({ required: true }) device!: ProtectiveDevice | null;
   @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
   @Input({ required: false }) ocpdHasRcd: boolean | undefined;
+  @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
 
   isDeviceAdded: boolean;
 
@@ -46,7 +47,6 @@ export class DeviceComponent {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
-
     this.isDeviceAdded = true;
   }
 
@@ -67,20 +67,29 @@ export class DeviceComponent {
       return false;
     }
 
+    if (this.afddCannotBeSelected()) {
+      return false;
+    }
+
     return this.isDeviceAdded;
   }
 
   isDisabledOnOff(): boolean {
-    return this.isDeviceMandatory || this.rcdCannotBeSelected();
+    return this.isDeviceMandatory || this.rcdCannotBeSelected() || this.afddCannotBeSelected();
   }
 
   showDeviceDetails(): boolean {
-    return this.isDeviceAdded && !this.rcdCannotBeSelected();
+    return this.isDeviceAdded && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
   }
 
   rcdCannotBeSelected(): boolean {
     return this.deviceType === CircuitProtectionDeviceType.AddOnRcd &&
       this.ocpdHasRcd !== undefined && this.ocpdHasRcd;
+  }
+
+  afddCannotBeSelected(): boolean {
+    return this.deviceType === CircuitProtectionDeviceType.AddOnAfdd &&
+      this.ocpdHasAfdd !== undefined && this.ocpdHasAfdd;
   }
 
   getDeviceName(): string {
@@ -137,5 +146,6 @@ export class DeviceComponent {
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
     this.router.navigate(['/pd/selector']);
+    this.navigationService.selectedDevice = this.device;
   }
 }

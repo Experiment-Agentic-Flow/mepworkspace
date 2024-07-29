@@ -1,0 +1,183 @@
+import { Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { RenameDrawingComponent } from './rename-drawing.component';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+
+@Directive({ selector: '[formGroup]' })
+class FormGroupStubDirective {
+  @Input() formGroup;
+}
+
+describe('RenameDrawingComponent', () => {
+  let component: RenameDrawingComponent;
+  let fixture: ComponentFixture<RenameDrawingComponent>;
+
+  let drawingsFacade: DrawingsFacade;
+  let drawingsService: DrawingsService;
+
+  beforeEach(async () => {
+    const formBuilder: FormBuilder = new FormBuilder();
+
+    drawingsFacade = MockService(DrawingsFacade, {
+      selectedDrawing$: of({
+        id: 'mockDrawingId1',
+        name: 'MockSVGDrawing',
+        scale: {
+          id: 'scale1',
+          name: "1' = 10 feet",
+          screenLength: 1.0,
+          screenUoM: {
+            id: '5786b056abcf3357ba547080',
+            name: 'Inches',
+            abbreviation: 'In',
+            isMetric: false,
+          },
+          drawingLength: 10.0,
+          drawingUoM: {
+            id: '57868145abcf3357ba547073',
+            name: 'Feet',
+            abbreviation: 'ft',
+            isMetric: false,
+          },
+        },
+        imagePath: 'mock-image-path',
+        pngPath: 'mock-png-path',
+      } as Drawing),
+    });
+    spyOnAllFunctions(drawingsFacade);
+
+    drawingsService = MockService(DrawingsService);
+    spyOnAllFunctions(drawingsService);
+
+    await TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        ReactiveFormsModule,
+      ],
+      declarations: [RenameDrawingComponent, FormGroupStubDirective],
+      providers: [
+        FormBuilder,
+        { provide: FormBuilder, useValue: formBuilder },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: DrawingsService, useValue: drawingsService },
+      ],
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(RenameDrawingComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('Get selected drawing and set value on input', () => {
+      component.ngOnInit();
+
+      expect(component.selectedDrawing.id).toBe('mockDrawingId1');
+      expect(component.renameDrawingForm.value.drawingName).toBe('MockSVGDrawing');
+    });
+
+    it('Get selected drawing and it is undefined', () => {
+      drawingsFacade.selectedDrawing$ = of(undefined);
+
+      component.ngOnInit();
+
+      expect(component.selectedDrawing).toBe(undefined);
+    });
+  });
+
+  describe('ngAfterViewInit', () => {
+    it('should call selectInputText', () => {
+      spyOn(component, 'selectInputText');
+
+      component.ngAfterViewInit();
+
+      expect(component.selectInputText).toHaveBeenCalled();
+    });
+  });
+
+  describe('selectInputText', () => {
+    it('should select the entire name of the drawing', (done) => {
+      const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
+      spyOn(drawingName, 'select');
+
+      component.selectInputText();
+
+      requestAnimationFrame(() => {
+        expect(drawingName.select).toHaveBeenCalled();
+        done();
+      });
+    });
+  });
+
+  describe('formControls', () => {
+    it('Get form controls', () => {
+      let formControls = component.formControls;
+
+      expect(formControls.drawingName.value).toBe('MockSVGDrawing');
+    });
+  });
+
+  describe('onClose', () => {
+    it('Get selected drawing and set value on input', () => {
+      const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary'))
+        .nativeElement as HTMLButtonElement;
+      cancelButton.click();
+
+      expect(component.submitted).toBeFalsy();
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
+    });
+  });
+
+  describe('onCommit', () => {
+    it('Toggle rename current drawing form and proceed with renaming', () => {
+      drawingsService.drawingNameExists = () => of(false);
+      component.renameDrawingForm.patchValue({ drawingName: 'Value' });
+
+      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      commitButton.click();
+
+      expect(component.duplicateName).toBeFalsy();
+      expect(component.submitted).toBeTruthy();
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith(
+        component.selectedDrawing.id,
+        'Value',
+        component.selectedDrawing.name
+      );
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
+    });
+
+    it('Set duplicate name flag up', () => {
+      drawingsService.drawingNameExists = () => of(true);
+      component.renameDrawingForm.patchValue({ drawingName: 'Value' });
+
+      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      commitButton.click();
+
+      expect(component.duplicateName).toBeTruthy();
+      expect(component.submitted).toBeTruthy();
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(0);
+    });
+  });
+});

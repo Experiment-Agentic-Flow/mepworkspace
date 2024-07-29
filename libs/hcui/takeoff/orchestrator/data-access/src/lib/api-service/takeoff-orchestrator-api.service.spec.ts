@@ -1,42 +1,77 @@
+import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { TestBed } from '@angular/core/testing';
-import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
-import { MockService } from 'ng-mocks';
+import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.service';
+import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
+import { provideMockStore } from '@ngrx/store/testing';
+
+export const ngrxSignalr = {
+  createSignalRHub,
+  stopSignalRHub,
+  findHub,
+};
 
 describe('TakeoffOrchestratorApiService', () => {
-  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
+  const takeoffOrchestratorHubConfigStub = {
+    takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
+  };
   beforeEach(() => {
-    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
-      createTakeoffHubConnection: () => {},
-      disconnectTakeoffHub: () => {},
-    });
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
-        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
+        provideMockStore(),
+        { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
       ],
     });
   });
 
   describe('createTakeoffHubConnection', () => {
-    it('should create a takeoff hub connection', () => {
+    it('should dispatch a createSignalRHub() action', () => {
+      jest.spyOn(ngrxSignalr, 'createSignalRHub');
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
       const api = TestBed.inject(TakeoffOrchestratorApiService);
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      const takeoffOrchestratorFacadeSpy = jest.spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-      api.createTakeoffHubConnection('1', '1');
+  
+      const estimateId = '112';
+      const userId = 'userId112';
+      api.createTakeoffHubConnection(estimateId, userId);
+  
+      const expectedHubConnection = {
+        hubName: takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.hubName,
+        url: `${takeoffOrchestratorHubConfigStub.takeoffSagaHubConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+        automaticReconnect: true,
+      };
 
-      expect(takeoffOrchestratorFacadeSpy).toHaveBeenCalled();
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
     });
   });
 
   describe('disconnectTakeoffHub', () => {
-    it('should disconnect a takeoff hub connection', () => {
+    it('should dispatch a stopSignalRHub() action and call off for events', () => {
+      const takeoffOrchestratorConfig = TestBed.inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE);
+      jest.spyOn(ngrxSignalr, 'stopSignalRHub');
+  
+      const hub: ISignalRHub = <any>{
+        off: jest.fn(() => 'hub')
+      };
+      
+      jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(() => {
+        return hub;
+      });
+  
+      const storeMock = TestBed.inject(Store);
+      storeMock.dispatch = jest.fn(() => 'dispatch');
       const api = TestBed.inject(TakeoffOrchestratorApiService);
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-      const takeoffOrchestratorFacadeSpy = jest.spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-      api.disconnectTakeoffHub('1', '1');
-
-      expect(takeoffOrchestratorFacadeSpy).toHaveBeenCalled();
+  
+      const estimateId = '112';
+      const userId = 'userId112';
+      api.disconnectTakeoffHub(estimateId, userId);
+  
+      const expectedHubConnection = {
+        hubName: takeoffOrchestratorConfig.hubName,
+        url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}&userId=${userId}`,
+      };
+      expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
     });
   });
 });

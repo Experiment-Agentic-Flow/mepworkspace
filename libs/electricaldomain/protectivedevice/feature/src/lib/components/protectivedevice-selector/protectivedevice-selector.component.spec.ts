@@ -350,7 +350,74 @@ describe('ProtectivedeviceSelectorComponent', () => {
     navigationService.deviceCallerPath = "42";
     expect(component.isCancelButtonVisible()).toBe(true);
   });
-  
+
+  it('should getRatingDisplayValue', () => {
+
+    component.currentlySelectedDevice = undefined;
+
+    expect(component.getRatingDisplayValue(-1)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(1)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(2)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(42)).toBe("pd.general.auto");
+
+    component.currentlySelectedDevice = {
+      deviceData: {
+        id: {
+          manufacturer: "m1",
+          family: "f1",
+          type: "t1",
+          protection: "p1"
+        } as DeviceDataId,
+        category: "c1",
+        manufacturer: "m1 display",
+        family: "f1 display",
+        type: "t1 display",
+        protection: "p1 display",
+        ratings: [6, 10, 15, 42]
+      },
+      rating: 42,
+      ratings: [6, 10, 15, 42]
+    } as SelectionDevice;
+
+    expect(component.getRatingDisplayValue(6)).toBe("6");
+    expect(component.getRatingDisplayValue(10)).toBe("10");
+    expect(component.getRatingDisplayValue(15)).toBe("15");
+    expect(component.getRatingDisplayValue(42)).toBe("42");
+    
+    expect(component.getRatingDisplayValue(-1)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(0)).toBe("pd.general.auto");
+    expect(component.getRatingDisplayValue(43)).toBe("pd.general.auto");
+
+  });
+
+  it('should isSelectedItemVisible' , () => {
+
+    component.currentlySelectedDevice= undefined;
+
+    expect(component.isSelectedItemVisible()).toBe(false);
+
+    component.currentlySelectedDevice = {
+      deviceData: {
+        id: {
+          manufacturer: "m1",
+          family: "f1",
+          type: "t1",
+          protection: "p1"
+        } as DeviceDataId,
+        category: "c1",
+        manufacturer: "m1 display",
+        family: "f1 display",
+        type: "t1 display",
+        protection: "p1 display",
+        ratings: [6, 10, 15, 42]
+      },
+      rating: 42,
+      ratings: [6, 10, 15, 42]
+    } as SelectionDevice;
+
+    expect(component.isSelectedItemVisible()).toBe(true);
+  });
+
   it('should clearFilters', () =>{
 
     component.selectedCategoryOpts = [
