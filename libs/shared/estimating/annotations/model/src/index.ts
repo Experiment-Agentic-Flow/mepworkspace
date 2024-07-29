@@ -8,7 +8,7 @@ export * from './lib/client/drawing-compare-mode';
 export * from './lib/client/snackbar-names.enum';
 export * from './lib/client/ungrouped-annotation';
 export * from './lib/client/utils';
-export * from './lib/legacy/legacy-annotation-group.model';
+export * from './lib/legacy/annotation-group-save-object';
 export * from './lib/legacy/legacy-annotation.model';
 export * from './lib/server/annotation-domain/annotation';
 export * from './lib/server/annotation-domain/annotation-group';
