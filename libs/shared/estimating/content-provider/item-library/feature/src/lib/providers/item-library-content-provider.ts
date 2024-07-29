@@ -36,6 +36,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
       withLatestFrom(this.estimateApi.selectedEstimate$),
       map(([itemLibraryItem, selectedEstimate]) => {
         
+        // when featureFlagMultipleLaborColumns is true we should use labor unit from selected estimate, otherwise if it is false we should use the default one 
         let labourHoursValue = LaborHelper.getCustomItemLaborValueFromItemProps(itemLibraryItem.itemProps, selectedEstimate.laborUnits, !this.featureFlagMultipleLaborColumns);
         const item = {
           itemDescription: itemLibraryItem.description,
