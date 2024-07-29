@@ -4,8 +4,6 @@ import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -52,25 +50,10 @@ export class ColumnFactory {
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.laborHours,
+      dataField: 'itemProps.laborHours',
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
-      dataField: LaborCustomDataField.labor2Hours,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
-    }),
-    createColumnOptions({
-      dataField: LaborCustomDataField.labor3Hours,
-      caption: 'labor',
-      alignment: 'right',
-      cellTemplate: 'precisionThreeCell',
-      visible: false,
     }),
     createColumnOptions({
       dataField: 'itemProps.priceQuantity',
@@ -89,26 +72,8 @@ export class ColumnFactory {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborDataField = this.selectLaborDataField(labor);
-    let providerColumns = [];
-
-    if (laborDataField) {
-      providerColumns = ColumnFactory.columns.map(column => {
-
-        if (column.dataField === laborDataField) {
-          return { ...column, visible: true };
-        }
-        return column;
-      });
-    } else {
-      providerColumns = ColumnFactory.columns.map(column => {
-        if (column.dataField === LaborCustomDataField.laborHours) {
-          return { ...column, visible: true, dataField: '' };
-        }
-        return column;
-      });
-    }
+  getColumns(): Observable<Array<MEPColumnOptions>> {
+    const providerColumns = ColumnFactory.columns;
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
@@ -118,18 +83,5 @@ export class ColumnFactory {
     });
 
     return forkJoin(translatedColumns);
-  }
-
-  private selectLaborDataField(labor: LaborUnits): string {
-    switch (labor) {
-      case LaborUnits.Labor3:
-        return LaborCustomDataField.labor3Hours;
-      case LaborUnits.Labor2:
-        return LaborCustomDataField.labor2Hours;
-      case LaborUnits.TrimbleLabor:
-        return LaborCustomDataField.laborHours;
-      default:
-        return undefined;
-    }
   }
 }
