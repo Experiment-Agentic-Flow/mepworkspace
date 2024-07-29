@@ -1,0 +1,21 @@
+<div class="project-details-container">
+  <div class="d-flex flex-row justify-content-between">
+    <div class="flex-column">
+      <h5 class="project-name">{{ project.projectName }}</h5>
+      <div class="flex-row d-flex item-address align-items-center">
+        <i class="icon icon-marker"></i>
+        <span>{{project.formattedAddress}}</span>
+      </div>
+      <div class="item-description-container flex-row flex-wrap d-flex">
+        <div class="item-description flex-row align-items-center d-flex">
+          <span class="item-description-label">Start Date:</span>
+          <span class="item-description-value">{{ project.startDate }}</span>
+          <span class="item-description-divider">|</span>
+        </div>
+        <div class="item-description flex-row align-items-center d-flex">
+          <span class="item-description-label">Manager:</span>
+          <span class="item-description-value">{{ project.managerName }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
