@@ -28,7 +28,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
   user: string;
-  userId: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -68,13 +67,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     this.stateService.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
-
-    this.stateService.userId$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((userId) => {
-        this.userId = userId;
-        this.stateService.createEstimateHubConnection(userId);
-      });
   }
 
   onCloseManageProjectPopup() {
@@ -111,8 +103,6 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.stateService.disconnectCreateEstimateHub(this.userId);
-
     this.unsubscribe.next();
   }
 }

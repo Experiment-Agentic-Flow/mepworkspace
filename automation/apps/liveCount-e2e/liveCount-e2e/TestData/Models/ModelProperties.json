@@ -1,8 +1,6 @@
 {
   "ModelProperties": [
-    "AREAUNIT.Name",
-    "IsSolid",
-    "Location",
-    "Volume"
+    "Volume",
+    "Material"
   ]
 }

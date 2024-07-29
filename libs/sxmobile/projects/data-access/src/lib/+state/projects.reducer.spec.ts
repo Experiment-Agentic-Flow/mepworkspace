@@ -37,6 +37,23 @@ describe('Projects Reducer', () => {
     },
   ];
 
+  const mockProjectsResponse = {
+    items: mockProjects,
+    itemCount: 2,
+    totalPages: 1,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 10
+  };
+  const mockEmptyProjectsResponse = {
+    items: null,
+    itemCount: 2,
+    totalPages: 1,
+    totalItems: 2,
+    pageNumber: 1,
+    pageSize: 10
+  };
+
   it('should return the initial state', () => {
     const action = {} as Action;
     const result = projectsReducer(
@@ -105,15 +122,28 @@ describe('Projects Reducer', () => {
   });
 
   describe('loadProjectsSuccess', () => {
-    it('should set projects with projects result', () => {
-      const action = ProjectsActions.loadProjectsSuccess({
-        projects: { items: mockProjects } as Paginated<ProcurementProject>,
+    [
+      {
+        value: mockProjectsResponse,
+        expected: mockProjectsResponse,
+      },
+      {
+        value: mockEmptyProjectsResponse,
+        expected: {
+          ...mockEmptyProjectsResponse,
+          items: []
+        },
+      }
+    ].forEach(next => {
+      it('should set projects with projects result', () => {
+        const action = ProjectsActions.loadProjectsSuccess({
+          projects: next.value,
+        });
+
+        const newState = projectsReducer(initialState, action);
+        expect(newState.projects).toEqual(next.expected);
       });
-
-      const newState = projectsReducer(initialState, action);
-
-      expect(newState.projects).toEqual({ items: mockProjects } as Paginated<ProcurementProject>);
-    });
+    })
   });
 
   describe('Refresh Projects', () => {
@@ -127,7 +157,7 @@ describe('Projects Reducer', () => {
         action
       );
 
-      expect(result.projects).toEqual(undefined);
+      expect(result.projects).toEqual(initialState.projects);
     });
   });
 });
