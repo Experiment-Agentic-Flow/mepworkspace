@@ -146,9 +146,4 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
-
-  private getMeasureType(component): string {
-    const measureType = component.measureType ?? component.calculationType;
-    return measureType ? measureType.toLowerCase() : 'count';
-  }
 }
