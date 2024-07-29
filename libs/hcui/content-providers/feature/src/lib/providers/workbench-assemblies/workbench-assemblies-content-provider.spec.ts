@@ -19,8 +19,6 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
@@ -631,37 +629,37 @@ describe('WorkbenchAssembliesContentProvider', () => {
       });
 
 
-        it('should assign right labor hours for custom item ', () => {
-          subject = TestBed.inject(WorkbenchAssembliesContentProvider);  
-          licenseApi.getFeatureFlagStatus = () => of(true);
-          const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-          const assemblyDetails = <any>{
-            components: [
-              {
-                source:AssemblyItemSourceType.ContentListManager,
-                labor: {
-                  laborValues: {
-                    [LaborUnits.Labor2]: 1
-                  } as LaborValues,
-                },
-                laborHours: 0,
+      it('should assign right labor hours for custom item ', () => {
+        subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        licenseApi.getFeatureFlagStatus = () => of(true);
+        const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails = <any>{
+          components: [
+            {
+              source: AssemblyItemSourceType.ContentListManager,
+              labor: {
+                laborValues: {
+                  [LaborUnits.Labor2]: 1
+                } as LaborValues,
               },
-            ],
-          };
-          spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
-          laborUnits$.next(LaborUnits.Labor2);
+              laborHours: 0,
+            },
+          ],
+        };
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        laborUnits$.next(LaborUnits.Labor2);
 
-          const emits: ContentItem[] = [];
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+        const emits: ContentItem[] = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
-          expect(emits[0].children).toEqual(
-            jasmine.arrayContaining([
-              jasmine.objectContaining({
-                laborHours: 1,
-              }),
-            ])
-          );
-      
+        expect(emits[0].children).toEqual(
+          jasmine.arrayContaining([
+            jasmine.objectContaining({
+              laborHours: 1,
+            }),
+          ])
+        );
+
       });
     });
   });
