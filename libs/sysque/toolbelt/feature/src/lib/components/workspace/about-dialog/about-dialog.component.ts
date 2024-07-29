@@ -29,7 +29,7 @@ export class AboutDialogComponent implements OnInit {
   version: string = '1.1.1';
 
   ngOnInit(): void {
-    this.data.companyName = 'Trimble Inc';
+    this.data.companyName = 'Trimble Inc.';
     this.data.copyrights = '© Copyright 2024, Trimble Inc.';
     this.data.productName = 'SysQue Electrical';
     this.getInitialData();
