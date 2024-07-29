@@ -29,12 +29,9 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
   typicalItems: EstimateLineItem[];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
-
   estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
-  mockedItems: any[];
   alive = true;
-
   dataSource: DataSource;
 
   constructor(
