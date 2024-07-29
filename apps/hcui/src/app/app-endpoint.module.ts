@@ -41,8 +41,13 @@ import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/to
 import { ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
 import { MCAA_WEBLEM_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/mcaa/tokens';
-import { ASSEMBLY_HOST_OVERRIDE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens'; 
+import { ASSEMBLY_HOST_OVERRIDE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/item-library/tokens';
+import {
+  AUTHENTICATION_HOST_URI_OVERRIDE,
+  AUTHORIZATION_HOST_URI_OVERRIDE,
+} from '@hcworkspace/shared/platform/mep-authenticate/tokens';
+import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-license/tokens';
 
 @NgModule({
   providers: [
@@ -51,7 +56,7 @@ import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/i
     // { provide: ANNOTATION_STYLES_HOST_URI_OVERRIDE, useValue: 'https://localhost:36713' },
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
-    // { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
+   //{ provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
     // { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
@@ -70,14 +75,17 @@ import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/i
     // { provide: PATTERN_HOST_URI_OVERRIDE, useValue: 'http://localhost:60088' },
     // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
     // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
-    // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'}
+    // { provide: CLOSEOUT_CONFIG_HOST_URI_OVERRIDE, useValue: 'http://localhost:50011'},
     // { provide: TRIMBLE_NOTIFICATIONS_HOST_URI_OVERRIDE, useValue: 'http://localhost:57009' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: CONTRACTOR_INTEGRATION_BASE_URI, useValue: 'https://localhost:5001' }
     // { provide: MCAA_WEBLEM_HOST_OVERRIDE_URI, useValue: 'http://localhost:49792' }
     // { provide: APPLICATION_SETTINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:50009' },
     // { provide: ASSEMBLY_HOST_URI_OVERRIDE, useValue: 'https://localhost:55272' },
-   // { provide: IMPORT_ITEMS_HOST_URI_OVERRIDE, useValue: 'https://localhost:48959' },
+    // { provide: IMPORT_ITEMS_HOST_URI_OVERRIDE, useValue: 'https://localhost:48959' },
+    // { provide: AUTHORIZATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:49791' },
+    // { provide: AUTHENTICATION_HOST_URI_OVERRIDE, useValue: 'http://localhost:57642' },
+    // { provide: LICENSE_HOST_URI_OVERRIDE, useValue: 'http://localhost:5000' },
   ],
 })
 export class AppEndpointModule {}

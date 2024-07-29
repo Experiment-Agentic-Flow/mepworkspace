@@ -15,39 +15,40 @@ describe('ProtectivedeviceSelectorNavigationService', () => {
   });
 
   it('should showPdc', () => {
-    let showPdc = service.showPdc(undefined, undefined);
+    let showPdc = service.showPdc(undefined, undefined, undefined);
     expect(showPdc).toBe(false);
 
-    showPdc = service.showPdc(null, undefined);
+    showPdc = service.showPdc(null, undefined, undefined);
     expect(showPdc).toBe(false);
 
     let ocpd = {} as Ocpd;
     // ocpd.isMandatory is undefined;
-    showPdc = service.showPdc(ocpd, undefined);
+    showPdc = service.showPdc(ocpd, undefined, undefined);
     expect(showPdc).toBe(false);
 
     ocpd.isMandatory = true;
     // ocpd.protectiveDevice is undefined;
-    showPdc = service.showPdc(ocpd, undefined);
+    showPdc = service.showPdc(ocpd, undefined, undefined);
     expect(showPdc).toBe(false);
 
     ocpd.protectiveDevice = {} as ProtectiveDevice;
-    showPdc = service.showPdc(ocpd, undefined);
+    showPdc = service.showPdc(ocpd, undefined, undefined);
     expect(showPdc).toBe(false);
 
     let rcd = {} as ProtectiveDevice;
+    let afdd = {} as ProtectiveDevice;
     service.action = NavigationServiceAction.Cancel;
-    showPdc = service.showPdc(ocpd, rcd);
+    showPdc = service.showPdc(ocpd, rcd, afdd);
     expect(showPdc).toBe(true);
 
     service.action = NavigationServiceAction.Select;
     service.selectionDetailsRetrieved = false;
-    showPdc = service.showPdc(ocpd, rcd);
+    showPdc = service.showPdc(ocpd, rcd, afdd);
     expect(service.action).toBe(NavigationServiceAction.Select);
     expect(showPdc).toBe(false);
 
     service.selectionDetailsRetrieved = true;
-    showPdc = service.showPdc(ocpd, rcd);
+    showPdc = service.showPdc(ocpd, rcd, afdd);
     expect(service.action).toBe(NavigationServiceAction.Cancel);
     expect(showPdc).toBe(true);
   });

@@ -61,3 +61,9 @@
 .highlight-text {
   font-weight: 700;
 }
+
+::ng-deep mep-custom-dialog div#modalContainer {
+  div#modalMessage.modal-message{
+    width: 90%;
+  }
+}

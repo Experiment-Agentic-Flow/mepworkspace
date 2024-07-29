@@ -10,11 +10,34 @@ import { hot } from 'jasmine-marbles';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { By } from '@angular/platform-browser';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExtendedView } from '../../models/extended-view';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
   let fixture: ComponentFixture<ViewsPanelComponent>;
   let canvasManager: CanvasManager;
+  let drawingsApi: DrawingsApi;
+
+  drawingsApi = MockService(DrawingsApi, {
+    allActiveDrawings$: of([]),
+  });
+
+  const allDrawingsMockData = <Drawing[]>[
+    {
+      id: 'id1',
+      name: 'DrawingName1',
+    },
+    {
+      id: 'id2',
+      name: 'DrawingName2',
+    },
+    {
+      id: 'id3',
+      name: 'DrawingName3',
+    },
+  ];
 
   const allViewsMockData = <any>[
     {
@@ -33,6 +56,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id1',
     },
     {
       id: '12032acd-5261-4957-b5cc-2ec2b2cce42a',
@@ -50,6 +74,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id1',
     },
     {
       id: '6f431d06-a79a-4ca7-b252-60763e15580b',
@@ -67,6 +92,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id1',
     },
     {
       id: '1',
@@ -84,6 +110,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id2',
     },
     {
       id: '2',
@@ -101,6 +128,7 @@ describe('ViewsPanelComponent', () => {
       userName: 'protract or1',
       linkedViewId: null,
       annotationGroupId: null,
+      drawingId: 'id2',
     },
     {
       id: 'linked 1',
@@ -116,7 +144,8 @@ describe('ViewsPanelComponent', () => {
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
       linkedViewId: 'linked 2',
-      annotationGroupId: null
+      annotationGroupId: null,
+      drawingId: 'id3',
     },
     {
       id: 'linked 2',
@@ -132,7 +161,8 @@ describe('ViewsPanelComponent', () => {
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
       linkedViewId: 'linked 1',
-      annotationGroupId: null
+      annotationGroupId: null,
+      drawingId: 'id3',
     },
   ];
 
@@ -155,14 +185,16 @@ describe('ViewsPanelComponent', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: ViewsFacade, useValue: viewsFacadeStub },
         { provide: ViewsService, useValue: viewsService },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
-      imports: [ReactiveFormsModule, 
+      imports: [
+        ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     }).compileComponents();
@@ -180,8 +212,7 @@ describe('ViewsPanelComponent', () => {
 
   describe('ngOnInit', () => {
     it('should only set viewsCountCheck on first emission of allViews$', () => {
-      const viewsFacade = TestBed.inject(ViewsFacade);
-      viewsFacade.allViews$ = hot('a--b--c', {
+      component.extendedViews$ = hot('a--b--c', {
         a: [{}, {}],
         b: [{}, {}, {}],
         c: [],
@@ -199,7 +230,9 @@ describe('ViewsPanelComponent', () => {
         const resetSpy = spyOn(component, 'resetForm');
 
         const viewsFacade = TestBed.inject(ViewsFacade);
-        viewsFacade.allViews$ = of(<any>[{ name: 'abc' }]);
+        viewsFacade.allViews$ = of(<any>[{ name: 'abc', drawingId: 'id1' }]);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.allActiveDrawings$ = of(<any>[{ id: 'id1', name: 'drawing1' }]);
         fixture.detectChanges();
 
         expect(resetSpy).toHaveBeenCalled();
@@ -209,11 +242,23 @@ describe('ViewsPanelComponent', () => {
       it('should not reset the form after deleting a view from the list', () => {
         fixture = TestBed.createComponent(ViewsPanelComponent);
         component = fixture.componentInstance;
-        component.allViews = <any>[{ name: 'a1' }, { name: 'b2' }, { name: 'c3' }];
+        component.allViews = <any>[
+          { name: 'a1', drawingId: 'id1' },
+          { name: 'b2', drawingId: 'id1' },
+          { name: 'c3', drawingId: 'id2' },
+        ];
         const resetSpy = spyOn(component, 'resetForm');
 
         const viewsFacade = TestBed.inject(ViewsFacade);
-        viewsFacade.allViews$ = of(<any>[{ name: 'b2' }, { name: 'c3' }]);
+        const drawingsApi = TestBed.inject(DrawingsApi);
+        drawingsApi.allActiveDrawings$ = of(<any>[
+          { name: 'drawing1Name', id: 'id1' },
+          { name: 'drawing2Name', id: 'id2' },
+        ]);
+        viewsFacade.allViews$ = of(<any>[
+          { name: 'b2', drawingId: 'id1' },
+          { name: 'c3', drawingId: 'id2' },
+        ]);
         fixture.detectChanges();
 
         expect(resetSpy).not.toHaveBeenCalled();
@@ -382,15 +427,23 @@ describe('ViewsPanelComponent', () => {
     beforeEach(() => {
       const viewsFacade = TestBed.inject(ViewsFacade);
       viewsFacade.allViews$ = of(allViewsMockData);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      drawingsApi.allActiveDrawings$ = of(allDrawingsMockData);
       fixture = TestBed.createComponent(ViewsPanelComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
     });
 
-    it('should return all pinned views in alphabetical order if no filter is applied', () => {
+    it('should return all pinned views in alphabetical order with their associated drawing name if no filter is applied', () => {
       component.filterViews('');
 
-      const expected = [allViewsMockData[3], allViewsMockData[4], allViewsMockData[0], allViewsMockData[1], allViewsMockData[2]];
+      const expected = [
+        {...allViewsMockData[3], drawingName: 'DrawingName2'},
+        {...allViewsMockData[4], drawingName: 'DrawingName2'},
+        {...allViewsMockData[0], drawingName: 'DrawingName1'},
+        {...allViewsMockData[1], drawingName: 'DrawingName1'},
+        {...allViewsMockData[2], drawingName: 'DrawingName1'},
+      ] as ExtendedView[];
 
       const result = component.filteredViews;
       expect(result.length).toEqual(5);
@@ -428,7 +481,6 @@ describe('ViewsPanelComponent', () => {
       const result = component.filteredViews;
       expect(result.length).toEqual(0);
     });
-  
   });
 
   describe('isViewNameUnique', () => {
@@ -507,17 +559,6 @@ describe('ViewsPanelComponent', () => {
       component.selectPinnedView(allViewsMockData[0]);
 
       expect(setSpy).toHaveBeenCalledWith(allViewsMockData[0].drawingId, allViewsMockData[0].viewport);
-    });
-  });
-
-  describe('cancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff if the pinned view takes me to another drawing', () => {
-      component.drawingId = 'dummy-id';
-      spyOn(component.cancelCurrentTakeoff, 'emit');
-
-      component.selectPinnedView(allViewsMockData[0]);
-
-      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     });
   });
 

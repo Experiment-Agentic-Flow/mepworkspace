@@ -8,8 +8,6 @@ export const environment: IEnvironment = {
   applicationId: 'supplier-xchange',
   applicationName: 'SupplierXchange',
   aptrinsicKey: 'AP-HULTHRGJRD8X-2-4',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   connectLicensesURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
@@ -20,8 +18,6 @@ export const environment: IEnvironment = {
   jobContentUrl: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/fileuploads/v1', // 'http://localhost:4801/api'
   modelItemUrl: 'https://cloud.dev.api.trimblecloud.com/supplychain/modellineitem/v1', //'http://localhost:4801/api',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',

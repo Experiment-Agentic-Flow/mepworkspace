@@ -249,6 +249,9 @@
     <None Update="TestData\Models\ModelProperties.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="TestData\Models\TakeoffQuantities.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="TestData\NamedViews\Common\Common.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -311,7 +314,6 @@
     <Folder Include="Features\Annotations\LinkedViews\BasicDraw\" />
     <Folder Include="Features\Annotations\AutomatedTakeoff\" />
     <Folder Include="Features\Annotations\Note\BasicDraw\" />
-    <Folder Include="Features\Annotations\Note\CopyPaste\" />
     <Folder Include="Features\Annotations\UnlinkedArea\Delete\" />
     <Folder Include="Features\Annotations\UnlinkedArea\Move\" />
     <Folder Include="Features\Annotations\UnlinkedLength\Isometric\" />

@@ -11,21 +11,29 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import {
-  DxTooltipModule,
-  DxSelectBoxModule,
-  DxScrollViewModule,
-} from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { ProjectsComponent } from "./containers/projects/projects.component";
+import { ProjectsComponent } from './containers/projects/projects.component';
+import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
+import { ProjectItemComponent } from './components/project-item/project-item.component';
+import { PurchaseListsComponent } from './components/purchase-lists/purchase-lists.component';
+import { ProjectDetailsComponent } from './components/project-details/project-details.component';
+import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
+import { ProjectsResolverService } from './services/projects-resolver.service';
 
 export const projectRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
+    resolve: { data: ProjectsResolverService },
+  },
+  {
+    path: ':projectId',
+    pathMatch: 'full',
+    component: PurchaseListsComponent,
   },
 ];
 @NgModule({
@@ -46,13 +54,16 @@ export const projectRoutes: Route[] = [
     ReactiveFormsModule,
     SharedUserInterfaceMepSpinnerModule,
     TranslocoDirective,
+    SharedUserInterfaceMepCardModule,
   ],
   declarations: [
     ProjectsComponent,
+    ProjectItemComponent,
+    PurchaseListsComponent,
+    ProjectDetailsComponent,
+    PurchaseListItemComponent,
   ],
-  exports: [
-    ProjectsComponent,
-  ],
+  exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -21,7 +21,7 @@ namespace hcui_e2e.Steps.MySupplierSteps
     [Given(@"the approved distributors are listed under MySuppliers")]
     public void GivenTheApprovedDistributorsAreListedInMySuppliers()
     {
-      List<string> actualApprovedSuppliers = new List<string> { "Trimble Dev Testing - Distributor 1", "Trimble Dev Testing - Distributor 2", "Trimble Dev Testing - Distributor 5" };
+      List<string> actualApprovedSuppliers = new List<string> { "ELLIOTT ELECTRIC SUPPLY", "Trimble Dev Testing - Distributor 1", "Trimble Dev Testing - Distributor 2", "Trimble Dev Testing - Distributor 5" };
       _mySuppliersHelper.CheckTheApprovedDistributorsAreListedInMySuppliers(mySuppliersData, actualApprovedSuppliers);
     }
   }

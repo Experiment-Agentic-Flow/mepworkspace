@@ -21,6 +21,7 @@ const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_K
 const getUnsyncedDrawingsState = createFeatureSelector<UnSyncedDrawingsState>(UNSYNCED_DRAWINGS_FEATURE_KEY);
 
 const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
+const getDrawingsRealigned = createSelector(getDrawingsState, (state: DrawingsState) => state.drawingsRealigned);
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 const getActiveSort = createSelector(getDrawingsState, (state) => state.activeSort);
@@ -156,6 +157,8 @@ const getLoadDrawingsWithAnnotationsSuccess = createSelector(
 );
 
 const getDrawingsListFilterText = createSelector(getDrawingsState, (state) => state.drawingsListFilterText);
+
+const getRenameContext = createSelector(getDrawingsState, (state) => state.renameContext);
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
@@ -298,7 +301,10 @@ export const drawingsQuery = {
 
   getDrawingsListFilterText,
 
+  getRenameContext,
+
   getDrawingOverlayList,
+  getDrawingsRealigned,
 
   getCurrentDrawingsSelection,
 

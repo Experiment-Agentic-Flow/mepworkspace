@@ -16,6 +16,7 @@ namespace hcui_e2e.Model
 
     //Direct Labor - Average Crew Rate,General Expenses,Indirect Labor
     public string Cost { get; set; }
+    public string Total { get; set; }
 
     //Direct Labor - Average Crew Rate,Indirect Labor
     public string Burden { get; set; }

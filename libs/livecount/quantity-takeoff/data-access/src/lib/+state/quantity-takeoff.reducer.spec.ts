@@ -75,9 +75,9 @@ describe('TakeoffReducer', () => {
       selectedRowTakeoffItem: undefined,
       updatedItemType: undefined,
       isTakeoffManagerLoaded: false,
-      isTakeoffItemDeleted: undefined,
       currentGridState: undefined,
       isGridEdited: false,
+      annotationTakeoffIds: undefined,
     };
 
     return populatedState;
