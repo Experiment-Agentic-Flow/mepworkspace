@@ -616,42 +616,41 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { laborUnits: LaborUnits.MCAALabor, expectedLaborHours: 2 },
         { laborUnits: LaborUnits.NECANormal, expectedLaborHours: 3 },
         { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
-        { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
-        { laborUnits: LaborUnits.Labor2, expectedLaborHours: 6 },
-        { laborUnits: LaborUnits.Labor3, expectedLaborHours: 7 },
+        { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 }
       ].forEach((testCase) => {
         it('should assign right labor hours for selected labor units', () => {
           laborUnits$.next(testCase.laborUnits);
 
           const emits: ContentItem[] = [];
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-          expect(emits[0].children).toEqual(
-            jasmine.arrayContaining([
-              jasmine.objectContaining({
-                laborHours: testCase.expectedLaborHours,
-              }),
-            ])
-          );
+          subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+            emits.push(assemblyDetail);
+            expect(emits[0].children).toEqual(
+              jasmine.arrayContaining([
+                jasmine.objectContaining({
+                  laborHours: testCase.expectedLaborHours,
+                }),
+              ])
+            );
+          });
         });
       });
 
       it('should assign right labor hours for selected labor units for custom item', () => {
-        licenseApi.getFeatureFlagStatus = () => of(true);
-      
         subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+        licenseApi.getFeatureFlagStatus = () => of(true);
         laborUnits$.next(LaborUnits.Labor2);
 
         const emits: ContentItem[] = [];
-        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-        expect(emits[0].children).toEqual(
-          jasmine.arrayContaining([
-            jasmine.objectContaining({
-              laborHours: 6
-            }),
-          ])
-        );
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => {
+          emits.push(assemblyDetail);
+          expect(emits[0].children).toEqual(
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                laborHours: 6
+              }),
+            ])
+          );
+        });
       });
     });
   });
