@@ -3,7 +3,6 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
-import { CountLengthCellTemplateComponent } from '../templates/count-length-cell-template/count-length-cell-template.component';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
@@ -11,6 +10,8 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+
 
 @Injectable()
 export class TypicalItemsGridColumnDefinition implements OnDestroy {

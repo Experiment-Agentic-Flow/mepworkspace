@@ -4,13 +4,12 @@ import { TypicalItemsGridColumnDefinition } from './typical-items-grid-column-de
 import { EMPTY, of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CountLengthCellTemplateComponent } from '../templates/count-length-cell-template/count-length-cell-template.component';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { CountLengthCellTemplateComponent, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {
