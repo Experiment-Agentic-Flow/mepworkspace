@@ -6,7 +6,7 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as CableActions from './cable.actions';
 
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
-import { ApplyResponse, ProjectSettingsRegulatoryAuthority, RegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse, ProjectSettingsRegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
 import { CableService } from '../services/cable.services';
 import { CableFacade } from './cable.facade';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';

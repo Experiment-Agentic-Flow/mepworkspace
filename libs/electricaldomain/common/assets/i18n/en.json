@@ -4,11 +4,13 @@
         "on": "On",
         "changeDevice": "Change Device",
         "auto": "Auto",
-        "rcdCannotBeSelected": "The selected Overcurrent Protection Device is combined with earth fault protection function."
+        "rcdCannotBeSelected": "The selected Overcurrent Protection Device is combined with earth fault protection function.",
+        "afddCannotBeSelected": "The selected Overcurrent Protection Device is combined with arc fault detection function."
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overcurrent Protective Device",
-        "residualCurrentDevice": "Residual Current Device (RCD)"
+        "residualCurrentDevice": "Residual Current Device (RCD)",
+        "arcFaultDetectionDevice": "Arc Fault Detection Device (AFDD)"
     },
     "pageNotFound": {
         "title": "Page not found",

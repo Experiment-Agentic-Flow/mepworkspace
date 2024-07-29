@@ -26,6 +26,7 @@ import { StateService } from '../../application-services/state.service';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../flags';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -105,9 +106,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
-      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-    })
+    this.licenseApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
+      .pipe(takeUntilDestroyed())
+      .subscribe((featureFlagMultipleLabor) => {
+        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -479,7 +483,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   private setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
-
       switch (laborUnit) {
         case LaborUnits.Labor2:
         case LaborUnits.Labor3:
@@ -586,19 +589,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    let customerForestId: string = undefined;
-    if (this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      customerForestId = this.customerForest;
-    }
+    var transactionId = Guid.create().toString();
 
-    this.estimateFacade.createEstimateJob(
-      this.estimateViewModel,
-      generateNewProject,
-      this.userId,
-      projectInfo,
-      this.selectedTemplateEstimateInfo?.id,
-      customerForestId
-    );
+    this.estimateFacade.startCreateEstimateJob({
+      transactionId: transactionId,
+      estimateViewModel: { ...this.estimateViewModel },
+      generateNewProject: generateNewProject,
+      projectInfo: projectInfo,
+      templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+      customerForest: this.customerForest 
+    });
 
     this.storeSelectedIndustry();
   }
