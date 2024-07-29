@@ -10,20 +10,27 @@ import {
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { Observable } from 'rxjs';
+import { workingWithSysQueData } from '../../../../../../data-access/src/lib/domain/data/working-with-sysQue-data';
 
 @Component({
   selector: 'sysque-gauge-component',
   templateUrl: './sysque-gauge-component.html',
   styleUrl: './sysque-gauge-component.scss',
 })
+
 /**
- * Represents a Sysque Gauge component.
+ * Represents the Sysque Gauge component.
+ * This component is responsible for displaying and interacting with the gauge element.
  */
 export class SysqueGaugeComponent implements OnInit {
   public state: SysqueElectricalState = new SysqueElectricalState();
   public previousState: SysqueElectricalState = new SysqueElectricalState();
   public rotationValue = 0;
+  public diameter: string;
+  public displayUnit: string;
+  public width: number;
+  public height: number;
+  public workingWithSysQue = workingWithSysQueData;
 
   constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
 
@@ -88,21 +95,278 @@ export class SysqueGaugeComponent implements OnInit {
   }
 
   /**
-   * Applies the gauge value and updates the system state.
-   * @returns {Promise<void>} A promise that resolves when the gauge value is applied.
+   * Applies the gauge value to the system.
+   * This method updates the system state, display unit, and fitting list based on the gauge value.
+   * It also performs diameter and size checks, and enables/disables SysQue Connect for each fitting.
+   * Finally, it updates the system state and closes the window.
    */
-  public async ApplyGaugeValue() {
-    var result = (await this.sysqueGaugeFacade.applyGaugeValue()) as Item[];
+  public async applyGaugeValue(): Promise<void> {
     this.state = this.previousState = this.sysqueGaugeFacade.getSystemState();
-
-    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_FITTING_LIST, this.state.fittingList);
-    this.state.fittingList = [];
+    this.displayUnit = this.state.systemList[0].unitType;
     this.sysqueGaugeFacade.updateSystemState(this.state);
-    for (let i = 0; i < result.length; i++) {
-      this.state.fittingList.push(result[i]);
-    }
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_FITTING_LIST, this.state.fittingList);
 
+    await this.getDiameterAndSizeCheck();
+    this.state.fittingList.forEach((item) => {
+      const sizeList: string[] = item.sizeRange.split(',');
+      this.enableDisableSysQueConnect(item, sizeList);
+    });
     this.sysqueGaugeFacade.updateSystemState(this.state);
     this.sysqueGaugeFacade.closeWindow();
+  }
+
+  /**
+   * Converts the diameter to a string representation based on the display unit.
+   * @param diameter - The diameter value to convert.
+   * @param displayUnit - The display unit ('IMPERIAL' or 'METRIC').
+   * @returns The converted diameter as a string.
+   */
+  private getSizeAsPerTemplate(diameter: number, displayUnit: string): string {
+    if (displayUnit === 'IMPERIAL') {
+      return Math.round(diameter * 12).toString();
+    } else {
+      return Math.round(diameter * 304.8).toString();
+    }
+  }
+
+  /**
+   * Enables or disables SysQue Connect for the given item and size list.
+   *
+   * @param item - The item for which to enable or disable SysQue Connect.
+   * @param sizeList - The list of sizes for the item.
+   * @returns A Promise that resolves when the operation is complete.
+   */
+  async enableDisableSysQueConnect(item: Item, sizeList: string[]): Promise<void> {
+    if (item.itemType === GlobalConstants.AddDefaultItem) {
+      this.setEnableDisableForAddDefaultItem(item, sizeList);
+    } else {
+      this.setEnableDisableForElectricalTypeItem(item, sizeList);
+    }
+  }
+
+  /**
+   * Sets the enable/disable state for adding a default item.
+   *
+   * @param item - The item to be added.
+   * @param sizeList - The list of sizes.
+   */
+  private setEnableDisableForAddDefaultItem(item: Item, sizeList: string[]) {
+    if (this.state.selectedCategory == GlobalConstants.Conduit) {
+      this.enableDisableConduitForAddDefaultItem(item, this.displayUnit, parseFloat(this.diameter), sizeList);
+    } else {
+      this.enableDisableCableTrayForAddDefaultItem(item, sizeList);
+    }
+  }
+
+  /**
+   * Sets the enable/disable state for an electrical type item based on the selected category.
+   * If the selected category is Conduit, it calls the enableDisableConduitElectricalTypeItem method.
+   * Otherwise, it calls the enableDisableCableTrayElectricalTypeItem method.
+   * @param item - The item to set the enable/disable state for.
+   * @param sizeList - The list of sizes for the item.
+   */
+  private setEnableDisableForElectricalTypeItem(item: Item, sizeList: string[]) {
+    if (this.state.selectedCategory == GlobalConstants.Conduit) {
+      this.enableDisableConduitElectricalTypeItem(item, this.displayUnit, parseFloat(this.diameter), sizeList);
+    } else {
+      this.enableDisableCableTrayElectricalTypeItem(item, sizeList);
+    }
+  }
+
+  /**
+   * Retrieves the diameter and size check for the SysQue gauge component.
+   * If the selected category is not a tray item, it sets the diameter value.
+   * Otherwise, it sets the width and height values based on the result.
+   */
+  private async getDiameterAndSizeCheck(): Promise<void> {
+    const result = (await this.sysqueGaugeFacade.getSysQueConnectFittingVariables()) as string[];
+    if (!this.isTrayItem(this.state.selectedCategory)) {
+      this.diameter = result[0];
+    } else {
+      this.width = parseFloat(result[0]);
+      this.height = parseFloat(result[1]);
+    }
+  }
+
+  /**
+   * Checks if the given shape is a tray item.
+   * @param shape - The shape to check.
+   * @returns `true` if the shape is a tray item, `false` otherwise.
+   */
+  private isTrayItem(shape: string): boolean {
+    return (
+      shape === GlobalConstants.WireWay ||
+      shape === GlobalConstants.ChannelCableTray ||
+      shape === GlobalConstants.LadderCableTray ||
+      shape === GlobalConstants.WireMeshCableTray ||
+      shape === GlobalConstants.BusWay
+    );
+  }
+
+  /**
+   * Verifies if the given size range is valid for the specified display unit, item, diameter, and size list.
+   *
+   * @param displayUnit - The display unit to check against.
+   * @param item - The item to check against.
+   * @param diameter - The diameter to check against.
+   * @param sizeList - The list of sizes to check against.
+   * @returns A boolean indicating if the size range is valid.
+   */
+  private verifySizeRange(displayUnit: string, item: Item, diameter: any, sizeList: string[]): boolean {
+    return sizeList.some(
+      (size) =>
+        !size.includes('*') &&
+        !size.toLowerCase().includes('x') &&
+        size.trim().startsWith(this.getSizeAsPerTemplate(diameter, displayUnit)) &&
+        this.workingWithSysQue.includes(item.fittingType)
+    );
+  }
+
+  /**
+   * Checks if the given item has a matching conduit size.
+   *
+   * @param item - The item to check.
+   * @param displayUnit - The display unit.
+   * @param diameter - The diameter.
+   * @param sizeList - The list of sizes.
+   * @returns A boolean indicating whether the item has a matching conduit size.
+   */
+  private hasMatchingConduitSize(item: Item, displayUnit: any, diameter: any, sizeList: any): boolean {
+    return !sizeList.some(
+      (size) =>
+        !size.includes('*') &&
+        size.trim().startsWith(this.getSizeAsPerTemplate(diameter, displayUnit) + 'x') &&
+        this.workingWithSysQue.includes(item.fittingType)
+    );
+  }
+
+  /**
+   * Enables or disables the conduit for adding a default item.
+   *
+   * @param item - The item to be checked for enabling or disabling the conduit.
+   * @param displayUnit - The display unit of the item.
+   * @param diameter - The diameter of the item.
+   * @param sizeList - The list of sizes for the item.
+   */
+  private enableDisableConduitForAddDefaultItem(item: Item, displayUnit: any, diameter: any, sizeList: any): void {
+    if (this.state.selectedCategory === GlobalConstants.Conduit) {
+      if (item.sizeRange !== null && item.sizeRange !== '') {
+        this.checkAndEnableItemWithMatchingSize(item, displayUnit, diameter, sizeList);
+
+        if (item.fittingType === GlobalConstants.MultiPort && item.offsetType !== null) {
+          item.isDisabled = true;
+        }
+      }
+    }
+  }
+
+  /**
+   * Checks if the item has a matching conduit size and enables it if found.
+   * @param item - The item to check and enable.
+   * @param displayUnit - The display unit.
+   * @param diameter - The diameter.
+   * @param sizeList - The list of sizes.
+   */
+  private checkAndEnableItemWithMatchingSize(item: Item, displayUnit: any, diameter: any, sizeList: any): void {
+    const hasMatchSize = this.hasMatchingConduitSize(item, displayUnit, diameter, sizeList);
+    if (hasMatchSize) {
+      this.enableItemWithMatchingSize(displayUnit, item, diameter, sizeList);
+    } else {
+      item.isDisabled = false;
+    }
+  }
+
+  /**
+   * Enables or disables an item based on the matching size.
+   * @param displayUnit - The display unit.
+   * @param item - The item to enable or disable.
+   * @param diameter - The diameter value.
+   * @param sizeList - The list of sizes.
+   */
+  private enableItemWithMatchingSize(displayUnit: any, item: Item, diameter: any, sizeList: any): void {
+    if (this.verifySizeRange(displayUnit, item, diameter, sizeList)) {
+      item.isDisabled = false;
+    } else {
+      item.isDisabled = true;
+    }
+  }
+
+  /**
+   * Enables or disables the cable tray for adding a default item.
+   * @param item - The item to enable or disable the cable tray for.
+   * @param sizeList - The list of sizes to check against for matching cable tray size.
+   */
+  private enableDisableCableTrayForAddDefaultItem(item: Item, sizeList: string[]): void {
+    if (item.sizeRange !== null && item.sizeRange !== '') {
+      if (this.hasMatchingCableTraySize(item, sizeList)) {
+        item.isDisabled = false;
+      } else {
+        this.verifySizeRangeWidthHeight(item, sizeList);
+      }
+    }
+  }
+
+  /**
+   * Verifies if the provided item has a matching size within the given size list.
+   * Updates the `isDisabled` property of the item accordingly.
+   *
+   * @param item - The item to be checked for size matching.
+   * @param sizeList - The list of sizes to compare against.
+   */
+  private verifySizeRangeWidthHeight(item: Item, sizeList: string[]): void {
+    const hasMatchingSize = sizeList.some(
+      (size) =>
+        !size.includes('*') &&
+        size.trim().startsWith(this.width + 'x' + this.height) &&
+        this.workingWithSysQue.includes(item.fittingType)
+    );
+    item.isDisabled = !hasMatchingSize;
+  }
+
+  /**
+   * Checks if the given item has a matching cable tray size in the provided size list.
+   * @param item - The item to check.
+   * @param sizeList - The list of cable tray sizes to compare against.
+   * @returns A boolean indicating whether a matching cable tray size was found.
+   */
+  private hasMatchingCableTraySize(item: Item, sizeList: string[]): boolean {
+    return sizeList.some(
+      (size) =>
+        !size.includes('*') &&
+        size.startsWith(this.width + 'x' + this.height + 'x') &&
+        this.workingWithSysQue.includes(item.fittingType)
+    );
+  }
+
+  /**
+   * Enables or disables a conduit electrical type item based on the provided parameters.
+   * @param item - The item to enable or disable.
+   * @param displayUnit - The display unit for the conduit.
+   * @param diameter - The diameter of the conduit.
+   * @param sizeList - The list of sizes for the conduit.
+   */
+  private enableDisableConduitElectricalTypeItem(item: Item, displayUnit: string, diameter: number, sizeList: string[]): void {
+    if (
+      sizeList.some(
+        (size) => !size.includes('*') && size.startsWith(this.getSizeAsPerTemplate(diameter, displayUnit).toString())
+      )
+    ) {
+      item.isDisabled = false;
+    } else {
+      item.isDisabled = true;
+    }
+  }
+
+  /**
+   * Enables or disables the cable tray electrical type item based on the size list.
+   * @param item - The item to enable or disable.
+   * @param sizeList - The list of sizes to check against.
+   */
+  private enableDisableCableTrayElectricalTypeItem(item: Item, sizeList: string[]): void {
+    if (sizeList.some((size) => !size.includes('*') && size.startsWith(this.width + 'x' + this.height))) {
+      item.isDisabled = false;
+    } else {
+      item.isDisabled = true;
+    }
   }
 }

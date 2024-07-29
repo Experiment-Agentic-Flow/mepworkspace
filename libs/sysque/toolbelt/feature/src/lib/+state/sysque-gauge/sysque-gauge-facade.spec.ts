@@ -19,10 +19,10 @@ describe('SysQueGaugeFacade', () => {
   localStorageService = {} as LocalStorageService;
   localStorageService.getStorage = jest.fn().mockReturnValue('test');
   gaugeService = <SysQueGaugeService>(<unknown>{
-    applyGaugeValue: jest.fn(),
     rotateSysQueConnect: jest.fn(),
     initializeSysQueGauge: jest.fn(),
     closeWindow: jest.fn(),
+    getSysQueConnectFittingVariables: jest.fn(),
     messageHandler: {
       sendRequestAsync: jest.fn(),
     } as any,
@@ -130,116 +130,6 @@ describe('SysQueGaugeFacade', () => {
     expect(localStorageService.updateStorage).toHaveBeenCalledWith(key, value);
   });
 
-  it('should call applyGaugeValue on gaugeService and return expected items', async () => {
-    const expectedItems: Item[] = [
-      {
-        descriptionInstance: '',
-        descriptionType: '',
-        id: '',
-        isDefault: false,
-        defaultFor: '',
-        displayPosition: '',
-        position: '',
-        image: '',
-        isDisabled: false,
-        tooltipItems: [],
-        specId: '',
-        name: '',
-        fittingType: '',
-        connectors: '',
-        shape: '',
-        lengthTooltip: '',
-        manufacturer: '',
-        sizeRange: '',
-        serviceType: '',
-        serviceTypeColor: '',
-        bendRadius: '',
-        leadLength: '',
-        angle: '',
-        category: '',
-        unit: '',
-        spacing: '',
-        distFromFittings: '',
-        distFromCouplings: '',
-        distFromBeam: '',
-        diameter: '',
-        depth: '',
-        width: '',
-        errorRodLength: '',
-        errorHangerColor: '',
-        rodDiameter: '',
-        noOverride: false,
-        itemType: '',
-        isEditViewSettings: false,
-        isHanger: '',
-        isSysQueConnectOn: false,
-        offsetType: '',
-        bendType: '',
-        imageDescriptionType: ImageDescriptionType.INN,
-        itemPath: '',
-        centerRadius: '',
-        height: '',
-        fullPath: '',
-      },
-      {
-        descriptionInstance: '',
-        descriptionType: '',
-        id: '',
-        isDefault: false,
-        defaultFor: '',
-        displayPosition: '',
-        position: '',
-        image: '',
-        isDisabled: false,
-        tooltipItems: [],
-        specId: '',
-        name: 'item2',
-        fittingType: '',
-        connectors: '',
-        shape: '',
-        lengthTooltip: '',
-        manufacturer: '',
-        sizeRange: '',
-        serviceType: '',
-        serviceTypeColor: '',
-        bendRadius: '',
-        leadLength: '',
-        angle: '',
-        category: '',
-        unit: '',
-        spacing: '',
-        distFromFittings: '',
-        distFromCouplings: '',
-        distFromBeam: '',
-        diameter: '',
-        depth: '',
-        width: '',
-        errorRodLength: '',
-        errorHangerColor: '',
-        rodDiameter: '',
-        noOverride: false,
-        itemType: '',
-        isEditViewSettings: false,
-        isHanger: '',
-        isSysQueConnectOn: false,
-        offsetType: '',
-        bendType: '',
-        imageDescriptionType: ImageDescriptionType.INN,
-        itemPath: '',
-        centerRadius: '',
-        height: '',
-        fullPath: '',
-      },
-    ];
-
-    const gaugeResult = jest.spyOn(gaugeService, 'applyGaugeValue').mockReturnValue(Promise.resolve(expectedItems));
-
-    const result = await facade.applyGaugeValue();
-
-    expect(gaugeResult).toHaveBeenCalled();
-    expect(result).toEqual(expectedItems);
-  });
-
   it('should update system state', () => {
     jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
     facade.updateSystemState(state);
@@ -290,5 +180,16 @@ describe('SysQueGaugeFacade', () => {
   it('should close window', () => {
     facade.closeWindow();
     expect(gaugeService.closeWindow).toHaveBeenCalled();
+  });
+
+  it('should retrieve the SysQue connect fitting variables', async () => {
+    const expectedVariables: string[] = ['variable1', 'variable2'];
+
+    jest.spyOn(gaugeService, 'getSysQueConnectFittingVariables').mockResolvedValue(expectedVariables);
+
+    const result = await facade.getSysQueConnectFittingVariables();
+
+    expect(gaugeService.getSysQueConnectFittingVariables).toHaveBeenCalled();
+    expect(result).toEqual(expectedVariables);
   });
 });

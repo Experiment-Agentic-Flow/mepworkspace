@@ -480,6 +480,7 @@ export class GlobalConstants {
   public static ApplyGaugeValue = 'ApplyGaugeValue';
   public static RotateSysQueConnect='RotateSysQueConnect';
   public static InitializeSysQueGauge='InitializeSysQueGauge';
+  public static GetSysQueConnectFittingVariables='getSysQueConnectFittingVariables';
 
   //general Keys
   public static ConduitId = 'Conduit ID';

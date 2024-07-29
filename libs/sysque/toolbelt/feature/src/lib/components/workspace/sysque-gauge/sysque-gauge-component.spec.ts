@@ -6,15 +6,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueGaugeComponent } from './sysque-gauge-component';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../../constants/global-constants';
-import {
-  SYSQUE_GAUGE_FACADE_TOKEN
-} from '../../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
+import { SYSQUE_GAUGE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { DxButtonModule, DxCircularGaugeModule, DxNumberBoxModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 describe('SysqueGaugeComponent', () => {
   let component: SysqueGaugeComponent;
   let fixture: ComponentFixture<SysqueGaugeComponent>;
+  let mockActivatedRoute;
   const mockFacade = {
     initializeSysQueGauge: jest.fn(),
     rotateSysQueConnect: jest.fn(),
@@ -24,7 +28,9 @@ describe('SysqueGaugeComponent', () => {
     updateLocalStorage: jest.fn(),
     getFittings: jest.fn(),
     closeWindow: jest.fn(),
-  }
+    getSysQueConnectFittingVariables: jest.fn(),
+  };
+
   const fittingItem1: Item = {
     descriptionInstance: 'Test Description',
     descriptionType: 'Test Description',
@@ -73,14 +79,17 @@ describe('SysqueGaugeComponent', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
-    fullPath: ''
+    fullPath: '',
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueGaugeComponent],
+      imports: [DxButtonModule, SysqueFrameModule, DxCircularGaugeModule, DxNumberBoxModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [
         { provide: SYSQUE_GAUGE_FACADE_TOKEN, useValue: mockFacade },
-      ]
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+      ],
     }).compileComponents();
   });
 
@@ -145,37 +154,826 @@ describe('SysqueGaugeComponent', () => {
 
   it('should apply gauge value and update system state', async () => {
     // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
-    const dockedState = {
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
       selectedSystem: 'system',
       selectedCategory: 'category',
       onlyFittingProcess: false,
       isHangerNeeded: false,
       fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
     };
-   const applyGaugeValue = jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
-   const rotateSysQueConnect = jest.spyOn(mockFacade, 'rotateSysQueConnect');
-   const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
-   const updateLocalStorage = jest.spyOn(mockFacade, 'updateLocalStorage');
-   const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
-   const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
-   component.state = new SysqueElectricalState();
-   component.state.fittingList = [fittingItem1]; 
-    // Step 2: Call the ApplyGaugeValue method
-    await component.ApplyGaugeValue();
-  
+
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1.5', null]);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
     // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
-    expect(applyGaugeValue).toHaveBeenCalled();
     expect(getSystemState).toHaveBeenCalled();
-    expect(updateLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.EXISTING_FITTING_LIST,
-      component.state.fittingList
-    );
     expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(updateSystemState).toHaveBeenCalledWith(component.state);
     expect(closeWindow).toHaveBeenCalled();
-  
+
     // Step 4: Assert that the state is updated correctly
     expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
+  });
+
+  it('should apply gauge value as true for add default item conduit and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.Conduit,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.UNION;
+    fittingItem1.itemType = GlobalConstants.AddDefaultItem;
+    fittingItem1.sizeRange = '12x12';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(false);
+  });
+
+  it('should apply gauge value for add default item conduit and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.Conduit,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.UNION;
+    fittingItem1.itemType = GlobalConstants.AddDefaultItem;
+    fittingItem1.sizeRange = '16x16';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(true);
+  });
+
+  it('should apply gauge value  as false for add default item cable tray and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.LadderCableTray,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = 'LadderCableTrayElbow';
+    fittingItem1.itemType = GlobalConstants.AddDefaultItem;
+    fittingItem1.sizeRange = '12x4x12x4';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['12', '4']);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(false);
+  });
+
+  it('should apply gauge value for add default item cable tray and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.LadderCableTray,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.LadderCableTray;
+    fittingItem1.itemType = GlobalConstants.AddDefaultItem;
+    fittingItem1.sizeRange = '12x4x12x4';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['13', '4']);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(true);
+  });
+
+  it('should apply gauge value for electrcial type item cable tray and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.LadderCableTray,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.LadderCableTray;
+    fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
+    fittingItem1.sizeRange = '12x4x12x4';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['13', '4']);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(true);
+  });
+
+  it('should apply gauge value for electrcial type item cable tray and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.LadderCableTray,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.LadderCableTray;
+    fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
+    fittingItem1.sizeRange = '13x4x13x4';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['13', '4']);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(false);
+  });
+
+  it('should apply gauge value for electrical type item conduit and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.Conduit,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.Conduit;
+    fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
+    fittingItem1.sizeRange = '16x16';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(true);
+  });
+
+  it('should apply gauge value for electrical type item conduit and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.Conduit,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.Conduit;
+    fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
+    fittingItem1.sizeRange = '12x12';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(false);
+  });
+
+  it('should apply gauge value for electrical type item conduit and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'METRIC',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'METRIC',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.Conduit,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.Conduit;
+    fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
+    fittingItem1.sizeRange = '12x12';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(true);
+  });
+
+  it('should apply gauge value for add default item fitting type as Multi port conduit and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.Conduit,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = GlobalConstants.MultiPort;
+    fittingItem1.offsetType = '1';
+    fittingItem1.itemType = GlobalConstants.AddDefaultItem;
+    fittingItem1.sizeRange = '10x10';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['1', null]);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(true);
+  });
+
+  it('should apply gauge value  as false for add default item cable tray and update system state', async () => {
+    // Step 1: Mock the sysqueGaugeFacade.applyGaugeValue method
+    const systemList: SystemInfo[] = [
+      {
+        name: 'system',
+        unitType: 'IMPERIAL',
+        id: '123',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        name: 'systemnew',
+        unitType: 'IMPERIAL',
+        id: '1233',
+        inVisibility: '',
+        systemShape: '',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+    ];
+    const dockedState: SysqueElectricalState = {
+      selectedSystem: 'system',
+      selectedCategory: GlobalConstants.LadderCableTray,
+      onlyFittingProcess: false,
+      isHangerNeeded: false,
+      fittingList: [fittingItem1],
+      systemList: systemList,
+      categoryList: [],
+      checkBoxConfigs: [],
+      isCableTrayClearanceNeeded: false,
+      showCategoryList: false,
+      showAddFittingBtn: false,
+      processingEnabled: undefined,
+      showNonStandard: undefined,
+      cableTrayNumberText: [],
+      projectName: '',
+      projectAndPanelName: [],
+      wirefillSpec: '',
+    };
+
+    fittingItem1.fittingType = 'LadderCableTrayElbow';
+    fittingItem1.itemType = GlobalConstants.AddDefaultItem;
+    fittingItem1.sizeRange = '12x4x12x4';
+    jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'rotateSysQueConnect');
+    const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
+    jest.spyOn(mockFacade, 'updateLocalStorage');
+    const updateSystemState = jest.spyOn(mockFacade, 'updateSystemState');
+    const closeWindow = jest.spyOn(mockFacade, 'closeWindow');
+    jest.spyOn(mockFacade, 'getSysQueConnectFittingVariables').mockReturnValue(['12', '41']);
+    component.state = new SysqueElectricalState();
+    component.state.fittingList = [fittingItem1];
+    // Step 2: Call the applyGaugeValue method
+    await component.applyGaugeValue();
+
+    // Step 3: Assert that the sysqueGaugeFacade methods are called correctly
+    expect(getSystemState).toHaveBeenCalled();
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(updateSystemState).toHaveBeenCalledWith(component.state);
+    expect(closeWindow).toHaveBeenCalled();
+
+    // Step 4: Assert that the state is updated correctly
+    expect(component.state).toEqual(component.previousState);
+    expect(component.state.fittingList).toEqual([fittingItem1]);
+    expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });
 });

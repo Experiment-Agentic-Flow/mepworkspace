@@ -5,11 +5,10 @@
 import { Injectable } from '@angular/core';
 import { ISysQueGaugeFacade } from '../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
 import { SysQueGaugeService } from '../../../../../utils/src/lib/sysque-backend/sysque-gauge-service';
-import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { from, Observable } from 'rxjs';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -24,20 +23,21 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   ) {}
 
   /**
+   * Retrieves the SysQue connect fitting variables.
+   *
+   * @returns A promise that resolves to an array of strings representing the SysQue connect fitting variables.
+   */
+  public getSysQueConnectFittingVariables(): Promise<string[]> {
+    return this.gaugeService.getSysQueConnectFittingVariables();
+  }
+
+  /**
    * Updates the local storage with the specified key-value pair.
    * @param key - The key for the storage entry.
    * @param value - The value to be stored.
    */
-  public updateLocalStorage(key: string, value: any) {
+  public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateStorage(key, value);
-  }
-
-  /**
-   * Applies the gauge value and returns a promise that resolves to an array of items.
-   * @returns A promise that resolves to an array of items.
-   */
-  public applyGaugeValue(): Promise<Item[]> {
-    return this.gaugeService.applyGaugeValue();
   }
 
   /**
@@ -70,7 +70,7 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   public initializeSysQueGauge(): void {
     this.gaugeService.initializeSysQueGauge();
   }
-  
+
   /**
    * Closes the window.
    */
