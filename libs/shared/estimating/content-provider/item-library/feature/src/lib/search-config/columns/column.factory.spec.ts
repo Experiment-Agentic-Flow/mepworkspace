@@ -49,9 +49,11 @@ describe('ColumnFactory', () => {
 
           const subject = TestBed.inject(ColumnFactory);
           let columns: MEPColumnOptions[];
-          subject.getColumns(testCase.laborUnit).subscribe((result) => (columns = result));
+          subject.getColumns(testCase.laborUnit).subscribe((result) => {
+            columns = result;
 
-          expect(columns).toEqual(expect.arrayContaining(testCase.expectedColumn));
+            expect(columns).toEqual(expect.arrayContaining(testCase.expectedColumn));
+          });
         });
       });
 
