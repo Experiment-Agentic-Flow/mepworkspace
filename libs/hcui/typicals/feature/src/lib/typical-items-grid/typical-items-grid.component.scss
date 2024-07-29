@@ -1,6 +1,7 @@
 .typical-items-grid-container {
   height: 100%;
-}
-::ng-deep .dx-scrollable-container {
-  max-height:  170px;
+
+  ::ng-deep .dx-scrollable-container {
+    max-height: 165px;
+  }
 }
