@@ -67,7 +67,7 @@ describe('TrimbleContentExplorerFacade', () => {
       facade.createExtendedDataItemFailure$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(TrimbleContentExplorerActions.createExtendedDataItemFailure({ error: 'error' }));
+      actions$.next(TrimbleContentExplorerActions.createExtendedDataItemFailure());
 
       // Assert
       expect(emits.length).toEqual(1);
@@ -100,7 +100,7 @@ describe('TrimbleContentExplorerFacade', () => {
       facade.updateExtendedDataItemFailure$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(TrimbleContentExplorerActions.updateExtendedDataItemFailure({ error: 'error' }));
+      actions$.next(TrimbleContentExplorerActions.updateExtendedDataItemFailure());
 
       // Assert
       expect(emits.length).toEqual(1);
@@ -128,7 +128,7 @@ describe('TrimbleContentExplorerFacade', () => {
       facade.deleteExtendedDataItemFailure$.subscribe((emit) => emits.push(emit));
 
       // Act
-      actions$.next(TrimbleContentExplorerActions.deleteExtendedDataItemFailure({ error: 'error' }));
+      actions$.next(TrimbleContentExplorerActions.deleteExtendedDataItemFailure());
 
       // Assert
       expect(emits.length).toEqual(1);
