@@ -38,6 +38,7 @@ import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
+import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -97,7 +98,8 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
-    private toastService: MepToastService
+    private toastService: MepToastService,
+    private dialogService: MepDialogService
   ) {}
 
   ngOnInit(): void {
@@ -167,19 +169,12 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
 
     this.quantityTakeoffManagerFacade.isTakeoffItemDeleted$
       .pipe(
-        filter((deleted) => deleted),
+        filter((annotationtakeoffids) => annotationtakeoffids != undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe(() => {
-        this.hasAnnotation =
-          Object.values(this.selectedRow).filter(
-            (value) =>
-              value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-          ).length >= 1;
-        if (this.hasAnnotation) {
-          this.deleteTakeoffItemAnnotation();
-        }
-
+      .subscribe((annotationtakeoffids) => {
+        this.hasAnnotation = annotationtakeoffids.length > 0;
+        if (this.hasAnnotation) this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(annotationtakeoffids);
         this.takeoffItems.reload().then(() => {
           if (!this.hasAnnotation) {
             this.toastService.success(
@@ -446,7 +441,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
         tooltipText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteItem'),
         itemClicked: () => {
-          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(this.selectedRow.id);
+          this.deleteTakeoffItem();
         },
       },
       {
@@ -581,16 +576,6 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     this.quantityTakeoffManagerFacade.setGridEdited(true);
     this.updatedVisibleColumnsList = [];
     this.isColumnOptionsChangesPending = false;
-  }
-
-  private deleteTakeoffItemAnnotation() {
-    const quantitiesWithAnnotation = Object.values(this.selectedRow).filter(
-      (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-    );
-    if (quantitiesWithAnnotation) {
-      const quantityTakeoffId = quantitiesWithAnnotation.map((quantity) => quantity.quantityTakeoffId);
-      this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffId);
-    }
   }
 
   setUpColumns() {
@@ -774,5 +759,30 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     return this.mepGrid.dxGrid?.instance
       .getVisibleColumns()
       .filter((column) => column.name !== this.gridConfig.rowSelector && column.type !== this.gridConfig.detailExpand);
+  }
+
+  deleteTakeoffItem() {
+    let deleteItem = { ...this.selectedRow };
+    deleteItem.properties = [];
+    if (!!this.selectedRow.parentId) {
+      this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
+    } else {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
+        message: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'),
+        primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
+        secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
+        dialogWidth: '316px',
+        useInnerHTML: true,
+      });
+
+      const deleteDialog = this.dialogService.customDialog(dialogOptions);
+
+      deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+        if (deleteConfirmed) {
+          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
+        }
+      });
+    }
   }
 }
