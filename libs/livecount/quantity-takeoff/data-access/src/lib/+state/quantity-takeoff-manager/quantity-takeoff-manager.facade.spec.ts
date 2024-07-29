@@ -102,11 +102,12 @@ describe('QuantityTakeoffManagerFacade', () => {
     it('should delete Item', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const row = { id: '1', itemDescription: 'item', itemType: QuantityTakeoffItemType.other, parentId: 'parentId', properties:[] } as QuantityTakeoffItem;
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.deleteQuantityTakeoffItem("ItemId");
+      subject.deleteQuantityTakeoffItem(row);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({itemId : "ItemId"}));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({takeoffItem : row}));
     });
   });
 
