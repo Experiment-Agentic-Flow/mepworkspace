@@ -353,14 +353,13 @@ export class LegendItemProcessor {
         const propertyName = propertyNames[i];
 
         if (annotationPropertyName === 'radius' && 'radius' in annotation) {
-          annotation.radius = annotation.radius > this.maxRadius ? this.maxRadius : annotation.radius;
-        }
-        if (annotationPropertyName === 'strokeWidth') {
-          annotation.strokeWidth =
+          style[propertyName] = annotation.radius > this.maxRadius ? this.maxRadius : annotation.radius;
+        } else if (annotationPropertyName === 'strokeWidth' && 'strokeWidth' in annotation) {
+          style[propertyName] =
             annotation.strokeWidth > this.maxStrokeWidth ? this.maxStrokeWidth : annotation.strokeWidth;
+        } else {
+          style[propertyName] = annotation[annotationPropertyName];
         }
-
-        style[propertyName] = annotation[annotationPropertyName];
       });
 
       // unlinked annotations are transparent

@@ -139,11 +139,11 @@ describe('AnnotationSerializer', () => {
     it('should set the sourceName on the annotation group', () => {
       const result = annotationSerializer.groupRawShapes([
         JSON.stringify({
-          sourceName: "test Source"
+          sourceName: 'test Source',
         }),
       ]);
-      
-      expect(result.sourceName).toEqual("test Source");
+
+      expect(result.sourceName).toEqual('test Source');
     });
 
     describe('angle', () => {
@@ -169,10 +169,8 @@ describe('AnnotationSerializer', () => {
               angle: testCase.existing,
             }),
           ]);
-          if (testCase.expected == undefined)
-            expect(result.annotations[0].angle).toBeUndefined();
-          else
-            expect(result.annotations[0].angle).toBeCloseTo(testCase.expected);
+          if (testCase.expected == undefined) expect(result.annotations[0].angle).toBeUndefined();
+          else expect(result.annotations[0].angle).toBeCloseTo(testCase.expected);
         })
       );
     });
@@ -220,18 +218,17 @@ describe('AnnotationSerializer', () => {
       });
     });
 
-
     describe('user', () => {
       it('should be set group.user from annotation when you call groupRawShapes and group.user is undefined', () => {
         const result = annotationSerializer.groupRawShapes(
           [
             JSON.stringify({
               id: '1',
-              userName:'username1'
+              userName: 'username1',
             }),
             JSON.stringify({
               id: '2',
-              userName:'username2'
+              userName: 'username2',
             }),
           ],
           'new-takeoff-id'
@@ -263,7 +260,7 @@ describe('AnnotationSerializer', () => {
         annotations: [{ id: '1' }, { id: '2' }],
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
-        user: { name: 'Zaphod' },
+        user: { id: 'user1-id', name: 'Zaphod' },
         multiPageId: 'test-multipage-id',
         subJobId: 'test-subjob-id',
         totalIsoLength: 100,
@@ -275,6 +272,7 @@ describe('AnnotationSerializer', () => {
       expect(result[0]).toEqual({
         id: '1',
         userName: 'Zaphod',
+        userId: 'user1-id',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         multiPageId: 'test-multipage-id',
@@ -288,6 +286,7 @@ describe('AnnotationSerializer', () => {
       expect(result[1]).toEqual({
         id: '2',
         userName: 'Zaphod',
+        userId: 'user1-id',
         detailScaleMultiplier: 3,
         workspaceId: 'test-workspace-id',
         multiPageId: 'test-multipage-id',
@@ -479,7 +478,7 @@ describe('AnnotationSerializer', () => {
       expect(result).toEqual({
         ...existingGroup,
         annotations: mockCanvasObjects,
-        totalIsoLength: null
+        totalIsoLength: null,
       });
 
       expect(spyGroupObjects).toHaveBeenCalledWith(mockCanvasObjects);
