@@ -31,11 +31,11 @@
       </div>
     </ng-template>
 
-    <ng-template #footerTemplate *ngIf="project.formattedAddress.length">
+    <ng-template #footerTemplate *ngIf="project?.formattedAddress?.length">
       <div class="custom-card-footer">
         <div class="flex-row d-flex item-address align-items-center">
           <i class="icon icon-marker"></i>
-          <span>{{project.formattedAddress}}</span>
+          <span>{{project?.formattedAddress}}</span>
         </div>
       </div>
     </ng-template>
