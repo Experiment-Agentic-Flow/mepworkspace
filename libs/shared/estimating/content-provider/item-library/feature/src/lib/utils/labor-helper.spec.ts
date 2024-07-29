@@ -60,7 +60,7 @@ describe('LaborHelper', () => {
     });
   });
 
-  describe('getCustomItemLaborValueFromItemProps', () => {
+describe('getCustomItemLaborValueFromItemProps', () => {
     it('should return labor value from itemProps when defaultTrimbleLabor is true', () => {
       const itemProps = {
         [LaborCustomDataField.LaborHours]: 10,
