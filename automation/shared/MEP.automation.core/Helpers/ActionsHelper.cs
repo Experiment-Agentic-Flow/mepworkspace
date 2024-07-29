@@ -478,9 +478,14 @@ namespace MEP.automation.core.Helpers
     {
       _waitHelper.WaitUntil(driver =>
       {
-        var el = ExpectedConditions.ElementToBeClickable(locator)(driver);
-        el.Click();
-        return el;
+        var element = ExpectedConditions.ElementToBeClickable(locator)(driver);
+        if (element == null)
+        {
+          return null;
+        }
+
+        element.Click();
+        return element;
       }, maxWaitMs);
     }
 
@@ -489,6 +494,11 @@ namespace MEP.automation.core.Helpers
       _waitHelper.WaitUntil(driver =>
       {
         var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        if (element == null)
+        {
+          return null;
+        }
+
         _actions.Reset();
         _actions
           .MoveToElement(element)

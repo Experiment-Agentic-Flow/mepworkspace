@@ -25,6 +25,7 @@ import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { FeatureFlags } from '../../flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -478,7 +479,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   private setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
-
       switch (laborUnit) {
         case LaborUnits.Labor2:
         case LaborUnits.Labor3:
@@ -585,19 +585,16 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
     }
 
-    let customerForestId: string = undefined;
-    if (this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      customerForestId = this.customerForest;
-    }
+    var transactionId = Guid.create().toString();
 
-    this.estimateFacade.createEstimateJob(
-      this.estimateViewModel,
-      generateNewProject,
-      this.userId,
-      projectInfo,
-      this.selectedTemplateEstimateInfo?.id,
-      customerForestId
-    );
+    this.estimateFacade.startCreateEstimateJob({
+      transactionId: transactionId,
+      estimateViewModel: { ...this.estimateViewModel },
+      generateNewProject: generateNewProject,
+      projectInfo: projectInfo,
+      templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+      customerForest: this.customerForest 
+    });
 
     this.storeSelectedIndustry();
   }

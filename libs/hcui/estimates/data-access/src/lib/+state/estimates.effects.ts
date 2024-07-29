@@ -4,65 +4,75 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {
   HubAction,
-  signalrDisconnected,
+  switchMapHubToAction,
   signalrHubUnstarted,
   startSignalRHub,
-  switchMapHubToAction,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrConnected,
+  signalrError,
+  signalrReconnected
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, switchMap, tap } from 'rxjs/operators';
+import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
   startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrHubUnstarted,
+  signalrConnected,
+  signalrError,
 };
 
 @Injectable()
 export class HcuiEstimatesEffects extends EstimatesEffects {
-  deleteAllEstimatesForProject$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.deleteAllEstimatesForProject),
-      switchMap((action) => {
-        return this.estimateDataService.deleteAllEstimatesForProject(action.projectId).pipe(
-          mapTo(HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: action.projectId })),
-          catchError((error) => {
-            console.error('Error', error);
-            this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
+  constructor(
+    protected estimateDataService: EstimateDataService,
+    protected estimatesFacade: HcuiEstimatesFacade,
+    protected projectsFacade: ProjectsFacade,
+    protected authenticateApi: AuthenticateApi,
+    protected toastService: ToastService,
+    protected translocoService: TranslocoService,
+    protected actions$: Actions,
+    protected aptrinsicService: AptrinsicService,
+    protected actionsHub$: Actions<HubAction>,
+    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
+  ) {
+    super(
+      estimateDataService,
+      estimatesFacade,
+      projectsFacade,
+      toastService,
+      translocoService,
+      actions$,
+      aptrinsicService
+    );
+  }
 
-            return of(HcuiEstimateActions.deleteAllEstimatesForProjectFailure({ error }));
-          })
-        );
-      })
-    )
-  );
-  createEstimateJob$ = createEffect(() =>
+  createEstimateHub$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.createEstimateJob),
-      switchMap((action) =>
-        this.estimateDataService
-          .createEstimateJob(action.estimate, action.isNewProject, action.projectInfo, action.templateEstimateId, action.customerForestId)
-          .pipe(
-            switchMap(() => {
-              localStorage.setItem('lastCreatedEstimateId-' + action.userId, action.templateEstimateId);
-              return EMPTY;
-            }),
-            catchError((error) => {
-              return of(
-                HcuiEstimateActions.createEstimateJobFailed({
-                  createEstimateInformation: { success: false, errorMessage: error },
-                })
-              );
-            })
-          )
-      )
+      ofType(HcuiEstimateActions.startCreateEstimateJob),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
+      map(([_, userId, estimateToCreate]) => {
+        const hub = {
+          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.copyJobSagaHub.hubName,
+          automaticReconnect: true,
+        };
+
+        // this dispatches signalrHubUnstarted
+        return ngrxSignalr.createSignalRHub(hub);
+      })
     )
   );
 
@@ -85,52 +95,96 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
               return HcuiEstimateActions.createEstimateJobFailed({ createEstimateInformation: createResult });
             })
           );
-        return merge(onCreateEstimateSuccess$, onCreateEstimateError$, of(ngrxSignalr.startSignalRHub(hub)));
+        return merge(onCreateEstimateSuccess$, onCreateEstimateError$, of(ngrxSignalr.startSignalRHub(hub))); // this dispatches signalrConnected
       })
     )
   );
 
-  hubDisconnected$ = createEffect(() =>
-    this.actionsHub$.pipe(
-      ofType(signalrDisconnected),
+  createEstimateJob$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(signalrConnected, signalrReconnected),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
-      map(() => {
-        return HcuiEstimateActions.copyjobOrchestratorDisconnected();
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
+      switchMap(([_, userId, estimateToCreate]) =>
+        this.estimateDataService
+          .createEstimateJob(
+            estimateToCreate.transactionId,
+            estimateToCreate.estimateViewModel,
+            estimateToCreate.generateNewProject,
+            estimateToCreate.projectInfo,
+            estimateToCreate.templateEstimateId,
+            estimateToCreate.customerForest
+          )
+          .pipe(
+            switchMap(() => {
+              localStorage.setItem(
+                'lastCreatedEstimateId-' + userId,
+                estimateToCreate.templateEstimateId
+              );
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(
+                HcuiEstimateActions.createEstimateJobFailed({
+                  createEstimateInformation: { success: false, errorMessage: error },
+                })
+              );
+            })
+          )
+      )
+    )
+  );
+
+  createEstimateJobDone$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(HcuiEstimateActions.createEstimateJobSuccess, HcuiEstimateActions.createEstimateJobFailed),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
+      map(([action, userId, estimateToCreate]) => {
+        const hub = {
+          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.copyJobSagaHub.hubName,
+          automaticReconnect: true,
+        };
+
+        if (action.type === HcuiEstimateActions.createEstimateJobFailed.type) {
+          this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
+        }
+
+        return ngrxSignalr.stopSignalRHub(hub); // this dispatches signalrDisconnected
+      }),
+      mergeMap(stopHubAction => [
+        stopHubAction,
+        HcuiEstimateActions.clearEstimateToCreate()
+      ])
+    )
+  );
+
+  hubError$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrError),
+      filter((action) => action.hubName == this.copyJobSagaHub.hubName),
+      map((status) => {
+        return HcuiEstimateActions.createEstimateJobFailed({
+          createEstimateInformation: { success: false, errorMessage: status.error },
+        });
       })
     )
   );
 
-  createEstimateJobFailed$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(HcuiEstimateActions.createEstimateJobFailed),
-        tap(() => {
-          this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
-        })
-      ),
-    { dispatch: false }
-  );
+  deleteAllEstimatesForProject$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.deleteAllEstimatesForProject),
+      switchMap((action) => {
+        return this.estimateDataService.deleteAllEstimatesForProject(action.projectId).pipe(
+          mapTo(HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: action.projectId })),
+          catchError((error) => {
+            console.error('Error', error);
+            this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
 
-  constructor(
-    protected estimateDataService: EstimateDataService,
-    protected estimatesFacade: HcuiEstimatesFacade,
-    protected projectsFacade: ProjectsFacade,
-    protected toastService: ToastService,
-    protected translocoService: TranslocoService,
-    protected actions$: Actions,
-    protected aptrinsicService: AptrinsicService,
-    protected actionsHub$: Actions<HubAction>,
-    protected projectsApi: ProjectsApi,
-    @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
-  ) {
-    super(
-      estimateDataService,
-      estimatesFacade,
-      projectsFacade,
-      toastService,
-      translocoService,
-      actions$,
-      aptrinsicService,      
-    );
-  }
+            return of(HcuiEstimateActions.deleteAllEstimatesForProjectFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }
