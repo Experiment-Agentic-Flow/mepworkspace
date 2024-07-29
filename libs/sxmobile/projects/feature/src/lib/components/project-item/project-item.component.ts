@@ -8,4 +8,6 @@ import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 })
 export class ProjectItemComponent {
   @Input() project: ProcurementProject;
+
+  constructor() {}
 }
