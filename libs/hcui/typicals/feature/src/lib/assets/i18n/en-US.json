@@ -17,6 +17,10 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area"
     },
+    "grid": {
+      "name": "Name",
+      "quantity": "Quantity"
+    },
     "createTypicalSucces": "Typical successfully saved"
   },
   "typicalItems": {

@@ -6,6 +6,8 @@ import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('TypicalsWorkBreakdownQuantityComponent', () => {
   let component: TypicalsWorkBreakdownQuantityComponent;
@@ -27,6 +29,7 @@ describe('TypicalsWorkBreakdownQuantityComponent', () => {
           },
         }),
       ],
+      declarations: [MockComponent(WorkBreakdownQuantityGridComponent)],
       providers: [
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
       ]

@@ -117,14 +117,16 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
       int[] secondarySearchxyCoords = { -26, -163, 11, -98 };
 
       _canvasSetupHelper.UploadDrawingsForAutoCountRepeatSearch();
+
       _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _originalRotation50Confidence.primaryAutoCountSearchName, _sliderConfidence.fiftyPercent, _rotationOption.originalRotation);
-      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountHelper.CreateNewSecondaryAutoCountSearchAreaWithParameters(secondarySearchxyCoords, _secondarySearchOriginal.secondaryAutoCountSearchName, _rotationOption.originalRotation);
+
       _graphicalTakeoffAutoCountPage.ClickLaunchRepeatSearchButton();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(1);
       _graphicalTakeoffAutoCountPage.ClickRepeatSearchCheckbox(2);
       RepeatSelectedAutoCountSearches();
+
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(1);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
