@@ -1,9 +1,8 @@
 import { Component, OnDestroy } from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
-import { takeUntil } from 'rxjs/operators';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 @Component({
   selector: 'mep-projects',
@@ -13,6 +12,7 @@ import { Subject } from 'rxjs';
 export class ProjectsComponent implements OnDestroy {
   projects: ProcurementProject[] = [];
   private readonly unsubscribe = new Subject<void>();
+  allUserProjectsItems$: Observable<ProcurementProject[]>;
 
   constructor(
     private router: Router,
@@ -20,9 +20,7 @@ export class ProjectsComponent implements OnDestroy {
   ) {}
 
   ngOnInit() {
-    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
-      this.projects = [...this.projects, ...projects.items];
-    });
+    this.allUserProjectsItems$ = this.projectsFacade.allUserProjectsItems$;
   }
 
   ngOnDestroy() {
