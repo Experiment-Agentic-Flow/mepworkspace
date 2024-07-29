@@ -60,7 +60,6 @@
         "itemType": "Type d'élément",
         "itemDescriptionPlaceHolder": "Description",
         "itemTypePlaceHolder": "Sélectionnez le type d'élément",
-        "cancel": "Annuler",
         "addTakeoff": "Ajouter le décollage",
         "takeoffQuantities":{
           "header": "Quantités de décollage",
@@ -98,7 +97,10 @@
     "deleteTakeoff":{
       "deleteItem":"Effacer l'article",
       "deleteSuccessful":"Supprimé avec succès",
-      "deleteFailed":"Erreur lors de la suppression"
+      "deleteFailed":"Erreur lors de la suppression",
+      "deleteTakeoffHeader": "Supprimer définitivement l'article?",
+      "deleteTakeoffMessage": "Cette action supprimera l'élément de relevé ainsi que les éléments de relevé associés et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
+      "delete": "Oui, supprimer"
     },
     "takeoffManager":{
       "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
@@ -118,6 +120,7 @@
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"
   },
-  "varies": "Varie"
+  "varies": "Varie",
+  "cancel": "Annuler"
   }
   

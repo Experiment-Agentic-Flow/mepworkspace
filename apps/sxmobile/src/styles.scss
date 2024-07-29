@@ -1,8 +1,16 @@
 /* You can add global styles to this file, and also import other style files */
 @import 'trimbleThemes/libraries/flex-layout.scss';
+@import './styles/theme.scss';
 
+html,
 body {
-  font-family: 'Open Sans', sans-serif;
+  color: $col_trimble_gray;
+  background-color: $col_gray_0;
+  font-family: $primary-font;
+  font-size: $font-size-regular;
+  position: relative;
+  height: 100%;
+  width: 100%;
 }
 
 .icon {
