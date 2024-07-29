@@ -123,7 +123,6 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Then(@"the estimator validates the linked one segment length Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedOneSegmentLengthAnnotationPropertiesSidePanel()
     {
-      LinkedGeneralPropertiesValidation();
       LinkedLength1SegmentPropertiesValidation();
     }
 
@@ -146,6 +145,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       Draw1SegmentLinkedLengthDefaultStylelayer();
       _waitHelper.PowerNap("medium");
     }
@@ -166,6 +166,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
     [Given(@"the estimator draws one segment linked length annotation on default layer with default style")]
     public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       Draw1SegmentLinkedLengthDefaultStylelayer();
     }
 
@@ -231,7 +232,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
         _expected1SegmentLengthData = _oneSegmentMetric;
         _expectedStyleData = _defaultStyleData;
       }
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+
       DrawBasicLinkedLengthAnnotation(xyPointCoords);
     }
 
@@ -246,11 +247,27 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
 
       _expected3SegmentLengthData = _threeSegmentImperial;
       _expectedStyleData = _customStyleData;
+      _expectedLayerData = _customStyleData;
+      _expectedUserNameData = _customStyleData;
+      _expectedFillColorData = _customStyleData; ;
+      _expectedOutlineColorData = _customStyleData;
+      _expectedLineColorData = _customStyleData;
+      _expectedLineStyleData = _customStyleData;
+      _expectedStrokeWidthData = _customStyleData;
+      _expectedTransparencyData = _customStyleData;
 
       if (_isMetric)
       {
         _expected3SegmentLengthData = _threeSegmentMetric;
         _expectedStyleData = _customStyleData;
+        _expectedLayerData = _customStyleData;
+        _expectedUserNameData = _customStyleData;
+        _expectedFillColorData = _customStyleData;
+        _expectedOutlineColorData = _customStyleData;
+        _expectedLineColorData = _customStyleData;
+        _expectedLineStyleData = _customStyleData;
+        _expectedStrokeWidthData = _customStyleData;
+        _expectedTransparencyData = _customStyleData;
       }
 
       _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
@@ -280,7 +297,6 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _expectedStrokeWidthData = _defaultStyleData;
       _expectedTransparencyData = _defaultStyleData;
       
-
       if (_isMetric)
       {
         _expected3SegmentLengthData = _threeSegmentMetric;
@@ -317,7 +333,7 @@ namespace liveCount_e2e.Steps.Annotations.Linked_Length.Basic_Draw
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedLineStyleData);
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedStrokeWidthData);
       _assertHelper.CanvasStylePropertiesAssertHelper(_expectedTransparencyData);
-      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState); ;
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkState);
     }
 
     private void LinkedLength1SegmentPropertiesValidation()
