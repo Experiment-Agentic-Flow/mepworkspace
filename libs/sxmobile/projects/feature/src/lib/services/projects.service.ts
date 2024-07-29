@@ -24,7 +24,7 @@ export class ProjectsService {
     return new Promise((resolve) => {
       this.projectsFacade.loadProjects(pageNumber, pageSize);
       this.projectsFacade.allUserProjects$.subscribe((response) => {
-        if (response) {
+        if (response?.totalPages) {
           resolve({ totalPages: response.totalPages });
         }
       });
