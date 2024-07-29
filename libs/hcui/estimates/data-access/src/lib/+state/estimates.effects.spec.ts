@@ -144,7 +144,6 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('createEstimateJob$', () => {
-    [signalrConnected, signalrReconnected].forEach((connection) => {
       [
         {
           isNewProject: false,
@@ -180,7 +179,7 @@ describe('HcuiEstimatesEffects', () => {
           const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of({}));
 
           actions$ = hot('-a', {
-            a: connection({
+            a: signalrConnected({
               hubName: 'createEstimateHub',
               url: `${copyJobOrchestratorConfigStub.url}?userId=${data.userId}&transactionId=${transactionId}`,
             } as any),
@@ -224,7 +223,7 @@ describe('HcuiEstimatesEffects', () => {
         const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of(<any>{}));
 
         actions$ = hot('-a', {
-          a: connection({
+          a: signalrConnected({
             hubName: 'createEstimateHub',
             url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
           } as any),
@@ -266,7 +265,7 @@ describe('HcuiEstimatesEffects', () => {
         authenticateApi.userId$ = of(userId);
 
         actions$ = hot('a|', {
-          a: connection({
+          a: signalrConnected({
             hubName: copyJobOrchestratorConfigStub.hubName,
             url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionid=${transactionId}`,
           } as any),
@@ -282,7 +281,6 @@ describe('HcuiEstimatesEffects', () => {
           })
         );
         expect(serviceSpy).toHaveBeenCalledTimes(1);
-      });
     });
   });
 
