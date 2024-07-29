@@ -41,7 +41,7 @@ export class AppComponent implements OnInit, OnDestroy {
             id: 'companySettingsMenuLink',
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
-            isVisible: false,
+            isVisible: true,
           },
         ]);
       });
