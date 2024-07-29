@@ -21,7 +21,7 @@ export class TypicalsEffects {
       switchMap((action) => {
         return this.typicalsService.createTypical(action.typicalData).pipe(
           map((result) => {
-            if (result.isCompletedSuccessfully === true) {
+            if (result) {
               return TypicalsActions.createTypicalSuccess({ response: result });
             } else {
               return;

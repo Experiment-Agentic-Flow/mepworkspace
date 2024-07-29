@@ -57,7 +57,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isEditTypicals: boolean;
   @Output() closeManageTypicalsPopUp: EventEmitter<boolean> = new EventEmitter();
-  @Output() typicalsAdded: EventEmitter<any> = new EventEmitter();
+  @Output() typicalsCreated: EventEmitter<any> = new EventEmitter();
   @Output() typicalsEdited: EventEmitter<any> = new EventEmitter();
 
   isOnSubmit = false;
@@ -83,6 +83,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isTypicalCreated) => {
         if (isTypicalCreated) {
+          this.isSpinnerVisible$ = of(false);
           this.closePopUp();
         }
       });
@@ -116,6 +117,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   createTypicals() {
+    this.isSpinnerVisible$ = of(true);
     const typicalsName = this.manageTypicalsForm.get('typicalsName').value;
     const createTypicalRequest = { estimateId: this.estimateId, name: typicalsName };
     this.typicalsFacade.createTypical(createTypicalRequest);
