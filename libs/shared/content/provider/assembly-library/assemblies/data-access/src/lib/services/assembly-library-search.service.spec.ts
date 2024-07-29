@@ -328,7 +328,7 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   describe('getAssemblyDetails', () => {
-    fit(`should call getAssemblyItems and return an assembly, then use the list of components to call the topaz service to get the component details
+    it(`should call getAssemblyItems and return an assembly, then use the list of components to call the topaz service to get the component details
      and map this to the expected output  `, () => {
       const searchService = TestBed.inject(DiscoverySearchService);
       spyOn(searchService, 'getMultipleItemsDetails').and.returnValue(
