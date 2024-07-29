@@ -1,10 +1,9 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
 import { getProjectsState } from './projects.selectors';
-import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { projectsQuery } from "./projects.selectors";
+import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { projectsQuery } from './projects.selectors';
 
 describe('Projects Selectors', () => {
-
   let storeState: {
     projects: SxmobileProjectsState;
   };
@@ -31,6 +30,7 @@ describe('Projects Selectors', () => {
   beforeEach(() => {
     storeState = {
       projects: {
+        projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
       },
     };
@@ -39,20 +39,39 @@ describe('Projects Selectors', () => {
   describe('getProjectsState', () => {
     it('should select the feature state', () => {
       const mockProjectsState: SxmobileProjectsState = {
-        projects: { items: mockProjects } as Paginated<ProcurementProject>
+        projectBreadcrumbs: [],
+        projects: { items: mockProjects } as Paginated<ProcurementProject>,
       };
       const state = {
-        [PROJECTS_FEATURE_KEY]: mockProjectsState
+        [PROJECTS_FEATURE_KEY]: mockProjectsState,
       };
 
       const result = getProjectsState(state);
-
       expect(result).toBe(mockProjectsState);
     });
+  });
 
-    it('getAllProjects should return the current projects', () => {
-      const result = projectsQuery.getAllProjects(storeState);
-      expect(result).toEqual({ items: mockProjects });
+  describe('getProjectBreadcrumbs', () => {
+    it('should return project breadcrumbs', () => {
+      storeState = {
+        projects: {
+          ...storeState.projects,
+          projectBreadcrumbs: [{ name: 'project', path: '/project' }],
+        },
+      };
+      const result = projectsQuery.getProjectBreadcrumbs(storeState);
+
+      expect(result).toEqual([{ name: 'project', path: '/project' }]);
     });
+  });
+
+  it('getAllProjects should return the current projects', () => {
+    const result = projectsQuery.getAllProjects(storeState);
+    expect(result).toEqual({ items: mockProjects });
+  });
+
+  it('getAllProjectsItems should return the current projects', () => {
+    const result = projectsQuery.getAllProjectsItems(storeState);
+    expect(result).toEqual(mockProjects);
   });
 });

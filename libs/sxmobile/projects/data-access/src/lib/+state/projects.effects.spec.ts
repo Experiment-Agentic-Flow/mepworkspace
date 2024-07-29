@@ -3,10 +3,11 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { of, ReplaySubject, throwError } from 'rxjs';
 import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
-import { SxmobileProjectsService } from "../services/projects.service";
-import * as ProjectsActions from "./projects.actions";
-import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { MOBILE_PROCUREMENT_BASE_URI } from "@hcworkspace/sxmobile/projects/tokens";
+import { SxmobileProjectsService } from '../services/projects.service';
+import * as ProjectsActions from './projects.actions';
+import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
+import { HttpEventType, HttpResponse } from "@angular/common/http";
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -47,9 +48,9 @@ describe('ProjectsEffects', () => {
       providers: [
         SxmobileProjectsEffects,
         { provide: SxmobileProjectsFacade, useFactory: () => sxmobileProjectsFacadeStub },
-        provideMockActions(() => actions$),
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileProjectsService, useFactory: () => serviceStub },
+        provideMockActions(() => actions$),
       ],
     });
 
@@ -64,14 +65,45 @@ describe('ProjectsEffects', () => {
 
   describe('loadProjects$', () => {
     it('should fetch all projects for the user and dispatch loadProjectsSuccess', () => {
-      jest.spyOn(service, 'getProjects').mockReturnValue(of({items:mockProjects} as Paginated<ProcurementProject>));
+      jest.spyOn(service, 'getProjects').mockReturnValue(of({body: { items: mockProjects }} as HttpResponse<Paginated<ProcurementProject>>));
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
 
-      actions$.next(ProjectsActions.loadProjects({pageNumber: 1, pageSize: 1}));
+      actions$.next(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }));
 
       expect(service.getProjects).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: {items:mockProjects} as Paginated<ProcurementProject> }));
+      expect(result).toEqual(
+        ProjectsActions.loadProjectsSuccess({ projects: { items: mockProjects } as Paginated<ProcurementProject> })
+      );
+    });
+
+
+    it('should return 204(NoContent) response and dispatch loadProjectsSuccess action', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response
+      };
+
+      const mockProjectsResponse = {
+        items: [],
+        itemCount: 1,
+        totalPages: 1,
+        totalItems: 1,
+        pageNumber: 1,
+        pageSize: 100
+      } as Paginated<ProcurementProject>;
+
+      jest.spyOn(service, 'getProjects').mockReturnValue(of(response as HttpResponse<Paginated<ProcurementProject>>));
+
+      let result;
+      effects.loadProjects$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getProjects).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({projects: mockProjectsResponse}));
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getProjects on the service ', () => {
@@ -79,7 +111,7 @@ describe('ProjectsEffects', () => {
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
 
-      actions$.next(ProjectsActions.loadProjects({pageNumber: 1, pageSize: 1}));
+      actions$.next(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }));
 
       expect(service.getProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
