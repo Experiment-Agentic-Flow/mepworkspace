@@ -53,12 +53,12 @@ function getDefaultConfigAssemblies(): SplitterConfig {
     name: 'Assemblies',
     columns: [
       {
-        size: 29,
-        minSize: 29,
+        size: 25,
+        minSize: 25,
         rows: [],
       },
       {
-        size: 71,
+        size: 75,
         minSize: 25,
         rows: [],
       },

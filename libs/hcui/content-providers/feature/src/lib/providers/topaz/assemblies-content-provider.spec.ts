@@ -216,7 +216,7 @@ describe('AssembliesContentProvider', () => {
         ],
       };
 
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336', false).and.returnValue(of(assemblyDetails));
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
       const emits: ContentItem[] = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -257,7 +257,7 @@ describe('AssembliesContentProvider', () => {
           };
 
           spyOn(assemblySearchService, 'getAssemblyDetails')
-            .withArgs('42336', false)
+            .withArgs('42336')
             .and.returnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
           const emits: ContentItem[] = [];
@@ -435,7 +435,7 @@ describe('AssembliesContentProvider', () => {
           },
         ],
       };
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336', false).and.returnValue(of(assemblyDetails));
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
     });
 
     [
