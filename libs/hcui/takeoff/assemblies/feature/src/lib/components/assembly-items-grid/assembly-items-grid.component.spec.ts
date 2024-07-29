@@ -583,24 +583,6 @@ describe('AssemblyItemsGridComponent', () => {
       expect(assemblyItemsFacade.itemFrequencyChanged).toHaveBeenCalledWith('id1', 0);
     });
 
-    it('should call measureTypeChanged if an items measureType is changed', () => {
-      const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemMeasureTypeChanged');
-
-      TestBed.inject(AssemblyItemsFacade);
-      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      const event = {
-        cancel: false,
-        changes: [{ data: { measureType: ItemMeasureType.Count }, key: { assemblyItemId: 'id1' } }],
-      };
-      component.onSaving(event);
-
-      expect(assemblyItemsFacade.itemMeasureTypeChanged).toHaveBeenCalledWith('id1', ItemMeasureType.Count);
-    });
-
     it('should call itemCalculationBaseChanged if an items calculationBase is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
       spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');

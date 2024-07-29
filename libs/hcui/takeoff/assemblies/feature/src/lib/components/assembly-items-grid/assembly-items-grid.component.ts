@@ -67,7 +67,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   defaultAllowedBaseValues: CalculationBaseTypeCombination = CalculationBaseTypeCombination.All;
 
   constructor(
-    private stateService: StateService,
     private assemblyItemsFacade: AssemblyItemsFacade,
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
