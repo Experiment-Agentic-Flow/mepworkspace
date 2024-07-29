@@ -3,10 +3,22 @@
   {
     "SubContractorGroup": "Group1",
     "SubContractorName": "Quote1",
-    "Lumpsum": "6.00",
-    "Tax": "2",
-    "Overhead": "3",
-    "Markup": "2",
+    "Lumpsum": "6",
+    "Tax": "2.00",
+    "Overhead": "3.00",
+    "Markup": "2.00",
+    "TotalCostSubgroup": "$6.43",
+    "TotalLaborHours": "0.000",
+    "ProjectTotal": "$6.43"
+  },
+  //Copy estimate Sub-Contractor Group and Quote details
+  {
+    "SubContractorGroup": "Group1",
+    "SubContractorName": "Quote1",
+    "Lumpsum": "6",
+    "Tax": "0.02",
+    "Overhead": "0.03",
+    "Markup": "0.02",
     "TotalCostSubgroup": "$6.43",
     "TotalLaborHours": "0.000",
     "ProjectTotal": "$6.43"

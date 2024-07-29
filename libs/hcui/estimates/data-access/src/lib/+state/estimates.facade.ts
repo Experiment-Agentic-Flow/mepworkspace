@@ -22,6 +22,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   createEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getCreateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
+  estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
 
   constructor(
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
@@ -34,44 +35,18 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
-  createEstimateJob(
-    estimate: Estimate,
-    isNewProject: boolean,
-    userId?: string,
-    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string },
-    templateEstimateId?: string,
-    customerForestId?: string
-  ) {
-    this.store.dispatch(
-      HcuiEstimateActions.createEstimateJob({
-        estimate: estimate,
-        isNewProject: isNewProject,
-        projectInfo: projectInfo,
-        userId: userId,
-        templateEstimateId: templateEstimateId,
-        customerForestId: customerForestId
-      })
-    );
-  }
-
-  createEstimateHubConnection(userId: string) {
-    const hub = {
-      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
-      hubName: this.copyJobSagaHub.hubName,
-      automaticReconnect: true,
-    };
-    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
-  }
-
-  disconnectCreateEstimateHub(userId: string) {
-    const hub = {
-      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
-      hubName: this.copyJobSagaHub.hubName,
-    };
-    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
-  }
-
   setIsOnManageEstimate(isOnManageEstimate: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
+  }
+
+  startCreateEstimateJob(estimateToCreate: {
+    transactionId: string;
+    estimateViewModel: Estimate,
+    generateNewProject: boolean,
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
+    templateEstimateId?: string,
+    customerForest: string,
+  }) {
+    this.store.dispatch(HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate }));
   }
 }

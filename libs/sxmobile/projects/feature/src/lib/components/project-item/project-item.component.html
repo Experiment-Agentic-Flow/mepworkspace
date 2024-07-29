@@ -1,4 +1,4 @@
-<div *transloco="let t; read: 'procurementProjects'">
+<div>
   <mep-card
     id="projectItemCard"
     [showBorders]="false"
@@ -15,27 +15,27 @@
             <div class="item-description-container flex-row flex-wrap d-flex">
               <div class="item-description flex-row align-items-center font-weight-bold d-flex">
                 <span class="item-description-label">Start Date:</span>
-                <span class="item-description-value">{{ project.startDate }}</span>
-                <span class="item-description-divider">|</span>
+                <span class="item-description-value">{{ project.startDate | date: 'MM/dd/yyyy' }}</span>
+                <span class="item-description-divider" *ngIf="project.managerName">|</span>
               </div>
-              <div class="item-description flex-row align-items-center font-weight-bold d-flex">
+              <div class="item-description flex-row align-items-center font-weight-bold d-flex" *ngIf="project.managerName">
                 <span class="item-description-label">Manager:</span>
                 <span class="item-description-value">{{ project.managerName }}</span>
               </div>
             </div>
           </div>
-          <div class="flex-column justify-content-center d-flex card-link align-content-end">
+          <div class="flex-column justify-content-center d-flex card-link align-content-end" >
            <i class="icon icon-chevron-right"></i>
           </div>
         </div>
       </div>
     </ng-template>
 
-    <ng-template #footerTemplate>
+    <ng-template #footerTemplate *ngIf="project?.formattedAddress?.length">
       <div class="custom-card-footer">
         <div class="flex-row d-flex item-address align-items-center">
           <i class="icon icon-marker"></i>
-          <span>{{project.formattedAddress}}</span>
+          <span>{{project?.formattedAddress}}</span>
         </div>
       </div>
     </ng-template>
