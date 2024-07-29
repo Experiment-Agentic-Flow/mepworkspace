@@ -2,16 +2,20 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using OpenQA.Selenium.Interactions;
+using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
   public class GraphicalTakeoffAnnotationSidePanelPage : BasePageModel
   {
+    private readonly Actions _actions;
     private WebDriverManager _webDriverManager;
 
     public GraphicalTakeoffAnnotationSidePanelPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
     {
       _webDriverManager = WebDriverManager;
+      _actions = new Actions(_webDriverManager.WebDriver);
     }
 
     #region By Locators
@@ -74,6 +78,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byTotalManualCount = By.CssSelector("#annotation-content > div:nth-of-type(4) > .annotation-detail-value");
     private By _byTotalSegments = By.CssSelector("#annotation-content > div:nth-of-type(5) > .annotation-detail-value");
     private By _byTransparency = By.CssSelector(".label-font");
+    private By _byTransparencySlider = By.CssSelector("[formcontrolname=\"transparency\"]");
     private By _byUserName = By.CssSelector("#annotation-content > div.annotation-details > span");
     private By _byWorkspaceNameField = By.Id("updateWorkspaceNameInput");
     private By _byWorkspaceScaleField = By.Id("updateWorkspaceScaleInput");
@@ -146,6 +151,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Click(_annotationPropertiesSidePanel);
       ActionsHelper.PressDownArrowKey();
+    }
+
+    public void MoveSidePanelTransparencySlider(int transparencySliderValue)
+    {
+      ActionsHelper.SafeClickWithOffset(_byTransparencySlider, -153, 0);
+
+      for (int i = 0; i < transparencySliderValue; i++)
+      {
+        _actions.SendKeys(Keys.Right);
+      }
+      _actions.Perform();
     }
 
     public void MoveToAnnotationPropertiesSidePanel() => ActionsHelper.MoveToElement(_annotationPropertiesSidePanel);

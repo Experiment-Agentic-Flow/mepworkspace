@@ -6,7 +6,7 @@ import { SessionToken } from '../models/session-token.model';
 import { SessionResponse } from '../models/session-response.model';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from '@hcworkspace/shared-platform-mep-authenticate-tokens';
+import { AUTHENTICATION_BASE_URI, AUTHORIZATION_BASE_URI } from '@hcworkspace/shared/platform/mep-authenticate/tokens';
 
 describe('MepCredentialService', () => {
   let credentialsService: MepCredentialService;
