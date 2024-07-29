@@ -5,7 +5,6 @@
 import { Injectable } from '@angular/core';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +14,6 @@ import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
  * Represents a service for handling SysQue Gauge events.
  */
 export class SysQueGaugeService {
-  public fittingList: Item[] = [];
 
   /**
    * Creates an instance of SysQueGaugeService.
@@ -31,14 +29,6 @@ export class SysQueGaugeService {
   }
 
   /**
-   * Applies the gauge value.
-   * @returns A promise that resolves to an array of items.
-   */
-  public applyGaugeValue(): Promise<Item[]> {
-    return this.messageHandler.sendRequestAsync(GlobalConstants.ApplyGaugeValue);
-  }
-
-  /**
    * Rotates the SysQue connect.
    * @param angle The angle to rotate.
    */
@@ -51,5 +41,13 @@ export class SysQueGaugeService {
    */
   public initializeSysQueGauge() {
     this.messageHandler.sendRequestAsync(GlobalConstants.InitializeSysQueGauge);
+  }
+
+  /**
+   * Retrieves the SysQue Connect fitting variables.
+   * @returns A promise that resolves to an array of strings representing the SysQue Connect fitting variables.
+   */
+  public getSysQueConnectFittingVariables(): Promise<string[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetSysQueConnectFittingVariables);
   }
 }
