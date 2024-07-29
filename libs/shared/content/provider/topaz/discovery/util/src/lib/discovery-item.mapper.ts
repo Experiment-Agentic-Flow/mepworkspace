@@ -210,6 +210,8 @@ const laborHoursFromLaborValue = (
 ): number => {
   let laborHours = defaultLaborHours;
 
+  // TODO HON-27777: Currently, the default laborHour property is set to zero only when the item has some labor values, but not the desired one.
+  // In this story, we want to set the default laborHours to zero for all items, even if laborValues is empty.
   if (laborUnits && laborValues && Object.values(laborValues).length) {
     laborHours = laborValues[laborUnits] ?? 0;
   }

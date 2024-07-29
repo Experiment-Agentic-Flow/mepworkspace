@@ -25,6 +25,7 @@ import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../flags';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Guid } from 'guid-typescript';
 
 @Component({
@@ -45,7 +46,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
-  featureFlagMultipleLaborColumns: boolean = false;
+  featureFlagMultipleLaborColumns = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -107,7 +108,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.licenseApi
       .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
-      .pipe(take(1))
+      .pipe(takeUntilDestroyed())
       .subscribe((featureFlagMultipleLabor) => {
         this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
       });
