@@ -58,8 +58,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
     private DrawingData canvasDrawing = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
-    //private int[] xyCoords = { 200, 200, 400, 400 };
     private int[] xyCoords = { -725, -205, -525, -5 };
+    PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
 
     public GraphicalTakeOff_ContentSearchSteps(
       AuditTrailPage auditTrailPage, CommonHelper commonHelper, DrawingHelper hcuiDrawingHelper,
@@ -292,8 +292,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "undo");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "commit");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
@@ -303,11 +303,11 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "undo");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "undo");
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "commit");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
@@ -317,7 +317,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "cancel");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(drawingPointCoords, "cancel");
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
