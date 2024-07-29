@@ -30,7 +30,7 @@ describe('AboutDialogComponent', () => {
   });
 
   it('should initialize with default values', () => {
-    expect(component.data.companyName).toEqual('Trimble Inc');
+    expect(component.data.companyName).toEqual('Trimble Inc.');
     expect(component.data.copyrights).toEqual('© Copyright 2024, Trimble Inc.');
     expect(component.data.productName).toEqual('SysQue Electrical');
     expect(component.version).toEqual('2.0.0');
