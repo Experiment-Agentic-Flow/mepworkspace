@@ -67,7 +67,7 @@ export class TypicalItemsGridConfig implements OnDestroy {
       },
       {
         key: Catalog.TopazComponent,
-        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.Luckins}`),
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.TopazComponent}`),
       },
       {
         key: Catalog.UpcCode,
@@ -83,11 +83,11 @@ export class TypicalItemsGridConfig implements OnDestroy {
       },
       {
         key: Catalog.Assemblies,
-        translation: this.translocoService.translate(`source.${Catalog.Assemblies}`),
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.Assemblies}`),
       },
       {
         key: Catalog.AssemblyLibrary,
-        translation: this.translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
+        translation: this.translocoService.translate(`typicals.typicalItems.source.${Catalog.AssemblyLibrary}`),
       },
     ];
 
