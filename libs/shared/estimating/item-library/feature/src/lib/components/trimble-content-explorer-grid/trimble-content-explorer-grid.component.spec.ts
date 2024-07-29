@@ -17,6 +17,7 @@ import { Region } from '@hcworkspace/shared/application-settings/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { TypedAction } from '@ngrx/store/src/models';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -484,7 +485,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(component.componentBusy, 'emit');
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
@@ -496,7 +497,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(component.componentBusy, 'emit');
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
@@ -507,7 +508,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(2 as any);
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
     });
@@ -527,7 +528,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       jest.spyOn(gridDataSource, 'reload');
 
-      component.setPagedSearchResults(['1'], 1, 0);
+      component.setPagedSearchResults([{ id: '1' }] as DiscoveryItem[], 1, 0);
 
       expect(gridDataSource.reload).not.toHaveBeenCalled();
     });
@@ -556,10 +557,10 @@ describe('TrimbleContentExplorerGridComponent', () => {
       gridDataSource.pageSize(1);
       jest.spyOn(gridDataSource, 'isLoaded').mockReturnValue(true);
       component.setSearchResults([
-        { 'cell-value-a': 'cell-value-a', 'cell-value-b': 'cell-value-b' },
-        { 'cell-value-a': 'cell-value-a-1', 'cell-value-b': 'cell-value-b-1' },
-        { 'cell-value-a': 'cell-value-a-2', 'cell-value-b': 'cell-value-b-2' },
-      ]);
+        { catalogNumber: 'cell-value-a', itemDescription: 'cell-value-b' },
+        { catalogNumber: 'cell-value-a-1', itemDescription: 'cell-value-b-1' },
+        { catalogNumber: 'cell-value-a-2', itemDescription: 'cell-value-b-2' },
+      ] as DiscoveryItem[]);
       jest.spyOn(component.pageChanged, 'emit');
 
       gridDataSource.pageIndex(1);
@@ -655,7 +656,17 @@ describe('TrimbleContentExplorerGridComponent', () => {
           unitPrice: 758,
           laborHours: 62,
         },
-      ];
+        {
+          id: '1',
+          unitPrice: 23,
+          laborHours: null,
+        },
+        {
+          id: '2',
+          unitPrice: 25,
+          laborHours: undefined,
+        }
+      ] as DiscoveryItem[];
       component.setSearchResults(mockSearchResults);
 
       const expectedResult = [
@@ -677,6 +688,24 @@ describe('TrimbleContentExplorerGridComponent', () => {
           customLabor: 62,
           extendedDataId: undefined,
         },
+        {
+          id: '1',
+          unitPrice: 23,   
+          discountMultiplier: 1, 
+          netPrice: 23,
+          laborHours: null,
+          customLabor: null,
+          extendedDataId: undefined,
+        },
+        {
+          id: '2',
+          unitPrice: 25,
+          discountMultiplier: 1,
+          netPrice: 25,
+          laborHours: undefined,
+          customLabor: undefined,
+          extendedDataId: undefined,
+        }
       ];
       let resultData;
       gridDataSource.load().then((data) => (resultData = data));
