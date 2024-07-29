@@ -7,8 +7,15 @@
 </div>
 
 <div class="purchase-list-container">
-  <h4 class="list-title">Purchase lists</h4>
-  <mep-purchase-list-item *ngFor="let list of mockLists" [item]="list"></mep-purchase-list-item>
+  <ng-container *ngIf="mockLists?.length">
+    <h4 class="list-title">Purchase lists</h4>
+    <mep-purchase-list-item *ngFor="let list of mockLists" [item]="list"></mep-purchase-list-item>
+  </ng-container>
   <h4 class="list-title">Trimble Preset Lists</h4>
-  <mep-purchase-list-item [item]="mockLists[0]" [isPresetList]="true"></mep-purchase-list-item>
+  <mep-purchase-list-item [item]="mockPresetLists[0]" [isPresetList]="true"></mep-purchase-list-item>
+  <ng-container *ngIf="!mockLists.length">
+    <div class="no-data-text text-center">
+      Your Purchase lists have not been added yet
+    </div>
+  </ng-container>
 </div>
