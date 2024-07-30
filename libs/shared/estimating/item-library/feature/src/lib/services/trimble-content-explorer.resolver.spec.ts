@@ -6,10 +6,9 @@ import {
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MockService } from 'ng-mocks';
-import { hot } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
 import { TrimbleContentExplorerResolver } from './trimble-content-explorer.resolver';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-
 
 describe('TrimbleContentExplorerResolver', () => {
   let resolver: TrimbleContentExplorerResolver;
@@ -19,7 +18,7 @@ describe('TrimbleContentExplorerResolver', () => {
 
   beforeEach(() => {
     trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade);
-    trimbleContentExplorerFacade.listId$ = EMPTY
+    trimbleContentExplorerFacade.listId$ = of(null);
     licenseApi = MockService(LicenseApi);
     licenseApi.getFeatureFlagStatus = () => of(false);
 
@@ -38,6 +37,23 @@ describe('TrimbleContentExplorerResolver', () => {
     expect(resolver).toBeTruthy();
   });
 
+  it('should return true if featureTopazUserPricing is false', () => {
+    licenseApi.getFeatureFlagStatus = () => of(false);
+
+    const expected$ = cold('(a|)', { a: true });
+
+    expect(resolver.resolve()).toBeObservable(expected$);
+  });
+
+  it('should return true if listId is already loaded', () => {
+    trimbleContentExplorerFacade.listId$ = of('id');
+    licenseApi.getFeatureFlagStatus = () => of(true);
+
+    const expected$ = cold('(a|)', { a: true });
+
+    expect(resolver.resolve()).toBeObservable(expected$);
+  });
+
   [
     { trimbleContentExplorerAction: TrimbleContentExplorerActions.loadListSuccess, action: 'loaded' },
     { trimbleContentExplorerAction: TrimbleContentExplorerActions.createListSuccess, action: 'created' },
@@ -47,7 +63,7 @@ describe('TrimbleContentExplorerResolver', () => {
       const contactsFacadeSpy = jest.spyOn(trimbleContentExplorerFacade, 'loadList').mockImplementation(() => {});
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
-      const expected$ = hot('(b|)', { b: true });
+      const expected$ = cold('(b|)', { b: true });
 
       expect(resolver.resolve()).toBeObservable(expected$);
       expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
@@ -63,7 +79,7 @@ describe('TrimbleContentExplorerResolver', () => {
       const contactsFacadeSpy = jest.spyOn(trimbleContentExplorerFacade, 'loadList').mockImplementation(() => {});
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
-      const expected$ = hot('#', null, testCase.trimbleContentExplorerAction);
+      const expected$ = cold('#', null, testCase.trimbleContentExplorerAction);
 
       expect(resolver.resolve()).toBeObservable(expected$);
       expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
