@@ -1,5 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { HcuiWbsApi } from '../../../../api/src';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';

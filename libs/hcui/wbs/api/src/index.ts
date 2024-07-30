@@ -1,1 +1,1 @@
-export * from './hcui-wbs-api
+export * from './hcui-wbs-api';
