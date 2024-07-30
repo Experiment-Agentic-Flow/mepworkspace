@@ -46,4 +46,8 @@ export class FamilyInformationService {
   public deleteServiceType(serviceType: ServiceType): Observable<string> {
     return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.DELETE_SERVICE_TYPE, [serviceType]));
   }
+
+  public getUserCustomImage(systemName: string, name: string): Observable<string> {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_USER_CUSTOM_IMAGE_METHOD_NAME, [systemName, name]));
+  }
 }

@@ -6,7 +6,6 @@ import { EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
 import { Urls } from '@hcworkspace/sxmobile/projects/feature';
-import { OrderDetailsComponent } from '../../../../../../../sxui/orders/feature/src/lib/components/order-details/order-details.component';
 import { ProjectDetailsComponent } from '../project-details/project-details.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';

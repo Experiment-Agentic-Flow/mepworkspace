@@ -1,8 +1,8 @@
-import { ComponentFixture, TestBed, async, waitForAsync } from '@angular/core/testing';
-import { CategorySelectorComponent } from './category-selector.component';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MockModule } from 'ng-mocks';
 import { DxScrollViewModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { CategorySelectorComponent } from './category-selector.component';
 
 describe('CategorySelectorComponent', () => {
   let component: CategorySelectorComponent;

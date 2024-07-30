@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
 import { QuantityTakeoffItemQuantitiesFacade } from './quantity-takeoff-item-quantities.facade';
 import * as QuantityTakeoffItemQuantitiesSelector from './quantity-takeoff-item-quantities.selectors';
-import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('QuantityTakeoffItemQuantitiesFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -29,11 +29,11 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.quantityValueUpdated("count", { quantityTakeoffId: '1', value: 1 });
+      subject.quantityValueUpdated('count', { quantityTakeoffId: '1', value: 1 });
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         QuantityTakeoffItemQuantitiesAction.quantityValueUpdated({
-          quantity: "count",
+          quantity: 'count',
           value: { quantityTakeoffId: '1', value: 1 },
         })
       );
@@ -88,11 +88,11 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       const dispatchSpy = spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      subject.quantityValueCleared("count");
+      subject.quantityValueCleared('count');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         QuantityTakeoffItemQuantitiesAction.quantityValueCleared({
-          quantityName : "count"
+          quantityName: 'count',
         })
       );
     });
@@ -105,7 +105,7 @@ describe('QuantityTakeoffItemQuantitiesFacade', () => {
       storeMock.overrideSelector(QuantityTakeoffItemQuantitiesSelector.getAnnotationGroups, expectedAnnotationGroups);
 
       const subject = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-      let actualAnnotationGroups: LegacyAnnotationGroup[];
+      let actualAnnotationGroups: AnnotationGroup[];
       subject.annotationGroups$.subscribe((annotationGroups) => (actualAnnotationGroups = annotationGroups));
 
       expect(actualAnnotationGroups).toEqual(expectedAnnotationGroups);

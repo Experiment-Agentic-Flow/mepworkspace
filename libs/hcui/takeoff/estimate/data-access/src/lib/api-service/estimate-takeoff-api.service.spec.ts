@@ -17,6 +17,7 @@ describe('EstimateTakeoffApiService', () => {
         lineItemType: AnnotationGroupType.areaTakeoff,
       }),
       toggleTakeoff$: of({ toggleTakeoff: true }),
+      selectedItems$: of([]),
     });
     TestBed.configureTestingModule({
       providers: [EstimateTakeoffApiService, { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade }],
@@ -34,6 +35,13 @@ describe('EstimateTakeoffApiService', () => {
     it('should return the toggle takeoff status', () => {
       const api = TestBed.inject(EstimateTakeoffApiService);
       expect(api.toggleTakeoff$).toBe(estimateTakeoffFacade.toggleTakeoff$);
+    });
+  });
+
+  describe('selectedItems$', () => {
+    it('should return the selected items from facade', () => {
+      const api = TestBed.inject(EstimateTakeoffApiService);
+      expect(api.selectedItems$).toBe(estimateTakeoffFacade.selectedItems$);
     });
   });
 });

@@ -695,14 +695,36 @@ describe('CategoryScopeFacade', () => {
     };
     jest.spyOn(storeMock, 'dispatch');
     const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
-      route: GlobalConstants.HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
+      route: GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG,
       width: sysquePopupConfig.width,
       height: sysquePopupConfig.height,
     });
     jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
 
     // Act
-    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.HandAndMachineBendFamilyInformationDialog);
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.KickHandAndMachineBendFamilyInformationDialog);
+
+    // Assert
+    expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  
+  it('should create add family information based on item type', () => {
+    // Arrange
+    const sysquePopupConfig = {
+      width: 1280,
+      height: 765,
+    };
+    jest.spyOn(storeMock, 'dispatch');
+    const sendPopupRoutingActionSpy = jest.fn().mockReturnValue({
+      route: GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG,
+      width: sysquePopupConfig.width,
+      height: sysquePopupConfig.height,
+    });
+    jest.spyOn(storeMock, 'dispatch').mockImplementation(sendPopupRoutingActionSpy);
+
+    // Act
+    facade.createAddFamilyInformationBasedOnItemType(AddFamilyInformationTypeDialog.UserCustomContentDialog);
 
     // Assert
     expect(storeMock.dispatch).toHaveBeenCalledTimes(1);
@@ -806,7 +828,11 @@ describe('CategoryScopeFacade', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      guid: '',
+      model: '',
+      nominalSize: '',
+      userCustomFamilyID: ''
     };
 
     jest.spyOn(storeMock, 'dispatch');
