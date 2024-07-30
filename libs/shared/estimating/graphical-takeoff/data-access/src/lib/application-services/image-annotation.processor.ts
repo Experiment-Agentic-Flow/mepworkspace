@@ -67,6 +67,7 @@ export class ImageAnnotationProcessor {
     const estimateId = await firstValueFrom(this.estimatesFacade.selectedEstimateId$);
     const styleId = await firstValueFrom(this.stylesFacade.activeStyleId$);
     const layerId = await firstValueFrom(this.layersFacade.activeLayerId$);
+    const order = await firstValueFrom(this.annotationsFacade.maxOrder$);
 
     const pendingConnectFileId = `pending_${groupId}`;
     this.fabricExtensionsConnectImageCache.storeImageInCache(pendingConnectFileId, cachedImg);
@@ -76,6 +77,7 @@ export class ImageAnnotationProcessor {
       estimateId,
       estimateLineItemId: null,
       id: groupId,
+      order,
       annotations: [
         {
           connectFileId: pendingConnectFileId,

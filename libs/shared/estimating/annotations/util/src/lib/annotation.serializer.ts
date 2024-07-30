@@ -36,6 +36,7 @@ export class AnnotationSerializer {
     'description',
     'customDescription',
     'sourceName',
+    'order',
   ];
 
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
@@ -159,7 +160,7 @@ export class AnnotationSerializer {
    */
   ungroup<TAnnotation extends Annotation = Annotation>(group: AnnotationGroup<TAnnotation>) {
     const result = group.annotations.map((annotation) => {
-      const annotationClone = {
+      const annotationGroupProps: AnnotationGroupProps = {
         customDescription: group.customDescription,
         description: group.description,
         detailScaleMultiplier: group.detailScaleMultiplier,
@@ -167,11 +168,18 @@ export class AnnotationSerializer {
         subJobId: group.subJobId,
         totalIsoLength: group.totalIsoLength,
         workspaceId: group.workspaceId,
-        userName: group.user?.name,
-        userId: group.user?.id,
         sourceName: group.sourceName,
+        order: group.order,
+      };
+      const annotationClone = {
+        ...annotationGroupProps,
         ...annotation,
       } as UngroupedAnnotation<TAnnotation>;
+
+      if (group.user) {
+        annotationClone.userName = group.user.name;
+        annotationClone.userId = group.user.id;
+      }
 
       const highlighterPath = (annotation as FreehandHighlighterAnnotation).highlighterPath;
       if (highlighterPath) {

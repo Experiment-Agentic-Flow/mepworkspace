@@ -38,14 +38,24 @@ const getAnnotationGroups = createSelector(
   getPendingAnnotationGroups,
   getDrawingId,
   (persistent, pending, drawingId) => {
+    const allAnnotationGroups = [...persistent];
+
     const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
     if (pendingForDrawing.length > 0) {
-      return persistent.concat(pendingForDrawing);
+      allAnnotationGroups.push(...pendingForDrawing);
     }
 
-    return persistent;
+    return allAnnotationGroups.sort((a, b) => a.order - b.order);
   }
 );
+
+const getMaxOrder = createSelector(getAnnotationGroups, (annotationGroups) => {
+  return annotationGroups[annotationGroups.length - 1]?.order || 0;
+});
+
+const getMinOrder = createSelector(getAnnotationGroups, (annotationGroups) => {
+  return annotationGroups[0]?.order || 0;
+});
 
 const getAnnotationsSaved = createSelector(getAnnotationsState, (state: AnnotationsState) => {
   return state.annotationsSaved;
@@ -356,6 +366,8 @@ export const annotationsQuery = {
   getIsDrawingAlignError,
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
+  getMaxOrder,
+  getMinOrder,
   getPendingAnnotationGroupsById,
   getSelectedAnnotation,
   getSelectedAnnotationGroup,
