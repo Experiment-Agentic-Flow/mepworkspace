@@ -195,6 +195,16 @@ export class TakeoffItemGridConfig {
         if (cell.value === this.variesString) {
           return this.translocoService.translate(`quantityTakeoffFeature.varies`);
         }
+      case this.takeoffItemGridColumnDefinition.origin.dataField:
+        if(cell.value == "Manual"){
+          return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
+        }
+        else if(cell.value == "3D Model"){
+          return this.translocoService.translate(`quantityTakeoffFeature.origin.model3D`);
+        }
+        else if(cell.value == "varies"){
+          return this.translocoService.translate(`quantityTakeoffFeature.origin.varies`);
+        }
       default:
         return cell.value;
     }
