@@ -402,8 +402,6 @@ export class GlobalConstants {
   public static rootPath = 'rootPath';
   public static SelectionExists = 'SelectionExists';
   public static DownloadFitting = 'DownloadFitting';
-  public static OnCreateSystemDialogClick = 'OnCreateSystemDialogClick';
-  public static OnRenameSystemDialogClick = 'OnRenameSystemDialogClick';
   public static SetRemoveDefaultFitting = 'SetRemoveDefaultFitting';
   public static EnableDisableFitting = 'EnableDisableFitting';
   public static DeleteItem = 'DeleteItem';
@@ -449,7 +447,7 @@ export class GlobalConstants {
   public static OnModifyMenuItemClick = 'OnModifyMenuItemClick';
   public static ImportExcelClick = 'ImportExcelClick';
   public static ExportExcelClick = 'ExportExcelClick';
-  public static SaveReorderedSystems = 'SaveReorderedSystems';
+  public static SaveSystemsChanges = 'SaveSystemsChanges';
   public static RotateElement = 'OnRotateElement';
   public static ShiftSegment = 'OnShiftSegment';
   public static ProcessEnable = 'OnProcessingEnabled';
