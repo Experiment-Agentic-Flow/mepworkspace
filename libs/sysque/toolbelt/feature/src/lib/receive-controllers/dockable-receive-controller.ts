@@ -14,8 +14,8 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService,private dockableMessagesService: DockableMessagesService
-  ) {}
+    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService
+  ) { }
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);
@@ -129,41 +129,39 @@ export class DockableReceiveController {
     this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
   }
 
-  public SelectionMismatchCableTray(): void{
+  public SelectionMismatchCableTray(): void {
     this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
   }
 
-  public SelectionMismatchConduits(): void{
+  public SelectionMismatchConduits(): void {
     this.dockableMessagesService.setSelectionMismatchConduits(true);
   }
 
-  public SpecificationMissing(): void{
+  public SpecificationMissing(): void {
     this.dockableMessagesService.setSpecificationMissing(true);
   }
 
-  public SelectionMismatchEquipment(): void{
+  public SelectionMismatchEquipment(): void {
     this.dockableMessagesService.setSelectionMismatchEquipment(true);
   }
 
-  public FamilyNotExists(): void{
+  public FamilyNotExists(): void {
     this.dockableMessagesService.setFamilyNotExists(true);
   }
-  
-  public InvalidSelection(): void{
+
+  public InvalidSelection(): void {
     this.dockableMessagesService.setInvalidSelection(true);
   }
 
   public CodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
-    this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(isExceeded,maxAngle, bendAngle);
+    this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(isExceeded, maxAngle, bendAngle);
   }
 
-  public ProcessingApplySystemData(count: number)
-  {
+  public ProcessingApplySystemData(count: number): void {
     this.dockableMessagesService.setProcessingApplySystemData(count);
   }
 
-  public UpdatingNominalSizeStatus(totalCount: number)
-  {
+  public UpdatingNominalSizeStatus(totalCount: number): void {
     this.dockableMessagesService.setUpdatingNominalSizeStatus(totalCount);
   }
 

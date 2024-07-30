@@ -866,6 +866,14 @@ export class GlobalConstants {
 
   //#region Dockable Error Messages
 
+  public static SELECTION_MISMATCH_CABLETRAY = 'SelectionMismatchCableTray';
+  public static INVALID_SELECTION = 'InvalidSelection';
+  public static SELECTION_MISMATCH_CONDUITS = 'SelectionMismatchConduits';
+  public static FAMILY_NOT_EXISTS = 'FamilyNotExists';
+  public static SELECTION_MISMATCH_EQUIPMENT = 'SelectionMismatchEquipment';
+  public static SPECIFICATION_MISSING = 'SpecificationMissing';
+  public static CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE = 'CodeCheckingExceedingMaximumAngle';
+
   public static SelectionMismatchCableTrayTitle = 'Selection mismatch';
   public static SelectionMismatchCableTrayBody = 'Selection has Cable Trays. Please select Conduits only and try again.';
 
