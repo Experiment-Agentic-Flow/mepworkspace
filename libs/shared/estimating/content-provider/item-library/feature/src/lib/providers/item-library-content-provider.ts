@@ -13,6 +13,7 @@ import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../utils/flags';
 import { LaborHelper } from '../utils/labor-helper';
 import { LaborCustomDataField } from '../utils/labor-custom-data-field';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryContentProvider implements ContentProvider {
@@ -26,7 +27,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private estimateApi: EstimatesApi,
     private licenseApi: LicenseApi
   ) {
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
+    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
   }
