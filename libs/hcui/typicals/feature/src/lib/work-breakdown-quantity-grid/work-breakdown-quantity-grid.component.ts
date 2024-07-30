@@ -48,7 +48,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(): void {
-      this.getTagsList(this.selectedCategory);
+    this.updateDataSource();
   }
 
   private setGridOptions() {
@@ -65,17 +65,28 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
     }
   }
 
+  private updateDataSource() {
+    this.getTagsList(this.selectedCategory);
+    this.gridOptions.dataSource = new DataSource({
+      store: new ArrayStore({
+        key: 'id',
+        data: this.tagsList,
+      }),
+    });
+  }
+
   private getTagsList(categoryId) {
     lastValueFrom(
       this.hcuiWbsApi.wbsNodesList$.pipe(
         take(1),
         map((nodes) => nodes.filter((node) => node.treeId === categoryId)),
         map((customerWbsNodes) => {
-          let tags: { id: string; name: string; forestId: string; treeId: string }[] = customerWbsNodes.map((tag) => ({
+          let tags: { id: string; name: string; forestId: string; treeId: string; quantity: number }[] = customerWbsNodes.map((tag) => ({
             id: tag.id,
             name: tag.nodeName,
             forestId: tag.forestId,
             treeId: tag.treeId,
+            quantity: 0,
           }));
 
           tags = tags.sort((a, b) => a.name.localeCompare(b.name));
