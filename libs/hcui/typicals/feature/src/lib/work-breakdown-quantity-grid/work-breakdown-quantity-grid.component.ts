@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import {
@@ -8,6 +8,8 @@ import {
 import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { Observable, lastValueFrom, map, of, take } from 'rxjs';
 
 @Component({
   selector: 'typical-wbs-grid',
@@ -18,10 +20,12 @@ import DataSource from 'devextreme/data/data_source';
   providers: [TypicalWbsGridConfig, WorkBreakdownQuantityGridColumnDefinition],
 })
 export class WorkBreakdownQuantityGridComponent implements OnInit {
+  @Input() selectedCategory: string;
+
   gridOptions: MEPGridOptions;
   wbsList: any[];
 
-  constructor(private typicalWbsGridConfig: TypicalWbsGridConfig) {
+  constructor(private typicalWbsGridConfig: TypicalWbsGridConfig, public hcuiWbsApi: HcuiWbsApi) {
     this.wbsList = <any[]>[
       {
         id: '763d34ca-ef20-42fb-d8ad-aac3d8639cf7',
@@ -40,6 +44,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.getTagsList(this.selectedCategory);
     this.setGridOptions();
   }
 
@@ -55,5 +60,26 @@ export class WorkBreakdownQuantityGridComponent implements OnInit {
       this.gridOptions.editing.mode = 'cell';
       this.gridOptions.repaintChangesOnly = true;
     }
+  }
+
+  private getTagsList(categoryId) {
+    lastValueFrom(
+      this.hcuiWbsApi.wbsNodesList$.pipe(
+        take(1),
+        map((nodes) => nodes.filter((node) => node.treeId === categoryId)),
+        map((customerWbsNodes) => {
+          let tags: { id: string; name: string; forestId: string; treeId: string }[] = customerWbsNodes.map((tag) => ({
+            id: tag.id,
+            name: tag.nodeName,
+            forestId: tag.forestId,
+            treeId: tag.treeId,
+          }));
+
+          tags = tags.sort((a, b) => a.name.localeCompare(b.name));
+          this.wbsList = tags;
+          return tags;
+        })
+      )
+    );
   }
 }

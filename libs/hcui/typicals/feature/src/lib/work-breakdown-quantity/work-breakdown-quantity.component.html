@@ -18,17 +18,18 @@
         [closeOnSelect]="true"
         [clearable]="false"
         [searchable]="false"
+        (change)="changeCategory($event)"
         >
         </ng-select>
         <div>
-          <img 
+          <img
           id="info-outlined"
           src="assets/estimation/images/info-outlined.svg"
           />
           <span class="info-text">{{ t('workBreakdown.infoText') }}</span>
         </div>
         <div class="typical-wbs-container">
-          <typical-wbs-grid></typical-wbs-grid>
+          <typical-wbs-grid [selectedCategory]="selectedCategoryId"></typical-wbs-grid>
         </div>
       </div>
     </ng-template>
