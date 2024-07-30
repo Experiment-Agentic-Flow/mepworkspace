@@ -83,3 +83,13 @@ export const DeleteServiceTypeSuccess = createAction(
   props<{ response: string }>()
 );
 
+export const GetUserCustomImage = createAction(
+  AddFamilyInformationActionsNames.GetUserCustomImage(),
+  props<{ systemName: string, name: string }>()
+);
+
+export const GetUserCustomImageSuccess = createAction(
+  AddFamilyInformationActionsNames.GetUserCustomImageSuccess(),
+  props<{ response: string }>()
+);
+

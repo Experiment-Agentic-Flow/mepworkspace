@@ -1,9 +1,9 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UiCommonModule } from '../../../ui-common.module';
-import { RibbonButtonComponent } from './ribbon-button.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Tooltip } from '@grapecity/wijmo';
-import { RibbonButtonCommand } from '../ribbon-commands';
+import { UiCommonModule } from '../../../ui-common.module';
 import { CommandRouter } from '../../ui-commands/services/command-router';
+import { RibbonButtonCommand } from '../ribbon-commands';
+import { RibbonButtonComponent } from './ribbon-button.component';
 
 describe(RibbonButtonComponent.name, () => {
   let component: RibbonButtonComponent;

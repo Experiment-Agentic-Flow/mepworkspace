@@ -1,11 +1,11 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElementRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
+import { GetSuggestionsDataSourceComponent, KeysDownDirective, SelectedItemDataSourceComponent } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SimpleTextInputWithAutoSuggestOptionsComponent } from './simple-text-input-with-auto-suggest-options.component';
-import { GetSuggestionsDataSourceComponent, SelectedItemDataSourceComponent, KeysDownDirective } from '@hcworkspace/ecui/utils-common';
 
 describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
   let component: SimpleTextInputWithAutoSuggestOptionsComponent;

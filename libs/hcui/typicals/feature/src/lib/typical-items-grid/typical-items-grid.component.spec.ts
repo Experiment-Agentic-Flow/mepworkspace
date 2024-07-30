@@ -4,6 +4,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { EMPTY, of } from 'rxjs';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 describe('TypicalItemsGridComponent', () => {
   let component: TypicalItemsGridComponent;
@@ -37,6 +41,9 @@ describe('TypicalItemsGridComponent', () => {
         {
           dataField: 'itemDescription',
         },
+        {
+          dataField: 'catalog',
+        },
       ],
       stateStoring: { storageKey: '' },
       toolbarOptions: {},
@@ -55,6 +62,15 @@ describe('TypicalItemsGridComponent', () => {
       getGridOptions() {
         return getMockGridOptions();
       },
+      getSourceFilterValues() {},
+    };
+
+    const hcuiEstimateApiStub = {
+      estimateWbsTreeList$: EMPTY
+    };
+
+    const estimateTakeoffApiStub = {
+      selectedItems$: of([])
     };
 
     TestBed.configureTestingModule({
@@ -71,6 +87,8 @@ describe('TypicalItemsGridComponent', () => {
       providers: [
         { provide: TypicalItemsGridConfig, useFactory: () => gridConfigStub },
         { provide: TypicalItemsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimateApiStub },
+        { provide: EstimateTakeoffApi, useValue: estimateTakeoffApiStub },
       ],
     })
       .overrideComponent(TypicalItemsGridComponent, {
@@ -200,6 +218,82 @@ describe('TypicalItemsGridComponent', () => {
 
         expect(result).toEqual({ cellText: null });
       });
+    });
+  });
+
+  describe('loadWbsLookUpData ()', () => {
+    [
+      { dataField: 'workBreakdown1', treeId: 'id1', name: 'Work Breakdown', color: 'red' },
+      { dataField: 'workBreakdown2', treeId: 'id2', name: 'WorkBreakdown2', color: 'yellow' },
+      { dataField: 'workBreakdown3', treeId: 'id3', name: 'WorkBreakdown3', color: 'blue' },
+      { dataField: 'workBreakdown4', treeId: 'id4', name: 'WorkBreakdown4', color: 'green' },
+    ].forEach((testCase) =>
+      it('loadWbsLookUpData() should return category nodes and color for any wbs datafield', () => {
+        const wbsNodes: WbsNode[] = [
+          <WbsNode>{
+            forestId: 'testForestId',
+            treeId: testCase.treeId,
+            nodeName: 'Area 7',
+          },
+        ];
+  
+        const estimateWbsTrees: WorkBreakdownTree[] = [
+          <WorkBreakdownTree>{
+            id: testCase.treeId,
+            name: testCase.name,
+            color: testCase.color,
+          },
+        ];
+  
+        const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+        columnDefinitions.wbsColumns = [{ dataField: testCase.dataField }];
+        columnDefinitions.length = { dataField: 'length' };
+        columnDefinitions.count = { dataField: 'count' };
+  
+        const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
+        hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
+  
+        const fixture = TestBed.createComponent(TypicalItemsGridComponent);
+        const component = fixture.componentInstance;
+        component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
+        fixture.detectChanges();
+  
+        const result = component.loadWbsLookUpData({ column: { dataField: testCase.dataField } });
+  
+        expect(result).toEqual({ wbsNodes: wbsNodes, color: testCase.color });
+      })
+    );
+  
+    it('loadWbsLookUpData() should return an empty list for wbsNodes if there are no active nodes for specified category', () => {
+      const treeName = 'Work Breakdown';
+      const treeId = '1231321';
+      const color = 'blue';
+      const estimateWbsTrees: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: treeId,
+          name: treeName,
+          color: color,
+        },
+      ];
+  
+      const dataField = 'workBreakdown1';
+  
+      const columnDefinitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+      columnDefinitions.wbsColumns = [{ dataField: dataField }];
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
+  
+      const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
+      hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
+  
+      const fixture = TestBed.createComponent(TypicalItemsGridComponent);
+      const component = fixture.componentInstance;
+      component.wbsTreeActiveNodesDictionary[treeName] = null;
+      fixture.detectChanges();
+  
+      const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
+  
+      expect(result).toEqual({ wbsNodes: [], color: color });
     });
   });
 });

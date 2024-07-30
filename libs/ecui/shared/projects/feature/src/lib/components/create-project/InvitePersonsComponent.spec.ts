@@ -1,11 +1,11 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from "@angular/forms";
 
-import { InvitePersonsLogic } from "./InvitePersonsLogic"
-import { InvitePersonsComponent } from "./InvitePersonsComponent"
-import { setRoles } from "./InvitePersonsLogic.spec"
+import { BsComboBoxComponent, UserAvatarComponent } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
-import { UserAvatarComponent, BsComboBoxComponent } from '@hcworkspace/ecui/ui-common';
+import { InvitePersonsComponent } from "./InvitePersonsComponent";
+import { InvitePersonsLogic } from "./InvitePersonsLogic";
+import { setRoles } from "./InvitePersonsLogic.spec";
 
 describe(InvitePersonsComponent.name, () => {
     let comp: InvitePersonsComponent;
