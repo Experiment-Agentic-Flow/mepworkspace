@@ -52,7 +52,7 @@
         </div>
         <mep-work-breakdown-quantity></mep-work-breakdown-quantity>
 
-        <mep-typical-items></mep-typical-items>
+          <mep-typical-items></mep-typical-items>
       </form>
     </div>
     <dxi-toolbar-item toolbar="bottom" location="after">
@@ -68,11 +68,10 @@
         form="manageTypicalsForm"
         type="submit"
         [disabled]="isDisabledSaveButton"
-        (click)="closePopUp()"
+        (click)="createTypicals()"
       >
         {{ t('typicals.manageTypicals.create') }}
       </button>
     </dxi-toolbar-item>
   </dx-popup>
 </div>
-

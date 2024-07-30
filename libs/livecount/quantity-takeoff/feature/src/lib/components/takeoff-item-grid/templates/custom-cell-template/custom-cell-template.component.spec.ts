@@ -2,12 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomCellTemplateComponent } from './custom-cell-template.component';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Component } from '@angular/core';
+import { DxDataGridModule } from 'devextreme-angular';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
-    <mep-custom-cell-template
-      [extensionMethods]="extensionMethods"
-    ></mep-custom-cell-template>
+    <mep-custom-cell-template [extensionMethods]="extensionMethods"></mep-custom-cell-template>
   </dx-data-grid>`,
 })
 class WrapperComponent {
@@ -22,10 +21,8 @@ describe('CustomCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        CustomCellTemplateComponent,
-        WrapperComponent,
-      ],
+      imports: [DxDataGridModule],
+      declarations: [CustomCellTemplateComponent, WrapperComponent],
     }).compileComponents();
   });
 

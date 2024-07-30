@@ -35,7 +35,7 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.projects).toEqual(jasmine.arrayContaining(projectsResponse));
+      expect(newState.projects).toEqual(expect.arrayContaining(projectsResponse));
       expect(newState.loaded).toEqual(true);
     });
 
@@ -73,7 +73,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: 'project2', id: 'project2' }]));
+      expect(newState.projects).toEqual(expect.arrayContaining([{ name: 'project2', id: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.CreateProjectSuccess);
       expect(newState.selectedProjectId).toEqual('project2');
       expect(newState.selectedProject).toEqual({ name: 'project2', id: 'project2' } as ProjectResponse);
@@ -90,7 +90,7 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.projects).toEqual(
-        jasmine.arrayContaining([
+        expect.arrayContaining([
           { name: 'project1', id: 'project1' },
           { name: 'project2', id: 'project2' },
         ])
@@ -152,7 +152,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.projects).toEqual(jasmine.arrayContaining([{ name: 'project2' }]));
+      expect(newState.projects).toEqual(expect.arrayContaining([{ name: 'project2' }]));
       expect(newState.projectStatus).toEqual(ProjectStatus.EditProjectSuccess);
       expect(newState.selectedProject).toEqual({ name: 'project2' } as ProjectResponse);
     });
@@ -199,7 +199,7 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.projects).toEqual(
-        jasmine.arrayContaining([{ name: 'project-name', id: 'project-id' } as ProjectResponse] as ProjectResponse[])
+        expect.arrayContaining([{ name: 'project-name', id: 'project-id' } as ProjectResponse] as ProjectResponse[])
       );
       expect(newState.projectStatus).toEqual(ProjectStatus.DeleteProjectSuccess);
       expect(newState.selectedProject).toEqual(undefined);
@@ -319,7 +319,7 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       // Assert
-      expect(newState.selectedProjectUsers).toEqual(jasmine.arrayContaining(['asdf']));
+      expect(newState.selectedProjectUsers).toEqual(expect.arrayContaining(['asdf']));
     });
   });
 
@@ -606,7 +606,7 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(initialState, action);
 
-      expect(newState.address).toEqual(jasmine.objectContaining(addressResponse));
+      expect(newState.address).toEqual(expect.objectContaining(addressResponse));
     });
 
     it('should set address to undefined if returned undefined', () => {

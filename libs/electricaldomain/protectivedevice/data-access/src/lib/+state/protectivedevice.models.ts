@@ -95,6 +95,9 @@ export interface DeviceData {
 
   // Specifies whether the device has RCD.
   hasRcd: boolean | null;
+
+  // Specifies whether the device has AFDD.
+  hasAfdd: boolean | null;
 }
 
 // The options based on the filtered devices.
@@ -154,6 +157,9 @@ export interface GetCombinationResponse {
 
   // The RCD data.
   rcd: ProtectiveDevice | null;
+
+  // The AFDD data.
+  afdd: ProtectiveDevice | null;
 }
 
 // Request body that contains the information used for getting the device data.

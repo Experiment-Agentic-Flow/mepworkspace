@@ -15,13 +15,19 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/projects/data-access/src/test.ts",
         "tsConfig": "libs/shared/platform/projects/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/projects/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/platform/projects/data-access/jest.config.ts",
+        "passWithNoTests": true
       },
-      "outputs": ["{workspaceRoot}/testreports/shared-platform-projects-data-access"]
+      "outputs": ["{workspaceRoot}/testreports/shared-platform-projects-data-access"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
     }
   },
   "generators": {

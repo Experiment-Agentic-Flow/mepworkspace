@@ -62,6 +62,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   private deviceUseCase: DeviceUseCase | null;
 
+  isLayoutListMode: boolean = true;
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();

@@ -26,7 +26,7 @@
     "annotateOnDrawingMessage": "You may annotate on the drawing anytime, without needing to set your scale.",
     "customDrawingNotification": "Click to draw a distance on the drawing. Enter the dimension of the known length.",
     "footer": {
-      "unableToRotate": "Unable to rotate drawing because there are annotations, takeoffs or the drawing has been compared against another",
+      "unableToRotate": "Unable to rotate drawing because there are annotations, views, takeoffs or the drawing has been compared against another",
       "rotateLeft": "Rotate Left",
       "rotateRight": "Rotate Right"
     },
@@ -132,7 +132,8 @@
     "drawingStatus": {
       "none": "None",
       "inProgress": "In Progress",
-      "complete": "Complete"
+      "complete": "Complete",
+      "newVersion": "New Version"
     },
     "editDrawingStatusError": "Failed to update the drawing status to ",
     "selectContextMenu": {

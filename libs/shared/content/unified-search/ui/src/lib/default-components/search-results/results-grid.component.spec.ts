@@ -127,7 +127,6 @@ describe('ResultsGridComponent', () => {
       expect(grid.gridOptions.selection.showCheckBoxesMode).toEqual('always');
       expect(grid.gridOptions.selection.selectAllMode).toEqual('page');
     });
-
     describe('Header Filter', () => {
       it('should show header filter if enableColumnFilter is true', () => {
         const fixture = TestBed.createComponent(ResultsGridComponent);
@@ -334,7 +333,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            clearSelection: () => {},
+            clearSelection: () => { },
           },
         },
       } as any;
@@ -352,7 +351,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            selectRows: (keys, preserve) => {},
+            selectRows: (keys, preserve) => { },
           },
         },
       } as any;
@@ -368,7 +367,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            selectRows: (keys, preserve) => {},
+            selectRows: (keys, preserve) => { },
           },
         },
       } as any;
@@ -384,7 +383,7 @@ describe('ResultsGridComponent', () => {
       component.resultsGrid = {
         dxGrid: {
           instance: {
-            clearSelection: () => {},
+            clearSelection: () => { },
           },
         },
       } as any;

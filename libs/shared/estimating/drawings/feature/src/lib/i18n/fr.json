@@ -26,7 +26,7 @@
     "annotateOnDrawingMessage": "Vous pouvez annoter sur le dessin à tout moment, sans avoir besoin de définir l'échelle",
     "customDrawingNotification": "Cliquez pour dessiner sur le dessin. Entrez la dimension de la longueur connue.",
     "footer": {
-      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations, des saisies ou le dessin a été comparé à un autre",
+      "unableToRotate": "Impossible de pivoter le dessin car il y a des annotations, des vues, des saisies ou le dessin a été comparé à un autre",
       "rotateLeft": "Rotation à gauche",
       "rotateRight": "Rotation à droite"
     },
@@ -132,7 +132,8 @@
     "drawingStatus": {
       "none": "Aucun",
       "inProgress": "En cours",
-      "complete": "Terminé"
+      "complete": "Terminé",
+      "newVersion": "Nouvelle version"
     },
     "editDrawingStatusError": "Failed to update the drawing status to ",
     "selectContextMenu": {

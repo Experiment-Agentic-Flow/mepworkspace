@@ -1,25 +1,25 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-import { FormsModule } from '@angular/forms';
-import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
-import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access'
-import { WbsItemsContainerComponent } from './wbs-items-container.component';
-import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
-import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
-import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
-import { of } from 'rxjs';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CostLibraryConfig, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
+import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { WbsComponent } from '../../containers/wbs/wbs.component';
-import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
+import { Store, StoreModule } from '@ngrx/store';
+import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
 import { WbsItemsFacade } from '../../../../../data-access/src/lib/+state/wbs-items.facade';
 import { WorkBreakdownStructuresConfig } from '../../../../../data-access/src/lib/config/work-breakdown-structures.config';
-import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { BsConfirmModalComponent, BsSimpleModalComponent, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { MockComponent } from 'ng-mocks';
+import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
 import { WbsServiceStub } from '../../../../../data-access/src/lib/services/wbs.service.spec';
-import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
+import { WbsComponent } from '../../containers/wbs/wbs.component';
+import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
+import { WbsSettingsLevelComponent } from '../wbs-settings/wbs-settings-level/wbs-settings-level.component';
+import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
+import { WbsItemsContainerComponent } from './wbs-items-container.component';
 
 const config: EstimatesConfig = <any>{ estimateURI: 'https://dev-estimateTest' };
 
