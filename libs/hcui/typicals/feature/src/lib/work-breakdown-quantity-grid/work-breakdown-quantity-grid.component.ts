@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import {
@@ -19,14 +19,14 @@ import { Observable, lastValueFrom, map, of, take } from 'rxjs';
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
   providers: [TypicalWbsGridConfig, WorkBreakdownQuantityGridColumnDefinition],
 })
-export class WorkBreakdownQuantityGridComponent implements OnInit {
+export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
   @Input() selectedCategory: string;
 
   gridOptions: MEPGridOptions;
-  wbsList: any[];
+  tagsList: any[];
 
   constructor(private typicalWbsGridConfig: TypicalWbsGridConfig, public hcuiWbsApi: HcuiWbsApi) {
-    this.wbsList = <any[]>[
+    this.tagsList = <any[]>[
       {
         id: '763d34ca-ef20-42fb-d8ad-aac3d8639cf7',
         name: 'WorkBreakdown 1 on Phase A',
@@ -44,8 +44,11 @@ export class WorkBreakdownQuantityGridComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.getTagsList(this.selectedCategory);
     this.setGridOptions();
+  }
+
+  ngOnChanges(): void {
+      this.getTagsList(this.selectedCategory);
   }
 
   private setGridOptions() {
@@ -53,7 +56,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit {
       this.gridOptions.dataSource = new DataSource({
         store: new ArrayStore({
           key: 'id',
-          data: this.wbsList,
+          data: this.tagsList,
         }),
       });
 
@@ -76,7 +79,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit {
           }));
 
           tags = tags.sort((a, b) => a.name.localeCompare(b.name));
-          this.wbsList = tags;
+          this.tagsList = tags;
           return tags;
         })
       )
