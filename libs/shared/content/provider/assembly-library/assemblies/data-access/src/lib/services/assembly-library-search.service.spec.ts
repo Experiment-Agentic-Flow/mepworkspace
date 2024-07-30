@@ -458,24 +458,32 @@ describe('AssemblyLibrarySearchService', () => {
               sourceId: 'comp1',
               quantity: 1,
               frequency: 1,
+              source: AssemblyItemSourceType.Topaz,
+              calculationBase: CalculationBaseType.Count
             },
             {
               sourceId: 'comp2',
               quantity: 2,
               frequency: 1,
+              source: AssemblyItemSourceType.Topaz,
+              calculationBase: CalculationBaseType.Count
             },
             {
               sourceId: 'comp3',
               quantity: 3,
               frequency: 1,
+              source: AssemblyItemSourceType.Topaz,
+              calculationBase: CalculationBaseType.Count
             },
             {
               sourceId: 'comp4',
               quantity: 4,
               frequency: 1,
+              source: AssemblyItemSourceType.Topaz,
+              calculationBase: CalculationBaseType.Count
             },
           ],
-        } as LengthCountAssemblyDetail)
+        } as any)
       );
       spyOn(subject, 'getAssemblyDetail').and.returnValue(
         of({
@@ -498,6 +506,8 @@ describe('AssemblyLibrarySearchService', () => {
         items: [
           {
             componentId: 'comp1',
+            catalog: 'TopazComponent',
+            measureType: 'Count',
             componentName: 'No Size',
             calculationType: 'Count',
             quantity: 1,
@@ -528,6 +538,8 @@ describe('AssemblyLibrarySearchService', () => {
           {
             componentId: 'comp2',
             componentName: 'No Size',
+            catalog: 'TopazComponent',
+            measureType: 'Length',
             calculationType: 'Count',
             quantity: 2,
             frequency: 1,
@@ -558,6 +570,8 @@ describe('AssemblyLibrarySearchService', () => {
             componentId: 'comp3',
             componentName: '3/8-16 x 2-1/4"',
             calculationType: 'Count',
+            catalog: 'TopazComponent',
+            measureType: 'Count',
             quantity: 3,
             frequency: 1,
             catalogNumber: '7410SD1',
@@ -587,6 +601,8 @@ describe('AssemblyLibrarySearchService', () => {
             componentId: 'comp4',
             componentName: 'No Size',
             calculationType: 'Count',
+            catalog: 'TopazComponent',
+            measureType: 'Count',
             quantity: 4,
             frequency: 1,
             catalogNumber: '7410SD1',
