@@ -16,11 +16,13 @@ export class TrimbleContentExplorerEffects {
   ) {}
 
   getExtendedData$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TrimbleContentExplorerActions.getExtendedData),
-      switchMap((action) => {
-        return this.trimbleContentExplorerService.getExtendedData(action.topazIds).pipe(
-          map((extendedData: any[]) => {
+    combineLatest([
+      this.actions$.pipe(ofType(TrimbleContentExplorerActions.getExtendedData)),
+      this.store.select(getListId).pipe(filter((listId) => !!listId)),
+    ]).pipe(
+      switchMap(([action, listId]) => {
+        return this.trimbleContentExplorerService.getExtendedData(listId, action.topazIds).pipe(
+          map((extendedData: any) => {
             return TrimbleContentExplorerActions.getExtendedDataSuccess({ extendedData });
           }),
           catchError((error) => {
