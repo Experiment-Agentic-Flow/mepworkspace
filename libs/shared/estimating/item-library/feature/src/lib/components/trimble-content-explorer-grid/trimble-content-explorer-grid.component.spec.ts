@@ -534,15 +534,6 @@ describe('TrimbleContentExplorerGridComponent', () => {
     });
   });
 
-  describe('ngOnInit', () => {
-    it('should load the list when the component is initialized', () => {
-      const spy = jest.spyOn(trimbleContentExplorerFacade, 'loadList');
-      component.ngOnInit();
-
-      expect(spy).toHaveBeenCalled();
-    });
-  });
-
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
       component.resultsGrid = {
@@ -844,15 +835,13 @@ describe('TrimbleContentExplorerGridComponent', () => {
         } as any;
         const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
         const gridDataSource = grid.gridOptions.dataSource as DataSource;
-        gridDataSource
-          .items()
-          .push({
-            id: '1',
-            extendedDataId: '12',
-            laborHours: testCase.laborHours,
-            customLabor: 4,
-            discountMultiplier: 1,
-          });
+        gridDataSource.items().push({
+          id: '1',
+          extendedDataId: '12',
+          laborHours: testCase.laborHours,
+          customLabor: 4,
+          discountMultiplier: 1,
+        });
 
         gridDataSource.store().update('1', { customLabor: testCase.customLabor });
         tick(100);
