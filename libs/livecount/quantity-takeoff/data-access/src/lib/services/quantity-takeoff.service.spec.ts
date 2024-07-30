@@ -233,7 +233,7 @@ describe('QuantityTakeoffService', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
   
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.deleteTakeoffItems(takeoffItem).subscribe();
+    service.deleteTakeoffItem(takeoffItem).subscribe();
   
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem`);
     expect(request.request.method).toEqual('DELETE');
