@@ -7,6 +7,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Pages;
 using System.Threading;
+using Xunit;
 
 namespace liveCount_e2e.Helper
 {
@@ -103,6 +104,7 @@ namespace liveCount_e2e.Helper
       _assertHelper.FillOutlineAssertHelper(expectedStyleData);
       _assertHelper.PointPropertiesAssertHelper(expectedStyleData);
       _assertHelper.PointTextAssertHelper(expectedPointTextData);
+      Assert.Equal("50%", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _assertHelper.AnnotationDescriptionAssertHelper(expectedAnnotationDescription);
     }
