@@ -22,9 +22,9 @@ describe('TypicalsService', () => {
     const subject: TypicalsService = TestBed.inject(TypicalsService);
 
     let response = [];
-    subject.createTypical().subscribe(r => response.push(r));
+    subject.createTypical({ estimateId: '10', name: 'name' }).subscribe((r) => response.push(r));
 
-    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals/createTypical`);
+    const req = httpTestingController.expectOne(`${estimateLineItemURI}/typicals`);
     req.flush(true);
 
     expect(response[0]).toBeDefined();
