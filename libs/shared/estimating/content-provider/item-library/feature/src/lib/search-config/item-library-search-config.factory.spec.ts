@@ -12,10 +12,24 @@ import {
   ListManagementSearchAdapterFactory,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('ItemLibrarySearchConfigFactory', () => {
   const expectedAdapter = new ListManagementSearchAdapter(undefined, undefined, undefined, undefined);
   const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+  let licenseApi: LicenseApi;
+  let estimatesApi: EstimatesApi;
+  estimatesApi = MockService(EstimatesApi);
+  estimatesApi.selectedEstimate$ = of({
+    id: '1111',
+    laborUnits: LaborUnits.TrimbleLabor
+  } as Estimate);
+
+  licenseApi = MockService(LicenseApi);
+  licenseApi.getFeatureFlagStatus = () => of(false);
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -29,6 +43,8 @@ describe('ItemLibrarySearchConfigFactory', () => {
       ],
       providers: [
         ItemLibrarySearchConfigFactory,
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: LicenseApi, useValue: licenseApi },
         {
           provide: ListManagementSearchAdapterFactory,
           useFactory: () =>
@@ -62,6 +78,7 @@ describe('ItemLibrarySearchConfigFactory', () => {
     it(`should return configuration that includes a translated name for the provider`, () => {
       const expectedProviderName = 'itemLibrary';
       const transloco = TestBed.inject(TranslocoService);
+      licenseApi.getFeatureFlagStatus = () => of(false);
       jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('')).mockReturnValue(of(expectedProviderName));
 
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
@@ -111,12 +128,33 @@ describe('ItemLibrarySearchConfigFactory', () => {
   });
 
   describe('Column Configuration', () => {
-    it('should return configuration with the supported columns', () => {
+    it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is false', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
+        of([{ dataField: 'column-a', caption: '' }])
+      );
+
       subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+      expect(columnFactory.getColumns).toHaveBeenCalledWith(LaborUnits.TrimbleLabor);
+    });
+
+    it('should return configuration with the supported columns - featureFlagMultipleLaborColumns is true', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      licenseApi.getFeatureFlagStatus = () => of(true);
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(
+        of([{ dataField: 'column-a', caption: '' }])
+      );
+
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));    
+
+     expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+     expect(columnFactory.getColumns).toHaveBeenCalled();
     });
 
     [
@@ -127,6 +165,28 @@ describe('ItemLibrarySearchConfigFactory', () => {
       it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
         const regionService = TestBed.inject(RegionService);
         let searchConfig: ContentSearchProviderConfig;
+        licenseApi.getFeatureFlagStatus = () => of(false);
+        const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+        
+        jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
+        subject.getSearchConfig(testCase.region).subscribe((result) => (searchConfig = result));
+
+        expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.currencySymbol).toEqual(
+          testCase.expected
+        );
+      });
+    });
+
+    [
+      { region: 'UK', expected: '£' },
+      { region: 'US', expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const regionService = TestBed.inject(RegionService);
+        let searchConfig: ContentSearchProviderConfig;
+        licenseApi.getFeatureFlagStatus = () => of(false);
         const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
         
         jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
