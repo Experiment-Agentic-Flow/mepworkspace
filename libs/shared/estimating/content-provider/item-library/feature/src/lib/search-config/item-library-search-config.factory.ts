@@ -34,6 +34,8 @@ export class ItemLibrarySearchConfigFactory {
     this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed(), switchMap((featureMultiLaborColumns: boolean) => {
       // set the multiple labor columns feature flag
       this.featureMultipleLaborColumns = featureMultiLaborColumns
+
+      //TODO HON-27772 - After the FF is removed move this method will be called and renamed  
       if (featureMultiLaborColumns) {
         return this.estimateApi.selectedEstimate$.pipe(takeUntilDestroyed());
       }
@@ -48,6 +50,7 @@ export class ItemLibrarySearchConfigFactory {
   getSearchConfig(region: string = '', sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
+      //TODO HON-27772 - After the FF is removed move this method will be called with selectedEstimate.laborUnits
       this.columnFactory.getColumns(this.featureMultipleLaborColumns && this.selectedEstimate ? this.selectedEstimate.laborUnits : LaborUnits.TrimbleLabor)
     ]).pipe(
       map(([providerName, columns]) => {
