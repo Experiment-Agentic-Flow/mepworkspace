@@ -12,7 +12,12 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods, createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  createExtensionMethods,
+  createSelectionOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -38,6 +43,7 @@ import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -83,7 +89,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() showTypicals = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
@@ -587,9 +592,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   openTypicalsMenu() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-    this.showTypicals.emit(selectedRowsData);
 
-    // Navigating to the named outlet
+    const selectedItems = cloneDeep(selectedRowsData);
+    this.estimateTakeoffFacade.setSelectedItems(selectedItems);
+
+     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 

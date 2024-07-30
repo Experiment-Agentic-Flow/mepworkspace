@@ -17,6 +17,7 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
+import * as statusActions from './hangers-status.actions';
 import { IssueTypes } from '../models/issue-types.model';
 import { of } from 'rxjs';
 
@@ -38,9 +39,9 @@ export class HangersPrepareEffects {
       concatMap(([_, storeState]) => {
         return this.propertiesClient.getProperties(storeState.sessionId).pipe(
           map((properties) => {
-            return prepareActions.LoadUserPreferencesSuccess({
+            return this.store$.dispatch(prepareActions.LoadUserPreferencesSuccess({
               distributionProperties: properties,
-            });
+            }));
           }),
           catchError(() => of(prepareActions.LoadUserPreferencesFailure()))
         );
@@ -54,68 +55,75 @@ export class HangersPrepareEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         console.error('Loading property model failed!');
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );
 
   pollUploadModelStatus = createEffect(() =>
     this.action$.pipe(
-      // TODO Uncomment after fixing failling tests
-    //   ofType(prepareActions.PollUploadModelStatus),
-    //   map(async () => {
-    //     if (!this.controller.isAvailable()) {
-    //       return prepareActions.PollUploadModelStatusSuccess();
-    //     }
-    //     const transferStatus = await this.controller.getTransferStatus();
-    //     if (transferStatus.returnCode === ReturnCodes.Failed) {
-    //       const issues: Issue[] = [
-    //         {
-    //           id: 'Error! Model uploading failed!',
-    //           issueType: 'Error',
-    //           affectedEntities: [],
-    //         },
-    //       ];
+      ofType(prepareActions.PollUploadModelStatus),
+      map(() => {
+        if (!this.controller.isAvailable()) {
+          return this.store$.dispatch(prepareActions.PollUploadModelStatusSuccess());
+        }
 
-    //       const issueDefinitions: IssueDefinition[] = [
-    //         {
-    //           definitions: [],
-    //           id: 'Error! Model uploading failed!',
-    //           name: '',
-    //           longName: '',
-    //           description: 'Model uploading failed!',
-    //           tags: [],
-    //         },
-    //       ];
-
-    //       return prepareActions.PrepareDistributionFailure({ issues, issueDefinitions });
-    //     }
-
-    //     if (transferStatus.returnCode === ReturnCodes.Canceled) {
-    //       return prepareActions.PrepareDistributionIgnore();
-    //     }
-
-    //     if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-    //       return prepareActions.PollUploadModelStatusSuccess();
-    //     }
-
-    //     setTimeout(() => {
-    //       this.store$.dispatch(prepareActions.PollUploadModelStatus());
-    //     }, 500);
-
-    //     return prepareActions.PollUploadModelStatusProgress({
-    //       status: transferStatus.status,
-    //     });
-    //   })
+        this.controller.getTransferStatus().subscribe((transferStatus) =>
+        {
+          if (transferStatus.returnCode === ReturnCodes.Failed) {
+            const issues: Issue[] = [
+              {
+                id: 'Error! Model uploading failed!',
+                issueType: 'Error',
+                affectedEntities: [],
+              },
+            ];
+  
+            const issueDefinitions: IssueDefinition[] = [
+              {
+                definitions: [],
+                id: 'Error! Model uploading failed!',
+                name: '',
+                longName: '',
+                description: 'Model uploading failed!',
+                tags: [],
+              },
+            ];
+  
+            return this.store$.dispatch(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
+          }
+  
+          if (transferStatus.returnCode === ReturnCodes.Canceled) {
+            return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
+          }
+  
+          if (transferStatus.returnCode === ReturnCodes.Succeeded) {
+            return this.store$.dispatch(prepareActions.PollUploadModelStatusSuccess());
+          }
+  
+          setTimeout(() => {
+            this.store$.dispatch(prepareActions.PollUploadModelStatus());
+          }, 500);
+  
+          return this.store$.dispatch(prepareActions.PollUploadModelStatusProgress({
+            status: transferStatus.status,
+          }));
+        });
+      
+        return statusActions.NoAction();
+      })
     )
   );
 
   pollUploadModelStatusSuccess = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatusSuccess),
-      map(async () => {
-        const sessionId = await this.controller.getSessionId();
-        return startActions.StartDistribution({ sessionId });
+      map(() => {
+        this.controller.getSessionId().subscribe((sessionId) => {
+          return this.store$.dispatch(startActions.StartDistribution({ sessionId }));
+        });
+
+        return statusActions.NoAction();
       })
     )
   );
@@ -124,7 +132,7 @@ export class HangersPrepareEffects {
     this.action$.pipe(
       ofType(prepareActions.PrepareDistributionFailure),
       map(() => {
-        return prepareActions.PrepareDistributionIgnore(); //todo - navigate errors?
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore()); //todo - navigate errors?
       })
     )
   );
@@ -144,7 +152,7 @@ export class HangersPrepareEffects {
           }
         );
 
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );
@@ -185,10 +193,10 @@ export class HangersPrepareEffects {
             this.store$.dispatch(prepareActions.PollCheckStatus());
           }, 500);
 
-          prepareActions.PollUploadModelStatusProgress({ status });
+          this.store$.dispatch(prepareActions.PollUploadModelStatusProgress({ status }));
         });
 
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );
@@ -220,7 +228,7 @@ export class HangersPrepareEffects {
           });
         });
 
-        return prepareActions.PrepareDistributionIgnore();
+        return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
       })
     )
   );

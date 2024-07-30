@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { DrawingsService } from '../services/drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsFacade } from '../+state/drawings.facade';
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
 
 describe('DrawingsApiService', () => {
@@ -283,6 +283,17 @@ describe('DrawingsApiService', () => {
       expect(drawingsFacade.updateDrawingOverlay).toHaveBeenCalledWith(drawingOverlay);
     });
   });
+
+  describe('editDrawingStatus', () => {
+    it('should call the drawingsFacade with editDrawingStatus', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.editDrawingStatus('drawing-id', StatusType.Complete, 1);
+
+      expect(drawingsFacade.editDrawingStatus).toHaveBeenCalledWith('drawing-id', StatusType.Complete, 1);
+    });
+  });
+
 
   describe('updateDrawingMatrix', () => {
     it('should call drawingsFacade editDrawingMatrix with drawing id and transformMatrix', () => {

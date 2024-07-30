@@ -17,9 +17,67 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area"
     },
+    "grid": {
+      "name": "Name",
+      "quantity": "Quantity"
+    },
     "createTypicalSucces": "Typical successfully saved"
   },
   "typicalItems": {
-    "items": "Items"
+    "items": "Items",
+    "grid": {
+      "source": "Source",
+      "catalogueNumber": "Catalogue Number",
+      "itemDescription": "Item Description",
+      "material": "Material",
+      "itemIs": "Item Is",
+      "itemType": "Item Type",
+      "installationType": "Installation Type",
+      "color": "Colour",
+      "finish": "Finish",
+      "manufacturer": "Manufacturer",
+      "quantityIs": "Quantity Is",
+      "size": "Size",
+      "quantity": "Quantity",
+      "price": "Price",
+      "discountMultiplier": "Discount Multiplier",
+      "labor": "Labour",
+      "hrs": "Hrs",
+      "priceLaborUnit": "Price / Labour Unit",
+      "priceUnit": "Price Unit",
+      "laborUnit": "Labour Unit",
+      "netPrice": "Net Price",
+      "pricePer": "Price per",
+      "totalPrice": "Total Price",
+      "totalLabor": "Total Labour",
+      "priceQuantity": "Price Unit",
+      "laborQuantity": "Labour Unit",
+      "noData": "No data",
+      "noDataText": "There are no items to display.",
+      "auditTrailEmpty": "Your Audit Trail is Currently Empty",
+      "noItemsDescription": "Go to <b>Favourites</b>, <b>Library</b>, <b>Assemblies</b> or <b>Estimate Items</b> tab to add items.",
+      "count": "Count",
+      "length": "Length",
+      "workBreakdown": "Work Breakdown",
+      "drawing": "Drawing",
+      "noDrawing": "No drawing",
+      "origin": "Origin"
+    },
+    "source": {
+      "ItemLibrary": "Item Library",
+      "Assemblies": "Trimble Assemblies",
+      "BuildingData": "Trade Service",
+      "Custom": "Custom",
+      "EstimateItems": "Estimate Items",
+      "Luckins": "Luckins",
+      "LuckinsIGH": "IGH",
+      "TopazNaElectrical": "Trade Service",
+      "TopazComponent": "Trade Service",
+      "CustomAssembly": "Custom Assembly",
+      "AssemblyLibrary": "Assembly Library",
+      "UPCCODE": "Supplier Priced",
+      "EstimateAssembly": "Estimate Assemblies",
+      "CustomLibrary": "Custom Library"
+    }
   }
 }

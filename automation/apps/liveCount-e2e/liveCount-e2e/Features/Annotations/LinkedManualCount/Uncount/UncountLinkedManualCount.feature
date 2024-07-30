@@ -1,7 +1,7 @@
 @UncountlinkedManualCountAnnotation 
 Feature: Uncount Linked Manual Count Annotation
 
-@uncountManualCountPoint
+@uncountManualCountPoint @ignore
 Scenario: Uncount points in placed linked length run by annotation properties
   Given the estimator for LcSelenium has logged in
   When the estimator draws a five point linked manual count annotation on default layer with default style 

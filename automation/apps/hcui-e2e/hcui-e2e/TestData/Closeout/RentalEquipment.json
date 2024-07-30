@@ -6,8 +6,8 @@
     "RentalLength": "10",
     "RateType": "Days",
     "RentalRate": "12.50",
-    "Tax": "3",
-    "Overhead": "5",
+    "Tax": "3.00",
+    "Overhead": "5.00",
     "Markup": "7.50",
     "EquipCostInFooter": "$250.00",
     "TotalCostInFooter": "$290.65"
