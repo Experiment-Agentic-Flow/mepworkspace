@@ -4,8 +4,8 @@ import { StoreModule } from '@ngrx/store';
 import * as fromWbs from './+state/wbs.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { NgModule } from '@angular/core';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { HcuiWbsApiService } from './api-services/hcui-wbs-api';
+import { HcuiWbsApi } from '../../../api/src';
+import { HcuiWbsApiService } from './api-services/hcui-wbs-api.service';
 
 @NgModule({
   imports: [
