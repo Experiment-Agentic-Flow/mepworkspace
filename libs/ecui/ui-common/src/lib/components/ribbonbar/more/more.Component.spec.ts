@@ -1,10 +1,10 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { MoreComponent } from './more.Component';
 import { UiCommonModule } from '../../../ui-common.module';
 import { MenuGroup, RibbonDropDownCommand } from '../ribbon-commands';
 import { RibbonDropDownComponent } from '../ribbon-dropdown/ribbon-dropdown.component';
+import { MoreComponent } from './more.Component';
 
 describe(MoreComponent.name, () => {
   let component: MoreComponent;
@@ -110,4 +110,3 @@ describe(MoreComponent.name, () => {
     TestBed.resetTestingModule();
   });
 });
-

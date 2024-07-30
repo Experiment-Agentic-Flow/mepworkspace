@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnInit } from '@angular/core';
 import { Observable, Subject, combineLatest, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -13,7 +13,7 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
 })
-export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
+export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;
   private isOnManageEstimate = false;
   private isSelectedEstimateProjectDeleted = false;
@@ -21,8 +21,6 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   private projectUnavailableDialog: {
     afterClosed$: Observable<boolean>;
   };
-
-  private userId: string;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -38,11 +36,6 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();
     this.projectsApi.resetSelectedProject();
-    this.estimateStateService.userId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((userId) => {
-      this.userId = userId;
-
-      this.estimatesFacade.createEstimateHubConnection(userId);
-    });
 
     this.estimatesFacade.isOnManageEstimate$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -94,9 +87,5 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
       this.navigateAway$.complete();
     });
     return this.navigateAway$.asObservable();
-  }
-
-  ngOnDestroy() {
-    this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
   }
 }

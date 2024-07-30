@@ -1,36 +1,35 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
 
-import { SystemwbsesEffects } from './systemwbses.effects';
-import {
-  LoadSystemwbses,
-  SystemwbsesLoaded,
-  SystemwbsesLoadError,
-  CreateWbsType,
-  WbsTypesSelected,
-  WbsTypeCreateError,
-  DeleteWbsType,
-  WbsTypeDeleteError,
-  UpdateWbsType,
-  WbsTypeUpdateError,
-  SelectWbsTypes,
-  WbsTypeUpdated,
-  ImportItems,
-  ItemsImported,
-  ItemsImportError,
-} from './systemwbses.actions';
 import { HttpClientModule } from '@angular/common/http';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { WbsTypeService, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeDto, WbsTypeService, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { WbsTypeServiceStub } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
 import { cold, hot } from 'jasmine-marbles';
+import { WbsTypeServiceStub } from "libs/ecui/shared/work-breakdown-structures/data-access/src/lib/services/wbstype.service.spec";
+import {
+  CreateWbsType,
+  DeleteWbsType,
+  ImportItems,
+  ItemsImportError,
+  ItemsImported,
+  LoadSystemwbses,
+  SelectWbsTypes,
+  SystemwbsesLoadError,
+  SystemwbsesLoaded,
+  UpdateWbsType,
+  WbsTypeCreateError,
+  WbsTypeDeleteError,
+  WbsTypeUpdateError,
+  WbsTypeUpdated,
+  WbsTypesSelected,
+} from './systemwbses.actions';
+import { SystemwbsesEffects } from './systemwbses.effects';
 
 describe('systemWbses.effects', () => {
   let actions: Observable<any>;

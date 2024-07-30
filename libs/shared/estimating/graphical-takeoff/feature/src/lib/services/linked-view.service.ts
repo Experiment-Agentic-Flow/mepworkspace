@@ -3,6 +3,7 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
+  LinkedViewAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -15,13 +16,17 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 })
 export class LinkedViewService implements OnDestroy {
   readonly unsubscribe = new Subject<void>();
-  temporaryLinks: { linkedViewAnnotationGroup: AnnotationGroup; viewport: TransformMatrix }[] = [];
+  temporaryLinks: { linkedViewAnnotationGroup: AnnotationGroup<LinkedViewAnnotation>; viewport: TransformMatrix }[] =
+    [];
   currentStep: LinkedViewStep = LinkedViewStep.notStarted;
 
   private onLinkingProgressChanged: BehaviorSubject<LinkedViewStep> = new BehaviorSubject(LinkedViewStep.notStarted);
   linkingProgress$ = this.onLinkingProgressChanged.asObservable();
 
-  constructor(private canvasManager: CanvasManager, private annotationsFacade: AnnotationsFacade) {}
+  constructor(
+    private annotationsFacade: AnnotationsFacade,
+    private canvasManager: CanvasManager
+  ) {}
 
   setCurrentStep() {
     if (!this.currentStep || this.currentStep === LinkedViewStep.notStarted) {
@@ -37,7 +42,7 @@ export class LinkedViewService implements OnDestroy {
     this.onLinkingProgressChanged.next(this.currentStep);
   }
 
-  linkAdded(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix) {
+  linkAdded(linkedViewAnnotationGroup: AnnotationGroup<LinkedViewAnnotation>, viewport: TransformMatrix) {
     this.temporaryLinks.push({ linkedViewAnnotationGroup, viewport });
     this.setCurrentStep();
 
@@ -76,22 +81,24 @@ export class LinkedViewService implements OnDestroy {
   }
 
   saveLinkedView() {
+    const openingGroup = this.temporaryLinks[0].linkedViewAnnotationGroup;
     const openingLinkAnnotationSaveObject = <AnnotationGroupSaveObject>{
-      annotationGroup: this.temporaryLinks[0].linkedViewAnnotationGroup,
-      crudOperation: CrudOperation.save,
-    };
-    const closingLinkAnnotationSaveObject = <AnnotationGroupSaveObject>{
-      annotationGroup: this.temporaryLinks[1].linkedViewAnnotationGroup,
+      annotationGroup: openingGroup,
       crudOperation: CrudOperation.save,
     };
 
-    openingLinkAnnotationSaveObject.annotationGroup.annotations[0].linkedView = {
+    const closingGroup = this.temporaryLinks[1].linkedViewAnnotationGroup;
+    const closingLinkAnnotationSaveObject = <AnnotationGroupSaveObject>{
+      annotationGroup: closingGroup,
+      crudOperation: CrudOperation.save,
+    };
+
+    openingGroup.annotations[0].linkedView = {
       linkedViewPartnerGroupId: closingLinkAnnotationSaveObject.annotationGroup.id,
       viewport: this.temporaryLinks[1].viewport,
       linkedViewPartnerDrawingId: closingLinkAnnotationSaveObject.annotationGroup.drawingId,
     };
-
-    closingLinkAnnotationSaveObject.annotationGroup.annotations[0].linkedView = {
+    closingGroup.annotations[0].linkedView = {
       linkedViewPartnerGroupId: openingLinkAnnotationSaveObject.annotationGroup.id,
       viewport: this.temporaryLinks[0].viewport,
       linkedViewPartnerDrawingId: openingLinkAnnotationSaveObject.annotationGroup.drawingId,
