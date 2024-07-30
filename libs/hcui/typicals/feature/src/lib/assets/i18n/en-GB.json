@@ -62,6 +62,22 @@
       "drawing": "Drawing",
       "noDrawing": "No drawing",
       "origin": "Origin"
+    },
+    "source": {
+      "ItemLibrary": "Item Library",
+      "Assemblies": "Trimble Assemblies",
+      "BuildingData": "Trade Service",
+      "Custom": "Custom",
+      "EstimateItems": "Estimate Items",
+      "Luckins": "Luckins",
+      "LuckinsIGH": "IGH",
+      "TopazNaElectrical": "Trade Service",
+      "TopazComponent": "Trade Service",
+      "CustomAssembly": "Custom Assembly",
+      "AssemblyLibrary": "Assembly Library",
+      "UPCCODE": "Supplier Priced",
+      "EstimateAssembly": "Estimate Assemblies",
+      "CustomLibrary": "Custom Library"
     }
   }
 }

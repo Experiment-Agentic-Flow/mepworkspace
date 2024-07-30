@@ -1,24 +1,25 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import {
-  createColumnOptions,
-  MEPColumnOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { filter, Subject, takeUntil, takeWhile } from 'rxjs';
-import { CountLengthCellTemplateComponent } from '../templates/count-length-cell-template/count-length-cell-template.component';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { WbsAuditTrailExtendedCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
+import { SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { CountLengthCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
+
 
 @Injectable()
-export class TypicalItemsGridColumnDefinition implements OnDestroy{
+export class TypicalItemsGridColumnDefinition implements OnDestroy {
   isAlive = true;
-  workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+  wbsColumns: MEPColumnOptions[] = [];
 
   drawings: Drawing[];
-  selectedEstimatePhysicalDrawings: PhysicalDrawing[];
+  physicalDrawings: PhysicalDrawing[];
   private readonly unsubscribe$ = new Subject<void>();
   constructor(
     private translocoService: TranslocoService,
@@ -31,30 +32,27 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy{
         takeWhile(() => this.isAlive)
       )
       .subscribe((wbsTrees) => {
-        this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
+        this.wbsColumns = wbsTrees.map((tree) => {
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
-            // customCellTemplate: {
-            //   templateName: 'wbsAuditTrailExtendedCellTemplate',
-            //   component: WbsAuditTrailExtendedCellTemplateComponent,
-            // },
+            customCellTemplate: {
+              templateName: 'wbsAuditTrailExtendedCellTemplate',
+              component: WbsAuditTrailExtendedCellTemplateComponent,
+            },
             allowEditing: false,
             minWidth: 100,
           });
         });
       });
 
-      this.drawingsApi.allActiveDrawings$
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
+    this.drawingsApi.allActiveDrawings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
 
-      this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings$
-        .pipe(takeUntil(this.unsubscribe$))
-        .subscribe(
-          (selectedEstimatePhysicalDrawings) =>
-            (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
-        );
+    this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((physicalDrawings) => (this.physicalDrawings = physicalDrawings));
   }
 
   catalogNumber = createColumnOptions({
@@ -118,7 +116,7 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy{
     },
     allowEditing: false,
     allowSorting: false,
-    showInColumnChooser: false
+    showInColumnChooser: false,
   });
 
   count = createColumnOptions({
@@ -133,7 +131,7 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy{
     },
     allowEditing: false,
     allowSorting: false,
-    showInColumnChooser: false
+    showInColumnChooser: false,
   });
 
   quantityCountLength = createColumnOptions({
@@ -160,10 +158,10 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy{
     alignment: 'right',
     dataField: 'discountMultiplier',
     caption: this.translocoService.translate('typicals.typicalItems.grid.discountMultiplier'),
-    // customCellTemplate: {
-    //   templateName: 'discountMultiplierTemplate',
-    //   component: DiscountMultiplierCellTemplateComponent,
-    // },
+    customCellTemplate: {
+      templateName: 'discountMultiplierTemplate',
+      component: DiscountMultiplierCellTemplateComponent,
+    },
     allowSorting: false,
   });
 
@@ -235,10 +233,10 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy{
   source = createColumnOptions({
     dataField: 'catalog',
     caption: this.translocoService.translate('typicals.typicalItems.grid.source'),
-    //     customCellTemplate: {
-    //       templateName: 'sourceTemplate',
-    // //      component: SourceCellTemplateComponent,
-    //     },
+    customCellTemplate: {
+      templateName: 'sourceTemplate',
+      component: SourceCellTemplateComponent,
+    },
     allowSorting: false,
   });
 
@@ -252,10 +250,10 @@ export class TypicalItemsGridColumnDefinition implements OnDestroy{
   drawingCalculateDisplayValue(lineItem) {
     const drawing: Drawing = this.drawings.find((drawing) => drawing.id === lineItem.drawingId);
     return lineItem.origin === Origin.Model3D
-      ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
+      ? this.physicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
-      ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
-      : drawing.name;
+        ? this.translocoService.translate('typicals.typicalItems.grid.noDrawing')
+        : drawing.name;
   }
 
   ngOnDestroy(): void {
