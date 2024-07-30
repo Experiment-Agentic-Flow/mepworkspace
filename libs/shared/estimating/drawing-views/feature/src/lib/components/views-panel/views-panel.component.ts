@@ -3,9 +3,12 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from '@angular/forms';
-import { Observable, of, Subject } from 'rxjs';
+import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { ViewsService } from '@hcworkspace/shared/estimating/drawing-views/data-access';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { ExtendedView } from '../../models/extended-view';
 
 @Component({
   selector: 'mep-views-panel',
@@ -26,16 +29,30 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
   viewsCountCheck: number;
   selectedPinnedView: View;
   formSubmitted$ = new Subject<boolean>();
+  extendedViews$: Observable<ExtendedView[]>;
 
   constructor(
     private viewsFacade: ViewsFacade,
     private canvasManager: CanvasManager,
-    private viewsService: ViewsService
+    private viewsService: ViewsService,
+    private drawingsApi: DrawingsApi
   ) {}
 
   ngOnInit(): void {
     this.initForm();
-    this.viewsFacade.allViews$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => {
+    
+    this.extendedViews$ = combineLatest([this.viewsFacade.allViews$, this.drawingsApi.allActiveDrawings$]).pipe(
+      map(([views, drawings]) => {
+        return views.map((view) => {
+          return {
+            ...view,
+            drawingName: drawings.find((drawing) => drawing.id === view.drawingId).name,
+          };
+        });
+      })
+    );
+
+    this.extendedViews$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => {
       if (x.length > this.allViews.length) {
         this.resetForm();
       }
@@ -45,8 +62,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
       }
       this.filterViews(this.filterValue);
     });
+    
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
     this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => (this.viewsLoaded = x));
+   
   }
 
   ngAfterViewChecked() {
@@ -119,17 +138,13 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
     this.viewsFacade.createPinnedView(viewToAdd);
   }
-
-  assignCopy() {
-    this.filteredViews = Object.assign([], this.allViews);
-  }
-
+ 
   filterViews(value) {
     this.filterValue = value;
     if (!value) {
-      this.assignCopy();
+      this.filteredViews = [...this.allViews];
     } else {
-      this.filteredViews = Object.assign([], this.allViews).filter((view) => view.name.indexOf(value) !== -1);
+      this.filteredViews = [...this.allViews.filter((view) => view.name.indexOf(value) !== -1)];
     }
     //sort alphabetically: symbols > numbers > letters(not case sensitive)
     this.filteredViews.sort((a, b)=> a.name.localeCompare(b.name, undefined, {sensitivity: 'base'}));

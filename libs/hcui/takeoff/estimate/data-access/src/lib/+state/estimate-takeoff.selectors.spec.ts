@@ -85,4 +85,16 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toBe(true);
   });
+
+  it("getSelectedItems() should return the value of 'selectedItems'", () => {
+    const estimateItems: EstimateLineItem[] = <any>[{
+      id: '123456',
+      name: 'test',
+    }];
+
+    const storeState = { estimateTakeoff: { selectedItems: estimateItems } };
+    const result = estimateTakeoffQuery.getSelectedItems(storeState);
+
+    expect(result).toBe(estimateItems);
+  });
 });

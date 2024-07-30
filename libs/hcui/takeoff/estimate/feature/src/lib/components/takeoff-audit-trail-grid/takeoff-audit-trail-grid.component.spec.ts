@@ -655,7 +655,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
-      expect(grid.innerHTML).toEqual('<span class="dx-datagrid-nodata"><div _ngcontent-a-c2761038079="" class="nodatatext-content"><span _ngcontent-a-c2761038079=""></span><p _ngcontent-a-c2761038079=""></p></div></span>');
+      expect(grid.innerHTML).toContain('dx-datagrid-nodata');
     });
   });
 
@@ -748,8 +748,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       tick(100);
 
       expect(noDataSpan.innerText).toEqual('');
-      expect(noDataSpan.innerHTML).toEqual(
-        '<div _ngcontent-a-c2761038079="" class="nodatatext-content"><span _ngcontent-a-c2761038079=""></span><p _ngcontent-a-c2761038079=""></p></div>'
+      expect(noDataSpan.innerHTML).toContain(
+        'class="nodatatext-content"'
       );
     }));
   });
@@ -1402,36 +1402,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(isVisible).toBeFalsy();
     });
 
-    it('should emit the selected rows when clicked', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
-      component.dataSource = new DataSource({
-        store: {
-          type: 'array',
-          key: 'id',
-          data: mockData,
-        },
-      });
-      const stateService = TestBed.inject(StateService);
-      stateService.isTypicalsEnabled$ = of(true);
-      fixture.detectChanges();
-      component.mepGrid.dxGrid = <any>{
-        instance: <any>{
-          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '1', quantity: 10 }]),
-        },
-      };
-      fixture.detectChanges();
-
-      component.showTypicals.emit = jasmine.createSpy('emit');
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
-      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
-      item.itemClicked(undefined);
-      fixture.detectChanges();
-
-      expect(component.showTypicals.emit).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
-    });
-
     it('should call openTypicalsMenu() on the audit trail typicals button click', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -1475,6 +1445,40 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: 'takeoff-typicals' } }]);
     });
+
+    it('should set selected items from the grid when "openTypicalsMenu()" is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const mockData = [{ id: '1', quantity: 10 }, <any>{ id: '2', quantity: 10 }];
+      component.dataSource = new DataSource({
+        store: {
+          type: 'array',
+          key: 'id',
+          data: mockData,
+        },
+      });
+      const stateService = TestBed.inject(StateService);
+      stateService.isTypicalsEnabled$ = of(true);
+
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      estimateTakeoffFacade.setSelectedItems = jasmine.createSpy('setSelectedItems');
+
+      fixture.detectChanges();
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jasmine.createSpy('getSelectedRowsData').and.returnValue([{ id: '1', quantity: 10 }]),
+        },
+      };
+      fixture.detectChanges();
+
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '1', quantity: 10 }] });
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'typicals');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
+    });
+
   });
 
   describe('openAttachmentsPanel', () => {

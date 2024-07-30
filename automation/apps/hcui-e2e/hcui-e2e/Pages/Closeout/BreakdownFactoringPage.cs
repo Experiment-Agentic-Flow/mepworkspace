@@ -61,6 +61,7 @@ namespace hcui_e2e.Pages.Closeout
     }
     public void ClickBackToLaborLink() => ActionsHelper.Click(_byBackToLaborLink);
     public void ClickAddaBreakdownButton() => ActionsHelper.Click(_byAddaBreakdownButton);
+    public string ReturnGlobalFactor() => ActionsHelper.ReturnText(_byGlobalFactor);
     public void ClickSelectBreakdownDropdown() => ActionsHelper.Click(_bySelectBreakdownDropdown);
     public void SelectBreakdown(string breakdownName)
     {
