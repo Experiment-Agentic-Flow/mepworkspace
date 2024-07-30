@@ -145,5 +145,16 @@ describe('FamilyInformationService', () => {
     // Assert
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should return OK when getUserCustomImage is called', () => {
+    // Arrange
+    const service = TestBed.inject(FamilyInformationService);
+
+    // Act
+    service.getUserCustomImage('systemName', 'name').subscribe((res) => {
+      // Assert
+      expect(res).toBe('OK');
+    });
+  });
 });
 

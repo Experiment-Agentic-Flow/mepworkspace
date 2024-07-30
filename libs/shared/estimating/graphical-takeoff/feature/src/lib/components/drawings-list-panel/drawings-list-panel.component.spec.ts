@@ -16,6 +16,8 @@ import { DetachedGraphicalTakeoffStore } from '../../containers/detached-graphic
 import { DrawingsListPanelComponent } from './drawings-list-panel.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsListPanelItemComponent } from '../drawings-list-panel-item/drawings-list-panel-item.component';
+import { editDrawingStatus } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('DrawingsListPanelComponent', () => {
   let component: DrawingsListPanelComponent;
@@ -103,7 +105,11 @@ describe('DrawingsListPanelComponent', () => {
         FormsModule,
         MockModule(ScrollingModule),
       ],
-      declarations: [DrawingsListPanelComponent, MockComponent(ConnectDrawingsDropdownFoldersComponent)],
+      declarations: [
+        DrawingsListPanelComponent, 
+        MockComponent(ConnectDrawingsDropdownFoldersComponent),
+        MockComponent(DrawingsListPanelItemComponent),
+      ],
       providers: [
         { provide: DetachedGraphicalTakeoffStore, useValue: detachedGraphicalTakeOffStore },
         { provide: StateService, useValue: stateService },
@@ -137,28 +143,6 @@ describe('DrawingsListPanelComponent', () => {
       expect(component.detachedMode).toEqual(false);
       expect(component.drawingSearchText).toEqual('');
       expect(component.filteredDrawings).toEqual(currentActiveDrawings);
-      expect(component.statusItems).toEqual({
-        0: {
-          text: 'drawingsFeature.newDrawingList.drawingStatus.none',
-          background: '#CBCDD6',
-          textColor: '#252A2E',
-        },
-        1: {
-          text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
-          background: '#FBAD26',
-          textColor: '#252A2E',
-        },
-        2: {
-          text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
-          background: '#006638',
-          textColor: '#FFFFFF',
-        },
-        3: {
-          text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
-          background: '#0063A3',
-          textColor: '#FFFFFF',
-        },
-      });
     });
 
     it('should filter drawings list', () => {
@@ -221,16 +205,27 @@ describe('DrawingsListPanelComponent', () => {
     }));
   });
 
-  describe('openInDetachedWindow', () => {
+  describe('onOpenInDetachedWindow', () => {
     it('should call open window and set stateOptions in detachWindow mode', () => {
       const detachedWindow = {} as Window;
       const openSpy = spyOn(window, 'open').and.returnValue(detachedWindow);
 
       createComponent();
-      component.openInDetachedWindow('test');
+      component.onOpenInDetachedWindow('test');
 
       expect(openSpy).toHaveBeenCalled();
       expect(detachedWindow['stateOptions']).toEqual({ isDetached: true, activeDrawingId: 'test' });
+    });
+  });
+
+  describe('onDrawingStatusChanged', () => {
+    it('should change the drawings status', () => {
+      createComponent();
+      spyOn(drawingsApi, 'editDrawingStatus');
+
+      component.onDrawingStatusChanged({ drawing: currentActiveDrawings[0], newStatus: 3 });
+
+      expect(drawingsApi.editDrawingStatus).toHaveBeenCalledWith('id:1', 3, 0);
     });
   });
 

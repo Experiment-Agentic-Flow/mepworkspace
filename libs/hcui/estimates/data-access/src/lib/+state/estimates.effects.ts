@@ -16,8 +16,7 @@ import {
   createSignalRHub,
   stopSignalRHub,
   signalrConnected,
-  signalrError,
-  signalrReconnected
+  signalrError
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -102,7 +101,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   createEstimateJob$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(signalrConnected, signalrReconnected),
+      ofType(signalrConnected),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       switchMap(([_, userId, estimateToCreate]) =>

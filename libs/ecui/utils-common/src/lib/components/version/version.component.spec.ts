@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { VersionComponent } from './version.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { VersionService } from '../../config/services/version.service';
+import { VersionComponent } from './version.component';
 
 describe('VersionComponent', () => {
   let component: VersionComponent;

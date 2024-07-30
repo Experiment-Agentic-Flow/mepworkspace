@@ -1,40 +1,38 @@
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
 
-import { CosttypesEffects } from './costtypes.effects';
-import {
-  LoadCosttypes,
-  CosttypesLoaded,
-  CosttypesLoadError,
-  CreateCostType,
-  CostTypeCreated,
-  DuplicateCostType,
-  CostTypeDuplicated,
-  CostTypeDuplicateError,
-  CostTypeHardDelete,
-  CostTypeHardDeleted,
-  CostTypeHardDeleteError,
-  CostTypeEdit,
-  CostTypeEdited,
-  CostTypeEditError,
-  CostTypeDelete,
-  CostTypeDeleted,
-  CostTypeDeleteError,
-  RestoreCostType,
-  CostTypeRestored,
-  CostTypeRestoreError,
-} from './costtypes.actions';
 import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
-import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { CosttypesState } from './costtypes.reducer';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { hot, cold } from 'jasmine-marbles';
+import { cold, hot } from 'jasmine-marbles';
+import {
+  CostTypeCreated,
+  CostTypeDelete,
+  CostTypeDeleteError,
+  CostTypeDeleted,
+  CostTypeDuplicateError,
+  CostTypeDuplicated,
+  CostTypeEdit,
+  CostTypeEditError,
+  CostTypeEdited,
+  CostTypeHardDelete,
+  CostTypeHardDeleteError,
+  CostTypeHardDeleted,
+  CostTypeRestoreError,
+  CostTypeRestored,
+  CosttypesLoadError,
+  CosttypesLoaded,
+  CreateCostType,
+  DuplicateCostType,
+  LoadCosttypes,
+  RestoreCostType,
+} from './costtypes.actions';
+import { CosttypesEffects } from './costtypes.effects';
 
 //TODO: Implementation in progress - Remove skip (x)describe when it has ready
 describe(CosttypesEffects.name, () => {
