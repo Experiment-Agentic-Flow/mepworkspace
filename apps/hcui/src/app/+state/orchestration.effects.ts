@@ -10,10 +10,9 @@ import { CloseoutActionTypes } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 
-import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
-import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import { SummaryActionTypes } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { Tier, WbsTreeFilter, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -27,8 +26,7 @@ export class OrchestrationEffects {
     private actions$: Actions,
     private router: Router,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private wbsFacade: WbsFacade,
-    private estimatesFacade: HcuiEstimatesFacade
+    private wbsFacade: WbsFacade
   ) {}
 
   navigateFromEstimateSelectedToDrawings$ = createEffect(
@@ -126,39 +124,6 @@ export class OrchestrationEffects {
           HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: action.payload }),
           ProjectsActions.deleteProjectFinished(),
         ];
-      })
-    )
-  );
-
-  createProjectFromEstimateCreation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.manageEstimateWithNewProject),
-      map((action) => {
-        return HcuiProjectsActions.createProjectFromEstimateCreation(action.pendingEstimate.name);
-      })
-    )
-  );
-
-  failedCreateProjectFromEstimateCreation$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProjectsActions.createProjectError),
-      map(() => {
-        return HcuiEstimateActions.failedProjectCreationFromManageEstimate();
-      })
-    )
-  );
-
-  editEstimateWhenNewProjectWasCreated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiProjectsActions.createProjectFromEstimateCreationSuccess),
-      withLatestFrom(this.estimatesFacade.pendingEstimate$, this.estimatesFacade.pendingEstimateMode$),
-      filter(([, , pendingEstimateMode]) => pendingEstimateMode === PendingEstimateMode.Edit),
-      map(([action, pendingEstimate]) => {
-        pendingEstimate = { ...pendingEstimate, projectId: action.payload.id };
-
-        return EstimateActions.editEstimate({
-          estimate: pendingEstimate,
-        });
       })
     )
   );

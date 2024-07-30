@@ -81,7 +81,6 @@ describe('ManageEstimateComponent', () => {
     const estimatesFacadeStub = {
       createEstimate() {},
       editEstimate() {},
-      manageEstimateWithNewProject() {},
       startCreateEstimateJob() {},
       isActionResultSuccessfull$: of(true),
     };

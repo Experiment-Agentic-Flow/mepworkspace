@@ -2,10 +2,9 @@ import { inject, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { ApiErrorCloseout } from '@hcworkspace/hcui/closeout/data-access';
-import { EstimateActions as HcuiEstimateActions, HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { EstimateActions as HcuiEstimateActions } from '@hcworkspace/hcui/estimates/data-access';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import * as ItemManagerActions from '@hcworkspace/hcui/item-manager/data-access';
-import { HcuiProjectsActions } from '@hcworkspace/hcui/projects/data-access';
 import {
   EstimateLineItemPriceUpdate,
   EstimateLineItemSummaryService,
@@ -36,11 +35,6 @@ describe('Orchestration effects', () => {
     const router: Router = <any>{
       navigate() {},
       url: 'current url',
-    };
-
-    const hcuiEstimatesFacadeStub: HcuiEstimatesFacade = <any>{
-      pendingEstimate$: EMPTY,
-      pendingEstimateMode$: EMPTY,
     };
 
     const estimateLineItemSummaryServiceStub = MockService(EstimateLineItemSummaryService, {
@@ -76,7 +70,6 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
-        { provide: HcuiEstimatesFacade, useFactory: () => hcuiEstimatesFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
@@ -114,61 +107,6 @@ describe('Orchestration effects', () => {
         hot('(ab)', {
           a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'test' }),
           b: ProjectsActions.deleteProjectFinished(),
-        })
-      );
-    });
-  });
-
-  describe('createProjectFromEstimateCreation$', () => {
-    it('should dispatch a createProjectFromEstimateCreation action when manageEstimateWithNewProject is dispatched', () => {
-      actions$ = hot('a', {
-        a: HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate: { name: 'test' } as HcuiEstimateViewModel,
-          pendingEstimateMode: PendingEstimateMode.None,
-        }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.createProjectFromEstimateCreation$).toBeObservable(
-        hot('a', {
-          a: HcuiProjectsActions.createProjectFromEstimateCreation('test'),
-        })
-      );
-    });
-  });
-
-  describe('failedCreateProjectFromEstimateCreation$', () => {
-    it('should dispatch a failedCreateProjectFromEstimateCreation action when createProjectError is dispatched', () => {
-      actions$ = hot('a', {
-        a: ProjectsActions.createProjectError(),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.failedCreateProjectFromEstimateCreation$).toBeObservable(
-        hot('a', {
-          a: HcuiEstimateActions.failedProjectCreationFromManageEstimate(),
-        })
-      );
-    });
-  });
-
-  describe('editEstimateWhenNewProjectWasCreated$', () => {
-    it('should dispatch an editEstimate action when createProjectFromEstimateCreationSuccess is dispatched and mode is edit and managedEstimatePageFrom is not AllEstimates', () => {
-      const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      estimatesFacade.pendingEstimate$ = of({ projectId: null } as HcuiEstimate);
-      estimatesFacade.pendingEstimateMode$ = of(PendingEstimateMode.Edit);
-
-      actions$ = hot('a', {
-        a: HcuiProjectsActions.createProjectFromEstimateCreationSuccess({ id: 'test', name: 'test', rootId: 'test' }),
-      });
-
-      const subject = TestBed.inject(OrchestrationEffects);
-
-      expect(subject.editEstimateWhenNewProjectWasCreated$).toBeObservable(
-        hot('a', {
-          a: EstimateActions.editEstimate({ estimate: <Estimate>{ projectId: 'test' } }),
         })
       );
     });
