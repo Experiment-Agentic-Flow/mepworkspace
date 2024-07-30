@@ -133,10 +133,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [When(@"the estimator draws one segment unlinked length annotation on default layer with default style")]
     public void WhenIDrawOneSegmentUnlinkedLengthAnnotationOnDefaultLayerWithDefaultStyle()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(200, 200)
-      };
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 200) };
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       DrawUnlinkedLengthAnnotation(xyPointCoords);
