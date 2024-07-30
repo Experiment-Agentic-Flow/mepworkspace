@@ -1,6 +1,7 @@
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using TechTalk.SpecFlow;
 using Xunit;
@@ -15,8 +16,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
-    //private int[] xyCoords = { 200, 200, 400, 400 };
-    private int[] xyCoords = { -725, -205, -525, -5 };
+    PointCoords[] singlePointCoordsSelection = { new(407, 400) };
 
     public DeleteItemFromAuditTrailGridInPrimaryApplicationWindow
     (CanvasAnnotationHelper canvasAnnotationHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
@@ -47,7 +47,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(singlePointCoordsSelection);
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
       _graphicalTakeOffHelper.CombineWindows();

@@ -14,12 +14,12 @@ import {
   CrudOperation,
   DescriptionByTakeoffIds,
   DrawingCompareConfig,
-  LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -35,12 +35,11 @@ import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature
 import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import cloneDeep from 'lodash/cloneDeep';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -110,7 +109,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toolsProvider: ToolsProvider,
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -485,7 +484,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  private saveLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
     this.updateLineItemAnnotationGroup({
       annotationGroup: annotationGroup as AnnotationGroup,
@@ -495,7 +494,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
   }
 
-  private deleteLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+  private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.onCanvasAnnotationsDeleted({
       annotationGroupIdToDelete: annotationGroup.id,
       itemDescription: annotationGroup.description,
@@ -680,15 +679,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private closeAndOpenBottomPanelDuringLinkedView() {
-    this.linkedViewService.linkingProgress$
-      ?.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((linkingProgress) => {
-        if (linkingProgress !== LinkedViewStep.notStarted) {
-          this.closeAndDisableBottomPanel();
-        } else {
-          this.openAndEnableBottomPanel();
-        }
-      });
+    this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((linkingProgress) => {
+      if (linkingProgress !== LinkedViewStep.notStarted) {
+        this.closeAndDisableBottomPanel();
+      } else {
+        this.openAndEnableBottomPanel();
+      }
+    });
   }
 
   ngOnDestroy(): void {

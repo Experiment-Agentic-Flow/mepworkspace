@@ -18,14 +18,20 @@ namespace hcui_e2e.Pages.Closeout
     private By _byEditSubContractorGroupIcon = By.Id("iconEditSubGroup");
     private By _byEditSubContractorGroupTxtBox = By.CssSelector("#subContractor_0 input");
     private By _byLumpSumTxtBox = By.CssSelector("#lumpSum .dx-texteditor-input[aria-valuenow=\"0\"]");
+    private By _byLumpSum = By.CssSelector("[id=\"lumpSum\"] > input");
     private By _byMarkupTxtBox = By.CssSelector("#markup .dx-texteditor-input[aria-valuenow=\"0\"]");
+    private By _byMarkup = By.CssSelector("[id=\"markup\"] > input");
     private By _byOverheadTxtBox = By.CssSelector("#overhead .dx-texteditor-input[aria-valuenow=\"0\"]");
+    private By _byOverhead = By.CssSelector("[id=\"overhead\"] > input");
     private By _bySubContractorGroupContent = By.ClassName("subgroup-content");
+    private By _bySubContractorGroup = By.Id("subContractor_0");
     private By _bySubContractorQuoteNameLink = By.CssSelector(".subcontractor-name");
     private By _bySubContractorQuoteNameTxtBox = By.CssSelector(".subcontractor-name input");
+    private By _bySubContractorQuoteName = By.ClassName("subcontractor-name");
     private By _bySubGroupTotalCost = By.CssSelector(".total-cost-subgroup p");
     private By _bySubQuoteHolder = By.ClassName("subquote-holder");
     private By _byTaxTxtBox = By.CssSelector("#tax .dx-texteditor-input[aria-valuenow=\"0\"]");
+    private By _byTax = By.CssSelector("[id=\"tax\"] > input");
     private By _byUseQuoteLink = By.Id("spanUseSubContractorQuote");
 
     #endregion By locators
@@ -116,6 +122,28 @@ namespace hcui_e2e.Pages.Closeout
 
     public void WaitUntilSubContractorQuoteContentIsVisible() => ActionsHelper.IsElementVisible(_bySubQuoteHolder);
 
+    public string ReturnSubContractorName() => ActionsHelper.ReturnText(_bySubContractorQuoteName);
+    public string ReturnSubContractorGroup() => ActionsHelper.ReturnText(_bySubContractorGroup);
+    public string ReturnMarkup(int index)
+    {
+      string markup = ActionsHelper.ReturnAttributeValue(_byMarkup, "value", index);
+      return markup;
+    }
+    public string ReturnOverhead(int index)
+    {
+      string overhead = ActionsHelper.ReturnAttributeValue(_byOverhead, "value", index);
+      return overhead;
+    }
+    public string ReturnTax(int index)
+    {
+      string tax = ActionsHelper.ReturnAttributeValue(_byTax, "value", index);
+      return tax;
+    }
+    public string ReturnLumpsum(int index)
+    {
+      string lumsum = ActionsHelper.ReturnAttributeValue(_byLumpSum, "value", index);
+      return lumsum;
+    }
     #endregion methods
   }
 }

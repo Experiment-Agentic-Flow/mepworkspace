@@ -16,7 +16,7 @@ import {
   ANNOTATION_SETTINGS_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { Observable, Subscription, switchMap, take } from 'rxjs';
+import { Observable, Subject, Subscription, switchMap, take, takeUntil } from 'rxjs';
 import { IAnnotationSettingsInterface } from '../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-interface';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
 
@@ -39,28 +39,33 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   warningMessage: string = '';
   isDiscardButtonDisabled: boolean = false;
   isApplyButtonDisabled: boolean = false;
-  dataFromXmlSubscription: Subscription;
-  dataFromXml$: Observable<AnnotationSettings>;
-  currentSelectionValidSubscription: Subscription;
-  unit$: Observable<DisplayUnit>;
   currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
   buttonName: string = '';
+  private readonly closed$ = new Subject<void>();
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {}
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     window.addEventListener('storage', this.handleStorageEvent.bind(this));
-  
-    // get data from xml file
+    this.loadData();
+  }
+
+  public ngOnDestroy(): void {
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    this.closed$.next();
+    this.closed$.complete();
+  }
+
+  private loadData(): void {
     this.annotationSettingsFacade
       .getAnnotationSettings()
       .pipe(
         switchMap(data => {
           this.annotationSettingsFacade.updateStorage(GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME, data);
-          //get the units
           this.annotationSettingsFacade.getDisplayUnits();
           return this.annotationSettingsFacade.isCurrentSelectionValid();
-        })
+        }),
+        takeUntil(this.closed$)
       )
       .subscribe(data => {
         this.currentSelectionResult = data;
@@ -71,26 +76,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
       });
   }
 
-  ngOnDestroy() {
-    this.dataFromXmlSubscription.unsubscribe();
-    this.currentSelectionValidSubscription.unsubscribe();
-    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
-  }
-
-  handleValidationResult(isSelectionValid: boolean) {
+  public handleValidationResult(isSelectionValid: boolean) {
     this.buttonName = isSelectionValid ? this.data.applyToSelectionButtonName : this.data.saveButtonName;
   }
 
-  showAlert(message: string, alertType: string) {
-    this.warningMessage = message;
-    this.alertType = alertType;
-  }
-
-  hideAlert() {
-    this.warningMessage = '';
-  }
-
-  apply() {
+  public apply() {
     let selectedTab = AnnotationSettingsTabType.CableTray;
     selectedTab = this.childComponents.first.selectedTab;
     this.annotationSettingsFacade.saveAnnotationSettings(this.collectDataToSaveInXmlFile());
@@ -128,7 +118,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
 
   // clean the selections from the local storage!!!
   // reload the first child which is reloading the all children hierarchically
-  discard() {
+  public discard() {
     this.removeSelectionsFromStorage();
     this.childComponents.forEach(child => {
       child.reload();
@@ -136,11 +126,16 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
     this.hideAlert();
   }
 
-  closeWindow() {
-    this.close.emit();
-  }
-
   //#region private methods
+
+  private showAlert(message: string, alertType: string) {
+    this.warningMessage = message;
+    this.alertType = alertType;
+  }
+  
+  private hideAlert() {
+    this.warningMessage = '';
+  }
 
   //remove all the selections from storage
   private removeSelectionsFromStorage() {

@@ -4,7 +4,7 @@ import { PricingData } from "./pricing-data.model";
 export interface LengthCountAssemblyComponent {
   componentId?: string;
   source: string;
-  sourceId?: string; // New Workbench Endpoint - remove componentId TODOSS
+  sourceId?: string; // TODO HON-27770 - Refactor data model to clarify what fields are actually available
   componentName: string;
   calculationType: string;
   catalogNumber: string;

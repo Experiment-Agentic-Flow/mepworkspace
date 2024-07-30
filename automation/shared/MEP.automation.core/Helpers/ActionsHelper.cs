@@ -313,6 +313,12 @@ namespace MEP.automation.core.Helpers
       _actions.SendKeys(Keys.ArrowDown).Perform();
     }
 
+    public void PressEndKey()
+    {
+      _actions.Reset();
+      _actions.SendKeys(Keys.End).Perform();
+    }
+
     public void PressPageDownKey()
     {
       _actions.Reset();
@@ -468,6 +474,42 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
+    public void SafeClick(By locator, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntil(driver =>
+      {
+        var element = ExpectedConditions.ElementToBeClickable(locator)(driver);
+        if (element == null)
+        {
+          return null;
+        }
+
+        element.Click();
+        return element;
+      }, maxWaitMs);
+    }
+
+    public void SafeClickWithOffset(By locator, int offsetXFromCenter, int offsetYFromCenter, double maxWaitMs = Times.MINUTE)
+    {
+      _waitHelper.WaitUntil(driver =>
+      {
+        var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
+        if (element == null)
+        {
+          return null;
+        }
+
+        _actions.Reset();
+        _actions
+          .MoveToElement(element)
+          .MoveByOffset(offsetXFromCenter, offsetYFromCenter)
+          .Click()
+          .Build()
+          .Perform();
+        return element;
+      }, maxWaitMs);
+    }
+
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.Click(_byFolderName, index: index);
@@ -509,32 +551,6 @@ namespace MEP.automation.core.Helpers
     {
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
-    }
-
-    public void SafeClick(By locator, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntil(driver =>
-      {
-        var el = ExpectedConditions.ElementToBeClickable(locator)(driver);
-        el.Click();
-        return el;
-      }, maxWaitMs);
-    }
-
-    public void SafeClickWithOffset(By locator, int offsetXFromCenter, int offsetYFromCenter, double maxWaitMs = Times.MINUTE)
-    {
-      _waitHelper.WaitUntil(driver =>
-      {
-        var element = _waitHelper.WaitUntilElementIsVisible(locator, maxWaitMs);
-        _actions.Reset();
-        _actions
-          .MoveToElement(element)
-          .MoveByOffset(offsetXFromCenter, offsetYFromCenter)
-          .Click()
-          .Build()
-          .Perform();
-        return element;
-      }, maxWaitMs);
     }
   }
 }

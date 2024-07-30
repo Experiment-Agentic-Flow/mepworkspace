@@ -386,6 +386,7 @@ describe('AutocountDrawComponent', () => {
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
         addingMissedSymbols: false,
+        annotationDescription: 'Recepticle',
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
@@ -414,6 +415,7 @@ describe('AutocountDrawComponent', () => {
         layerId: 'layer-id',
         sourceName: undefined,
         addingMissedSymbols: false,
+        annotationDescription: undefined,
       });
       expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
         { op: 'replace', path: '/layerId', value: 'layer-id' },
@@ -451,6 +453,7 @@ describe('AutocountDrawComponent', () => {
         layerId: 'layer-id',
         sourceName: undefined,
         addingMissedSymbols: false,
+        annotationDescription: undefined,
       });
       expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
         searchId: 'search-id',
@@ -490,6 +493,7 @@ describe('AutocountDrawComponent', () => {
         layerId: 'layer-id',
         sourceName: undefined,
         addingMissedSymbols: false,
+        annotationDescription: undefined,
       });
       expect(autocountFacade.updateSubSearch).toHaveBeenCalledWith({
         searchId: 'search-id',
@@ -530,6 +534,7 @@ describe('AutocountDrawComponent', () => {
         layerId: 'layer-id',
         sourceName: 'recepticle',
         addingMissedSymbols: false,
+        annotationDescription: undefined,
       });
       expect(autocountFacade.updateSubSearch).not.toHaveBeenCalled();
       expect(component.selectAll).toHaveBeenCalledWith(false);
@@ -581,6 +586,7 @@ describe('AutocountDrawComponent', () => {
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
         addingMissedSymbols: false,
+        annotationDescription: 'Recepticle',
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
@@ -611,6 +617,7 @@ describe('AutocountDrawComponent', () => {
         style: { id: 'style-id' } as Style,
         layerId: 'layer-id',
         addingMissedSymbols: false,
+        annotationDescription: 'Recepticle',
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
     });
@@ -643,6 +650,7 @@ describe('AutocountDrawComponent', () => {
         layerId: 'layer-id',
         sourceName: 'recepticle',
         addingMissedSymbols: false,
+        annotationDescription: 'recepticle',
       });
       expect(component.selectAll).toHaveBeenCalledWith(false);
       expect(component.close.emit).toHaveBeenCalled();
@@ -674,6 +682,7 @@ describe('AutocountDrawComponent', () => {
         layerId: 'layer-id',
         sourceName: undefined,
         addingMissedSymbols: false,
+        annotationDescription: undefined,
       });
       expect(autocountFacade.patchSearch).toHaveBeenCalledWith('search-id', [
         { op: 'replace', path: '/layerId', value: 'layer-id' },
