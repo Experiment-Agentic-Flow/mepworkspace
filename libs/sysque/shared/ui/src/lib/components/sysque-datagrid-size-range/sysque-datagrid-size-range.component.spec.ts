@@ -136,4 +136,23 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     expect(component.onSelectionChanged).toHaveBeenCalled();
   });
 
+  it('should update row data and emit cellValueChanged on editor value change', () => {
+    const mockEvent = {
+      editorOptions: {
+        onValueChanged: null
+      },
+      row: { data: { testField: '' } },
+      dataField: 'testField'
+    };
+    const mockValueChangeEvent = { value: 'newValue' };
+    const emitSpy = jest.spyOn(component.cellValueChanged, 'emit');
+
+    component.onEditorPreparing(mockEvent);
+    mockEvent.editorOptions.onValueChanged(mockValueChangeEvent);
+
+    expect(mockEvent.row.data.testField).toBe('newValue');
+    expect(component.dataGrid.sizeRangeItems).toBeDefined();
+    expect(emitSpy).toHaveBeenCalled();
+  });
+
 });

@@ -3,7 +3,14 @@
  */
 
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByColumnMaxValue, getSysqueSizeRangeVMByColumnMinValue, SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from '../../models/sysque-size-range-vm';
+import {
+  ColumnsData,
+  convertSysqueSizeRangeVMToColumns,
+  getSysqueSizeRangeVMByColumnMaxValue,
+  getSysqueSizeRangeVMByColumnMinValue,
+  SysqueSizeRangeItemsVM,
+  SysqueSizeRangeVM,
+} from '../../models/sysque-size-range-vm';
 
 @Component({
   selector: 'sysque-datagrid-size-range',
@@ -13,6 +20,7 @@ import { ColumnsData, convertSysqueSizeRangeVMToColumns, getSysqueSizeRangeVMByC
 export class SysqueDatagridSizeRangeComponent implements OnInit {
   @Input() dataGrid: SysqueSizeRangeVM = new SysqueSizeRangeVM();
   @Output() selectedItems: EventEmitter<SysqueSizeRangeItemsVM[]> = new EventEmitter<SysqueSizeRangeItemsVM[]>();
+  @Output() cellValueChanged: EventEmitter<void> = new EventEmitter<void>();
   public columns: ColumnsData[] = [];
   public selectedMinSizeRange: string;
   public sizeMinRanges: string[];
@@ -25,12 +33,32 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
   // selected items in the grid
   public selectedRows: SysqueSizeRangeItemsVM[] = [];
   public selectedRowKeys: number[] = [];
+  private get editableColumnsNames(): string[] {
+    return [
+      'Bend Radius',
+      'Lead Length',
+      'Take Up',
+      'Lead Length',
+      'Lead Out Length',
+      'Minimum Stub Length',
+      'Maximum Tail Length',
+      'Deduct',
+    ];
+  }
 
   public ngOnInit(): void {
-
     this.columns = convertSysqueSizeRangeVMToColumns(this.dataGrid.sizeRangeItems);
 
-    this.sizeMinRanges = this.sizeMaxRanges = [...new Set(this.dataGrid.sizeRangeItems.map(row => row[Object.keys(row)[2]]).map(String))];
+    // Add allowEditing to specific columns
+    this.columns = this.columns.map(column => {
+      if (this.editableColumnsNames.includes(column.dataField)) {
+        return { ...column, allowEditing: true };
+      }
+      return { ...column, allowEditing: false };
+    });
+    this.sizeMinRanges = this.sizeMaxRanges = [
+      ...new Set(this.dataGrid.sizeRangeItems.map(row => row[Object.keys(row)[2]]).map(String)),
+    ];
 
     this.selectedRows = this.dataGrid.sizeRangeItems.filter(item => item.isChecked === 1);
     this.selectedRowKeys = this.selectedRows.map(item => item.id);
@@ -40,7 +68,10 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     this.selectedMinSizeRange = event;
     this.minSelectedItems = getSysqueSizeRangeVMByColumnMinValue(this.dataGrid.sizeRangeItems, Number(event));
 
-    this.selectedRows = this.maxSelectedItems.length === 0 ? this.minSelectedItems : this.maxSelectedItems.filter(item => this.minSelectedItems.some(minItem => minItem.id === item.id));
+    this.selectedRows =
+      this.maxSelectedItems.length === 0
+        ? this.minSelectedItems
+        : this.maxSelectedItems.filter(item => this.minSelectedItems.some(minItem => minItem.id === item.id));
     this.selectedRowKeys = this.selectedRows.map(item => item.id);
   }
 
@@ -48,7 +79,10 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     this.selectedMaxSizeRange = event;
     this.maxSelectedItems = getSysqueSizeRangeVMByColumnMaxValue(this.dataGrid.sizeRangeItems, Number(event));
 
-    this.selectedRows = this.minSelectedItems.length === 0 ? this.maxSelectedItems : this.minSelectedItems.filter(item => this.maxSelectedItems.some(maxItem => maxItem.id === item.id));
+    this.selectedRows =
+      this.minSelectedItems.length === 0
+        ? this.maxSelectedItems
+        : this.minSelectedItems.filter(item => this.maxSelectedItems.some(maxItem => maxItem.id === item.id));
     this.selectedRowKeys = this.selectedRows.map(item => item.id);
   }
 
@@ -56,7 +90,15 @@ export class SysqueDatagridSizeRangeComponent implements OnInit {
     const selectedRows = $event['selectedRowsData'] as SysqueSizeRangeItemsVM[];
     selectedRows.forEach(row => row.isChecked = 1);
     this.selectedItems.emit(selectedRows);
-}
+  }
 
+  public onEditorPreparing(event: any): void {
+    event.editorOptions.onValueChanged = (e: any) => {
+      if (event.row && event.dataField) {
+        event.row.data[event.dataField] = e.value;
+        this.dataGrid = { ...this.dataGrid, sizeRangeItems: this.dataGrid.sizeRangeItems };
+        this.cellValueChanged.emit();
+      }
+    };
+  }
 }
-
