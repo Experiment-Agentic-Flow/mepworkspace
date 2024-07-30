@@ -8,6 +8,7 @@ import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/mode
 import { Observable } from 'rxjs';
 
 export interface IConfigurationLocationFacade {
+  verifyDirectory(path: string): Observable<ConfigurationLocationReturnCodes>
   getDockedState(): SysqueElectricalState;
   revertConfigurationLocation(): Observable<string>;
   applyNewConfigurationLocation(newFolderPath: string, isTetherConfiguration: boolean): Observable<ConfigurationLocationApplyResult>

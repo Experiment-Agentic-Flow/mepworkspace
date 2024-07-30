@@ -14,9 +14,8 @@ export interface IAppShellFacade {
   selectSysquePopup(): void;
   selectShowAddFittingResultPanel(): Observable<boolean>;
   selectAddFittingMode(): Observable<boolean>;
-  selectSystemInfo(): Observable<SystemInfo[]>;
   selectToolBeltItems(): Observable<ToolGroup[]>;
-  getStorage(key: string): string;
+  getStorage(key: string): any;
   onDoneAction(): void;
   updateStorage(key: string, value: string): void;
   initializeData(): void;

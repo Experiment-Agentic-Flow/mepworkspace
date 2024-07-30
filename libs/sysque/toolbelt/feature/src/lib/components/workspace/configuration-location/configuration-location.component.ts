@@ -6,8 +6,8 @@ import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@ang
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ConfigurationLocationApplyReturnCodes, ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
-import { Subject } from 'rxjs';
-import { skip, take, takeUntil } from 'rxjs/operators';
+import { EMPTY, Subject } from 'rxjs';
+import { skip, switchMap, take, takeUntil } from 'rxjs/operators';
 import {
   CONFIGURATION_LOCATION_FACADE_TOKEN,
   IConfigurationLocationFacade,
@@ -89,13 +89,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
       .subscribe((response) => {
         this.alertName = 'Failure';
         switch (response[1]) {
-          case ConfigurationLocationReturnCodes.XmlFileNotFound: {
-            this.showAlert(
-              "Specified path doesn't contain configuration files. Please select another path.",
-              AlertType.Warning
-            );
-            break;
-          }
           case ConfigurationLocationReturnCodes.DirectoryNotFound: {
             this.showAlert('Directory does not exist.', AlertType.Warning);
             break;
@@ -129,9 +122,25 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   public onApplyClick() {
-    const result = this.configurationLocationFacade.applyNewConfigurationLocation(this.folderName, this.linkProject);
-    result.pipe(take(1)).subscribe((response) => {
-      if(response.item1 === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject){
+    this.configurationLocationFacade.verifyDirectory(this.folderName).pipe(
+      take(1),
+      switchMap(verifiedPath => {
+        this.alertName = 'Failure';
+        switch (verifiedPath) { 
+          case ConfigurationLocationReturnCodes.DirectoryNotFound:
+            this.showAlert('Directory does not exist.', AlertType.Warning);
+            return EMPTY; 
+          case ConfigurationLocationReturnCodes.DirectoryNoPermission:
+            this.showAlert('Directory requires administrative privileges', AlertType.Warning);
+            return EMPTY;
+          case ConfigurationLocationReturnCodes.Success:
+            return this.configurationLocationFacade.applyNewConfigurationLocation(this.folderName, this.linkProject).pipe(take(1));
+          default:
+            return EMPTY; 
+        }
+      })
+    ).subscribe(response => {
+      if (response.item1 === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject) {
         this.shouldShowMessageLinkedProject = true;
       }
       this.updateDockState(response.item2);
@@ -157,6 +166,11 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   private updateDockState(systemInfo: SystemInfo[]) {
     this.dockedState.selectedSystem = '';
     this.dockedState.systemList = systemInfo;
+    this.dockedState.categoryList = [];
+    this.dockedState.selectedCategory = '';
+    this.dockedState.projectAndPanelName = [];
+    this.dockedState.showAddFittingBtn = false;
+    this.dockedState.projectName = '';
     this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 }

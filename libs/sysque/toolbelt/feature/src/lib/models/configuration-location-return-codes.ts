@@ -6,7 +6,6 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 
 export enum ConfigurationLocationReturnCodes {
   Success,
-  XmlFileNotFound,
   DirectoryNotFound,
   DirectoryNoPermission,
 }

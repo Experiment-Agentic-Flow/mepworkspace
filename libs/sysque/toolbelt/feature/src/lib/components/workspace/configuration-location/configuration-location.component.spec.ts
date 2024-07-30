@@ -120,24 +120,6 @@ describe('ConfigurationLocationComponent', () => {
     expect(component.folderName).toEqual(folderName);
   });
 
-  it('should not found the XML file', (done) => {
-    jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
-      pipe: () => ({
-        subscribe: (callback) => {
-          callback(['', ConfigurationLocationReturnCodes.XmlFileNotFound]);
-          expect(component.showAlert).toHaveBeenCalledWith(
-            "Specified path doesn't contain configuration files. Please select another path.",
-            AlertType.Warning
-          );
-          done();
-        },
-      }),
-    });
-
-    jest.spyOn(component, 'showAlert');
-    component.onFileSelected();
-  });
-
   it('should not found the directory', (done) => {
     jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
       pipe: () => ({
