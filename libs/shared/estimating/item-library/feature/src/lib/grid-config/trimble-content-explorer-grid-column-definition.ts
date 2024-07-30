@@ -34,7 +34,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.customLabor`),
     dataField: 'customLabor',
     cellTemplate: 'precisionThreeCell',
-    alignment: 'right',    
+    alignment: 'right',
     allowEditing: true,
     dataType: 'number',
     calculateCellValue: (rowData) => this.calculateLabor(rowData),
@@ -54,14 +54,14 @@ export class TrimbleContentExplorerGridColumnDefinition {
   }
 
   private calculateNetPrice(rowData): number {
-    return rowData.netPrice ? rowData.netPrice : rowData.unitPrice;
+    return rowData.netPrice ?? rowData.unitPrice;
   }
 
   private calculateDiscountMultiplier(rowData): number {
-    return rowData.discountMultiplier ? rowData.discountMultiplier : 1;
+    return rowData.discountMultiplier ?? 1;
   }
 
   private calculateLabor(rowData): number {
-    return rowData.customLabor ? rowData.customLabor : rowData.laborHours
+    return rowData.customLabor ?? rowData.laborHours
   }
 }

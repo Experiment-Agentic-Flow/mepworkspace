@@ -66,6 +66,24 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const rowData = { discountMultiplier: 10 };
       expect(column.calculateCellValue(rowData)).toBe(10);
     });
+
+    it('should return discount multiplier when it is 0', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { discountMultiplier: 0 };
+      expect(column.calculateCellValue(rowData)).toBe(0);
+    });
+
+    it('should return 1 when discount multiplier is null', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { discountMultiplier: null };
+      expect(column.calculateCellValue(rowData)).toBe(1);
+    });
+
+    it('should return 1 when discount multiplier is undefined', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { discountMultiplier: undefined };
+      expect(column.calculateCellValue(rowData)).toBe(1);
+    });
   });
 
   describe('NetPrice', () => {
@@ -87,8 +105,26 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
 
     it('should return netPrice data if it is present in row data', () => {
       const column = getColumnForTest(descriptionField);
-      const rowData = { netPrice: 15 };
+      const rowData = { netPrice: 15, unitPrice: 25 };
       expect(column.calculateCellValue(rowData)).toBe(15);
+    });
+
+    it('should return netPrice when it is 0', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { netPrice: 0, unitPrice: 200 };
+      expect(column.calculateCellValue(rowData)).toBe(0);
+    });
+
+    it('should return unitPrice when netPrice is null', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { netPrice: null, unitPrice: 200 };
+      expect(column.calculateCellValue(rowData)).toBe(200);
+    });
+
+    it('should return unitPrice when netPrice is undefined', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { netPrice: undefined, unitPrice: 200 };
+      expect(column.calculateCellValue(rowData)).toBe(200);
     });
 
     it('should return unitPrice data if netPrice is not present in row data', () => {
@@ -128,7 +164,7 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
 
     it('should return customLabour if it exists in the row data', () => {
       const column = getColumnForTest(descriptionField);
-      const rowData = { customLabor: 30 };
+      const rowData = { customLabor: 30, laborHours: 3 };
       expect(column.calculateCellValue(rowData)).toBe(30);
     });
 
@@ -140,6 +176,24 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should be number', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.dataType).toEqual('number');
+    });
+
+    it('should return customLabour when it is 0', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { customLabor: 0, laborHours: 200 };
+      expect(column.calculateCellValue(rowData)).toBe(0);
+    });
+
+    it('should return laborHours when customLabour is null', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { customLabor: null, laborHours: 200 };
+      expect(column.calculateCellValue(rowData)).toBe(200);
+    });
+
+    it('should return laborHours when customLabour is undefined', () => {
+      const column = getColumnForTest(descriptionField);
+      const rowData = { customLabor: undefined, laborHours: 200 };
+      expect(column.calculateCellValue(rowData)).toBe(200);
     });
   });
 
