@@ -8,7 +8,6 @@ import {
   AnnotationWith,
   CrudOperation,
   DescriptionByTakeoffIds,
-  LegacyAnnotationGroup,
   MeasurementReportRequest,
   TakeoffAnnotation,
   TakeOffIdsByDrawingId,
@@ -237,7 +236,7 @@ describe('Annotations Reducer', () => {
       const action = annotationsActions.saveLinkedViewAnnotationsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
-      expect(result.annotationGroups.length).toEqual(1);  //only 1 of the 2 has the same drawingId
+      expect(result.annotationGroups.length).toEqual(1); //only 1 of the 2 has the same drawingId
       expect(result.annotationGroups).toEqual(expected as AnnotationGroup[]);
     });
 
@@ -1185,12 +1184,12 @@ describe('Annotations Reducer', () => {
         annotationsActions.saveAnnotationGroupsSuccess([
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
+            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
+            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
         ])
@@ -1216,12 +1215,12 @@ describe('Annotations Reducer', () => {
         annotationsActions.saveAnnotationGroupsSuccess([
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
+            annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
             actionType: ActionType.linkedViewDelete,
-            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as LegacyAnnotationGroup,
+            annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
         ])

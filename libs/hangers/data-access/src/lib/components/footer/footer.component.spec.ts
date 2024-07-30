@@ -174,7 +174,7 @@ describe('FooterComponent', () => {
 
   it('should send cancel command', () => {
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync');
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve('response'));
 
     component.sendCancelRequest();
 

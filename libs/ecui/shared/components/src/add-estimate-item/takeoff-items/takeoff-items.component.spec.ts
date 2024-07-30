@@ -1,15 +1,15 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffItemsComponent } from './takeoff-items.component';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { StoreModule } from '@ngrx/store';
-import { ChangeDetectorRef, ElementRef } from '@angular/core';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { UiCommonModule } from '../../../../../ui-common/src/lib/ui-common.module';
+import { KeyboardEventKey } from '../../../../../ui-common/src/lib/components/common/keyboard';
 import { TextInputLogic } from '../../../../../ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { TextInputComponent } from '../../../../../ui-common/src/lib/components/textinput/textinput.component';
-import { KeyboardEventKey } from '../../../../../ui-common/src/lib/components/common/keyboard';
+import { UiCommonModule } from '../../../../../ui-common/src/lib/ui-common.module';
+import { TakeoffItemsComponent } from './takeoff-items.component';
 
 describe('TakeoffItemsComponent', () => {
   let component: TakeoffItemsComponent;
