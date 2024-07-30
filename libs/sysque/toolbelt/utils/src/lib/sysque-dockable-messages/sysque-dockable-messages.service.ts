@@ -26,6 +26,7 @@ export class DockableMessagesService {
   public specificationMissing$: Observable<boolean> = this.specificationMissingSubject.asObservable();
   public selectionMismatchEquipment$: Observable<boolean> = this.selectionMismatchEquipmentSubject.asObservable();
   public familyNotExists$: Observable<boolean> = this.familyNotExistsSubject.asObservable();
+
   public codeCheckingExceedingMaximumAngle$: Observable<[boolean, number[]]> = this.codeCheckingExceedingMaximumAngleSubject.asObservable();
   public processingApplySystemData$: Observable<number> = this.processingApplySystemDataSubject.asObservable();
   public updatingNominalSizeStatus$: Observable<number> = this.updatingNominalSizeStatusSubject.asObservable();
@@ -101,5 +102,4 @@ export class DockableMessagesService {
   public getUpdatingNominalSizeStatus(): number {
     return this.updatingNominalSizeStatusSubject.getValue();
   }
-
 }

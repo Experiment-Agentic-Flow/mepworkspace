@@ -5,7 +5,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DockableMessagesService } from './sysque-dockable-messages.service';
 
-describe('DockableMessagesService', () => {
+  describe('DockableMessagesService', () => {
     let service: DockableMessagesService;
   
     beforeEach(() => {
@@ -34,17 +34,6 @@ describe('DockableMessagesService', () => {
     
         service.setInvalidSelection(false);
         result = service.getInvalidSelection();
-        expect(result).toEqual(false);
-    });
-
-    it('should set and get StructureSelectionMissing', () => {
-        expect(service).toBeTruthy();
-        service.setStructureSelectionMissing(true);
-        let result = service.getStructureSelectionMissing();
-        expect(result).toEqual(true);
-    
-        service.setStructureSelectionMissing(false);
-        result = service.getStructureSelectionMissing();
         expect(result).toEqual(false);
     });
 
@@ -89,39 +78,6 @@ describe('DockableMessagesService', () => {
     
         service.setFamilyNotExists(false);
         result = service.getFamilyNotExists();
-        expect(result).toEqual(false);
-    });
-
-    it('should set and get ConduitSelectionNominalSize', () => {
-        expect(service).toBeTruthy();
-        service.setConduitSelectionNominalSize(true);
-        let result = service.getConduitSelectionNominalSize();
-        expect(result).toEqual(true);
-    
-        service.setConduitSelectionNominalSize(false);
-        result = service.getConduitSelectionNominalSize();
-        expect(result).toEqual(false);
-    });
-
-    it('should set and get SystemSelectionRequired', () => {
-        expect(service).toBeTruthy();
-        service.setSystemSelectionRequired(true);
-        let result = service.getSystemSelectionRequired();
-        expect(result).toEqual(true);
-    
-        service.setSystemSelectionRequired(false);
-        result = service.getSystemSelectionRequired();
-        expect(result).toEqual(false);
-    });
-
-    it('should set and get FittingsOrStraightsSelectionRequired', () => {
-        expect(service).toBeTruthy();
-        service.setFittingsOrStraightsSelectionRequired(true);
-        let result = service.getFittingsOrStraightsSelectionRequired();
-        expect(result).toEqual(true);
-    
-        service.setFittingsOrStraightsSelectionRequired(false);
-        result = service.getFittingsOrStraightsSelectionRequired();
         expect(result).toEqual(false);
     });
 

@@ -51,7 +51,7 @@ export class AppShellFacade implements IAppShellFacade {
     private dockableMessagesService: DockableMessagesService,
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService,this.dockableMessagesService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService)
     );
   }
 
