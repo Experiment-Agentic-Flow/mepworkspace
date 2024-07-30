@@ -10,7 +10,7 @@ import {
   AfterViewChecked,
   AfterViewInit,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
@@ -26,15 +26,13 @@ import {
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
-import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
+import { Subject, forkJoin, Subscription } from 'rxjs';
 import {
-  AutoCompleteCustomEditor,
   SpreadsheetComponent,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import {
   GridOptions,
   GridOptionsPopupComponent,
-  RowHeight,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -66,7 +64,6 @@ import {
   ChangeType,
   FieldUtils,
   TwineException,
-  CanvasLink,
   FieldInfoBase,
 } from '@hcworkspace/ecui/utils-common';
 import {
@@ -100,7 +97,6 @@ import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/component
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
-  AutoCompleteComponent,
   ChangeMethod,
   CommandRouter,
   CommandState,
@@ -127,11 +123,10 @@ import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-a
 import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
-import { ViewColumnInfo, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import {
-  SelectionCellRange,
   ViewSelection,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
@@ -179,7 +174,6 @@ import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';

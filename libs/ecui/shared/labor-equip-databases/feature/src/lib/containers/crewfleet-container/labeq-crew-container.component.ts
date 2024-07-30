@@ -2,10 +2,9 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { BreadcrumbItem, NameSearchProvider, TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
-import { take, takeUntil } from "rxjs/operators";
+import { takeUntil } from "rxjs/operators";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 

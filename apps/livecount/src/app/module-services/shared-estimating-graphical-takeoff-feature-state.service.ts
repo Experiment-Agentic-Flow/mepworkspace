@@ -13,8 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest } from 'rxjs';
+import { combineLatest } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';

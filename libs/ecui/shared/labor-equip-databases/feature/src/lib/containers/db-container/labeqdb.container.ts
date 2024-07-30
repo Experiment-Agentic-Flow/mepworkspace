@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { LabEqDbDto, LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ConfirmModalData, SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
