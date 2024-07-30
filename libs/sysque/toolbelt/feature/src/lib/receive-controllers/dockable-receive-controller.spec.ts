@@ -43,14 +43,10 @@ describe('DockableReceiveController', () => {
     set: jest.fn(),
     setInvalidSelection: jest.fn(),
     setSelectionMismatchCodeChecking: jest.fn(),
-    setStructureSelectionMissing: jest.fn(),
     setSelectionMismatchConduits: jest.fn(),
     setSpecificationMissing: jest.fn(),
     setSelectionMismatchEquipment: jest.fn(),
     setFamilyNotExists: jest.fn(),
-    setConduitSelectionNominalSize: jest.fn(),
-    setSystemSelectionRequired: jest.fn(),
-    setFittingsOrStraightsSelectionRequired: jest.fn(),
     setCodeCheckingExceedingMaximumAngle: jest.fn()
   });
 
@@ -263,12 +259,6 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(true);
   });
 
-  it('should call setStructureSelectionMissing when StructureSelectionMissing is called', () => {
-    const spy = jest.spyOn(dockableMessagesService, 'setStructureSelectionMissing');
-    controller.StructureSelectionMissing();
-    expect(spy).toHaveBeenCalledWith(true);
-  });
-
   it('should call setSelectionMismatchConduits when SelectionMismatchConduits is called', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setSelectionMismatchConduits');
     controller.SelectionMismatchConduits();
@@ -290,24 +280,6 @@ describe('DockableReceiveController', () => {
   it('should call setFamilyNotExists when FamilyNotExists is called', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setFamilyNotExists');
     controller.FamilyNotExists();
-    expect(spy).toHaveBeenCalledWith(true);
-  });
-
-  it('should call setConduitSelectionNominalSize when ConduitSelectionNominalSize is called', () => {
-    const spy = jest.spyOn(dockableMessagesService, 'setConduitSelectionNominalSize');
-    controller.ConduitSelectionNominalSize();
-    expect(spy).toHaveBeenCalledWith(true);
-  });
-
-  it('should call setSystemSelectionRequired when SystemSelectionRequired is called', () => {
-    const spy = jest.spyOn(dockableMessagesService, 'setSystemSelectionRequired');
-    controller.SystemSelectionRequired();
-    expect(spy).toHaveBeenCalledWith(true);
-  });
-
-  it('should call setFittingsOrStraightsSelectionRequired when FittingsOrStraightsSelectionRequired is called', () => {
-    const spy = jest.spyOn(dockableMessagesService, 'setFittingsOrStraightsSelectionRequired');
-    controller.FittingsOrStraightsSelectionRequired();
     expect(spy).toHaveBeenCalledWith(true);
   });
 
