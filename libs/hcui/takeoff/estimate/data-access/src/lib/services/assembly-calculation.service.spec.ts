@@ -74,6 +74,32 @@ describe('AssemblyCalculationService', () => {
       assemblyCount: 1,
       expectedResult: 25,
     },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        quantity: 25,
+        assemblyProperties: {
+          itemFrequency: 1,
+          calculationBase: CalculationBaseType.Count,
+        },
+      },
+      assemblyLength: undefined,
+      assemblyCount: 1,
+      expectedResult: 1,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        quantity: 2,
+        assemblyProperties: {
+          calculationBase: CalculationBaseType.Count,
+        },
+      },
+      assemblyLength: 0,
+      assemblyCount: 10,
+      isDuplicate: true,
+      expectedResult: 20,
+    },
   ].forEach((testcase) => {
     it('calculateTotal should return the correct value', () => {
       const service = TestBed.inject(AssemblyCalculationService);
