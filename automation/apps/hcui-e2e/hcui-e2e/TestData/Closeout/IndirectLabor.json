@@ -24,5 +24,19 @@
     "TotalIndirectLaborCost": "$2,283.00",
     "TotalLaborHours": "30.000",
     "ProjectTotal": "$2,283.00"
+  },
+  //Indirect Labor Details
+  {
+    "Description": "indirectdesc1",
+    "Hours": "20.000",
+    "Cost": "50.00",
+    "Burden": "2.000",
+    "Fringe": "3.00",
+    "HourlyCost": "54.00",
+    "Total": "1,080.00",
+    "TotalIndirectLaborHours": "20.000",
+    "TotalIndirectLaborCost": "$1,080.00",
+    "TotalLaborHours": "20.000",
+    "ProjectTotal": "$1,080.00"
   }
 ]

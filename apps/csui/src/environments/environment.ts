@@ -15,8 +15,6 @@ export const environment: IEnvironment = {
   shopDcsURI: 'https://cloud.dev.api.trimblecloud.com/construction-hvac/shop-dcs/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv4: '',
   loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/csui',

@@ -139,7 +139,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 
     public void DeleteAllFolders()
     {
-      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       var count = _assembliesPage.GetFolderCount();
 
@@ -223,7 +222,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 
     public void SelectAssembly(int index)
     {
-      _assembliesPage.ClickFirstAssembly(index);
+      _assembliesPage.ClickAssembly(index);
     }
 
     public void SelectFolder(int index)
