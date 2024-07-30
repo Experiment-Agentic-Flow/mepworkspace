@@ -50,14 +50,8 @@ export class ItemLibrarySearchConfigFactory {
   getSearchConfig(region: string = '', sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
-      this.estimateApi.selectedEstimate$.pipe(switchMap(selectedEstimate => {
-        if (this.featureMultipleLaborColumns) {
-          //TODO HON-27772 - After the FF is removed move this method will be called and renamed  
-          return this.columnFactory.getColumns(selectedEstimate.laborUnits)
-        } else {
-          return this.columnFactory.getColumns(LaborUnits.TrimbleLabor);
-        }
-      }), take(1)),
+      //TODO HON-27772 - After the FF is removed move this method will be called with selectedEstimate.laborUnits
+      this.columnFactory.getColumns(this.featureMultipleLaborColumns && this.selectedEstimate ? this.selectedEstimate.laborUnits : LaborUnits.TrimbleLabor)
     ]).pipe(
       map(([providerName, columns]) => {
         const listCategories = [this.ITEM_LIBRARY_CATEGORY];
