@@ -655,7 +655,6 @@ describe('TakeoffItemGridComponent', () => {
       component.gridOptions.columns = [];
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      takeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1', 'item2']);
       const deleteTakeoffItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       fixture.detectChanges();
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
@@ -670,7 +669,6 @@ describe('TakeoffItemGridComponent', () => {
       deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoffElement.deleteTakeoffMessage';
       createComponent();
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-      takeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1', 'item2']);
       const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       component.selectedRow = row1;
