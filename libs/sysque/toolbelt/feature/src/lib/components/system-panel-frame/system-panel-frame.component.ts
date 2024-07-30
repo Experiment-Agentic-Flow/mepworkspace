@@ -3,6 +3,7 @@
  */
 
 import {
+  AfterViewInit,
   ChangeDetectorRef,
   Component,
   EventEmitter,
@@ -10,16 +11,18 @@ import {
   Inject,
   Input,
   NgZone,
+  OnChanges,
   OnDestroy,
   OnInit,
   Output,
   QueryList,
+  SimpleChanges,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
-import { Observable, Subject, Subscription, filter, of, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, Subscription, filter, of, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -45,13 +48,14 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
+import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 
 @Component({
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
-export class SystemPanelFrameComponent implements OnInit, OnDestroy {
+export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingList$: Observable<Item[]>;
@@ -85,8 +89,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   public checkBoxConfigs: CheckBoxConfig[] = [];
   public checkedCircuit: CheckBoxConfig[] = [];
   public numberInput: SysqueNumberBoxVM[] = [];
-  public systemInfo$: Observable<SystemInfo[]>;
-  public stateSystemInfo$: Observable<SystemInfo[]>;
+  public systemInfo$: Observable<SystemInfo[]> = of([]);
+  public stateSystemInfo$: Observable<SystemInfo[]> = of([]);
   public stateCategoryList$: Observable<TabDescription[]>;
   public stateFittingsList$: Observable<Item[]>;
   public isLoading = false;
@@ -139,9 +143,26 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(SYSTEM_PANEL_FRAME_FACADE_TOKEN) public facade: ISystemPanelFrameFacade,
     public copyPasteService: SysQueCopyPasteService,
+    private proccessingService: ProcessingService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
   ) {}
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    // console.log('I-am-here', changes);
+    // if (changes.systemList$) {
+    //   const currentValue = changes.systemList$.currentValue;
+    //   this.zone.run(() => {
+    //     this.systemInfo$ = currentValue;
+    //     this.stateSystemInfo$ = currentValue;
+    //     currentValue.subscribe(systemList => {
+    //       this.dockedState.systemList = systemList;
+    //       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    //       this.cd.detectChanges();
+    //     })
+    //   });
+    // }
+  }
 
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
@@ -151,22 +172,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.isPanelSystem = false;
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
-    
+    this.proccessingService.systemsInfo$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      console.log('system-panel-frame', value);
+      this.systemInfo$ = of(value);
+      this.stateSystemInfo$ = of(value);
+      this.dockedState.systemList = value;
 
-    this.systemInfo$ = this.facade.selectSystems();
-    this.stateSystemInfo$ = this.facade.selectSystems();
-    this.facade
-      .selectSystems()
-      .pipe(filter((result) => Object.keys(result).length > 0))
-      .subscribe((data) => {
-        this.dockedState.systemList = data;
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
-
-    this.selectedItems = [];
-    this.updateCopyPasteValues();
-
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+      this.cd.detectChanges();
+      this.selectedItems = [];
+      this.updateCopyPasteValues();
+      this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+    });
   }
 
   public ngOnDestroy(): void {
@@ -826,10 +842,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
    */
   private storageEventForFittings(system: string): void {
     // If the system where the fittings were reordered is not the selected system, then do nothing
-    if(system !== this.dockedState.selectedSystem) return;
+    if (system !== this.dockedState.selectedSystem) return;
 
     // If the selected category is not the one where the fittings were reordered, then do nothing
-    if(this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) return;
+    if (this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) return;
 
     // If the selected system and category are the ones where the fittings were reordered, then update the fittings list
     this.onCategoryChanged({ value: this.dockedState.selectedCategory });

@@ -10,11 +10,13 @@ import {
   Inject,
   Input,
   NgZone,
+  OnChanges,
   OnDestroy,
   OnInit,
   Output,
+  SimpleChanges,
 } from '@angular/core';
-import { Observable, Subscription, of } from 'rxjs';
+import { Observable, Subject, Subscription, of, takeUntil } from 'rxjs';
 import { SystemState } from '../../models/system-state';
 import { GlobalConstants } from '../../constants/global-constants';
 import {
@@ -22,17 +24,20 @@ import {
   SELECT_SYSTEM_FACADE_TOKEN,
 } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 
 @Component({
   selector: 'sysque-select-system',
   templateUrl: './select-system.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SelectSystemComponent implements OnInit, OnDestroy {
-  @Input() systemInfo$: Observable<SystemInfo[]>;
+export class SelectSystemComponent implements OnInit, OnDestroy, OnChanges {
+  @Input() systemInfo$: Observable<SystemInfo[]> = of([]);
   @Input() selectedSystem: string;
   @Input() panelName: string;
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
+
+  public systemList: SystemInfo[] = [];
 
   disabled = false;
   key = 'name';
@@ -44,11 +49,24 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   className = 'select-system-box';
   isManageModeSubscription: Subscription;
   systemState: SystemState;
+  private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(SELECT_SYSTEM_FACADE_TOKEN) private selectSystemFacade: ISelectSystemFacade,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef, private proccessingService: ProcessingService,
   ) {}
+
+  public ngOnChanges(changes: SimpleChanges): void {
+    // console.log('I-am-here-select-systems', changes);
+    // if (changes.systemInfo$) {
+    //   this.systemInfo$ = changes.systemInfo$.currentValue;
+    //   this.systemInfo$.subscribe(systemList =>{
+    //     console.log('select-system', systemList);
+    //     this.systemList = systemList;
+    //   })
+    //   this.cd.detectChanges();
+    // }
+  }
 
   ngOnInit(): void {
     this.isManageMode$ = this.selectSystemFacade.selectManageMode();
@@ -60,6 +78,11 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     this.systemState = this.selectSystemFacade.getSystemState();
     this.selectedSystem = this.systemState?.selectedSystem ?? '';
     this.setWidth();
+    this.proccessingService.systemsInfo$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      console.log('select-system', value);
+      this.systemList = value;
+      this.cd.detectChanges();
+    });
   }
 
   setWidth() {
@@ -101,6 +124,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
 
     if (event.key === GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) {
       const data = JSON.parse(event.newValue);
+      // this.systemList = data.systemList;
       this.systemInfo$ = of(data.systemList);
       this.cd.detectChanges();
     }

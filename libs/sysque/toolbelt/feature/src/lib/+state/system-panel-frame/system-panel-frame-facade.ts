@@ -77,6 +77,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.localStorageService.getStorage(key);
   }
 
+  public getSystems(): Observable<SystemInfo[]> {
+    return from<Promise<SystemInfo[]>>(this.backendService.messageHandler.sendRequestAsync('GetSystems'));
+  }
+
   public getProjectList(): void {
     this.store.dispatch(initializeProjectList());
   }

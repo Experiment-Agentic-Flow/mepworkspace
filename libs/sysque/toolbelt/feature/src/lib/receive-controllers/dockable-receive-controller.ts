@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, LocalStorageService } from '@hcworkspace/sysque/toolbelt/utils';
 import { GlobalConstants } from '../constants/global-constants';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { FamilyInformationItem } from '../models/family-information-model';
@@ -10,11 +10,18 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
+import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
+import { from } from 'rxjs';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService
+    private processingService: ProcessingService, private backendService: BackendService
   ) {}
+
+  public GetSystemsList(systemsList: SystemInfo[]): void{
+    this.processingService.setSystemsInfo(systemsList);
+    from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ShowDockable'));
+  }
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);

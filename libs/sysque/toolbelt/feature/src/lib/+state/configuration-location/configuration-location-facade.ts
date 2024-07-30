@@ -35,6 +35,10 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
     return this.stateManager.getDockedModeState();
   }
 
+  public verifyDirectory(path: string): Observable<ConfigurationLocationReturnCodes>{
+    return from<Promise<ConfigurationLocationReturnCodes>>(this.backendCallsService.messageHandler.sendRequestAsync('VerifyDirectory', [path]));
+  }
+
   public updateLocalStorage(key: string, value: any) {
     this.localStorage.updateDispatchLocalStorage(key, value);
   }
