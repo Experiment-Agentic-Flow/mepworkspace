@@ -1,8 +1,9 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
-import { TrimbleContentExplorerService } from './trimble-content-explorer.service';
 import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
+import { TrimbleContentExplorerService } from './trimble-content-explorer.service';
 
 describe('TrimbleContentExplorerService', () => {
   let service: TrimbleContentExplorerService;
@@ -26,14 +27,30 @@ describe('TrimbleContentExplorerService', () => {
     const contentListManagementService: TrimbleContentExplorerService = TestBed.inject(TrimbleContentExplorerService);
     expect(contentListManagementService).toBeTruthy();
   });
+
   describe('loadExtendedData', () => {
-    it('should return mock data', () => {
-      const mockData: TrimbleContentListItem[] = [];
-      const mockTopazIds = ['8428', '41516', '41648'];
+    it('should get extendedData for provided ids', () => {
+      const listId = 'testListId';
+      const topazIds = ['id1', 'id2', 'id3'];
+      const mockResponse = {
+        items: [
+          { id: 'id1', name: 'Item 1' },
+          { id: 'id2', name: 'Item 2' },
+          { id: 'id3', name: 'Item 3' },
+        ],
+      };
 
       const emits = [];
-      service.getExtendedData(mockTopazIds).subscribe((response) => emits.push(response));
-      expect(emits[0]).toEqual(mockData);
+      service.getExtendedData(listId, topazIds).subscribe((items: TrimbleContentListItem[]) => emits.push(items));
+
+      const req = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}?TopazIds=id1&TopazIds=id2&TopazIds=id3`
+      );
+      req.flush(mockResponse);
+
+      expect(req.request.method).toBe('GET');
+      expect(emits[0].length).toBe(3);
+      expect(emits[0]).toEqual(mockResponse.items);
     });
   });
 

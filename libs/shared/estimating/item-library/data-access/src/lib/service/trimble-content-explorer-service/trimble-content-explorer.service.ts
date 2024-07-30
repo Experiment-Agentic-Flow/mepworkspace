@@ -88,6 +88,6 @@ export class TrimbleContentExplorerService {
         `${this.listManagementBaseURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`,
         { params }
       )
-      .pipe(map((response) => response.items));
+      .pipe(map((response) => (response ? response.items : [])));
   }
 }
