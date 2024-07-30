@@ -1,16 +1,16 @@
 import { HttpClientModule } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { ComponentFixture, TestBed, async } from '@angular/core/testing';
 // import { NgModule } from "@angular/core"
 // import { DomSanitizer } from "@angular/platform-browser"
-import { ChipComponent, FilterChipConfig, chipColors, InputChipConfig, InputChipItem, CostCenterErrorCodes, ActionChipConfig, ChipItem, BaseChipConfig, ChipTypes } from './chip.component';
+import { ActionChipConfig, ChipComponent, ChipItem, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem, chipColors } from './chip.component';
 
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 // import { LocalizationManager } from "common/localization/LocalizationManager"
 // import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
-import { Component, EventEmitter, Input } from '@angular/core';
+import { EventEmitter } from '@angular/core';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
 

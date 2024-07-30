@@ -525,4 +525,21 @@ describe('EstimateTakeoff Reducer', () => {
       expect(resultState.selectedEstimateLineItem).toBeUndefined();
     });
   });
+
+  it('should set the selected items on setSelectedItems action', () => {
+    const estimateItems: EstimateLineItem[] = <any>[{
+      id: '123456',
+      name: 'test',
+    }];
+
+    const action = EstimateTakeoffActions.setSelectedItems({items:estimateItems});
+    const currentState: EstimateTakeoffState = {
+      ...initialState,
+      selectedItems: [],
+    };
+
+    const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+    expect(updatedState.selectedItems).toEqual(estimateItems);
+  });
 });

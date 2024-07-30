@@ -26,6 +26,7 @@ import { StateService } from '../../application-services/state.service';
 import { FeatureFlags } from '../../flags';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Guid } from 'guid-typescript';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -45,7 +46,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
-  featureFlagMultipleLaborColumns: boolean = false;
+  featureFlagMultipleLaborColumns = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;

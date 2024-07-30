@@ -106,7 +106,11 @@ describe('AddFamilyProjectDataInfo', () => {
     bendType: '',
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
-    leadOutLength: ''
+    leadOutLength: '',
+    guid: '',
+    model: '',
+    nominalSize: '',
+    userCustomFamilyID: ''
   };
   const param: Param = {
     name: 'param1',

@@ -48,6 +48,10 @@ body {
 
 .custom-card-body {
   padding: 16px 8px 16px 16px;
+
+  .item-name {
+    word-break: break-all;
+  }
 }
 
 .custom-card-footer {

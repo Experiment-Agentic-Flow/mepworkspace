@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 
 namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
@@ -11,23 +12,35 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
     }
 
     #region By Locators
-
+        
     private By _byAddItemButton = By.Id("buttonAddItem");
     private By _byAssemblyItem = By.CssSelector("[data-test-field='itemDescription']");
     private By _byAssemblyNameInput = By.Id("assemblyName");
+    private By _byBase = By.CssSelector("[data-test-field='calculationBase']");
+    private By _byBaseDropdown = By.CssSelector("[class='dx-dropdowneditor-icon']");
+    private By _byBaseValue = By.CssSelector("[class='dx-item-content dx-list-item-content']");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
     private By _byClearAssemblyNameButton = By.Id("assemblyNameClearBtn");
     private By _byClearQuantityButton = By.CssSelector("[class='dx-icon dx-icon-clear']");
     private By _byCloseAssemblyButton = By.Id("closeAssemblyButton");
     private By _byCloseDialogAssemblyButton = By.Id("closePanelContainer");
     private By _byContentSearchInput = By.Id("contentSearchInput");
-    private By _byDeleteItemButton = By.Id("deleteButton");
+    private By _byDeleteContainer = By.Id("deleteContainer");
+    private By _byDeleteItemButton = By.Id("deleteAssemblyItemButton");   
+    private By _byHowOften = By.CssSelector("[data-test-field='frequency']");    
+    private By _byHowOftenDisabled = By.CssSelector("[class='read-only-cell dx-cell-focus-disabled']");
+    private By _byHowOftenInputSelected = By.CssSelector(".dx-texteditor-input");    
+    private By _byHowManyInput = By.CssSelector("[data-test-field='quantity']");
+    private By _byHowManyInputSelected = By.CssSelector(".dx-texteditor-input");
+    private By _byItemRow = By.CssSelector("[class='row-selector read-only-cell']");
     private By _byLeaveButton = By.Id("modalSubmit");
-    private By _byQuantityInput = By.CssSelector("[data-test-field='quantity']");
-    private By _byQuantityInputSelected = By.CssSelector(".dx-texteditor-input");
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
     private By _byStayButton = By.Id("modalCancel");
+    private By _byTooltipDeleteAssemblyItemButton = By.CssSelector(".dx-popup-content-scrollable .dx-template-wrapper");
+
+    private By _byDeleteItemButtonDisabled = By.Id("deleteAssemblyItemButton");
+
 
     #endregion By Locators
 
@@ -40,15 +53,25 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
       ClickClearAssemblyNameButton();
     }
 
+    public void ClickBaseValue(int index) => ActionsHelper.Click(_byBaseValue, index);
+
     public void ClickAddItem() => ActionsHelper.Click(_byAddItemButton);
 
     public void ClickAssemblyItem() => ActionsHelper.Click(_byAssemblyItem);
 
     public void ClickAssemblyNameInput() => ActionsHelper.Click(_byAssemblyNameInput);
 
+    public void ClickBase(int index) => ActionsHelper.Click(_byBase, index);
+
+    public void ClickBaseDropDown() => ActionsHelper.Click(_byBaseDropdown);
+
     public void ClickClearAssemblyNameButton() => ActionsHelper.Click(_byClearAssemblyNameButton);
 
-    public void ClearQuantityfield() => ActionsHelper.Clear(_byQuantityInputSelected);
+    public void ClickHowOftenInput(int index) => ActionsHelper.Click(_byHowOften, index);
+
+    public void ClearHowOftenfield() => ActionsHelper.Clear(_byHowOftenInputSelected);
+
+    public void ClearHowManyfield() => ActionsHelper.Clear(_byHowManyInputSelected);
 
     public void ClickCloseAssembly() => ActionsHelper.Click(_byCloseAssemblyButton);
 
@@ -58,9 +81,11 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
 
     public void ClickDeleteItemButton() => ActionsHelper.Click(_byDeleteItemButton);
 
+    public void ClickItemRow(int index) => ActionsHelper.Click(_byItemRow, index);
+
     public void ClickLeaveButton() => ActionsHelper.Click(_byLeaveButton);
 
-    public void ClickQuantityInput() => ActionsHelper.Click(_byQuantityInput);
+    public void ClickHowManyInput() => ActionsHelper.Click(_byHowManyInput);
 
     public void ClickSaveAssembly() => ActionsHelper.Click(_bySaveAssemblyButton);
 
@@ -74,13 +99,28 @@ namespace MEP.automation.assemblyLibrary.Pages.AssemblyBuilder
       ActionsHelper.SendKeys(_byAssemblyNameInput, assemblyName);
     }
 
-    public void InsertNewQty(string newQuantity) => ActionsHelper.SendKeys(_byQuantityInputSelected, newQuantity + Keys.Tab);
+    public void InsertNewHowOften(int index, string newHowOften) => ActionsHelper.SendKeys(_byHowOftenInputSelected, newHowOften + Keys.Tab, index);
+
+    public void InsertNewHowMany(string newHowMany) => ActionsHelper.SendKeys(_byHowManyInputSelected, newHowMany + Keys.Tab);
+
+    public bool IsDeleteItemButtonDisabled() => ActionsHelper.IsElementEnabled(_byDeleteItemButtonDisabled, Times.FIVE_SECONDS);
+
+    public bool IsHowOftenDisabled(int index) => ActionsHelper.IsElementDisplayed(_byHowOftenDisabled, index);
+
+    public void MoveToDeleteButton() => ActionsHelper.MoveToElement(_byDeleteContainer);
 
     public int ReturnNumberOfItemsFromAssembly() => ActionsHelper.ReturnCount(_byAssemblyItem);
 
-    public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyNameInput);
+    //public string ReturnTextForAssemblyName() => ActionsHelper.ReturnText(_byAssemblyNameInput);
 
-    public string ReturnTextForQuanity() => ActionsHelper.ReturnText(_byQuantityInput);
+    public string ReturnTextForBase(int index) => ActionsHelper.ReturnText(_byBase, index);
+
+    public string ReturnTextForHowMany(int index) => ActionsHelper.ReturnText(_byHowManyInput, index);
+    public string ReturnTextForHowOften(int index) => ActionsHelper.ReturnText(_byHowOften, index);
+
+    public string ReturnTextForTooltipDeleteAssemblyItemButton(int index) => ActionsHelper.ReturnText(_byTooltipDeleteAssemblyItemButton, index);
+
+    public string ReturnTextForQuanity() => ActionsHelper.ReturnText(_byHowManyInput);
 
     public void SearchItem(string itemName)
     {
