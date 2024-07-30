@@ -1,32 +1,31 @@
 //TODO: VJ Modified lots of methods. Need to write test cases
-import { TestBed, async } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 
 import { Observable, of } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
-import { StoreModule } from '@ngrx/store';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { StoreModule } from '@ngrx/store';
 
-import { EstimateItemsEffects } from './estimate-items.effects';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { cold, hot } from 'jasmine-marbles';
+import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 import { EstimateItemService } from '../../services/estimate-items.service';
 import {
-  SelectEstimateItems,
-  EstimateItemsSelected,
-  SelectEstimateItemsError,
   AddEstimateItem,
-  EstimateItemAdded,
   AddEstimateItemError,
   DeleteEstimateItem,
-  EstimateItemsActionTypes,
-  EstimateItemDeleted,
   DeleteEstimateItemError,
-  UpdateEstimateItem,
-  EstimateItemUpdated,
+  EstimateItemAdded,
+  EstimateItemDeleted,
   EstimateItemUpdateError,
+  EstimateItemUpdated,
+  EstimateItemsSelected,
+  SelectEstimateItems,
+  SelectEstimateItemsError,
+  UpdateEstimateItem
 } from './estimate-items.actions';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { hot, cold } from 'jasmine-marbles';
+import { EstimateItemsEffects } from './estimate-items.effects';
 
 describe('EstimateItemsEffects', () => {
   let actions: Observable<any>;

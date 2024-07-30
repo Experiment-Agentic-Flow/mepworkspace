@@ -100,6 +100,7 @@ namespace ctui_e2e.Hooks
     public void AfterScenarioRun(WebDriverManager webDriverManager, Spinners spinner, AssembliesPage assembliesPage, AssemblyBuilderPage assemblyBuilderPage, AssemblyBuilderHelper assemblyBuilderHelper)
     {
       var _assembliesHelper = new AssembliesHelper(webDriverManager, spinner, assembliesPage, assemblyBuilderPage, assemblyBuilderHelper);
+      webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assemblies");
       _assembliesHelper.DeleteAllFolders();
     }
 

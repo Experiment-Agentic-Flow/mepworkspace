@@ -16,7 +16,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
   constructor(
     private contentListManagementService: ContentListManagementService,
     private componentPropertyMapper: ComponentPropertyMapper,
-  ) { }
+  ) {}
 
   getContentDetails(itemId: string): Observable<ContentItem> {
     return this.contentListManagementService.getItem(itemId).pipe(

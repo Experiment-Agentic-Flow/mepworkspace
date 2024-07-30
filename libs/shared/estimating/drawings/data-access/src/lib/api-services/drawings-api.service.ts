@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Drawing, DrawingOverlay, RenameDrawingContext, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
@@ -102,5 +102,9 @@ export class DrawingsApiService implements DrawingsApi {
 
   replaceDrawingOverlay(overlay: DrawingOverlay){
     this.drawingsFacade.replaceDrawingOverlay(overlay);
+  }
+  
+  editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
+    this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
   }
 }

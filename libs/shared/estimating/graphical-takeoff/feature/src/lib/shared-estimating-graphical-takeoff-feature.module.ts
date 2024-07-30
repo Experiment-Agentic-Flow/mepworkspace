@@ -52,6 +52,7 @@ import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphica
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { featureScopeFactory } from './transloco.scope';
+import { DrawingsListPanelItemComponent } from './components/drawings-list-panel-item/drawings-list-panel-item.component';
 
 @NgModule({
   imports: [
@@ -113,6 +114,7 @@ import { featureScopeFactory } from './transloco.scope';
     FiltersAndViewsPanelComponent,
     HoverPanelComponent,
     MainGraphicalTakeoffToolbarComponent,
+    DrawingsListPanelItemComponent
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
