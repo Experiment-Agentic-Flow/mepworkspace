@@ -30,6 +30,7 @@ export interface IAddFamilyInformationFacade {
   getCableTrayConnectors(): connectorDescription[];
   getConduitConnectors(): connectorDescription[];
   getJunctionBoxConnectors(): connectorDescription[];
+  getUserCustomContentConnectors(): connectorDescription[];
   saveFamilyInformationInXml(item: IFamilyInformationItem): void;
   windowResize(height: number): void;
   sendClosePopupAction(): void;
@@ -45,6 +46,7 @@ export interface IAddFamilyInformationFacade {
   applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType;
   deleteServiceType(serviceType: ServiceType): void;
   applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean;
+  getUserCustomImage(systemName: string, name: string): Observable<string>;
 }
 
 export const ADD_FAMILY_INFORMATION_FACADE_TOKEN = new InjectionToken<IAddFamilyInformationFacade>(

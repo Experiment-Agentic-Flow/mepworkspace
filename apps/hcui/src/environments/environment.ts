@@ -100,18 +100,6 @@ export const environment: IEnvironment = {
     return 'https://dev-services.trimbleplatform.ninja/inventories/part';
     //return "http://localhost:5025/inventories/part";
   },
-  get licenseURI() {
-    return 'https://dev-services.trimbleplatform.ninja/licenses/v3';
-    //return "http://localhost:5000/licenses/v3";
-  },
-  get licenseURIv2() {
-    return 'https://dev-services.trimbleplatform.ninja/licenses/v2';
-    //return "http://localhost:5000/licenses/v2";
-  },
-  get licenseURIv4() {
-    return 'https://dev-services.trimbleplatform.ninja/licenses/v4';
-    //return "http://localhost:5000/licenses/v4";
-  },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
   },

@@ -34,6 +34,10 @@ export interface IFamilyInformationItem extends Item {
   extraField: string;
   familyCategoryName : string;
   leadOutLength: string;
+  guid: string;
+  model: string;
+  nominalSize: string;
+  userCustomFamilyID: string;
 }
 
 //#region Data Project Params

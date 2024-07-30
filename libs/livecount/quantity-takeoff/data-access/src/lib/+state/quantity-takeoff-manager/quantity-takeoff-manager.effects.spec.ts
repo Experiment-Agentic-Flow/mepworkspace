@@ -32,7 +32,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
       deleteTakeoffItems() {
-        return of(true);
+        return of(['item1', 'item2']);
       },
     });
 
@@ -75,6 +75,8 @@ describe('QuantityTakeoffManagerEffects', () => {
     it('should remove data from store and make a service call to delete takeoff item', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
+          let service = TestBed.inject(QuantityTakeoffService);
+          spyOn(service, 'deleteTakeoffItems').and.returnValue(of(['item1', 'item2']));
 
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
       spyOn(store, 'select').and.callFake((selector) => {
@@ -83,13 +85,10 @@ describe('QuantityTakeoffManagerEffects', () => {
         }
       });
 
-      let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'deleteTakeoffItems').and.returnValue(of(true));
-
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess());
+      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({annotationTakeoffIds: ['item1', 'item2']}));
     });
 
     it('should emit error on failure', () => {
