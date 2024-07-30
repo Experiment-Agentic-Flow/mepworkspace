@@ -63,6 +63,13 @@ export class AppComponent implements OnInit, OnDestroy {
     this.router.navigate([`/projects/${e.value}`]);
   }
 
+  onContentReady(e: any) {
+    const overlayWrapper = e?.component?._popup?.$wrapper();
+    if (overlayWrapper) {
+      overlayWrapper.attr('id', 'headerDropdownOverlay');
+    }
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
