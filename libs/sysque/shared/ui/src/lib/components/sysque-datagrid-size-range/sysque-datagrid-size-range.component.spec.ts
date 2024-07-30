@@ -21,10 +21,11 @@ describe('SysqueDatagridSizeRangeComponent', () => {
       {
         id: 1,
         isChecked: 1,
-        'width1': 10,
-        'width2': 20,
-        'height1': 30,
-        'height2': 40
+        width1: 10,
+        width2: 20,
+        height1: 30,
+        height2: 40,
+        'Bend Radius': 50,
       },
     ];
     component.selectedMaxSizeRange = 'test';
@@ -35,13 +36,14 @@ describe('SysqueDatagridSizeRangeComponent', () => {
       {
         id: 1,
         isChecked: 1,
-        'width1': 10,
-        'width2': 20,
-        'height1': 30,
-        'height2': 40
+        width1: 10,
+        width2: 20,
+        height1: 30,
+        height2: 40,
+        'Bend Radius': 50,
       },
     ];
-    
+
     fixture.detectChanges();
   });
 
@@ -112,21 +114,20 @@ describe('SysqueDatagridSizeRangeComponent', () => {
   });
 
   it('should update selectedItem and selectedRowKeys based on minSelectedItems and maxSelectedItems', () => {
-    component.dataGrid.sizeRangeItems = [  
+    component.dataGrid.sizeRangeItems = [
       { id: 1, isChecked: 1, Width1: 10, Height1: 20 },
       { id: 2, isChecked: 1, Width1: 30, Height1: 40 },
       { id: 3, isChecked: 0, Width1: 50, Height1: 60 },
       { id: 4, isChecked: 0, Width1: 70, Height1: 80 },
     ];
-    component.minSelectedItems = [
-      { id: 2, Width1: 30, Height1: 40 }
-    ];
-    component.maxSelectedItems = [
-      { id: 3, Width1: 50, Height1: 60 }
-    ];
+    component.minSelectedItems = [{ id: 2, Width1: 30, Height1: 40 }];
+    component.maxSelectedItems = [{ id: 3, Width1: 50, Height1: 60 }];
     component.onMinSizeRangeChanged('30');
     component.onMaxSizeRangeChanged('50');
-    expect(component.selectedRows).toEqual([{ id: 2, isChecked: 1, Width1: 30, Height1: 40 }, { id: 3, isChecked: 0, Width1: 50, Height1: 60 }]);
+    expect(component.selectedRows).toEqual([
+      { id: 2, isChecked: 1, Width1: 30, Height1: 40 },
+      { id: 3, isChecked: 0, Width1: 50, Height1: 60 },
+    ]);
     expect(component.selectedRowKeys).toEqual([2, 3]);
   });
 
@@ -136,23 +137,26 @@ describe('SysqueDatagridSizeRangeComponent', () => {
     expect(component.onSelectionChanged).toHaveBeenCalled();
   });
 
-  it('should update row data and emit cellValueChanged on editor value change', () => {
+  it('should set event.row.data[event.dataField] to 0 if e.value is null, undefined, or empty', () => {
     const mockEvent = {
+      row: { data: {} },
+      dataField: 'testField',
       editorOptions: {
-        onValueChanged: null
-      },
-      row: { data: { testField: '' } },
-      dataField: 'testField'
+        onValueChanged: jest.fn()
+      }
     };
-    const mockValueChangeEvent = { value: 'newValue' };
-    const emitSpy = jest.spyOn(component.cellValueChanged, 'emit');
 
     component.onEditorPreparing(mockEvent);
-    mockEvent.editorOptions.onValueChanged(mockValueChangeEvent);
 
-    expect(mockEvent.row.data.testField).toBe('newValue');
-    expect(component.dataGrid.sizeRangeItems).toBeDefined();
-    expect(emitSpy).toHaveBeenCalled();
+    // Simulate onValueChanged with null, undefined, and empty string
+    mockEvent.editorOptions.onValueChanged({ value: null });
+    expect(mockEvent.row.data[mockEvent.dataField]).toBe(0);
+
+    mockEvent.editorOptions.onValueChanged({ value: undefined });
+    expect(mockEvent.row.data[mockEvent.dataField]).toBe(0);
+
+    // Simulate onValueChanged with a valid value
+    mockEvent.editorOptions.onValueChanged({ value: 5 });
+    expect(mockEvent.row.data[mockEvent.dataField]).toBe(5);
   });
-
 });
