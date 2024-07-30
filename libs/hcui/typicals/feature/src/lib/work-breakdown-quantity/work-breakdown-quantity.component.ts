@@ -4,7 +4,9 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { featureScopeFactory } from '../transloco.scope';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
+import { Observable, lastValueFrom, map, of, take } from 'rxjs';
 
 @Component({
   selector: 'mep-work-breakdown-quantity',
@@ -16,7 +18,7 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
     HcuiSharedLegacyUiModule,
     TranslocoModule,
     WorkBreakdownQuantityGridComponent,
-    NgSelectModule
+    NgSelectModule,
   ],
   providers: [
     {
@@ -29,20 +31,42 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
 })
 export class TypicalsWorkBreakdownQuantityComponent {
   workBreakdownStorageKey = 'typicals-panel';
-  wbsList: { id: string; name: string; }[];
+  wbsList: { id: string; name: string }[];
+  tagsList: { id: string; name: string; forestId: string; treeId: string }[];
+  selectedCategory: { id: string; name: string; treeName: string; forestId: string };
 
   constructor(
     public hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService,
+    public hcuiWbsApi: HcuiWbsApi,
+    private translocoService: TranslocoService
   ) {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.subscribe((estimateWbsTreeList) => {
+      this.wbsList = estimateWbsTreeList.map((category) => ({
+        id: category.id,
+        name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+      }));
+      this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
+    });
+  }
 
-    this.hcuiEstimatesApi.estimateWbsTreeList$
-      .subscribe((estimateWbsTreeList) => {
-        this.wbsList = estimateWbsTreeList.map((category) => ({
-          id: category.id,
-          name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+  private getTagsList(categoryId) {
+    lastValueFrom(
+    this.hcuiWbsApi.wbsNodesList$.pipe(
+            take(1),
+            map((nodes) => nodes.filter((node) => node.treeId === categoryId)),
+      map((customerWbsNodes) => {
+        let tags: { id: string; name: string; forestId: string; treeId: string }[] = customerWbsNodes.map((tag) => ({
+          id: tag.id,
+          name: tag.nodeName,
+          forestId: tag.forestId,
+          treeId: tag.treeId,
         }));
-        this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
-      });
+
+        tags = tags.sort((a, b) => a.name.localeCompare(b.name));
+        this.tagsList = tags;
+        return tags;
+      })
+    )
+    );
   }
 }
