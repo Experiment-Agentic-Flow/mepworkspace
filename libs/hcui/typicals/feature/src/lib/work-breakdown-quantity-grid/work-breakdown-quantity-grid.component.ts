@@ -23,7 +23,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
   @Input() selectedCategory: string;
 
   gridOptions: MEPGridOptions;
-  tagsList: any[];
+  tagsList: any[] = [];
 
   constructor(private typicalWbsGridConfig: TypicalWbsGridConfig, public hcuiWbsApi: HcuiWbsApi) {
 
