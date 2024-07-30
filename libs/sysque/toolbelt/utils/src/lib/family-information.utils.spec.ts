@@ -17,6 +17,7 @@ import {
   getCableTrayConnectors,
   getConduitConnectors,
   getJunctionBoxConnectors,
+  getUserCustomContentConnectors,
   applyChangesForLineGraphics,
   applyCreateServiceTypeChanges,
   applyDeleteServiceTypeChanges,
@@ -24,12 +25,15 @@ import {
   convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
 } from './family-information.utils';
 import { SysqueSizeRangeItemsVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm';
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, KickHandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import {
+  FieldFabConduitSizeRangeVM,
+  HandAndMachineBendSizeRangeVM,
+  KickHandAndMachineBendSizeRangeVM,
+} from '../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types';
 import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
 import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
 
 describe('Family Information Utils', () => {
-
   it('should convert a string to SysqueSizeRangeVM array', () => {
     // Arrange
     const inputString = '10x20,30x40*';
@@ -56,22 +60,22 @@ describe('Family Information Utils', () => {
 
   it('should return cable tray connectors', () => {
     // Arrange
-    const expectedOutput = [{
-      connector: 'Plain End',
-      connectsTo: 'Female End',
-      notation: 200
-    },
-    {
-      connector: 'Female End',
-      connectsTo: 'Plain End',
-      notation: 201
-    },
-    {
-      connector: 'Flanged End',
-      connectsTo: 'Flanged End',
-      notation: 202
-    }
-
+    const expectedOutput = [
+      {
+        connector: 'Plain End',
+        connectsTo: 'Female End',
+        notation: 200
+      },
+      {
+        connector: 'Female End',
+        connectsTo: 'Plain End',
+        notation: 201
+      },
+      {
+        connector: 'Flanged End',
+        connectsTo: 'Flanged End',
+        notation: 202
+      },
     ] as connectorDescription[];
 
     // Act & Assert
@@ -104,56 +108,57 @@ describe('Family Information Utils', () => {
 
   it('should return conduit connectors', () => {
     // Arrange
-    const expectedOutput = [{
-      connector: 'Male Threads',
-      connectsTo: 'Female Threads',
-      notation: 100
-    },
-    {
-      connector: 'Female Threads',
-      connectsTo: 'Male Threads',
-      notation: 101
-    },
-    {
-      connector: 'Compression Male',
-      connectsTo: 'Compression Female',
-      notation: 102
-    },
-    {
-      connector: 'Compression Female',
-      connectsTo: 'Compression Male',
-      notation: 103
-    },
-    {
-      connector: 'PVC Plain',
-      connectsTo: 'PVC Socket',
-      notation: 104
-    },
-    {
-      connector: 'PVC Socket',
-      connectsTo: 'PVC Plain',
-      notation: 105
-    },
-    {
-      connector: 'Plain',
-      connectsTo: 'Bell',
-      notation: 106
-    },
-    {
-      connector: 'Bell',
-      connectsTo: 'Plain',
-      notation: 107
-    },
-    {
-      connector: 'Knockout Male',
-      connectsTo: 'Knockout Female',
-      notation: 108
-    },
-    {
-      connector: 'Knockout Female',
-      connectsTo: 'Knockout Male',
-      notation: 109
-    }
+    const expectedOutput = [
+      {
+        connector: 'Male Threads',
+        connectsTo: 'Female Threads',
+        notation: 100
+      },
+      {
+        connector: 'Female Threads',
+        connectsTo: 'Male Threads',
+        notation: 101
+      },
+      {
+        connector: 'Compression Male',
+        connectsTo: 'Compression Female',
+        notation: 102
+      },
+      {
+        connector: 'Compression Female',
+        connectsTo: 'Compression Male',
+        notation: 103
+      },
+      {
+        connector: 'PVC Plain',
+        connectsTo: 'PVC Socket',
+        notation: 104
+      },
+      {
+        connector: 'PVC Socket',
+        connectsTo: 'PVC Plain',
+        notation: 105
+      },
+      {
+        connector: 'Plain',
+        connectsTo: 'Bell',
+        notation: 106
+      },
+      {
+        connector: 'Bell',
+        connectsTo: 'Plain',
+        notation: 107
+      },
+      {
+        connector: 'Knockout Male',
+        connectsTo: 'Knockout Female',
+        notation: 108
+      },
+      {
+        connector: 'Knockout Female',
+        connectsTo: 'Knockout Male',
+        notation: 109
+      }
     ] as connectorDescription[];
 
     // Act & Assert
@@ -164,8 +169,8 @@ describe('Family Information Utils', () => {
     // Arrange
     const input = new FieldFabConduitSizeRangeVM('1,1*', '2,2*', '3,3*', '4,4*');
     const expectedOutput: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
-      { id: 1, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }
+      { id: 0, isChecked: 1, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
+      { id: 1, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }
     ];
 
     // Act & Assert
@@ -175,8 +180,8 @@ describe('Family Information Utils', () => {
   it('should convert a SysqueSizeRangeVM array to a FieldFabConduitSizeRangeVM', () => {
     // Arrange
     const input: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
-      { id: 1, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }
+      { id: 0, isChecked: 1, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 },
+      { id: 1, isChecked: 0, Diameter: 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }
     ];
     const expectedOutput = new FieldFabConduitSizeRangeVM('1,1*', '2,2*', '3,3*', '4,4*');
 
@@ -188,8 +193,26 @@ describe('Family Information Utils', () => {
     // Arrange
     const input = new HandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '4,4*', '5,5*');
     const expectedOutput: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 5 },
-      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 5 }
+      {
+        id: 0,
+        isChecked: 1,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Lead Length': 3,
+        'Lead Out Length': 4,
+        'Take Up': 5
+      },
+      {
+        id: 1,
+        isChecked: 0,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Lead Length': 3,
+        'Lead Out Length': 4,
+        'Take Up': 5
+      },
     ];
 
     // Act & Assert
@@ -199,8 +222,26 @@ describe('Family Information Utils', () => {
   it('should convert a SysqueSizeRangeVM array to a HandAndMachineBendSizeRangeVM for saddle', () => {
     // Arrange
     const input: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 5 },
-      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 5 }
+      {
+        id: 0,
+        isChecked: 1,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Lead Length': 3,
+        'Lead Out Length': 4,
+        'Take Up': 5
+      },
+      {
+        id: 1,
+        isChecked: 0,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Lead Length': 3,
+        'Lead Out Length': 4,
+        'Take Up': 5
+      },
     ];
     const expectedOutput = new HandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '4,4*', '5,5*');
 
@@ -212,8 +253,26 @@ describe('Family Information Utils', () => {
     // Arrange
     const input = new HandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '4,4*', '5,5*');
     const expectedOutput: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Maximum Tail Length': 4, 'Deduct': 5 },
-      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Maximum Tail Length': 4, 'Deduct': 5 }
+      {
+        id: 0,
+        isChecked: 1,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Minimum Stub Length': 3,
+        'Maximum Tail Length': 4,
+        Deduct: 5
+      },
+      {
+        id: 1,
+        isChecked: 0,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Minimum Stub Length': 3,
+        'Maximum Tail Length': 4,
+        Deduct: 5
+      },
     ];
 
     // Act & Assert
@@ -223,8 +282,26 @@ describe('Family Information Utils', () => {
   it('should convert a SysqueSizeRangeVM array to a HandAndMachineBendSizeRangeVM for stub', () => {
     // Arrange
     const input: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Maximum Tail Length': 4, 'Deduct': 5 },
-      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Maximum Tail Length': 4, 'Deduct': 5 }
+      {
+        id: 0,
+        isChecked: 1,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Minimum Stub Length': 3,
+        'Maximum Tail Length': 4,
+        Deduct: 5
+      },
+      {
+        id: 1,
+        isChecked: 0,
+        Diameter1: 1,
+        Diameter2: 1,
+        'Bend Radius': 2,
+        'Minimum Stub Length': 3,
+        'Maximum Tail Length': 4,
+        Deduct: 5
+      },
     ];
     const expectedOutput = new HandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '4,4*', '5,5*');
 
@@ -235,8 +312,8 @@ describe('Family Information Utils', () => {
   it('should convert a KickHandAndMachineBendSizeRangeVM to SysqueSizeRangeVM array for stub', () => {
     const input = new KickHandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '5,5*');
     const expectedOutput: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 },
-      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 }
+      { id: 0, isChecked: 1, Diameter1: 1, Diameter2: 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, Deduct: 5 },
+      { id: 1, isChecked: 0, Diameter1: 1, Diameter2: 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, Deduct: 5 }
     ];
 
     expect(convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input)).toEqual(expectedOutput);
@@ -244,8 +321,8 @@ describe('Family Information Utils', () => {
 
   it('should convert a SysqueSizeRangeVM array to a KickHandAndMachineBendSizeRangeVM for stub', () => {
     const input: SysqueSizeRangeItemsVM[] = [
-      { id: 0, isChecked: 1, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 },
-      { id: 1, isChecked: 0, 'Diameter1': 1, 'Diameter2': 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, 'Deduct': 5 }
+      { id: 0, isChecked: 1, Diameter1: 1, Diameter2: 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, Deduct: 5 },
+      { id: 1, isChecked: 0, Diameter1: 1, Diameter2: 1, 'Bend Radius': 2, 'Minimum Stub Length': 3, Deduct: 5 }
     ];
     const expectedOutput = new KickHandAndMachineBendSizeRangeVM('1x1,1x1*', '2,2*', '3,3*', '5,5*');
     expect(convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(input)).toEqual(expectedOutput);
@@ -253,21 +330,60 @@ describe('Family Information Utils', () => {
 
   it('should return junctionBox connectors', () => {
     // Arrange
-    const expectedOutput = [{
-      connector: 'Knockout Male',
-      connectsTo: 'Knockout Female',
-      notation: 108
-    },
-    {
-      connector: 'Knockout Female',
-      connectsTo: 'Knockout Male',
-      notation: 109
-    }
-
+    const expectedOutput = [
+      {
+        connector: 'Knockout Male',
+        connectsTo: 'Knockout Female',
+        notation: 108
+      },
+      {
+        connector: 'Knockout Female',
+        connectsTo: 'Knockout Male',
+        notation: 109
+      }
     ] as connectorDescription[];
 
     // Act & Assert
     expect(getJunctionBoxConnectors()).toEqual(expectedOutput);
+  });
+
+  it('should return user custom content connectors', () => {
+    // Arrange
+    const expectedOutput = [
+      {
+        connector: 'Male Threads',
+        connectsTo: 'Female Threads',
+        notation: 100
+      },
+      {
+        connector: 'Female Threads',
+        connectsTo: 'Male Threads',
+        notation: 101
+      },
+      {
+        connector: 'Plain',
+        connectsTo: 'Bell',
+        notation: 106
+      },
+      {
+        connector: 'Bell',
+        connectsTo: 'Plain',
+        notation: 107
+      },
+      {
+        connector: 'Knockout Male',
+        connectsTo: 'Knockout Female',
+        notation: 108
+      },
+      {
+        connector: 'Knockout Female',
+        connectsTo: 'Knockout Male',
+        notation: 109
+      }
+    ] as connectorDescription[];
+
+    // Act & Assert
+    expect(getUserCustomContentConnectors()).toEqual(expectedOutput);
   });
 
   it('should convert a feet to mm', () => {
@@ -324,7 +440,7 @@ describe('Family Information Utils', () => {
       name: 'name',
       systemName: 'system',
       category: 'category',
-      serviceTypes: [{Id: '1', ServiceName: 'ServiceType'}]
+      serviceTypes: [{ Id: '1', ServiceName: 'ServiceType' }],
     } as IFamilyInformationItem;
 
     const createServiceTypeDialogConfig = {
@@ -342,22 +458,21 @@ describe('Family Information Utils', () => {
     const updatedServiceType = applyCreateServiceTypeChanges(item, createServiceTypeDialogConfig);
 
     // Assert
-    expect(updatedServiceType).toStrictEqual({Id: '2', ServiceName: 'ServiceType'});
+    expect(updatedServiceType).toStrictEqual({ Id: '2', ServiceName: 'ServiceType' });
   });
 
   it('should call applyDeleteServiceTypeChanges', () => {
     // Arrange
     const item = {
       serviceType: 'ServiceType',
-      serviceTypes: [{Id: '1', ServiceName: 'ServiceType'}],
+      serviceTypes: [{ Id: '1', ServiceName: 'ServiceType' }],
     } as IFamilyInformationItem;
 
     // Act
     const wasDeleted = applyDeleteServiceTypeChanges(item);
 
     // Assert
-    expect(item.serviceTypes.filter(x => x.ServiceName)).not.toContain('ServiceType');;
+    expect(item.serviceTypes.filter(x => x.ServiceName)).not.toContain('ServiceType');
     expect(wasDeleted).toBe(true);
   });
 });
-

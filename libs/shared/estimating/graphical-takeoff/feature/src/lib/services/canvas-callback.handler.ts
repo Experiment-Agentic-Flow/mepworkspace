@@ -6,7 +6,6 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
-  LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -131,27 +130,42 @@ export class CanvasCallbackHandler implements OnDestroy {
     activeDrawingId: string
   ) {
     if (data.objects.length === 1 && data.objects[0].crudOperation === CrudOperation.save) {
-      const command = data.objects[0].command;
-      if (
-        (command.options.isNew || command.options.isAddition) &&
-        command.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
-        command.objects[1]?.isIsometric
-      ) {
-        // handle iso separately, because it should show quantity popup
-        dataHandlerOptions.saveNewIsometricCallback(command);
-      } else {
-        this.saveAnnotationObjects(
-          command.objects,
-          command.groupCount,
-          command.options,
-          dataHandlerOptions,
-          activeDrawingId,
-          command.viewport
-        );
-      }
-      return;
+      this.onSaveSingleGroup(data, dataHandlerOptions, activeDrawingId);
+    } else {
+      this.onSaveMultipleGroups(data, activeDrawingId, dataHandlerOptions);
     }
+  }
 
+  private onSaveSingleGroup(
+    data: SaveAnnotationGroupsCallbackData,
+    dataHandlerOptions: DataHandlerOptions,
+    activeDrawingId: string
+  ) {
+    const command = data.objects[0].command;
+    if (
+      (command.options.isNew || command.options.isAddition) &&
+      command.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
+      command.objects[1]?.isIsometric
+    ) {
+      // handle iso separately, because it should show quantity popup
+      dataHandlerOptions.saveNewIsometricCallback(command);
+    } else {
+      this.saveAnnotationObjects(
+        command.objects,
+        command.groupCount,
+        command.options,
+        dataHandlerOptions,
+        activeDrawingId,
+        command.viewport
+      );
+    }
+  }
+
+  private onSaveMultipleGroups(
+    data: SaveAnnotationGroupsCallbackData,
+    activeDrawingId: string,
+    dataHandlerOptions: DataHandlerOptions
+  ) {
     const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(
       data.objects,
       data.options.actionType,
@@ -258,7 +272,7 @@ export class CanvasCallbackHandler implements OnDestroy {
           this.selectedEstimateId,
           this.subJobId,
           existingGroup
-        ) as LegacyAnnotationGroup,
+        ),
         crudOperation: saveObject.crudOperation,
         actionType: actionType,
       });

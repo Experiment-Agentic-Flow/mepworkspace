@@ -6,7 +6,6 @@ import {
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   CrudOperation,
-  LegacyAnnotationGroup,
   TakeoffAnnotation,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -759,8 +758,7 @@ export class AnnotationsEffects {
         });
 
         const saveAnnotationGroups: AnnotationGroupSaveObject[] = updatedAnnotationGroups.map((group) => ({
-          //TODO: Remove the cast to LegacyAnnotationGroup once the AnnotationGroup is updated to the new model
-          annotationGroup: group as LegacyAnnotationGroup,
+          annotationGroup: group,
           crudOperation: CrudOperation.save,
           actionType: ActionType.setOrder,
         }));

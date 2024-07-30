@@ -1,5 +1,4 @@
-import { Renderer2, ElementRef, Type } from '@angular/core';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ElementRef, Renderer2 } from '@angular/core';
 import { SizeToParentDirective } from './size-to-parent.directive';
 
 export class MockElementRef extends ElementRef {

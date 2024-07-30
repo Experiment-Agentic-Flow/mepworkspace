@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SharedLabEqDbDataAccessModule } from './shared-labor-equip-databases-data-access.module';
 
 describe('SharedLabEqDbDataAccessModule', () => {

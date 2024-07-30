@@ -1,16 +1,16 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '../../common/keyboard';
 
-import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
 import { EventEmitter } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { InputLabelComponent } from '../../input-label/input-label.component';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 import { TextInputComponent } from '../../textinput/textinput.component';
+import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
