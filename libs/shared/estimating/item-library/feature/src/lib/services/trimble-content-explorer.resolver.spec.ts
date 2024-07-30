@@ -1,5 +1,4 @@
-import { Observable } from 'rxjs';
-import { ItemLibraryListResolver } from './item-library-list.resolver';
+import { EMPTY, Observable, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import {
@@ -8,23 +7,31 @@ import {
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MockService } from 'ng-mocks';
 import { hot } from 'jasmine-marbles';
+import { TrimbleContentExplorerResolver } from './trimble-content-explorer.resolver';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
-describe('ItemLibraryListResolver', () => {
-  let resolver: ItemLibraryListResolver;
+
+describe('TrimbleContentExplorerResolver', () => {
+  let resolver: TrimbleContentExplorerResolver;
   let actions$: Observable<any> = <any>{};
   let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
+  let licenseApi: LicenseApi;
 
   beforeEach(() => {
     trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade);
+    trimbleContentExplorerFacade.listId$ = EMPTY
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(false);
 
     TestBed.configureTestingModule({
       providers: [
-        ItemLibraryListResolver,
+        TrimbleContentExplorerResolver,
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
+        { provide: LicenseApi, useValue: licenseApi },
         provideMockActions(() => actions$),
       ],
     });
-    resolver = TestBed.inject(ItemLibraryListResolver);
+    resolver = TestBed.inject(TrimbleContentExplorerResolver);
   });
 
   it('should be created', () => {
@@ -36,6 +43,7 @@ describe('ItemLibraryListResolver', () => {
     { trimbleContentExplorerAction: TrimbleContentExplorerActions.createListSuccess, action: 'created' },
   ].forEach((testCase) => {
     it(`should emit true when content list is successfully ${testCase.action}`, () => {
+      licenseApi.getFeatureFlagStatus = () => of(true);
       const contactsFacadeSpy = jest.spyOn(trimbleContentExplorerFacade, 'loadList').mockImplementation(() => {});
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
@@ -51,6 +59,7 @@ describe('ItemLibraryListResolver', () => {
     { trimbleContentExplorerAction: TrimbleContentExplorerActions.createListFailure, action: 'creating' },
   ].forEach((testCase) => {
     it(`should emit an error if there is an error when ${testCase.action} content list`, () => {
+      licenseApi.getFeatureFlagStatus = () => of(true);
       const contactsFacadeSpy = jest.spyOn(trimbleContentExplorerFacade, 'loadList').mockImplementation(() => {});
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
