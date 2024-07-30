@@ -1,7 +1,7 @@
+import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
-import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 export interface QuantityTakeoffItemQuantitiesState {
   count: QuantityValue;
@@ -31,7 +31,7 @@ export interface QuantityTakeoffItemQuantitiesState {
 
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   inActiveQuantityName: string;
-  annotationGroups: LegacyAnnotationGroup[];
+  annotationGroups: AnnotationGroup[];
 }
 
 export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
@@ -102,5 +102,5 @@ export const quantityTakeoffItemQuantitiesReducer = createReducer<QuantityTakeof
   on(quantityTakeoffItemQuantitiesAction.clearCommittedAnnotationGroup, (state, action) => ({
     ...state,
     annotationGroups: state.annotationGroups.filter((group) => group.id !== action.annotationGroupId),
-  })),
+  }))
 );

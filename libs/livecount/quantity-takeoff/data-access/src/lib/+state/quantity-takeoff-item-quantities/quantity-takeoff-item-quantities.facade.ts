@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
+import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
-import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
-import { QuantityAnnotationType, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Observable } from 'rxjs';
 import * as QuantityTakeoffAction from '../quantity-takeoff.actions';
-import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-quantities.actions';
+import * as quantityTakeoffItemQuantitiesQuery from './quantity-takeoff-item-quantities.selectors';
 
 /**
  * Ngrx facade for the AddTakeoffItemDetailsComponent
@@ -14,50 +14,49 @@ import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotation
  */
 @Injectable({ providedIn: 'any' })
 export class QuantityTakeoffItemQuantitiesFacade {
-  takeoffItemQuantitiesDetails$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities);
-
-  updateTakeoffQuantity$: Observable<{ quantityName: string, quantity: QuantityValue }>;
-
-  activeQuantityChanged$ = this.store.select(
-    quantityTakeoffItemQuantitiesQuery.getActiveQuantity
+  takeoffItemQuantitiesDetails$ = this.store.select(
+    quantityTakeoffItemQuantitiesQuery.getQuantityTakeoffItemQuantities
   );
+
+  updateTakeoffQuantity$: Observable<{ quantityName: string; quantity: QuantityValue }>;
+
+  activeQuantityChanged$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getActiveQuantity);
 
   quantityValueCleared$: Observable<{ quantityName: string }>;
   quantitiesResolved$: Observable<{ quantityName: string }>;
   getInActiveQuantityName$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getInActiveQuantityName);
   annotationGroups$ = this.store.select(quantityTakeoffItemQuantitiesQuery.getAnnotationGroups);
 
-  constructor(private store: Store<any>, actions$: Actions) {
+  constructor(
+    private store: Store<any>,
+    actions$: Actions
+  ) {
     this.quantitiesResolved$ = actions$.pipe(ofType(QuantityTakeoffAction.quantityResolved));
-    this.quantityValueCleared$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.quantityValueCleared))
+    this.quantityValueCleared$ = actions$.pipe(ofType(quantityTakeoffItemQuantitiesAction.quantityValueCleared));
     this.updateTakeoffQuantity$ = actions$.pipe(ofType(QuantityTakeoffAction.updateTakeoffQuantity));
-   }
+  }
 
-  quantityValueUpdated(quantity: string, value: QuantityValue){
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueUpdated({quantity, value}));
+  quantityValueUpdated(quantity: string, value: QuantityValue) {
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueUpdated({ quantity, value }));
   }
 
   clearState() {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.clearState());
   }
-  
+
   setActiveQuantity(name: string, annotationType: QuantityAnnotationType) {
-    this.store.dispatch(
-      quantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name, annotationType } })
-    );
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.setActiveQuantity({ quantity: { name, annotationType } }));
   }
 
   resetQuantityValueByAnnotationId(annotationId: string) {
-    this.store.dispatch(
-      quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId({ annotationId })
-    );
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.resetQuantityValueByAnnotationId({ annotationId }));
   }
 
-  quantityValueCleared(quantityName: string){
-    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueCleared({quantityName}));
+  quantityValueCleared(quantityName: string) {
+    this.store.dispatch(quantityTakeoffItemQuantitiesAction.quantityValueCleared({ quantityName }));
   }
 
-  commitAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+  commitAnnotationGroup(annotationGroup: AnnotationGroup) {
     this.store.dispatch(quantityTakeoffItemQuantitiesAction.commitAnnotationGroup({ annotationGroup }));
   }
 
