@@ -1,23 +1,23 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LibrariesComponent } from './libraries.component';
 import { HttpClientModule } from '@angular/common/http';
-import { RouterTestingModule } from '@angular/router/testing';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
-import { CostLibrariesComponent } from '../../components/cost-libraries/libraries/costlibraries.component';
-import { Store, StoreModule } from '@ngrx/store';
-import { CostLibrariesFacade, SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CostLibrariesFacade, CostLibraryConfig, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { of } from 'rxjs';
-import { ViewCostLibrariesComponent } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component';
-import { SystemlevelTablesComponent } from '../../components/systemlevel-tables/systemlevel-tables.component';
-import { CreateCostlibraryComponent } from '../../components/cost-libraries/createcostlibrary/createcostlibrary.component';
-import { costLibrariesFacadeStub } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component.spec';
-import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, ComboTitleComponent, PrimaryButtonComponent, SectionHeaderComponent, SpinnerComponent, TextInputErrorComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { of } from 'rxjs';
+import { CreateCostlibraryComponent } from '../../components/cost-libraries/createcostlibrary/createcostlibrary.component';
+import { CostLibrariesComponent } from '../../components/cost-libraries/libraries/costlibraries.component';
+import { ViewCostLibrariesComponent } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component';
+import { costLibrariesFacadeStub } from '../../components/cost-libraries/viewcostlibraries/viewcostlibraries.component.spec';
+import { SystemlevelTablesComponent } from '../../components/systemlevel-tables/systemlevel-tables.component';
+import { LibrariesComponent } from './libraries.component';
 
 describe(LibrariesComponent.name, () => {
   let component: LibrariesComponent;

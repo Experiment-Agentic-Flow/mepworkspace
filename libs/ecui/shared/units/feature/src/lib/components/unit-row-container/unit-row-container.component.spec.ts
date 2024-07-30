@@ -1,23 +1,18 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UnitRowContainerComponent } from './unit-row-container.component';
-import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientModule } from '@angular/common/http';
+import { RouterTestingModule } from '@angular/router/testing';
+import { UnitRowContainerComponent } from './unit-row-container.component';
 
-import { StoreModule, Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
-import { UnitRowExpandedComponent } from '../unit-row-expanded/unit-row-expanded.component';
-import { UnitsFacade, EditingUnitRow, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
-import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { EditingUnitRow, UnitDto, UnitsFacade, UnitSystem as UnitSystemVM, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
+import { BsComboBoxComponent, KeyboardEventKey, MoreKeys, MoreMenuComponent, SnackbarEntry, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SnackbarService, SnackbarEntry, SnackbarEntryMessageType, SnackbarEntryActionType, MoreKeys, KeyboardEventKey, MoreMenuComponent, BsComboBoxComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
-import { of } from 'rxjs';
+import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
+import { UnitRowExpandedComponent } from '../unit-row-expanded/unit-row-expanded.component';
 
 describe('UnitsRowContainerComponent', () => {
   let component: UnitRowContainerComponent;
