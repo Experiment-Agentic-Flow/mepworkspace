@@ -4,6 +4,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { DeviceComponent } from './device.component';
+import { afdd } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
@@ -77,6 +78,20 @@ describe('DeviceComponent', () => {
     component.isDeviceAdded = true;
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
+    
+    component.isDeviceMandatory = true;
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    component.ocpdHasAfdd = true;
+    component.isDeviceAdded = false;
+    isCheckedOnOff = component.isCheckedOnOff();
+    expect(isCheckedOnOff).toBe(true);
+
+    component.isDeviceMandatory = false;
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    component.ocpdHasAfdd = true;
+    component.isDeviceAdded = true;
+    isCheckedOnOff = component.isCheckedOnOff();
+    expect(isCheckedOnOff).toBe(false);
 
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
@@ -90,12 +105,14 @@ describe('DeviceComponent', () => {
     component.isDeviceMandatory = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
     let isDisabledOnOff = component.isDisabledOnOff();
     expect(isDisabledOnOff).toBe(false);
 
     component.isDeviceMandatory = true;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
     isDisabledOnOff = component.isDisabledOnOff();
     expect(isDisabledOnOff).toBe(true);
 
@@ -104,24 +121,40 @@ describe('DeviceComponent', () => {
     component.ocpdHasRcd = true;
     isDisabledOnOff = component.isDisabledOnOff();
     expect(isDisabledOnOff).toBe(true);
+
+    component.isDeviceMandatory = false;
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    component.ocpdHasAfdd = true;
+    isDisabledOnOff = component.isDisabledOnOff();
+    expect(isDisabledOnOff).toBe(true);
   });
 
   it('should showDeviceDetails', () => {
     component.isDeviceAdded = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
     let showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
 
     component.isDeviceAdded = true;
     component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
+    showDeviceDetails = component.showDeviceDetails();
+    expect(showDeviceDetails).toBe(false);
+
+    component.isDeviceAdded = true;
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
 
     component.isDeviceAdded = true;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
+    component.ocpdHasAfdd = true;
     showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(true);
   });
@@ -141,6 +174,23 @@ describe('DeviceComponent', () => {
     component.ocpdHasRcd = true;
     rcdCannotBeSelected = component.rcdCannotBeSelected();
     expect(rcdCannotBeSelected).toBe(true);
+  });
+
+  it('should afddCannotBeSelected', () => {
+    component.deviceType = CircuitProtectionDeviceType.Ocpd;
+    component.ocpdHasAfdd = false;
+    let afddCannotBeSelected  = component.afddCannotBeSelected();
+    expect(afddCannotBeSelected).toBe(false);
+
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    component.ocpdHasAfdd = false;
+    afddCannotBeSelected = component.afddCannotBeSelected();
+    expect(afddCannotBeSelected).toBe(false);
+
+    component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
+    component.ocpdHasAfdd = true;
+    afddCannotBeSelected = component.afddCannotBeSelected();
+    expect(afddCannotBeSelected).toBe(true);
   });
 
   it('should getDeviceName', () => {

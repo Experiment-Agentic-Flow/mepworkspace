@@ -6,18 +6,18 @@ export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
   updatedItemType: string;
   isTakeoffManagerLoaded: boolean;
-  isTakeoffItemDeleted: boolean;
   currentGridState: any;
   isGridEdited: boolean;
+  annotationTakeoffIds: string[];
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   selectedRowTakeoffItem: undefined,
   updatedItemType: undefined,
   isTakeoffManagerLoaded: false,
-  isTakeoffItemDeleted: undefined,
   currentGridState: undefined,
   isGridEdited: false,
+  annotationTakeoffIds: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -45,15 +45,16 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.resetIsTakeoffManagerLoaded, (state) => ({
     ...state,
     isTakeoffManagerLoaded: false,
-    isTakeoffItemDeleted: false,
+    annotationTakeoffIds: undefined,
   })),
-  on(quantityTakeoffManagerAction.itemDeleteSuccess, (state) => ({
+  on(quantityTakeoffManagerAction.itemDeleteSuccess, (state, action) => ({
     ...state,
-    isTakeoffItemDeleted: true,
+    annotationTakeoffIds: action.annotationTakeoffIds,
+
   })),
   on(quantityTakeoffManagerAction.itemDeleteFailed, (state) => ({
     ...state,
-    isTakeoffItemDeleted: false,
+    annotationTakeoffIds: undefined,
   })),
   on(quantityTakeoffManagerAction.setCurrentGridState, (state, action) => ({
     ...state,
