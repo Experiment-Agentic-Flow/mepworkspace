@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -19,8 +19,6 @@ import {
   MoreKeys,
   KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
-import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 enum WbsMoreKeys {
