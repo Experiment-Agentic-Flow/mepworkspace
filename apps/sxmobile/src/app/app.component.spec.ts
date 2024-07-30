@@ -140,4 +140,29 @@ describe('AppComponent', () => {
       done();
     });
   });
+
+
+  it('should set id on dx-overlay-wrapper when content is ready', () => {
+    const mockAttr = jest.fn();
+    const mockEvent = {
+      component: {
+        _popup: {
+          $wrapper: () => ({
+            attr: mockAttr
+          })
+        }
+      }
+    };
+
+    component.onContentReady(mockEvent);
+
+    expect(mockAttr).toHaveBeenCalledWith('id', 'headerDropdownOverlay');
+  });
+
+  it('should not throw error if event or popup is null or undefined', () => {
+    expect(() => component.onContentReady(null)).not.toThrow();
+
+    const mockEventWithNoPopup = { component: {} };
+    expect(() => component.onContentReady(mockEventWithNoPopup)).not.toThrow();
+  });
 });

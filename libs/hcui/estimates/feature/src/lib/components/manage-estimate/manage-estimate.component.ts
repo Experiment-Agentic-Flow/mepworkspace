@@ -26,6 +26,7 @@ import { StateService } from '../../application-services/state.service';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../flags';
 import { Guid } from 'guid-typescript';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -107,7 +108,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
     this.licenseApi
       .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
-      .pipe(take(1))
+      .pipe(takeUntilDestroyed())
       .subscribe((featureFlagMultipleLabor) => {
         this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
       });

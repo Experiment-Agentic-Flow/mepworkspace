@@ -215,7 +215,6 @@ const laborHoursFromLaborValue = (
   if (laborUnits && laborValues && Object.values(laborValues).length) {
     laborHours = laborValues[laborUnits] ?? 0;
   }
-
   return laborHours;
 };
 

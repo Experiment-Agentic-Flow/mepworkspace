@@ -36,7 +36,7 @@ namespace ctui_e2e
     [Then(@"the folder is present in the folders structure")]
     public void ThenTheFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderPresent(_assemblyLibraryData.folderName, 0);
+      _assertHelper.FolderNamePresent(_assemblyLibraryData.folderName, 0);
     }
 
     [When(@"the estimator cancel adding a folder")]
@@ -48,7 +48,7 @@ namespace ctui_e2e
     [Then(@"the folder is not present in the folders structure")]
     public void ThenTheFolderIsNotPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_NoDataPresent(_assemblyLibraryData.noData);
+      _assertHelper.NoDataMessagePresent(_assemblyLibraryData.noData);
     }
 
     [When(@"the estimator adds a top folder")]
@@ -60,13 +60,13 @@ namespace ctui_e2e
     [Then(@"the top folder is present in the folders structure")]
     public void ThenTheTopFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderPresent(_assemblyLibraryData.folderNameTop, 1);
+      _assertHelper.FolderNamePresent(_assemblyLibraryData.folderNameTop, 1);
     }
 
     [Then(@"the subfolder is present in the structure")]
     public void ThenTheSubfolderIsPresentInTheStructure()
     {
-      _assertHelper.AssertHelper_MovedFolderPresent(_assemblyLibraryData.folderName, 1);
+      _assertHelper.MovedFolderPresent(_assemblyLibraryData.folderName, 1);
     }
 
     [When(@"the estimator adds a folder not unique")]
@@ -84,7 +84,7 @@ namespace ctui_e2e
     [Then(@"the folder is not added")]
     public void ThenTheFolderIsNotAdded()
     {
-      _assertHelper.AssertHelper_FolderNotAdded(_assemblyLibraryData.warningUniqueFolderName);
+      _assertHelper.WarningTextForAssemblyUniqueNamePresent(_assemblyLibraryData.warningUniqueFolderName);
     }
   }
 }
