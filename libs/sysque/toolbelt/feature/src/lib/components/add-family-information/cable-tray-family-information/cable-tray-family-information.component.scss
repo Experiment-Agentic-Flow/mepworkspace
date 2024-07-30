@@ -258,24 +258,8 @@ sysque-context-menu {
   }
 }
 
-::ng-deep .sysque-alert-text {
-  font-family: $primary-font;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding-left: 10px;
-  margin-top: 42px;
-  margin-left: -44px;
-}
-
-::ng-deep .sysque-alert-text {
-  font-family: $primary-font;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding-left: 10px;
-  margin-top: 20px;
-  margin-left: -44px;
+::ng-deep .alert-title {
+  margin-top: 15px !important;
 }
 
 ::ng-deep .alert-name {

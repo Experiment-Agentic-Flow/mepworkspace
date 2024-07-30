@@ -7,7 +7,7 @@ import { FamilyInformationEffects } from "./add-family-information-effects";
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { InputData } from "../../models/family-information-model";
 import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
 
@@ -23,6 +23,7 @@ describe('FamilyInformationEffects', () => {
     familyInformationService.sendClosePopupAction = jest.fn(() => of(undefined));
     familyInformationService.saveServiceType = jest.fn(() => of(undefined));
     familyInformationService.deleteServiceType = jest.fn(() => of(undefined));
+    familyInformationService.getUserCustomImage = jest.fn(() => of('OK'));
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -201,4 +202,19 @@ describe('FamilyInformationEffects', () => {
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });
+
+  it('should dispatch GetUserCustomImageSuccess action on successful GetUserCustomImage action', () => {
+    // Arrange
+    actions$ = of(GetUserCustomImage({ systemName: 'test', name: 'test' }));
+
+    const spy = jest.spyOn(familyInformationService, 'getUserCustomImage');
+
+    // Act
+    effects.getUserCustomImage$.subscribe((res) => {
+      // Assert
+      expect(res).toEqual(GetUserCustomImageSuccess({ response: 'OK' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
 });
