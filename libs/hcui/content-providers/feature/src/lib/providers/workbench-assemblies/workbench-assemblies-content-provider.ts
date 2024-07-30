@@ -42,10 +42,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
       this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
     });
 
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
+    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
-
   }
 
   getContentDetails(assemblyId: string) {
