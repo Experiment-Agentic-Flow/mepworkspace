@@ -53,13 +53,13 @@ namespace ctui_e2e
     [Then(@"the edited folder is present in the folders structure")]
     public void ThenTheEditedFolderIsPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderPresent(_assemblyLibraryData.folderNameEdited, 0);
+      _assertHelper.FolderNamePresent(_assemblyLibraryData.folderNameEdited, 0);
     }
 
     [Then(@"the edited folder is not present in the folders structure")]
     public void ThenTheEditedFolderIsNotPresentInTheFoldersStructure()
     {
-      _assertHelper.AssertHelper_FolderNotPresent(_assemblyLibraryData.folderNameEdited, 0);
+      _assertHelper.FolderNameNotPresent(_assemblyLibraryData.folderNameEdited, 0);
     }
   }
 }

@@ -68,7 +68,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [When(@"the estimator changes the quantity of the existing item")]
     public void WhenTheEstimatorChangesTheQuantityOfTheExistingItem()
     {
-      _assemblyBuilderHelper.ChangeQuantity(_assemblyBuilderData.newQuantity);
+      _assemblyBuilderHelper.ChangeHowMany(_assemblyBuilderData.newQuantity);
     }
 
     [When(@"the estimator deletes the item")]
@@ -80,7 +80,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the assembly is saved successfully with the new name")]
     public void ThenTheAssemblyIsSavedSuccessfullyWithTheNewName()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyNameEdited);
+      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyNameEdited);
     }
 
     [Then(@"the count of items is correct")]
@@ -93,7 +93,7 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     [Then(@"the edited assembly is saved successfully")]
     public void ThenTheEditedAssemblyIsSavedSuccessfully()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
+      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
     }
 
     [Then(@"the estimator opens the assembly")]

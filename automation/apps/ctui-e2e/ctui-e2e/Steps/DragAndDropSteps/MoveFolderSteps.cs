@@ -31,7 +31,7 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     [Then(@"the folder is present as a subfolder in the parent folder")]
     public void ThenTheFolderIsPresentAsASubfolderInTheParentFolder()
     {
-      _assertHelper.AssertHelper_MovedFolderPresent(_assemblyLibraryData.folderUniqueName, 0);
+      _assertHelper.MovedFolderPresent(_assemblyLibraryData.folderUniqueName, 0);
     }
   }
 }
