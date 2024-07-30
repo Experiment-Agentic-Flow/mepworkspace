@@ -84,7 +84,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   ) {}
 
   ngOnInit(): void {
-    this.trimbleContentExplorerFacade.loadList();
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
     this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(
