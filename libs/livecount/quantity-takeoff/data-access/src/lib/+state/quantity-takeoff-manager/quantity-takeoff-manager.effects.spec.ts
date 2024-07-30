@@ -30,11 +30,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     });
     actions$ = new ReplaySubject(1);
 
-    const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-      deleteTakeoffItems() {
-        return of(['item1', 'item2']);
-      },
-    });
+    const quantityTakeoffServiceStub = MockService(QuantityTakeoffService);
 
     mepToastService = MockService(MepToastService);
 
