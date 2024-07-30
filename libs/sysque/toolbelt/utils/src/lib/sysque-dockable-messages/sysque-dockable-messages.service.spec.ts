@@ -5,22 +5,22 @@
 import { TestBed } from '@angular/core/testing';
 import { DockableMessagesService } from './sysque-dockable-messages.service';
 
-  describe('DockableMessagesService', () => {
+describe('DockableMessagesService', () => {
     let service: DockableMessagesService;
-  
+
     beforeEach(() => {
-      service = TestBed.inject(DockableMessagesService);
+        service = TestBed.inject(DockableMessagesService);
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
-      });
-      it('should set and get SelectionMismatchCodeChecking', () => {
+    });
+    it('should set and get SelectionMismatchCodeChecking', () => {
         expect(service).toBeTruthy();
         service.setSelectionMismatchCodeChecking(true);
         let result = service.getSelectionMismatchCodeChecking();
         expect(result).toEqual(true);
-    
+
         service.setSelectionMismatchCodeChecking(false);
         result = service.getSelectionMismatchCodeChecking();
         expect(result).toEqual(false);
@@ -31,7 +31,7 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
         service.setInvalidSelection(true);
         let result = service.getInvalidSelection();
         expect(result).toEqual(true);
-    
+
         service.setInvalidSelection(false);
         result = service.getInvalidSelection();
         expect(result).toEqual(false);
@@ -42,7 +42,7 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
         service.setSelectionMismatchConduits(true);
         let result = service.getSelectionMismatchConduits();
         expect(result).toEqual(true);
-    
+
         service.setSelectionMismatchConduits(false);
         result = service.getSelectionMismatchConduits();
         expect(result).toEqual(false);
@@ -53,7 +53,7 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
         service.setSpecificationMissing(true);
         let result = service.getSpecificationMissing();
         expect(result).toEqual(true);
-    
+
         service.setSpecificationMissing(false);
         result = service.getSpecificationMissing();
         expect(result).toEqual(false);
@@ -64,7 +64,7 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
         service.setSelectionMismatchEquipment(true);
         let result = service.getSelectionMismatchEquipment();
         expect(result).toEqual(true);
-    
+
         service.setSelectionMismatchEquipment(false);
         result = service.getSelectionMismatchEquipment();
         expect(result).toEqual(false);
@@ -75,7 +75,7 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
         service.setFamilyNotExists(true);
         let result = service.getFamilyNotExists();
         expect(result).toEqual(true);
-    
+
         service.setFamilyNotExists(false);
         result = service.getFamilyNotExists();
         expect(result).toEqual(false);
@@ -83,13 +83,13 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
 
     it('should set and get CodeCheckingExceedingMaximumAngle', () => {
         expect(service).toBeTruthy();
-        service.setCodeCheckingExceedingMaximumAngle(true,1,2);
+        service.setCodeCheckingExceedingMaximumAngle(true, 1, 2);
         let result = service.getCodeCheckingExceedingMaximumAngle();
-        expect(result).toEqual([true,[1,2]]);
-    
-        service.setCodeCheckingExceedingMaximumAngle(false,1,2);
+        expect(result).toEqual([true, [1, 2]]);
+
+        service.setCodeCheckingExceedingMaximumAngle(false, 1, 2);
         result = service.getCodeCheckingExceedingMaximumAngle();
-        expect(result).toEqual([false,[1,2]]);
+        expect(result).toEqual([false, [1, 2]]);
     });
 
     it('should set and get ProcessingApplySystemData', () => {
@@ -97,7 +97,7 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
         service.setProcessingApplySystemData(1);
         let result = service.getProcessingApplySystemData();
         expect(result).toEqual(1);
-    
+
         service.setProcessingApplySystemData(0);
         result = service.getProcessingApplySystemData();
         expect(result).toEqual(0);
@@ -108,7 +108,7 @@ import { DockableMessagesService } from './sysque-dockable-messages.service';
         service.setUpdatingNominalSizeStatus(1);
         let result = service.getUpdatingNominalSizeStatus();
         expect(result).toEqual(1);
-    
+
         service.setUpdatingNominalSizeStatus(0);
         result = service.getUpdatingNominalSizeStatus();
         expect(result).toEqual(0);
