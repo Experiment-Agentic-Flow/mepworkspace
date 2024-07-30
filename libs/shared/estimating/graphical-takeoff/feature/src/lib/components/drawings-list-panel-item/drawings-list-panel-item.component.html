@@ -1,0 +1,72 @@
+
+<div 
+  *transloco="let t; read: 'sharedAnnotations.drawingsPanel'" 
+  class="drawing-item-container"
+  [ngClass]="{ 'active-drawing': drawing.id === activeDrawing.id }">
+  <div class="drawing-item" (click)="onSetActiveDrawing(drawing.id)" >
+    <div class="drawing-name" title="{{ drawing.name }}">{{ drawing.name }}</div>
+    <div class="scale-name">
+      {{ t('scale') }}:
+      <span [ngClass]="{ 'no-scale': !drawing.scale?.name }">{{ drawing.scale?.name || t('noScale') }}</span>
+    </div>
+
+    <div class="drawing-status" *ngIf="drawing.id !== activeDrawing.id">
+      <span >{{ t('status') }}:</span>
+      <span  class="drawing-status-badge" [ngStyle]="{
+        'background': selectedStatusItem?.background,
+        'color': selectedStatusItem?.textColor,
+      }">
+        {{ selectedStatusItem?.text }}
+      </span> 
+    </div>
+
+    <div class="drawing-status" *ngIf="drawing.id === activeDrawing.id">
+      <span class="status-label">{{ t('status') }}:</span>
+      <span>
+        <ng-select
+          class="status-drop-down"
+          id="status-selector"
+          [clearable]="false"
+          [searchable]="false"
+          [items]="statusItems"
+          [(ngModel)]="selectedStatus"         
+          [closeOnSelect]="true"  
+          bindLabel="text" 
+          bindValue="id"   
+          appendTo="body"
+          (change)="onChange($event)"
+        >
+        <ng-template ng-option-tmp let-item="item">
+          <span class="drawing-status-badge-drop-down-option" [ngStyle]="{
+            'background': item.background,
+            'color': item.textColor,
+          }">
+            {{ item.text }}
+        </span> 
+        </ng-template>
+       
+        <ng-template ng-label-tmp let-item="item">
+          <div class="drawing-status-badge-drop-down-label" [ngStyle]="{
+            'background': item.background,
+            'color': item.textColor,
+          }">
+            {{ item.text }}
+          </div> 
+        </ng-template>
+      </ng-select>
+      </span> 
+    </div>
+  </div>
+
+  <div class="actions">
+    <div *ngIf="drawing.hasAnnotations">
+      <img src="assets/images/has_annotations.svg" title="{{ t('drawingHasAnnotations') }}" />
+    </div>
+
+    <div class="open-newTab" *ngIf="!detachedMode && drawing.isDigitalDrawing">
+      <a (click)="onOpenInDetachedWindow(drawing.id)" target="_blank" title="{{ t('detachedWindowTooltip') }}">
+        <i class="ticons ticons-launch" id="detachedWindow{{ index }}"></i>
+      </a>
+    </div>
+  </div>
+</div>

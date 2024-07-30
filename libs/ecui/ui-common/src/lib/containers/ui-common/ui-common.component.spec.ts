@@ -1,7 +1,7 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UiCommonComponent } from './ui-common.component';
 import { TrimbleButtonComponent } from '../../components/trimble-button/trimble-button.component';
+import { UiCommonComponent } from './ui-common.component';
 
 describe('UiCommonComponent', () => {
   let component: UiCommonComponent;

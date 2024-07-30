@@ -373,7 +373,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onOpenPdf(): void {
-    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.selectedPath).subscribe((response) => {
+    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.item.pdfLocation).subscribe((response) => {
       if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
         this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
       }
