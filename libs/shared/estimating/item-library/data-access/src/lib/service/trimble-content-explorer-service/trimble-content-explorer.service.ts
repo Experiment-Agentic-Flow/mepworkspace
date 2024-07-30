@@ -1,29 +1,32 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { ContentList, ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
-import { map, Observable, of } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import {
   TrimbleContentListItem,
   TrimbleContentListItemCreation,
   TrimbleContentProps,
 } from '../../models/trimble-content-list-item.model';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleContentExplorerService {
   private readonly trimbleLibraryCategory = 'TRIMBLE_LIBRARY';
   private readonly trimbleLibraryDescription = 'Trimble Library';
 
-  constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
+  constructor(
+    @Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI,
+    private httpClient: HttpClient
+  ) {}
 
   getList(): Observable<ContentList> {
     const queryParams = new URLSearchParams();
     queryParams.append('categories', this.trimbleLibraryCategory);
 
-    return this.httpClient.get<ContentList[]>(
-      `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
-    ).pipe(map(lists => lists[0]));
+    return this.httpClient
+      .get<ContentList[]>(`${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`)
+      .pipe(map((lists) => lists[0]));
   }
 
   createList(): Observable<ContentList> {
@@ -56,7 +59,7 @@ export class TrimbleContentExplorerService {
   }
 
   deleteItem(listId: string, itemId: string): Observable<boolean> {
-    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);  
+    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);
   }
 
   private generatePatchOperations(contentProps: Partial<TrimbleContentProps>): any[] {
@@ -74,10 +77,17 @@ export class TrimbleContentExplorerService {
     return patchOperations;
   }
 
-  getExtendedData(topazIds: string[]): Observable<TrimbleContentListItem[]> {
-    //TODO: Mocked data will be removed as part of HON-26924
-    const mockData: TrimbleContentListItem[] = []
+  getExtendedData(listId: string, topazIds: string[]): Observable<TrimbleContentListItem[]> {
+    let params = new HttpParams();
+    topazIds.forEach((id) => {
+      params = params.append('TopazIds', id);
+    });
 
-    return of(mockData);
+    return this.httpClient
+      .get<ContentListItemsByIdsResponse>(
+        `${this.listManagementBaseURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`,
+        { params }
+      )
+      .pipe(map((response) => response.items));
   }
 }
