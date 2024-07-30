@@ -4,6 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { featureScopeFactory } from '../transloco.scope';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
 
 @Component({
   selector: 'mep-work-breakdown-quantity',
@@ -14,6 +15,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
     TranslocoDirective,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
+    WorkBreakdownQuantityGridComponent,
     NgSelectModule
   ],
   providers: [

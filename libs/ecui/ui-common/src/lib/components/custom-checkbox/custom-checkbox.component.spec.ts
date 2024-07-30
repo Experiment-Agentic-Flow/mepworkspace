@@ -1,8 +1,7 @@
-import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
-import { CustomCheckBoxComponent } from "./custom-checkbox.component"
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { KeyboardEventKey } from '../common/keyboard';
-import { FormatParse } from "@hcworkspace/ecui/utils-common";
+import { CustomCheckBoxComponent } from "./custom-checkbox.component";
 
 describe(CustomCheckBoxComponent.name, () => {
     let comp: CustomCheckBoxComponent;

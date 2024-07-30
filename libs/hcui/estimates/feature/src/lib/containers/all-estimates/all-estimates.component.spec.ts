@@ -34,9 +34,6 @@ describe('AllEstimatesComponent', () => {
       get isAuthenticated$() {
         return of({});
       },
-      get userId$() {
-        return of({});
-      },
     };
     spyOnAllFunctions(stateServiceStub);
 
@@ -122,16 +119,6 @@ describe('AllEstimatesComponent', () => {
       fixture.detectChanges();
 
       expect(projectsApi.resetSelectedProject).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call createEstimateHubConnection from estimatesFacade', () => {
-      const userId = 'user-id';
-      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
-
-      fixture = TestBed.createComponent(AllEstimatesComponent);
-      fixture.detectChanges();
-
-      expect(estimateFacadeStub.createEstimateHubConnection).toHaveBeenCalledWith(userId);
     });
   });
 

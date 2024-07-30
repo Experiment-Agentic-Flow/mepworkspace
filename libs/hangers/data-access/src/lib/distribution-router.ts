@@ -5,6 +5,7 @@
 import { Injectable } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Router } from '@angular/router';
+import { from, Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +17,7 @@ export class DistributionRouter {
     this.router.navigate([page]);
   }
 
-  public async onSelectionCommand(selection: string) {
-    return await this.messageHandler.sendRequestAsync('OnSelectionCommand', [selection]);
+  public onSelectionCommand(selection: Observable<string>) {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync('OnSelectionCommand', [selection]));
   }
 }

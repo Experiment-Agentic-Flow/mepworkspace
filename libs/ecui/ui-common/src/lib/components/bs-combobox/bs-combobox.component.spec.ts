@@ -1,15 +1,15 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { RouterTestingModule } from "@angular/router/testing"
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
 
-import { BsComboBoxComponent } from "./bs-combobox.component"
 import { EventEmitter } from "@angular/core";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
 import { BsBaseItem, HierarchicalItem } from "../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../common/keyboard';
+import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
+import { BsComboBoxComponent } from "./bs-combobox.component";
 
 describe(BsComboBoxComponent.name, () => {
   let component: BsComboBoxComponent;

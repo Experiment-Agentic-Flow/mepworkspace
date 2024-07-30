@@ -1,15 +1,15 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter } from '@angular/core';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SortingColumnHeaderComponent } from './sorting-column-header.component';
 
-import { SortingColumnHeadersLogic } from './sorting-column-header.component';
 import { DataType } from "@hcworkspace/ecui/utils-common";
 import { UiCommonModule } from '../../ui-common.module';
+import { SortingColumnHeadersLogic } from './sorting-column-header.component';
 
 describe('SortingColumnHeaderComponent', () => {
   let component: SortingColumnHeaderComponent<object>;

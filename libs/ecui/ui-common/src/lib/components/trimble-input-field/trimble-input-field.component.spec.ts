@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TrimbleInputFieldComponent } from './trimble-input-field.component';
 
 describe('TrimbleInputComponent', () => {

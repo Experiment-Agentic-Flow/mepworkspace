@@ -7,7 +7,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
-
+import { validateDevExtremeLicense } from 'devextreme-license-validator';
+validateDevExtremeLicense();
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-cell-validation-edit-template
@@ -36,10 +37,11 @@ describe('CellValidationEditTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DxDataGridModule, DxTooltipModule
+        DxDataGridModule,
+        DxTooltipModule,
       ],
       declarations: [
         CellValidationEditTemplateComponent,

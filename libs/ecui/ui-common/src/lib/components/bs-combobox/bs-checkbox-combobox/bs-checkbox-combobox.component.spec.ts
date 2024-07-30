@@ -1,12 +1,12 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { BsCheckBoxComboBoxComponent } from './bs-checkbox-combobox.component';
 import { EventEmitter } from '@angular/core';
-import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { BsBaseItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { KeyboardEventKey } from '../../common/keyboard';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { BsCheckBoxComboBoxComponent } from './bs-checkbox-combobox.component';
 
 describe(BsCheckBoxComboBoxComponent.name, () => {
   let component: BsCheckBoxComboBoxComponent;
