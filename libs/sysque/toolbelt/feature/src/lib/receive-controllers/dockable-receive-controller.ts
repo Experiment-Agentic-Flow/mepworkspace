@@ -148,25 +148,9 @@ export class DockableReceiveController {
   public FamilyNotExists(): void{
     this.dockableMessagesService.setFamilyNotExists(true);
   }
-
-  public ConduitSelectionNominalSize(): void{
-    this.dockableMessagesService.setConduitSelectionNominalSize(true);
-  }
-
-  public SystemSelectionRequired(): void{
-    this.dockableMessagesService.setSystemSelectionRequired(true);
-  }
-
-  public FittingsOrStraightsSelectionRequired(): void{
-    this.dockableMessagesService.setFittingsOrStraightsSelectionRequired(true);
-  }
   
   public InvalidSelection(): void{
     this.dockableMessagesService.setInvalidSelection(true);
-  }
-
-  public StructureSelectionMissing(): void{
-    this.dockableMessagesService.setStructureSelectionMissing(true);
   }
 
   public CodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {

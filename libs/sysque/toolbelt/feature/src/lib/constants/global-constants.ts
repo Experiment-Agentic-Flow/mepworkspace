@@ -47,6 +47,7 @@ export class GlobalConstants {
   public static PANELCIRCUIT_REPORT_DIALOG = 'Panel/Circuit Information';
   public static SYSQUE_GAUGE_DIALOG = 'Direct Take Off';
   public static APPLY_EQUIPMENT_DETAILS = 'Apply Equipment Details';
+  public static CODE_CHECKING = 'Code Checking';
   public static APPLY_SYSTEM_DATA = 'Apply System Data';
   public static APPLY_NOMINAL_SIZE = 'Apply Nominal Size';
   public static UPDATE_EXTENDED_DATA = 'Update Extended Data'
@@ -870,9 +871,6 @@ export class GlobalConstants {
 
   public static SelectionMismatchConduitsBody = 'Selection has Conduits. Please select Cable Trays only and try again.';
 
-  public static StructureSelectionMissingTitle = 'Structure selection required';
-  public static StructureSelectionMissingBody = 'Please select some structure.';
-
   public static SpecificationMissingTitle = 'Specification missing';
   public static SpecificationMissingBody = 'Please apply Specification and try again.';
 
@@ -884,15 +882,7 @@ export class GlobalConstants {
   public static FamilyNotExistsTitle = 'Family does not exist';
   public static FamilyNotExistsBody = 'To apply Device/Equipment details, the family should be in the physical path.';
 
-  public static ConduitSelectionTitle = 'Nominal size';
-  public static ConduitSelectionBody = 'Please select at least one conduit or fitting.';
-
-  public static SystemSelectionRequiredTitle = 'Apply System data';
-  public static SystemSelectionRequiredBody = 'Please select system.';
-
-  public static FittingsOrStraightsSelectionRequiredBody = 'Please select Fittings/Straights to proceed.';
-
-  public static UpdatingNominalSizeStatusTitle = 'Apply Nominal size';
+  public static ApplyNominalSizeTitle = 'Apply Nominal size';
   public static UpdatingNominalSizeStatusBody = 'Updating Nominal sizes...'
   //#endregion
 }

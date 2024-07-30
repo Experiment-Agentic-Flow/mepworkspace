@@ -92,7 +92,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   //#region Processing members
 
-  public isProcessingInProgress = false;
+  public isProgressBarVisible = false;
   public isProcessingNoAccess = false;
   public isProcessingNoActiveDocument = false;
   public isProcessingExtendTrimError = false;
@@ -108,11 +108,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public isSelectionMismatchCableTray = false;
   public isInvalidSelection = false;
-  public isStructureSelectionMissing = false;
   public isSelectionMismatchConduits = false;
-  public isFittingsOrStraightsSelectionRequired = false;
-  public isSystemSelectionRequired = false;
-  public isConduitSelectionNominalSize = false;
   public isFamilyNotExists = false;
   public isSelectionMismatchEquipment = false;
   public isSpecificationMissing = false;
@@ -168,9 +164,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isProcessingNoAccess || this.isProcessingNoActiveDocument || this.isInvalidSelection ||
       this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound || this.isProcessingExtendTrimError ||
       this.isProcessingConduitRunsBendAngleError || this.isProcessingConduitRunsAngleError || this.isSelectionMismatchCableTray ||
-      this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment || this.isSystemSelectionRequired ||
-      this.isFamilyNotExists || this.isStructureSelectionMissing || this.isFittingsOrStraightsSelectionRequired ||
-      this.isFittingsOrStraightsSelectionRequired || this.isSpecificationMissing || this.isCodeCheckingExceedingMaximumAngle
+      this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment ||
+      this.isFamilyNotExists || this.isSpecificationMissing || this.isCodeCheckingExceedingMaximumAngle
     );
   }
 
@@ -202,26 +197,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
     if (this.isInvalidSelection) {
       return 'InvalidSelection';
     }
-    if (this.isStructureSelectionMissing) {
-      return 'StructureSelectionMissing';
-    }
     if (this.isSelectionMismatchConduits) {
       return 'SelectionMismatchConduits';
     }
     if (this.isSelectionMismatchEquipment) {
       return 'SelectionMismatchEquipment';
     }
-    if (this.isConduitSelectionNominalSize) {
-      return 'ConduitSelectionNominalSize';
-    }
     if (this.isFamilyNotExists) {
       return 'FamilyNotExists';
-    }
-    if (this.isFittingsOrStraightsSelectionRequired) {
-      return 'FittingsOrStraightsSelectionRequired';
-    }
-    if (this.isSystemSelectionRequired) {
-      return 'SystemSelectionRequired';
     }
     if (this.isSpecificationMissing) {
       return 'SpecificationMissing';
@@ -442,23 +425,11 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case 'SelectionMismatchCableTray':
         this.dockableMessagesService.setSelectionMismatchCodeChecking(false);
         break;
-      case 'StructureSelectionMissing':
-        this.dockableMessagesService.setStructureSelectionMissing(false);
-        break;
       case 'InvalidSelection':
         this.dockableMessagesService.setInvalidSelection(false);
         break;
       case 'SelectionMismatchConduits':
         this.dockableMessagesService.setSelectionMismatchConduits(false);
-        break;
-      case 'FittingsOrStraightsSelectionRequired':
-        this.dockableMessagesService.setFittingsOrStraightsSelectionRequired(false);
-        break;
-      case 'SystemSelectionRequired':
-        this.dockableMessagesService.setSystemSelectionRequired(false);
-        break;
-      case 'ConduitSelectionNominalSize':
-        this.dockableMessagesService.setConduitSelectionNominalSize(false);
         break;
       case 'FamilyNotExists':
         this.dockableMessagesService.setFamilyNotExists(false);
@@ -651,10 +622,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'InvalidSelection'));
 
-    this.dockableMessagesService.structureSelectionMissing$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'StructureSelectionMissing'));
-
     this.dockableMessagesService.selectionMismatchConduits$
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchConduits'));
@@ -671,19 +638,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FamilyNotExists'));
 
-    this.dockableMessagesService.conduitSelectionNominalSize$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'ConduitSelectionNominalSize'));
-
-    this.dockableMessagesService.systemSelectionRequired$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SystemSelectionRequired'));
-
-    this.dockableMessagesService.fittingsOrStraightsSelectionRequired$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FittingsOrStraightsSelectionRequired'));
-
-
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
       if (value) {
@@ -697,7 +651,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
 
     this.processingService.initializeProcessing$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      this.isProcessingInProgress = value;
+      this.isProgressBarVisible = value;
       if (value) {
         this.progressBarBody = GlobalConstants.ProcessingStartBody;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
@@ -721,6 +675,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
 
     this.dockableMessagesService.processingApplySystemData$.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.isProgressBarVisible = value !==0;
       if (value !== 0) {
         this.progressBarBody = value + ' ' + GlobalConstants.ProcessingElements;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
@@ -732,9 +687,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
     });
 
     this.dockableMessagesService.updatingNominalSizeStatus$.pipe(takeUntil(this.closed$)).subscribe((totalCount) => {
+      this.isProgressBarVisible = totalCount !==0;
       if (totalCount !== 0) {
         this.progressBarBody = GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + totalCount;
-        this.progressBarTitle = GlobalConstants.UpdatingNominalSizeStatusTitle;
+        this.progressBarTitle = GlobalConstants.ApplyNominalSizeTitle;
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
@@ -864,30 +820,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'InvalidSelectionBody';
           this.isInvalidSelection = true;
           break;
-        case 'StructureSelectionMissing':
-          titleKey = 'StructureSelectionMissingTitle';
-          bodyKey = 'StructureSelectionMissingBody';
-          this.isStructureSelectionMissing = true;
-          break;
         case 'SelectionMismatchConduits':
           titleKey = 'SelectionMismatchCableTrayTitle';
           bodyKey = 'SelectionMismatchConduitsBody';
           this.isSelectionMismatchConduits = true;
-          break;
-        case 'FittingsOrStraightsSelectionRequired':
-          titleKey = 'SystemSelectionRequiredTitle';
-          bodyKey = 'FittingsOrStraightsSelectionRequiredBody';
-          this.isFittingsOrStraightsSelectionRequired = true;
-          break;
-        case 'SystemSelectionRequired':
-          titleKey = 'SystemSelectionRequiredTitle';
-          bodyKey = 'SystemSelectionRequiredBody';
-          this.isSystemSelectionRequired = true;
-          break;
-        case 'ConduitSelectionNominalSize':
-          titleKey = 'ConduitSelectionTitle';
-          bodyKey = 'ConduitSelectionBody';
-          this.isConduitSelectionNominalSize = true;
           break;
         case 'FamilyNotExists':
           titleKey = 'FamilyNotExistsTitle';
@@ -917,10 +853,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isSpecificationMissing = false;
       this.isSelectionMismatchEquipment = false;
       this.isFamilyNotExists = false;
-      this.isConduitSelectionNominalSize = false;
-      this.isSystemSelectionRequired = false;
-      this.isFittingsOrStraightsSelectionRequired = false;
-      this.isStructureSelectionMissing = false;
       this.isInvalidSelection = false;
       this.isSelectionMismatchConduits = false;
       this.isCodeCheckingExceedingMaximumAngle = false;

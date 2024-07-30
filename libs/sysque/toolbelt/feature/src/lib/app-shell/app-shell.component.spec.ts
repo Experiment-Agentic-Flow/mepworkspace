@@ -421,7 +421,7 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
-  it('should update isProcessingInProgress to true when initializeProcessing$ emits true', () => {
+  it('should update isProgressBarVisible to true when initializeProcessing$ emits true', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
     Object.defineProperty(mockProcessingService, 'initializeProcessing$', {
@@ -434,12 +434,12 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isProcessingInProgress).toBe(true);
+    expect(component.isProgressBarVisible).toBe(true);
     expect(component.progressBarBody).toBe(GlobalConstants.ProcessingStartBody);
     expect(component.progressBarTitle).toBe(GlobalConstants.ProcessingTitle);
   });
 
-  it('should not update isProcessingInProgress when initializeProcessing$ emits false', () => {
+  it('should not update isProgressBarVisible when initializeProcessing$ emits false', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
     Object.defineProperty(mockProcessingService, 'initializeProcessing$', {
@@ -452,7 +452,7 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isProcessingInProgress).toBe(false);
+    expect(component.isProgressBarVisible).toBe(false);
     expect(component.progressBarBody).toBe('');
     expect(component.progressBarTitle).toBe('');
   });
@@ -685,6 +685,49 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
+  it('should update isCodeCheckingExceedingMaximumAngle to true when codeCheckingExceedingMaximumAngle$ emits true and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'codeCheckingExceedingMaximumAngle$', {
+      get: jest.fn(() => of([false, [1, 2]])),
+    });
+    component.isMaximumAngleExceeded = false;
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.maxAngle).toBe(1);
+    expect(component.bendAngle).toBe(2);
+    expect(component.isCodeCheckingExceedingMaximumAngle).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.ProcessingConduitRunsAngleNotExceededBody + 1 +
+              GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + 2 + '.');
+  });
+
+  it('should not update isCodeCheckingExceedingMaximumAngle when codeCheckingExceedingMaximumAngle$ and isMaximumAngleExceeded emits false', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'codeCheckingExceedingMaximumAngle$', {
+      get: jest.fn(() => of([false, [0, 0]])),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.isMaximumAngleExceeded).toBe(false);
+    expect(component.maxAngle).toBe(0);
+    expect(component.bendAngle).toBe(0);
+    expect(component.isCodeCheckingExceedingMaximumAngle).toBe(false);
+    expect(component.popupDialogTitle).toBe('');
+    expect(component.popupDialogBody).toBe('');
+  });
 
   it('should update isSelectionMismatchCableTray to true when selectionMismatchCodeChecking$ emits true', () => {
     // Arrange
@@ -757,43 +800,7 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });
-
-  it('should update isStructureSelectionMissing to true when structureSelectionMissing$ emits true', () => {
-    // Arrange
-    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'structureSelectionMissing$', {
-      get: jest.fn(() => of(true)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isStructureSelectionMissing).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.StructureSelectionMissingTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.StructureSelectionMissingBody);
-  });
-
-  it('should not update isStructureSelectionMissing when structureSelectionMissing$ emits false', () => {
-    // Arrange
-    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'structureSelectionMissing$', {
-      get: jest.fn(() => of(false)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isStructureSelectionMissing).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
+  
   it('should update isSelectionMismatchConduits to true when selectionMismatchConduits$ emits true', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
@@ -938,78 +945,6 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
-  it('should update isConduitSelectionNominalSize to true when conduitSelectionNominalSize$ emits true', () => {
-    // Arrange
-    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'conduitSelectionNominalSize$', {
-      get: jest.fn(() => of(true)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isConduitSelectionNominalSize).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.ConduitSelectionTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.ConduitSelectionBody);
-  });
-
-  it('should not update isConduitSelectionNominalSize when conduitSelectionNominalSize$ emits false', () => {
-    // Arrange
-    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'conduitSelectionNominalSize$', {
-      get: jest.fn(() => of(false)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isConduitSelectionNominalSize).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
-  it('should update isFittingsOrStraightsSelectionRequired to true when fittingsOrStraightsSelectionRequired$ emits true', () => {
-    // Arrange
-    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'fittingsOrStraightsSelectionRequired$', {
-      get: jest.fn(() => of(true)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isFittingsOrStraightsSelectionRequired).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.SystemSelectionRequiredTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.FittingsOrStraightsSelectionRequiredBody);
-  });
-
-  it('should not update isFittingsOrStraightsSelectionRequired when fittingsOrStraightsSelectionRequired$ emits false', () => {
-    // Arrange
-    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'fittingsOrStraightsSelectionRequired$', {
-      get: jest.fn(() => of(false)),
-    });
-
-    // Act
-    fixture = TestBed.createComponent(AppShellComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    // Assert
-    expect(component.isFittingsOrStraightsSelectionRequired).toBe(false);
-    expect(component.popupDialogTitle).toBe('');
-    expect(component.popupDialogBody).toBe('');
-  });
-
   it('should update processingBody when processingCableTrayFittings$ emits a value bigger than 0', () => {
     // Arrange
     const mockProcessingService = TestBed.inject(ProcessingService);
@@ -1092,7 +1027,7 @@ describe('AppShellComponent', () => {
 
     // Assert
     expect(component.progressBarBody).toBe(GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + 2);
-    expect(component.progressBarTitle).toBe(GlobalConstants.UpdatingNominalSizeStatusTitle);
+    expect(component.progressBarTitle).toBe(GlobalConstants.ApplyNominalSizeTitle);
   });
 
   it('should reset processingBody when updatingNominalSizeStatus$ emits a 0 value', () => {

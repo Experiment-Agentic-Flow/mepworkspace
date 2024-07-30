@@ -12,28 +12,20 @@ export class DockableMessagesService {
 
   private selectionMismatchCodeCheckingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private invalidSelectionSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private structureSelectionMissingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private selectionMismatchConduitsSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private specificationMissingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private selectionMismatchEquipmentSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private familyNotExistsSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private conduitSelectionNominalSizeSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private systemSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private fittingsOrStraightsSelectionRequiredSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private codeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false, [0, 0]]);
   private processingApplySystemDataSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private updatingNominalSizeStatusSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
 
   public selectionMismatchCodeChecking$: Observable<boolean> = this.selectionMismatchCodeCheckingSubject.asObservable();
   public invalidSelection$: Observable<boolean> = this.invalidSelectionSubject.asObservable();
-  public structureSelectionMissing$: Observable<boolean> = this.structureSelectionMissingSubject.asObservable();
   public selectionMismatchConduits$: Observable<boolean> = this.selectionMismatchConduitsSubject.asObservable();
   public specificationMissing$: Observable<boolean> = this.specificationMissingSubject.asObservable();
   public selectionMismatchEquipment$: Observable<boolean> = this.selectionMismatchEquipmentSubject.asObservable();
   public familyNotExists$: Observable<boolean> = this.familyNotExistsSubject.asObservable();
-  public conduitSelectionNominalSize$: Observable<boolean> = this.conduitSelectionNominalSizeSubject.asObservable();
-  public systemSelectionRequired$: Observable<boolean> = this.systemSelectionRequiredSubject.asObservable();
-  public fittingsOrStraightsSelectionRequired$: Observable<boolean> = this.fittingsOrStraightsSelectionRequiredSubject.asObservable();
   public codeCheckingExceedingMaximumAngle$: Observable<[boolean, number[]]> = this.codeCheckingExceedingMaximumAngleSubject.asObservable();
   public processingApplySystemData$: Observable<number> = this.processingApplySystemDataSubject.asObservable();
   public updatingNominalSizeStatus$: Observable<number> = this.updatingNominalSizeStatusSubject.asObservable();
@@ -52,14 +44,6 @@ export class DockableMessagesService {
 
   public getInvalidSelection(): boolean {
     return this.invalidSelectionSubject.getValue();
-  }
-
-  public setStructureSelectionMissing(value: boolean): void {
-    this.structureSelectionMissingSubject.next(value);
-  }
-
-  public getStructureSelectionMissing(): boolean {
-    return this.structureSelectionMissingSubject.getValue();
   }
 
   public setSelectionMismatchConduits(value: boolean): void {
@@ -92,30 +76,6 @@ export class DockableMessagesService {
 
   public getFamilyNotExists(): boolean {
     return this.familyNotExistsSubject.getValue();
-  }
-
-  public setConduitSelectionNominalSize(value: boolean): void {
-    this.conduitSelectionNominalSizeSubject.next(value);
-  }
-
-  public getConduitSelectionNominalSize(): boolean {
-    return this.conduitSelectionNominalSizeSubject.getValue();
-  }
-
-  public setSystemSelectionRequired(value: boolean): void {
-    this.systemSelectionRequiredSubject.next(value);
-  }
-
-  public getSystemSelectionRequired(): boolean {
-    return this.systemSelectionRequiredSubject.getValue();
-  }
-
-  public setFittingsOrStraightsSelectionRequired(value: boolean): void {
-    this.fittingsOrStraightsSelectionRequiredSubject.next(value);
-  }
-
-  public getFittingsOrStraightsSelectionRequired(): boolean {
-    return this.fittingsOrStraightsSelectionRequiredSubject.getValue();
   }
 
   public setCodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
