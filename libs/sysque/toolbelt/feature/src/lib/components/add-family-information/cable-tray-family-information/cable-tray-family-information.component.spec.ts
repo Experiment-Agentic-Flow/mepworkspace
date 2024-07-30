@@ -740,7 +740,11 @@ describe('CableTrayFamilyInformation', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      guid: '',
+      model: '',
+      nominalSize: '',
+      userCustomFamilyID: ''
     };
 
     // Act

@@ -4,11 +4,12 @@ import { TypicalItemsGridColumnDefinition } from './typical-items-grid-column-de
 import { EMPTY, of } from 'rxjs';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CountLengthCellTemplateComponent } from '../templates/count-length-cell-template/count-length-cell-template.component';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { CountLengthCellTemplateComponent, SourceCellTemplateComponent } from '@hcworkspace/takeoff/estimate/feature';
 
 describe('TypicalItemsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -149,6 +150,10 @@ describe('TypicalItemsGridColumnDefinition', () => {
           dataField: 'discountMultiplier',
           alignment: 'right',
           headerCellTemplate: 'defaultHeaderCell',
+          customCellTemplate: {
+            templateName: 'discountMultiplierTemplate',
+            component: DiscountMultiplierCellTemplateComponent,
+          },
           allowSorting: false,
         },
       },
@@ -213,6 +218,10 @@ describe('TypicalItemsGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
+          customCellTemplate: {
+            templateName: 'sourceTemplate',
+            component: SourceCellTemplateComponent,
+          },
           allowSorting: false,
         },
       },
@@ -286,12 +295,12 @@ describe('TypicalItemsGridColumnDefinition', () => {
 
       const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
 
-      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
-      expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
+      expect(definitions.wbsColumns).toBeDefined();
+      expect(definitions.wbsColumns.length).toEqual(wbsTreeList.length);
 
       expectedColumns.forEach((column, index) => {
         Object.keys(column).forEach((key) => {
-          expect(definitions.workBreakdownExtendedColumns[index][key]).toEqual(expectedColumns[index][key]);
+          expect(definitions.wbsColumns[index][key]).toEqual(expectedColumns[index][key]);
         });
       });
     });
@@ -302,8 +311,8 @@ describe('TypicalItemsGridColumnDefinition', () => {
 
       const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
 
-      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
-      expect(definitions.workBreakdownExtendedColumns.length).toEqual(0);
+      expect(definitions.wbsColumns).toBeDefined();
+      expect(definitions.wbsColumns.length).toEqual(0);
     });
   });
 
@@ -387,5 +396,24 @@ describe('TypicalItemsGridColumnDefinition', () => {
 
       expect(result).toEqual('No drawing');
     });
+  });
+
+  it('should set the physicalDrawings', () => {
+    const physicalDrawings: PhysicalDrawing[] = [
+      {
+        id: '10',
+        name: 'Physical Drawing 1',
+      },
+      {
+        id: '20',
+        name: 'Physical Drawing 2',
+      },
+    ];
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    hcuiEstimatesApi.selectedEstimatePhysicalDrawings$ = of(physicalDrawings);
+
+    const definitions = TestBed.inject(TypicalItemsGridColumnDefinition);
+
+    expect(definitions.physicalDrawings).toEqual(physicalDrawings);
   });
 });

@@ -1,5 +1,9 @@
 @import '../../../../../../shared/ui/src/lib/libraries/sysque-themes.scss';
 
+.alert-content{
+  width: 95%;
+}
+
 .sysque-alert-content {
   border-radius: 5px;
   display: flex;
