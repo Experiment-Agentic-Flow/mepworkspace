@@ -40,6 +40,7 @@ import {
   HcuiMcaaFeatureModule,
   StateService as McaaFeatureStateServiceInterface,
 } from '@hcworkspace/hcui/mcaa/feature';
+import { HcuiProjectsDataAccessModule } from '@hcworkspace/hcui/projects/data-access';
 import {
   HcuiProjectsFeatureModule,
   StateService as ProjectsHcuiFeatureStateServiceInterface,
@@ -521,6 +522,7 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
     HcuiCloseoutFeatureModule,
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
+    HcuiProjectsDataAccessModule,
     SharedLegacyUiCommonModule,
     SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
