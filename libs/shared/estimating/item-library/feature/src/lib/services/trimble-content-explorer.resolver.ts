@@ -8,7 +8,6 @@ import { Actions, ofType } from '@ngrx/effects';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '../../../../flags';
 
-
 @Injectable({
   providedIn: 'root',
 })
@@ -20,11 +19,14 @@ export class TrimbleContentExplorerResolver {
   ) {}
 
   resolve() {
-    return combineLatest([this.trimbleContentExplorerFacade.listId$, this.licenseApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing)]).pipe(
+    return combineLatest([
+      this.trimbleContentExplorerFacade.listId$,
+      this.licenseApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
+    ]).pipe(
       take(1),
       switchMap(([listId, featureTopazUserPricing]) => {
-        if (!featureTopazUserPricing || !!listId) {
-          return of(true); // Allow navigation if featureTopazUserPricing is false or listId is already loaded
+        if (!featureTopazUserPricing || (featureTopazUserPricing && !!listId)) {
+          return of(true); // Allow navigation if the user has no featureTopazUserPricing or the user has featureTopazUserPricing and the listId is already loaded
         } else {
           this.trimbleContentExplorerFacade.loadList();
 

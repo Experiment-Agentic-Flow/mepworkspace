@@ -37,7 +37,7 @@ describe('TrimbleContentExplorerResolver', () => {
     expect(resolver).toBeTruthy();
   });
 
-  it('should return true if featureTopazUserPricing is false', () => {
+  it('should return true if the user has no featureTopazUserPricing', () => {
     licenseApi.getFeatureFlagStatus = () => of(false);
 
     const expected$ = cold('(a|)', { a: true });
@@ -45,7 +45,7 @@ describe('TrimbleContentExplorerResolver', () => {
     expect(resolver.resolve()).toBeObservable(expected$);
   });
 
-  it('should return true if listId is already loaded', () => {
+  it('should return true if the user has featureTopazUserPricing and listId is already loaded', () => {
     trimbleContentExplorerFacade.listId$ = of('id');
     licenseApi.getFeatureFlagStatus = () => of(true);
 
