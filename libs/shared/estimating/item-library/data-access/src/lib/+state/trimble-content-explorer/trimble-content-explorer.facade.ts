@@ -11,6 +11,7 @@ import { TrimbleContentListItemCreation, TrimbleContentProps } from '../../model
 })
 export class TrimbleContentExplorerFacade {
   extendedData$ = this.store.select(trimbleContentExplorerQuery.getExtendedData);
+  listId$ = this.store.select(trimbleContentExplorerQuery.getListId);
   createExtendedDataItemSuccess$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.createExtendedDataItemSuccess)
   );
