@@ -11,8 +11,6 @@ export const environment: IEnvironment = {
   consumerKey: 'c324c8de-b791-405d-b33b-d2d85cee4458',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://dev-services.trimbleplatform.ninja/licenses/v3',
-  licenseURIv4: 'https://dev-services.trimbleplatform.ninja/licenses/v4',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   loggerURI: '',
   logRocketKey: 'nrtgow/crafttabledev',

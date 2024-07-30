@@ -9,7 +9,6 @@
 
     //adjusting spacing according to the  new design
     #mainContent {
-      padding: 24px;
       max-width: 1024px;
       margin: 0 auto;
     }
@@ -61,31 +60,39 @@
     transform: none !important;
   }
 
-  .dx-overlay-wrapper {
+  #headerDropdownOverlay {
     width: 100% !important;
     height: 0 !important;
-  }
 
-  .dx-overlay-content {
-    width: 100% !important;
-    transform: none !important;
-    top: 56px !important;
-
-    .dx-list-item {
-      height: 48px;
+    .dx-popup-normal {
+      padding: 0 !important;
     }
 
-    .header-dropdown-item {
-      line-height: 34px;
-    }
+    .dx-overlay-content {
+      width: 100% !important;
+      transform: none !important;
+      top: 56px !important;
 
-    .dx-list-item-selected {
-      background-color: $col_blue_pale !important;
+      .dx-list-item {
+        height: 48px;
+      }
 
       .header-dropdown-item {
-        color: $col_trimble_brand_blue;
-        font-weight: 700;
+        line-height: 34px;
+      }
+
+      .dx-list-item-selected {
+        background-color: $col_blue_pale !important;
+
+        .header-dropdown-item {
+          color: $col_trimble_brand_blue;
+          font-weight: 700;
+        }
       }
     }
+  }
+
+  .settings-popover {
+    z-index: 1 !important;
   }
 }

@@ -22,56 +22,56 @@ namespace MEP.automation.assemblyLibrary.Helpers
       _spinner = spinner;
     }
 
-    public void AssertHelper_AssembliesGrid(string assemblyName)
+    public void AssemblyNamePresent(string assemblyName)
     {
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       Assert.Equal(assemblyName, _assembliesPage.ReturnTextForAssemblyName());
     }
 
-    public void AssertHelper_AssemblyBuilderPageOpened()
+    public void AssemblyBuilderPageOpened()
     {
       string URL = _assembliesHelper.GetUrl();
       Assert.Equal(URL, ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/assembly-builder");
       _assemblyBuilderHelper.CancelCreateAssembly();
     }
 
-    public void AssertHelper_FolderNotAdded(string warningUniqueFolderName)
+    public void WarningTextForAssemblyUniqueNamePresent(string warningUniqueFolderName)
     {
       Assert.Equal(warningUniqueFolderName, _assembliesPage.ReturnWarningTextForAssemblyUniqueName());
       _assembliesPage.ClickCancelCreateFolder();
     }
 
-    public void AssertHelper_FolderNotPresent(string folderName, int index)
+    public void FolderNameNotPresent(string folderName, int index)
     {
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.NotEqual(folderName, _assembliesPage.ReturnTextForFolderName(index));
     }
 
-    public void AssertHelper_FolderPresent(string folderName, int index)
+    public void FolderNamePresent(string folderName, int index)
     {
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
     }
 
-    public void AssertHelper_MovedFolderPresent(string folderName, int index)
+    public void MovedFolderPresent(string folderName, int index)
     {
       _assembliesPage.WaitForCreateFolderDialogToBeInvisible();
       Assert.Equal(folderName, _assembliesPage.ReturnTextForFolderName(index));
       _assembliesHelper.CollapseFolder();
     }
 
-    public void AssertHelper_NoAssemblyCardPresent(string noAssemblyMessage)
+    public void NoAssemblyMessagePresent(string noAssemblyMessage)
     {
       Assert.Equal(noAssemblyMessage, _assembliesPage.ReturnTextForNoAssemblyMessage());
     }
 
-    public void AssertHelper_NoDataPresent(string noData)
+    public void NoDataMessagePresent(string noData)
     {
       Assert.Equal(noData, _assembliesPage.ReturnTextForNoDataMessage());
     }
 
-    public void AssertHelper_NoOfAssemblies(int noOfAssemblies)
+    public void NumberOfAssemblies(int noOfAssemblies)
     {
       Assert.Equal(noOfAssemblies, _assembliesPage.ReturnNumberOfAssemblies());
     }

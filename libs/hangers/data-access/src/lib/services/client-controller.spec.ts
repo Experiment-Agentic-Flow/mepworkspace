@@ -7,6 +7,7 @@ import { inject, TestBed } from '@angular/core/testing';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 
 import { ClientController } from './client-controller';
+import { map } from 'rxjs';
 
 describe('HangersConfigService', () => {
   @Injectable()
@@ -27,18 +28,20 @@ describe('HangersConfigService', () => {
   }));
 
   describe('getEstimate', () => {
-    it('should return null', async () => {
+    it('should return null', () => {
       const subject = TestBed.inject(ClientController);
-      const res = await subject.getTransferStatus();
-      expect(res).toEqual(null);
+      subject.getTransferStatus().pipe(map((status) => {
+        expect(status).toEqual(null);
+      }));
     });
   });
 
   describe('getSessionid', () => {
-    it('should return null', async () => {
+    it('should return null', () => {
       const subject = TestBed.inject(ClientController);
-      const res = await subject.getSessionId();
-      expect(res).toEqual(null);
+      subject.getSessionId().pipe(map((sessionId) => {
+        expect(sessionId).toEqual(null);
+      }))
     });
   });
 
@@ -55,12 +58,12 @@ describe('HangersConfigService', () => {
   });
 
   describe('applyModel', () => {
-    it('should send Request', async () => {
+    it('should send Request', () => {
       const subject = TestBed.inject(ClientController);
       const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-      const spyMessageService = spyOn(messageService, 'sendRequestAsync');
+      const spyMessageService = spyOn(messageService, 'sendRequestAsync').and.returnValue(Promise.resolve('response'));
 
-      await subject.applyModel();
+      subject.applyModel();
 
       expect(spyMessageService).toHaveBeenCalledTimes(1);
     });

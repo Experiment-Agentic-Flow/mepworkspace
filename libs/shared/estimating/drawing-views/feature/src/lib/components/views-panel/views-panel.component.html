@@ -9,38 +9,45 @@
     >
       <div>
         <label class="save-view-label" id="saveViewLabel">{{ t('newViewLabel') }}</label>
-        <input
-          id="view-name"
-          class="save-view-input input-with-clear theme-input"
-          [class.invalid]="saveViewForm?.controls['name']?.errors?.duplicate"
-          name="name"
-          formControlName="name"
-          [placeholder]="t('newViewPlaceholder')"
-          maxlength="100"
-          mepClearButton
-          autocomplete="off"
-          trim="blur"
-        />
+        <div id="saveView">
+          <input
+            id="view-name"
+            class="save-view-input input-with-clear theme-input"
+            [class.invalid]="saveViewForm?.controls['name']?.errors?.duplicate"
+            name="name"
+            formControlName="name"
+            [placeholder]="t('newViewPlaceholder')"
+            maxlength="100"
+            mepClearButton
+            autocomplete="off"
+            trim="blur"
+          />
+
+          <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="submit">
+            {{ t('newViewSaveButton') }}
+          </button>
+      </div>
         <ng-container *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
           <label class="theme-input-error-message" *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
             {{ t('invalidViewName') }}
           </label>
         </ng-container>
       </div>
-      <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="submit">
-        {{ t('newViewSaveButton') }}
-      </button>
     </form>
     <hr />
-    <input
-      #viewFilter
-      id="viewFilter"
-      class="view-filter input-with-clear theme-input"
-      name="viewFilter"
-      [placeholder]="t('viewFilterPlaceholder')"
-      maxlength="255"
-      (input)="filterViews(viewFilter.value)"
-    />
+    <div class="views-filter">
+      <div class="theme-input-icon ticons ticons-search"></div>
+      <input
+        #viewFilter
+        id="viewFilter"
+        type="text"
+        class="theme-input input-with-icon"
+        name="viewFilter"
+        [placeholder]="t('viewFilterPlaceholder')"
+        maxlength="255"
+        (input)="filterViews(viewFilter.value)"
+      />
+  </div>
   </div>
 
   <div #viewsListSection id="viewListSection">
@@ -50,8 +57,14 @@
       title="{{ v.name }}"
       [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView?.id }"
     >
+    <div>
+      <img class="view-panel-icon" src="assets/estimation/images/icon-single-view.svg">
+    </div>
       <div class="name" (click)="selectPinnedView(v)">
         {{ v.name }}
+          <div id="viewDrawingName">
+            {{v.drawingName}}
+          </div>
       </div>
       <div class="delete-icon">
         <i class="ticons ticons-trash_outline" title="{{ t('deleteView') }}" (click)="deletePinnedView(v)"></i>

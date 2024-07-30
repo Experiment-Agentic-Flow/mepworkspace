@@ -162,14 +162,6 @@ export class ObjectEventsProcessor {
         }
       }
     }
-
-    // first pass user annotation restrictions if user ids don't match the annotation or the user is not an admin disable all interaction
-    if (e.target.userId !== undefined) {
-      if (e.target.userId !== ActiveUser.user.id && ActiveUser.user.admin !== true) {
-        e.target.selectable = false;
-        e.target.disableUpdate = true;
-      }
-    }
   }
 
   onObjectSelected(e: {

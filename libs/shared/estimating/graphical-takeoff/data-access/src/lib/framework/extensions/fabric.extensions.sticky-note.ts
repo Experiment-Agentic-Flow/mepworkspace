@@ -37,6 +37,13 @@ export class FabricExtensionsStickyNote {
         this.padding = 5;
         this.callSuper('_render', ctx);
       },
+
+      resizeToTextWidth(this: fabric.StickyNote) {
+        const width = Math.ceil(this.calcTextWidth());
+        if (width !== this.width && width > 0) {
+          this.set({ width });
+        }
+      },
     };
 
     fabric.StickyNote = fabric.util.createClass(fabric.Textbox, extension);
