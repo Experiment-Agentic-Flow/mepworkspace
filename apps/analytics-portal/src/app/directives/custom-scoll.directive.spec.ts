@@ -1,6 +1,6 @@
 // tslint:disable
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component, Injectable, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Injectable } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { ElementRef } from '@angular/core';

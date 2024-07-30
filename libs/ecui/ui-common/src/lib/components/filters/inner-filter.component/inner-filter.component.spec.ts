@@ -1,22 +1,22 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from "@angular/router/testing"
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper, createKeyboardEvent } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { createKeyboardEvent, TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 
-import { InnerFilterComponent } from "./inner-filter.component"
+import { DataType } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { filter } from 'rxjs/operators';
-import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from '../../buttons/secondary-button/secondary-button.component';
 import { ComboBoxComponent } from '../../combobox/combobox.component';
-import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
-import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
-import { BetweenCondition } from '../filter-conditions/filter-conditions';
 import { KeyboardEventKey } from '../../common/keyboard';
-import { DataType } from '@hcworkspace/ecui/utils-common';
+import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
+import { FilterConditionComponent } from '../filter-conditions/filter-condition-component';
+import { BetweenCondition } from '../filter-conditions/filter-conditions';
+import { FilterItem, FilterSource } from '../filter-conditions/filter-source';
+import { InnerFilterComponent } from "./inner-filter.component";
 
 describe(InnerFilterComponent.name, () => {
     let component: InnerFilterComponent;
