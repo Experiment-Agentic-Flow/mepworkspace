@@ -300,6 +300,12 @@ describe('WorkbenchAssembliesContentProvider', () => {
             quantity: 12,
             material: 'component-material',
             measureType: 'count',
+            traser: {
+              column3Price: 10,
+            },
+            accubid: {
+              labor: 20,
+            },
             pricing: undefined,
             labor: undefined,
             unitPrice: 0,
@@ -326,8 +332,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
             measureType: ItemMeasureType.Count,
             materialName: 'component-material',
             quantity: 12,
-            unitPrice: 0,
-            laborHours: 0,
+            unitPrice: 10,
+            laborHours: 20,
           }),
         ])
       );
