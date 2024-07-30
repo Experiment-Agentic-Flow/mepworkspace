@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, Input, OnChanges, OnInit} from '@angular/core';
 import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
 import {
@@ -9,7 +9,7 @@ import { CommonModule } from '@angular/common';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { Observable, lastValueFrom, map, of, take } from 'rxjs';
+import { lastValueFrom, map, take } from 'rxjs';
 
 @Component({
   selector: 'typical-wbs-grid',
@@ -26,32 +26,20 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
   tagsList: any[];
 
   constructor(private typicalWbsGridConfig: TypicalWbsGridConfig, public hcuiWbsApi: HcuiWbsApi) {
-    this.tagsList = <any[]>[
-      {
-        id: '763d34ca-ef20-42fb-d8ad-aac3d8639cf7',
-        name: 'WorkBreakdown 1 on Phase A',
-        quantity: 1,
-        workBreakdownName: 'Phase A',
-      },
-      {
-        id: '763d34ca-ef20-42fb-d8ad-aac3d8639c78',
-        name: 'WorkBreakdown 2 on Phase A',
-        quantity: 1,
-        workBreakdownName: 'Phase A',
-      },
-    ];
+
     this.gridOptions = this.typicalWbsGridConfig.getGridOptions();
   }
 
   ngOnInit() {
-    this.setGridOptions();
+    this.updateDataSource();
   }
 
   ngOnChanges(): void {
     this.updateDataSource();
   }
 
-  private setGridOptions() {
+  private updateDataSource() {
+    this.getTagsList(this.selectedCategory);
     if (this.gridOptions) {
       this.gridOptions.dataSource = new DataSource({
         store: new ArrayStore({
@@ -63,16 +51,6 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
       this.gridOptions.editing.mode = 'cell';
       this.gridOptions.repaintChangesOnly = true;
     }
-  }
-
-  private updateDataSource() {
-    this.getTagsList(this.selectedCategory);
-    this.gridOptions.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: this.tagsList,
-      }),
-    });
   }
 
   private getTagsList(categoryId) {
