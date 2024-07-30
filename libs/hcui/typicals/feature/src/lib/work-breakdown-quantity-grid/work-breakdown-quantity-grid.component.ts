@@ -62,6 +62,9 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges {
 
       this.gridOptions.editing.mode = 'cell';
       this.gridOptions.repaintChangesOnly = true;
+      this.gridOptions.scrolling.showScrollbar = 'onHover';
+      this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+      this.gridOptions.scrolling.mode = 'virtual';
     }
   }
 
