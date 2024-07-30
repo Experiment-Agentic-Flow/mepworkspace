@@ -1,8 +1,12 @@
 import { Injectable } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
+  ActionType,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
+  CrudOperation,
+  LegacyAnnotationGroup,
   TakeoffAnnotation,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -696,6 +700,72 @@ export class AnnotationsEffects {
             return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
           })
         );
+      })
+    )
+  );
+
+  setOrderAndSaveAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.setOrderAndSaveAnnotationGroups),
+      withLatestFrom(
+        this.annotationsFacade.annotationGroups$,
+        this.annotationsFacade.maxOrder$,
+        this.annotationsFacade.minOrder$
+      ),
+      map(([action, allAnnotationGroups, maxOrder, minOrder]) => {
+        const annotationGroups = allAnnotationGroups.filter((group) => action.groupIds.includes(group.id));
+
+        if (annotationGroups.length === 0) {
+          return EMPTY;
+        }
+
+        const updatedAnnotationGroups = [];
+        annotationGroups.forEach((group, index) => {
+          const annotationGroup = { ...group };
+          switch (action.orderDirection) {
+            case 'front':
+              annotationGroup.order = maxOrder + index + 1;
+              break;
+            case 'back':
+              annotationGroup.order = minOrder - index - 1;
+              break;
+            case 'backward': {
+              const groupIndex = allAnnotationGroups.findIndex((g) => g.id === annotationGroup.id);
+              if (groupIndex > 0) {
+                const previousGroup = allAnnotationGroups[groupIndex - 1];
+                const currentGroupOrder = annotationGroup.order;
+                annotationGroup.order = previousGroup.order;
+                previousGroup.order = currentGroupOrder;
+
+                updatedAnnotationGroups.push(previousGroup);
+              }
+              break;
+            }
+            case 'forward': {
+              const groupIndex = allAnnotationGroups.findIndex((g) => g.id === annotationGroup.id);
+              if (groupIndex < allAnnotationGroups.length - 1) {
+                const nextGroup = allAnnotationGroups[groupIndex + 1];
+                const currentGroupOrder = annotationGroup.order;
+                annotationGroup.order = nextGroup.order;
+                nextGroup.order = currentGroupOrder;
+
+                updatedAnnotationGroups.push(nextGroup);
+              }
+              break;
+            }
+          }
+
+          updatedAnnotationGroups.push(annotationGroup);
+        });
+
+        const saveAnnotationGroups: AnnotationGroupSaveObject[] = updatedAnnotationGroups.map((group) => ({
+          //TODO: Remove the cast to LegacyAnnotationGroup once the AnnotationGroup is updated to the new model
+          annotationGroup: group as LegacyAnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.setOrder,
+        }));
+
+        return AnnotationActions.saveAnnotationGroups(saveAnnotationGroups);
       })
     )
   );

@@ -22,7 +22,6 @@ import {
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -129,7 +128,6 @@ describe('CanvasManager', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
-  let autocountFacade: AutocountFacade;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
@@ -178,9 +176,6 @@ describe('CanvasManager', () => {
 
     annotationToolsHandler = MockService(AnnotationToolsHandler);
     spyOnAllFunctions(annotationToolsHandler);
-
-    autocountFacade = MockService(AutocountFacade);
-    spyOnAllFunctions(autocountFacade);
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
@@ -344,7 +339,6 @@ describe('CanvasManager', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
-        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
@@ -420,7 +414,6 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
-        autocountFacade,
         calculate,
         canvasBackgroundManager,
         canvasStyleMapper,

@@ -17,6 +17,7 @@ export interface LegacyAnnotationGroup {
   totalIsoLength?: number;
   description?: string;
   customDescription?: string;
+  order: number;
 }
 
 export interface AnnotationGroupSaveObjectRequest {
@@ -26,7 +27,7 @@ export interface AnnotationGroupSaveObjectRequest {
 
 export type AnnotationGroupSaveObject = AnnotationGroupSaveObjectRequest & {
   actionType: ActionType;
-}
+};
 
 export enum CrudOperation {
   delete = 'delete',
@@ -39,4 +40,5 @@ export enum ActionType {
   addPoint = 'addPoint',
   linkedViewUpdate = 'linkedViewUpdate',
   linkedViewDelete = 'linkedViewDelete',
+  setOrder = 'setOrder',
 }
