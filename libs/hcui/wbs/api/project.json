@@ -1,5 +1,5 @@
 {
-  "name": "api",
+  "name": "hcui-wbs-api",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/hcui/wbs/api/src",
   "prefix": "mep",
