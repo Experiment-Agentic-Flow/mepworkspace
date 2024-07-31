@@ -1,25 +1,23 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, combineLatest, filter, map, of, switchMap } from 'rxjs';
+import { catchError, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
 import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
 import { TrimbleContentExplorerActions } from './trimble-content-explorer.actions';
-import { Store } from '@ngrx/store';
-import { getListId } from './trimble-content-explorer.selectors';
-import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
+import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
 
 @Injectable()
 export class TrimbleContentExplorerEffects {
   constructor(
     private actions$: Actions,
     private trimbleContentExplorerService: TrimbleContentExplorerService,
-    private store: Store
+    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade
   ) {}
 
   getExtendedData$ = createEffect(() =>
-    combineLatest([
-      this.actions$.pipe(ofType(TrimbleContentExplorerActions.getExtendedData)),
-      this.store.select(getListId).pipe(filter((listId) => !!listId)),
-    ]).pipe(
+    this.actions$.pipe(
+      ofType(TrimbleContentExplorerActions.getExtendedData),
+      withLatestFrom(this.trimbleContentExplorerFacade.listId$),
+      filter(([_, listId]) => !!listId),
       switchMap(([action, listId]) => {
         return this.trimbleContentExplorerService.getExtendedData(listId, action.topazIds).pipe(
           map((extendedData: any) => {
@@ -61,10 +59,10 @@ export class TrimbleContentExplorerEffects {
   );
 
   updateExtendedDataItem$ = createEffect(() =>
-    combineLatest([
-      this.actions$.pipe(ofType(TrimbleContentExplorerActions.updateExtendedDataItem)),
-      this.store.select(getListId).pipe(filter((listId) => !!listId)),
-    ]).pipe(
+    this.actions$.pipe(
+      ofType(TrimbleContentExplorerActions.updateExtendedDataItem),
+      withLatestFrom(this.trimbleContentExplorerFacade.listId$),
+      filter(([_, listId]) => !!listId),
       switchMap(([action, listId]) =>
         this.trimbleContentExplorerService.updateItem(listId, action.itemId, action.itemProps).pipe(
           map(() => {
@@ -82,10 +80,10 @@ export class TrimbleContentExplorerEffects {
   );
 
   createExtendedDataItem$ = createEffect(() =>
-    combineLatest([
-      this.actions$.pipe(ofType(TrimbleContentExplorerActions.createExtendedDataItem)),
-      this.store.select(getListId).pipe(filter((listId) => !!listId)),
-    ]).pipe(
+    this.actions$.pipe(
+      ofType(TrimbleContentExplorerActions.createExtendedDataItem),
+      withLatestFrom(this.trimbleContentExplorerFacade.listId$),
+      filter(([_, listId]) => !!listId),
       switchMap(([action, listId]) =>
         this.trimbleContentExplorerService.createItem(listId, action.item).pipe(
           map((item) => {
@@ -100,10 +98,10 @@ export class TrimbleContentExplorerEffects {
   );
 
   deleteExtendedDataItem$ = createEffect(() =>
-    combineLatest([
-      this.actions$.pipe(ofType(TrimbleContentExplorerActions.deleteExtendedDataItem)),
-      this.store.select(getListId).pipe(filter((listId) => !!listId)),
-    ]).pipe(
+    this.actions$.pipe(
+      ofType(TrimbleContentExplorerActions.deleteExtendedDataItem),
+      withLatestFrom(this.trimbleContentExplorerFacade.listId$),
+      filter(([_, listId]) => !!listId),
       switchMap(([action, listId]) =>
         this.trimbleContentExplorerService.deleteItem(listId, action.itemId).pipe(
           map(() => {

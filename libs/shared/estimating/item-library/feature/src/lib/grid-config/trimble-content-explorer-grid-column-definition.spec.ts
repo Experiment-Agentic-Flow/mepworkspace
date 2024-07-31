@@ -54,6 +54,16 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.allowEditing).toBeTruthy();
     });
+
+    it('should be number', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.dataType).toEqual('number');
+    });
+
+    it('should show values with 3 decimals', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.cellTemplate).toEqual('precisionThreeCell');
+    });
   });
 
   describe('NetPrice', () => {
@@ -73,9 +83,19 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
+    it('should be number', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.dataType).toEqual('number');
+    });
+
     it('should have set headerCellTemplate to currencyHeaderCell', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.headerCellTemplate).toEqual('currencyHeaderCell');
+    });
+
+    it('should show values with 3 decimals', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.cellTemplate).toEqual('precisionTwoCell');
     });
   });
 
@@ -122,6 +142,11 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should not be editable', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.allowEditing).toBeFalsy();
+    });
+
+    it('should show values with 3 decimals', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.cellTemplate).toEqual('precisionThreeCell');
     });
   });
 });
