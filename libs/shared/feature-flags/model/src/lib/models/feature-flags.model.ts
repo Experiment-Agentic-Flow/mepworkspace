@@ -45,7 +45,6 @@ export interface IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
-  TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
@@ -111,7 +110,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_LC_BatchDrawingVersioning: boolean;
-  TruEst_DEV_EstimateLevelWBS: boolean;
   CT_AssemblyItemsEnhancements: boolean;
   TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
@@ -179,7 +177,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
   TruEst_LC_BatchDrawingVersioning: false,
-  TruEst_DEV_EstimateLevelWBS: false,
   CT_AssemblyItemsEnhancements: false,
   TruEst_DEV_QuotationbyAreaReport: false,
   TruEst_DEV_MigrateLegacyItems: false,

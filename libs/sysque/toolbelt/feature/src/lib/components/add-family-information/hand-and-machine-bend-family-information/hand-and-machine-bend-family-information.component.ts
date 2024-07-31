@@ -212,6 +212,14 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.handleDataGridCellChanges();
+  }
+
+  public onCellValueChanged(): void {
+    this.handleDataGridCellChanges();
+  }
+
+  public handleDataGridCellChanges(): void {
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeVMToHandAndMachineBendString(this.dataGrid.sizeRangeItems, this.item.offsetType);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
@@ -219,6 +227,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
     this.item.leadOutLength = fieldFabSizeRange?.leadOutLength;
     this.item.takeUp = fieldFabSizeRange?.takeUp;
   }
+
 
   public doneClick(): void {
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);

@@ -3,9 +3,8 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -65,7 +64,6 @@ describe('ManageEstimateComponent', () => {
       companySettings$: of(<CompanySettings>{ region: 'US', industry: 'Mechanical' }),
       featureFlagData$: of({
         TruEst_DEV_DuplicateEstimate: false,
-        TruEst_DEV_EstimateLevelWBS: false,
       }),
       estimateWbsReferenceTrees$: EMPTY,
       featureMCAALabor$: EMPTY,
@@ -83,7 +81,6 @@ describe('ManageEstimateComponent', () => {
     const estimatesFacadeStub = {
       createEstimate() {},
       editEstimate() {},
-      manageEstimateWithNewProject() {},
       startCreateEstimateJob() {},
       isActionResultSuccessfull$: of(true),
     };
@@ -1340,52 +1337,6 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
       });
 
-      it('should call manageEstimateWithNewProject if the form is valid and user creates estimate with Create New Project option', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-
-        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => { }
-        );
-
-        initComponent();
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = true;
-        component.selectedProject = { isCreateNewProjectOption: true };
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
-          component.estimateViewModel,
-          PendingEstimateMode.Create
-        );
-      });
-
-      it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
-        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => { }
-        );
-        initComponent();
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = false;
-        component.selectedProject = { isCreateNewProjectOption: true };
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
-          component.estimateViewModel,
-          PendingEstimateMode.Edit
-        );
-      });
-
       it('should store the selected industry in local storage if selectIndustryEnabled is true', () => {
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -1652,59 +1603,7 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate when TruEst_DEV_EstimateLevelWBS is false', () => {
-      const expectedEstimateIndustry = DiscriminatorIndustry.Mechanical;
-      const expectedEstimateRegion = 'US';
-      const referenceData: WbsReferenceData[] = [
-        <any>{
-          color: 'red',
-          treeId: 'treeId1',
-          treeName: 'WorkBreakdown',
-          industry: DiscriminatorIndustry.Electrical,
-          region: expectedEstimateRegion,
-        },
-        <any>{
-          color: 'red',
-          treeId: 'treeId2',
-          treeName: 'WorkBreakdown',
-          industry: expectedEstimateIndustry,
-          region: expectedEstimateRegion,
-        },
-        <any>{
-          color: 'red',
-          treeId: 'treeId3',
-          treeName: 'WorkBreakdown',
-          industry: DiscriminatorIndustry.HVAC,
-          region: expectedEstimateRegion,
-        },
-      ];
-
-      const expectedWbsTreeList = [
-        <WorkBreakdownTree>{
-          color: 'red',
-          id: 'treeId2',
-          name: 'WorkBreakdown',
-        },
-      ];
-
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
-      stateServiceStub.companySettings$ = of(<any>{ region: expectedEstimateRegion, industry: 'HVAC' });
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_DEV_EstimateLevelWBS: false });
-      initComponent();
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      component.currentIndustry = { type: expectedEstimateIndustry, name: expectedEstimateIndustry.toString() };
-
-      component.setAppSettingsRequiredDataForNewEstimate();
-
-      expect(component.estimateViewModel.industry).toEqual(expectedEstimateIndustry);
-      expect(component.estimateViewModel.region).toEqual(expectedEstimateRegion);
-      expect(component.estimateViewModel.workBreakdownTreeList).toEqual(expectedWbsTreeList);
-    });
-
-    it('should not set workBreakdownTreeList on the estimateViewModel when TruEst_DEV_EstimateLevelWBS is true', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_DEV_EstimateLevelWBS: true });
+    it('should not set workBreakdownTreeList on the estimateViewModel', () => {
       initComponent();
       component.estimateViewModel = {} as HcuiEstimateViewModel;
 
@@ -2684,9 +2583,6 @@ describe('ManageEstimateComponent', () => {
           tenant: '121',
           selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: true,
-        });
 
         const transactionId = 'transactionId1';
         Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
@@ -2732,9 +2628,6 @@ describe('ManageEstimateComponent', () => {
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
           selectedIndustries: [DiscriminatorIndustry.Electrical],
-        });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: true,
         });
 
         const transactionId = 'transactionId1';
@@ -2789,9 +2682,6 @@ describe('ManageEstimateComponent', () => {
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
           selectedIndustries: [DiscriminatorIndustry.Electrical],
-        });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: true,
         });
         const trimbleConnectLicenseId = 'connectlicenseid1';
         stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
@@ -2851,9 +2741,6 @@ describe('ManageEstimateComponent', () => {
           industry: DiscriminatorIndustry.Electrical,
           tenant: '121',
           selectedIndustries: [DiscriminatorIndustry.Electrical],
-        });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: false,
         });
 
         initComponent();
