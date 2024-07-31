@@ -82,8 +82,8 @@ export class ElectricalToolbeltComponent implements OnInit {
         this.cdr.detectChanges();
         break;
       default:
+        return;
     }
-    return;
   }
 
   private initializeProcessOnlyStatus() {
@@ -191,7 +191,8 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (
       item.itemName === 'Check for Exceeding Fill %' ||
       item.itemName === 'Check for Exceeding Max Angle' ||
-      item.itemName === 'Direct Take Off') {
+      item.itemName === 'Direct Take Off'
+    ) {
       this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem, dockedState.selectedCategory);
       return;
     }

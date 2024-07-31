@@ -284,8 +284,7 @@ describe('AppShellFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     }];
     const getStorageSpy = jest.spyOn(facade.localStorageService, 'getStorage').mockReturnValue(fittings);
   

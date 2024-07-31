@@ -78,8 +78,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    fullPath: ''
+    height: ''
   };
   errorMap = new Map<number, string>([
     [AddToSystemReturnCodes.BackupFamily, GlobalConstants.BACKUP_FAMILY],
@@ -357,8 +356,7 @@ export class ResultContainerComponent implements OnInit, OnDestroy {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     return itemAdedd;
   }

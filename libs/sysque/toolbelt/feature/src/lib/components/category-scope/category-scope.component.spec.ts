@@ -102,8 +102,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    fullPath: ''
+    height: ''
   };
 
   const famInfoItem = fittingItem1 as IFamilyInformationItem;
@@ -155,8 +154,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    fullPath: ''
+    height: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -204,8 +202,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    fullPath: ''
+    height: ''
   };
 
   beforeEach(() => {
@@ -308,8 +305,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
@@ -366,8 +362,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const dockedState = {
       selectedSystem: 'system',
@@ -440,8 +435,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -497,8 +491,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -554,8 +547,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -611,8 +603,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -702,8 +693,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -827,8 +817,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -889,8 +878,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -946,8 +934,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     component.updateMenuItems(item);
 

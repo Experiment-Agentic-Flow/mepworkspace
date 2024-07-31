@@ -17,7 +17,7 @@ export interface IAppShellFacade {
   selectAddFittingMode(): Observable<boolean>;
   selectSystemInfo(): Observable<SystemInfo[]>;
   selectToolBeltItems(): Observable<ToolGroup[]>;
-  getStorage(key: string): string|SysqueElectricalState;
+  getStorage(key: string): string | SysqueElectricalState;
   onDoneAction(): void;
   updateStorage(key: string, value: string): void;
   initializeData(): void;

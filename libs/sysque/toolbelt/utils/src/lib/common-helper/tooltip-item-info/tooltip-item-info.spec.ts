@@ -72,8 +72,7 @@ describe('TooltipItemInfo', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ""
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -137,8 +136,7 @@ describe('TooltipItemInfo', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ""
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -202,8 +200,7 @@ describe('TooltipItemInfo', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ""
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, '');
@@ -267,8 +264,7 @@ describe('TooltipItemInfo', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ""
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');
@@ -329,8 +325,7 @@ describe('TooltipItemInfo', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ""
+      height: ""
     };
 
     const result = tooltipItemInfo.getTooltipItemInfo(item, 'Conduit');

@@ -18,7 +18,6 @@ export interface Item {
   tooltipItems: TooltipItem[];
   tooltipVisible?: boolean;
   specId: string;
-  fullPath: string;
 
   // On mouse over properties
   name: string;

@@ -61,8 +61,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -117,8 +116,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -179,8 +177,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -241,8 +238,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -299,8 +295,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -362,8 +357,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -425,8 +419,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item,"Conduit" , 'Dockable', selectedCategory);
 
@@ -487,8 +480,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -549,8 +541,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -607,8 +598,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -670,8 +660,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -735,8 +724,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -797,8 +785,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -862,8 +849,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'AddFittings', firstCategory);
 
@@ -925,8 +911,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -983,8 +968,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1045,8 +1029,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1109,8 +1092,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1173,8 +1155,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.menuItemsUpdate(item, defaultCategory, 'ManageMode', firstCategory);
 
@@ -1234,8 +1215,7 @@ describe('MenuUpdater', () => {
        imageDescriptionType: ImageDescriptionType.INN,
        itemPath: '',
        centerRadius: "",
-       height: "",
-       fullPath: ''
+       height: ""
      };
     menuUpdater.createTakeOffItems(item);
   
@@ -1297,8 +1277,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1358,8 +1337,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
     menuUpdater.createTakeOffItems(item);
   
@@ -1415,8 +1393,7 @@ describe('MenuUpdater', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: "",
-      height: "",
-      fullPath: ''
+      height: ""
     };
   
     menuUpdater.dockableTakeOffAndTakeOffCutIn(item);

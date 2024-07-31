@@ -10,7 +10,7 @@ import {
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { workingWithSysQueData } from '../../../../../../data-access/src/lib/domain/data/working-with-sysQue-data';
+import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/domain/data/sysque-family-part-type-list';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -30,7 +30,7 @@ export class SysqueGaugeComponent implements OnInit {
   public displayUnit: string;
   public width: number;
   public height: number;
-  public workingWithSysQue = workingWithSysQueData;
+  public familyPartTypeList = sysqueFamilyPartTypeList;
 
   constructor(@Inject(SYSQUE_GAUGE_FACADE_TOKEN) public sysqueGaugeFacade: ISysQueGaugeFacade) {}
 
@@ -136,7 +136,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param sizeList - The list of sizes for the item.
    * @returns A Promise that resolves when the operation is complete.
    */
-  async enableDisableSysQueConnect(item: Item, sizeList: string[]): Promise<void> {
+  private async enableDisableSysQueConnect(item: Item, sizeList: string[]): Promise<void> {
     if (item.itemType === GlobalConstants.AddDefaultItem) {
       this.setEnableDisableForAddDefaultItem(item, sizeList);
     } else {
@@ -150,7 +150,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param item - The item to be added.
    * @param sizeList - The list of sizes.
    */
-  private setEnableDisableForAddDefaultItem(item: Item, sizeList: string[]) {
+  private setEnableDisableForAddDefaultItem(item: Item, sizeList: string[]): void {
     if (this.state.selectedCategory == GlobalConstants.Conduit) {
       this.enableDisableConduitForAddDefaultItem(item, this.displayUnit, parseFloat(this.diameter), sizeList);
     } else {
@@ -165,7 +165,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param item - The item to set the enable/disable state for.
    * @param sizeList - The list of sizes for the item.
    */
-  private setEnableDisableForElectricalTypeItem(item: Item, sizeList: string[]) {
+  private setEnableDisableForElectricalTypeItem(item: Item, sizeList: string[]): void {
     if (this.state.selectedCategory == GlobalConstants.Conduit) {
       this.enableDisableConduitElectricalTypeItem(item, this.displayUnit, parseFloat(this.diameter), sizeList);
     } else {
@@ -218,7 +218,7 @@ export class SysqueGaugeComponent implements OnInit {
         !size.includes('*') &&
         !size.toLowerCase().includes('x') &&
         size.trim().startsWith(this.getSizeAsPerTemplate(diameter, displayUnit)) &&
-        this.workingWithSysQue.includes(item.fittingType)
+        this.familyPartTypeList.includes(item.fittingType)
     );
   }
 
@@ -236,7 +236,7 @@ export class SysqueGaugeComponent implements OnInit {
       (size) =>
         !size.includes('*') &&
         size.trim().startsWith(this.getSizeAsPerTemplate(diameter, displayUnit) + 'x') &&
-        this.workingWithSysQue.includes(item.fittingType)
+        this.familyPartTypeList.includes(item.fittingType)
     );
   }
 
@@ -318,7 +318,7 @@ export class SysqueGaugeComponent implements OnInit {
       (size) =>
         !size.includes('*') &&
         size.trim().startsWith(this.width + 'x' + this.height) &&
-        this.workingWithSysQue.includes(item.fittingType)
+        this.familyPartTypeList.includes(item.fittingType)
     );
     item.isDisabled = !hasMatchingSize;
   }
@@ -334,7 +334,7 @@ export class SysqueGaugeComponent implements OnInit {
       (size) =>
         !size.includes('*') &&
         size.startsWith(this.width + 'x' + this.height + 'x') &&
-        this.workingWithSysQue.includes(item.fittingType)
+        this.familyPartTypeList.includes(item.fittingType)
     );
   }
 

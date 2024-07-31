@@ -24,4 +24,4 @@ export * from './lib/domain/facades-models/cable-tray-system-facade-interface';
 export * from './lib/domain/facades-models/project-data-facade-interface';
 export * from './lib/domain/data/add-project-parameter-data';
 export * from './lib/domain/facades-models/sysque-gauge-facade-interface';
-export * from './lib/domain/data/working-with-sysQue-data';
+export * from './lib/domain/data/sysque-family-part-type-list';

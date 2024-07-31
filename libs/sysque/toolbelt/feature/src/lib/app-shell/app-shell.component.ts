@@ -714,8 +714,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   private getFaceBasedAlertInfo(): void {
-    this.dialogTitle =GlobalConstants.TitleForSysQueConnect;
-    this.dialogBody =GlobalConstants.BodyForSysQueConnect;
-    this.msgPopupVisible = true;    
+    this.dialogTitle = GlobalConstants.TitleForSysQueConnect;
+    this.dialogBody = GlobalConstants.BodyForSysQueConnect;
+    this.msgPopupVisible = true;
   }
 }

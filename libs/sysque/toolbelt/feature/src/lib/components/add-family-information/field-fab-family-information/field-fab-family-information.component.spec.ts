@@ -661,8 +661,7 @@ describe('FieldFabFamilyInformation', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: '',
-      fullPath: '',
+      leadOutLength: ''
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));

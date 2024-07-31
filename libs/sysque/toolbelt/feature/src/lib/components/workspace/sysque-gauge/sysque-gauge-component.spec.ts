@@ -78,8 +78,7 @@ describe('SysqueGaugeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    fullPath: '',
+    height: ''
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
