@@ -15,10 +15,6 @@ export const environment: IEnvironment = {
   clientIdQ: '&client_id=',
   consumerKey: '2208a63f-d2e4-458c-b7a1-18ee48cb66bb',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
-  licenseURIv3: 'https://services.trimbleplatform.com/licenses/v3',
-  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   drawingCompareSettings: {
     drawingCompareAutoURI: 'https://cloud.api.trimble.com/manta/drawing-compare-auto/v1.0',
     drawingCompareManualURI: 'https://cloud.api.trimble.com/manta/drawing-compare-manual/v1.0',

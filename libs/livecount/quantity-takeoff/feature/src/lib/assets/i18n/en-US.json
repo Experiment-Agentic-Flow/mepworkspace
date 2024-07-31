@@ -1,4 +1,4 @@
-﻿{
+{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -60,7 +60,6 @@
       "itemType": "Item Type",
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Select Item Type",
-      "cancel": "Cancel",
       "addTakeoff": "Add Takeoff",
       "takeoffQuantities":{
         "header": "Takeoff Quantities",
@@ -98,7 +97,10 @@
   "deleteTakeoff":{
     "deleteItem":"Delete Item",
     "deleteSuccessful":"Successfully deleted",
-    "deleteFailed":"Failed to delete"
+    "deleteFailed":"Failed to delete",
+    "deleteTakeoffHeader":"Permanently Delete Item?",
+    "deleteTakeoffMessage":"This action will delete the Takeoff Item together with the belonging Takeoff Element(s) and any linked annotations.<br> Are you sure you want to proceed?",
+    "delete":"Yes, Delete"
   },
   "takeoffManager":{
     "noDataClearFiltersText": "There are no items to display. Clear the filters."
@@ -113,5 +115,11 @@
     "manual": "Manual",
     "model3D": "3D Model"
   },
-  "columnOptions": "Column Options"
+  "columnOptions": "Column Options",
+  "downloadTakeoffData": {
+    "tooltip": "Download Takeoff Data",
+    "label": "Takeoff Items"
+  },
+  "varies": "Varies",
+  "cancel": "Cancel"
 }

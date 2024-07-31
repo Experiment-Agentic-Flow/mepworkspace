@@ -3,7 +3,7 @@
  */
 
 import { AddFamilyInformationReturnCodes } from "../../models/family-information-model";
-import { GetPdfLocationPathSuccess, OpenPdfFileSuccess } from "./add-family-information-actions";
+import { GetPdfLocationPathSuccess, GetUserCustomImageSuccess, OpenPdfFileSuccess } from "./add-family-information-actions";
 import { AddFamilyInformationReducer, addFamilyInformationStateInitialState } from "./add-family-information-reducer";
 
 describe('AddFamilyInformationReducer', () => {
@@ -30,6 +30,18 @@ describe('AddFamilyInformationReducer', () => {
     const expectedState = {
       ...addFamilyInformationStateInitialState,
       openPdfFile: 2 as AddFamilyInformationReturnCodes
+    };
+    const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
+
+    expect(result).toEqual(expectedState);
+  });
+
+  it('should update userCustomImage on GetUserCustomImageSuccess action', () => {
+    const action = GetUserCustomImageSuccess({ response: 'test' });
+    const expectedState = {
+      ...addFamilyInformationStateInitialState,
+      openPdfFile: 0 as AddFamilyInformationReturnCodes,
+      userCustomImage: 'test'
     };
     const result = AddFamilyInformationReducer(addFamilyInformationStateInitialState, action);
 

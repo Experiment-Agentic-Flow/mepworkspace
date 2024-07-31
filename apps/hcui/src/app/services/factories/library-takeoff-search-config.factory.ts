@@ -9,6 +9,7 @@ import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Injectable({
   providedIn: 'root',
@@ -20,7 +21,8 @@ export class LibraryTakeoffSearchConfigFactory {
     private estimatesFacade: EstimatesFacade,
     private licenseFacade: LicenseFacade,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
-    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
+    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
+    private applicationSettingsApi: ApplicationSettingsApi,
   ) {}
 
   getSearchConfigs() {
@@ -33,12 +35,14 @@ export class LibraryTakeoffSearchConfigFactory {
     ]).pipe(
       switchMap(([{ industry, laborUnits }, isUKLicense]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];
+        const region = this.applicationSettingsApi.region();
         if (isUKLicense) {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(
               this.topazComponentSearchConfigFactory.getSearchConfig(
                 TopazComponentProvider.ElectricalUK,
-                LaborUnits.TrimbleLabor
+                LaborUnits.TrimbleLabor,
+                region
               )
             );
           }
@@ -46,23 +50,24 @@ export class LibraryTakeoffSearchConfigFactory {
             configs.push(
               this.topazComponentSearchConfigFactory.getSearchConfig(
                 TopazComponentProvider.MechanicalUK,
-                LaborUnits.TrimbleLabor
+                LaborUnits.TrimbleLabor,
+                region
               )
             );
           }
         } else {
           if (industry === DiscriminatorIndustry.Electrical) {
             configs.push(
-              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA, laborUnits)
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.ElectricalNA, laborUnits, region)
             );
           } else {
             configs.push(
-              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA, laborUnits)
+              this.topazComponentSearchConfigFactory.getSearchConfig(TopazComponentProvider.MechanicalNA, laborUnits, region)
             );
           }
         }
 
-        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig());
+        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region));
 
         return forkJoin(configs);
       })

@@ -27,6 +27,7 @@ describe('ImportItemsFacade', () => {
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
         importStatus: undefined,
+        hasError: false
       };
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
@@ -48,6 +49,7 @@ describe('ImportItemsFacade', () => {
         estimatedTimeRemaining: undefined,
         uploadStartTime: new Date().getTime(),
         importStatus: ImportItemsStatus.fileUploadCompleted,
+        hasError: false
       };
       store.overrideSelector(ImportItemsSelectors.getSelectedFile, selectedFile);
 
@@ -93,6 +95,18 @@ describe('ImportItemsFacade', () => {
       subject.fileImportCancelled();
 
       expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.fileImportCancelled());
+    });
+  });
+
+  describe('retryImport', () => {
+    it('should dispatch the retry import action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(ImportItemsFacade);
+      subject.retryImport();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ImportItemsActions.retryImport());
     });
   });
 });

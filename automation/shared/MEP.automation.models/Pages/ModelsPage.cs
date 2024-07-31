@@ -21,9 +21,13 @@ namespace liveCount_e2e.Pages.Models
     private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
-    private By _byItemTypeCheckboxes = By.ClassName("item-types-label");
-    private By _byPropertyCheckboxes = By.ClassName("properties-label");
+    private By _byItemTypePropertyCheckboxes = By.ClassName("add-models-label-shared");
     private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
+    private By _byAddTakeoffQuantityContainer = By.Id("addTakeoffQuantityContainer");
+    private By _byTakeoffQuantityCheckboxes = By.ClassName("add-takeoff-quantity-label");
+    private By _byApplyButton = By.CssSelector("modus-button[color=\"primary\"][class=\"hydrated\"]");
+    private By _byTakeoffQuantityTextBox = By.ClassName("dx-texteditor-container");
+    private By _byPropertiesMappingDropdown = By.ClassName("propertyListItems-shared");
 
     #endregion // By Locators
 
@@ -49,12 +53,12 @@ namespace liveCount_e2e.Pages.Models
 
     public int GetCountOfItemTypeCheckboxes()
     {
-      return ActionsHelper.ReturnCount(_byItemTypeCheckboxes);
+      return ActionsHelper.ReturnCount(_byItemTypePropertyCheckboxes);
     }
 
-    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypeCheckboxes, itemType.ToString());
+    public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypePropertyCheckboxes, itemType.ToString());
 
-    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypeCheckboxes, index);
+    public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypePropertyCheckboxes, index);
 
     public void SelectOrDeselectAllItemTypeCheckBoxes()
     {
@@ -75,7 +79,7 @@ namespace liveCount_e2e.Pages.Models
 
     public void SelectOrDeselectAPropertyCheckboxByValue(string property)
     {
-      ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+      ActionsHelper.ClickOnEqualText(_byItemTypePropertyCheckboxes, property);
     }
 
     public void SearchPropertiesByName(string propertyName)
@@ -91,6 +95,43 @@ namespace liveCount_e2e.Pages.Models
       {
         SearchPropertiesByName(properties[i]);
         SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
+      }
+    }
+
+    public void ClickAddTakeoffQuantityContainer() => ActionsHelper.Click(_byAddTakeoffQuantityContainer);
+
+    public void SelectOrDeselectAtakeoffQuantityCheckboxByValue(string takeoffQuantity)
+    {
+      ActionsHelper.ClickOnEqualText(_byTakeoffQuantityCheckboxes, takeoffQuantity);
+    }
+
+    public void SelectOrDeselectTakeoffQuantityByTheirValues(string[] takeoffQuantites)
+    {
+      ClickAddTakeoffQuantityContainer();
+      for (int i = 0; i < takeoffQuantites.Length; i++)
+      {
+        SelectOrDeselectAtakeoffQuantityCheckboxByValue(takeoffQuantites[i]);
+      }
+      Thread.Sleep(2000);
+      ClickApplyFieldsButton();
+    }
+
+    public void ClickApplyFieldsButton() => ActionsHelper.Click(_byApplyButton);
+
+    //Map the properties to takeoff quantities
+    public void MapPropertiesToTakeoffQuantities(string[] properties)
+    {
+      ClickTakeoffQuantityTextBox();
+      SelectPropertiesMappingDropdownItem(properties);
+    }
+
+    public void ClickTakeoffQuantityTextBox() => ActionsHelper.Click(_byTakeoffQuantityTextBox);
+
+    public void SelectPropertiesMappingDropdownItem(string[] properties)
+    {
+      foreach (string property in properties)
+      {
+        ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
       }
     }
 

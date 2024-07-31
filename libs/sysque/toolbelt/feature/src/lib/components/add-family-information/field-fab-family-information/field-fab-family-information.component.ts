@@ -25,6 +25,8 @@ import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-n
 import { FieldFabConduitSizeRangeVM, IFamilyInformationItem } from '../add-family-information-types';
 import { Subscription } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../line-graphics';
+import { CreateServiceTypeDialogConfig } from '../create-service-type';
+import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 
 @Component({
   selector: 'field-fab-family-information',
@@ -36,39 +38,39 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public alertType = AlertType.Warning;
   public warningMessage = '';
-  public title: string = '';
-  public image: string = '';
+  public title = '';
+  public image = '';
   public propertiesListItems: PropertiesListItemsVM[] = [];
-  public isLengthVisible: boolean = false;
-  public lengthSpinButtons: boolean = true;
+  public isLengthVisible = false;
+  public lengthSpinButtons = true;
   public lengthItems: SysqueNumberBoxVM[] = [];
   public isServiceTypeVisible: boolean = true;
-  public serviceTypeName: string = '';
+  public serviceTypeName = '';
   public serviceTypeData: string[] = [];
-  public serviceTypePlaceholder: string = 'Service Type';
-  public angleSpinButtons: boolean = true;
-  public isAngleVisible: boolean = false;
+  public serviceTypePlaceholder = 'Service Type';
+  public angleSpinButtons = true;
+  public isAngleVisible = false;
   public angleItems: SysqueNumberBoxVM[] = [];
-  public isPanelCircuitVisible: boolean = false;
+  public isPanelCircuitVisible = false;
   public panelCircuitButtonInfo: SysqueSwitchButtonVM;
-  public areConnectorsVisible: boolean = false;
+  public areConnectorsVisible = false;
   public connectorsTitle: string;
   public connectorsItems: SysqueDropdownConnectorsVM[] = [];
-  public fileName: string = '';
-  public isSupportDisciplineVisible: boolean = false;
+  public fileName = '';
+  public isSupportDisciplineVisible = false;
   public supportDisciplineLabel: string;
   public supportDiscipline: string;
-  public instanceDescriptionLabel: string = '';
-  public instanceDescription: string = '';
-  public typeDescriptionLabel: string = '';
-  public typeDescription: string = '';
+  public instanceDescriptionLabel = '';
+  public instanceDescription = '';
+  public typeDescriptionLabel = '';
+  public typeDescription = '';
   public projectDataButtonInfo: SysqueSwitchButtonVM;
-  public isHangerVisible: boolean = true;
+  public isHangerVisible = true;
   public hangerButtonInfo: SysqueSwitchButtonVM;
-  public isFieldFabConduitVisible: boolean = true;
+  public isFieldFabConduitVisible = true;
   public fieldFabConduitButtonInfo: SysqueSwitchButtonVM;
   public dataGrid: SysqueSizeRangeVM;
-  public diagram: string = '';
+  public diagram = '';
   public selectedPathSubscription: Subscription;
   public openPdfSubscription: Subscription;
   public item: IFamilyInformationItem;
@@ -79,11 +81,16 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     { label: GlobalConstants.RemoveServiceMenuItem, disabled: false, imageSrc: 'assets/img/Delete.png' },
     { label: GlobalConstants.LineGraphicsMenuItem, disabled: false, imageSrc: 'assets/img/Line-Graphics.png' },
   ];
+  public createServiceTypeDialogConfig: CreateServiceTypeDialogConfig;
+  public isCreateServiceTypeDialogOpen = false;
+
+  public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
+  public isDeleteServiceTypeDialogOpen = false;
 
   //#endregion
 
   //#region Private members
-  
+
   private alertHeight = 865;
   private withoutAlertHeight = 815;
   private selectedPath: string = '';
@@ -92,7 +99,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
-  ) {}
+  ) { }
 
   public ngOnInit(): void {
     this.addFamilyInformationFacade.registerControllers();
@@ -157,7 +164,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       },
     ];
 
-    if (this.isElectricalTypeItems()) {
+    if (this.isElectricalTypeItems) {
       this.propertiesListItems.push({
         label: GlobalConstants.MATERIAL_LABEL,
         value: this.item.material,
@@ -181,14 +188,14 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   private lengthInit(): void {
-    this.isLengthVisible = this.isElectricalTypeItems();
+    this.isLengthVisible = this.isElectricalTypeItems;
     this.lengthItems = [
       {
         label: GlobalConstants.LENGTH_LABEL,
-        value: this.isMetric()
+        value: this.isMetric
           ? this.addFamilyInformationFacade.convertFeetToMm(Number(this.item.length))
           : Number(this.item.length),
-        isMetric: this.isMetric(),
+        isMetric: this.isMetric,
         height: '30',
         width: '124',
       },
@@ -197,26 +204,26 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
-    this.isServiceTypeVisible = this.isElectricalTypeItems();
-    this.serviceTypeData = this.item.serviceTypes?.map(x => x.ServiceName);
+    this.isServiceTypeVisible = this.isElectricalTypeItems;
+    this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
 
   private angleInit(): void {
     this.isAngleVisible =
-      (this.isAddDefaultItem() &&
+      (this.isAddDefaultItem &&
         !(
           this.item.fittingType.includes(GlobalConstants.UNION) ||
           this.item.fittingType.includes(GlobalConstants.TRANSITION) ||
           this.item.fittingType.includes(GlobalConstants.NORMAL) ||
           (this.item.fittingType.includes(GlobalConstants.MULTI_PORT) && this.item.angle == '')
         )) ||
-      this.isElectricalTypeItems();
+      this.isElectricalTypeItems;
     this.angleItems = [
       {
         label: GlobalConstants.MAX_BEND_ANGLE_LABEL,
-        value: this.isAddDefaultItem() === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
+        value: this.isAddDefaultItem === true ? Number(this.item.angle) : Number(this.item.totalBendRun),
         isAngle: true,
         height: '30',
         width: '124',
@@ -279,7 +286,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   private panelCircuitInit(): void {
     this.isPanelCircuitVisible =
-      this.isElectricalTypeItems() || (this.isAddDefaultItem() && this.item.panelCircuitChecked);
+      this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.panelCircuitChecked);
     this.panelCircuitButtonInfo = {
       title: GlobalConstants.PANEL_CIRCUIT_LABEL,
       enabled: this.item.panelCircuitChecked,
@@ -333,7 +340,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onLengthValueChanged($event: { value: string; label: string }): void {
-    this.item.length = this.isMetric()
+    this.item.length = this.isMetric
       ? this.addFamilyInformationFacade.convertMmToFeet(Number($event.value))?.toString()
       : $event.value;
   }
@@ -366,7 +373,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onOpenPdf(): void {
-    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.selectedPath).subscribe((response) => {
+    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.item.pdfLocation).subscribe((response) => {
       if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
         this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
       }
@@ -388,6 +395,14 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.handleDataGridCellChanges();
+  }
+
+  public onCellValueChanged(): void {
+    this.handleDataGridCellChanges();
+  }
+
+  public handleDataGridCellChanges(): void {
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToFieldFab(this.dataGrid.sizeRangeItems);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
@@ -444,8 +459,10 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public handleContextMenuItem(item: string): void {
     switch (item) {
       case GlobalConstants.AddServiceMenuItem:
+        this.openCreateServiceTypeDialog();
         break;
       case GlobalConstants.RemoveServiceMenuItem:
+        this.openDeleteServiceTypeDialog();
         break;
       case GlobalConstants.LineGraphicsMenuItem:
         this.openLineGraphicsDialog();
@@ -472,15 +489,15 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   //#endregion
 
-  private isElectricalTypeItems(): boolean {
+  private get isElectricalTypeItems(): boolean {
     return this.item.itemType === GlobalConstants.ELECTRICAL_TYPE_ITEMS;
   }
 
-  private isAddDefaultItem(): boolean {
+  private get isAddDefaultItem(): boolean {
     return this.item.itemType === GlobalConstants.ADD_DEFAULT_ITEM;
   }
 
-  private isMetric(): boolean {
+  private get isMetric(): boolean {
     return this.item.unit === GlobalConstants.METRIC;
   }
 
@@ -489,7 +506,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;
     item.partType = data.PartType;
-    if (this.isAddDefaultItem()) {
+    if (this.isAddDefaultItem) {
       item.fittingType = data.FittingType;
       item.isEquipment = data.IsEquipment;
     }
@@ -506,6 +523,70 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     item.material = data.Material ?? item.material;
     item.panelCircuitChecked = data.PanelCircuitChecked;
   }
+
+  // #region Create Service Type
+
+  //Set the dialog config for create service type
+  public openCreateServiceTypeDialog(): void {
+    this.createServiceTypeDialogConfig = {
+      serviceTypeName: "",
+      serviceTypes: this.item.serviceTypes.map(x => x.ServiceName),
+      apply: () => this.applyCreateServiceTypeChanges(),
+      close: () => this.closeCreateServiceTypeDialog()
+    };
+    // Open dialog
+    this.isCreateServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyCreateServiceTypeChanges(): void {
+    //apply the changes
+    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
+    this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeCreateServiceTypeDialog();
+    //save in the backend the new service type
+    this.addFamilyInformationFacade.saveServiceType(serviceType);
+  }
+
+  //Close the create service type dialog
+  private closeCreateServiceTypeDialog(): void {
+    this.isCreateServiceTypeDialogOpen = false;
+  }
+
+  // #region Remove Service Type
+
+  //Set the dialog config for delete service type
+  public openDeleteServiceTypeDialog(): void {
+    this.deleteServiceTypeDialogConfig = {
+      apply: () => this.applyDeleteServiceTypeChanges(),
+      close: () => this.closeDeleteServiceTypeDialog()
+    };
+    // Open dialog
+    this.isDeleteServiceTypeDialogOpen = true;
+  }
+
+  //Apply the changes made in the dialog
+  public applyDeleteServiceTypeChanges(): void {
+    const selectedServiceType = this.item.serviceTypes.find(x => x.ServiceName === this.item.serviceType);
+    if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
+      return;
+    }
+    this.serviceTypePlaceholder = this.item.serviceType = '<None>';
+    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    //close the dialog
+    this.closeDeleteServiceTypeDialog();
+    //delete in the backend the service type
+    this.addFamilyInformationFacade.deleteServiceType(selectedServiceType);
+
+  }
+
+  //Close the delete service type dialog
+  private closeDeleteServiceTypeDialog(): void {
+    this.isDeleteServiceTypeDialogOpen = false;
+  }
+
 
   // #region Line Graphics
 

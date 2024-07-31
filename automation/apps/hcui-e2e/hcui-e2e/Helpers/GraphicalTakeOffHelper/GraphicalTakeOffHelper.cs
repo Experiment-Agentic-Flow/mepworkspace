@@ -1,5 +1,4 @@
 using hcui_e2e.Pages.GraphicalTakeOff;
-using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
@@ -16,7 +15,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
     private NavigationHelper _navigationHelper;
@@ -24,17 +22,16 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private Spinners _spinners;
     private CanvasCoordinates canvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
 
-    //private int[] xyCoords = { 200, 200, 400, 400 };
-    private int[] xyCoords = { -725, -205, -525, -5 };
+    PointCoords[] drawingPointsCoords = { new(207, 200), new(407, 400) };
+    PointCoords[] singlePointCoordsSelection = { new(407, 400) };
 
     public GraphicalTakeOffHelper(CanvasAnnotationHelper canvasAnnotationHelper, CanvasContextMenuHelper canvasContextMenuHelper,
-    CanvasContextMenuPage canvasContextMenuPage, CanvasSetupHelper canvasSetupHelper, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+    CanvasContextMenuPage canvasContextMenuPage, CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     GraphicalTakeOffPage graphicalTakeOffPage, NavigationHelper navigationHelper, WaitHelper waitHelper, Spinners spinners)
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
-      _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
       _navigationHelper = navigationHelper;
@@ -42,10 +39,10 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _spinners = spinners;
     }
 
-    public void CancelDeleteAnnotation(int xCoord, int yCoord, string menuOption)
+    public void CancelDeleteAnnotation(PointCoords[] singlePointCoordsSelection, string menuOption)
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(singlePointCoordsSelection);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(singlePointCoordsSelection, menuOption);
       _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickCancelDeleteAnnotation();
@@ -60,19 +57,19 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void DeleteAnnotationWithShiftDelete(int[] xyCoords)
+    public void DeleteAnnotationWithShiftDelete(PointCoords pointCoords)
     {
-      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(xyCoords);
+      _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(pointCoords);
       _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickDeleteAnnotation();
       _spinners.WaitForBigBlueSpinnerToBeInvisible();
     }
 
-    public void DeleteAnnotationFromContextMenu(int xCoord, int yCoord, string menuOption)
+    public void DeleteAnnotationFromContextMenu(PointCoords[] singlePointCoordsSelection, string menuOption)
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(xCoord, yCoord);
-      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(xCoord, yCoord, menuOption);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(singlePointCoordsSelection);
+      _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(singlePointCoordsSelection, menuOption);
       _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickDeleteAnnotation();
@@ -82,6 +79,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     public void NavigateToPrimaryApplicationWindow()
     {
       _navigationHelper.SwitchBowserTabs(0);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -90,9 +88,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _navigationHelper.SwitchBowserTabs(1);
     }
 
-    public void RightClickMenuOptionsInTheCanvas(int xCoord, int yCoord, string menuOption)
+    public void RightClickMenuOptionsInTheCanvas(PointCoords[] singlePointCoordsSelection, string menuOption)
     {
-      _canvasAnnotationHelper.MoveMouseToXYCoordRightClick(xCoord, yCoord);
+      _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(singlePointCoordsSelection);
       _canvasContextMenuPage.WaitForVisibilityOfCanvasContextMenu();
 
       switch (menuOption)
@@ -126,9 +124,9 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointsCoords);
       _waitHelper.PowerNap("large");
-      RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      RightClickMenuOptionsInTheCanvas(singlePointCoordsSelection, "commit");
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }

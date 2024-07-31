@@ -1,4 +1,4 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SharedFormulasDataAccessModule } from './shared-formulas-data-access.module';
 
 describe('SharedFormulasDataAccessModule', () => {

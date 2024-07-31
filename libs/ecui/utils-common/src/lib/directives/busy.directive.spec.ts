@@ -1,7 +1,7 @@
-import { BusyDirective } from './busy.directive';
 import { Component } from '@angular/core';
-import { async, TestBed, ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { BusyDirective } from './busy.directive';
 
 @Component({
   template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position">`

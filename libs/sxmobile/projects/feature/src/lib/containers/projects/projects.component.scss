@@ -1,0 +1,21 @@
+@import 'trimbleThemes/theme.scss';
+
+:host {
+  .projects-container {
+    padding: 24px;
+  }
+
+  .page-title {
+    line-height: 38px;
+    margin-bottom: 16px;
+    font-size: 24px;
+    font-weight: $font-weight-regular;
+    color: $col_trimble_brand_neutral_gray;
+  }
+
+  mep-project-item {
+    + mep-project-item {
+      margin-top: 8px;
+    }
+  }
+}

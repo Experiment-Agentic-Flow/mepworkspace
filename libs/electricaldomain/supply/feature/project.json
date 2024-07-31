@@ -1,33 +1,20 @@
 {
   "name": "electricaldomain-supply-feature",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
-  "projectType": "library",
   "sourceRoot": "libs/electricaldomain/supply/feature/src",
-  "prefix": "mep",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": [],
   "targets": {
-    "lint": {
-      "executor": "@angular-eslint/builder:lint",
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
       "options": {
-        "lintFilePatterns": [
-          "libs/electricaldomain/supply/feature/**/*.ts",
-          "libs/electricaldomain/supply/feature/**/*.html"
-        ]
+        "jestConfig": "libs/electricaldomain/supply/feature/jest.config.ts"
       }
     },
-    "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/electricaldomain/supply/feature/src/test.ts",
-        "tsConfig": "libs/electricaldomain/supply/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/electricaldomain/supply/feature/karma.conf.js"
-      },
-      "outputs": ["{workspaceRoot}/testreports/electricaldomain-supply-feature"]
+    "lint": {
+      "executor": "@nx/eslint:lint"
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:electricaldomain", "type:feature"]
+  }
 }

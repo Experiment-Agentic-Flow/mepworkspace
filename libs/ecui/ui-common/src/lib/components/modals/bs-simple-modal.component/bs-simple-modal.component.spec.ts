@@ -1,10 +1,10 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from "@angular/router/testing"
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
-import { BsSimpleModalComponent } from "./bs-simple-modal.component";
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { BaseModalData } from '../bs-base-modal';
+import { BsSimpleModalComponent } from "./bs-simple-modal.component";
 
 describe(BsSimpleModalComponent.name, () => {
   let component: BsSimpleModalComponent;

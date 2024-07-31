@@ -1,7 +1,7 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { CircuitProtectionDeviceType, Ocpd, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { DeviceData, GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
+import { DeviceCombinationEntity, DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
 export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
 
@@ -10,10 +10,9 @@ export interface ProtectivedeviceState {
   loaded: boolean; // has the Protectivedevice list been loaded
   error?: string | null; // last known error (if any)
   getFilteredResponse?: GetFilteredResponse;
-  getCombinationResponse?: GetCombinationResponse;
   getDeviceResponse?: DeviceData;
-  ocpd?: Ocpd | null;
-  rcd?: ProtectiveDevice | null;
+  currentlySelectedDeviceData?: DeviceData;
+  deviceCombinationEntity?: DeviceCombinationEntity;
 }
 
 export interface ProtectivedevicePartialState {
@@ -36,14 +35,13 @@ const reducer = createReducer(
   })),
   on(ProtectivedeviceActions.getFilteredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(ProtectivedeviceActions.getCombination, (state) => ({ ...state, loaded: false, error: null })),
-  on(ProtectivedeviceActions.getCombinationSuccess, (state, { getCombinationResponse }) => ({
+  on(ProtectivedeviceActions.getCombinationOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getCombinationOptionsSuccess, (state, { deviceCombination }) => ({
     ...state,
     loaded: true,
-    ocpd: getCombinationResponse.ocpd,
-    rcd: getCombinationResponse.rcd
+    deviceCombinationEntity: deviceCombination
   })),
-  on(ProtectivedeviceActions.getCombinationFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+  on(ProtectivedeviceActions.getCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(ProtectivedeviceActions.getDevice, (state) => ({ ...state, loaded: false, error: null })),
   on(ProtectivedeviceActions.getDeviceSuccess, (state, { getDeviceResponse, deviceType, isAutoRating, rating }) => {
@@ -63,33 +61,9 @@ const reducer = createReducer(
     switch (deviceType) {
       case CircuitProtectionDeviceType.Ocpd:
         let updatedOcpd = {
-          ...state.ocpd,
-          protectiveDevice: {
-            ...state.ocpd?.protectiveDevice,
-            protectiveDeviceType: {
-              ...state.ocpd?.protectiveDevice?.protectiveDeviceType,
-              pdKey: pdkey,
-            },
-            isAutoRating: isAutoRating,
-            rating: updatedRating,
-            manufacturer: getDeviceResponse.manufacturer,
-            family: getDeviceResponse.family,
-            type: getDeviceResponse.type,
-            protection: getDeviceResponse.protection,
-          },
-          hasRcd: getDeviceResponse.hasRcd,
-        } as Ocpd;
-
-        return {
-          ...state,
-          loaded: true,
-          ocpd: updatedOcpd
-        };
-      case CircuitProtectionDeviceType.AddOnRcd:
-        let updatedRcd = {
-          ...state.rcd,
+          ...state.deviceCombinationEntity?.currentState?.ocpd,
           protectiveDeviceType: {
-            ...state.rcd?.protectiveDeviceType,
+            ...state.deviceCombinationEntity?.currentState?.ocpd?.protectiveDeviceType,
             pdKey: pdkey,
           },
           isAutoRating: isAutoRating,
@@ -103,7 +77,73 @@ const reducer = createReducer(
         return {
           ...state,
           loaded: true,
-          rcd: updatedRcd
+          deviceCombinationEntity: {
+            ...state.deviceCombinationEntity,
+            currentState: {
+              ...state.deviceCombinationEntity?.currentState,
+              ocpd: updatedOcpd
+            },
+            options: {
+              ...state.deviceCombinationEntity?.options,
+              ocpd: {
+                ...state.deviceCombinationEntity?.options?.ocpd,
+                hasRcd: getDeviceResponse.hasRcd ?? false,
+                hasAfdd: getDeviceResponse.hasAfdd ?? false
+              }
+            }
+          }
+        };
+      case CircuitProtectionDeviceType.AddOnRcd:
+        let updatedRcd = {
+          ...state.deviceCombinationEntity?.currentState?.rcd,
+          protectiveDeviceType: {
+            ...state.deviceCombinationEntity?.currentState?.rcd?.protectiveDeviceType,
+            pdKey: pdkey,
+          },
+          isAutoRating: isAutoRating,
+          rating: updatedRating,
+          manufacturer: getDeviceResponse.manufacturer,
+          family: getDeviceResponse.family,
+          type: getDeviceResponse.type,
+          protection: getDeviceResponse.protection,
+        } as ProtectiveDevice;
+
+        return {
+          ...state,
+          loaded: true,
+          deviceCombinationEntity: {
+            ...state.deviceCombinationEntity,
+            currentState: {
+              ...state.deviceCombinationEntity?.currentState,
+              rcd: updatedRcd
+            }
+          }
+        };
+      case CircuitProtectionDeviceType.AddOnAfdd:
+        let updatedAfdd = {
+          ...state.deviceCombinationEntity?.currentState?.afdd,
+          protectiveDeviceType: {
+            ...state.deviceCombinationEntity?.currentState?.afdd?.protectiveDeviceType,
+            pdKey: pdkey,
+          },
+          isAutoRating: isAutoRating,
+          rating: updatedRating,
+          manufacturer: getDeviceResponse.manufacturer,
+          family: getDeviceResponse.family,
+          type: getDeviceResponse.type,
+          protection: getDeviceResponse.protection,
+        } as ProtectiveDevice;
+
+        return {
+          ...state,
+          loaded: true,
+          deviceCombinationEntity: {
+            ...state.deviceCombinationEntity,
+            currentState: {
+              ...state.deviceCombinationEntity?.currentState,
+              afdd: updatedAfdd
+            }
+          }
         };
       default:
         return {
@@ -113,6 +153,15 @@ const reducer = createReducer(
     }
   }),
   on(ProtectivedeviceActions.getDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.getCurrentlySelectedDevice, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getCurrentlySelectedDeviceSuccess, (state, { getDeviceResponse }) => ({
+    ...state,
+    loaded: true,
+    currentlySelectedDeviceData: getDeviceResponse
+  })),
+  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {

@@ -136,6 +136,10 @@
   line-height: 20px;
 }
 
+.divider {
+  width: 100%;
+}
+
 .minwidth {
   position: relative;
   border-top: 1px solid rgba(0, 0, 0, 0);
@@ -186,12 +190,22 @@
   text-align: left;
 }
 
+.alert-container {
+  margin-top: 20px;
+  width: 100%;
+}
+
 .icon-and-text1 {
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
+}
+
+.img-class {
+  width: 10px;
+  height: 10px;
 }
 
 .icon-and-text-parent {
@@ -311,7 +325,7 @@
   font-family: $primary-font;
 }
 
-.contentwrapper {
+.content-wrapper {
   align-self: stretch;
   background-color: #fff;
   display: flex;
@@ -331,6 +345,70 @@
   border-top: 1px solid rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
   height: 1px;
+}
+
+.coupling-aligment-container{
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 160px;
+  margin-top: -20px;
+}
+
+.radio-button-container{
+  display: flex;
+  flex-direction: row;
+  width: 90%;
+  height: 130px;
+  gap: 50px;
+  margin-left: 60px;
+  margin-top: 5px;
+}
+
+.radio-button-content{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  height: 30px;
+  gap: 8px;
+}
+
+.alignment-label{
+  font-family: $primary-font;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+::ng-deep .mdc-label{
+  font-family: $primary-font;
+  font-size: 14px;
+  line-height: 20px;
+  margin-top: 5px;
+}
+
+::ng-deep .mat-mdc-radio-group{
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 130px;
+  gap: 50px;
+}
+
+.radio-button{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0px 8px;
+  gap: 10px;
+  width: 110px;
+  height: 132px;
+}
+
+.img-borderless{
+  width: 95px;
+  height: 95px;
 }
 
 .base3 {
@@ -400,6 +478,10 @@
   font-family: $primary-font;
 }
 
+.ignore-checkbox {
+  padding-top: 3px;
+}
+
 .min-width {
   position: relative;
   width: 96px;
@@ -430,6 +512,7 @@
   padding: 28px;
   gap: 18px;
   font-size: 12px;
+  background: rgba(243, 243, 243, 0.5);
   color: #fff;
 }
 

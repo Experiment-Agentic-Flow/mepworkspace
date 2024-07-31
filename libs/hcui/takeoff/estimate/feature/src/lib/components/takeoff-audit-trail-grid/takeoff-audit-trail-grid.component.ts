@@ -7,10 +7,17 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  TemplateRef,
   ViewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods, createSelectionOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  MEPGridComponent,
+  MEPGridOptions,
+  createExtensionMethods,
+  createSelectionOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -36,6 +43,7 @@ import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
+import cloneDeep from 'lodash/cloneDeep';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -81,9 +89,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() showAttachments = new EventEmitter<any>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
-  @Output() showTypicals = new EventEmitter<any>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
 
   constructor(
     private stateService: StateService,
@@ -93,9 +101,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
     private assemblyTakeoffService: AssemblyTakeoffService,
-    private router: Router
+    private router: Router,
+    private viewContainerRef: ViewContainerRef
   ) {
-
     this.stateService.isTypicalsEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isTypicalsEnabled = enabled;
     });
@@ -126,12 +134,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.gridOptions.filterRow.showOperationChooser = true;
     this.gridOptions.stateStoring.type = 'localStorage';
 
-    if(this.isTypicalsEnabled) {
+    if (this.isTypicalsEnabled) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         selectAllMode: 'page',
         allowSelectAll: true,
-        showCheckBoxesMode: 'none'
+        showCheckBoxesMode: 'none',
       });
     }
     this.gridOptions.selection.showRowSelector = true;
@@ -369,11 +377,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         });
       });
 
-    this.stateService.estimateWbsTrees$
-      .pipe(take(1))
-      .subscribe((estimateTrees) => {
-        this.estimateWbsTrees = estimateTrees;
-      });
+    this.stateService.estimateWbsTrees$.pipe(take(1)).subscribe((estimateTrees) => {
+      this.estimateWbsTrees = estimateTrees;
+    });
 
     this.stateService.isDuplicateRowAuditTrailEnabled$.pipe(take(1)).subscribe((enabled) => {
       this.isDuplicateRowAuditTrail = enabled;
@@ -471,15 +477,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private addNoDataText(event: any) {
     const noDataSpan = $(event.component.element()).find('.dx-datagrid-nodata');
 
-    if (noDataSpan.length > 0) {
-      const replaceNoDataSpan = document.createElement('span');
-      replaceNoDataSpan.id = 'noDataSpan';
-      replaceNoDataSpan.append(`${this.translocoService.translate('estimateTakeoffFeature.grid.noDataText')}`);
+    this.viewContainerRef.clear();
+    const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
 
-      setTimeout(() => {
-        noDataSpan.html(replaceNoDataSpan);
-      }, 100);
-    }
+    //Append the template content to the specified element
+    view.rootNodes.forEach((node) => {
+      noDataSpan[0].appendChild(node);
+    });
   }
 
   ngAfterViewInit() {
@@ -588,9 +592,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   openTypicalsMenu() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
-    this.showTypicals.emit(selectedRowsData);
 
-    // Navigating to the named outlet
+    const selectedItems = cloneDeep(selectedRowsData);
+    this.estimateTakeoffFacade.setSelectedItems(selectedItems);
+
+     // Navigating to the named outlet
     this.router.navigate([{ outlets: { aux: 'takeoff-typicals' } }]);
   }
 

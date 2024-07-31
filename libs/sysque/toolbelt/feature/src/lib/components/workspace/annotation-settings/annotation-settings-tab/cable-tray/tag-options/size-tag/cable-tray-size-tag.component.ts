@@ -6,19 +6,20 @@ import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
 import { SysqueCheckBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-check-box-vm';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueRadioButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-radio-button-vm';
-import { ANNOTATION_SETTINGS_FACADE_TOKEN, IAnnotationSettingsFacade } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
-import { GlobalConstants } from "../../../../../../../constants/global-constants";
+import {
+  ANNOTATION_SETTINGS_FACADE_TOKEN,
+  IAnnotationSettingsFacade
+} from '../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
+import { GlobalConstants } from '../../../../../../../constants/global-constants';
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'cable-tray-sysque-size-tag',
   templateUrl: './cable-tray-size-tag.component.html',
-  styleUrls: ['./cable-tray-size-tag.component.scss'],
+  styleUrls: ['./cable-tray-size-tag.component.scss']
 })
 export class CableTraySizeTagComponent implements OnInit, OnDestroy {
-  constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) { }
-
   sizeDataFromXml: Annotation;
   cableTraySizeDataSelection: Annotation;
   getUnitSubscription: Subscription;
@@ -28,11 +29,7 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
   placementPlaceholder: string = GlobalConstants.DEFAULT;
   placementSelectedValue: string = '';
-  placementItems: string[] = [
-    GlobalConstants.ABOVE,
-    GlobalConstants.CENTER,
-    GlobalConstants.BELOW
-  ];
+  placementItems: string[] = [GlobalConstants.ABOVE, GlobalConstants.CENTER, GlobalConstants.BELOW];
 
   //Offset initialization
   offsetLabel: string = GlobalConstants.OFFSET_LABEL;
@@ -55,18 +52,22 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
 
   //Location initialization
   locationLabel: string = GlobalConstants.SIZE_LOCATION_LABEL;
-  locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  locationPlaceholder: string = 'C:\\ProgramData\\Building Data\\Support';
   locationPath: string = '';
+
+  constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {}
 
   ngOnInit(): void {
     //retrieve data from xml file
-    this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME);
-    console.log('Size Tag Data', this.sizeDataFromXml);
+    this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(
+      GlobalConstants.CABLE_TRAY_TAB_NAME,
+      GlobalConstants.SIZE_ANNOTATION_NAME
+    );
 
     //retrieve selection data from local storage
     this.cableTraySizeDataSelection = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
 
-    //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog 
+    //if there is a selection data from local storage this means that it wasn't the first load for the annotation settings dialog
     //and the user can have a previous selection and we don't want to lose this selection
     //and load it
     if (this.cableTraySizeDataSelection !== null) {
@@ -82,32 +83,46 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   }
 
   loadData(data: Annotation) {
-
     //Placement value initialization from xml file
     this.placementSelectedValue = data.location;
 
     //Offset items initialization from xml file
     let unit = DisplayUnit.Metric;
-    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
+    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe(data => {
       unit = data;
     });
 
     this.offsetItems = [
       { label: GlobalConstants.X_OFFSET, value: parseInt(data.xOffset), isMetric: unit === DisplayUnit.Metric },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: unit === DisplayUnit.Metric },
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(data.yOffset), isMetric: unit === DisplayUnit.Metric }
     ];
 
     //Occurrence items initialization from xml file
     this.occurrenceItems = [
-      { label: GlobalConstants.AT_SIZE_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.SIZE_CHANGE, data) },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data) }
+      {
+        label: GlobalConstants.AT_SIZE_CHANGE,
+        isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.SIZE_CHANGE, data)
+      },
+      {
+        label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE,
+        isChecked: this.annotationSettingsFacade.getOccurrencePropertyByName(GlobalConstants.DIRECTION, data)
+      }
     ];
 
     //Properties items initialization from xml file
     this.propertiesItems = [
-      { label: GlobalConstants.SHOW_LEADER, isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_LEADER, data) },
-      { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.HORIZONTAL_TEXT, data) },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_BORDER, data) },
+      {
+        label: GlobalConstants.SHOW_LEADER,
+        isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_LEADER, data)
+      },
+      {
+        label: GlobalConstants.HORIZONTAL_TEXT,
+        isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.HORIZONTAL_TEXT, data)
+      },
+      {
+        label: GlobalConstants.SHOW_BORDER,
+        isChecked: this.annotationSettingsFacade.getPropertiesPropertyByName(GlobalConstants.SHOW_BORDER, data)
+      }
     ];
 
     //Ignore straights under items initialization from xml file
@@ -119,7 +134,9 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
     this.locationPath = data.tagPath;
 
     //load image and labels
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(
+      GlobalConstants.CABLE_TRAY_TAB_NAME
+    );
     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [data]);
   }
 
@@ -137,17 +154,27 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
 
   onOccurrenceValueChanged(label: string) {
     this.propertiesSelectedValue = label;
-    this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, label);
+    this.annotationSettingsFacade.setOccurrenceValueToStorage(
+      GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME,
+      label
+    );
     //load image and labels
     this.loadImage();
   }
 
   onPropertiesValueChanged(item: SysqueCheckBoxVM) {
-    this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.label, item.isChecked);
+    this.annotationSettingsFacade.setPropertiesValueToStorage(
+      GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME,
+      item.label,
+      item.isChecked
+    );
   }
 
-  onIgnoreStraightValueChanged(item: { label: string, value: number }) {
-    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME, item.value);
+  onIgnoreStraightValueChanged(item: { label: string; value: number }) {
+    this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(
+      GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME,
+      item.value
+    );
   }
 
   onLocationValueChanged(item: string) {
@@ -155,7 +182,7 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   }
 
   getTagLocationPath() {
-    this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
+    this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe(data => {
       this.locationPath = data;
     });
   }
@@ -169,9 +196,15 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadImage(){
-    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CABLE_TRAY_TAB_NAME);
-    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME);
-    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [selectionData]);
+  loadImage() {
+    const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(
+      GlobalConstants.CABLE_TRAY_TAB_NAME
+    );
+    const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(
+      GlobalConstants.CABLE_TRAY_SIZE_DATA_SELECTION_NAME
+    );
+    this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CABLE_TRAY_TAB_NAME, tagsState, [
+      selectionData
+    ]);
   }
 }

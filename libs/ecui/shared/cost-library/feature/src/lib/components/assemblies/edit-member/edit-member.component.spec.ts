@@ -1,21 +1,18 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
-import { EditAssemblyMemberComponent } from './edit-member.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { of } from 'rxjs';
-import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { AssemblyMemberItem, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
-import { AutoCompleteComponent, EditFormulaDefinitionComponent, FormulaDefinitionChanges, InputLabelComponent, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
-import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
-import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { AssemblyMember, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { MockComponent } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
+import { AssemblyMember, AssemblyMemberItem, Item, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
+import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { AutoCompleteComponent, BsComponentModalComponent, EditFormulaDefinitionComponent, FormulaDefinitionChanges, InputLabelComponent, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { EditAssemblyMemberComponent } from './edit-member.component';
 
 describe('EditAssemblyMemberComponent', () => {
   let component: EditAssemblyMemberComponent;
