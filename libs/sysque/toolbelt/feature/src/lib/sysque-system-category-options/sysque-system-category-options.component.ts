@@ -11,7 +11,7 @@ import {
   ISystemCategoryOptionsFacade,
 } from '../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
 import { GlobalConstants } from '../constants/global-constants';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { Observable, of, Subject, takeUntil } from 'rxjs';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { CableTrayConduitBase } from '../../../../../shared/ui/src/lib/enums/cable-tray-conduit-base';
@@ -53,18 +53,22 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
   public windowType = '';
   public textboxPlaceHolder = '';
 
-    private cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
-    private readonly closed$ = new Subject<void>();
+  private cableTrayConduitBase = Object.values(CableTrayConduitBase).map((value) => value.toLocaleLowerCase());
+  private readonly closed$ = new Subject<void>();
 
   constructor(
     @Inject(SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN) private systemCategoryOptionsFacade: ISystemCategoryOptionsFacade,
     private route: ActivatedRoute
   ) {}
 
+  /**
+   * Initialize the component
+   */
   public ngOnInit(): void {
     this.route.data.pipe(takeUntil(this.closed$)).subscribe((data) => {
       this.data.buttonLabel = data.isCreateDialog ? GlobalConstants.CreateButton : GlobalConstants.ApplyButton;
 
+      // Set the component title based on the dialog type
       if (data.isCreateDialog && data.isSystemOperation) {
         this.componentTitle = GlobalConstants.CREATE_SYSTEM_NAME_DIALOG;
       } else if (!data.isCreateDialog && data.isSystemOperation) {
@@ -78,10 +82,13 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
         this.componentTitle = GlobalConstants.DUPLICATE_SYSTEM_NAME_DIALOG;
       }
     });
+
+    // Set the window type based on the component title
     this.windowType =
       this.componentTitle && this.componentTitle.includes(GlobalConstants.System)
         ? GlobalConstants.System
         : GlobalConstants.Category;
+
     if (this.windowType === GlobalConstants.Category) {
       this.shown = true;
       this.textboxPlaceHolder = GlobalConstants.CategoryName;
@@ -90,18 +97,26 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       this.textboxPlaceHolder = GlobalConstants.SystemName;
       this.contentHeight = 117;
     }
+
     this.validateApply();
   }
 
+  /**
+   * Clean up the component
+   */
   public ngOnDestroy(): void {
     this.closed$.next();
     this.closed$.complete();
   }
 
+  /**
+   * Validate the apply button
+   */
   public validateApply(): void {
     this.systemState = this.systemCategoryOptionsFacade.getSystemState();
-    console.log(new Date(), '     ', this.systemState);
     this.systemName = this.oldSystemName = this.systemState?.selectedSystem;
+
+    // If the dialog is for renaming a system, disable the create button
     if (
       this.data.buttonLabel === GlobalConstants.ApplyButton ||
       this.data.buttonLabel === GlobalConstants.DuplicateButton
@@ -113,26 +128,41 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       } else {
         this.disabled = false;
       }
+
       this.systemOrCategoryName =
         this.windowType === GlobalConstants.Category ? this.selectedCategory : this.systemName;
     }
   }
 
+  /**
+   * Handle the user input change event
+   */
   public onUserInputChanged(): void {
     this.validateCreateButton();
   }
 
+  /**
+   * Handle the category selection event
+   * @param event - The selected category
+   */
   public getSelectedVal(event: any): void {
     this.selectedCategory = event.value.text;
   }
 
+  /**
+   * Validate the create button
+   */
   public validateCreateButton(): void {
+    // If the system or category name is empty, disable the create button
     if (!this.systemOrCategoryName) {
       this.hideAlert();
       this.isCreateButtonDisabled = true;
       return;
     }
+
+    // If the system or category name does not start with an alphabetic character, disable the create button
     this.isCreateButtonDisabled = !/^[a-zA-Z]/.test(this.systemOrCategoryName);
+
     if (this.isCreateButtonDisabled || this.systemOrCategoryName.trim() === '') {
       this.showAlert();
     } else {
@@ -140,10 +170,16 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Handle the dismiss click event for the alert
+   */
   public onDismissClick(): void {
     this.hideAlert();
   }
 
+  /**
+   * Show the alert
+   */
   public showAlert(): void {
     let height;
     if (this.windowType === 'Category') {
@@ -158,6 +194,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     this.showAlertInput();
   }
 
+  /**
+   * Show alert for input
+   */
   public showAlertInput(): void {
     this.showClose = false;
     this.alertType = AlertType.Info;
@@ -165,6 +204,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     this.alertMessage = 'Name must start with alphabetic character';
   }
 
+  /**
+   * Show alert for selection
+   */
   public showAlertSelection(): void {
     this.showAlert();
     this.showClose = true;
@@ -173,6 +215,10 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     this.alertMessage = 'Please select ' + this.windowType + ' Type';
   }
 
+  /**
+   * Show alert message
+   * @param alertMessage - The alert message to show
+   */
   public showAlertMessage(alertMessage: string): void {
     this.showAlert();
     this.showClose = false;
@@ -182,6 +228,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     this.isCreateButtonDisabled = true;
   }
 
+  /**
+   * Hide the alert
+   */
   public hideAlert(): void {
     this.setNonAlertHeight();
     this.showOrNotShow = false;
@@ -190,6 +239,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     this.alertMessage = '';
   }
 
+  /**
+   * Set the non-alert height for the window
+   */
   public setNonAlertHeight(): void {
     let height;
     if (this.windowType === GlobalConstants.Category) {
@@ -202,7 +254,11 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     this.systemCategoryOptionsFacade.windowResize(height);
   }
 
+  /**
+   * Create the new system or category
+   */
   public create(): void {
+    // If the system type is selected and the category is not selected, show an alert
     if (
       this.windowType === GlobalConstants.System &&
       typeof this.selectedCategory == 'undefined' &&
@@ -211,6 +267,7 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       this.showAlertSelection();
     } else {
       this.hideAlert();
+      // Create the new system or category based on the window type
       if (this.windowType === GlobalConstants.System) {
         this.createSystem();
       } else {
@@ -219,7 +276,11 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Create the new system
+   */
   public createSystem(): void {
+    // Handle the system options request
     this.requestSystemOptions()
       .pipe(takeUntil(this.closed$))
       .subscribe((result) => {
@@ -240,29 +301,40 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
       });
   }
 
+  /**
+   * Create the new category
+   */
   public createCategory(): void {
-    switch (this.requestCategoryOptions()) {
-      case CategoryOptionsReturnCodes.Success: {
-        this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
-        this.notifyForUpdateCategoryList();
-        this.closeWindow();
-        break;
-      }
-      case CategoryOptionsReturnCodes.CategoryExists: {
-        this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
-        break;
-      }
-      case CategoryOptionsReturnCodes.GenericTab: {
-        this.showAlertMessage(GlobalConstants.GenericTab);
-        break;
-      }
-      case CategoryOptionsReturnCodes.Error: {
-        this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
-        break;
-      }
-    }
+    // Handle the category options request
+    this.requestCategoryOptions()
+      .pipe(takeUntil(this.closed$))
+      .subscribe((result) => {
+        switch (result) {
+          case CategoryOptionsReturnCodes.Success: {
+            this.systemCategoryOptionsFacade.updateSystemInfo(this.systemName);
+            this.notifyForUpdateCategoryList();
+            this.closeWindow();
+            break;
+          }
+          case CategoryOptionsReturnCodes.CategoryExists: {
+            this.showAlertMessage(this.windowType + GlobalConstants.NameAlreadyExists);
+            break;
+          }
+          case CategoryOptionsReturnCodes.GenericTab: {
+            this.showAlertMessage(GlobalConstants.GenericTab);
+            break;
+          }
+          case CategoryOptionsReturnCodes.Error: {
+            this.showAlertMessage(GlobalConstants.ErrorCategoryOptions);
+            break;
+          }
+        }
+      });
   }
 
+  /**
+   * Notify for update system list
+   */
   public notifyForUpdateSystemList(): void {
     if (this.data.buttonLabel == GlobalConstants.CreateButton) {
       localStorage.removeItem(GlobalConstants.SYSTEM_CREATION_SUCCESS);
@@ -276,6 +348,9 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Notify for update category list
+   */
   public notifyForUpdateCategoryList(): void {
     if (this.data.buttonLabel == GlobalConstants.CreateButton) {
       localStorage.removeItem(GlobalConstants.CATEGORY_CREATION_SUCCESS);
@@ -286,7 +361,12 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Request the system options needed for the operation
+   * @returns - The system options return codes
+   */
   public requestSystemOptions(): Observable<SystemOptionsReturnCodes> {
+    // Get and call the appropriate request based on the dialog type
     switch (this.data.buttonLabel) {
       case GlobalConstants.CreateButton:
         return this.systemCategoryOptionsFacade.requestSystemOptions(
@@ -310,26 +390,34 @@ export class SysqueSystemCategoryOptionsComponent implements OnInit, OnDestroy {
     }
   }
 
-  public requestCategoryOptions(): CategoryOptionsReturnCodes {
-    let result: CategoryOptionsReturnCodes;
+  /**
+   * Request the category options needed for the operation
+   * @returns - The category options return codes
+   */
+  public requestCategoryOptions(): Observable<CategoryOptionsReturnCodes> {
+    // If the category name is a cable tray or conduit base, show an alert
     if (this.cableTrayConduitBase.includes(this.systemOrCategoryName.toLowerCase())) {
-      return CategoryOptionsReturnCodes.GenericTab;
+      return of(CategoryOptionsReturnCodes.GenericTab);
     }
 
+    // Get the appropriate request name based on the dialog type
     const requestName =
       this.data.buttonLabel == GlobalConstants.CreateButton
         ? GlobalConstants.CreateCategoryRequestName
         : GlobalConstants.RenameCategoryRequestName;
 
-    this.systemCategoryOptionsFacade
-      .requestCategoryOptions(requestName, this.systemOrCategoryName, this.systemName, this.selectedCategory)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((response) => {
-        result = response;
-      });
-    return result;
+    // Call the appropriate request based on the dialog type
+    return this.systemCategoryOptionsFacade.requestCategoryOptions(
+      requestName,
+      this.systemOrCategoryName,
+      this.systemName,
+      this.selectedCategory
+    );
   }
 
+  /**
+   * Close the window
+   */
   public closeWindow(): void {
     this.systemCategoryOptionsFacade.closeWindow();
     this.close.emit();

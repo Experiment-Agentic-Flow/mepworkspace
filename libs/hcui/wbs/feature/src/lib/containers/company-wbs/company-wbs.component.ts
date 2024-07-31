@@ -9,7 +9,6 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { switchMap, combineLatest, of, Observable } from 'rxjs';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
@@ -49,21 +48,14 @@ export class CompanyWbsComponent {
 
     combineLatest([
       this.wbsStateService.companySettings$,
-      this.wbsStateService.featureProFixedWBS$,
       this.wbsStateService.featureHvacIndustry$,
-      this.wbsStateService.featureEstimateLevelWBS$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
     ]).pipe(
       takeUntilDestroyed(),
-      switchMap(([companySettings, featureProFixedWBS, hvacIndustryEnabled, featureEstimateLevelWBS]) => {
+      switchMap(([companySettings, hvacIndustryEnabled]) => {
         const availableIndustry = this.setAvailableIndustry(hvacIndustryEnabled, companySettings.selectedIndustries);
-        if(!featureEstimateLevelWBS) {
-          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
-        return this.wbsFacade.getCompanyCategories(companySettings.region, tier, availableIndustry);
-        }
-        else{
-          return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, availableIndustry)
-        }
+
+        return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, availableIndustry)
       })
     ).subscribe((companyCategories) => {
       this.isTranslationLoaded$ = of(true);

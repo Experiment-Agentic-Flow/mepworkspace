@@ -1,0 +1,19 @@
+import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+
+export interface TrimbleContentListItem extends ContentListItem {
+  itemProps: Partial<TrimbleContentProps>;
+}
+
+export interface TrimbleContentProps {
+  netPrice: number;
+  customLabor: number;
+  discountMultiplier: number;
+}
+
+export type TrimbleContentListItemCreation = Pick<
+  TrimbleContentListItem,
+  'sourceIdentifier' | 'description' | 'itemProps'
+>;
+
+export type ExtendedDiscoveryItem = DiscoveryItem & TrimbleContentProps & { extendedDataId: string };

@@ -1,7 +1,6 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.TestData.GeneralDrawData;
-using liveCount_e2e.TestData.LinkedLength.BasicDraw;
-using liveCount_e2e.TestData.LinkedLength.Merge;
+using liveCount_e2e.TestData.CommonAnnotationData;
+using liveCount_e2e.TestData.LengthData;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -17,14 +16,36 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
   [Binding]
   internal class MergeLinkedLengthFeatureSteps
   {
+    #region Common Annotation Data
+
+    private static CommonAnnotationData _expectedLinkedState;
+    private static CommonAnnotationData _expectedUnlinkedState;
+
+    private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
+
+    #endregion Common Annotation Data
+
+    #region Length Data
+
+    private static LengthData _expectedCancelMergeUnlinkedLengthImperial;
+    private static LengthData _expectedCancelMergeLinkedLengthImperial;
+    private static LengthData _cancelMergeUnlinkedlengthImperial;
+    private static LengthData _cancelMergeLinkedlengthImperial;
+    private static LengthData _mergeOneSegmentLengthDataImperial;
+    private static LengthData _expectedMergeOneSegmentLengthDataImperial;
+
+    private static List<LengthData> data = JsonConvert.DeserializeObject<List<LengthData>>(File.ReadAllText(@"TestData/LengthData/LengthData.json"));
+
+    #endregion Length Data
+
     #region Private Variables
 
+    private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasToasterPage _canvasToasterPage;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private WaitHelper _waitHelper;
 
@@ -32,16 +53,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
 
     #region Data
 
-    private CanvasToasterMessages invalidMergeLinkedtoLinked = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[1];
     private CanvasToasterMessages invalidMergeOnSameAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[0];
-    private CanvasCoordinates xy100CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[1];
-    private CanvasCoordinates xy150CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[5];
-    private CanvasCoordinates xy200CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[2];
-    private CanvasCoordinates xy250CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[3];
-    private CanvasCoordinates xy300CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[4];
-    private CanvasCoordinates xy500CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[13];
-    private CanvasCoordinates xy85CanvasCoordinates = JsonConvert.DeserializeObject<List<CanvasCoordinates>>(File.ReadAllText(@"TestData/CanvasCoordinates.json"))[0];
-
+    private CanvasToasterMessages invalidMergeLinkedtoLinked = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[1];
+    private CanvasToasterMessages invalidMergeDifferingAnnotationType = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[2];
+   
     #endregion Data
 
     #region Constructor
@@ -49,23 +64,28 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     public MergeLinkedLengthFeatureSteps
     (
     CanvasAnnotationHelper canvasAnnotationHelper,
+    LC_AssertHelper assertHelper,
     CanvasContextMenuHelper canvasContextMenuHelper,
     CanvasToasterPage canvasToasterpage,
     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-    GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
     WaitHelper WaitHelper
     )
     {
+      _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasToasterPage = canvasToasterpage;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = WaitHelper;
+      _cancelMergeUnlinkedlengthImperial = data[13];
+      _cancelMergeLinkedlengthImperial = data[14];
+      _mergeOneSegmentLengthDataImperial = data[12];
+      _expectedLinkedState = common[13];
+      _expectedUnlinkedState = common[14];
     }
 
     #endregion Constructor
@@ -74,134 +94,53 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     [Then(@"the estimator merges the two separate linked lengths")]
     public void ThenTheEstimatorMergesTheLinkedLengthIntoTheUnlinkedLength()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      PointCoords[] xyPointCoords = { new(85, 85) };
 
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "merge");
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator merges the unlinked length into the linked length")]
     public void ThenTheEstimatorMergesTheUnlinkedLengthIntoTheLinkedLength()
     {
-      int[] xyCoords1 = { xy500CanvasCoordinates.xCoord, xy500CanvasCoordinates.yCoord };
-      int[] xyCoords = { xy300CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      PointCoords[] xyPointCoords = { new(300, 85) };
+      PointCoords[] xyPointCoords1 = { new(500, 500) };
 
       _waitHelper.PowerNap("large");
-      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "merge");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords1);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords1);
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
     }
 
-    [Then(@"the estimator validates the first linked length via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheFirstLinkedLengthViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the unlinked length via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheUnlinkedLengthViaTheAnnotationPropertiesSidePanel()
     {
-      int[] xyCoords = { xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
+      PointCoords[] xyPointCoords = { new(85, 85) };
 
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-      // commented out pending Linked Length Data Refactor
-      //var expectedBasicUnlinkedLengthData = BasicDrawUnlinkedLengthData.GetAnnotationGeneralImperialMetricUnlinkedLength();
-      var expectedDefaulMergeData = MergeLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-
-      MergeLinkedLengthData expectedMergeData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedMergeData = MergeLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedMergeData = MergeLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-      // commented out pending Linked Length Data Refactor
-      //Assert.Equal(expectedBasicUnlinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaulMergeData.TotalSegmentsCancelMerge, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaulMergeData.TotalCountCancelMerge, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedMergeData.TotalLengthCancelMergeUnlinked, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      UnlinkedLengthCancelMergePropertiesValidation();
     }
 
-    [Then(@"the estimator validates the merged linked length Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheMergedLinkedLengthAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the linked length via the Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheLinkedLengthViaTheAnnotationPropertiesSidePanel()
     {
-      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaulMergeData = MergeLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaultData = GeneralDrawData.GetAnnotationPropertiesDefault();
-
-      MergeLinkedLengthData expectedMergeData;
+      PointCoords[] xyPointCoords = { new(250, 85) };
 
       _waitHelper.PowerNap("large");
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedMergeData = MergeLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedMergeData = MergeLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedDefaultData.Style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
-      Assert.Equal(expectedDefaultData.Layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
-      Assert.Equal(expectedBasicLinkedLengthData.AnnotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
-      Assert.Equal(expectedDefaultData.UserName, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextUserName());
-      Assert.Equal(expectedDefaultData.FillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
-      Assert.Equal(expectedDefaultData.OutlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
-      Assert.Equal(expectedDefaultData.LineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineColorValue());
-      Assert.Equal(expectedDefaultData.LineStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLineStyleValueField());
-      Assert.Equal(expectedDefaultData.StrokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
-      Assert.Equal(expectedDefaultData.Transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
-      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaulMergeData.TotalSegmentsMergeOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaulMergeData.TotalCountMergeOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedMergeData.TotalLengthMergeOneSegment, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
+      LinkedLengthCancelMergePropertiesValidation();
     }
 
-    [Then(@"the estimator validates the second linked length via the Annotation Properties Side Panel for (.*)")]
-    public void ThenTheEstimatorValidatesTheSecondLinkedLengthViaTheAnnotationPropertiesSidePanelFor(string unitOfMeasure)
+    [Then(@"the estimator validates the merged linked length Annotation Properties Side Panel")]
+    public void ThenTheEstimatorValidatesTheMergedLinkedLengthAnnotationPropertiesSidePanel()
     {
-      int[] xyCoords = { xy250CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-
-      _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-
-      var expectedBasicLinkedLengthData = BasicDrawLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-      var expectedDefaulMergeData = MergeLinkedLengthData.GetAnnotationGeneralImperialMetricLinkedLength();
-
-      MergeLinkedLengthData expectedMergeData;
-      switch (unitOfMeasure)
-      {
-        case "Imperial (feet, inches)":
-          expectedMergeData = MergeLinkedLengthData.GetAnnotationImperialLinkedLength();
-          break;
-
-        case "Metric (centimeters, meters)":
-          expectedMergeData = MergeLinkedLengthData.GetAnnotationMetriclLinkedLength();
-          break;
-
-        default:
-          Assert.Equal("invalidUoM", "Imperial or Metric UnitOfMeasure");
-          return;
-      }
-
-      Assert.Equal(expectedBasicLinkedLengthData.LinkedState, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationState());
-      Assert.Equal(expectedDefaulMergeData.TotalSegmentsCancelMerge, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal(expectedDefaulMergeData.TotalCountCancelMerge, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
-      Assert.Equal(expectedMergeData.TotalLengthCancelMergeLinked, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      _assertHelper.LengthAnnotationAssertHelper(_expectedMergeOneSegmentLengthDataImperial);
     }
 
     [Then(@"the estimator validates the toaster message for linked length merged into itself")]
@@ -209,6 +148,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     {
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(invalidMergeOnSameAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
+
+    [Then(@"the estimator validates the toaster message for invalid annotation type merge")]
+    public void ThenTheEstimatorValidatesTheToasterMessageForInvalidAnnotationTypeMerge()
+    {
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(invalidMergeDifferingAnnotationType.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
     }
 
     [Then(@"the estimator validates the toaster message for merged linked lengths")]
@@ -221,15 +167,12 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     [When(@"the estimator draws a linked run and an unlinked run on default layer with default style")]
     public void WhenTheEstimatorDrawsALinkedRunAndAnUnlinkedRunOnDefaultLayerWithDefaultStyle()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-      };
+      _expectedCancelMergeUnlinkedLengthImperial = _cancelMergeUnlinkedlengthImperial;
+      _expectedCancelMergeLinkedLengthImperial = _cancelMergeLinkedlengthImperial;
+      _expectedMergeOneSegmentLengthDataImperial = _mergeOneSegmentLengthDataImperial;
 
-      PointCoords[] xyPointCoords1 = {
-        new(200, 85),
-        new(300, 85),
-      };
+      PointCoords[] xyPointCoords = { new(85, 85), new(150, 85) };
+      PointCoords[] xyPointCoords1 = { new(200, 85), new(300, 85) };
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords);
@@ -243,15 +186,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     [When(@"the estimator draws one segment linked length annotation and a two point linked manual count point group on default layer with default style")]
     public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationAndATwoPointLinkedManualCountPointGroupOnDefaultLayerWithDefaultStyle()
     {
-      PointCoords[] xyPointCoordsCount = {
-        new(85, 85),
-        new(100, 85),
-      };
-
-      PointCoords[] xyPointCoordsLength = {
-        new(200, 85),
-        new(300, 85),
-      };
+      PointCoords[] xyPointCoordsCount = { new(85, 85), new(100, 85) };
+      PointCoords[] xyPointCoordsLength = { new(200, 85), new(300, 85) };
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoordsLength);
@@ -265,15 +201,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
     [When(@"the estimator draws one segment linked length annotation and a two point unlinked manual count point group on default layer with default style")]
     public void WhenTheEstimatorDrawsOneSegmentLinkedLengthAnnotationAndATwoPointUnlinkedManualCountPointGroupOnDefaultLayerWithDefaultStyle()
     {
-      PointCoords[] xyPointCoordsCount = {
-        new(85, 85),
-        new(100, 85),
-      };
-
-      PointCoords[] xyPointCoordsLength = {
-        new(200, 85),
-        new(300, 85),
-      };
+      PointCoords[] xyPointCoordsCount = { new(85, 85), new(150, 85) };
+      PointCoords[] xyPointCoordsLength = { new(200, 85), new(300, 85) };
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoordsLength);
@@ -284,18 +213,11 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
       _waitHelper.PowerNap("large");
     }
 
-    [When(@"the estimator draws (.*) separate linked lengths on default layer with default style")]
-    public void WhenTheEstimatorDrawsSeparateLinkedLengthsOnDefaultLayerWithDefaultStyle(int p0)
+    [When(@"the estimator draws two separate linked length runs on default layer with default style")]
+    public void WhenTheEstimatorDrawsTwoSeparateLinkedLengthRunsOnDefaultLayerWithDefaultStyle()
     {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(150, 85),
-      };
-
-      PointCoords[] xyPointCoords1 = {
-        new(200, 85),
-        new(300, 85),
-      };
+      PointCoords[] xyPointCoords = { new(85, 85), new(150, 85) };
+      PointCoords[] xyPointCoords1 = { new(200, 85), new(300, 85) };
 
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
@@ -304,6 +226,18 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.Merge
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords1);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    public void UnlinkedLengthCancelMergePropertiesValidation()
+    {
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedUnlinkedState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedCancelMergeUnlinkedLengthImperial);
+    }
+
+    public void LinkedLengthCancelMergePropertiesValidation()
+    {
+      _assertHelper.CanvasAnnotationLinkStateHelper(_expectedLinkedState);
+      _assertHelper.LengthAnnotationAssertHelper(_expectedCancelMergeLinkedLengthImperial);
     }
   }
 }
