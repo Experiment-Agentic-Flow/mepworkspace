@@ -52,6 +52,24 @@ describe('TrimbleContentExplorerService', () => {
       expect(emits[0].length).toBe(3);
       expect(emits[0]).toEqual(mockResponse.items);
     });
+
+    it('should return empty array when no extendedData was found for provided ids', () => {
+      const listId = 'testListId';
+      const topazIds = ['id1'];
+      const mockResponse = null;
+
+      const emits = [];
+      service.getExtendedData(listId, topazIds).subscribe((items: TrimbleContentListItem[]) => emits.push(items));
+
+      const req = httpTestingController.expectOne(
+        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}?TopazIds=id1`
+      );
+      req.flush(mockResponse);
+
+      expect(req.request.method).toBe('GET');
+      expect(emits.length).toBe(1);
+      expect(emits[0]).toEqual([]);
+    });
   });
 
   describe('getList', () => {

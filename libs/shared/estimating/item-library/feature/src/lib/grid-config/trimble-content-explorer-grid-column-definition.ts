@@ -5,7 +5,7 @@ import { featureScopeName } from '../transloco.scope';
 
 @Injectable()
 export class TrimbleContentExplorerGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   discountMultiplier = createColumnOptions({
     caption: this.translocoService.translate(
@@ -48,17 +48,5 @@ export class TrimbleContentExplorerGridColumnDefinition {
     const columns = [this.discountMultiplier, this.netPrice, this.customLabor, this.laborUnit];
 
     return columns;
-  }
-
-  private calculateNetPrice(rowData): number {
-    return rowData.netPrice ?? rowData.unitPrice;
-  }
-
-  private calculateDiscountMultiplier(rowData): number {
-    return rowData.discountMultiplier ?? 1;
-  }
-
-  private calculateLabor(rowData): number {
-    return rowData.customLabor ?? rowData.laborHours
   }
 }

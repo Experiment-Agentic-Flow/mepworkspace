@@ -32,6 +32,10 @@ const reducer = createReducer(
     ...state,
     extendedData: undefined,
   })),
+  on(TrimbleContentExplorerActions.getExtendedDataFailure, (state) => ({
+    ...state,
+    extendedData: [],
+  })),
   on(TrimbleContentExplorerActions.createExtendedDataItemSuccess, (state, action) => ({
     ...state,
     extendedData: [...state.extendedData, action.item],
