@@ -284,6 +284,61 @@ describe('TakeoffItemGridConfig', () => {
       const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
       expect(result).toEqual("Varies");
     });
+
+    it('should return the translated value for the origin column value Manual', () => {
+      let cellData = {
+        column: {
+          dataField: 'origin',
+          name: 'origin',
+        },
+        value: 'Manual',
+      };
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'Manual';
+      };
+
+      gridConfigFactory.jobModelProperties = ['Family Name, other'];
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+
+      expect(result).toEqual('Manual');
+    });
+
+    it('should return the translated value for the origin column value 3D Model', () => {
+      let cellData = {
+        column: {
+          dataField: 'origin',
+          name: 'origin',
+        },
+        value: '3D Model',
+      };
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'3D Model';
+      };
+      gridConfigFactory.jobModelProperties = ['Family Name, other'];
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+
+      expect(result).toEqual('3D Model');
+    });
+
+    it('should return the translated value for the origin column value Varies', () => {
+      let cellData = {
+        column: {
+          dataField: 'origin',
+          name: 'origin',
+        },
+        value: 'varies',
+      };
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = <T>() => {
+        return <any>'varies';
+      };
+      gridConfigFactory.jobModelProperties = ['Family Name, other'];
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
+
+      expect(result).toEqual('varies');
+    });
   });
 
   describe('loadCellLookupData', () => {
