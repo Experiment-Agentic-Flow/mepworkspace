@@ -9,7 +9,6 @@ import { map } from 'rxjs/operators';
 import { MyContentMenuService } from '../services/my-content-menu.service';
 import { MenuDefinition } from './menu-definition';
 import { AllEstimatesMenuService } from '../services/all-estimates-menu.service';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -28,7 +27,6 @@ export class MenuEstimatesConfig {
     private projectsFacade: ProjectsFacade,
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
-    private license: LicenseFacade,
     private wbsStateService: WbsStateService,
     private wbsFacade: WbsFacade
   ) {
@@ -89,14 +87,12 @@ export class MenuEstimatesConfig {
     const projects = [this.menuDefinition.projects(), this.menuDefinition.separator()];
 
     const estimateWbsLink$ = combineLatest([
-      this.license.featureEstimateLevelWBS$,
       this.estimateFacade.selectedEstimate$,
       this.wbsStateService.companySettings$,
       this.wbsStateService.featureHvacIndustry$,
     ]).pipe(
       map(
         ([
-          featureEstimateLevelWBS,
           estimate,
           companySettings, hvacIndustryEnabled
         ]) => {
@@ -117,7 +113,7 @@ export class MenuEstimatesConfig {
             estimate &&
             hcuiEstimate.workBreakdownTreeList &&
             hcuiEstimate.workBreakdownTreeList.some((wbs) => this.companyWbsList.some((cWbs) => cWbs.id === wbs.id));
-          if (!isEstimateWithCompanyWbs && featureEstimateLevelWBS) {
+          if (!isEstimateWithCompanyWbs) {
             entry.push(this.menuDefinition.estimateWBS());
           }
           return entry;
