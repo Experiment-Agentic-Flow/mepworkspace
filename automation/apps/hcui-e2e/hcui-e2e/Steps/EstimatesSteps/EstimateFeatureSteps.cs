@@ -235,13 +235,13 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void GivenTheEstimatorCreatedAProjectAndTemplateEstimate()
     {
       _commonHelper.CommonStepsToCreateProject();
-      _estimateHelper.CreateTemplateEstimate(templateEstimateName, true);
+      _estimateHelper.CreateTemplateEstimate(templateEstimateName);
     }
 
     [Given(@"the estimator creates a template estimate by selecting Create New Project")]
     public void GivenTheEstimatorCreatesATemplateEstimateBySelectingCreateNewProject()
     {
-      _estimateHelper.CreateTemplateEstimateFromProjectsPage(templateEstimateName, true);
+      _estimateHelper.CreateTemplateEstimateFromProjectsPage(templateEstimateName);
     }
 
     [Given(@"the estimator navigates to estimates page")]
@@ -265,14 +265,14 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [Then(@"the estimate is created with the same estimate details as existing")]
     public void ThenTheEstimateIsCreatedWithTheSameEstimateDetailsAsExisting()
     {
-      _estimateHelper.VerifyRowInEstimateGrid(_estimateDataList[4],templateEstimateName,true);
+      _estimateHelper.VerifyRowInEstimateGrid(_estimateDataList[4]);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the estimate is created with different estimate details from existing")]
     public void ThenTheEstimateIsCreatedWithDifferentEstimateDetailsFromExisting()
     {
-      _estimateHelper.VerifyRowInEstimateGrid(_estimateDataList[5],templateEstimateName,true);
+      _estimateHelper.VerifyRowInEstimateGrid(_estimateDataList[5]);
       _projectHelper.DeleteAllProjects();
     }
 
