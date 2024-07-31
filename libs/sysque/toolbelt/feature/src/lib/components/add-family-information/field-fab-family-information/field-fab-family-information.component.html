@@ -125,7 +125,8 @@
                 <div class="bend-table-container">
                   <sysque-datagrid-size-range #sizeGrid 
                     [dataGrid]="dataGrid"
-                    (selectedItems)="onSizeRangeSelectedItems($event)">
+                    (selectedItems)="onSizeRangeSelectedItems($event)"
+                    (cellValueChanged)="onCellValueChanged()">
                   </sysque-datagrid-size-range>
                 </div>
             </dxi-item>

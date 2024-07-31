@@ -3,6 +3,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -21,8 +22,10 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
     private EstimateLineItemData _cancelContent = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[0];
-    private int[] xyCoords = { -725, -205, -525, -5 };
-    private int[] xyCoordsToSeletAnnotation = { 406, 340 };
+
+    PointCoords singlePoint = new(407, 400);
+    PointCoords[] singlePointCoordsSelection = { new(407, 400) };
+    RectangleCoords xyRecCoords = new(185, 157, 433, 437);
 
     public DeleteAnnotationFromPrimaryDrawingWindow
     (AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
@@ -41,8 +44,8 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.ClickAndDragMouseFromOneLocationToAnother(xyCoords);
-      _graphicalTakeOffHelper.DeleteAnnotationWithShiftDelete(xyCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
+      _graphicalTakeOffHelper.DeleteAnnotationWithShiftDelete(singlePoint);
     }
 
     [When(@"the estimator deletes from context menu the annotation")]
@@ -50,7 +53,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeOffHelper.DeleteAnnotationFromContextMenu(xyCoordsToSeletAnnotation[0], xyCoordsToSeletAnnotation[1], "delete");
+      _graphicalTakeOffHelper.DeleteAnnotationFromContextMenu(singlePointCoordsSelection, "delete");
     }
 
     [When(@"the estimator cancels delete the annotation")]
@@ -58,7 +61,7 @@ namespace hcui_e2e.Steps.TakeoffOnSeparateWindow
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _graphicalTakeOffHelper.CancelDeleteAnnotation(xyCoordsToSeletAnnotation[0], xyCoordsToSeletAnnotation[1], "delete");
+      _graphicalTakeOffHelper.CancelDeleteAnnotation(singlePointCoordsSelection, "delete");
     }
 
     [Then(@"the annotation is deleted from the Primary Window")]
