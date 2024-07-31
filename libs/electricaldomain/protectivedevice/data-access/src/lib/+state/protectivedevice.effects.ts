@@ -1,10 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { catchError, map, of, switchMap } from 'rxjs';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { DeviceData, GetCombinationResponse, GetFilteredResponse } from './protectivedevice.models';
+import { DeviceCombinationEntity, DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
 @Injectable()
 export class ProtectivedeviceEffects {
@@ -31,19 +31,19 @@ export class ProtectivedeviceEffects {
     )
   );
 
-  getCombination$ = createEffect(() =>
+  getCombinationOptions$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ProtectivedeviceActions.getCombination),
+      ofType(ProtectivedeviceActions.getCombinationOptions),
       switchMap((action) => {
-        return this.protectivedeviceService$.getCombination(action.getCombinationRequest).pipe(
-          map((response: GetCombinationResponse) => {
+        return this.protectivedeviceService$.getCombinationOptions(action.projectId, action.ownerId, action.locationId).pipe(
+          map((response: DeviceCombinationEntity) => {
             // console.log("response: " + response);
-            return ProtectivedeviceActions.getCombinationSuccess({ getCombinationResponse: response });
+            return ProtectivedeviceActions.getCombinationOptionsSuccess({ deviceCombination: response });
           }),
           catchError((error) => {
             console.log(error.error.errors);
             alert(error.message);
-            return of(ProtectivedeviceActions.getCombinationFailure({ error }));
+            return of(ProtectivedeviceActions.getCombinationOptionsFailure({ error }));
           })
         );
       })
