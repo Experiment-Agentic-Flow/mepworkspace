@@ -15,7 +15,7 @@ import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-
 import { signal } from '@angular/core';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import { TrimbleContentListItem, TrimbleContentProps } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { TypedAction } from '@ngrx/store/src/models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
@@ -669,6 +669,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           laborHours: 85,
           customLabor: 6,
           extendedDataId: '21757',
+          customLaborManuallyChanged: false,
         },
         {
           id: '7458',
@@ -678,6 +679,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           laborHours: 62,
           customLabor: 62,
           extendedDataId: undefined,
+          customLaborManuallyChanged: false
         },
         {
           id: '1',
@@ -687,6 +689,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           laborHours: null,
           customLabor: null,
           extendedDataId: undefined,
+          customLaborManuallyChanged: false
         },
         {
           id: '2',
@@ -696,6 +699,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           laborHours: undefined,
           customLabor: undefined,
           extendedDataId: undefined,
+          customLaborManuallyChanged: false
         },
       ];
       let resultData;
@@ -735,7 +739,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(createSpy).toHaveBeenCalledWith({
         sourceIdentifier: '1',
         description: 'description',
-        itemProps: { customLabor: 2 },
+        itemProps: { customLabor: 2, customLaborManuallyChanged: true },
       });
       expect(deleteSpy).not.toHaveBeenCalled();
       expect(updateSpy).not.toHaveBeenCalled();
@@ -948,7 +952,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       gridDataSource.store().update('1', { customLabor: 3 });
       tick(100);
 
-      expect(updateSpy).toHaveBeenCalledWith('12', { customLabor: 3 });
+      expect(updateSpy).toHaveBeenCalledWith('12', { customLabor: 3, customLaborManuallyChanged: true });
       expect(deleteSpy).not.toHaveBeenCalled();
       expect(createSpy).not.toHaveBeenCalled();
     }));
@@ -1021,6 +1025,49 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
       await expect(updateExtendedDataItemFailurePromise).rejects.toThrow('Failure');
     }));
+
+    [
+      {
+        customLabor: 3, expected: {
+          customLabor: 3, customLaborManuallyChanged: true
+        }
+      },
+      {
+        customLabor: 2, expected: {
+          customLabor: 2, customLaborManuallyChanged: false
+        }
+      },
+    ].forEach((testCase) => {
+      it(`should update the customLabor to ${testCase.expected.customLabor} and customLaborManuallyChanged to  ${testCase.expected.customLaborManuallyChanged} when customLabor is changed`, fakeAsync(() => {
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+        fixture.detectChanges();
+        component.resultsGrid = {
+          dxGrid: {
+            pager: {
+              visible: false,
+            },
+          },
+        } as any;
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const gridDataSource = grid.gridOptions.dataSource as DataSource;
+        gridDataSource
+          .items()
+          .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+        const values = { customLabor: testCase.customLabor } as TrimbleContentProps;
+        gridDataSource.store().update('1', values);
+        tick(100);
+        expect(values.customLaborManuallyChanged).toEqual(testCase.expected.customLaborManuallyChanged);
+        expect(values.customLabor).toEqual(testCase.expected.customLabor);
+      }))
+    });
+
 
     [
       { region: 'UK', expected: '£' },

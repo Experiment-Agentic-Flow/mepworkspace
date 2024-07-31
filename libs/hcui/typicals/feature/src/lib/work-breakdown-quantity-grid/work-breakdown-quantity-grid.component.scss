@@ -2,6 +2,9 @@
 
 .typical-wbs-grid-container {
   height: 100%;
+  ::ng-deep .dx-scrollable-container {
+    max-height: 165px;
+  }
 }
 :host ::ng-deep #typicalWbsGrid .dx-datagrid-nodata {
   display: flex;
