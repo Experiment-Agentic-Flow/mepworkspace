@@ -25,7 +25,6 @@ import { Route } from '@angular/router';
 import { CompanyWbsComponent } from './containers/company-wbs/company-wbs.component';
 import { CompanyTagsComponent } from './containers/company-tags/company-tags.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
 import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
 import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
@@ -40,7 +39,7 @@ export const companyWbsRoutes: Route[] = [
     path: '',
     component: CompanyWbsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, ],
+    canActivate: [MepAuthenticateGuard, AccessGuard],
     data: {
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
@@ -81,13 +80,8 @@ export const estimateWbsRoutes: Route[] = [
     path: '',
     component: EstimateWbsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimateWbsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimateWbsGuard],
     data: {
-      featureFlagGuard: {
-        name: 'TruEst_DEV_EstimateLevelWBS',
-        redirectTo: '/all-estimates',
-        useDefaultRedirect: false,
-      },
       estimateWbsGuard: {
         redirectTo: '/all-estimates',
         useDefaultRedirect: false,
@@ -109,13 +103,8 @@ export const estimateWbsRoutes: Route[] = [
     path: ':estimateWbsCategory',
     component: EstimateTagsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, EstimateWbsGuard],
+    canActivate: [MepAuthenticateGuard, AccessGuard, EstimateWbsGuard],
     data: {
-      featureFlagGuard: {
-        name: 'TruEst_DEV_EstimateLevelWBS',
-        redirectTo: '/all-estimates',
-        useDefaultRedirect: false,
-      },
       menuType: 'Estimates',
       menuItemIds: ['menuEstimateWBS'],
       breadcrumb: {

@@ -379,21 +379,6 @@ export interface FilterOptions<T> {
 
 export const accessTokenConstant = 'accessToken';
 
-// The OCPD data.
-export interface Ocpd {
-    // The details of the protective device.
-    protectiveDevice: ProtectiveDevice | null;
-
-    // Specifies whether the OCPD is mandatory.
-    isMandatory: boolean;
-
-    // Specifies whether the OCPD has RCD.
-    hasRcd: boolean;
-
-    // Specifies whether the OCPD has AFDD.
-    hasAfdd: boolean;
-}
-
 // Data about a device.
 export interface ProtectiveDevice {
     // Primary key for storing the model information, this key is used to distinguish the protective device in the project.

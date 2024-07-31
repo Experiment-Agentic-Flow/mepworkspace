@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
@@ -24,7 +24,7 @@ import { loader } from '../transloco.scope';
     }),
   ]
 })
-export class DeviceComponent {
+export class DeviceComponent implements OnInit {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
   @Input({ required: true }) deviceType!: CircuitProtectionDeviceType;
   @Input({ required: true }) isDeviceMandatory!: boolean;
@@ -47,7 +47,11 @@ export class DeviceComponent {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
-    this.isDeviceAdded = true;
+    this.isDeviceAdded = false;
+  }
+
+  ngOnInit(): void {
+    this.isDeviceAdded = this.device !== null;
   }
 
   showDevice(): boolean {
@@ -63,11 +67,7 @@ export class DeviceComponent {
       return true;
     }
 
-    if (this.rcdCannotBeSelected()) {
-      return false;
-    }
-
-    if (this.afddCannotBeSelected()) {
+    if (this.rcdCannotBeSelected() || this.afddCannotBeSelected()) {
       return false;
     }
 
@@ -79,7 +79,7 @@ export class DeviceComponent {
   }
 
   showDeviceDetails(): boolean {
-    return this.isDeviceAdded && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
+    return this.isDeviceMandatory || (this.isDeviceAdded && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected());
   }
 
   rcdCannotBeSelected(): boolean {

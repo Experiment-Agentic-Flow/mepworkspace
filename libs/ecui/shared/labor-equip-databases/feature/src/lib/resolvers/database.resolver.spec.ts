@@ -8,11 +8,13 @@ import { DatabaseResolver } from "./database.resolver";
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 import { hot } from 'jasmine-marbles';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MockService } from 'ng-mocks';
 
 describe('DatabaseResolver', () => {
     let subject: DatabaseResolver;
     let actions$: Observable<any> = <any>{};
-
+    let mepToastService: MepToastService;
     beforeEach(() => {
         const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
             loadAllLabEqDbs() { },
@@ -40,9 +42,10 @@ describe('DatabaseResolver', () => {
             setSelectedRateTableId(id: string) {},
             loadAllRateTableMembers(rateTableId: string) {},
             updateRateTable(table: LabEqRateTableDto) {},
-            updateRateTableMember(member: LabEqRateTableMemberDto) {}            
+            updateRateTableMember(member: LabEqRateTableMemberDto) {}  
         };
         const routerStub: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
+        mepToastService = MockService(MepToastService);
 
         TestBed.configureTestingModule({
             providers: [
@@ -51,6 +54,7 @@ describe('DatabaseResolver', () => {
                 { provide: Router, useFactory: () => routerStub },
                         TranslocoHelper.provide(),                
                 provideMockActions(() => actions$),
+                { provide: MepToastService, useValue: mepToastService },
             ],
         });
 

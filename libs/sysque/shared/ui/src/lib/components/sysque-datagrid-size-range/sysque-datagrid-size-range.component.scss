@@ -92,3 +92,11 @@
 ::ng-deep .dx-datagrid-checkbox-size.dx-checkbox-checked .dx-checkbox-icon {
   color: $col_white !important;
 }
+
+::ng-deep .dx-datagrid-focus-overlay {
+  border: 0.1px solid $col_blue_light !important;
+}
+
+::ng-deep .dx-editor-cell .dx-texteditor .dx-texteditor-input {
+  text-align: center !important;
+}
