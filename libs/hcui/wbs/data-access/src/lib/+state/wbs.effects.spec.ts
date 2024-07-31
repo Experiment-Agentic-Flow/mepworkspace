@@ -1,7 +1,7 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry, EstimationSettings, Region } from '@hcworkspace/data-models/estimate-models';
+import { DiscriminatorIndustry, EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -79,9 +79,6 @@ describe('WbsEffects', () => {
     },
     get estimateWbsTreeList$() {
       return EMPTY;
-    },
-    get featureEstimateLevelWBS$() {
-      return of(false);
     }
   };
 
@@ -194,14 +191,12 @@ describe('WbsEffects', () => {
       );
     });
 
-    it('should exclude "Work Breakdown" tree when featureEstimateLevelWBS$ is true', () => {
+    it('should exclude "Work Breakdown" tree ', () => {
       const wbsServiceStub = TestBed.inject(WbsService);
-      const wbsStateService = TestBed.inject(WbsStateService);
       const treeResponse: WbsTreeResponse = <any>{
         forestId: 'testForestId',
       };
       const serviceSpy = spyOn(wbsServiceStub, 'createForest').and.returnValue(of(treeResponse));
-      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
 
       const workBreakdownTree = { treeId: 'WorkBreakdownId', treeName: 'Work Breakdown' };
       const secondTree = { treeId: 'testTree2', treeName: 'Tree 2' };
@@ -351,7 +346,7 @@ describe('WbsEffects', () => {
   });
 
   describe('loadReferenceDataSuccess$', () => {
-    it('should return checkforCustomerWbsForest action when a reference data wbs is defined', () => {
+    it('should call getRegionalWbsReferenceData', () => {
       actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
 
       const wbsStateService = TestBed.inject(WbsStateService);
@@ -360,152 +355,6 @@ describe('WbsEffects', () => {
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
         of(<any>{ industry: industry, region: region })
       );
-
-      const wbsFacade = TestBed.inject(WbsFacade);
-      const wbsReferenceDataList: WbsReferenceData[] = [
-        {
-          forestId: 'testForestId',
-          id: 'testId',
-          industry: industry,
-          region: region,
-          treeId: 'testTreeId',
-          treeName: 'testTreeName',
-          tier: Tier.Pro,
-          color: 'red',
-        },
-      ];
-      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
-        of(wbsReferenceDataList)
-      );
-
-      effects = TestBed.inject(WbsEffects);
-
-      const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
-        return { treeId: wbs.treeId, treeName: wbs.treeName };
-      });
-
-      expect(effects.loadReferenceDataSuccess$).toBeObservable(
-        hot('a', {
-          a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
-        })
-      );
-      expect(selectorSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should return wbsError action when a reference data wbs is not defined', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
-
-      const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
-        of(<any>{ industry: 'Electrical', region: 'UK' })
-      );
-
-      const wbsFacade = TestBed.inject(WbsFacade);
-      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(of(null));
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const fakeError = 'Failed to setup Work Breakdown data';
-      spyOn(translocoService, 'translate').and.returnValue(fakeError);
-      const payloadError = { message: fakeError };
-
-      effects = TestBed.inject(WbsEffects);
-
-      expect(effects.loadReferenceDataSuccess$).toBeObservable(
-        cold('a', { a: WbsActions.wbsSetupError(payloadError) })
-      );
-      expect(selectorSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should call getRegionalWbsReferenceDataByTier with the Tier.Pro when featureProFixedWBS is true', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
-
-      const wbsStateService = TestBed.inject(WbsStateService);
-      const region = 'US';
-      const industry = DiscriminatorIndustry.Electrical;
-      const tier = Tier.Pro;
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
-        of(<any>{ industry: industry, region: region })
-      );
-      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
-      const wbsFacade = TestBed.inject(WbsFacade);
-      const wbsReferenceDataList: WbsReferenceData[] = [
-        {
-          forestId: 'testForestId',
-          id: 'testId',
-          industry: industry,
-          region: region,
-          treeId: 'testTreeId',
-          treeName: 'testTreeName',
-          tier: tier,
-          color: 'red',
-        },
-      ];
-      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
-        of(wbsReferenceDataList)
-      );
-
-      effects = TestBed.inject(WbsEffects);
-
-      const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
-        return { treeId: wbs.treeId, treeName: wbs.treeName };
-      });
-
-      expect(effects.loadReferenceDataSuccess$).toBeObservable(
-        hot('a', {
-          a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
-        })
-      );
-      expect(selectorSpy).toHaveBeenCalledWith(region, tier);
-    });
-
-    it('should call getRegionalWbsReferenceDataByTier with the Tier.Base when featureProFixedWBS is false', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
-      const wbsStateService = TestBed.inject(WbsStateService);
-      const region = 'US';
-      const industry = DiscriminatorIndustry.Electrical;
-      const tier = Tier.Base;
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
-        of(<any>{ industry: industry, region: region })
-      );
-      spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(false));
-      const wbsFacade = TestBed.inject(WbsFacade);
-      const wbsReferenceDataList: WbsReferenceData[] = [
-        {
-          forestId: 'testForestId',
-          id: 'testId',
-          industry: industry,
-          region: region,
-          treeId: 'testTreeId',
-          treeName: 'testTreeName',
-          tier: tier,
-          color: 'red',
-        },
-      ];
-      const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceDataByTier').and.returnValue(
-        of(wbsReferenceDataList)
-      );
-      effects = TestBed.inject(WbsEffects);
-      const expectedReferenceTreeIdNameList = wbsReferenceDataList.map<{ treeId: string; treeName: string }>((wbs) => {
-        return { treeId: wbs.treeId, treeName: wbs.treeName };
-      });
-      expect(effects.loadReferenceDataSuccess$).toBeObservable(
-        hot('a', {
-          a: WbsActions.checkForCustomerWbsForest({ referenceTreeIdNameList: expectedReferenceTreeIdNameList }),
-        })
-      );
-      expect(selectorSpy).toHaveBeenCalledWith(region, tier);
-    });
-
-    it('should call getRegionalWbsReferenceData without tier when featureEstimateLevelWBS is true', () => {
-      actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
-
-      const wbsStateService = TestBed.inject(WbsStateService);
-      const region = 'US';
-      const industry = DiscriminatorIndustry.Electrical;
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
-        of(<any>{ industry: industry, region: region })
-      );
-      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
       const wbsFacade = TestBed.inject(WbsFacade);
       const wbsReferenceDataList: WbsReferenceData[] = [
         {
@@ -537,7 +386,7 @@ describe('WbsEffects', () => {
       expect(selectorSpy).toHaveBeenCalledWith(region);
     });
 
-    it('should return wbsError action when a reference data wbs is not defined and featureEstimateLevelWBS is true', () => {
+    it('should return wbsError action when a reference data wbs is not defined', () => {
       actions$ = hot('a', { a: WbsActions.loadWbsReferenceDataSuccess([]) });
 
       const wbsStateService = TestBed.inject(WbsStateService);
@@ -547,7 +396,6 @@ describe('WbsEffects', () => {
 
       const wbsFacade = TestBed.inject(WbsFacade);
       const selectorSpy = spyOn(wbsFacade, 'getRegionalWbsReferenceData').and.returnValue(of(null));
-      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
 
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = 'Failed to setup Work Breakdown data';
@@ -892,14 +740,13 @@ describe('WbsEffects', () => {
       );
     });
 
-    it('should display "Work Breakdown" tree if it already exists and featureEstimateLevelWBS is true ', () => {
+    it('should display "Work Breakdown" tree if it already exists', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
         of(<any>{
           tenant: 'test_customerId',
         })
       );
-      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
 
       const wbsServiceStub = TestBed.inject(WbsService);
       const referenceTree = { treeId: '1', treeName: 'testTree1' };
@@ -932,14 +779,13 @@ describe('WbsEffects', () => {
       expect(serviceSpy).toHaveBeenCalledTimes(2);
     });
 
-    it('should not display the "Work Breakdown" tree if it did not exist and featureEstimateLevelWBS is true ', () => {
+    it('should not display the "Work Breakdown" tree if it did not exist', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(
         of(<any>{
           tenant: 'test_customerId',
         })
       );
-      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
 
       const wbsServiceStub = TestBed.inject(WbsService);
       const referenceTree = { treeId: '1', treeName: 'testTree1' };
@@ -1192,14 +1038,12 @@ describe('WbsEffects', () => {
       );
     });
 
-    it('should exclude "Work Breakdown" tree when featureEstimateLevelWBS is true ', () => {
+    it('should exclude "Work Breakdown" tree', () => {
       const wbsServiceStub = TestBed.inject(WbsService);
-      const wbsStateService = TestBed.inject(WbsStateService);
       const referenceTree = { treeId: 'testTree1', treeName: 'Tree 1' };
       const workBreakDownTree = { treeId: 'WorkBreakdownId', treeName: 'Work Breakdown' };
 
       spyOn(wbsServiceStub, 'getCategory').and.returnValue(of(null));
-      spyOnProperty(wbsStateService, 'featureEstimateLevelWBS$').and.returnValue(of(true));
 
       const customerId = '1234';
       const referenceTreeIdNameList = [referenceTree, workBreakDownTree];

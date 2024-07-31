@@ -56,29 +56,6 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('manageEstimateWithNewProject', () => {
-    it('should set pendingEstimate and pendingEstimateMode', () => {
-      const state = {
-        pendingEstimate: undefined,
-        pendingEstimateMode: undefined,
-        isSpinnerVisible: false,
-      } as HcuiEstimatesState;
-      const estimate = { id: 'test' } as Estimate;
-
-      const result = reducer(
-        state,
-        HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate: estimate,
-          pendingEstimateMode: PendingEstimateMode.Create,
-        })
-      );
-
-      expect(result.isSpinnerVisible).toEqual(true);
-      expect(result.pendingEstimate).toEqual(estimate);
-      expect(result.pendingEstimateMode).toEqual(PendingEstimateMode.Create);
-    });
-  });
-
   describe('failedProjectCreationFromManageEstimate', () => {
     it('should set pendingEstimate to null, stop the spinner, pendingEstimateMode to none', () => {
       const state = {

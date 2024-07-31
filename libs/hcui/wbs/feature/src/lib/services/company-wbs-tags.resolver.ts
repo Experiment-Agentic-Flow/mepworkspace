@@ -5,7 +5,6 @@ import { combineLatest, take, switchMap, of, throwError, merge } from 'rxjs';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,12 +20,10 @@ export class CompanyWbsTagsResolver {
     combineLatest([
       this.wbsFacade.selectedCategory$,
       this.wbsFacade.allWbsReferenceData$,
-      this.wbsStateService.companySettings$,
-      this.wbsStateService.featureProFixedWBS$,
-      this.wbsStateService.featureEstimateLevelWBS$,
+      this.wbsStateService.companySettings$
     ])
       .pipe(take(1))
-      .subscribe(([categoryInfo, allWbsReferenceData, companySettings, featureProFixedWBS, featureEstimateLevelWBS]) => {
+      .subscribe(([categoryInfo, allWbsReferenceData, companySettings]) => {
         const treeInformationList: { forestId: string; treeId: string; deletedNodes: boolean }[] = [
           {
             forestId: categoryInfo.forestId,
@@ -40,21 +37,6 @@ export class CompanyWbsTagsResolver {
           categoryInfo.industry == DiscriminatorIndustry.Mechanical &&
           (categoryInfo.treeName === 'WorkBreakdown2' || categoryInfo.treeName === 'WorkBreakdown')
         ) {
-          if(!featureEstimateLevelWBS) {
-          const tier = featureProFixedWBS ? Tier.Pro : Tier.Base;
-          const systemWbsReferenceDataTree = allWbsReferenceData.find(
-            (data) =>
-              data.region === companySettings.region &&
-              data.industry === categoryInfo.industry &&
-              data.tier === tier &&
-              data.treeName === categoryInfo.treeName
-          );
-          treeInformationList.push({
-            forestId: systemWbsReferenceDataTree.forestId,
-            treeId: systemWbsReferenceDataTree.treeId,
-            deletedNodes: false,
-          });
-        } else {
           const systemWbsReferenceDataTree = allWbsReferenceData.find(
             (data) =>
               data.region === companySettings.region &&
@@ -66,7 +48,6 @@ export class CompanyWbsTagsResolver {
             treeId: systemWbsReferenceDataTree.treeId,
             deletedNodes: false,
           });
-        }
       }
 
         this.wbsFacade.loadNodes(treeInformationList);
