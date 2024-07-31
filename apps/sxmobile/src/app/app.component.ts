@@ -1,18 +1,76 @@
-import { Component } from '@angular/core';
-import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { filter, takeUntil } from 'rxjs/operators';
+import { TranslocoService } from '@ngneat/transloco';
+import { Observable, Subject } from 'rxjs';
+import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { Router } from '@angular/router';
+import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import DevExpress from 'devextreme';
+import { NavigationStateService } from './module-services/navigation-state.service';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 @Component({
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
-export class AppComponent {
-  title = 'sxmobile';
+export class AppComponent implements OnInit, OnDestroy {
+  tabletView = false;
+  private unsubscribe = new Subject<void>();
+  selectedProjectId: string;
+  allUserProjectsItems$: Observable<ProcurementProject[]>;
 
-  constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {
+  constructor(
+    private translocoService: TranslocoService,
+    private navigationFacade: NavigationFacade,
+    private router: Router,
+    private navigationStateService: NavigationStateService,
+    private projectsFacade: SxmobileProjectsFacade
+  ) {}
+
+  ngOnInit() {
+    this.translocoService.events$
+      .pipe(
+        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(() => {
+        this.navigationFacade.setUserSettings([
+          {
+            id: 'companySettingsMenuLink',
+            link: '/companysettings',
+            description: this.translocoService.translate('settingsMenu.companySettings'),
+            isVisible: true,
+          },
+        ]);
+      });
+
+    this.tabletView = this.navigationStateService.tabletView;
+    this.navigationStateService.projectId$.subscribe((projectId) => {
+      if (projectId) {
+        this.selectedProjectId = projectId;
+      }
+    });
+    this.allUserProjectsItems$ = this.projectsFacade.allUserProjectsItems$;
   }
 
-  logout(){
-    this.mepAuthenticateFacade.logout();
+  isProjectsRoute() {
+    return this.navigationStateService.isProjectsRoute;
+  }
+
+  changeProject(e: ValueChangedEvent) {
+    this.router.navigate([`/projects/${e.value}`]);
+  }
+
+  onContentReady(e: any) {
+    const overlayWrapper = e?.component?._popup?.$wrapper();
+    if (overlayWrapper) {
+      overlayWrapper.attr('id', 'headerDropdownOverlay');
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe.next();
   }
 }

@@ -34,6 +34,10 @@ export interface IFamilyInformationItem extends Item {
   extraField: string;
   familyCategoryName : string;
   leadOutLength: string;
+  guid: string;
+  model: string;
+  nominalSize: string;
+  userCustomFamilyID: string;
 }
 
 //#region Data Project Params
@@ -87,6 +91,20 @@ export class HandAndMachineBendSizeRangeVM {
     this.leadLength = leadLength
     this.leadOutLength = leadOutLength
     this.takeUp = takeUp
+  }
+}
+
+export class KickHandAndMachineBendSizeRangeVM {
+  sizeRange?: string
+  bendRadius?: string
+  minimumStubLength?: string
+  deduct?: string
+
+  constructor(sizeRange: string, bendRadius: string, minimumStubLength: string, deduct: string) {
+    this.sizeRange = sizeRange
+    this.bendRadius = bendRadius
+    this.minimumStubLength = minimumStubLength
+    this.deduct = deduct
   }
 }
 

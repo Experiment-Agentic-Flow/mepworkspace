@@ -1,6 +1,18 @@
 import { Inject, Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
-import { switchMap, of, filter, map, merge, withLatestFrom, tap } from 'rxjs';
+import {
+  switchMap,
+  of,
+  filter,
+  map,
+  merge,
+  withLatestFrom,
+  catchError,
+  timeout,
+  Observable,
+  mergeMap,
+  debounceTime,
+} from 'rxjs';
 import { Store } from '@ngrx/store';
 import {
   HubAction,
@@ -10,6 +22,8 @@ import {
   createSignalRHub,
   stopSignalRHub,
   signalrConnected,
+  signalrError,
+  signalrReconnecting,
 } from 'ngrx-signalr-core';
 
 import { IMPORT_ITEMS_SIGNALR_BASE_CONFIG } from '@hcworkspace/shared/estimating/item-library/tokens';
@@ -27,6 +41,8 @@ export const ngrxSignalr = {
   stopSignalRHub,
   signalrHubUnstarted,
   signalrConnected,
+  signalrError,
+  signalrReconnecting,
 };
 
 @Injectable()
@@ -39,9 +55,21 @@ export class ImportItemsEffects {
     private importItemsService: ImportItemsService
   ) {}
 
-  createImportSignalRHub$ = createEffect(() =>
+  hubConnectionLost$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ImportItemsActions.startImport),
+      ofType(ngrxSignalr.signalrError, signalrReconnecting),
+      filter((action) => {
+        return action.hubName === this.importItemsSignalrBaseConfig.hubName;
+      }),
+      map((_) => {
+        return ImportItemsActions.importHubConnectionLost();
+      })
+    )
+  );
+
+  createSignalRHubOnImportStarted$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.startImport, ImportItemsActions.retryImport),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       map(([_, selectedFile]) => {
         const hub = {
@@ -72,6 +100,10 @@ export class ImportItemsEffects {
                 return ImportItemsActions.collectionExtracted();
               case ImportItemsStatus.fileExtractionCompleted:
                 return ImportItemsActions.fileExtractionCompleted();
+              case ImportItemsStatus.fileExtractionFailed:
+                return ImportItemsActions.fileExtractionFailed();
+              case ImportItemsStatus.dataMigrationInProgress:
+                return ImportItemsActions.dataMigrationInProgress();
               default:
                 return { type: 'NO_ACTION' };
             }
@@ -94,45 +126,50 @@ export class ImportItemsEffects {
     )
   );
 
-  importStarted$ = createEffect(() =>
+  startImport$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.importSignalRHubConnected), // Need to revisit this coupling on hub connected and starting the import
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
       switchMap(([_, selectedFile]) => {
+        const timeoutInMillis = 30000;
         return this.importItemsService.startImport(selectedFile.id).pipe(
+          timeout(timeoutInMillis),
           map((url) => {
-            return ImportItemsActions.uploadFile({ url });
+            return ImportItemsActions.startImportSuccess({ url });
+          }),
+          catchError(() => {
+            return of(ImportItemsActions.startImportFailed());
           })
         );
       })
     )
   );
 
-  fileUploading$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ImportItemsActions.uploadFile),
-        withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
-        tap(([action, selectedFile]) => {
-          const blobClient = new BlockBlobClient(action.url);
-          blobClient.uploadData(selectedFile.file, {
-            maxSingleShotSize: 10 * 1024 * 1024, // 10MB
-            blockSize: 4 * 1024 * 1024, // 4MB
-            onProgress: (progress) => {
-              this.store.dispatch(
-                ImportItemsActions.fileUploadProgressChanged({
-                  loadedBytes: progress.loadedBytes,
-                  bytesTotal: selectedFile.file.size,
-                })
-              );
-            },
-          });
-        })
-      ),
-    { dispatch: false }
+  uploadFileWithProgress$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.startImportSuccess),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      mergeMap(([action, selectedFile]) => {
+        return this.createUploadObservable(action.url, selectedFile.file).pipe(
+          map((event) => {
+            if (event.success) {
+              // Disptaching success action for traceability over function
+              return ImportItemsActions.fileUploadSuccess();
+            }
+            return ImportItemsActions.fileUploadProgressChanged({
+              loadedBytes: event.loadedBytes,
+              bytesTotal: event.totalBytes,
+            });
+          }),
+          catchError((_) => {
+            return of(ImportItemsActions.fileUploadFailed());
+          })
+        );
+      })
+    )
   );
 
-  fileUploadCancelled$ = createEffect(() =>
+  stopSignalRHubOnFileUploadCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.fileUploadCancelled),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
@@ -146,7 +183,7 @@ export class ImportItemsEffects {
     )
   );
 
-  fileImportCancelled$ = createEffect(() =>
+  stopSignalRHubOnFileImportCancelled$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ImportItemsActions.fileImportCancelled),
       withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
@@ -160,4 +197,33 @@ export class ImportItemsEffects {
       })
     )
   );
+
+  createUploadObservable(uploadUrl: string, file: File): Observable<any> {
+    const upload$ = new Observable((observer) => {
+      const blobClient = new BlockBlobClient(uploadUrl);
+      blobClient
+        .uploadData(file, {
+          maxSingleShotSize: 10 * 1024 * 1024, // 10MB
+          blockSize: 4 * 1024 * 1024, // 4MB
+          onProgress: (progress) => {
+            observer.next({
+              loadedBytes: progress.loadedBytes,
+              totalBytes: file.size,
+            });
+          },
+        })
+        .then(() => {
+          observer.next({ success: true });
+          observer.complete();
+        })
+        .catch((error) => {
+          observer.error(error);
+        });
+    });
+
+    // Azure client will notify a progress change before the actual failure
+    // This progress change misleadingly shows loaded bytes to be equal to total bytes
+    // Added debouce as we're only interested in the failure i.e. the most recent emission of the two
+    return upload$.pipe(debounceTime(100));
+  }
 }

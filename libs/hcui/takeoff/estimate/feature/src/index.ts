@@ -9,3 +9,5 @@ export * from './lib/services/estimate-v2.guard';
 export * from './lib/services/takeoff-content.service';
 export * from './lib/services/wbs-nodes-resolver.service';
 export * from './lib/transloco.scope';
+export * from './lib/components/templates/source-cell-template/source-cell-template.component';
+export * from './lib/components/templates/count-length-cell-template/count-length-cell-template.component';

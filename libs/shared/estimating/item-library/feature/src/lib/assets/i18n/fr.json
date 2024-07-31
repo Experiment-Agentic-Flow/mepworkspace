@@ -8,13 +8,16 @@
     "uploadAreaErrorMessage": "Seuls les fichiers .json sont pris en charge",
     "cancel": "Annuler",
     "import": "Importation",
+    "retryImport": "Réessayer l'importation",
     "uploadingFile": {
       "messageUploading": "Étape 1 de 2, téléchargement du fichier",
       "messageProcessing": "Étape 2 sur 2, Traitement du dossier",
       "delete": "Supprimer"
     },
     "percentComplete": "{{percent}}% des travaux sont terminés",
-    "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes"
+    "estimatedTimeRemaining": "Temps restant estimé: {{estimatedTime}} minutes",
+    "errorUploading": "Erreur de téléchargement. Veuillez réessayer",
+    "errorProcessing": "Erreur de traitement du fichier"
   },
   "columns": {
     "description": {
@@ -29,7 +32,9 @@
       "caption": "Prix",
       "maxRangeError": "Le prix doit être compris entre 0.00 et 99999.00"
     },
-    "laborHours": "Main d'œuvre",
+    "laborHours": "Travail 1",
+    "labor2Hours": "Travail 2",
+    "labor3Hours": "Travail 3",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
       "count": "Basé sur le comptage",

@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { ISystemCategoryOptionsFacade } from '../../../../../data-access/src/lib/domain/facades-models/sysque-system-category-options-facade-interface';
-import { Observable, of } from 'rxjs';
+import { Observable, from, of } from 'rxjs';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { Store } from '@ngrx/store';
 import { UpdateSystemInfoSuccess } from '../toolbelt.actions';
@@ -27,21 +27,35 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   ) {}
 
   public requestSystemOptions(
-    requestName: string,
+    nameOfRequest: string,
     systemName: string,
     selectedSystemOrCategory: string,
     oldSystemName?: string
   ): Observable<SystemOptionsReturnCodes> {
-    let result: SystemOptionsReturnCodes;
-    result =
-      requestName === GlobalConstants.RenameSystemRequestName
-        ? this.backendService.messageHandler.sendRequest(requestName, [
+    let result: Observable<SystemOptionsReturnCodes>;
+    switch (nameOfRequest) {
+      case GlobalConstants.CreateSystemRequestName :
+        result = from<Promise<SystemOptionsReturnCodes>>(
+          this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName, selectedSystemOrCategory])
+        );
+        break;
+      case GlobalConstants.RenameSystemRequestName:
+        result = from<Promise<SystemOptionsReturnCodes>>(
+          this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [
             systemName,
             oldSystemName,
             selectedSystemOrCategory,
           ])
-        : this.backendService.messageHandler.sendRequest(requestName, [systemName, selectedSystemOrCategory]);
-    return of(result);
+        );
+        break;
+      case GlobalConstants.DuplicateSystemRequestName:
+        result = from<Promise<SystemOptionsReturnCodes>>(
+          this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName, selectedSystemOrCategory])
+        );
+        break;
+    }
+
+    return result;
   }
 
   public requestCategoryOptions(
@@ -49,18 +63,26 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
     newCategoryName: string,
     systemName: string,
     oldCategoryName?: string
-  ): CategoryOptionsReturnCodes {
+  ): Observable<CategoryOptionsReturnCodes> {
     return requestName === GlobalConstants.CreateCategoryRequestName
-      ? this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName])
-      : this.backendService.messageHandler.sendRequest(requestName, [newCategoryName, systemName, oldCategoryName]);
+      ? from<Promise<CategoryOptionsReturnCodes>>(
+          this.backendService.messageHandler.sendRequestAsync(requestName, [newCategoryName, systemName])
+        )
+      : from<Promise<CategoryOptionsReturnCodes>>(
+          this.backendService.messageHandler.sendRequestAsync(requestName, [
+            newCategoryName,
+            systemName,
+            oldCategoryName,
+          ])
+        );
   }
 
   public closeWindow(): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.OnCloseWindow);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.OnCloseWindow);
   }
 
   public windowResize(height: number): void {
-    this.backendService.messageHandler.sendRequest(GlobalConstants.ChangeHeight, [height]);
+    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ChangeHeight, [height]);
   }
 
   public updateSystemInfo(sytemName: string): void {

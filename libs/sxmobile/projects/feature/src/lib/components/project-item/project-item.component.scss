@@ -1,0 +1,16 @@
+:host {
+  display: block;
+
+  .card-link {
+    min-width: 40px;
+  }
+
+  .item-address {
+    word-break: break-all;
+
+    .icon {
+      margin-right: 8px;
+      min-width: 24px;
+    }
+  }
+}

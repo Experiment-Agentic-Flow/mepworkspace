@@ -353,14 +353,20 @@ describe('AnnotationEffects', () => {
 
       const expected = [
         {
-          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: '', name: '' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[0].annotationGroup,
+            user: { id: '', name: '' },
+          } as AnnotationGroup,
           crudOperation: CrudOperation.save,
         },
         {
-          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: '', name: '' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[1].annotationGroup,
+            user: { id: '', name: '' },
+          } as AnnotationGroup,
           crudOperation: CrudOperation.save,
         },
-      ];
+      ] as AnnotationGroupSaveObject[];
 
       actions$ = hot('a', { a: AnnotationsActions.saveLinkedViewAnnotations(<any>annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
@@ -368,9 +374,9 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
-        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
+        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(expected) })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected as AnnotationGroupSaveObject[]);
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
@@ -402,14 +408,20 @@ describe('AnnotationEffects', () => {
 
       const expected = [
         {
-          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[0].annotationGroup,
+            user: { id: 'abc42', name: 'weasley' },
+          } as AnnotationGroup,
           crudOperation: CrudOperation.save,
         },
         {
-          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[1].annotationGroup,
+            user: { id: 'abc42', name: 'weasley' },
+          } as AnnotationGroup,
           crudOperation: CrudOperation.save,
         },
-      ];
+      ] as AnnotationGroupSaveObject[];
 
       stateService = TestBed.inject(StateService);
       stateService.userId$ = of('abc42');
@@ -421,9 +433,9 @@ describe('AnnotationEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       expect(annotationsEffects.saveLinkedViewAnnotations$).toBeObservable(
-        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(<any>expected) })
+        hot('a', { a: AnnotationsActions.saveLinkedViewAnnotationsSuccess(expected) })
       );
-      expect(serviceSpy).toHaveBeenCalledWith(expected as AnnotationGroupSaveObject[]);
+      expect(serviceSpy).toHaveBeenCalledWith(expected);
     });
 
     it('should NOT add current user info to the annotation data if user info is present', () => {
@@ -617,12 +629,18 @@ describe('AnnotationEffects', () => {
 
       const expected = [
         {
-          annotationGroup: { ...annotationGroupSaveObjects[0].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[0].annotationGroup,
+            user: { id: 'abc42', name: 'weasley' },
+          },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
         {
-          annotationGroup: { ...annotationGroupSaveObjects[1].annotationGroup, user: { id: 'abc42', name: 'weasley' } },
+          annotationGroup: {
+            ...annotationGroupSaveObjects[1].annotationGroup,
+            user: { id: 'abc42', name: 'weasley' },
+          },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
@@ -634,7 +652,7 @@ describe('AnnotationEffects', () => {
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
@@ -685,7 +703,7 @@ describe('AnnotationEffects', () => {
 
       actions$ = hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
+      spyOn(annotationsService, 'saveAnnotationGroups').and.returnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 

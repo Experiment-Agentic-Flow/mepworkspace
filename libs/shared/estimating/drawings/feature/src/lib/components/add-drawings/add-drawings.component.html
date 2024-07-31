@@ -15,112 +15,110 @@
       {{ t('newDrawingList.upload') }}
     </div>
   </div>
-  <div id="tabs-container">
-    <ng-container *ngIf="activeTabId === addFromFileTabId">
-      <div id="addDrawingsDescription">
-        {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
-        >{{ t('newDrawingList.canSelectMoreFiles') }}
-      </div>
-      <mep-project-files-selector
-        [filesOrFolders]="drawingsFilesOrFolders$ | async"
-        [rootFolderId]="rootFolderId"
-        [fileName]="fileName"
-        [documentManagerRouteLink]="documentManagerRouteLink"
-        (selectionChanged)="onFileSelectionChanged($event)"
-      ></mep-project-files-selector>
-      <div id="add-drawings-buttons-container">
-        <mep-toggle-button
-          id="hideAddedFilesToggle"
-          class="toggle-button"
-          (valueChanged)="onToggleHideAddedDrawings($event, value)"
-          [labelValue]="t('newDrawingList.hideAddedDrawings')"
-          [value]="false"
-        >
-        </mep-toggle-button>
-        <div class="add-drawings-modal-buttons">
-          <span id="selected-drawings-counter">
-            {{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}
-          </span>
-          <button id="add-drawings-cancel" class="theme-button-outline" (click)="cancelAddDrawingsModal()">
-            {{ t('newDrawingList.cancel') }}
-          </button>
-          <button
-            id="add-drawings-confirm"
-            class="theme-button-primary btn-primary"
-            [disabled]="(selectedFileIds$ | async).length < 1"
-            (click)="addDrawings()"
-            *ngIf="activeTabId === addFromFileTabId"
-          >
-            {{ t('newDrawingList.addDrawings') }}
-          </button>
-        </div>
-      </div>
-    </ng-container>
-    <ng-container *ngIf="activeTabId === uploadTabId">
-      <div id="uploadDrawingsDescription">
-        {{ t('newDrawingList.uploadDrawingsTo') }} <b>{{ selectedEstimateName }}</b
-        >{{ t('newDrawingList.afterUploading') }}
-      </div>
-      <div id="uploadContainer">
-        <div class="upload-area" *ngIf="!uploadInProgress">
-          <mep-drawing-file-uploader #fileUploader (fileUploaded)="onFileUploaded($event)" *ngIf="!uploadInProgress">
-            <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
-            <span>
-              {{ t('newDrawingList.uploadAreaMessageSplit') }}
-              <span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span>
-              {{ t('newDrawingList.uploadAreaMessageBottom') }}
-            </span>
-          </mep-drawing-file-uploader>
-        </div>
-        <dx-scroll-view class="scroll-view" [ngClass]="!uploadInProgress ? ['collapse-scroll-view'] : ['']">
-          <div class="upload-status" *ngIf="uploadInProgress">
-            <div class="file-to-upload" *ngFor="let file of filesToUpload">
-              <img
-                *ngIf="file.uploadInProgress"
-                class="uploadInProgressSpinner"
-                src="assets/shared/images/blueSpinner.gif"
-              />
-              <i
-                *ngIf="!file.uploadInProgress && file.uploadSuccessIcon"
-                class="input-check-icon ticons ticons-check_circle upload-icon upload-icon-completed"
-              ></i>
-              <i
-                *ngIf="!file.uploadInProgress && !file.uploadSuccessIcon"
-                class="input-check-icon ticons ticons-cancel upload-icon upload-icon-failed"
-              ></i>
-              <span>
-                {{ file.name }}
-              </span>
-            </div>
-          </div>
-        </dx-scroll-view>
-      </div>
-      <div class="upload-drawings-modal-buttons">
-        <button
-          id="add-drawings-cancel"
-          class="theme-button-outline"
-          (click)="cancelAddDrawingsModal()"
-          *ngIf="!uploadMoreEnabled"
-        >
+  <ng-container *ngIf="activeTabId === addFromFileTabId">
+    <div id="addDrawingsDescription">
+      {{ t('newDrawingList.addDrawingsTo') }} <b>{{ selectedEstimateName }}</b
+      >{{ t('newDrawingList.canSelectMoreFiles') }}
+    </div>
+    <mep-project-files-selector
+      [filesOrFolders]="drawingsFilesOrFolders$ | async"
+      [rootFolderId]="rootFolderId"
+      [fileName]="fileName"
+      [documentManagerRouteLink]="documentManagerRouteLink"
+      (selectionChanged)="onFileSelectionChanged($event)"
+    ></mep-project-files-selector>
+    <div id="add-drawings-buttons-container">
+      <mep-toggle-button
+        id="hideAddedFilesToggle"
+        class="toggle-button"
+        (valueChanged)="onToggleHideAddedDrawings($event, value)"
+        [labelValue]="t('newDrawingList.hideAddedDrawings')"
+        [value]="false"
+      >
+      </mep-toggle-button>
+      <div class="add-drawings-modal-buttons">
+        <span id="selected-drawings-counter">
+          {{ (selectedFileIds$ | async).length }} {{ t('newDrawingList.drawingsSelected') }}
+        </span>
+        <button id="add-drawings-cancel" class="theme-button-outline" (click)="cancelAddDrawingsModal()">
           {{ t('newDrawingList.cancel') }}
         </button>
         <button
-          id="upload-more-drawings"
-          class="theme-button-outline"
-          (click)="addMoreDrawings()"
-          *ngIf="uploadMoreEnabled"
-        >
-          {{ t('newDrawingList.uploadMore') }}
-        </button>
-        <button
-          id="add-drawings-close"
+          id="add-drawings-confirm"
           class="theme-button-primary btn-primary"
-          (click)="cancelAddDrawingsModal()"
-          *ngIf="uploadMoreEnabled"
+          [disabled]="(selectedFileIds$ | async).length < 1"
+          (click)="addDrawings()"
+          *ngIf="activeTabId === addFromFileTabId"
         >
-          {{ t('newDrawingList.close') }}
+          {{ t('newDrawingList.addDrawings') }}
         </button>
       </div>
-    </ng-container>
-  </div>
+    </div>
+  </ng-container>
+  <ng-container *ngIf="activeTabId === uploadTabId">
+    <div id="uploadDrawingsDescription">
+      {{ t('newDrawingList.uploadDrawingsTo') }} <b>{{ selectedEstimateName }}</b
+      >{{ t('newDrawingList.afterUploading') }}
+    </div>
+
+    @if (!uploadInProgress) {
+      <mep-drawing-file-uploader #fileUploader (fileUploaded)="onFileUploaded($event)">
+        <span>{{ t('newDrawingList.uploadAreaMessageTop') }}</span>
+        <span>
+          {{ t('newDrawingList.uploadAreaMessageSplit') }}
+          <span class="browse-button">{{ t('newDrawingList.uploadAreaMessageBrowse') }}</span>
+          {{ t('newDrawingList.uploadAreaMessageBottom') }}
+        </span>
+      </mep-drawing-file-uploader>
+    } @else {
+      <dx-scroll-view class="scroll-view">
+        <div class="upload-status">
+          <div class="file-to-upload" *ngFor="let file of filesToUpload">
+            <img
+              *ngIf="file.uploadInProgress"
+              class="uploadInProgressSpinner"
+              src="assets/shared/images/blueSpinner.gif"
+            />
+            <i
+              *ngIf="!file.uploadInProgress && file.uploadSuccessIcon"
+              class="input-check-icon ticons ticons-check_circle upload-icon upload-icon-completed"
+            ></i>
+            <i
+              *ngIf="!file.uploadInProgress && !file.uploadSuccessIcon"
+              class="input-check-icon ticons ticons-cancel upload-icon upload-icon-failed"
+            ></i>
+            <span>
+              {{ file.name }}
+            </span>
+          </div>
+        </div>
+      </dx-scroll-view>
+    }
+    <div class="upload-drawings-modal-buttons">
+      <button
+        id="add-drawings-cancel"
+        class="theme-button-outline"
+        (click)="cancelAddDrawingsModal()"
+        *ngIf="!uploadMoreEnabled"
+      >
+        {{ t('newDrawingList.cancel') }}
+      </button>
+      <button
+        id="upload-more-drawings"
+        class="theme-button-outline"
+        (click)="addMoreDrawings()"
+        *ngIf="uploadMoreEnabled"
+      >
+        {{ t('newDrawingList.uploadMore') }}
+      </button>
+      <button
+        id="add-drawings-close"
+        class="theme-button-primary btn-primary"
+        (click)="cancelAddDrawingsModal()"
+        *ngIf="uploadMoreEnabled"
+      >
+        {{ t('newDrawingList.close') }}
+      </button>
+    </div>
+  </ng-container>
 </div>

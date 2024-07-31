@@ -139,6 +139,17 @@ describe('DrawingGridColumnDefinition', () => {
     });
   });
 
+  describe('Status Column', () => {
+    it(`should use a statusItems list to fill the lookup box`, () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data' }]);
+
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.status.lookup.dataSource).toEqual(definitions.statusItems);
+    });
+  });
+
   it(`should set drawings to allActiveDrawings`, () => {
     const drawingsFacade = TestBed.inject(DrawingsFacade);
     drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data' }]);

@@ -6,8 +6,6 @@ export const mepAuthConfig: MepAuthenticateDataAccessConfig = {
   redirectUrl: environment.redirectUrl,
   clientIdQ: environment.clientIdQ,
   consumerKey: environment.consumerKey,
-  authenticationURI: environment.authenticationURI,
-  authorizationURI: environment.authorizationURI,
   productId: environment.productId,
   logoutUrl: environment.logoutUrl,
 };

@@ -17,11 +17,7 @@ import {
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Count,
@@ -32,13 +28,13 @@ import {
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CANVAS_CALLBACK_NAME,
-  CANVAS_OBJECT_GROUP_TYPE,
   COMMAND,
   CanvasCommand,
   CanvasTool,
   ConnectableLine,
   FabricAnnotation,
   FabricLinkedViewAnnotation,
+  FabricNoteAnnotation,
   FabricObjectWith,
   FabricReviewCircle,
   ISO_IMPERIAL_SCALE_ID,
@@ -144,7 +140,7 @@ export class CanvasManager {
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_COLOR = '#A10000';
   private OVERLAY_IMAGE_DEFAULT_OVERLAY_COLOR = '#012394';
   private ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY = 1.0;
-  private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 0.65;
+  private OVERLAY_IMAGE_DEFAULT_OVERLAY_OPACITY = 1.0;
   private unsubscribe$ = new Subject<void>();
 
   constructor(
@@ -215,9 +211,9 @@ export class CanvasManager {
   bindObjectDecorations(objectsToBind: Array<any> = null) {
     const _this = this;
 
-    var objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
+    let objects = objectsToBind || (ActiveCanvas.canvas.getObjects() as any);
     objects = sortBy(objects, ['groupId', 'ordinal']);
-    for (var obj in objects) {
+    for (const obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         if (objects[obj].type !== 'line' && objects[obj].decorations && objects[obj].decorations.length > 0)
           objects[obj].removeDecorations();
@@ -227,10 +223,10 @@ export class CanvasManager {
     objects = objectsToBind || ActiveCanvas.canvas.getObjects();
 
     objects = sortBy(objects, ['groupId', 'ordinal']);
-    var currentElevation = 0;
-    var currentGroupId = '';
-    var elevationChanged = false;
-    for (var obj in objects) {
+    let currentElevation = 0;
+    let currentGroupId = '';
+    let elevationChanged = false;
+    for (const obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         if (currentGroupId !== objects[obj].groupId) {
           currentGroupId = objects[obj].groupId;
@@ -264,8 +260,7 @@ export class CanvasManager {
       currentElevation = objects[obj].elevation;
 
       if (elevationChanged) {
-        var crossPoint: any = {};
-        var bindInfo = {
+        const bindInfo = {
           left: 0,
           top: 0,
           radius: 0,
@@ -282,12 +277,12 @@ export class CanvasManager {
         if (objects[obj].ordinal !== 1) {
           const indicatorStyle =
             previousElevation < currentElevation ? Config.ELEVATION_INDICATOR.above : Config.ELEVATION_INDICATOR.below;
-          crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
+          const crossPoint = Decoration.drawCrossPoint(bindInfo.left, bindInfo.top, bindInfo.radius, indicatorStyle);
           _this.decoration.attach(bindInfo.bindObj, crossPoint.line1, true);
           _this.decoration.attach(bindInfo.bindObj, crossPoint.line2, true);
         }
 
-        var elevationText = Decoration.drawElevationText(
+        const elevationText = Decoration.drawElevationText(
           objects[obj].elevation,
           Config.DRAWINGSCALE.drawingUoM.abbreviation,
           null
@@ -303,7 +298,7 @@ export class CanvasManager {
 
     function bindDecoration(object: any) {
       if (object.type === 'circle' && object.adder && object.adder > 0) {
-        var adderText = Decoration.drawAdderText(object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
+        const adderText = Decoration.drawAdderText(object.adder + Config.DRAWINGSCALE.drawingUoM.abbreviation, null);
         _this.decoration.attach(object, adderText, true);
         object.updateDecorations(false);
         object.showDecorations(true);
@@ -344,9 +339,9 @@ export class CanvasManager {
   updateAnnotationVersion() {
     const _this = this;
 
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    var objectsToUpdate = [];
-    for (var objIdx in objects) {
+    const objects = ActiveCanvas.canvas.getObjects() as any;
+    const objectsToUpdate = [];
+    for (const objIdx in objects) {
       if (objects.hasOwnProperty(objIdx)) {
         if (!objects[objIdx].version || objects[objIdx].version < LATEST_ANNOTATION_VERSION) {
           //if object does not have a version or that version is less than the global we need to update it to the latest
@@ -378,20 +373,19 @@ export class CanvasManager {
     canvasId: string;
     subJobId: string;
     activeUserId: string;
+    activeUserName: string;
     snapAngles: number[];
     detached: boolean;
     polarCountEnabled?: boolean;
     adderValue: number;
     showAdderAndElevation?: boolean;
-    canvasLock: any;
-    callback: typeof CallbackInvoker['invoke'];
+    callback: (typeof CallbackInvoker)['invoke'];
     perimeterText: string;
     areaText: string;
     stickyNoteText: string;
     maxZoomLevel?: number;
-    activeUserName: string;
   }) {
-    for (var i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
+    for (let i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
 
     if (options.canvasId === null) {
       console.log('error no canvas id provided');
@@ -439,7 +433,6 @@ export class CanvasManager {
     //callbacks
     CallbackInvoker.invoke = options.callback;
 
-    ActiveCanvas.canvasLock = options.canvasLock;
     ActiveCanvas.detached = options.detached;
     ActiveCanvas.canvas.stateful = false;
 
@@ -597,10 +590,6 @@ export class CanvasManager {
     ActiveCanvas.activeLayerId = layer.id;
   }
 
-  lockCanvas(state: boolean) {
-    ActiveCanvas.canvasLock = state;
-  }
-
   setAdderValue(adderValue: number) {
     ActiveCanvas.adderValue = adderValue;
   }
@@ -639,7 +628,7 @@ export class CanvasManager {
   }
 
   extractBackground() {
-    let canvasData = ActiveCanvas.canvas.toSVG({
+    const canvasData = ActiveCanvas.canvas.toSVG({
       viewBox: {
         x: 0,
         y: 0,
@@ -865,7 +854,7 @@ export class CanvasManager {
       return true;
     });
     const editingStickyId = (objectsToRemove as any[]).find(
-      (obj: any) => obj.groupType === CANVAS_OBJECT_GROUP_TYPE.stickyNote && obj.isEditing === true
+      (obj: any) => obj.groupType === AnnotationGroupType.note && obj.isEditing === true
     )?.id;
     ActiveCanvas.canvas.remove(...objectsToRemove);
 
@@ -906,8 +895,8 @@ export class CanvasManager {
 
     enlivenedObjects.forEach((obj) => {
       if (
-        obj.groupType === CANVAS_OBJECT_GROUP_TYPE.rectangleWorkspace ||
-        obj.groupType === CANVAS_OBJECT_GROUP_TYPE.polygonWorkspace
+        obj.groupType === AnnotationGroupType.rectangularWorkspace ||
+        obj.groupType === AnnotationGroupType.polygonWorkspace
       ) {
         (obj as fabric.Object).sendToBack();
       }
@@ -984,9 +973,9 @@ export class CanvasManager {
 
   toggleShadows(state: boolean) {
     Config.renderShadows = state;
-    var objects = ActiveCanvas.canvas.getObjects();
+    const objects = ActiveCanvas.canvas.getObjects();
 
-    for (var obj in objects) {
+    for (const obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         this.utilities.setObjectSpecialStyle(objects[obj]);
       }
@@ -1103,8 +1092,11 @@ export class CanvasManager {
     };
 
     let scale = viewport.height / (rectangle.height + rectangle.strokeWidth * 2);
-    if (scale > Config.MAX_ZOOM_LEVEL) scale = Config.MAX_ZOOM_LEVEL;
-    if (scale < 0.1) scale = 0.1;
+    if (scale > Config.MAX_ZOOM_LEVEL) {
+      scale = Config.MAX_ZOOM_LEVEL;
+    } else if (scale < 0.1) {
+      scale = 0.1;
+    }
 
     const centerMatchX = ((rectangle.aCoords.tl.x + rectangle.aCoords.br.x) * scale) / 2 - viewport.width / 2;
     const centerMatchY = ((rectangle.aCoords.tl.y + rectangle.aCoords.br.y) * scale) / 2 - viewport.height / 2;
@@ -1179,11 +1171,11 @@ export class CanvasManager {
   }
 
   updateAnnotationTakeoffId(object: any, takeoffId: string) {
-    var objectsToSave = [];
+    const objectsToSave = [];
     if (object.groupId) {
-      var objects = ActiveCanvas.canvas.getObjects() as any;
+      const objects = ActiveCanvas.canvas.getObjects() as any;
 
-      for (var obj in objects) {
+      for (const obj in objects) {
         if (objects.hasOwnProperty(obj)) {
           if (objects[obj].groupId === object.groupId) {
             objects[obj].set({
@@ -1212,11 +1204,11 @@ export class CanvasManager {
   }
 
   updateAnnotationCountedByGroupId(groupId: string, isCounted: boolean) {
-    var objectsToSave = [];
+    const objectsToSave = [];
 
-    var objects = ActiveCanvas.canvas.getObjects() as any;
+    const objects = ActiveCanvas.canvas.getObjects() as any;
 
-    for (var obj in objects) {
+    for (const obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         if (objects[obj].groupId.toLowerCase() === groupId.toLowerCase()) {
           objects[obj].set({
@@ -1336,11 +1328,10 @@ export class CanvasManager {
   }
 
   updateObjectsNoteText(changes: { groupId: string; text: string }[]) {
-    let objectsGroup: any[];
     const objectsToSave = [];
 
     changes.forEach((change) => {
-      objectsGroup = Selector.getObjectGroup(change.groupId);
+      const objectsGroup = Selector.getObjectGroup(change.groupId) as FabricNoteAnnotation[];
       objectsGroup.forEach((obj) => {
         obj.set({ text: change.text });
         this.utilities.setObjectSpecialStyle(obj);
@@ -1356,14 +1347,11 @@ export class CanvasManager {
   }
 
   updateObjectAdderElevationValue(properties: any) {
-    let objectGroup: any[];
-    let objectsToSave = [];
-
     if (!properties.groupId && !properties.selectedAnnotationId) {
       return;
     }
 
-    objectGroup = Selector.getObjectGroup(properties.groupId);
+    const objectGroup = Selector.getObjectGroup(properties.groupId);
 
     objectGroup.forEach((obj: any) => {
       if (properties.selectedAnnotationIds.includes(obj?.id)) {
@@ -1372,56 +1360,51 @@ export class CanvasManager {
         obj.dirty = true;
       }
     });
-    objectsToSave = objectGroup;
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
   updateObjectCountById(properties: { groupId: string; id: string; counted: boolean }) {
-    let objectGroup: any[];
-    const objectsToSave = [];
     if (!properties.groupId) {
       return;
     }
-    objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    const objectGroup = Selector.getObjectGroup(properties.groupId);
 
     const index = objectGroup.findIndex((x) => x.id === properties.id);
     const type = objectGroup.filter((x) => x.id === properties.id)[0].type;
 
-    objectGroup.forEach((obj: any, i) => {
+    (objectGroup as FabricObjectWith<'counted'>[]).forEach((obj, i) => {
       if (objectGroup.hasOwnProperty(i)) {
-        if (type === AnnotationsConstants.TYPE.line) {
-          if (objectGroup[i].type === AnnotationsConstants.TYPE.circle) {
-            objectGroup[i].counted = properties.counted;
+        if (type === AnnotationType.line) {
+          if (obj.type === AnnotationType.circle) {
+            obj.counted = properties.counted;
           }
         } else if (i === index) {
-          objectGroup[i].counted = properties.counted;
+          obj.counted = properties.counted;
         }
       }
-      this.utilities.setObjectSpecialStyle(objectGroup[i]);
+      this.utilities.setObjectSpecialStyle(obj);
 
-      objectGroup[i].dirty = true;
-
-      objectsToSave.push(objectGroup[i]);
+      obj.dirty = true;
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
+    objectGroup.length = 0;
   }
 
   updateObjectLengthById(properties: { groupId: string; id: string; counted: boolean }) {
-    let objectGroup: any[];
-    const objectsToSave = [];
     if (!properties.groupId) {
       return;
     }
-    objectGroup = Selector.getObjectGroup(properties.groupId);
 
-    objectGroup.forEach((obj: any, i) => {
+    const objectGroup = Selector.getObjectGroup(properties.groupId);
+
+    objectGroup.forEach((obj: any) => {
       if (obj?.id === properties.id) {
         obj.set({
           counted: properties.counted,
@@ -1430,18 +1413,15 @@ export class CanvasManager {
 
       this.utilities.setObjectSpecialStyle(obj);
       obj.dirty = true;
-      objectsToSave.push(obj);
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
-    objectsToSave.length = 0;
+    objectGroup.length = 0;
   }
 
   updateObjectLayer(properties: { groupId: string; layerId: string; linkedView: LinkedView }) {
-    let objectGroup: any[];
-
     if (!properties.groupId) {
       return;
     }
@@ -1449,7 +1429,7 @@ export class CanvasManager {
     if (properties.linkedView?.linkedViewPartnerGroupId) {
       this.updateLinkedViewLayer(properties);
     } else {
-      objectGroup = Selector.getObjectGroup(properties.groupId);
+      const objectGroup = Selector.getObjectGroup(properties.groupId);
       const objectsToSave = this.updateLayerIdOnGroup(objectGroup, properties.layerId);
 
       ActiveCanvas.canvas.requestRenderAll();
@@ -1504,38 +1484,33 @@ export class CanvasManager {
   }
 
   updateObjectLabel(properties: any) {
-    let objectGroup: any[];
-    const objectsToSave = [];
-
     if (!properties.groupId) {
       return;
     }
 
-    objectGroup = Selector.getObjectGroup(properties.groupId);
+    const objectGroup = Selector.getObjectGroup(properties.groupId);
     objectGroup.forEach((obj: any) => {
       obj.set({
         label: properties.label,
       });
 
       obj.dirty = true;
-      objectsToSave.push(obj);
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
     this.bindObjectDecorations();
   }
 
   updateObjectDetailScale(properties: any) {
-    let objectGroup: any[];
-    let objectsToSave = [];
-    let canSave = false;
-
     if (!properties.groupId) {
       return;
     }
 
-    objectGroup = Selector.getObjectGroup(properties.groupId);
+    let objectsToSave = [];
+    let canSave = false;
+
+    const objectGroup = Selector.getObjectGroup(properties.groupId);
     objectGroup.forEach((obj: any) => {
       if (obj) {
         if (properties.detailScale?.id !== SCALE_TO_BE_CALIBRATED_ID) {
@@ -1577,8 +1552,8 @@ export class CanvasManager {
 
       changedObjects = changedObjects.filter(
         (a) =>
-          a.groupType !== AnnotationsConstants.GROUP_TYPE.polygonWorkspace &&
-          a.groupType !== AnnotationsConstants.GROUP_TYPE.rectangleWorkspace
+          a.groupType !== AnnotationGroupType.polygonWorkspace &&
+          a.groupType !== AnnotationGroupType.rectangularWorkspace
       );
 
       objectGroup.push(...changedObjects);
@@ -1595,7 +1570,7 @@ export class CanvasManager {
   }
 
   private changeReviewAnnotationZOrder(objects: any) {
-    for (var obj in objects) {
+    for (const obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         ActiveCanvas.canvas.bringToFront(objects[obj]);
       }
@@ -1670,9 +1645,9 @@ export class CanvasManager {
   }
 
   showAnnotationsByTakeoffId(takeoffIds: any) {
-    var resultsToSave = [];
-    var objects = ActiveCanvas.canvas.getObjects() as any;
-    for (var obj in objects) {
+    const resultsToSave = [];
+    const objects = ActiveCanvas.canvas.getObjects() as any;
+    for (const obj in objects) {
       if (objects.hasOwnProperty(obj)) {
         if (includes(takeoffIds, objects[obj].takeoffId)) {
           objects[obj].set({ visible: true, hidden: false });
@@ -1912,10 +1887,7 @@ export class CanvasManager {
   }
 
   setDrawingScale(scale: any) {
-    let newScale = scale;
-    if (!newScale) {
-      newScale = Config.getDefaultScale();
-    }
+    const newScale = scale || Config.getDefaultScale();
     Config.SCALEMULTIPLIER = Calculate.getScaleMultiplier(newScale);
     Config.DRAWINGSCALE = newScale;
     const isIsoMode = [ISO_IMPERIAL_SCALE_ID, ISO_METRIC_SCALE_ID].includes(Config.DRAWINGSCALE.id);
@@ -1945,7 +1917,10 @@ export class CanvasManager {
     ActiveCanvas.backgroundCanvas.overlayImage?.dispose();
     // if setOverlayImageAsync rejects, then setOverlayImage rejects, and is the
     // responsibility of the caller to catch the error
-    await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, { crossOrigin: 'anonymous' });
+    await ActiveCanvas.setOverlayImageAsync(options.overlayDrawingPath, {
+      crossOrigin: 'anonymous',
+      globalCompositeOperation: 'multiply',
+    });
 
     const activeImage = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
     activeImage.opacity = options.activeOpacity ?? this.ACTIVE_DRAWING_DEFAULT_OVERLAY_OPACITY;
@@ -1980,6 +1955,8 @@ export class CanvasManager {
     options.ordinal = 0;
     options.version = LATEST_ANNOTATION_VERSION;
     options.layerId = results.layerId;
+    options.customDescription = results.annotationDescription;
+
     const resultsToSave = [];
 
     for (const obj in matches) {

@@ -27,6 +27,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   loadedDrawingId$ = this.activeCanvasService.loadedDrawingId$;
 
+  isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
+
   constructor(
     private activeCanvasService: ActiveCanvasService,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade

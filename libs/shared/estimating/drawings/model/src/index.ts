@@ -6,6 +6,7 @@ export * from './lib/models/drawing-model';
 export * from './lib/models/drawing-overlay.model';
 export * from './lib/models/drawings-selection';
 export * from './lib/models/legend-model';
+export * from './lib/models/linked-drawing-item';
+export * from './lib/models/rename-drawing-context';
 export * from './lib/models/status-type';
 export * from './lib/models/upload-request';
-export * from './lib/models/linked-drawing-item';

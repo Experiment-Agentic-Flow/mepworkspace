@@ -3,10 +3,11 @@
  */
 
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
-import { connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, KickHandAndMachineBendSizeRangeVM } from "../../../../toolbelt/feature/src/lib/components/add-family-information/add-family-information-types";
+import { ServiceType, connectorDescription } from "libs/sysque/toolbelt/feature/src/lib/models/family-information-model";
 import { IFamilyInformationItem } from '../../../feature/src/lib/components/add-family-information/add-family-information-types';
 import { LineGraphicsDialogConfig } from '../../../feature/src/lib/components/add-family-information/line-graphics';
+import { CreateServiceTypeDialogConfig } from "libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type";
 
 //#region CableTray
 export function convertCableTrayStringToSysqueSizeRangeVM(inputString: string): SysqueSizeRangeItemsVM[] {
@@ -327,7 +328,7 @@ export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: Sysque
 
   input.forEach(item => {
     const sizeRange = `${item['Diameter1']}x${item['Diameter2']}`;
-    sizeRanges.push(item.isChecked ?  sizeRange : `${sizeRange}*`);
+    sizeRanges.push(item.isChecked ? sizeRange : `${sizeRange}*`);
 
     bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
 
@@ -349,6 +350,98 @@ export function convertSysqueSizeRangeVMToHandAndMachineBendString(input: Sysque
     leadOutLengths.join(','),
     takeUps.join(',')
   );
+}
+
+//#endregion
+
+//#region KickHandAndMachineBend
+
+export function convertKickHandAndMachineBendStringToSysqueSizeRangeVM(input: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[] {
+  if (!input.sizeRange || !input.bendRadius || !input.minimumStubLength || !input.deduct) {
+    return [];
+  }
+
+  const sizeRanges = input.sizeRange?.split(',');
+  const bendRadii = input.bendRadius?.split(',');
+  const minimumStubLengths = input.minimumStubLength?.split(',');
+  const deducts = input.deduct.split(',');
+
+  const sysqueSizeRangeItems: SysqueSizeRangeItemsVM[] = sizeRanges.map((sizeRange, index) => {
+    const [diameter1, diameter2] = sizeRange.replace('*', '').split('x').map(Number);
+    const isChecked = sizeRange.endsWith('*') || bendRadii[index].endsWith('*') || minimumStubLengths[index].endsWith('*') || deducts[index].endsWith('*') ? 0 : 1;
+
+    const item: SysqueSizeRangeItemsVM = {
+      id: index,
+      isChecked,
+      Diameter1: diameter1,
+      Diameter2: diameter2,
+      'Bend Radius': parseFloat(bendRadii[index].replace('*', '')),
+      'Minimum Stub Length': parseFloat(minimumStubLengths[index].replace('*', '')),
+      'Deduct': parseFloat(deducts[index].replace('*', ''))
+    };
+    return item;
+  });
+  return sysqueSizeRangeItems;
+}
+
+export function convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(input: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM {
+  const sizeRanges: string[] = [];
+  const bendRadii: string[] = [];
+  const minimumStubLengths: string[] = [];
+  const deducts: string[] = [];
+
+  input.forEach(item => {
+    const sizeRange = `${item['Diameter1']}x${item['Diameter2']}`;
+    sizeRanges.push(item.isChecked ? sizeRange : `${sizeRange}*`);
+    bendRadii.push(item.isChecked ? `${item['Bend Radius']}` : `${item['Bend Radius']}*`);
+    minimumStubLengths.push(item.isChecked ? `${item['Minimum Stub Length']}` : `${item['Minimum Stub Length']}*`);
+    deducts.push(item.isChecked ? `${item['Deduct']}` : `${item['Deduct']}*`);
+  });
+
+  return new KickHandAndMachineBendSizeRangeVM(
+    sizeRanges.join(','),
+    bendRadii.join(','),
+    minimumStubLengths.join(','),
+    deducts.join(',')
+  );
+}
+//#endregion
+
+//#region User Custom Content
+
+export function getUserCustomContentConnectors(): connectorDescription[] {
+  return [{
+    connector: 'Male Threads',
+    connectsTo: 'Female Threads',
+    notation: 100
+  },
+  {
+    connector: 'Female Threads',
+    connectsTo: 'Male Threads',
+    notation: 101
+  },
+  {
+    connector: 'Plain',
+    connectsTo: 'Bell',
+    notation: 106
+  },
+  {
+    connector: 'Bell',
+    connectsTo: 'Plain',
+    notation: 107
+  },
+  {
+    connector: 'Knockout Male',
+    connectsTo: 'Knockout Female',
+    notation: 108
+  },
+  {
+    connector: 'Knockout Female',
+    connectsTo: 'Knockout Male',
+    notation: 109
+  }
+];
+
 }
 
 //#endregion
@@ -375,4 +468,37 @@ export function applyChangesForLineGraphics(item: IFamilyInformationItem, lineGr
 
   // Return the updated family information item
   return item;
+}
+
+/**
+ * Create service type
+ * @param item - Family information item
+ * @param createServiceTypeDialogConfig - Create service type dialog configuration
+ * @returns - The created service type
+ */
+export function applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType {
+  item.serviceType = createServiceTypeDialogConfig.serviceTypeName;
+  const serviceType: ServiceType = {
+    Id: item.serviceTypes.length > 0 ? (Math.max(...item.serviceTypes.map(s => Number(s.Id))) + 1).toString() : "1",
+    ServiceName: item.serviceType
+  };
+  item.serviceTypes.push(serviceType);
+  item.serviceTypes.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName));
+  return serviceType;
+}
+
+/**
+ * Remove service type from the item
+ * @param item - Family information item
+ * @returns - True if the service type is removed, false otherwise
+ */
+export function applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean {
+  // select the service type to be removed
+  const selectedServiceType = item.serviceTypes.find(x => x.ServiceName === item.serviceType);
+  if(selectedServiceType?.ServiceName === '<None>'){
+    return false;
+  }
+  //remove the service type from the list
+  item.serviceTypes = item.serviceTypes.filter(serviceType => serviceType !== selectedServiceType);
+  return true;
 }

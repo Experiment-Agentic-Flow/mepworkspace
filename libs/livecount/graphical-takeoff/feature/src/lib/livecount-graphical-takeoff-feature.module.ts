@@ -11,6 +11,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 
 export const graphicalTakeoffRoutes: Route[] = [
   {
@@ -30,6 +31,7 @@ export const graphicalTakeoffRoutes: Route[] = [
     RouterModule.forChild(graphicalTakeoffRoutes),
     SharedLegacyUiModule,
     SharedUserInterfaceMepSpinnerModule,
+    SharedEstimatingGraphicalTakeoffMainFeatureModule
   ],
   declarations: [LiveCountGraphicalTakeoffComponent, LinkTakeoffComponent],
   exports: [RouterModule],

@@ -64,6 +64,9 @@ import {
   editMultipleDrawingsScale,
   editMultipleDrawingsScaleError,
   editMultipleDrawingsScaleSuccess,
+  editDrawingMatrix,
+  editDrawingMatrixError,
+  editDrawingMatrixSuccess,
   getDrawingOverlays,
   getDrawingOverlaysError,
   getDrawingOverlaysSuccess,
@@ -79,6 +82,9 @@ import {
   orchestrateCopyAnnotationsToNewDrawingSuccess,
   previousDrawing,
   previousDrawingSuccess,
+  realignDrawingOverlay,
+  realignDrawingOverlayError,
+  realignDrawingOverlaySuccess,
   refreshDrawings,
   refreshDrawingsSuccess,
   replaceDrawingOverlay,
@@ -384,9 +390,10 @@ export class DrawingsEffects implements OnInitEffects {
   orchestrateCopyAnnotationsToNewDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(orchestrateCopyAnnotationsToNewDrawing),
-      concatMap((action) => {
+      withLatestFrom(this.stateService.selectedEstimateId$),
+      concatMap(([action, estimateId]) => {
         return this.drawingService
-          .orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix)
+          .orchestrateCopyAnnotationsToNewDrawing(action.originalDrawingId, action.revisedDrawingId, action.matrix, estimateId)
           .pipe(
             map(() => {
               return orchestrateCopyAnnotationsToNewDrawingSuccess();
@@ -467,6 +474,21 @@ export class DrawingsEffects implements OnInitEffects {
           catchError(() => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingRotation') + newRotation);
             return of(editDrawingRotationError({ drawingId, oldRotation }));
+          })
+        );
+      })
+    )
+  );
+
+  editDrawingMatrix$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(editDrawingMatrix),
+      concatMap(({ drawingId, matrix }) => {
+        return this.drawingService.updateDrawingMatrix(drawingId, matrix).pipe(
+          map(() => editDrawingMatrixSuccess({ drawingId, matrix })),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(editDrawingMatrixError({ error: error }));
           })
         );
       })
@@ -570,6 +592,27 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((error) => {
             this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
             return of(saveDrawingOverlayError({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  realignDrawingOverlay$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(realignDrawingOverlay),
+      switchMap((action) => {
+        return this.drawingService.patchDrawingOverlay(
+          action.overlay,
+          action.overlay.id
+        ).pipe(
+          map((data) => {
+            this.toastService.success(this.translocoService.translate('drawings.saveDrawingOverlaySuccess'));
+            return realignDrawingOverlaySuccess({ overlay: data });
+          }),
+          catchError((error) => {
+            this.toastService.error(this.translocoService.translate('drawings.saveDrawingOverlayError'));
+            return of(realignDrawingOverlayError({ error }));
           })
         );
       })

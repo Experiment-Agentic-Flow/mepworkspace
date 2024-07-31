@@ -10,7 +10,6 @@ import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ClientController } from '../services/client-controller';
 import { ReturnCodes } from '../models/transfer-status.model';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable()
 export class HangersApplyModelEffects {
@@ -28,7 +27,7 @@ export class HangersApplyModelEffects {
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
         this.clientController.applyModel();
-        return HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
+        return this.store$.dispatch(HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true }));
       })
     )
   );
@@ -38,25 +37,27 @@ export class HangersApplyModelEffects {
       ofType(HangersApplyModelActions.PollApplyModel),
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
-        const applyStatus = this.clientController.getTransferStatus();
-        switch (applyStatus.returnCode) {
-          case ReturnCodes.Succeeded:
-            return HangersApplyModelActions.ApplyModelSuccess();
-          case ReturnCodes.Failed:
-            return HangersApplyModelActions.ApplyModelFailed();
-          case ReturnCodes.InProgress:
-          default:
-            setTimeout(
-              () =>
-                this.store$.dispatch(
-                  HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
-                ),
-              this.interval
-            );
-            break;
-        }
+        this.clientController.getTransferStatus().subscribe((transferStatus) =>
+        {
+          switch (transferStatus.returnCode) {
+            case ReturnCodes.Succeeded:
+              return this.store$.dispatch(HangersApplyModelActions.ApplyModelSuccess());
+            case ReturnCodes.Failed:
+              return this.store$.dispatch(HangersApplyModelActions.ApplyModelFailed());
+            case ReturnCodes.InProgress:
+            default:
+              setTimeout(
+                () =>
+                  this.store$.dispatch(
+                    HangersApplyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
+                  ),
+                this.interval
+              );
+              break;
+          }
 
-        return HangersApplyModelActions.ApplyModelIgnore();
+          return this.store$.dispatch(HangersApplyModelActions.ApplyModelIgnore());
+        });
       })
     )
   );
@@ -65,7 +66,7 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.ApplyModelSuccess),
       map(() => {
-        return HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false });
+        return this.store$.dispatch(HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }));
       })
     )
   );
@@ -74,7 +75,7 @@ export class HangersApplyModelEffects {
     this.action$.pipe(
       ofType(HangersApplyModelActions.ApplyModelFailed),
       map(() => {
-        return HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false });
+        return this.store$.dispatch(HangersApplyModelActions.ApplyModelFinished({ spinnerLabel: '', spinnerVisible: false }));
       })
     )
   );

@@ -6,21 +6,22 @@
 import { TransferStatus } from '../models/transfer-status.model';
 import { Injectable } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { from, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ClientController {
   constructor(private messageHandler: DotNetRequestMessageService) {}
 
-  public getTransferStatus(): TransferStatus {
-    return this.messageHandler.sendRequest('GetTransferStatus');
+  public getTransferStatus(): Observable<TransferStatus> {
+    return from<Promise<TransferStatus>>(this.messageHandler.sendRequestAsync('GetTransferStatus'));
   }
 
-  public getSessionId(): string {
-    return this.messageHandler.sendRequest('GetSessionId');
+  public getSessionId(): Observable<string> {
+    return from<Promise<string>>(this.messageHandler.sendRequestAsync('GetSessionId'));
   }
 
-  public applyModel(): void {
-    this.messageHandler.sendRequest('OnApplyResultCommand');
+  public applyModel(): Observable<void> {
+    return from<Promise<void>>(this.messageHandler.sendRequestAsync('OnApplyResultCommand'));
   }
 
   public isAvailable(): boolean {

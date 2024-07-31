@@ -50,7 +50,7 @@ describe('SelectionComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should send systems of selected elements selection', () => {
+  it('should send systems of selected elements selection', async () => {
     const event = {
       itemData: {
         ID: 'dummySelection'
@@ -58,17 +58,17 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = { result: { item1: 1, item2: 1 }};
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
-
-    component.sendSelectionMethod(event);
+    const expectedResponse = { result: { item1: 1, item2: 1 }};
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(expectedResponse));
+   
+    await component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    expect(component.numberOfSelectedElements).toEqual(expectedResult.result.item1);
-    expect(component.numberOfSelectedSystems).toEqual(expectedResult.result.item2);
+    expect(component.numberOfSelectedElements).toEqual(expectedResponse.result.item1);
+    expect(component.numberOfSelectedSystems).toEqual(expectedResponse.result.item2);
   });
 
-  it('should send selection', () => {
+  it('should send selection', async () => {
     const event = {
       itemData: {
         ID: 'dummySelection'
@@ -76,17 +76,17 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = { result: { item1: 1, item2: 0 }};
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
-
-    component.sendSelectionMethod(event);
+    const expectedResponse = { result: { item1: 1, item2: 0 }};
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(Promise.resolve(expectedResponse));
+    
+    await component.sendSelectionMethod(event);
 
     expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    expect(component.numberOfSelectedElements).toEqual(expectedResult.result.item1);
-    expect(component.numberOfSelectedSystems).toEqual(expectedResult.result.item2);
+    expect(component.numberOfSelectedElements).toEqual(expectedResponse.result.item1);
+    expect(component.numberOfSelectedSystems).toEqual(expectedResponse.result.item2);
   });
 
-  it('should send selection and not dispatch valid selection', () => {
+  it('should send selection and not dispatch valid selection', async () => {
     const event = {
       itemData: {
         ID: 'dummySelection'
@@ -94,8 +94,10 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = { result: { item1: 0, item2: 0 }};
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
+    const expectedPromise = Promise.resolve({ result: { item1: 0, item2: 0 }});
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(expectedPromise);
+
+    const expectedResult = await expectedPromise;
 
     component.sendSelectionMethod(event);
 
@@ -130,10 +132,10 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = null;
+    const expectedResult = new Promise<any>(() => null);
     const expectedNumberOfSelectedElement = 0;
     const expectedNumberOfSelectedSystems = 0;
-    const requestHandlerSpy = spyOn(requestHandler, 'sendRequest').and.returnValue(expectedResult);
+    const requestHandlerSpy = spyOn(requestHandler, 'sendRequestAsync').and.returnValue(expectedResult);
 
     component.sendSelectionMethod(event);
 

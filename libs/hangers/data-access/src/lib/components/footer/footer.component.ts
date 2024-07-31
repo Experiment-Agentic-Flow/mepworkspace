@@ -17,6 +17,7 @@ import * as HangersInitializeActions from '../../+state/hangers-initialize.actio
 import * as HangersPrepareActions from '../../+state/hangers-prepare.actions';
 import * as HangersStatusActions from '../../+state/hangers-status.actions';
 import { DistributionPreferences } from '../../models/distribution-preferences.model';
+import { from } from 'rxjs';
 
 @Component({
   selector: 'mep-hangers-footer',
@@ -70,38 +71,40 @@ export class FooterComponent implements OnInit {
     setTimeout(
       () =>
         {
-          const requestResponse = this.messageHandler.sendRequest('OnPlaceCommand', [
+          from<Promise<any>>(this.messageHandler.sendRequestAsync('OnPlaceCommand', [
             this.userPreferences.equalDistances,
             this.userPreferences.distanceFromFitting,
             this.userPreferences.tableId,
-          ]);
-
-          if (requestResponse.result === null) {
-            console.log('Distribute hangers has failed');
-            this.store.dispatch(HangersStatusActions.PollDistributionCanceledNoWarnings());
-            return;
-          }
-      
-          this.store.dispatch(
-            HangersInitializeActions.InitPlaceDistributionSuccess({
-              accessToken: requestResponse.result.item1,
-              sessionId: requestResponse.result.item2
-            })
-          );
-
-          this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
-      
-          this.store.dispatch(HangersStatusActions.PollDistributionStatus());
+          ])).subscribe((requestResponse) => {
+            if (requestResponse.result === null) {
+              console.log('Distribute hangers has failed');
+              this.store.dispatch(HangersStatusActions.PollDistributionCanceledNoWarnings());
+              return;
+            }
+        
+            this.store.dispatch(
+              HangersInitializeActions.InitPlaceDistributionSuccess({
+                accessToken: requestResponse.result.item1,
+                sessionId: requestResponse.result.item2
+              })
+            );
+  
+            this.store.dispatch(HangersPrepareActions.PollUploadModelStatus());
+        
+            this.store.dispatch(HangersStatusActions.PollDistributionStatus());    
+          });
         },
       50
     );
   }
 
   sendCancelRequest() {
-    const requestResponse = this.messageHandler.sendRequest('OnCancelCommand');
-    if (requestResponse === null) {
-      console.log('Window cancellation failed');
-      return;
-    }
+    from<Promise<any>>(this.messageHandler.sendRequestAsync('OnCancelCommand')).subscribe((requestResponse) =>
+    {
+      if (requestResponse === null) {
+        console.log('Window cancellation failed');
+        return;
+      }
+    });
   }
 }

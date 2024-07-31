@@ -1,0 +1,98 @@
+@import 'trimbleThemes/theme.scss';
+
+::ng-deep {
+  mep-layout {
+    //TODO: temp solution until categories sidebar will be implemented
+    [class^='sidebar-'] {
+      display: none;
+    }
+
+    //adjusting spacing according to the  new design
+    #mainContent {
+      max-width: 1024px;
+      margin: 0 auto;
+    }
+
+    //adjusting styling according to the new design
+    #centralContainer {
+      background: #f1f1f6;
+      min-height: calc(100vh - 56px) !important;
+    }
+  }
+
+  .logo-hidden {
+    .app-logo {
+      display: none;
+    }
+
+    dx-select-box {
+      left: 66px;
+      width: 130px;
+    }
+  }
+
+  .tablet-view {
+    dx-select-box {
+      left: 300px;
+      width: 200px;
+    }
+  }
+
+  #projectsDropdown {
+    position: absolute !important;
+    top: 10px !important;
+    border-color: transparent !important;
+
+    .dx-dropdowneditor-icon {
+      background-color: transparent !important;
+    }
+  }
+
+  .dx-dropdowneditor-active {
+    background: $col_blue_pale !important;
+
+    .dx-dropdowneditor-icon::before {
+      transform: rotate(180deg) !important;
+    }
+  }
+
+  .dx-selectbox-popup-wrapper {
+    transform: none !important;
+  }
+
+  #headerDropdownOverlay {
+    width: 100% !important;
+    height: 0 !important;
+
+    .dx-popup-normal {
+      padding: 0 !important;
+    }
+
+    .dx-overlay-content {
+      width: 100% !important;
+      transform: none !important;
+      top: 56px !important;
+
+      .dx-list-item {
+        height: 48px;
+      }
+
+      .header-dropdown-item {
+        line-height: 34px;
+      }
+
+      .dx-list-item-selected {
+        background-color: $col_blue_pale !important;
+
+        .header-dropdown-item {
+          color: $col_trimble_brand_blue;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+
+  .settings-popover {
+    z-index: 1 !important;
+  }
+}

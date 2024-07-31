@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using System.IO;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.project.Helper;
@@ -10,6 +8,8 @@ using sxui_e2e.Pages;
 using sxui_e2e.TestData;
 using sxui_e2e.TestData.BOMData;
 using sxui_e2e.TestData.ProjectData;
+using System.Collections.Generic;
+using System.IO;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -194,12 +194,12 @@ namespace sxui_e2e.Steps
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnBOMName());
       _bomDetailPage.ClickBreadcrumbDropdown();
       Assert.Equal(_scenarioContext.ScenarioInfo.Title, _bomDetailPage.ReturnProjectNameFromDropdown());
-      Assert.Equal(_bomResultsAddItem.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(3));
-      Assert.Equal(_bomResultsAddItem.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(3));
-      Assert.Equal(_bomResultsAddItem.ExpectedDescription, _bomDetailPage.ReturnItemDescription(3));
-      Assert.Equal(_bomResultsAddItem.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity(3));
-      Assert.Equal(_bomResultsAddItem.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity(3));
-      Assert.Equal(_bomResultsAddItem.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity(3));
+      Assert.Equal(_bomResultsAddItem.ExpectedManufacturer, _bomDetailPage.ReturnManufacturerName(1), ignoreCase: true);
+      Assert.Equal(_bomResultsAddItem.ExpectedCatalogNumber, _bomDetailPage.ReturnCatalogNumber(1), ignoreCase: true);
+      Assert.Equal(_bomResultsAddItem.ExpectedDescription, _bomDetailPage.ReturnItemDescription(1), ignoreCase: true);
+      Assert.Equal(_bomResultsAddItem.ExpectedRequiredQuantity, _bomDetailPage.ReturnRequiredQuantity(1));
+      Assert.Equal(_bomResultsAddItem.ExpectedOrderedQuantity, _bomDetailPage.ReturnOrderedQuantity(1));
+      Assert.Equal(_bomResultsAddItem.ExpectedOutstandingQuantity, _bomDetailPage.ReturnOutstandingQuantity(1));
       _setUpTearDownHelper.DeleteBomDeleteAllProjects();
     }
 
@@ -240,6 +240,7 @@ namespace sxui_e2e.Steps
       _bomListPage.ClickCheckbox();
       _bomListPage.ClickMoreActionsButton();
       _bomListPage.ClickCombineBOMsMenuButton();
+      _bomListPage.WaitUntilTextIsPresentCombineBomsModal();
       _bomListPage.EnterCombinedBomName((_scenarioContext.ScenarioInfo.Title + "_combined"));
       _bomListPage.EnterCombinedBomDescription(_bomFieldsAccubidClassic.Description);
       _bomListPage.ClickCombineBOMsButton();

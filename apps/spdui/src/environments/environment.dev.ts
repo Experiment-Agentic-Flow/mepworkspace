@@ -3,14 +3,11 @@ import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
   aptrinsicKey: 'AP-N8RV6NKLW8RJ-2-3',
-  authenticationURI: 'https://dev-services.trimbleplatform.ninja/authentications/v3',
-  authorizationURI: 'https://dev-services.trimbleplatform.ninja/authorizations',
   clientIdQ: '&client_id=',
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   extendedProjectsURI: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
   loggerURI: '',
-  licenseURIv4: '',
   productId: '4ecf2337-31e7-4461-b76e-75030032c312',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [null],

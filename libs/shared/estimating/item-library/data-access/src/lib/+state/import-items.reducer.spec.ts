@@ -5,6 +5,8 @@ import { ImportItemsState, initialImportItemsState, importItemsReducer } from '.
 
 import cloneDeep from 'lodash/cloneDeep';
 import { ImportItemsStatus } from '../models/import-items-status.enum';
+import { UploadFile } from '../models/upload-file.model';
+import { Guid } from 'guid-typescript';
 
 describe('Import Item Reduced', () => {
   let state: ImportItemsState;
@@ -12,6 +14,19 @@ describe('Import Item Reduced', () => {
   beforeEach(() => {
     state = cloneDeep(initialImportItemsState);
   });
+
+  const createSelectedFile = (partialFile: Partial<UploadFile> = {}) => {
+    return {
+      file: new File([''], 'filename'),
+      id: 'id-1',
+      progressValue: 0,
+      estimatedTimeRemaining: undefined,
+      uploadStartTime: new Date().getTime(),
+      importStatus: undefined,
+      hasError: false,
+      ...partialFile,
+    };
+  };
 
   describe('unknown action', () => {
     it('should return the previous state', () => {
@@ -82,6 +97,7 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
@@ -92,50 +108,62 @@ describe('Import Item Reduced', () => {
 
     it('should set file estimated time remaining value when file upload in progress', () => {
       const event = { loadedBytes: 50 };
+      const selectedFile = createSelectedFile({
+        uploadStartTime: new Date().getTime() - 100000, // 100 seconds
+      });
       const result = importItemsReducer(
         {
           ...state,
-          selectedFile: {
-            file: new File([''], 'filename'),
-            id: 'id-1',
-            progressValue: 0,
-            estimatedTimeRemaining: undefined,
-            uploadStartTime: new Date().getTime() - 100000, // 100 seconds
-            importStatus: undefined,
-          },
+          selectedFile,
         },
         ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
       );
 
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(10);
     });
-  });
 
-  describe('fileUploadCompleted', () => {
-    it('should set file progress value to 100 when file upload is completed', () => {
+    it('should ignore upload progress changes when the status has progressed past upload complete', () => {
+      const event = { loadedBytes: 100 };
       const result = importItemsReducer(
         {
           ...state,
           selectedFile: {
             file: new File([''], 'filename'),
             id: 'id-1',
-            progressValue: 0,
+            progressValue: 60,
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
-            importStatus: undefined,
+            importStatus: ImportItemsStatus.fileExtractionInProgress,
+            hasError: false,
           },
+        },
+        ImportItemsActions.fileUploadProgressChanged({ loadedBytes: event.loadedBytes, bytesTotal: 100 })
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(60);
+    });
+  });
+
+  describe('fileUploadCompleted', () => {
+    it('should set file progress value to 100 when file upload is completed', () => {
+      const selectedFile = createSelectedFile();
+
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile,
         },
         ImportItemsActions.fileUploadCompleted()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(0);
+      expect(result.selectedFile.progressValue).toEqual(100);
       expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileUploadCompleted);
     });
   });
 
   describe('fileExtractionInProgress', () => {
-    it('should set file progress value to 15 when file extraction is in progress', () => {
+    it('should set reset progress to 0 when processing stage of file extraction begins', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -146,12 +174,13 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.fileExtractionInProgress()
       );
 
-      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.progressValue).toEqual(0);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionInProgress);
     });
   });
@@ -168,6 +197,7 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.collectionExtracted()
@@ -189,6 +219,7 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.fileExtractionCompleted()
@@ -196,6 +227,29 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.progressValue).toEqual(5);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
+    });
+  });
+
+  describe('dataMigrationInProgress', () => {
+    it('should increase file progress value when data migration in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataMigrationInProgress()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataMigrationInProgress);
     });
   });
 
@@ -211,12 +265,130 @@ describe('Import Item Reduced', () => {
             estimatedTimeRemaining: undefined,
             uploadStartTime: new Date().getTime(),
             importStatus: undefined,
+            hasError: false,
           },
         },
         ImportItemsActions.clearSelectedFile()
       );
 
       expect(result.selectedFile).toBeUndefined();
+    });
+  });
+
+  describe('retryImport', () => {
+    it('should reinitialize the selected file for import', () => {
+      const selectedFile = createSelectedFile({
+        id: Guid.create().toString(),
+        hasError: true,
+        progressValue: 3,
+        uploadStartTime: 1720044815772,
+      });
+
+      const existingState = {
+        ...state,
+        selectedFile,
+      };
+
+      const result = importItemsReducer(existingState, ImportItemsActions.retryImport());
+
+      expect(result.selectedFile).toEqual(
+        expect.objectContaining({
+          hasError: false,
+          progressValue: 1,
+          estimatedTimeRemaining: undefined,
+        })
+      );
+      expect(result.selectedFile.id).not.toEqual(selectedFile.id);
+      expect(result.selectedFile.id).toHaveLength(36);
+      expect(result.selectedFile.uploadStartTime).toBeGreaterThan(selectedFile.uploadStartTime);
+    });
+  });
+
+  describe('startImportFailed', () => {
+    it('should mark the selected file as having an error', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile,
+        },
+        ImportItemsActions.startImportFailed()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
+    });
+  });
+
+  describe('importHubConnectionLost', () => {
+    it('should mark the selected file as having an error when uploading', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.importHubConnectionLost()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
+    });
+
+    it('should NOT mark the selected file as having an error when processing', () => {
+      const selectedFile = createSelectedFile({
+        importStatus: ImportItemsStatus.collectionExtracted
+      });
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.importHubConnectionLost()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(false);
+    });
+  });
+
+  describe('fileUploadFailed', () => {
+    it('should mark the selected file as having an error', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.fileUploadFailed()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
+    });
+  });
+
+  describe('fileExtractionFailed', () => {
+    it('should update the file status', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.fileExtractionFailed()
+      );
+
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionFailed);
+    });
+
+    it('should mark the selected file as having an error', () => {
+      const selectedFile = createSelectedFile();
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile
+        },
+        ImportItemsActions.fileExtractionFailed()
+      );
+
+      expect(result.selectedFile.hasError).toEqual(true);
     });
   });
 });

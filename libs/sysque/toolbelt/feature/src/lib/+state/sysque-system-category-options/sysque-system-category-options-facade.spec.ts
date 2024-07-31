@@ -6,9 +6,10 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SystemCategoryOptionsFacade } from './sysque-system-category-options-facade';
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
-import { Store } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 import { BackendService } from '../../../../../utils/src';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 
 describe('SystemCategoryOptionsFacade', () => {
   let facade: SystemCategoryOptionsFacade;
@@ -19,7 +20,9 @@ describe('SystemCategoryOptionsFacade', () => {
   localStorageService = {} as LocalStorageService;
   localStorageService.getStorage = jest.fn().mockReturnValue('test');
   backendService = {} as BackendService;
-  backendService.messageHandler = {} as any;
+  backendService.messageHandler = {
+    sendRequestAsync: jest.fn()
+  } as any;
   store = {} as Store;
 
   beforeEach(() => {
@@ -48,9 +51,11 @@ describe('SystemCategoryOptionsFacade', () => {
   it('should request system options Create', () => {
     const systemName = 'test1';
     const selectedCategory = 'test2';
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    selectSpy.mockReturnValue(Promise.resolve(SystemOptionsReturnCodes.Success));
+  
     facade.requestSystemOptions(GlobalConstants.CreateSystemRequestName, systemName, selectedCategory);
+  
     expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.CreateSystemRequestName, [systemName, selectedCategory]);
   });
 
@@ -58,8 +63,8 @@ describe('SystemCategoryOptionsFacade', () => {
     const systemName = 'test1';
     const selectedCategory = 'test2';
     const oldSystemName = 'oldTest';
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+    selectSpy.mockReturnValue(Promise.resolve(SystemOptionsReturnCodes.Success));
     facade.requestSystemOptions(GlobalConstants.RenameSystemRequestName, systemName, selectedCategory, oldSystemName);
     expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.RenameSystemRequestName, [
       systemName,
@@ -71,8 +76,8 @@ describe('SystemCategoryOptionsFacade', () => {
   it('should request system options Duplicate', () => {
     const systemName = 'test1';
     const selectedSystem = 'test2';
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
     facade.requestSystemOptions(GlobalConstants.DuplicateSystemRequestName, systemName, selectedSystem);
     expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.DuplicateSystemRequestName, [systemName, selectedSystem]);
   });
@@ -80,8 +85,8 @@ describe('SystemCategoryOptionsFacade', () => {
   it('should request category options Create', () => {
     const systemName = 'test1';
     const newCategoryName = 'test2';
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
 
     facade.requestCategoryOptions(GlobalConstants.CreateCategoryRequestName, newCategoryName, systemName);
 
@@ -92,8 +97,8 @@ describe('SystemCategoryOptionsFacade', () => {
     const systemName = 'test1';
     const newCategoryName = 'test2';
     const oldCategoryName = 'oldTest';
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
+    const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
 
     facade.requestCategoryOptions('test', newCategoryName, systemName, oldCategoryName);
 
@@ -101,16 +106,16 @@ describe('SystemCategoryOptionsFacade', () => {
   });
 
   it('should close window', () => {
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
     facade.closeWindow();
     expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
   });
 
   it('should resize window', () => {
     const height = 500;
-    backendService.messageHandler.sendRequest = jest.fn().mockReturnValue(of(true));
-    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequest');
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(of(true));
+    const sendRequestSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
     facade.windowResize(height);
     expect(sendRequestSpy).toHaveBeenCalledWith(GlobalConstants.ChangeHeight, [height]);
   });
