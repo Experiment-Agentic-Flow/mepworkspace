@@ -123,14 +123,17 @@ describe('SystemManagerFacade', () => {
     expect(spy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   });
 
-  it('should call from backendService sendRequestAsync for saveReorderedSystems', () => {
+  it('should call from backendService sendRequestAsync for saveSystemsChanges', () => {
+    // Arrange
     const systems: SystemInfo[] = [];
     jest.spyOn(backendService.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(SystemManagerExportReturnCodes.Success));
 
-    facade.saveReorderedSystems(systems);
+    // Act
+    facade.saveSystemsChanges(systems);
 
+    // Assert
     expect(backendService.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
-      GlobalConstants.SaveReorderedSystems,
+      GlobalConstants.SaveSystemsChanges,
       [systems]
     );
   });
