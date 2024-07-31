@@ -193,11 +193,13 @@
   font-family: $primary-font;
 }
 
-.text1 {
+.label-text {
   position: relative;
+  font-size: 14px;
   line-height: 20px;
   font-family: $primary-font;
   color: var(--Light-Fill-Color-Text-Primary, rgba(0, 0, 0, 0.9));
+  text-align: right;
 }
 
 .text-wrapper {
@@ -236,13 +238,6 @@
   padding: 18px;
 }
 
-.text3 {
-  position: relative;
-  font-size: 10px;
-  line-height: 20px;
-  text-align: right;
-}
-
 .text-parent {
   align-self: stretch;
   display: flex;
@@ -255,7 +250,7 @@
   position: absolute;
   top: 0px;
   left: 0px;
-  width: 371px;
+  width: 390px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -270,7 +265,7 @@
 }
 
 .group-frame {
-  width: 407px;
+  width: 430px;
   height: 58px;
   display: flex;
   flex-direction: column;
@@ -291,38 +286,18 @@
 }
 
 .text7 {
-  position: relative;
-  font-size: 10px;
   text-decoration: underline;
-  line-height: 20px;
-  color: inherit;
-  text-align: right;
+  .label-text :hover .tooltip-text {
+    visibility: visible;
+  }
 }
 
 .text-container {
-  width: 370px;
   align-self: stretch;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-}
-
-.text8 {
-  position: relative;
-  line-height: 20px;
-  display: inline-block;
-  width: 105px;
-  flex-shrink: 0;
-}
-
-.text9 {
-  position: relative;
-  font-size: 10px;
-  line-height: 20px;
-  color: inherit;
-  text-align: right;
-  text-decoration: none;
 }
 
 .text-parent2 {
@@ -357,7 +332,7 @@
 }
 
 .title-parent {
-  width: 396px;
+  width: 430px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
