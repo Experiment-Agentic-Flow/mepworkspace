@@ -17,6 +17,7 @@ import { Region } from '@hcworkspace/shared/application-settings/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { TypedAction } from '@ngrx/store/src/models';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
@@ -484,7 +485,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(component.componentBusy, 'emit');
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
@@ -496,7 +497,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(component.componentBusy, 'emit');
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
@@ -507,7 +508,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(2 as any);
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
     });
@@ -527,18 +528,9 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       jest.spyOn(gridDataSource, 'reload');
 
-      component.setPagedSearchResults(['1'], 1, 0);
+      component.setPagedSearchResults([{ id: '1' }] as DiscoveryItem[], 1, 0);
 
       expect(gridDataSource.reload).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('ngOnInit', () => {
-    it('should load the list when the component is initialized', () => {
-      const spy = jest.spyOn(trimbleContentExplorerFacade, 'loadList');
-      component.ngOnInit();
-
-      expect(spy).toHaveBeenCalled();
     });
   });
 
@@ -556,10 +548,10 @@ describe('TrimbleContentExplorerGridComponent', () => {
       gridDataSource.pageSize(1);
       jest.spyOn(gridDataSource, 'isLoaded').mockReturnValue(true);
       component.setSearchResults([
-        { 'cell-value-a': 'cell-value-a', 'cell-value-b': 'cell-value-b' },
-        { 'cell-value-a': 'cell-value-a-1', 'cell-value-b': 'cell-value-b-1' },
-        { 'cell-value-a': 'cell-value-a-2', 'cell-value-b': 'cell-value-b-2' },
-      ]);
+        { catalogNumber: 'cell-value-a', itemDescription: 'cell-value-b' },
+        { catalogNumber: 'cell-value-a-1', itemDescription: 'cell-value-b-1' },
+        { catalogNumber: 'cell-value-a-2', itemDescription: 'cell-value-b-2' },
+      ] as DiscoveryItem[]);
       jest.spyOn(component.pageChanged, 'emit');
 
       gridDataSource.pageIndex(1);
@@ -655,7 +647,17 @@ describe('TrimbleContentExplorerGridComponent', () => {
           unitPrice: 758,
           laborHours: 62,
         },
-      ];
+        {
+          id: '1',
+          unitPrice: 23,
+          laborHours: null,
+        },
+        {
+          id: '2',
+          unitPrice: 25,
+          laborHours: undefined,
+        },
+      ] as DiscoveryItem[];
       component.setSearchResults(mockSearchResults);
 
       const expectedResult = [
@@ -675,6 +677,24 @@ describe('TrimbleContentExplorerGridComponent', () => {
           netPrice: 758,
           laborHours: 62,
           customLabor: 62,
+          extendedDataId: undefined,
+        },
+        {
+          id: '1',
+          unitPrice: 23,
+          discountMultiplier: 1,
+          netPrice: 23,
+          laborHours: null,
+          customLabor: null,
+          extendedDataId: undefined,
+        },
+        {
+          id: '2',
+          unitPrice: 25,
+          discountMultiplier: 1,
+          netPrice: 25,
+          laborHours: undefined,
+          customLabor: undefined,
           extendedDataId: undefined,
         },
       ];
@@ -786,39 +806,51 @@ describe('TrimbleContentExplorerGridComponent', () => {
       await expect(createExtendedDataItemFailurePromise).rejects.toThrow('Failure');
     }));
 
-    it('should delete the extendedDataItem when the extendedItemId is found and the values are the same', fakeAsync(() => {
-      const createSpy = jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
-      const deleteSpy = jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
-      const updateSpy = jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
+    [
+      { laborHours: 2, customLabor: 2 },
+      { laborHours: '2', customLabor: 2 },
+      { laborHours: null, customLabor: undefined },
+      { laborHours: undefined, customLabor: null },
+      { laborHours: '0.00', customLabor: 0 },
+    ].forEach((testCase) => {
+      it('should delete the extendedDataItem when the extendedItemId is found and the values are the same', fakeAsync(() => {
+        const createSpy = jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
+        const deleteSpy = jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
+        const updateSpy = jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
 
-      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
-      const component = fixture.componentInstance;
-      component.config = {
-        gridOptions: createGridOptions({
-          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
-        }),
-      };
-      fixture.detectChanges();
-      component.resultsGrid = {
-        dxGrid: {
-          pager: {
-            visible: false,
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+        fixture.detectChanges();
+        component.resultsGrid = {
+          dxGrid: {
+            pager: {
+              visible: false,
+            },
           },
-        },
-      } as any;
-      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      gridDataSource
-        .items()
-        .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+        } as any;
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const gridDataSource = grid.gridOptions.dataSource as DataSource;
+        gridDataSource.items().push({
+          id: '1',
+          extendedDataId: '12',
+          laborHours: testCase.laborHours,
+          customLabor: 4,
+          discountMultiplier: 1,
+        });
 
-      gridDataSource.store().update('1', { customLabor: 2 });
-      tick(100);
+        gridDataSource.store().update('1', { customLabor: testCase.customLabor });
+        tick(100);
 
-      expect(deleteSpy).toHaveBeenCalledWith('12');
-      expect(createSpy).not.toHaveBeenCalled();
-      expect(updateSpy).not.toHaveBeenCalled();
-    }));
+        expect(deleteSpy).toHaveBeenCalledWith('12');
+        expect(createSpy).not.toHaveBeenCalled();
+        expect(updateSpy).not.toHaveBeenCalled();
+      }));
+    });
 
     it('should return promise from deleteExtendedDataItemSuccess when the extendedItemId is found and the values are the same and the extendedDataItem has been successfully deleted', fakeAsync(async () => {
       jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');

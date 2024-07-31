@@ -1,22 +1,18 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UnitComponent } from './unit.component';
+import { HttpClientModule } from '@angular/common/http';
+import { ChangeDetectorRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientModule } from '@angular/common/http';
-import { StoreModule, Store } from '@ngrx/store';
-import { UnitsFacade, UnitOfMeasureAndMetadata, UnitSystemDto, EditingUnitRow, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { of } from 'rxjs';
-import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { ChangeDetectorRef } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { EditingUnitRow, UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitsFacade, UnitSystemDto, UnitSystem as UnitSystemVM, UnitTypeDto, UnitType as UnitTypeVM, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRowContainerComponent, UnitRowExpandedComponent } from '@hcworkspace/ecui/shared/units/feature';
 import { BreadcrumbComponent, BsSimpleModalComponent, ComboTitleComponent, MoreMenuComponent, PrimaryButtonComponent, SectionHeaderComponent, SnackbarService, SpinnerComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
+import { of } from 'rxjs';
+import { UnitComponent } from './unit.component';
 
 describe('UnitComponent', () => {
   let component: UnitComponent;

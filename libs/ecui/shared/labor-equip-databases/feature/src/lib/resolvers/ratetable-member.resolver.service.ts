@@ -5,7 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, Observable, throwError, zip } from 'rxjs';
 import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
 import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +16,7 @@ export class RateTableMemberResolverService  {
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
     private actions$: Actions,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private router: Router,
   ) { }
 

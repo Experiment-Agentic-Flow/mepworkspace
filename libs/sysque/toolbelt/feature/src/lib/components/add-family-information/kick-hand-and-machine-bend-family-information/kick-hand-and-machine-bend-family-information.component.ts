@@ -11,7 +11,7 @@ import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/l
 import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
-import { HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from "../add-family-information-types";
+import { IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from "../add-family-information-types";
 
 
 @Component({
@@ -19,7 +19,7 @@ import { HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachi
   templateUrl: './kick-hand-and-machine-bend-family-information.component.html',
   styleUrl: './kick-hand-and-machine-bend-family-information.component.scss',
 })
-export class KickHandAndMachineBendFamilyInformation {
+export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title = '';
@@ -213,6 +213,14 @@ export class KickHandAndMachineBendFamilyInformation {
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.handleDataGridCellChanges();
+  }
+
+  public onCellValueChanged() : void {
+    this.handleDataGridCellChanges();
+  }
+
+  public handleDataGridCellChanges(): void {
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(this.dataGrid.sizeRangeItems);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;

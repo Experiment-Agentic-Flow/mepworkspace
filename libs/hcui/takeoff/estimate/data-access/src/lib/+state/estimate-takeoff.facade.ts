@@ -32,6 +32,7 @@ export class EstimateTakeoffFacade {
   }>;
   broadcastRefreshAuditTrailGrid$: Observable<void>;
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(ofType(EstimateTakeoffActions.toggleTakeoff));
+  selectedItems$ = this.store.select(estimateTakeoffQuery.getSelectedItems);
 
   constructor(private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>, private actions$: Actions) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
@@ -112,4 +113,7 @@ export class EstimateTakeoffFacade {
     );
   }
 
+  setSelectedItems(items: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.setSelectedItems({ items }));
+  }
 }

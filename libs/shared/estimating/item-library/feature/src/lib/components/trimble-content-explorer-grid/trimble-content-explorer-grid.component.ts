@@ -25,10 +25,12 @@ import { BehaviorSubject, filter, first, map, Observable, Observer, raceWith } f
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
+  ExtendedDiscoveryItem,
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -82,7 +84,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   ) {}
 
   ngOnInit(): void {
-    this.trimbleContentExplorerFacade.loadList();
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
     this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(
@@ -120,7 +121,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
-          if (!foundItem.extendedDataId && !hasSameValuesAsTopaz) {
+          if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,
               description: foundItem.itemDescription,
@@ -170,11 +171,11 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
   }
 
-  setSearchResults(results: any[]) {
+  setSearchResults(results: DiscoveryItem[]) {
     this.setPagedSearchResults(results, 1, results.length);
   }
 
-  setPagedSearchResults(results: any[], pageNumber: number, totalCount: number) {
+  setPagedSearchResults(results: DiscoveryItem[], pageNumber: number, totalCount: number) {
     // After changing page we immediately get a call to this function with the current page data
     // followed by a subsequent call with the data for the page that was requested
     //
@@ -258,7 +259,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  private loadResults(pageToLoad: number): Promise<any> {
+  private loadResults(pageToLoad: number): Promise<{ data: ExtendedDiscoveryItem[]; totalCount: number }> {
     return new Promise((resolve, reject) => {
       this.results$.pipe(first()).subscribe((result) => {
         // always propagate data when dealing with full dataset i.e client side paging
@@ -276,7 +277,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
         this.setCustomProperties(result.data).then((data) => {
           return resolve({
-            data: data,
+            data,
             totalCount: result.totalCount,
           });
         });
@@ -284,7 +285,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     });
   }
 
-  private setCustomProperties(topazData: any[]): Promise<any> {
+  private setCustomProperties(topazData: DiscoveryItem[]): Promise<ExtendedDiscoveryItem[]> {
     const currentIds = topazData.map((item) => item.id);
     if (!isEqual(this.ids, currentIds)) {
       this.ids = topazData.map((item) => item.id);
@@ -300,7 +301,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         .subscribe((extendedData) => {
           const contentListItemsMap = this.createMapOfCustomItems(extendedData);
 
-          const data = topazData.map((item) => {
+          const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
 
             return {
@@ -309,7 +310,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
               netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
               customLabor:
                 foundExtendedAttributesItem?.itemProps.customLabor ??
-                (item.laborHours !== null && item.laborHours !== undefined ? Number(item.laborHours) : item.laborHours), //laborHours is string in topaz
+                (item.laborHours != null ? Number(item.laborHours) : item.laborHours), //laborHours is string in topaz
               extendedDataId: foundExtendedAttributesItem?.id,
             };
           });
@@ -327,16 +328,26 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return map;
   }
 
-  private hasSameValuesAsTopaz(foundItem: any, values: Partial<TrimbleContentProps>): boolean {
+  private hasSameValuesAsTopaz(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>): boolean {
     const item = { ...foundItem, ...values };
-    const priceIsEqual = item.netPrice === item.unitPrice;
-    const laborIsEqual = item.customLabor === item.laborHours;
+    const priceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
+    const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
     return priceIsEqual && item.discountMultiplier === 1 && laborIsEqual;
+  }
+
+  private areNumbersEqual(num1, num2): boolean {
+    if (num1 === null || num1 === undefined) {
+      return num2 === null || num2 === undefined;
+    }
+    if (num2 === null || num2 === undefined) {
+      return num1 === null || num1 === undefined;
+    }
+    return Number(num1) === Number(num2);
   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
     return new Promise((resolve, reject) => {
-      const observer: Observer<any> = {
+      const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
         complete: () => {},
