@@ -890,8 +890,10 @@ export class GlobalConstants {
   public static FamilyNotExistsTitle = 'Family does not exist';
   public static FamilyNotExistsBody = 'To apply Device/Equipment details, the family should be in the physical path.';
 
-  public static ApplyNominalSizeTitle = 'Apply Nominal size';
-  public static UpdatingNominalSizeStatusBody = 'Updating Nominal sizes...'
+  public static ApplyNominalSizeTitle = 'Applying nominal sizes';
+  public static UpdatingNominalSizeStatusBody = 'Updating nominal sizes for'
+  public static UpdatingNominalSizeStatusBodyElements = 'element(s).'
+
   //#endregion
 }
 
