@@ -1,7 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AnnotationsConfig, AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { DrawingCompareConfig, DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { CompareDrawingsToolbarComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
@@ -16,15 +15,18 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { CompareDrawingsComponent } from './compare-drawings.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent, CanvasToolbarComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent, 
+  CanvasToolbarComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { LicenseApiService } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 
 function spyOnAllFunctions(obj: any) {
@@ -44,6 +46,7 @@ describe('CompareDrawingsComponent', () => {
   let annotationsConfig: AnnotationsConfig;
   let toolsProvider: ToolsProvider;  
   let resetMatrixSpy;
+  let createVersionDrawingHubConnectionSpy;
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
@@ -51,7 +54,16 @@ describe('CompareDrawingsComponent', () => {
   let estimatesApi: EstimatesApiService;
 
   beforeEach(async () => {
-    canvasManager = MockService(CanvasManager);
+    canvasManager = {
+      endRun() {},
+      activateStep2ManualAlignmentMode() {},
+      resetDrawingCompare() {},
+      undo() {},
+      cancelRun() {},
+      activateManualAlignmentMode() {},
+      loadDrawingsForCompare() {},
+    } as any;
+
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsConfig = <any>{
       drawingCompareSettings: {
@@ -77,18 +89,17 @@ describe('CompareDrawingsComponent', () => {
       },
     };
  
-    estimatesApi = MockService(EstimatesApiService);
+    estimatesApi = MockService(EstimatesApiService, {
+      selectedEstimateId$: of('selectedEstimate'), 
+  });
 
     resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
-    drawingsApi = MockService(DrawingsApi, {
-      createVersionDrawingHubConnection(estimateId: string) {},
-      disconnectVersionDrawingHub(estimateId: string) {},
+    drawingsApi = MockService(DrawingsApiService, {
+      
       drawingsRealigned$: of(false),
-      realignDrawingOverlay() {},
-      updateDrawingMatrix() {},
-    });
-    spyOn(drawingsApi, 'createVersionDrawingHubConnection');
+   });
+   createVersionDrawingHubConnectionSpy = jest.spyOn(drawingsApi, 'createVersionDrawingHubConnection');
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
@@ -97,7 +108,9 @@ describe('CompareDrawingsComponent', () => {
 
     drawingsApi = MockService(DrawingsApiService);
 
-    licenseApi = MockService(LicenseApiService);
+    licenseApi = MockService(LicenseApiService, {
+      getFeatureFlagStatus() { return of(false);},
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -128,7 +141,7 @@ describe('CompareDrawingsComponent', () => {
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: LicenseApi, useFactory: () => licenseApi },
-        { provide: EstimatesApiService, useFactory: () => estimatesApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     }).compileComponents();
   });
@@ -175,7 +188,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should connect to the signalR hub', () => {
-      expect(drawingsApi.createVersionDrawingHubConnection).toHaveBeenCalledWith('selectedEstimate');
+      expect(createVersionDrawingHubConnectionSpy).toHaveBeenCalledWith('selectedEstimate');
     });
   });
 
@@ -605,7 +618,7 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should call onManualAlignmentComplete() if on step 2 of manual align mode', () => {
-      const onManualAlignmentCompleteSpy = jest.spyOn(component, 'onManualAlignmentComplete');
+      const onManualAlignmentCompleteSpy = jest.spyOn(component, 'onManualAlignmentComplete').mockReturnValue();
 
       component.manualAlignStep = ManualAlignStep.step2;
       component.onManualAlignNextClick();
@@ -1418,7 +1431,7 @@ describe('CompareDrawingsComponent', () => {
           },
         };
         component.currentMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
-        const deactivateSpy = jest.spyOn(component, 'deactivateDrawingCompare');
+        const deactivateSpy = jest.spyOn(component.deactivateDrawingCompare, "emit");
         const selectSpy = jest.spyOn(drawingsApi, 'selectDrawing');
 
         component.onCopyAllAnnotations();
@@ -1441,7 +1454,7 @@ describe('CompareDrawingsComponent', () => {
     describe('onModalShown', () => {
       it('should select the overlay name input', fakeAsync(() => {
         const input = document.createElement('input');
-        input.select = jasmine.createSpy();
+        jest.spyOn(input, 'select');
         jest.spyOn(document, 'getElementById').mockReturnValue(input);
 
         component.onModalShown();
@@ -1794,7 +1807,7 @@ describe('CompareDrawingsComponent', () => {
 
       const realignDrawingOverlaySpy = jest.spyOn(drawingsApi, 'realignDrawingOverlay');
       const updateDrawingMatrixSpy = jest.spyOn(drawingsApi, 'updateDrawingMatrix');
-      const deactivateDrawingCompareModeSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
+      jest.spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 
       const realignedOverlayResult = {
@@ -1805,7 +1818,7 @@ describe('CompareDrawingsComponent', () => {
 
       expect(realignDrawingOverlaySpy).toHaveBeenCalledWith(realignedOverlayResult);
       expect(updateDrawingMatrixSpy).toHaveBeenCalledWith(drawingCompareConfig.revisedDrawing.id, component.currentMatrix);
-      expect(deactivateDrawingCompareModeSpy).toHaveBeenCalledWith(null);
+      expect(component.deactivateDrawingCompareMode).toHaveBeenCalledWith(null);
     });
 
     it('should NOT realign the existing overlay nor deactivate drawing compare mode if no existing overlay is found', () => {
@@ -1851,12 +1864,12 @@ describe('CompareDrawingsComponent', () => {
 
       const realignDrawingOverlaySpy = jest.spyOn(drawingsApi, 'realignDrawingOverlay');
       const updateDrawingMatrixSpy = jest.spyOn(drawingsApi, 'updateDrawingMatrix');
-      const deactivateDrawingCompareModeSpy = jest.spyOn(component, 'deactivateDrawingCompareMode');
+      jest.spyOn(component, 'deactivateDrawingCompareMode');
       component.onRealignDrawingOverlay();
 
       expect(realignDrawingOverlaySpy).not.toHaveBeenCalled();
       expect(updateDrawingMatrixSpy).not.toHaveBeenCalled();
-      expect(deactivateDrawingCompareModeSpy).not.toHaveBeenCalled();
+      expect(component.deactivateDrawingCompareMode).not.toHaveBeenCalled();
     });
   });
 
@@ -1869,7 +1882,7 @@ describe('CompareDrawingsComponent', () => {
 
     it('should disconnect from the signalR hub', () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      spyOn(drawingsApi, 'disconnectVersionDrawingHub');
+      jest.spyOn(drawingsApi, 'disconnectVersionDrawingHub');
 
       component.estimateId = 'estimate-id';
 
