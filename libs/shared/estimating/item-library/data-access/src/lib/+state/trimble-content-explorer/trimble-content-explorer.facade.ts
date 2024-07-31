@@ -29,8 +29,12 @@ export class TrimbleContentExplorerFacade {
   deleteExtendedDataItemFailure$ = this.actions$.pipe(
     ofType(TrimbleContentExplorerActions.deleteExtendedDataItemFailure)
   );
+  getExtendedDataFailure$ = this.actions$.pipe(ofType(TrimbleContentExplorerActions.getExtendedDataFailure));
 
-  constructor(private actions$: Actions, protected store: Store<TrimbleContentExplorerPartialState>) {}
+  constructor(
+    private actions$: Actions,
+    protected store: Store<TrimbleContentExplorerPartialState>
+  ) {}
 
   getExtendedData(topazIds: string[]) {
     this.store.dispatch(TrimbleContentExplorerActions.getExtendedData({ topazIds }));

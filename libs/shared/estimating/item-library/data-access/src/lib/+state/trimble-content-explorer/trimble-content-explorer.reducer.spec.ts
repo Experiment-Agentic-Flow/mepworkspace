@@ -66,6 +66,21 @@ describe('TrimbleContentExplorer Reducer', () => {
     });
   });
 
+  describe('getExtendedDataFailure', () => {
+    it('should set extendedData to empty array on failure', () => {
+      const state = Object.freeze({ ...initialState, extendedData: undefined });
+
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.getExtendedDataFailure({ error: "Failure" })
+      );
+      expect(newState).toEqual({
+        ...state,
+        extendedData: [],
+      });
+    });
+  });
+
   describe('createExtendedDataItemSuccess', () => {
     it('should set extendedData to the created extended data item', () => {
       const state = Object.freeze({ ...initialState, extendedData: [] });
