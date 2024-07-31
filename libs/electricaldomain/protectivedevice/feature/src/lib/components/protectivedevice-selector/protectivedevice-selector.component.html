@@ -1,4 +1,4 @@
-<div class="pd-sel-window-container" fullscreen *ngIf="showProtectiveDeviceSelector()">
+<div class="pd-sel-window-container" fullscreen *ngIf="showProtectiveDeviceSelector()" style="overflow: hidden;">
     <ng-container *transloco="let t">
         <div style="width:100%">
             <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
@@ -7,7 +7,6 @@
             </mat-toolbar>
         </div>
 
-        <!-- <div class="common-nav-content-area" style="width:100%"> -->
         <div *ngIf="isCancelButtonVisible()" class="pd-sel-button-container">
             <!--Back or Cancel buttom section-->
             <modus-button id="cancel" button-style="borderless" color="secondary" style="margin-left: 14px;"
@@ -53,7 +52,7 @@
                         <div class="pd-sel-content-current-selection-container">
                             <!--Current Selection stuff comes here-->
                             <label class="pd-sel-content-current-sel-text">{{t('pd.selector.currentSelection')}}</label>
-                            <div id="selectionItem" class="pd-sel-card-container">
+                            <div id="selectionItem" class="pd-sel-card-container" style="margin-right: 8px;">
 
                                 <div class="pd-sel-card-details-container">
 
@@ -96,76 +95,134 @@
                             </div>
                         </div>
                     </ng-container>
-                    <!-- <div class="pd-sel-content-filter-chips-container">
-                        Filter Chips section
-                    </div> -->
+                    <!-- Filter Chips section goes here 
+                     Use class pd-sel-content-filter-chips-container"-->
+
                     <div class="pd-sel-content-results-container">
                         <ng-container *ngIf="selectionItems !== undefined && selectionItems.length > 0"
                             class="selection-filter-title">
                             <label class="pd-sel-content-results-text"> {{t('pd.selector.results')}}:
                                 {{totalItems}}</label>
-                        </ng-container>
-                    </div>
-                    <div class="pd-sel-content-selection-cards-container">
-                        <ng-container *ngFor="let item of selectionItems">
-                            <div id="selectionItem" class="pd-sel-card-container">
-
-                                <div class="pd-sel-card-details-container">
-
-                                    <div class="pd-sel-card-details-header">
-                                        <label
-                                            class="pd-sel-card-details-header-text">{{item.deviceData.manufacturer}}</label>
-                                        <label class="pd-sel-card-details-header-text"
-                                            style="font-weight: 500;">{{item.deviceData.family}}</label>
-                                    </div>
-                                    <div class="pd-sel-card-details-body-container">
-                                        <label class="pd-sel-card-details-body-text">{{item.deviceData.type}}</label>
-                                        <i style="font-size: 8px;" class="modus-icons"
-                                            aria-hidden="true">snow_particle</i>
-                                        <label
-                                            class="pd-sel-card-details-body-text">{{item.deviceData.protection}}</label>
-                                    </div>
-                                    <div class="pd-sel-card-details-chips-container">
-                                    </div>
-                                </div>
-
-                                <div class="pd-sel-card-details-ratings-btn-container">
-                                    <div class="dropdown-container">
-                                        <div class="dropdown-input-container" style="width:120px">
-                                            <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
-                                                [(ngModel)]="item.rating">
-                                                <mat-option class="dropdown-input-text dropdown-option-notick"
-                                                    *ngFor="let rating of item!.ratings" [value]="rating">
-                                                    {{rating == -1 ? t('pd.general.auto') : rating}}
-                                                </mat-option>
-                                            </mat-select>
-                                        </div>
-                                    </div>
-                                    <modus-button id="select" button-style="outline" color="primary"
-                                        (click)="select(item)" style="align-content: center;">
-                                        {{t('pd.general.select')}}
-                                    </modus-button>
-                                </div>
+                            <div class="pd-sel-content-results-layout-container">
+                                <modus-button button-style="borderless" style="border-radius: 4px;"
+                                    [ngStyle]="{'background-color' : (isLayoutListMode==true) ? '#CBCDD6' : 'transparent'}"
+                                    color="secondary" icon-only="view_list" aria-label="View List"
+                                    (click)="isLayoutListMode = true"></modus-button>
+                                <modus-button button-style="borderless" style="border-radius: 4px;"
+                                    [ngStyle]="{'background-color' : (isLayoutListMode==false) ? '#CBCDD6' : 'transparent'}"
+                                    icon-only="view_grid" color="secondary" aria-label="View Grid"
+                                    (click)="isLayoutListMode = false">
+                                </modus-button>
                             </div>
                         </ng-container>
                     </div>
-                    <div class="pd-sel-pagination-container">
-                        <div class="pd-sel-pagination-content">
-                            <label class="pd-sel-pagination-label-text">{{t('pd.general.countShow',
-                                {current:selectionItems!.length,
-                                total:totalItems})}}</label>
+                    <ng-container *ngIf="isLayoutListMode === true">
+                        <div class="pd-sel-content-selection-cards-container">
+                            <ng-container *ngFor="let item of selectionItems">
+                                <div id="selectionItem" class="pd-sel-card-container">
+                                    <div class="pd-sel-card-details-container">
+                                        <div class="pd-sel-card-details-header">
+                                            <label
+                                                class="pd-sel-card-details-header-text">{{item.deviceData.manufacturer}}</label>
+                                            <label class="pd-sel-card-details-header-text"
+                                                style="font-weight: 500;">{{item.deviceData.family}}</label>
+                                        </div>
+                                        <div class="pd-sel-card-details-body-container">
+                                            <label
+                                                class="pd-sel-card-details-body-text">{{item.deviceData.type}}</label>
+                                            <i style="font-size: 8px;" class="modus-icons"
+                                                aria-hidden="true">snow_particle</i>
+                                            <label
+                                                class="pd-sel-card-details-body-text">{{item.deviceData.protection}}</label>
+                                        </div>
+                                        <div class="pd-sel-card-details-chips-container">
+                                        </div>
+                                    </div>
+
+                                    <div class="pd-sel-card-details-ratings-btn-container">
+                                        <div class="dropdown-container">
+                                            <div class="dropdown-input-container" style="width:120px">
+                                                <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
+                                                    [(ngModel)]="item.rating">
+                                                    <mat-option class="dropdown-input-text dropdown-option-notick"
+                                                        *ngFor="let rating of item!.ratings" [value]="rating">
+                                                        {{rating == -1 ? t('pd.general.auto') : rating}}
+                                                    </mat-option>
+                                                </mat-select>
+                                            </div>
+                                        </div>
+                                        <modus-button id="select" button-style="outline" color="primary"
+                                            (click)="select(item)" style="align-content: center;">
+                                            {{t('pd.general.select')}}
+                                        </modus-button>
+                                    </div>
+                                </div>
+                            </ng-container>
                         </div>
-                        <modus-button *ngIf="isShowMoreButtonVisible()" id="showMore" button-style="outline"
-                            color="primary" (click)="showMore()">
-                            {{t('pd.general.showMore')}}
-                        </modus-button>
-                    </div>
+                    </ng-container>
+                    <ng-container *ngIf="isLayoutListMode === false"> <!--Grid Layout-->
+                        <div class="pd-sel-content-selection-cards-container-grid">
+                            <div class="pd-sel-content-selection-cards-sub-container-grid">
+                                <ng-container *ngFor="let item of selectionItems">
+                                    <div id="selectionItem" class="pd-sel-card-container-grid">
+                                        <div class="pd-sel-card-details-container-grid">
+                                            <div class="pd-sel-card-details-header">
+                                                <label
+                                                    class="pd-sel-card-details-header-text">{{item.deviceData.manufacturer}}</label>
+                                                <label class="pd-sel-card-details-header-text"
+                                                    style="font-weight: 500;">{{item.deviceData.family}}</label>
+                                            </div>
+                                            <div class="pd-sel-card-details-body-container">
+                                                <label
+                                                    class="pd-sel-card-details-body-text">{{item.deviceData.type}}</label>
+                                                <i style="font-size: 8px;" class="modus-icons"
+                                                    aria-hidden="true">snow_particle</i>
+                                                <label
+                                                    class="pd-sel-card-details-body-text">{{item.deviceData.protection}}</label>
+                                            </div>
+                                            <div class="pd-sel-card-details-chips-container">
+                                            </div>
+                                        </div>
+                                        <div class="pd-sel-card-details-ratings-btn-container-grid">
+                                            <div class="dropdown-container">
+                                                <div class="dropdown-input-container" style="width:120px">
+                                                    <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
+                                                        [(ngModel)]="item.rating">
+                                                        <mat-option class="dropdown-input-text dropdown-option-notick"
+                                                            *ngFor="let rating of item!.ratings" [value]="rating">
+                                                            {{rating == -1 ? t('pd.general.auto') : rating}}
+                                                        </mat-option>
+                                                    </mat-select>
+                                                </div>
+                                            </div>
+                                            <modus-button id="select" button-style="outline" color="primary"
+                                                (click)="select(item)" style="align-content: center;">
+                                                {{t('pd.general.select')}}
+                                            </modus-button>
+                                        </div>
+
+                                    </div>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </ng-container>
+
                 </div>
 
             </div>
 
         </div>
+        <div class="pd-sel-pagination-container">
+            <div class="pd-sel-pagination-content">
+                <label class="pd-sel-pagination-label-text">{{t('pd.general.countShow',
+                    {current:selectionItems!.length,
+                    total:totalItems})}}</label>
+            </div>
+            <modus-button *ngIf="isShowMoreButtonVisible()" id="showMore" button-style="outline" color="primary"
+                (click)="showMore()">
+                {{t('pd.general.showMore')}}
+            </modus-button>
+        </div>
 
-        <!-- </div> -->
     </ng-container>
 </div>

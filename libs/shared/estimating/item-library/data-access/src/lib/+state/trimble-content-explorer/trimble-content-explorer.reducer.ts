@@ -24,10 +24,14 @@ const reducer = createReducer(
     ...state,
     extendedData: action.extendedData,
   })),
-  on(TrimbleContentExplorerActions.loadListSuccess, (state, action) => ({
-    ...state,
-    listId: action.listId,
-  })),
+  on(
+    TrimbleContentExplorerActions.loadListSuccess,
+    TrimbleContentExplorerActions.createListSuccess,
+    (state, action) => ({
+      ...state,
+      listId: action.listId,
+    })
+  ),
   on(TrimbleContentExplorerActions.getExtendedData, (state) => ({
     ...state,
     extendedData: undefined,
@@ -60,11 +64,11 @@ export function updateProperty(
   if (itemProps.customLabor !== undefined) {
     updatedItem.itemProps.customLabor = itemProps.customLabor;
   }
-  if (itemProps.discountMultiplier !== undefined ) {
-    updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier
+  if (itemProps.discountMultiplier !== undefined) {
+    updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier;
   }
   if (itemProps.netPrice !== undefined) {
-    updatedItem.itemProps.netPrice = itemProps.netPrice
+    updatedItem.itemProps.netPrice = itemProps.netPrice;
   }
 
   return updatedItem;

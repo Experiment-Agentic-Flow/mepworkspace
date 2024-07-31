@@ -44,14 +44,14 @@ export class TrimbleContentExplorerEffects {
                 map((list) => {
                   return TrimbleContentExplorerActions.createListSuccess({ listId: list.id });
                 }),
-                catchError((error) => {
-                  return of(TrimbleContentExplorerActions.createListFailure({ error }));
+                catchError(() => {
+                  return of(TrimbleContentExplorerActions.createListFailure());
                 })
               );
             }
           }),
-          catchError((error) => {
-            return of(TrimbleContentExplorerActions.loadListFailure({ error }));
+          catchError(() => {
+            return of(TrimbleContentExplorerActions.loadListFailure());
           })
         );
       })
@@ -71,8 +71,8 @@ export class TrimbleContentExplorerEffects {
               itemProps: action.itemProps,
             });
           }),
-          catchError((error) => {
-            return of(TrimbleContentExplorerActions.updateExtendedDataItemFailure({ error }));
+          catchError(() => {
+            return of(TrimbleContentExplorerActions.updateExtendedDataItemFailure());
           })
         )
       )
@@ -89,8 +89,8 @@ export class TrimbleContentExplorerEffects {
           map((item) => {
             return TrimbleContentExplorerActions.createExtendedDataItemSuccess({ item });
           }),
-          catchError((error) => {
-            return of(TrimbleContentExplorerActions.createExtendedDataItemFailure(error));
+          catchError(() => {
+            return of(TrimbleContentExplorerActions.createExtendedDataItemFailure());
           })
         )
       )
@@ -107,8 +107,8 @@ export class TrimbleContentExplorerEffects {
           map(() => {
             return TrimbleContentExplorerActions.deleteExtendedDataItemSuccess({ itemId: action.itemId });
           }),
-          catchError((error) => {
-            return of(TrimbleContentExplorerActions.deleteExtendedDataItemFailure(error));
+          catchError(() => {
+            return of(TrimbleContentExplorerActions.deleteExtendedDataItemFailure());
           })
         )
       )

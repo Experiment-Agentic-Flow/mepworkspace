@@ -146,6 +146,12 @@ describe('createDialog', () => {
     expect(popupDialog).not.toBeNull();
   });
 
+  it('should create an instance of user custom content AddFamilyInformationDialog', () => {
+    const dialogName = GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG;
+    const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);
+    expect(popupDialog).not.toBeNull();
+  });
+
   it('should return null for an unknown dialog name', () => {
     const dialogName = 'Unknown Dialog Name';
     const popupDialog: PopupDialog = createDialog(sysquePopupConfig, dialogName);

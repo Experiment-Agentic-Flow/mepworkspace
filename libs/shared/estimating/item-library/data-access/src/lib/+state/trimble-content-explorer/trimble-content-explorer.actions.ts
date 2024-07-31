@@ -31,8 +31,7 @@ export const createExtendedDataItemSuccess = createAction(
 );
 
 export const createExtendedDataItemFailure = createAction(
-  '[Trimble Content Explorer] Create Extended Data Item Failure',
-  props<{ error: any }>()
+  '[Trimble Content Explorer] Create Extended Data Item Failure'
 );
 
 export const updateExtendedDataItem = createAction(
@@ -46,8 +45,7 @@ export const updateExtendedDataItemSuccess = createAction(
 );
 
 export const updateExtendedDataItemFailure = createAction(
-  '[Trimble Content Explorer] Update Extended Data Item Failure',
-  props<{ error: any }>()
+  '[Trimble Content Explorer] Update Extended Data Item Failure'
 );
 
 export const deleteExtendedDataItem = createAction(
@@ -61,8 +59,7 @@ export const deleteExtendedDataItemSuccess = createAction(
 );
 
 export const deleteExtendedDataItemFailure = createAction(
-  '[Trimble Content Explorer] Delete Extended Data Item Failure',
-  props<{ error: any }>()
+  '[Trimble Content Explorer] Delete Extended Data Item Failure'
 );
 
 export const loadList = createAction('[Trimble Content Explorer] Load List');
@@ -72,17 +69,14 @@ export const loadListSuccess = createAction(
   props<{ listId: string }>()
 );
 
-export const loadListFailure = createAction('[Trimble Content Explorer] Create List Failure', props<{ error: any }>());
+export const loadListFailure = createAction('[Trimble Content Explorer] Create List Failure');
 
 export const createListSuccess = createAction(
   '[Trimble Content Explorer] Create List Success',
   props<{ listId: string }>()
 );
 
-export const createListFailure = createAction(
-  '[Trimble Content Explorer] Create List Failure',
-  props<{ error: any }>()
-);
+export const createListFailure = createAction('[Trimble Content Explorer] Create List Failure');
 
 export const TrimbleContentExplorerActions = {
   getExtendedData,

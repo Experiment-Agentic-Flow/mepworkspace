@@ -130,9 +130,7 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.loadList(),
       }) as any;
 
-      expect(effects.loadList$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.loadListFailure({ error: errorResponse }) })
-      );
+      expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.loadListFailure() }));
     });
 
     it('should dispatch createListSuccess action when no content list was retrieved on get and a new list was successfully created', () => {
@@ -177,9 +175,7 @@ describe('TrimbleContentExplorerEffects', () => {
         a: TrimbleContentExplorerActions.loadList(),
       }) as any;
 
-      expect(effects.loadList$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.createListFailure({ error: errorResponse }) })
-      );
+      expect(effects.loadList$).toBeObservable(hot('-a', { a: TrimbleContentExplorerActions.createListFailure() }));
     });
   });
 
@@ -220,7 +216,7 @@ describe('TrimbleContentExplorerEffects', () => {
       }) as any;
 
       expect(effects.updateExtendedDataItem$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.updateExtendedDataItemFailure({ error: errorResponse }) })
+        hot('-a', { a: TrimbleContentExplorerActions.updateExtendedDataItemFailure() })
       );
     });
   });
@@ -268,7 +264,7 @@ describe('TrimbleContentExplorerEffects', () => {
       }) as any;
 
       expect(effects.createExtendedDataItem$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.createExtendedDataItemFailure(errorResponse) })
+        hot('-a', { a: TrimbleContentExplorerActions.createExtendedDataItemFailure() })
       );
     });
   });
@@ -307,7 +303,7 @@ describe('TrimbleContentExplorerEffects', () => {
       }) as any;
 
       expect(effects.deleteExtendedDataItem$).toBeObservable(
-        hot('-a', { a: TrimbleContentExplorerActions.deleteExtendedDataItemFailure(errorResponse) })
+        hot('-a', { a: TrimbleContentExplorerActions.deleteExtendedDataItemFailure() })
       );
     });
   });

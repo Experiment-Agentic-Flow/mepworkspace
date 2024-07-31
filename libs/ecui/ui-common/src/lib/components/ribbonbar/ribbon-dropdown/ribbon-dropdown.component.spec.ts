@@ -1,9 +1,8 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RibbonDropDownComponent } from './ribbon-dropdown.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import $ from 'jquery';
 import { UiCommonModule } from '../../../ui-common.module';
 import { EsRibbonCommandTypes, RibbonDropDownCommand } from '../ribbon-commands';
-import $ from 'jquery';
-import { RibbonItemComponent } from '../ribbon-item/ribbon-item.component';
+import { RibbonDropDownComponent } from './ribbon-dropdown.component';
 
 describe(RibbonDropDownComponent.name, () => {
   let component: RibbonDropDownComponent;
@@ -86,5 +85,3 @@ describe(RibbonDropDownComponent.name, () => {
     TestBed.resetTestingModule();
   });
 });
-
-
