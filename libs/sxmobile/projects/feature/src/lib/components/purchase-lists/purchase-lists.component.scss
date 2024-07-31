@@ -34,3 +34,12 @@ mep-purchase-list-item {
     margin-top: 24px;
   }
 }
+
+.no-data-text {
+  color: #6a6e79;
+  margin-top: 65px;
+
+  @media screen and (max-width: 767px) {
+    margin-top: 80px;
+  }
+}

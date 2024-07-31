@@ -69,4 +69,9 @@ describe('Projects Selectors', () => {
     const result = projectsQuery.getAllProjects(storeState);
     expect(result).toEqual({ items: mockProjects });
   });
+
+  it('getAllProjectsItems should return the current projects', () => {
+    const result = projectsQuery.getAllProjectsItems(storeState);
+    expect(result).toEqual(mockProjects);
+  });
 });

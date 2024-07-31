@@ -4,7 +4,7 @@
 
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
 import { concatMap, map, of } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
@@ -98,6 +98,17 @@ export class FamilyInformationEffects {
           .deleteServiceType(action.serviceTypeToDelete);
         return of(DeleteServiceTypeSuccess({ response: 'OK' }));
       })
+    );
+  });
+
+  getUserCustomImage$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetUserCustomImage),
+      concatMap((action) =>
+        this.familyInformationService
+          .getUserCustomImage(action.systemName, action.name)
+          .pipe(map((data) => data && GetUserCustomImageSuccess({ response: data })))
+      )
     );
   });
 }

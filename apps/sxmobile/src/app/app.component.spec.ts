@@ -16,7 +16,7 @@ import DevExpress from "devextreme";
 import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { Router } from "@angular/router";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
+import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
 
 describe('AppComponent', () => {
 
@@ -131,13 +131,38 @@ describe('AppComponent', () => {
     expect(routerSpy).toHaveBeenCalledWith(['/projects/4']);
   });
 
-  it('should set projects', () => {
+  it('should set allUserProjectsItems$', (done) => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-    projectsFacade.allUserProjects$ = of({
-      items: mockProjects,
-    } as Paginated<ProcurementProject>);
-
+    projectsFacade.allUserProjectsItems$ = of(mockProjects as ProcurementProject[]);
     component.ngOnInit();
-    expect(component.projects).toEqual(mockProjects);
+    component.allUserProjectsItems$.subscribe((projects) => {
+      expect(projects).toEqual(mockProjects);
+      done();
+    });
+  });
+
+
+  it('should set id on dx-overlay-wrapper when content is ready', () => {
+    const mockAttr = jest.fn();
+    const mockEvent = {
+      component: {
+        _popup: {
+          $wrapper: () => ({
+            attr: mockAttr
+          })
+        }
+      }
+    };
+
+    component.onContentReady(mockEvent);
+
+    expect(mockAttr).toHaveBeenCalledWith('id', 'headerDropdownOverlay');
+  });
+
+  it('should not throw error if event or popup is null or undefined', () => {
+    expect(() => component.onContentReady(null)).not.toThrow();
+
+    const mockEventWithNoPopup = { component: {} };
+    expect(() => component.onContentReady(mockEventWithNoPopup)).not.toThrow();
   });
 });

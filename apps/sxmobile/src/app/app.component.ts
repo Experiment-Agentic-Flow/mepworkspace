@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { filter, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
@@ -18,8 +18,8 @@ import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 export class AppComponent implements OnInit, OnDestroy {
   tabletView = false;
   private unsubscribe = new Subject<void>();
-  projects: ProcurementProject[] = [];
   selectedProjectId: string;
+  allUserProjectsItems$: Observable<ProcurementProject[]>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -41,7 +41,7 @@ export class AppComponent implements OnInit, OnDestroy {
             id: 'companySettingsMenuLink',
             link: '/companysettings',
             description: this.translocoService.translate('settingsMenu.companySettings'),
-            isVisible: false,
+            isVisible: true,
           },
         ]);
       });
@@ -52,9 +52,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.selectedProjectId = projectId;
       }
     });
-    this.projectsFacade.allUserProjects$.pipe(takeUntil(this.unsubscribe)).subscribe((projects) => {
-      this.projects = [...this.projects, ...projects.items];
-    });
+    this.allUserProjectsItems$ = this.projectsFacade.allUserProjectsItems$;
   }
 
   isProjectsRoute() {
@@ -63,6 +61,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   changeProject(e: ValueChangedEvent) {
     this.router.navigate([`/projects/${e.value}`]);
+  }
+
+  onContentReady(e: any) {
+    const overlayWrapper = e?.component?._popup?.$wrapper();
+    if (overlayWrapper) {
+      overlayWrapper.attr('id', 'headerDropdownOverlay');
+    }
   }
 
   ngOnDestroy(): void {

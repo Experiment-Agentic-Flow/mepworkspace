@@ -2,10 +2,9 @@ import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, 
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DRAFT,
   EstimateInfo,
@@ -25,6 +24,8 @@ import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../flags';
+import { Guid } from 'guid-typescript';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-manage-estimate',
@@ -44,7 +45,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   mcaaAuthDetails$: Observable<McaaAuthDetails>;
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
-  featureFlagMultipleLaborColumns: boolean = false;
+  featureFlagMultipleLaborColumns = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -104,9 +105,12 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
-      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
-    })
+    this.licenseApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
+      .pipe(takeUntilDestroyed())
+      .subscribe((featureFlagMultipleLabor) => {
+        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
       .pipe(
@@ -352,11 +356,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   setAppSettingsRequiredDataForNewEstimate() {
     this.estimateViewModel.industry = this.currentIndustry.type;
     this.estimateViewModel.region = this.region;
-
-    if (!this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      //set the workBreakdownTreeList (which are set based on region, industry and tier) only for the new created estimates
-      this.estimateViewModel.workBreakdownTreeList = this.getTreeListForCurrentIndustry();
-    }
   }
 
   mapViewModelToFormFields() {
@@ -425,29 +424,31 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     let isTemplateEstimateSelected =
       this.selectedTemplateEstimateInfo != null && this.selectedTemplateEstimateInfo.id != null;
 
-    if (isTemplateEstimateSelected && this.isNewEstimate) {
-      this.handleCreateEstimateFromTemplate();
-    } else {
-      if (this.isNewEstimate && this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-        this.handleCreateEstimateFromTemplate();
-        return;
-      }
-
+    if (isTemplateEstimateSelected || this.isNewEstimate) {
+      let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
+        projectId: this.selectedProjectId,
+      } as any;
+      let generateNewProject = false;
       if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-        this.estimateFacade.manageEstimateWithNewProject(
-          this.estimateViewModel,
-          this.isNewEstimate ? PendingEstimateMode.Create : PendingEstimateMode.Edit
-        );
-        return;
+        generateNewProject = true;
+        projectInfo.projectName = this.estimateViewModel.name;
+        projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
       }
 
-      if (this.isNewEstimate) {
-        this.storeSelectedIndustry();
-        this.estimateStateService.setProjectId(this.selectedProjectId);
-        this.estimateFacade.createEstimate(this.estimateViewModel);
-      } else {
-        this.estimateFacade.editEstimate(this.estimateViewModel);
-      }
+      var transactionId = Guid.create().toString();
+
+      this.estimateFacade.startCreateEstimateJob({
+        transactionId: transactionId,
+        estimateViewModel: { ...this.estimateViewModel },
+        generateNewProject: generateNewProject,
+        projectInfo: projectInfo,
+        templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+        customerForest: this.customerForest
+      });
+
+      this.storeSelectedIndustry();
+    } else {
+      this.estimateFacade.editEstimate(this.estimateViewModel);
     }
   }
 
@@ -478,7 +479,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   private setAllowedLaborUnits(industry: DiscriminatorIndustry, isCreate: boolean) {
     this.allowedLaborUnits = this.laborUnits.filter((laborUnit) => {
-
       switch (laborUnit) {
         case LaborUnits.Labor2:
         case LaborUnits.Labor3:
@@ -560,46 +560,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
   onEstimateNameChanged() {
     this.validateInvalidCharactersInEstimateName();
-  }
-
-  private getTreeListForCurrentIndustry() {
-    return this.referenceWbsTreeListForRegion
-      .filter((tree) => tree.industry === this.currentIndustry.type)
-      .map((wbsTree) => {
-        return <WorkBreakdownTree>{
-          id: wbsTree.treeId,
-          name: wbsTree.treeName,
-          color: wbsTree.color,
-        };
-      });
-  }
-
-  private handleCreateEstimateFromTemplate() {
-    let projectInfo: { projectId: string; projectName: string; trimbleConnectLicenseId: string } = {
-      projectId: this.selectedProjectId,
-    } as any;
-    let generateNewProject = false;
-    if (!!this.selectedProject && this.selectedProject.isCreateNewProjectOption) {
-      generateNewProject = true;
-      projectInfo.projectName = this.estimateViewModel.name;
-      projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
-    }
-
-    let customerForestId: string = undefined;
-    if (this.featureFlags.TruEst_DEV_EstimateLevelWBS) {
-      customerForestId = this.customerForest;
-    }
-
-    this.estimateFacade.createEstimateJob(
-      this.estimateViewModel,
-      generateNewProject,
-      this.userId,
-      projectInfo,
-      this.selectedTemplateEstimateInfo?.id,
-      customerForestId
-    );
-
-    this.storeSelectedIndustry();
   }
 
   private validateInvalidCharactersInEstimateName() {
