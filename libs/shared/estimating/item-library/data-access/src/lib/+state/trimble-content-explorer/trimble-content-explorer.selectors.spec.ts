@@ -5,7 +5,8 @@ import {
   TrimbleContentExplorerPartialState,
   TrimbleContentExplorerState,
 } from './trimble-content-explorer.reducer';
-import { trimbleContentExpolorerQuery } from './trimble-content-explorer.selectors';
+import { trimbleContentExplorerQuery } from './trimble-content-explorer.selectors';
+import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 
 describe('TrimbleContentExplorer Selectors', () => {
   let storeState: TrimbleContentExplorerPartialState;
@@ -22,16 +23,22 @@ describe('TrimbleContentExplorer Selectors', () => {
     const mockStateData = [
       {
         id: '242756',
-        topazId: '04757',
-        discountMultiplier: 2,
-        netPrice: 36,
-        customLabor: 1,
+        itemProps: { netPrice: 8, customLabor: 8, discountMultiplier: 8 },
       },
-    ];
+    ] as TrimbleContentListItem[];
     trimbleContentExplorerState.extendedData = mockStateData;
 
-    const result = trimbleContentExpolorerQuery.getExtendedData(storeState);
+    const result = trimbleContentExplorerQuery.getExtendedData(storeState);
 
     expect(result).toEqual(mockStateData);
+  });
+
+  it("getListId should return the 'listId'", () => {
+    const mockListId = '21757';
+    trimbleContentExplorerState.listId = mockListId;
+
+    const result = trimbleContentExplorerQuery.getListId(storeState);
+
+    expect(result).toEqual(mockListId);
   });
 });

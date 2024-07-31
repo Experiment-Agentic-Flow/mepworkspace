@@ -1,4 +1,3 @@
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using System.Threading;
@@ -140,6 +139,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void SetPointTransparency(int transparencySliderValue)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(transparencySliderValue);
+      _waitHelper.PowerNap("large");
+    }
+
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
     {
       // the thread sleeps are needed to allow the canvas to update the style properties of the annotation
@@ -162,6 +167,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       SetPointStyleAnnotationProperties("GFI");
       SetPointSize("15");
       SetPointText("LCN_Test");
+      SetPointTransparency(50);
       MoveAnnotationPropertiesPanelToBottom();
       SetPointTextColorYellow();
       SetPointTextBackgroundColorGreen();

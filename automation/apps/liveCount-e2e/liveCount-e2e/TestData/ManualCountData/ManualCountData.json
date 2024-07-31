@@ -24,6 +24,10 @@
   {
     // 5 - Scenario : Undo 1 point in a 5 point manual count group
     "totalCount": "4 of 4"
+  },
+  {
+    // 6 - Scenario : Copy and Paste Single point
+    "totalCount": "1 of 1"
   }
 
 ]
