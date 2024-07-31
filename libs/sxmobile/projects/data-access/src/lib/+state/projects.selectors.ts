@@ -10,7 +10,10 @@ const getProjectBreadcrumbs = createSelector(
 
 const getAllProjects = createSelector(getProjectsState, (state) => state.projects);
 
+const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
+
 export const projectsQuery = {
   getAllProjects,
+  getAllProjectsItems,
   getProjectBreadcrumbs,
 };

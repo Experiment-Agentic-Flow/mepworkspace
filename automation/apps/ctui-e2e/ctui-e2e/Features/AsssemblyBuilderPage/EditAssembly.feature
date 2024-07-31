@@ -21,14 +21,7 @@ Scenario: Edit an assembly by changing the qty of the item
 
    Examples:
 		| regionIndustry |
-#		| CAElec         |
-#       | CAMech         |
-#		| CHElec         |
-#		| CHMech         |
-#		| UKElec         |
-#		| UKMech         |
 		| USElec         |
-#		| USMech         |
 
  
 Scenario: Edit an assembly by changing the name of the assembly
@@ -48,14 +41,7 @@ Scenario: Edit an assembly by changing the name of the assembly
 
    Examples:
 		| regionIndustry |
-#		| CAElec         |
-#       | CAMech         |
-#		| CHElec         |
-#		| CHMech         |
-#		| UKElec         |
-#		| UKMech         |
 		| USElec         |
-#		| USMech         |
 
 
 Scenario: Edit an assembly by adding a new item
@@ -77,14 +63,7 @@ Scenario: Edit an assembly by adding a new item
 
    Examples:
 		| regionIndustry |
-#		| CAElec         |
-#       | CAMech         |
-#		| CHElec         |
-#		| CHMech         |
-#		| UKElec         |
-#		| UKMech         |
 		| USElec         |
-#		| USMech         |
 
 
 
@@ -109,11 +88,13 @@ Scenario: Edit an assembly by deleting an item
 
    Examples:
 		| regionIndustry |
-#		| CAElec         |
-#       | CAMech         |
-#		| CHElec         |
-#		| CHMech         |
-#		| UKElec         |
-#		| UKMech         |
 		| USElec         |
-#		| USMech         |
+
+Scenario: Edit Assembly by changing the base from Length or Count to Absolute
+  Given the estimator for <regionIndustry> has logged in
+  When an assembly is added that has base absolute
+  Then the absolute assembly is saved successfully
+
+ Examples:
+		| regionIndustry |		
+		| USElec         |

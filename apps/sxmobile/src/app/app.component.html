@@ -4,11 +4,12 @@
       id="projectsDropdown"
       displayExpr="projectName"
       valueExpr="id"
-      [items]="projects"
+      [items]="allUserProjectsItems$ | async"
       (onValueChanged)="changeProject($event)"
       [value]="selectedProjectId"
       itemTemplate="item"
       [dropDownOptions]="{height: 250}"
+      (onContentReady)="onContentReady($event)"
     >
       <div *dxTemplate="let i of 'item'">
         <span class="header-dropdown-item">{{i.projectName}}</span>

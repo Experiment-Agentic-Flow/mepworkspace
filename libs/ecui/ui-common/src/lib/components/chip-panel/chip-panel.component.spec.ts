@@ -1,15 +1,15 @@
 import { HttpClientModule } from "@angular/common/http"
+import { ComponentFixture, TestBed } from "@angular/core/testing"
 import { FormsModule } from "@angular/forms"
-import { ComponentFixture, TestBed, async } from "@angular/core/testing"
-import { ChipPanelComponent } from "./chip-panel.component"
-import { ChipComponent, ChipItem, ChipTypes, BaseChipConfig, InputChipConfig } from "../chip/chip.component"
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { RouterTestingModule } from "@angular/router/testing"
+import { TranslocoTestingModule } from '@ngneat/transloco'
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale'
+import { ChipComponent, ChipItem, InputChipConfig } from "../chip/chip.component"
+import { ChipPanelComponent } from "./chip-panel.component"
 // import { ExpandoRowComponent } from "../../../common/expando-row/expando-row.component";
 import { EventEmitter, SimpleChange } from "@angular/core"
-import { ChipPanelService } from "./chip-panel-service"
 import { UiCommonModule } from "../../ui-common.module"
+import { ChipPanelService } from "./chip-panel-service"
 
 describe(ChipPanelComponent.name,
   () => {
@@ -321,6 +321,3 @@ describe(ChipPanelComponent.name,
     //             searchProvider.setItems(myWbses);
     //         }
   });
-
-
-

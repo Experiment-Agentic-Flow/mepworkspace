@@ -62,6 +62,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   private deviceUseCase: DeviceUseCase | null;
 
+  isLayoutListMode: boolean = true;
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
@@ -85,18 +87,21 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     } as GetFilteredRequest;
     this.protectivedeviceFacade.getFiltered(getFilteredRequest);
 
-    let deviceId = {
-      manufacturer: this.navigationService.selectedDevice?.protectiveDeviceType?.pdKey?.manufacturer,
-      family: this.navigationService.selectedDevice?.protectiveDeviceType?.pdKey?.family,
-      type: this.navigationService.selectedDevice?.protectiveDeviceType?.pdKey?.type,
-      protection: this.navigationService.selectedDevice?.protectiveDeviceType?.pdKey?.protection
-    } as DeviceDataId;
+    if (this.navigationService.selectedDevice !== undefined && this.navigationService.selectedDevice !== null) {
+      let deviceId = {
+        manufacturer: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.manufacturer,
+        family: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.family,
+        type: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.type,
+        protection: this.navigationService.selectedDevice.protectiveDeviceType?.pdKey?.protection
+      } as DeviceDataId;
 
-    let getDeviceRequest = {
-      regulation: ProjectSettingsRegulation,
-      id: deviceId
-    } as GetDeviceRequest;
-    this.protectivedeviceFacade.getCurrentlySelectedDevice(getDeviceRequest);
+      let getDeviceRequest = {
+        regulation: ProjectSettingsRegulation,
+        id: deviceId
+      } as GetDeviceRequest;
+      this.protectivedeviceFacade.getCurrentlySelectedDevice(getDeviceRequest);
+    }
+    
   }
 
   ngOnDestroy(): void {

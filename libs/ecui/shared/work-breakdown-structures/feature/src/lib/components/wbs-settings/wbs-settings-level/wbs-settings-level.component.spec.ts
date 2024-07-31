@@ -1,22 +1,22 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WbsSettingsLevelComponent } from './wbs-settings-level.component';
-import { RouterTestingModule } from '@angular/router/testing';
-import { FormsModule } from '@angular/forms';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { StoreModule, Store } from '@ngrx/store';
-import { WbsSettingsComponent } from '../wbs-settings.component';
-import { WbsItemRowComponent } from '../../wbs-item-row/wbs-item-row.component';
-import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-container.component';
-import { SystemwbsesFacade, CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { of } from 'rxjs';
-import { TestScheduler } from 'rxjs/testing';
-import { WbsTypeDto, HierarchyLevel, WbsItemsFacade, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CostLibraryConfig, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { HierarchyLevel, WbsItemsFacade, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { TextInputComponent, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Store, StoreModule } from '@ngrx/store';
+import { of } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
 import { WbsComponent } from '../../../containers/wbs/wbs.component';
-import { ChangeDetectorRef, ElementRef } from '@angular/core';
-import { UiCommonModule, TextInputComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { WbsItemRowComponent } from '../../wbs-item-row/wbs-item-row.component';
+import { WbsItemsContainerComponent } from '../../wbs-items-container/wbs-items-container.component';
+import { WbsSettingsComponent } from '../wbs-settings.component';
+import { WbsSettingsLevelComponent } from './wbs-settings-level.component';
 
 describe('WbsSettingsLevelComponent', () => {
   let component: WbsSettingsLevelComponent;

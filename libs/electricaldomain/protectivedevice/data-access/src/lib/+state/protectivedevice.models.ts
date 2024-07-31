@@ -1,4 +1,4 @@
-import { DeviceDataId, DeviceUseCase, Ocpd, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, DeviceUseCase, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -38,7 +38,7 @@ export interface GetFilteredRequest {
   useCase: DeviceUseCase | null;
 }
 
-export interface FilterResponseOption<T>{
+export interface FilterResponseOption<T> {
   value: T;
   count: number;
 }
@@ -135,31 +135,40 @@ export enum PdSelectorAction {
   ClearFilters
 }
 
-// Request body that contains the information used for getting the device combination data.
-export interface GetCombinationRequest {
-  // The regulation.
-  regulation: Regulation;
-
-  // The id of the project where the device is present.
-  projectId: string;
-
-  // The id of the owner of the device.
-  ownerId: string;
-
-  // The id of the location where the device is used.
-  locationId: string;
+// The device combination entity.
+export interface DeviceCombinationEntity {
+  currentState?: DeviceCombination;
+  options?: DeviceCombinationOptions;
 }
 
-// Response body from the service call used for getting the device combination data.
-export interface GetCombinationResponse {
+// The device combination data.
+export interface DeviceCombination {
   // The OCPD data.
-  ocpd: Ocpd | null;
+  ocpd?: ProtectiveDevice | null;
 
   // The RCD data.
-  rcd: ProtectiveDevice | null;
+  rcd?: ProtectiveDevice | null;
 
   // The AFDD data.
-  afdd: ProtectiveDevice | null;
+  afdd?: ProtectiveDevice | null;
+}
+
+// The device combination options.
+export interface DeviceCombinationOptions {
+  // The OCPD options.
+  ocpd?: OcpdOptions | null;
+}
+
+// The OCPD options.
+export interface OcpdOptions {
+  // Specifies whether the OCPD is mandatory.
+  isMandatory?: boolean;
+
+  // Specifies whether the OCPD has RCD.
+  hasRcd?: boolean;
+
+  // Specifies whether the OCPD has AFDD.
+  hasAfdd?: boolean;
 }
 
 // Request body that contains the information used for getting the device data.

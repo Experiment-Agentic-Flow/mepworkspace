@@ -1,20 +1,20 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
-import { EditVariableComponent } from './edit-variable.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { SimpleChange } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import {
   UnitOfMeasureAndMetadata,
   UnitRepository
 } from '@hcworkspace/ecui/shared/units/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { SimpleChange } from '@angular/core';
+import { EditVariableComponent } from './edit-variable.component';
 //import { UnitSearchType, SuggestionSelection } from 'libs/ui-common/src/lib/components/autoComplete/SearchProviders';
 //import { TextInputLogic } from 'libs/ui-common/src/lib/components/textinput/logic/TextInputLogic';
-import { UnitSearchType, SuggestionSelection, TextInputLogic, UiCommonModule, TextInputLogicMode, MoreComponent, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
-import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
+import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { AutoCompleteComponent, InputLabelComponent, MoreComponent, SuggestionSelection, TabComponent, TabsComponent, TextInputComponent, TextInputErrorComponent, TextInputLogic, UnitSearchType } from '@hcworkspace/ecui/ui-common';
+import { MockComponent } from 'ng-mocks';
 
 describe('EditVariableComponent', () => {
   let component: EditVariableComponent;
