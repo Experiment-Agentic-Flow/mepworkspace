@@ -67,8 +67,7 @@ describe('ManageModeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    fullPath: ''
+    height: ''
   };
 
   beforeEach(async () => {

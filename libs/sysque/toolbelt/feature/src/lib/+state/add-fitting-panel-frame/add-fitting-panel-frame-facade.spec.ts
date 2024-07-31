@@ -80,8 +80,7 @@ describe('AddFittingPanelFrameFacade', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
-    fullPath: ''
+    height: ''
   };
 
   beforeEach(() => {
@@ -326,8 +325,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -382,8 +380,7 @@ describe('AddFittingPanelFrameFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
-      fullPath: ''
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';

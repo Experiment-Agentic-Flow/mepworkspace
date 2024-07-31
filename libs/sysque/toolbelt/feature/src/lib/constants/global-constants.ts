@@ -288,15 +288,15 @@ export class GlobalConstants {
   public static DUPLICATE_PARAMETER_ERRORS = 'Please select unique project parameter.';
   public static INPUT_PARAMETER_NAME_ERROR = 'Please select project parameter(s).';
   public static INPUT_PARAMETER_VALUE_ERROR = 'Please enter value for project parameter.';
-  public static ADD_PARAMETER_NAME_ERROR =  'Parameter Name is required';
-  public static ADD_PARAMETER_CATEGORIES_ERROR =  'Please select categories';
-  public static ADD_PROJECT_PARAMETER_RESPONSE =  'AddProjectParameterDataResult';
-  public static ADD_PROJECT_PARAMETER_SUCCESSFULLY =  'Project Parameter successfully created.';
-  public static ADD_SHARED_PARAMETER_SUCCESSFULLY =  'Shared Parameter successfully created.'
-  public static ADD_PROJECT_PARAMETER_ERROR =  'Project Parameter already exists. Please provide another name.';
-  public static ADD_SHARED_PARAMETER_ERROR =  'Shared Parameter already exists. Please provide another name.'
-  public static ADD_PROJECT_PARAMETER_REVIT_PARAMS =  'AddProjectParameterRevitParams';
-  public static LINE_GRAPHICS_FAILED = "Failed to save line graphics info";
+  public static ADD_PARAMETER_NAME_ERROR = 'Parameter Name is required';
+  public static ADD_PARAMETER_CATEGORIES_ERROR = 'Please select categories';
+  public static ADD_PROJECT_PARAMETER_RESPONSE = 'AddProjectParameterDataResult';
+  public static ADD_PROJECT_PARAMETER_SUCCESSFULLY = 'Project Parameter successfully created.';
+  public static ADD_SHARED_PARAMETER_SUCCESSFULLY = 'Shared Parameter successfully created.';
+  public static ADD_PROJECT_PARAMETER_ERROR = 'Project Parameter already exists. Please provide another name.';
+  public static ADD_SHARED_PARAMETER_ERROR = 'Shared Parameter already exists. Please provide another name.';
+  public static ADD_PROJECT_PARAMETER_REVIT_PARAMS = 'AddProjectParameterRevitParams';
+  public static LINE_GRAPHICS_FAILED = 'Failed to save line graphics info';
 
   // css classes keys
   public static ODD_BACKGROUND_SELECTED = 'odd-background-selected';
@@ -474,13 +474,12 @@ export class GlobalConstants {
   public static GetMainShape = 'GetMainShape';
   public static GetFittingTypes = 'GetFittingTypes';
   public static GetFittingsBySystemAndShape = 'GetFittingsBySystemAndShape';
-  public static GetFittingsBySystemAndFittingType = "GetFittingsBySystemAndFittingType";
+  public static GetFittingsBySystemAndFittingType = 'GetFittingsBySystemAndFittingType';
   public static ReorderFittings = 'ReorderFittings';
   public static GetPatterns = 'GetPatterns';
-  public static ApplyGaugeValue = 'ApplyGaugeValue';
-  public static RotateSysQueConnect='RotateSysQueConnect';
-  public static InitializeSysQueGauge='InitializeSysQueGauge';
-  public static GetSysQueConnectFittingVariables='getSysQueConnectFittingVariables';
+  public static RotateSysQueConnect = 'RotateSysQueConnect';
+  public static InitializeSysQueGauge = 'InitializeSysQueGauge';
+  public static GetSysQueConnectFittingVariables = 'getSysQueConnectFittingVariables';
 
   //general Keys
   public static ConduitId = 'Conduit ID';
@@ -586,7 +585,8 @@ export class GlobalConstants {
 
   //Keys for sysque gauge
   public static TitleForSysQueConnect = 'SysQue Connect';
-  public static BodyForSysQueConnect = 'Face-Based Fittings is Not Operational in SysQueConnect. So that SysQueConnect will be deleted.';
+  public static BodyForSysQueConnect =
+    'Face-Based fittings are not operational in SysQueConnect. Therefore, SysQueConnect will be deleted.';
 
   //Keys for messages
   public static TitleForUnableToDownloadLatestFitting = 'Unable to download latest fitting';
@@ -712,7 +712,7 @@ export class GlobalConstants {
   public static GenericTab = 'Generic Tab name not allowed in CustomContent';
   public static SystemError = 'System option error';
   public static CustomContentDelete = "Can't delete ";
-  public static CustomContentTabRequired = 'At least one CustomContent tab is required.;'
+  public static CustomContentTabRequired = 'At least one CustomContent tab is required.;';
   public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for System Manager
@@ -730,7 +730,7 @@ export class GlobalConstants {
 
   public static ConvertSystemBody = 'The object data will migrate to:';
   public static RetainTheExistingObjectData = 'Retain the following existing object data';
-  public static AlertNameConvertSystem = 'Caution1'
+  public static AlertNameConvertSystem = 'Caution1';
   public static IgnoreMessageForSysQueSession = 'Ignore this message for this SysQue session';
   public static ServiceTypeNameAndColor = 'Service Type Name and Color';
   public static ConduitIdNumberAndFilter = 'Conduit ID, Conduit Number, and Conduit Filter';
@@ -743,12 +743,13 @@ export class GlobalConstants {
   public static CableTrayTypeRequired = 'CableTray Type Required.';
   public static CableTrayTypeNotAvailable = 'This CableTray Type is not Available.';
   public static CableTraySizeNotFound = 'CableTray Size not found for the Selected System.';
-  public static WarningToAvoidLossOfCustomData = 'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
+  public static WarningToAvoidLossOfCustomData =
+    'To avoid loss of custom data parameters values, verify the custom project data is also in the destination system prior to conversion';
   public static PleaseSelectAtLeastOneSystem = 'Please Select at least one System.';
   public static SelectedStructureDoesNotSupport = 'Selected structure does not support.';
   public static AlignedCouplingButton = 'Aligned';
   public static OptimizedCouplingButton = 'Optimized';
-  public static SelectCouplingAlignment = 'Select Coupling Alignment'
+  public static SelectCouplingAlignment = 'Select Coupling Alignment';
 
   //#endregion
 
@@ -849,22 +850,26 @@ export class GlobalConstants {
   public static ProcessingTitle = 'Processing';
   public static ProcessingStartBody = 'Initializing...';
   public static ProcessingWorksharingNoAccessTitle = 'Permission checking';
-  public static ProcessingWorksharingNoAccessBody = 'You do not appear to have permission or access to this model.' + 
-  ' Please either try again with a different user name, modify the collaboration settings, or contact your admin.';
+  public static ProcessingWorksharingNoAccessBody =
+    'You do not appear to have permission or access to this model.' +
+    ' Please either try again with a different user name, modify the collaboration settings, or contact your admin.';
   public static ProcessingNoActiveDocumentTitle = 'No active document';
-  public static ProcessingNoActiveDocumentBody = 'There\'s no active document in Revit';
+  public static ProcessingNoActiveDocumentBody = "There's no active document in Revit";
   public static ProcessingCableTrayFittings = 'cable tray fitting(s)';
   public static ProcessingCableTrays = 'cable tray(s)';
   public static ProcessingConduitFittings = 'conduit fitting(s)';
   public static ProcessingConduits = 'conduit(s)';
   public static ProcessingFieldFabConduits = 'Fab conduit(s)';
   public static ProcessingExtendTrimErrorTitle = 'Extend/Trim';
-  public static ProcessingExtendTrimErrorBody = 'We\'re unable to process the fitting(s) because it is trying to connect to two different service types.';
+  public static ProcessingExtendTrimErrorBody =
+    "We're unable to process the fitting(s) because it is trying to connect to two different service types.";
   public static ProcessingConduitRunsBendAngleErrorTitle = 'Information';
-  public static ProcessingConduitRunsBendAngleErrorBody = 'The conduit runs currently being processed exceed the maximum' +
-  ' bend angle and/or the maximum percent fill. Please run the maximum bend angle command and percent fill command from the' +
-  ' Tool Menu on each run to determine which run(s) has an error.';
-  public static ProcessingConduitRunsAngleErrorBody = 'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
+  public static ProcessingConduitRunsBendAngleErrorBody =
+    'The conduit runs currently being processed exceed the maximum' +
+    ' bend angle and/or the maximum percent fill. Please run the maximum bend angle command and percent fill command from the' +
+    ' Tool Menu on each run to determine which run(s) has an error.';
+  public static ProcessingConduitRunsAngleErrorBody =
+    'The total angle of this conduit run has exceeded the maximum angle defined in Conduit Settings. Maximum angle = ';
   public static ProcessingConduitRunsAngleErrorBodyCurrentRun = ', Current run = ';
 
   //#endregion

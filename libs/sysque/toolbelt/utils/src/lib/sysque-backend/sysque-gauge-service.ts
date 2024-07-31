@@ -32,14 +32,14 @@ export class SysQueGaugeService {
    * Rotates the SysQue connect.
    * @param angle The angle to rotate.
    */
-  public rotateSysQueConnect(angle: string) {
+  public rotateSysQueConnect(angle: string): void {
     this.messageHandler.sendRequestAsync(GlobalConstants.RotateSysQueConnect, [angle]);
   }
 
   /**
    * Initializes the SysQue gauge.
    */
-  public initializeSysQueGauge() {
+  public initializeSysQueGauge(): void {
     this.messageHandler.sendRequestAsync(GlobalConstants.InitializeSysQueGauge);
   }
 

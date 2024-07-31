@@ -94,7 +94,6 @@ describe('SysQueGaugeFacade', () => {
     itemPath: '',
     centerRadius: '',
     height: '',
-    fullPath: '',
   };
   beforeEach(() => {
     localStorageService.getStorage = jest.fn().mockReturnValue(state);

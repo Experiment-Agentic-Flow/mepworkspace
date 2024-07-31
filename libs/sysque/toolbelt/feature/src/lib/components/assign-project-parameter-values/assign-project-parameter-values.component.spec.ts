@@ -139,8 +139,7 @@ describe('AssignProjectParameterValuesComponent', () => {
     takeUp: '',
     extraField: '',
     familyCategoryName: '',
-    leadOutLength: '',
-    fullPath: ''
+    leadOutLength: ''
   };
   const mockFacade = {
     getProjectParametersFromStorage: jest.fn().mockReturnValue(parameterList),

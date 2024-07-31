@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-export const workingWithSysQueData = [
+export const sysqueFamilyPartTypeList = [
   'Elbow',
   'JunctionBoxElbow',
   'Tee',
@@ -28,5 +28,5 @@ export const workingWithSysQueData = [
   'LadderCableTrayUnion',
   'LadderCableTrayTransition',
   'LadderCableTrayOffset',
-  'LadderCableTrayMultiPort',
+  'LadderCableTrayMultiPort'
 ];
