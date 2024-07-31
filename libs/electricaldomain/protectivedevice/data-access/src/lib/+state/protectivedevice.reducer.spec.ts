@@ -289,24 +289,24 @@ describe('Protectivedevice Reducer', () => {
         deviceCombinationEntity: {
           currentState: {
             ocpd: {
-            id: "ocpd_id1",
-            protectiveDeviceType: {
-              pdKey: {
-                manufacturer: "m2",
-                family: "f2",
-                type: "t2",
-                protection: "p2"
+              id: "ocpd_id1",
+              protectiveDeviceType: {
+                pdKey: {
+                  manufacturer: "m2",
+                  family: "f2",
+                  type: "t2",
+                  protection: "p2"
+                },
+                circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
               },
-              circuitProtectionDeviceType: CircuitProtectionDeviceType.Ocpd,
-            },
-            isAutoRating: false,
-            // because rating 5 is not included in getDeviceResponse.ratings: [1, 2, 3, 4]
-            // the first value in getDeviceResponse.ratings will be chosen
-            rating: 1,
-            manufacturer: "m2_display",
-            family: "f2_display",
-            type: "t2_display",
-            protection: "p2_display",
+              isAutoRating: false,
+              // because rating 5 is not included in getDeviceResponse.ratings: [1, 2, 3, 4]
+              // the first value in getDeviceResponse.ratings will be chosen
+              rating: 1,
+              manufacturer: "m2_display",
+              family: "f2_display",
+              type: "t2_display",
+              protection: "p2_display",
             },
           },
           options: {
