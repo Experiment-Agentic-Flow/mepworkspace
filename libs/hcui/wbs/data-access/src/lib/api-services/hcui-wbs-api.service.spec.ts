@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
-import { HcuiWbsApiService } from "./hcui-wbs-api";
+import { HcuiWbsApiService } from "./hcui-wbs-api.service";
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from "../+state/wbs.facade";
 import { of } from "rxjs";
@@ -28,10 +29,10 @@ describe('HcuiWbsApiService', () => {
         wbsFacade.wbsNodes$ = of(wbsNodesListExpected);
 
         const subject = TestBed.inject(HcuiWbsApiService);
-        let wbsNodesList;
-        subject.wbsNodesList$.subscribe((wbsNodesList) => (wbsNodesList = wbsNodesList));
+        let resultWbsNodesList;
+        subject.wbsNodesList$.subscribe((wbsNodesList) => (resultWbsNodesList = wbsNodesList));
 
-        expect(wbsNodesList).toEqual(wbsNodesListExpected);
+        expect(resultWbsNodesList).toEqual(wbsNodesListExpected);
       });
     });
   });
