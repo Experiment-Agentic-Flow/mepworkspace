@@ -711,16 +711,19 @@ export class AnnotationsEffects {
         this.annotationsFacade.maxOrder$,
         this.annotationsFacade.minOrder$
       ),
-      map(([action, allAnnotationGroups, maxOrder, minOrder]) => {
-        const annotationGroups = allAnnotationGroups.filter((group) => action.groupIds.includes(group.id));
+      concatMap(([action, annotationGroups, maxOrder, minOrder]) => {
+        const annotationGroupsClone = [...annotationGroups];
+        const annotationGroupsToChange = action.groupIds
+          .map((gId) => annotationGroupsClone.find((g) => g.id === gId))
+          .filter((g) => g);
 
-        if (annotationGroups.length === 0) {
+        if (annotationGroupsToChange.length === 0) {
           return EMPTY;
         }
 
-        const updatedAnnotationGroups = [];
-        annotationGroups.forEach((group, index) => {
-          const annotationGroup = { ...group };
+        const updatedAnnotationGroupIds: Set<string> = new Set<string>();
+
+        annotationGroupsToChange.forEach((annotationGroup, index) => {
           switch (action.orderDirection) {
             case 'front':
               annotationGroup.order = maxOrder + index + 1;
@@ -729,41 +732,48 @@ export class AnnotationsEffects {
               annotationGroup.order = minOrder - index - 1;
               break;
             case 'backward': {
-              const groupIndex = allAnnotationGroups.findIndex((g) => g.id === annotationGroup.id);
+              const groupIndex = annotationGroupsClone
+                .sort((a, b) => a.order - b.order)
+                .findIndex((g) => g.id === annotationGroup.id);
               if (groupIndex > 0) {
-                const previousGroup = allAnnotationGroups[groupIndex - 1];
+                const previousGroup = annotationGroupsClone[groupIndex - 1];
                 const currentGroupOrder = annotationGroup.order;
                 annotationGroup.order = previousGroup.order;
                 previousGroup.order = currentGroupOrder;
 
-                updatedAnnotationGroups.push(previousGroup);
+                updatedAnnotationGroupIds.add(previousGroup.id);
               }
               break;
             }
             case 'forward': {
-              const groupIndex = allAnnotationGroups.findIndex((g) => g.id === annotationGroup.id);
-              if (groupIndex < allAnnotationGroups.length - 1) {
-                const nextGroup = allAnnotationGroups[groupIndex + 1];
+              const groupIndex = annotationGroupsClone
+                .sort((a, b) => a.order - b.order)
+                .findIndex((g) => g.id === annotationGroup.id);
+
+              if (groupIndex < annotationGroupsClone.length - 1) {
+                const nextGroup = annotationGroupsClone[groupIndex + 1];
                 const currentGroupOrder = annotationGroup.order;
                 annotationGroup.order = nextGroup.order;
                 nextGroup.order = currentGroupOrder;
 
-                updatedAnnotationGroups.push(nextGroup);
+                updatedAnnotationGroupIds.add(nextGroup.id);
               }
               break;
             }
           }
 
-          updatedAnnotationGroups.push(annotationGroup);
+          updatedAnnotationGroupIds.add(annotationGroup.id);
         });
 
-        const saveAnnotationGroups: AnnotationGroupSaveObject[] = updatedAnnotationGroups.map((group) => ({
-          annotationGroup: group,
-          crudOperation: CrudOperation.save,
-          actionType: ActionType.setOrder,
-        }));
+        const saveAnnotationGroups: AnnotationGroupSaveObject[] = annotationGroupsClone
+          .filter((g) => updatedAnnotationGroupIds.has(g.id))
+          .map((group) => ({
+            annotationGroup: group,
+            crudOperation: CrudOperation.save,
+            actionType: ActionType.setOrder,
+          }));
 
-        return AnnotationActions.saveAnnotationGroups(saveAnnotationGroups);
+        return of(AnnotationActions.saveAnnotationGroups(saveAnnotationGroups));
       })
     )
   );

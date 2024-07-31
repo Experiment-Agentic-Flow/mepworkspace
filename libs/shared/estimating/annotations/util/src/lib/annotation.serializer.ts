@@ -158,7 +158,9 @@ export class AnnotationSerializer {
   /**
    * @returns annotations from the given group where each annotation contains the common group level properties
    */
-  ungroup<TAnnotation extends Annotation = Annotation>(group: AnnotationGroup<TAnnotation>) {
+  ungroup<TAnnotation extends Annotation = Annotation>(
+    group: AnnotationGroup<TAnnotation>
+  ): UngroupedAnnotation<TAnnotation>[] {
     const result = group.annotations.map((annotation) => {
       const annotationGroupProps: AnnotationGroupProps = {
         customDescription: group.customDescription,

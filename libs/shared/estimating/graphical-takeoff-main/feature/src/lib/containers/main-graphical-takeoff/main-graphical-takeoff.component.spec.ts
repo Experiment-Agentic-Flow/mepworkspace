@@ -207,7 +207,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
-    jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((group) => group.annotations || []);
+    jest
+      .spyOn(annotationSerializer, 'ungroup')
+      .mockImplementation((group) => (group.annotations || []) as UngroupedAnnotation[]);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);

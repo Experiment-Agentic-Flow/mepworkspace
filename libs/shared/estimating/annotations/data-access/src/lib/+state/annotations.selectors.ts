@@ -18,7 +18,7 @@ const getCurrentAnnotationGroup = createSelector(
 );
 
 const getPersistentAnnotationGroups = createSelector(getAnnotationsState, (state: AnnotationsState) => {
-  return state.annotationGroups;
+  return state.annotationGroups || [];
 });
 
 const getPendingAnnotationGroupsById = createSelector(getAnnotationsState, (state: AnnotationsState) => {
@@ -114,10 +114,6 @@ const getSelectedAnnotationGroups = createSelector(
   getSelectedAnnotationGroupIds,
   getAnnotationGroups,
   (selectedAnnotationGroupIds, annotationGroups) => {
-    if (!annotationGroups) {
-      return [];
-    }
-
     return annotationGroups.filter((annotationGroup) => selectedAnnotationGroupIds.includes(annotationGroup.id));
   }
 );
