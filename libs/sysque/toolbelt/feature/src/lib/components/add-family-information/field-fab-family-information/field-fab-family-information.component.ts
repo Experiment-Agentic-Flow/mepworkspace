@@ -373,7 +373,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onOpenPdf(): void {
-    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.selectedPath).subscribe((response) => {
+    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.item.pdfLocation).subscribe((response) => {
       if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
         this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
       }
@@ -395,6 +395,14 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.handleDataGridCellChanges();
+  }
+
+  public onCellValueChanged(): void {
+    this.handleDataGridCellChanges();
+  }
+
+  public handleDataGridCellChanges(): void {
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToFieldFab(this.dataGrid.sizeRangeItems);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;

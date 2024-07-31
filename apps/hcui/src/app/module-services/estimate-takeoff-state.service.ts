@@ -87,7 +87,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
-  featureEstimateLevelWBS$: Observable<boolean>;
   featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
 
@@ -222,8 +221,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
-
-    this.featureEstimateLevelWBS$ = this.licenseFacade.featureEstimateLevelWBS$;
 
     this.isTypicalsEnabled$ = this.licenseFacade.featureDevTypicals$;
   }

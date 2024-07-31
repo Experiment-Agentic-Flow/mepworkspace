@@ -39,7 +39,6 @@ export class LicenseFacade {
   featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_TopazPriceUpdate_Mock)
   );
-  featureEstimateLevelWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EstimateLevelWBS));
   featureMigrateLegacyItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_MigrateLegacyItems));
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine));
   featureBatchDrawingVersioning$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_BatchDrawingVersioning));

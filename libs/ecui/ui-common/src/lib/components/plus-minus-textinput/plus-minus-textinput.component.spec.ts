@@ -1,16 +1,16 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { RouterTestingModule } from "@angular/router/testing"
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
+import { RouterTestingModule } from "@angular/router/testing";
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
 import { EventEmitter } from "@angular/core";
+import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
-import { TextInputLogic } from "../textinput/logic/text-input-logic";
 import { KeyboardEventKey } from '../common/keyboard';
+import { TextInputLogic } from "../textinput/logic/text-input-logic";
+import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
 
 describe(PlusMinusTextInputComponent.name, () => {
   let component: PlusMinusTextInputComponent;
