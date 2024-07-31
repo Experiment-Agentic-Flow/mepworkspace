@@ -34,6 +34,7 @@ import { SysqueGaugeComponent } from '../../../../libs/sysque/toolbelt/feature/s
 import { CreateServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/create-service-type';
 import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type';
 import { KickHandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information';
+import { UserCustomContentFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information';
 
 
 export const appRoutes: Route[] = [
@@ -280,6 +281,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information'
       ).then((m) => m.KickHandAndMachineBendFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/user-custom-content-family-information-dialog',
+    component: UserCustomContentFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information'
+      ).then((m) => m.UserCustomContentFamilyInformationModule),
     canActivate: [AuthGuard],
   },
   {

@@ -1,37 +1,36 @@
-import { FormsModule } from '@angular/forms';
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import {
-  LibraryData as LibraryDataVM,
   CostLibraryConfig,
-  LibraryDataDto
+  LibraryDataDto,
+  LibraryData as LibraryDataVM
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostLibrarySettingsComponent } from './cost-library-settings.component';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
+import { CostLibrarySettingsComponent } from './cost-library-settings.component';
 //TODO: Import should start with @hcworkspace/ecui/
+import { SimpleChange } from '@angular/core';
 import {
-  CostCenter as CostCenterVM,
   CostCenterDto,
+  CostCenterService,
+  CostCenter as CostCenterVM,
   CostLibraryService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { CostCenterService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { SimpleChange } from '@angular/core';
 import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { HttpErrorResponse } from '@angular/common/http';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import {
-  UiCommonModule,
-  BsSimpleModalComponent,
   BsConfirmModalComponent,
+  BsSimpleModalComponent,
   CostCenterErrorCodes,
+  KeyboardEventKey,
   TextInputLogic,
-  KeyboardEventKey
+  UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(CostLibrarySettingsComponent.name, () => {
   let component: CostLibrarySettingsComponent;

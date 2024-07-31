@@ -379,21 +379,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureEstimateLevelWBS$ should return TruEst_DEV_EstimateLevelWBS FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ TruEst_DEV_EstimateLevelWBS: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-      const emits = [];
-      facade.featureEstimateLevelWBS$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureMigrateLegacyItems$ should return TruEst_DEV_MigrateLegacyItems FF value', () => {
       jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {

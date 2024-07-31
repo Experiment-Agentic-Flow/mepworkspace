@@ -1,14 +1,13 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { UnitRowExpandedComponent } from './unit-row-expanded.component';
-import { Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
-import { RouterTestingModule } from '@angular/router/testing';
-import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { EditingUnitRow, Unit as UnitVM } from '@hcworkspace/ecui/shared/units/data-access';
+import { BsComboBoxComponent, MoreMenuComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { EditingUnitRow } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComboBoxComponent, MoreMenuComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
+import { UnitRowExpandedComponent } from './unit-row-expanded.component';
 
 describe('UnitsRowExpandedComponent', () => {
   let component: UnitRowExpandedComponent;

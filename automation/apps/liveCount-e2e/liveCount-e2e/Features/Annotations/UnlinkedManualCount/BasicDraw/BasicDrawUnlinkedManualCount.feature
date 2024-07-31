@@ -63,5 +63,11 @@ Scenario: Draw an unlinked multi page manual count
     Then the estimator updates the individual style properties
     And the estimator deletes the custom style
 
+  @basicDrawUnlinkedManualCount @copyPaste
+  Scenario: Copy and Paste unlinked manual count annotation same / different page
+    Given the estimator for LcSelenium has logged in
+    When the etimator copy and pastes unlinked manual count annotation on the same page
+    Then the estimator copy and pastes unlinked manual count annotation on a different page
+
    
 
