@@ -24,6 +24,7 @@ namespace hcui_e2e.Helpers.Closeout
     {
       _waitHelper.PowerNap("large");
       _directLaborPage.WaitUntilDirectLaborContentIsVisible();
+      _waitHelper.PowerNap("medium");
       _directLaborPage.EnterCost(averageCrewRateData.Cost);
       _directLaborPage.EnterBurden(averageCrewRateData.Burden);
       _directLaborPage.EnterFringe(averageCrewRateData.Fringe);
@@ -37,6 +38,16 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.TotalLaborCost, _directLaborPage.ReturnTotalLaborCost());
       Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
       Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
+      _projectHelper.DeleteAllProjects();
+    }
+    public void VerifyDirectLaborDetails(CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(calculatedTotalValues.Cost, _directLaborPage.ReturnCost());
+      Assert.Equal(calculatedTotalValues.Burden, _directLaborPage.ReturnBurden());
+      Assert.Equal(calculatedTotalValues.Fringe, _directLaborPage.ReturnFringe());
+      Assert.Equal(calculatedTotalValues.Total, _directLaborPage.ReturnTotal());
+      Assert.Equal(calculatedTotalValues.AvgRatePerManHour, _directLaborPage.ReturnAverageRatePerManHour());
       _projectHelper.DeleteAllProjects();
     }
   }

@@ -12,7 +12,7 @@ import {
   GetVisibleInvisibleSystems,
   onSystemManagerItemClickAction,
 } from './system-manager-actions';
-import { Observable } from 'rxjs';
+import { Observable, from, map } from 'rxjs';
 import { selectExportReturnCodes, selectFileName, selectVisibleInvisibleSystems } from './system-manager-selector';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { ISystemManagerFacade } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
@@ -21,17 +21,19 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
+import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-backend-service';
 
 @Injectable({ providedIn: 'root' })
 export class SystemManagerFacade implements ISystemManagerFacade {
   constructor(
     private backendService: BackendService,
+    private service: CallsService,
     private store: Store<SystemManagerState>,
     private localStorageService: LocalStorageService
   ) {}
 
   public onWindowResize(height: number): void {
-    this.backendService.changeDialogHeight(height);
+    this.service.onWindowResize('ChangeHeight', height);
   }
 
   public getVisibleInvisibleSystems(): Observable<SystemInfo[]> {
@@ -49,11 +51,15 @@ export class SystemManagerFacade implements ISystemManagerFacade {
       this.store.dispatch(onSystemManagerItemClickAction({ route: route, width: width, height: height }));
     }
   }
-
   public browseFile(): Observable<string> {
     this.store.dispatch(BrowseClick());
-    return this.store.select(selectFileName);
-  }
+    return this.store.select(selectFileName).pipe(
+        map(filename => {
+          console.log('facade', filename);
+          return filename;
+        })
+    );
+}
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorageService.updateDispatchLocalStorage(key, value);
@@ -63,7 +69,9 @@ export class SystemManagerFacade implements ISystemManagerFacade {
     return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   }
 
-  public saveReorderedSystems(systems: SystemInfo[]): SystemOptionsReturnCodes{
-    return this.backendService.messageHandler.sendRequest(GlobalConstants.SaveReorderedSystems, [systems]);
+  public saveSystemsChanges(systems: SystemInfo[]): Observable<SystemOptionsReturnCodes> {
+    return from<Promise<SystemOptionsReturnCodes>>(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveSystemsChanges, [systems])
+    );
   }
 }

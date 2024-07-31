@@ -4,7 +4,7 @@
 
 import { createAction, props } from '@ngrx/store';
 import { AddFamilyInformationActionsNames } from './add-family-information-action-names';
-import { AddFamilyInformationReturnCodes, InputData } from '../../models/family-information-model';
+import { AddFamilyInformationReturnCodes, InputData, ServiceType } from '../../models/family-information-model';
 import { IFamilyInformationItem } from '../../components/add-family-information/add-family-information-types';
 
 export const GetAddFamilyInformationDialogType = createAction(
@@ -60,6 +60,36 @@ export const SendClosePopupAction = createAction(AddFamilyInformationActionsName
 
 export const SendClosePopupActionSuccess = createAction(
   AddFamilyInformationActionsNames.SendClosePopupActionSuccess(),
+  props<{ response: string }>()
+);
+
+export const SaveServiceType = createAction(
+  AddFamilyInformationActionsNames.SaveServiceType(),
+  props<{ serviceTypeToSave: ServiceType }>()
+);
+
+export const SaveServiceTypeSuccess = createAction(
+  AddFamilyInformationActionsNames.SaveServiceTypeSuccess(),
+  props<{ response: string }>()
+);
+
+export const DeleteServiceType = createAction(
+  AddFamilyInformationActionsNames.DeleteServiceType(),
+  props<{ serviceTypeToDelete: ServiceType }>()
+);
+
+export const DeleteServiceTypeSuccess = createAction(
+  AddFamilyInformationActionsNames.DeleteServiceTypeSuccess(),
+  props<{ response: string }>()
+);
+
+export const GetUserCustomImage = createAction(
+  AddFamilyInformationActionsNames.GetUserCustomImage(),
+  props<{ systemName: string, name: string }>()
+);
+
+export const GetUserCustomImageSuccess = createAction(
+  AddFamilyInformationActionsNames.GetUserCustomImageSuccess(),
   props<{ response: string }>()
 );
 

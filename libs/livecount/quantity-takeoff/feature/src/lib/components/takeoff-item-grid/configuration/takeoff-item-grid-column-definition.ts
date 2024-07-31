@@ -83,13 +83,13 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
-  getDefaultColumnDefinitions(field: string, caption: string) {
+  getDefaultColumnDefinitions(field: string, caption: string, unitSuffix: string) {
     return createColumnOptions({
       alignment: 'right',
       dataField: field + '.value',
       dataType: 'number',
       name: field,
-      caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.' + caption),
+      caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.' + caption) + unitSuffix,
       allowEditing: true,
       allowSearch: true,
       allowFiltering: true,
@@ -101,6 +101,23 @@ export class TakeoffItemGridColumnDefinition {
       customEditCellTemplate: {
         templateName: 'cellValidationEditTemplate',
         component: CellValidationEditTemplateComponent,
+      },
+    });
+  }
+
+  getPropertiesColumnConfigurations(columnName: string) {
+    return createColumnOptions({
+      dataField: columnName,
+      name: columnName,
+      dataType: 'string',
+      visible: false,
+      caption: columnName.split(',')[0], // to show only propertyName
+      allowEditing: false,
+      allowSorting: false,
+      cellTemplate: 'customCellTemplate' as any,//For dynamic columns, the Custom cell templates are not rendered properly so defining cellTemplate explicitly
+      customCellTemplate: {
+        templateName: 'customCellTemplate',
+        component: CustomCellTemplateComponent,
       },
     });
   }

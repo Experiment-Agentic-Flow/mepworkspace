@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SxuiJobAnalysisDataAccessModule } from './sxui-job-analysis-data-access.module';
 
 describe('SxuiJobAnalysisDataAccessModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SxuiJobAnalysisDataAccessModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //

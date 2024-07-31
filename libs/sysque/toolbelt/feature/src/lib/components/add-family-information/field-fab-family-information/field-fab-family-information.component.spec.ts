@@ -115,6 +115,10 @@ describe('FieldFabFamilyInformation', () => {
       sendClosePopupAction: jest.fn(),
       getPatterns: jest.fn(),
       applyChangesForLineGraphics: jest.fn(),
+      applyCreateServiceTypeChanges: jest.fn(),
+      saveServiceType: jest.fn(),
+      applyDeleteServiceTypeChanges: jest.fn(),
+      deleteServiceType: jest.fn()
     };
 
     TestBed.configureTestingModule({
@@ -143,6 +147,7 @@ describe('FieldFabFamilyInformation', () => {
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
+    // Arrange
     jest.spyOn(addFamilyInformationFacade, 'getFamilyInformationResponse').mockReturnValue({
       Data: {
         ServiceTypes: [],
@@ -162,110 +167,209 @@ describe('FieldFabFamilyInformation', () => {
       ReturnCode: 1,
       DialogType: 0
     });
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.alertType).toBe(AlertType.Warning);
   });
 
   it('should unsubscribe from selectedPathSubscription when ngOnDestroy is called', () => {
+    // Arrange
     component.selectedPathSubscription = new Subscription();
     const spy = jest.spyOn(component.selectedPathSubscription, 'unsubscribe');
+
+    // Act
     component.ngOnDestroy();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
   });
 
   it('should unsubscribe from openPdfSubscription when ngOnDestroy is called', () => {
+    // Arrange
     component.openPdfSubscription = new Subscription();
     const spy = jest.spyOn(component.openPdfSubscription, 'unsubscribe');
+
+    // Act
     component.ngOnDestroy();
+
+    // Assert
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value1', label: GlobalConstants.CONDUIT_NAME_LABEL });
+
+    // Assert
     expect(component.item.name).toEqual('value1');
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value2', label: GlobalConstants.ITEM_TYPE_LABEL });
+
+    // Assert
     expect(component.item.partType).toEqual('value2');
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value3', label: GlobalConstants.MANUFACTURER_LABEL });
+
+    // Assert
     expect(component.item.manufacturer).toEqual('value3');
   });
 
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
+    // Act
     component.onPropertiesValueChanged({ value: 'value4', label: GlobalConstants.ID_LABEL });
+
+    // Assert
     expect(component.item.id).toEqual('value4');
   });
 
   it('should call onAngleValueChanged when onAngleValueChanged is called', () => {
+    //Act
     component.onAngleValueChanged({ value: 'value', label: 'value' });
+
+    // Assert
     expect(component.item.angle).toEqual('value');
   });
 
   it('should call onConnectorValueChanged when onConnectorCountValueChanged is called', () => {
+    // Arrange
     component.item.connectors = 'test x test'
+
+    // Act
     component.onConnectorValueChanged({ value: 'value', label: 'C2' });
+
+    // Assert
     expect(component.item.connectors).toEqual('test x value');
   });
 
   it('should call onAttachFileClicked when onAttachFileClicked is called', () => {
+    // Arrange
     jest.spyOn(addFamilyInformationFacade, 'getPdfLocationPath').mockReturnValue(of('test'));
+
+    // Act
     component.onAttachFileClicked();
+
+    // Assert
     expect(addFamilyInformationFacade.getPdfLocationPath).toHaveBeenCalled();
   });
 
   it('should call onOpenPdf when onOpenPdf is called', () => {
+    // Arrange
     jest.spyOn(addFamilyInformationFacade, 'openPdfFile').mockReturnValue(of(7));
+
+    // Act
     component.onOpenPdf();
+
+    // Assert
     expect(addFamilyInformationFacade.openPdfFile).toHaveBeenCalled();
   });
 
   it('should call onFieldFabConduitClicked when onFieldFabConduitClicked is called', () => {
+    // Act
     component.onFieldFabConduitClicked({ title: 'test', enabled: true, labelForDisabled: 'Off', labelForEnabled: 'On', hasOptionButton: false } as SysqueSwitchButtonVM);
+    
+    // Assert
     expect(component.item.isUpgradeFieldFabBend).toEqual("true");
   });
 
   it('should cal onWallTypeClicked when onWallTypeClicked is called', () => {
+    // Act
     component.onPanelCircuitClicked({ title: 'test', enabled: true, labelForDisabled: 'Off', labelForEnabled: 'On', hasOptionButton: false } as SysqueSwitchButtonVM);
+    
+    // Assert
     expect(component.item.panelCircuitChecked).toEqual(true);
   });
 
   it('should call onAlertCloseButtonClick when onAlertCloseButtonClick is called', () => {
+    // Act
     component.onAlertCloseButtonClick();
+
+    // Assert
     expect(addFamilyInformationFacade.windowResize).toHaveBeenCalled();
   });
 
   it('should update length on onLengthValueChanged', () => {
+    // Arrange
     jest.spyOn(addFamilyInformationFacade, 'convertMmToFeet').mockReturnValue(100);
+
+    // Act
     component.onLengthValueChanged({ value: '100', label: 'Length' });
+
+    // Assert
     expect(component.item.length).toEqual('100');
   });
 
   it('should call onTypeDescriptionValueChanged when onTypeDescriptionValueChanged is called', () => {
+    // Act
     component.onTypeDescriptionValueChanged('value');
+
+    // Assert
     expect(component.item.descriptionType).toEqual('value');
   });
 
   it('should call onInstanceDescriptionValueChanged when onInstanceValueChanged is called', () => {
+    // Act
     component.onInstanceDescriptionValueChanged('value');
+
+    // Assert
     expect(component.item.descriptionInstance).toEqual('value');
   });
 
   it('should update serviceType on onServiceTypeValueChanges', () => {
+    // Act
     component.onServiceTypeValueChanges('ServiceType1');
+
+    // Assert
     expect(component.item.serviceType).toEqual('ServiceType1');
   });
 
   it('should update sizeRange on onSizeRangeSelectedItems', () => {
+    // Arrange
     const sizeRangeItems = [{ id: 1, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }];
     component.dataGrid.sizeRangeItems = sizeRangeItems;
+    
     jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab').mockReturnValue({ sizeRange: '1,1', bendRadius: '2,2', leadLength: '3,3', takeUp: '4,4' });
+    
+    // Act
     component.onSizeRangeSelectedItems([{ id: 1 }]);
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }]);
+  });
+
+  it('should call handleDataGridCellChanges when onCellValueChanged is called', () => {
+    const handleDataGridCellChangesSpy = jest.spyOn(component, 'handleDataGridCellChanges');
+
+    component.onCellValueChanged();
+
+    expect(handleDataGridCellChangesSpy).toHaveBeenCalled();
+  });
+
+  it('should update item properties based on dataGrid sizeRangeItems', () => {
+    const mockSizeRangeItems = [];
+    const mockFieldFabSizeRange = {
+      sizeRange: 'mockSizeRange',
+      bendRadius: 'mockBendRadius',
+      leadLength: 'mockLeadLength',
+      takeUp: 'mockTakeUp'
+    };
+
+    component.dataGrid = { sizeRangeItems: mockSizeRangeItems };
+    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab').mockReturnValue(mockFieldFabSizeRange);
+
+    component.handleDataGridCellChanges();
+
+    expect(component.item.sizeRange).toBe(mockFieldFabSizeRange.sizeRange);
+    expect(component.item.bendRadius).toBe(mockFieldFabSizeRange.bendRadius);
+    expect(component.item.leadLength).toBe(mockFieldFabSizeRange.leadLength);
+    expect(component.item.takeUp).toBe(mockFieldFabSizeRange.takeUp);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -280,65 +384,95 @@ describe('FieldFabFamilyInformation', () => {
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.Success),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).toHaveBeenCalled();
     expect(addFamilyInformationFacade.updateItem).toHaveBeenCalled();
   });
 
   it('should handle Invalid Families response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.InvalidFamilies),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_UPDATE_FAMILIES_AND_TRY_AGAIN);
   });
 
   it('should handle IdError response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.IdError),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.PLEASE_ENTER_ID_FIELD);
   });
 
   it('should handle NameAlreadyExistsInSystem response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInSystem),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_ALREADY_EXISTS_IN_ANOTHER_SYSTEM);
   });
 
   it('should handle NameAlreadyExistsInSystem response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.NameAlreadyExistsInRevit),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.CONDUIT_NAME_ALREADY_EXISTS_IN_REVIT);
   });
 
   it('should handle FamilyAlreadyAddedInSystem response from saveFamilyInformationInXml', () => {
+    // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
       key: 'familyInformationSaveResponse',
       newValue: JSON.stringify(AddFamilyInformationReturnCodes.FamilyAlreadyAddedInSystem),
     });
+
+    // Act
     component.handleStorageEvent(event);
+
+    // Assert
     expect(addFamilyInformationFacade.sendClosePopupAction).not.toHaveBeenCalled();
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe(GlobalConstants.THIS_FAMILY_IS_ALREADY_ADDED_IN_SYSTEM);
@@ -356,25 +490,125 @@ describe('FieldFabFamilyInformation', () => {
     expect(component.openLineGraphicsDialog).toHaveBeenCalled();
   });
 
-  it('should open line graphics dialog when item clicked is "Add Service"', () => {
+  it('should open create service type dialog when item clicked is "Add Service"', () => {
     // Arrange
-    //TODO: Add test for Add Service
+    jest.spyOn(component, 'openCreateServiceTypeDialog');
 
     // Act
     component.handleContextMenuItem(GlobalConstants.AddServiceMenuItem);
 
     // Assert
+    expect(component.openCreateServiceTypeDialog).toHaveBeenCalled();
   });
 
-  it('should open line graphics dialog when item clicked is "Remove Service"', () => {
+  it('should open delete service type dialog when item clicked is "Remove Service"', () => {
     // Arrange
-    //TODO: Add test for Remove Service
+    component.deleteServiceTypeDialogConfig = {
+      apply: jest.fn(),
+      close: jest.fn()
+    };
+    jest.spyOn(component, 'openDeleteServiceTypeDialog');
 
     // Act
     component.handleContextMenuItem(GlobalConstants.RemoveServiceMenuItem);
 
     // Assert
+    expect(component.openDeleteServiceTypeDialog).toHaveBeenCalled();
   });
+
+   //#region Create Service Type
+
+   it('should open create service type dialog', () => {
+    // Arrange
+    component.createServiceTypeDialogConfig = {
+      serviceTypeName: 'ServiceType',
+      serviceTypes: ['ServiceType1', 'ServiceType2'],
+      apply: jest.fn(),
+      close: jest.fn()
+    };
+    item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+
+    // Act
+    component.openCreateServiceTypeDialog();
+
+    // Assert
+    expect(component.isCreateServiceTypeDialogOpen).toBeTruthy();
+    expect(component.createServiceTypeDialogConfig).toEqual({
+      serviceTypeName: '',
+      serviceTypes: ['ServiceType1', 'ServiceType2'],
+      apply: expect.any(Function),
+      close: expect.any(Function),
+    });
+  });
+
+  it('should apply create service type changes', () => {
+    // Arrange
+    const createdServiceType = {
+      id: '3',
+      serviceType: 'ServiceType',
+    };
+    component.createServiceTypeDialogConfig = {
+      serviceTypeName: 'ServiceType1',
+      serviceTypes: ['ServiceType1', 'ServiceType2'],
+      apply: jest.fn(),
+      close: jest.fn()
+    };
+    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+
+    jest.spyOn(addFamilyInformationFacade, 'applyCreateServiceTypeChanges').mockReturnValue(createdServiceType);
+
+    // Act
+    component.applyCreateServiceTypeChanges();
+
+    // Assert
+    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.isCreateServiceTypeDialogOpen).toBeFalsy();
+  });
+
+  //#endregion
+
+  //#region Delete Service Type
+  it('should open delete service type dialog', () => {
+    // Arrange
+    component.deleteServiceTypeDialogConfig = {
+      apply: jest.fn(),
+      close: jest.fn()
+    };
+
+    // Act
+    component.openDeleteServiceTypeDialog();
+
+    // Assert
+    expect(component.isDeleteServiceTypeDialogOpen).toBeTruthy();
+    expect(component.deleteServiceTypeDialogConfig).toEqual({
+      apply: expect.any(Function),
+      close: expect.any(Function),
+    });
+  });
+
+  it('should apply delete service type changes', () => {
+    // Arrange
+    const serviceType = {
+      id: '3',
+      serviceType: 'ServiceType',
+    };
+    component.deleteServiceTypeDialogConfig = {
+      apply: jest.fn(),
+      close: jest.fn()
+    };
+    component.item.serviceTypes = [{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }];
+
+    jest.spyOn(addFamilyInformationFacade, 'applyDeleteServiceTypeChanges').mockReturnValue(true);
+
+    // Act
+    component.applyDeleteServiceTypeChanges();
+
+    // Assert
+    expect(component.item.serviceTypes).toEqual([{ Id: '1', ServiceName: 'ServiceType1' }, { Id: '2', ServiceName: 'ServiceType2' }]);
+    expect(component.isDeleteServiceTypeDialogOpen).toBeFalsy();
+  });
+
+  //#endregion
 
   //#region Line Graphics
 
@@ -455,7 +689,11 @@ describe('FieldFabFamilyInformation', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      guid: '',
+      model: '',
+      nominalSize: '',
+      userCustomFamilyID: ''
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));

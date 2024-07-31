@@ -1,3 +1,4 @@
+using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
@@ -312,6 +313,19 @@ namespace hcui_e2e.Helpers.Summary
       _summaryPage.ClickIconTrash();
       _waitHelper.PowerNap("large");
       _summaryPage.ClickColumnGrouping();
+    }
+
+    public void VerifySummaryAfterSupplierPriced(EstimateLineItemData summaryGridDataList, ToastMessage toastMessage, EstimateLineItemData userNotification, bool alternates = true, bool scrollRequired = false)
+    {
+      _summaryPage.VerifyGreenToastMessage(toastMessage.Message);
+      _summaryPage.WaitForGreenToastMessageToBeInVisible();
+      _summaryPage.IsNetPriceSupplierPriced(userNotification.Notification);
+      if (alternates)
+      {
+        _summaryPage.IsAlternativeIconVisible();
+      }
+      _assertHelper.AssertHelper_SummaryGrid(summaryGridDataList, 0, scrollRequired);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

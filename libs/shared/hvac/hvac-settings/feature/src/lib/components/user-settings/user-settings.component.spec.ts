@@ -1,17 +1,17 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing";
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { Router } from "@angular/router";
-import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { MockService } from "ng-mocks";
 import { UserSettingsComponent } from './user-settings.component';
-import { of } from "rxjs";
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from "@angular/core";
-import { MeasurementSystem } from "@hcworkspace/shared/estimating/estimates/model";
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: true
+  standalone: true,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -21,7 +21,7 @@ class MepSpinnerDirectiveStub {
 describe('UserSettingsComponent', () => {
   let mockStateService: StateService;
   const routerStub: Router = <any>{
-    navigateByUrl() { },
+    navigateByUrl() {},
   };
 
   let component: UserSettingsComponent;
@@ -42,25 +42,23 @@ describe('UserSettingsComponent', () => {
     langChanges$: of(),
   });
 
-  beforeEach(async(() => {
+  beforeEach(async () => {
     mockStateService = MockService(StateService, {
-      saveUserSettings: function () { },
+      saveUserSettings: function () {},
       userSettings$: of(null),
-      region$: of(null)
+      region$: of(null),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: Router, useFactory: () => MockService(Router, routerStub) },
         { provide: StateService, useFactory: () => mockStateService },
       ],
-      imports: [
-        TranslocoLocaleModule, MepSpinnerDirectiveStub, UserSettingsComponent
-      ],
+      imports: [TranslocoLocaleModule, MepSpinnerDirectiveStub, UserSettingsComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(UserSettingsComponent);
@@ -73,7 +71,6 @@ describe('UserSettingsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-
     it('should set the measurementUnit from the userSettings', () => {
       const unit = MeasurementSystem.UsScale;
       mockStateService.userSettings$ = of({ measurementUnit: unit });
@@ -130,5 +127,4 @@ describe('UserSettingsComponent', () => {
       expect(component.measurementUnit).toBe(system);
     });
   });
-
 });

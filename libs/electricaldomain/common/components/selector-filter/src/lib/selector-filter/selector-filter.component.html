@@ -4,7 +4,7 @@
             <modus-accordion-item expanded [headerText]="headerText()"  class="selector-accordion"> 
                 <mat-list [id]="filterId" role="list" class="selector-list">
                     <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options"
-                        style="display: block;">
+                        style="display: block; height: 32px">
                         <modus-checkbox #cbx size="small" class="selector-cb-item" [checked]="filterOption.isSelected"
                             [label]="filterOption.displayValue + ' (' + filterOption.count + ')'"
                             (checkboxClick)="onUpdateFilterOption(filterOption, cbx.checked)"></modus-checkbox>

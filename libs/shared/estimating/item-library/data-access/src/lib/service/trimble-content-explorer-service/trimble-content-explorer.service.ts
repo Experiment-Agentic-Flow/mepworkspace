@@ -1,0 +1,83 @@
+import { HttpClient } from '@angular/common/http';
+import { Inject, Injectable } from '@angular/core';
+import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
+import { map, Observable, of } from 'rxjs';
+import {
+  TrimbleContentListItem,
+  TrimbleContentListItemCreation,
+  TrimbleContentProps,
+} from '../../models/trimble-content-list-item.model';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
+
+@Injectable({ providedIn: 'root' })
+export class TrimbleContentExplorerService {
+  private readonly trimbleLibraryCategory = 'TRIMBLE_LIBRARY';
+  private readonly trimbleLibraryDescription = 'Trimble Library';
+
+  constructor(@Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI, private httpClient: HttpClient) {}
+
+  getList(): Observable<ContentList> {
+    const queryParams = new URLSearchParams();
+    queryParams.append('categories', this.trimbleLibraryCategory);
+
+    return this.httpClient.get<ContentList[]>(
+      `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
+    ).pipe(map(lists => lists[0]));
+  }
+
+  createList(): Observable<ContentList> {
+    const body = {
+      categories: [this.trimbleLibraryCategory],
+      description: this.trimbleLibraryDescription,
+      parentId: null,
+    };
+    return this.httpClient.post<ContentList>(`${this.listManagementBaseURI}/contentlist/lists`, body);
+  }
+
+  updateItem(listId: string, itemId: string, updates: Partial<TrimbleContentProps>): Observable<void> {
+    const body = this.generatePatchOperations(updates);
+    return this.httpClient.patch<void>(
+      `${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`,
+      body
+    );
+  }
+
+  createItem(listId: string, item: TrimbleContentListItemCreation): Observable<TrimbleContentListItem> {
+    const body = {
+      source: Catalog.TopazComponent,
+      listId,
+      ...item,
+    };
+    return this.httpClient.post<TrimbleContentListItem>(
+      `${this.listManagementBaseURI}/contentlist/lists/${listId}/items`,
+      body
+    );
+  }
+
+  deleteItem(listId: string, itemId: string): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);  
+  }
+
+  private generatePatchOperations(contentProps: Partial<TrimbleContentProps>): any[] {
+    const patchOperations = [];
+    const basePath = '/itemProps/';
+
+    for (const key in contentProps) {
+      if (contentProps.hasOwnProperty(key)) {
+        const value = contentProps[key];
+        const path = basePath + key;
+        patchOperations.push({ op: 'replace', path, value });
+      }
+    }
+
+    return patchOperations;
+  }
+
+  getExtendedData(topazIds: string[]): Observable<TrimbleContentListItem[]> {
+    //TODO: Mocked data will be removed as part of HON-26924
+    const mockData: TrimbleContentListItem[] = []
+
+    return of(mockData);
+  }
+}

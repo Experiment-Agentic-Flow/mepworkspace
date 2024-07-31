@@ -1,16 +1,16 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, of, throwError } from 'rxjs';
-import { ContentListItemEffects } from './content-list-item.effects';
-import { ContentListManagementService } from '../../services/content-list-management.service';
-import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import * as ContentListSelectors from '../../+state/list/content-list.selectors';
-import * as ListItemActions from './content-list-item.actions';
+import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
-import { cold, hot } from 'jasmine-marbles';
-import { HttpErrorResponse } from '@angular/common/http';
+import * as ListItemActions from './content-list-item.actions';
+import { ContentListItemEffects } from './content-list-item.effects';
 
 describe('ContentListItemEffects', () => {
   let actions$: ReplaySubject<any>;

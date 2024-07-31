@@ -247,6 +247,36 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }]);
   });
 
+  it('should call handleDataGridCellChanges when onCellValueChanged is called', () => {
+    const handleDataGridCellChangesSpy = jest.spyOn(component, 'handleDataGridCellChanges');
+
+    component.onCellValueChanged();
+
+    expect(handleDataGridCellChangesSpy).toHaveBeenCalled();
+  });
+
+  it('should update item properties based on dataGrid sizeRangeItems', () => {
+    const mockSizeRangeItems = [];
+    const mockFieldFabSizeRange = {
+      sizeRange: 'mockSizeRange',
+      bendRadius: 'mockBendRadius',
+      leadLength: 'mockLeadLength',
+      leadOutLength: 'mockLeadOutLength',
+      takeUp: 'mockTakeUp'
+    };
+
+    component.dataGrid = { sizeRangeItems: mockSizeRangeItems };
+    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeVMToHandAndMachineBendString').mockReturnValue(mockFieldFabSizeRange);
+
+    component.handleDataGridCellChanges();
+
+    expect(component.item.sizeRange).toBe(mockFieldFabSizeRange.sizeRange);
+    expect(component.item.bendRadius).toBe(mockFieldFabSizeRange.bendRadius);
+    expect(component.item.leadLength).toBe(mockFieldFabSizeRange.leadLength);
+    expect(component.item.leadOutLength).toBe(mockFieldFabSizeRange.leadOutLength);
+    expect(component.item.takeUp).toBe(mockFieldFabSizeRange.takeUp);
+  });
+
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));

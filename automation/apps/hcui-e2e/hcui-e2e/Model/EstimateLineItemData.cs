@@ -7,6 +7,7 @@ namespace hcui_e2e.TestData
     public AssemblyType? AssemblyType { get; set; }
     public string AssemblyDescription { get; set; }
     public string CatalogNumber { get; set; }
+    public string HowMany { get; set; }
     public string ItemDescription { get; set; }
     public string MeasureType { get; set; }
     public string Quantity { get; set; }
@@ -47,5 +48,6 @@ namespace hcui_e2e.TestData
     public string TotalLaborInFooter { get; set; }
     public string DrawingName { get; set; }
     public string ValidationMessage { get; set; }
+    public string Notification { get; set; }
   }
 }

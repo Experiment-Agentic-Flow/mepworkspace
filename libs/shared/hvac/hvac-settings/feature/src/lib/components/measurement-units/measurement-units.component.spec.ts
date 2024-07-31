@@ -1,9 +1,9 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing";
-import { TranslocoService } from "@ngneat/transloco";
-import { of } from "rxjs";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { MeasurementUnitsComponent } from './measurement-units.component';
-import { MockService } from "ng-mocks";
 
 describe('MeasurementUnitsComponent', () => {
   let component: MeasurementUnitsComponent;
@@ -24,16 +24,12 @@ describe('MeasurementUnitsComponent', () => {
     langChanges$: of(),
   });
 
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
-      ],
-      imports: [
-        TranslocoLocaleModule, MeasurementUnitsComponent
-      ]
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      providers: [{ provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) }],
+      imports: [TranslocoLocaleModule, MeasurementUnitsComponent],
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(MeasurementUnitsComponent);
@@ -53,5 +49,4 @@ describe('MeasurementUnitsComponent', () => {
       expect(component.selectionChangedEvent.emit).toHaveBeenCalledWith(mockEvent);
     });
   });
-
 });

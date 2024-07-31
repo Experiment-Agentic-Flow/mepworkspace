@@ -1,0 +1,101 @@
+<div class="info-container">
+  <div class="info-sub-container">
+
+    <div class="info-sub-container2">
+      <div class="title-container">
+        <div class="title">Family Information</div>
+      </div>
+      <div class="content-container">
+        <div class="left-panel">
+          <div class="panel-l1">
+            <div class="panel-l2"></div>
+            <div class="panel-l3"></div>
+            <div class="panel-l4"></div>
+          </div>
+          <div class="left-container">
+            <div class="label-item">{{title}}</div>
+            <div class="image-and-properties-container">
+              <div class="image-container">
+                <img [src]="image" alt="item image" class="image" />
+              </div>
+              <sysque-properties-list class="properties-list-container" 
+                [propertiesListItems]="propertiesListItems"
+                (valueChanged)="onPropertiesValueChanged($event)">
+              </sysque-properties-list>
+            </div>
+            <div class="connectors-container">
+              <div *ngIf="areConnectorsVisible">
+                <sysque-dropdown-connectors 
+                  [title]="connectorsTitle" 
+                  [connectors]="connectorsItems"
+                  (valueChanged)="onConnectorValueChanged($event)">
+                </sysque-dropdown-connectors>
+              </div>
+            </div>
+            <div class="instance-description-container">
+              <sysque-text-area-description 
+                [label]="instanceDescriptionLabel" 
+                [description]="instanceDescription"
+                (valueChanged)="onInstanceDescriptionValueChanged($event)">
+              </sysque-text-area-description>
+            </div>
+            <div class="type-description-container">
+              <sysque-text-area-description 
+                [label]="typeDescriptionLabel" 
+                [description]="typeDescription"
+                (valueChanged)="onTypeDescriptionValueChanged($event)">
+              </sysque-text-area-description>
+            </div>
+              <div class="project-data-container">
+                <sysque-switch-button 
+                  [buttonInfo]="projectDataButtonInfo">
+                </sysque-switch-button>
+              </div>
+          </div>
+        </div>
+        <div class="right-panel">
+          <div class="panel-l1">
+            <div class="panel-l2"></div>
+            <div class="panel-l3"></div>
+            <div class="panel-l4"></div>
+          </div>
+          <div class="right-container">
+            <dx-tab-panel class="diagram">
+              <dxi-item title="Diagram" class="diagram-image-container">
+                <img [src]="tabImage" alt="diagram image" class="diagram-image" />
+              </dxi-item>
+              <dxi-item title="Bend Table">
+                <div class="bend-table-container">
+                  <sysque-datagrid-size-range #sizeGrid 
+                    [dataGrid]="dataGrid"
+                    (selectedItems)="onSizeRangeSelectedItems($event)"
+                    (cellValueChanged)="onCellValueChanged()">
+                  </sysque-datagrid-size-range>
+                </div>
+            </dxi-item>
+          </dx-tab-panel>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sysque-alert">
+    <sysque-alert 
+      [showAlertName]="true" 
+      [alertType]="alertType" 
+      [message]="warningMessage" 
+      [isDissmisible]="true"
+      *ngIf="warningMessage" 
+      (closeButtonClicked)="onAlertCloseButtonClick()">
+    </sysque-alert>
+  </div>
+  <div class="action-container">
+    <dx-button 
+      id="apply-button" 
+      class="done" 
+      (onClick)="doneClick()" 
+      text="Done">
+    </dx-button>
+  </div>
+</div>

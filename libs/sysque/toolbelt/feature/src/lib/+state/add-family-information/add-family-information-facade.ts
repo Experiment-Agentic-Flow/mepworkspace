@@ -18,16 +18,21 @@ import {
   getConduitConnectors,
   getJunctionBoxConnectors,
   applyChangesForLineGraphics,
+  applyDeleteServiceTypeChanges,
+  applyCreateServiceTypeChanges,
+  convertKickHandAndMachineBendStringToSysqueSizeRangeVM,
+  convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
+  getUserCustomContentConnectors,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
 import { GlobalConstants } from "../../constants/global-constants";
-import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, Parameters } from "../../components/add-family-information/add-family-information-types";
-import { AddFamilyInformationReturnCodes, FamilyInformationItem, connectorDescription } from "../../models/family-information-model";
+import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
+import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
-import { ChangeFamilyInformationDialogDimensions, GetPdfLocationPath, OpenPdfFile, SaveFamilyInformationInXml, SendClosePopupAction } from "./add-family-information-actions";
+import { ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction } from "./add-family-information-actions";
 import { Observable, of } from "rxjs";
-import { selectOpenPdfFile, selectPdfLocationPath } from "./add-family-information-selector";
+import { selectOpenPdfFile, selectPdfLocationPath, selectUserCustomImage } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -38,6 +43,7 @@ import { Item } from '../../../../../../toolbelt/data-access/src/lib/domain/item
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
+import { CreateServiceTypeDialogConfig } from "../../components/add-family-information/create-service-type";
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
@@ -88,6 +94,14 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public convertSysqueSizeRangeVMToHandAndMachineBendString(data: SysqueSizeRangeItemsVM[], offsetType: string): HandAndMachineBendSizeRangeVM {
     return convertSysqueSizeRangeVMToHandAndMachineBendString(data, offsetType);
+  }
+
+  public convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data: KickHandAndMachineBendSizeRangeVM): SysqueSizeRangeItemsVM[] {
+    return convertKickHandAndMachineBendStringToSysqueSizeRangeVM(data);
+  }
+
+  public convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data: SysqueSizeRangeItemsVM[]): KickHandAndMachineBendSizeRangeVM {
+    return convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(data);
   }
 
   public convertFeetToMm(feet: number): number {
@@ -144,6 +158,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return getJunctionBoxConnectors();
   }
 
+  public getUserCustomContentConnectors(): connectorDescription[] {
+    return getUserCustomContentConnectors();
+  }
+
   public saveFamilyInformationInXml(item: IFamilyInformationItem): void {
     this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
   }
@@ -190,7 +208,28 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return of(this.backendService.messageHandler.sendRequest(GlobalConstants.GetPatterns));
   }
 
-  public applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem{
+  public applyChangesForLineGraphics(item: IFamilyInformationItem, lineGraphicsDialogConfig: LineGraphicsDialogConfig): IFamilyInformationItem {
     return applyChangesForLineGraphics(item, lineGraphicsDialogConfig);
+  }
+
+  public saveServiceType(serviceType: ServiceType): void {
+    this.store.dispatch(SaveServiceType({ serviceTypeToSave: serviceType }));
+  }
+
+  public applyCreateServiceTypeChanges(item: IFamilyInformationItem, createServiceTypeDialogConfig: CreateServiceTypeDialogConfig): ServiceType {
+    return applyCreateServiceTypeChanges(item, createServiceTypeDialogConfig);
+  }
+
+  public deleteServiceType(serviceType: ServiceType): void {
+    this.store.dispatch(DeleteServiceType({ serviceTypeToDelete: serviceType }));
+  }
+
+  public applyDeleteServiceTypeChanges(item: IFamilyInformationItem): boolean {
+    return applyDeleteServiceTypeChanges(item);
+  }
+
+  public getUserCustomImage(systemName: string, name: string): Observable<string> {
+    this.store.dispatch(GetUserCustomImage({ systemName: systemName, name: name }));
+    return this.store.select(selectUserCustomImage)
   }
 }

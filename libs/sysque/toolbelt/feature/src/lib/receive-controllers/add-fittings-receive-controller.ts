@@ -35,6 +35,14 @@ export class AddFittingsReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
+  public KickHandAndMachineBendFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public UserCustomContentFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
   public CloseAction(): void {
     // This method will be used to update the electrical state with the data from the manage mode/add fittings
     // when the window will be closed by clicking on the 'X' button

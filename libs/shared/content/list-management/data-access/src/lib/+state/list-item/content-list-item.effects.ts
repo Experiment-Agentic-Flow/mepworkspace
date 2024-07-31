@@ -2,12 +2,11 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { ContentListManagementService } from '../../services/content-list-management.service';
+import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as ContentListSelectors from '../../+state/list/content-list.selectors';
-import * as ListItemActions from './content-list-item.actions';
+import { ContentListManagementService } from '../../services/content-list-management.service';
 import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
-import { fil } from 'date-fns/locale';
+import * as ListItemActions from './content-list-item.actions';
 
 @Injectable()
 export class ContentListItemEffects {
@@ -16,7 +15,7 @@ export class ContentListItemEffects {
     private store: Store,
     private contentListManagementService: ContentListManagementService,
     private itemResolverProvider: ListItemResolverProvider
-  ) {}
+  ) { }
 
   itemCreated$ = createEffect(() =>
     this.actions$.pipe(

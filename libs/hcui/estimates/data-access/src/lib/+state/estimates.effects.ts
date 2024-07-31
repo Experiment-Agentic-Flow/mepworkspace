@@ -131,7 +131,6 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       translocoService,
       actions$,
       aptrinsicService,
-      projectsApi
     );
   }
 }

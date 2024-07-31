@@ -49,6 +49,9 @@
     "assemblyQuantityMessage": "Dieser Wert muss eine Zahl grösser als 0 sein",
     "assemblyWholeNumberQuantityMessage": "[Must be a whole number]",
     "assemblyHowOftenHowManyValidationMessage": "[Value must be between {{min}} and {{max}}]",
+    "assemblyMustNotContainOnlyAbsoluteItems": "[Last non-Absolute item cannot be deleted]",
+    "selectRowToDelete": "[To delete an item, select a row first]",
+    "deleteButtonTooltip": "[Delete]",
     "successDeleteItem": "Artikel wurde aus der Baugruppe gelöscht",
     "failureDeleteItem": "Artikel wurde nicht aus der Baugruppe gelöscht"
   },
