@@ -50,6 +50,8 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
   featureDrawingVersioningSagaEnabled = false;
   versus: string = this.translocoService.translate(`sharedAnnotations.drawingCompare.versusAbbreviation`);
 
+  userId: string;
+
   constructor(
     private canvasManager: CanvasManager,
     private annotationsFacade: AnnotationsFacade,
@@ -68,6 +70,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
+      this.drawingsApi.createVersionDrawingHubConnection(this.estimateId);
     });
 
     this.stateService.featureDrawingVersioningSagaEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
@@ -496,5 +499,6 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.drawingsApi.disconnectVersionDrawingHub(this.estimateId);
   }
 }
