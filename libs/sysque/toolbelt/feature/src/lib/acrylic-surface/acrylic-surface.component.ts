@@ -17,7 +17,6 @@ export class AcrylicSurfaceComponent {
     window.addEventListener(GlobalConstants.STORAGE, this.acrylicOverlayService.syncState.bind(this));
     this.acrylicOverlayService.isVisible$.subscribe(visible => {
       this.isVisible = visible;
-      console.log('Acrylic Overlay is visible: ', this.isVisible);
       this.cdr.detectChanges();
     });
   }
