@@ -4,7 +4,7 @@ import { of, throwError, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, filter, switchMap, take, withLatestFrom, map, tap, switchMapTo } from 'rxjs/operators';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 import { TranslocoService } from "@ngneat/transloco";
 
@@ -15,7 +15,7 @@ export class DatabaseResolver  {
   constructor(
     private labEqDbFacade: LabEqDbsFacade,
     private actions$: Actions,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private router: Router,
     private translation: TranslocoService
   ) { }
