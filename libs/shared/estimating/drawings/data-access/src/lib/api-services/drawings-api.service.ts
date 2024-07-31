@@ -6,6 +6,7 @@ import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType, TransformMat
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
 
 /**
  * `DrawingsApiService`
@@ -29,6 +30,7 @@ export class DrawingsApiService implements DrawingsApi {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
+    private versionDrawingFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService
   ) {}
@@ -89,5 +91,13 @@ export class DrawingsApiService implements DrawingsApi {
 
   editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
     this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
+  }
+
+  createVersionDrawingHubConnection(estimateId: string) {
+    this.versionDrawingFacade.createVersionDrawingHubConnection(estimateId);
+  }
+
+  disconnectVersionDrawingHub(estimateId: string) {
+    this.versionDrawingFacade.disconnectVersionDrawingHub(estimateId);
   }
 }
