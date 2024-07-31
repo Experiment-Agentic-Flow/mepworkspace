@@ -3,7 +3,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { EMPTY, forkJoin, Observable } from 'rxjs';
-import { map, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, take } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';

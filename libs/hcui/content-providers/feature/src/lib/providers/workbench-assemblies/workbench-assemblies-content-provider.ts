@@ -10,7 +10,8 @@ import {
 } from '@hcworkspace/shared/content/provider/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { AssemblyItemSourceType, AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
+import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';

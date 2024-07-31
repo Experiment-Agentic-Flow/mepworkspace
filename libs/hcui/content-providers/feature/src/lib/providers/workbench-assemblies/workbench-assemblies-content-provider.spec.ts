@@ -6,10 +6,8 @@ import { featureScopeName } from '../../transloco.scope';
 
 import { AssemblyType, CalculationBaseType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
-import {
-  AssemblyItemSourceType,
-  AssemblyLibrarySearchService,
-} from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
+import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import {
   WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
 } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
@@ -19,6 +17,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
@@ -628,12 +627,13 @@ describe('WorkbenchAssembliesContentProvider', () => {
         });
       });
 
-
       it('should assign right labor hours for custom item ', () => {
         subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-        licenseApi.getFeatureFlagStatus = () => of(true);
+        subject.featureFlagMultipleLaborColumns = true;
+
         const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-        const assemblyDetails = <any>{
+
+        const assemblyDetails2 = <any>{
           components: [
             {
               source: AssemblyItemSourceType.ContentListManager,
@@ -646,7 +646,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
             },
           ],
         };
-        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
+        spyOn(LaborHelper, 'getCustomItemLaborValueFromLaborValues').and.returnValue(1);
+        spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails2));
         laborUnits$.next(LaborUnits.Labor2);
 
         const emits: ContentItem[] = [];
