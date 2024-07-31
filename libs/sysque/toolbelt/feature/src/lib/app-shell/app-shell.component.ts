@@ -689,7 +689,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.dockableMessagesService.updatingNominalSizeStatus$.pipe(takeUntil(this.closed$)).subscribe((totalCount) => {
       this.isProgressBarVisible = totalCount !== 0;
       if (totalCount !== 0) {
-        this.progressBarBody = GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + totalCount;
+        this.progressBarBody = GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + totalCount + ' ' + GlobalConstants.UpdatingNominalSizeStatusBodyElements;
         this.progressBarTitle = GlobalConstants.ApplyNominalSizeTitle;
       } else {
         this.progressBarBody = '';

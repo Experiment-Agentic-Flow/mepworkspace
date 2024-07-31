@@ -1024,9 +1024,9 @@ describe('AppShellComponent', () => {
     fixture = TestBed.createComponent(AppShellComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
+    
     // Assert
-    expect(component.progressBarBody).toBe(GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + 2);
+    expect(component.progressBarBody).toBe(GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + 2 + ' ' + GlobalConstants.UpdatingNominalSizeStatusBodyElements);
     expect(component.progressBarTitle).toBe(GlobalConstants.ApplyNominalSizeTitle);
   });
 
