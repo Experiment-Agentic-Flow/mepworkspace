@@ -16,7 +16,6 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     allowEditing: true,
     dataType: 'number',
-    calculateCellValue: (rowData) => this.calculateDiscountMultiplier(rowData),
   });
 
   netPrice = createColumnOptions({
@@ -27,7 +26,6 @@ export class TrimbleContentExplorerGridColumnDefinition {
     headerCellTemplate: 'currencyHeaderCell',
     allowEditing: true,
     dataType: 'number',
-    calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
   });
 
   customLabor = createColumnOptions({
@@ -37,7 +35,6 @@ export class TrimbleContentExplorerGridColumnDefinition {
     alignment: 'right',
     allowEditing: true,
     dataType: 'number',
-    calculateCellValue: (rowData) => this.calculateLabor(rowData),
   });
 
   laborUnit = createColumnOptions({
