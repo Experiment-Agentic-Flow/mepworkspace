@@ -10,7 +10,6 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
-import { provideMockStore } from '@ngrx/store/testing';
 
 describe('trimbleContentExplorerResolverServiceResolver', () => {
   let actions$: Observable<any>;
@@ -32,7 +31,6 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideMockStore(),
         provideMockActions(() => actions$),
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
         { provide: LicenseApi, useValue: licenseApi },
@@ -44,13 +42,13 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
     expect(executeResolver).toBeTruthy();
   });
 
-  it('should return true if featureTopazUserPricing is false', () => {
+  it('should return true if the user has no featureTopazUserPricing', () => {
     const expected$ = cold('(a|)', { a: true });
 
     expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
   });
 
-  it('should return true if listId is already loaded', () => {
+  it('should return true if the user has featureTopazUserPricing and listId is already loaded', () => {
     trimbleContentExplorerFacade.listId$ = of('id');
     licenseApi.getFeatureFlagStatus = () => of(true);
 
