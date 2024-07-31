@@ -1,15 +1,17 @@
 import { AfterViewInit, Component, HostListener } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { PRIMARY_APPLICATION_WINDOW_NAME, SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import {
+  PRIMARY_APPLICATION_WINDOW_NAME,
+  SplitWindowDrawingFacade,
+} from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
   DrawingCompareConfig,
-  LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -109,9 +111,11 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       .pipe(takeUntilDestroyed())
       .subscribe((estimateId) => (this.selectedEstimateId = estimateId));
 
-    this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingDisabled$.pipe(takeUntilDestroyed()).subscribe((action) => {
-      this.isPrimaryDrawingDisabled = action.isWindowDrawingDisabled;
-    });
+    this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingDisabled$
+      .pipe(takeUntilDestroyed())
+      .subscribe((action) => {
+        this.isPrimaryDrawingDisabled = action.isWindowDrawingDisabled;
+      });
   }
 
   onCanvasCallback(e: { name: CANVAS_CALLBACK_NAME; data?: any }) {
@@ -168,7 +172,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     }
   }
 
-  private saveLinkedAnnotationGroup(annotationGroup: LegacyAnnotationGroup) {
+  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
     const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
     this.updateLineItemAnnotationGroup({
       annotationGroup: annotationGroup as AnnotationGroup,

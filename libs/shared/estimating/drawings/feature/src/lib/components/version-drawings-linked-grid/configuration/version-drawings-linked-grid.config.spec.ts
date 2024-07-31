@@ -29,7 +29,7 @@ describe('VersionDrawingsLinkedGridConfig', () => {
   });
 
   it('should provide the right columns ', () => {
-    const dataFields = ['drawingNamesTooltip'];
+    const dataFields = ['drawingNamesTooltip', 'showUnlinkButton'];
     const config = TestBed.inject(VersionDrawingsLinkedGridConfig);
 
     const options = config.getGridOptions();

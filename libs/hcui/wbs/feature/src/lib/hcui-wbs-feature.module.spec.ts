@@ -1,13 +1,13 @@
-import { TestBed, waitForAsync } from '@angular/core/testing';
-import { HcuiWbsFeatureModule, companyWbsRoutes, estimateWbsRoutes } from './hcui-wbs-feature.module';
+import { TestBed } from '@angular/core/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
+import { HcuiWbsFeatureModule, companyWbsRoutes, estimateWbsRoutes } from './hcui-wbs-feature.module';
 
 describe('HcuiWbsFeatureModule', () => {
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HcuiWbsFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   it('should have a module definition', () => {
     expect(HcuiWbsFeatureModule).toBeDefined();

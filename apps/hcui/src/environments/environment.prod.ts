@@ -43,8 +43,6 @@ export const environment: IEnvironment = {
   termsCommonTag: 'MEP-COMMON',
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   assembliesURI: 'https://services.trimbleplatform.com/assemblyservices',
   connectURI: 'https://app.connect.trimble.com/tc/api/2.0',
   connectLicensesURI: 'https://app.connect.trimble.com/tc/api/2.0',
@@ -63,9 +61,6 @@ export const environment: IEnvironment = {
   itemManagerFolderURI: 'https://services.trimbleplatform.com/inventories/folder',
   itemManagerPartURI: 'https://services.trimbleplatform.com/inventories/part',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
-  licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
-  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',

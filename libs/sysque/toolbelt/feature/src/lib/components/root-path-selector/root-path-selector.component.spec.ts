@@ -67,11 +67,9 @@ describe('RootPathSelectorComponent', () => {
   it('should get root path correctly', () => {
     jest.spyOn(component.rootPathChanged, 'emit');
     const rootPathValue = 'rootPathValue';
-    const selectRootPath = jest.spyOn(mockRootPathSelectorFacade, 'selectRootPath').mockReturnValue(rootPathValue);
+    const selectRootPath = jest.spyOn(mockRootPathSelectorFacade, 'selectRootPath').mockReturnValue(of(rootPathValue));
     const detectChange = jest.spyOn(component.cdr, 'detectChanges');
-
     component.getRootPath();
-
     expect(component.rootPathChanged.emit).toHaveBeenCalledWith(true);
     expect(selectRootPath).toHaveBeenCalled();
     expect(detectChange).toHaveBeenCalled();

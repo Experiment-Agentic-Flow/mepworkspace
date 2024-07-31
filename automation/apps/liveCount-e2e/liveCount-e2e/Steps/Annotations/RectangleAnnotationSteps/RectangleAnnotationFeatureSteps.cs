@@ -17,7 +17,6 @@ using Xunit;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.RectangleData;
 
-
 namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 {
   [Binding]
@@ -30,7 +29,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasCoordinates xy250CanvasCoordinates = coordinates[3];
     private CanvasCoordinates xy300CanvasCoordinates = coordinates[4];
     private CanvasCoordinates xy85CanvasCoordinates = coordinates[0];
-    
+
     #endregion Canvas Coordinates
 
     #region Common Annotation Data
@@ -75,14 +74,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
-    private CanvasStyleHelper _canvasStyleHelper;
     private CanvasToasterPage _canvasToasterPage;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
+    private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
-    private bool _isMetric;
 
     #endregion Private Variables
 
@@ -96,9 +95,9 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         CanvasToasterPage canvasToasterPage,
         CanvasSetupHelper canvasSetupHelper,
-        CanvasStyleHelper canvasStyleHelper,
         DrawingsHelper drawingsHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+        GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
         GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
         LeftHandNavigationPanelPage leftHandNavigationPanelPage,
         WaitHelper waitHelper,
@@ -111,10 +110,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
-      _canvasStyleHelper = canvasStyleHelper;
       _canvasToasterPage = canvasToasterPage;
       _drawingsHelper = drawingsHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
@@ -238,9 +237,9 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
       _waitHelper.PowerNap("large");
-      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel();
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
       Thread.Sleep(300);
-      _canvasStyleHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();
+      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();
       Thread.Sleep(300);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
@@ -252,8 +251,8 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     {
       RectangleCoords xyRecCoords = new(85, 85, 200, 200);
 
-        _expectedRectangleData = _imperialRectangleData;
-        _expectedStyleData = _defaultStyleData;
+      _expectedRectangleData = _imperialRectangleData;
+      _expectedStyleData = _defaultStyleData;
 
       if (_isMetric)
       {

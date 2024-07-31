@@ -1,12 +1,12 @@
-import { async, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SxuiPriceFileProcessingFeatureModule } from './sxui-price-file-processing-feature.module';
 
 describe('SxuiPriceFileProcessingFeatureModule', () => {
-  beforeEach(async(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [SxuiPriceFileProcessingFeatureModule],
     }).compileComponents();
-  }));
+  });
 
   // TODO: Add real tests here.
   //

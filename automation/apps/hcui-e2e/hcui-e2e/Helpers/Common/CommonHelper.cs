@@ -65,7 +65,7 @@ namespace hcui_e2e.Helpers.Common
     private GeneralExpensesHelper _generalExpensesHelper;
     private RentalEquipmentPage _rentalEquipmentPage;
     private RentalEquipmentHelper _rentalEquipmentHelper;
-    private SubContractorsHelper _subContractorsHelper; 
+    private SubContractorsHelper _subContractorsHelper;
     private DrawingHelper.DrawingHelper _hcuiDrawingHelper;
     private ItemLibraryHelper _itemLibraryHelper;
     private DrawingsHelper _lcuiDrawingHelper;
@@ -96,7 +96,8 @@ namespace hcui_e2e.Helpers.Common
     private string quantity = "  10  ";
     private DefaultDrawingScales scale = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"))[2];
     private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    private int[] xyCoords = { -725, -205, -525, -5 };
+    PointCoords[] drawingPointCoords = { new(207, 200), new(407, 400) };
+    PointCoords[] singlePointCoordsSelection = { new(407, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
@@ -293,7 +294,7 @@ namespace hcui_e2e.Helpers.Common
 
     public void CommonStepsToContextMenuCommit()
     {
-      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(canvasCoordinates.xCoord, canvasCoordinates.yCoord, "commit");
+      _graphicalTakeOffHelper.RightClickMenuOptionsInTheCanvas(singlePointCoordsSelection, "commit");
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -308,7 +309,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToDrawInCanvasAndContextMenuCommit()
     {
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
       _waitHelper.PowerNap("large");
       CommonStepsToContextMenuCommit();
     }
@@ -321,11 +322,9 @@ namespace hcui_e2e.Helpers.Common
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
 
-      //int[] xyCoords = { 500, 373, 600, 250 };
-      int[] xyCoords = { -725, -205, -525, -5 };
       if (notNedeedInSplit) _linkAndUnlinkAnnotationPage.ClickCanvasToolCountIcon();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
       _waitHelper.PowerNap("large");
 
       if (doneInSplit)
@@ -348,11 +347,9 @@ namespace hcui_e2e.Helpers.Common
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       }
 
-      //int[] xyCoords = { 500, 373, 600, 250 };
-      int[] xyCoords = { -725, -205, -525, -5 };
       if (notNedeedInSplit) _linkAndUnlinkAnnotationPage.ClickCanvasToolLengthIcon();
       _waitHelper.PowerNap("large");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoords);
       _waitHelper.PowerNap("large");
 
       if (doneInSplit)
@@ -499,7 +496,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_countBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_countBasedCustomItem, drawingPointCoords);
       CommonStepsToContextMenuCommit();
     }
 
@@ -636,10 +633,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen()
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber)
     {
       CommonStepsTillTakeOffWithoutDrawings();
-      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
+      _tradeServiceHelper.SearchForContent(source, catalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
 
@@ -724,7 +721,7 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _auditTrailPage.ClickCustomItemsLink();
-      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, xyCoords);
+      _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, drawingPointCoords);
       CommonStepsToContextMenuCommit();
     }
 
@@ -1087,6 +1084,14 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsAfterTakeoff();
     }
 
+    public void CommonStepsAfterEditingAssemblyAfterTakeoff()
+    {
+      _estimateAssembliesHelper.MakeEstimateAssembliesDescriptionUnique();
+      _contentSearchPage.ClickCommitButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
     public void CommonStepsToCreateList(string menu)
     {
       SelectMenuFromMyContent(menu);
@@ -1156,6 +1161,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
+
     public void CommonStepsToTakeoffCustomItemAndAddRentalEquipmentAndNavigateToFinalPricing()
     {
       CommonStepsTillTakeOffWithoutDrawings();
@@ -1171,6 +1177,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
+
     public void CommonStepsToTakeoffCustomItemAndAddSubcontractorsAndNavigateToFinalPricing()
     {
       CommonStepsTillTakeOffWithoutDrawings();
@@ -1186,6 +1193,7 @@ namespace hcui_e2e.Helpers.Common
       _navigationMenuPage.ClickFinalPricingLink();
       _rentalEquipmentPage.IsDownloadEstimateButtonVisible();
     }
+
     public string GenerateRandomValue()
     {
       Random random = new Random();

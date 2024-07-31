@@ -5,6 +5,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';
+import { CellFormat } from '../../../../models/cell-format.enum';
 
 @Injectable()
 export class SubContractorsSection {
@@ -24,10 +25,9 @@ export class SubContractorsSection {
         // total = subcon.lumpSum * (1 + group.tax) * (1 + group.overhead) * (1 + group.markup);
         const total = group.total; 
         const childRow = {
-          cellValue: this.translocoLocaleService.localizeNumber(total, 'decimal', undefined, {
-            minimumFractionDigits: 2,
-          }),
+          cellValue: total,
           translatedHeader: group.name,
+          cellFormat: CellFormat.TwoDecimalsWithComma
         };
         childRows.push(childRow);
       }
@@ -42,28 +42,20 @@ export class SubContractorsSection {
         deleteRow: deleteMe
       },
       subContractors_total: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.subContractorsPricing.total,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.subContractorsPricing.total,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.total') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       subContractors_subtotal: {
-        cellValue: this.translocoLocaleService.localizeNumber(
-          finalPricingState.subContractorsPricing.subtotal,
-          'decimal',
-          undefined,
-          { minimumFractionDigits: 2 }
-        ),
+        cellValue: finalPricingState.subContractorsPricing.subtotal,
         translatedHeader:
           this.translocoService.translate('estimateExport.finalPricing.subtotal') +
           ` (${getCurrencySymbol(estimate.currency.toString(), 'narrow')}):`,
-        deleteRow: deleteMe
+        deleteRow: deleteMe,
+        cellFormat: CellFormat.TwoDecimalsWithComma
       },
       subContractors_adjustment: {
         cellValue: this.translocoLocaleService.localizeNumber(

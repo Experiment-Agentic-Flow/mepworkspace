@@ -44,8 +44,6 @@ export const environment: IEnvironment = {
 
   ampURI: 'https://ecom-prd.trimblepaas.com/account',
   assembliesURI: 'https://euservices.trimbleplatform.com/assemblyservices',
-  authenticationURI: 'https://services.trimbleplatform.com/authentications/v3',
-  authorizationURI: 'https://services.trimbleplatform.com/authorizations',
   connectURI: 'https://app21.connect.trimble.com/tc/api/2.0',
   connectEcomURI: 'https://ecom.connect.trimble.com/v1/',
   consumerURI: 'https://euservices.trimbleplatform.com/estimates/consumer',
@@ -61,9 +59,6 @@ export const environment: IEnvironment = {
   ipServiceURI: 'https://api.ipify.org?format=json',
   itemManagerFolderURI: 'https://euservices.trimbleplatform.com/inventories/folder',
   itemManagerPartURI: 'https://euservices.trimbleplatform.com/inventories/part',
-  licenseURI: 'https://services.trimbleplatform.com/licenses/v3',
-  licenseURIv2: 'https://services.trimbleplatform.com/licenses/v2',
-  licenseURIv4: 'https://services.trimbleplatform.com/licenses/v4',
   lmpURI: 'https://meplicensing.trimble.com',
   loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',

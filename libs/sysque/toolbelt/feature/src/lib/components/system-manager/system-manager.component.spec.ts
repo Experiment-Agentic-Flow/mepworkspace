@@ -4,7 +4,10 @@
 
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { SystemManagerComponent } from './system-manager.component';
-import { ISystemManagerFacade, SYSTEM_MANAGER_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
+import {
+  ISystemManagerFacade,
+  SYSTEM_MANAGER_FACADE_TOKEN,
+} from '../../../../../data-access/src/lib/domain/facades-models/system-manager-facade-interface';
 import { of } from 'rxjs';
 import { SystemManagerRowVm } from '../../models/system-manager-row-vm';
 import { ContainmentTypes } from '../../../../../../shared/ui/src/lib/enums/containment-items';
@@ -12,7 +15,6 @@ import { SystemManagerInfo } from '../../models/system-manager-model';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
 import { GlobalConstants } from '../../constants/global-constants';
 import { AlertType } from '../../../../../../shared/ui/src/lib/enums/alert-types';
-import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { QueryList } from '@angular/core';
 import { SystemManagerRowTemplateComponent } from './system-manager-row-template/system-manager-row-template.component';
@@ -22,6 +24,7 @@ import { ReorderEvent } from 'devextreme/ui/sortable';
 import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
 import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 
 describe('SystemManagerComponent', () => {
   let component: SystemManagerComponent;
@@ -38,7 +41,7 @@ describe('SystemManagerComponent', () => {
       updateLocalStorage: jest.fn(),
       onSystemManagerItemClick: jest.fn(),
       getState: jest.fn(),
-      saveReorderedSystems: jest.fn().mockReturnValue(SystemOptionsReturnCodes.Success),
+      saveSystemsChanges: jest.fn().mockReturnValue(SystemOptionsReturnCodes.Success),
     };
 
     TestBed.configureTestingModule({
@@ -66,8 +69,24 @@ describe('SystemManagerComponent', () => {
   it('should call systemManagerFacade.getVisibleInvisibleSystems and set listDataSource when ngOnInit is called', () => {
     // Arrange
     const response: SystemInfo[] = [
-      { id: '1', name: 'System 1', systemShape: 'test', unitType: 'test', inVisibility: 'false', isHangerEnabled: false, isClearance: false },
-      { id: '2', name: 'System 2', systemShape: 'test', unitType: 'test', inVisibility: 'false', isHangerEnabled: false, isClearance: false },
+      {
+        id: '1',
+        name: 'System 1',
+        systemShape: 'test',
+        unitType: 'test',
+        inVisibility: 'false',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
+      {
+        id: '2',
+        name: 'System 2',
+        systemShape: 'test',
+        unitType: 'test',
+        inVisibility: 'false',
+        isHangerEnabled: false,
+        isClearance: false,
+      },
     ];
     const result: SystemManagerRowVm[] = [
       { label: 'System 1', order: '1', switchValue: false, index: '0', shape: 'test' },
@@ -505,28 +524,46 @@ describe('SystemManagerComponent', () => {
     expect(typeof button.click).toBe('function');
   });
 
-  it('`should get a valid file name and create the dialog for import systems on onImportClick click`', () => {
-    // Arrange
-    const filePath = 'a\bc\test-file.SYSELECTRICAL';
-    const spy1 = jest.spyOn(systemManagerFacade, 'browseFile').mockReturnValue(of(filePath));
-    const spy2 = jest.spyOn(systemManagerFacade, 'updateLocalStorage');
-    const sysquePopupConfig = new SysquePopupConfig();
-    const dialogRoute = 'dialog/import-systems-dialog';
-    createDialog(sysquePopupConfig, GlobalConstants.IMPORT_SYSTEMS_DIALOG);
+  it('should not proceed if an invalid file is selected', () => {
+    const invalidFileSelectionCode =
+      SystemManagerExportReturnCodes[SystemManagerExportReturnCodes.InvalidFileSelection];
+    (systemManagerFacade.browseFile as jest.Mock).mockReturnValue(of(invalidFileSelectionCode));
 
-    // Act
     component.onImportClick();
 
-    // Assert
-    expect(spy1).toHaveBeenCalled();
-    expect(spy2).toHaveBeenCalledWith(GlobalConstants.IMPORT_SYSTEMS_FILE, filePath);
-    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
-      dialogRoute,
-      sysquePopupConfig.width,
-      sysquePopupConfig.height
-    );
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalled();
+    expect(systemManagerFacade.onSystemManagerItemClick).not.toHaveBeenCalled();
   });
 
+  it('should show a warning if a file with an invalid extension is selected', () => {
+    const invalidFilePath = 'path/to/invalid_file.txt';
+    const spy = jest.spyOn(component, 'showAlert');
+    jest.spyOn(systemManagerFacade, 'browseFile').mockImplementation(() => of(
+      'first_value_to_be_skipped', 
+      invalidFilePath 
+    ));
+
+    component.onImportClick();
+
+    expect(spy).toHaveBeenCalledWith('Please select a valid SYSELECTRICAL file', AlertType.Warning);
+    expect(systemManagerFacade.updateLocalStorage).not.toHaveBeenCalled();
+  });
+
+  it('should proceed with a valid .SYSELECTRICAL file', () => {
+    const validFilePath = 'path/to/valid_file.SYSELECTRICAL';
+    jest.spyOn(systemManagerFacade, 'browseFile').mockImplementation(() => of(
+      'first_value_to_be_skipped', 
+      validFilePath 
+    ));
+
+    component.onImportClick();
+
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
+      GlobalConstants.IMPORT_SYSTEMS_FILE,
+      validFilePath
+    );
+    expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalled();
+  });
   it('should return early if event is null or undefined', () => {
     // Arrange
     const spy = jest.spyOn(systemManagerFacade, 'getVisibleInvisibleSystems');
@@ -711,7 +748,7 @@ describe('SystemManagerComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
     const dialogRoute = 'dialog/delete-system-dialog';
     const sysquePopupConfig = { width: 505, height: 210 };
@@ -759,7 +796,7 @@ describe('SystemManagerComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
     const dialogRoute = 'dialog/rename-system-dialog';
     const sysquePopupConfig = { width: 505, height: 277 };
@@ -839,7 +876,7 @@ describe('SystemManagerComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
     const dialogRoute = 'dialog/duplicate-system-dialog';
     const sysquePopupConfig = { width: 505, height: 277 };
@@ -852,14 +889,11 @@ describe('SystemManagerComponent', () => {
     component.duplicateSystem(item);
 
     // Assert
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY,
-      state
-    );
-    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(
-      GlobalConstants.SCOPE,
-      GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY
-    );
+    expect(systemManagerFacade.updateLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, {
+      ...state,
+      selectedSystem: item,
+      selectedCategory: undefined,
+    });
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
       dialogRoute,
       sysquePopupConfig.width,
@@ -887,7 +921,7 @@ describe('SystemManagerComponent', () => {
       cableTrayNumberText: [],
       projectName: '',
       projectAndPanelName: [],
-      wirefillSpec: ''
+      wirefillSpec: '',
     };
     const dialogRoute = 'dialog/fitting-prioritization-dialog';
     const sysquePopupConfig = { width: 450, height: 712 };
@@ -1019,7 +1053,7 @@ describe('SystemManagerComponent', () => {
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
-  it('should return saveReorderedSystems Success ', () => {
+  it('should return saveSystemsChanges Success ', () => {
     // Arrange
     component.visibleInvisibleSystems = [
       {
@@ -1031,7 +1065,7 @@ describe('SystemManagerComponent', () => {
         selected: true,
       },
     ];
-    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(SystemOptionsReturnCodes.Success);
+    jest.spyOn(systemManagerFacade, 'saveSystemsChanges').mockReturnValue(of(SystemOptionsReturnCodes.Success));
     jest.spyOn(component, 'showAlert');
 
     // Act
@@ -1042,7 +1076,7 @@ describe('SystemManagerComponent', () => {
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
-  it('should return saveReorderedSystems Failed ', () => {
+  it('should return saveSystemsChanges Failed ', () => {
     // Arrange
     component.visibleInvisibleSystems = [
       {
@@ -1053,7 +1087,7 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
-    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(SystemOptionsReturnCodes.Failed);
+    jest.spyOn(systemManagerFacade, 'saveSystemsChanges').mockReturnValue(of(SystemOptionsReturnCodes.Failed));
     jest.spyOn(component, 'showAlert');
 
     // Act
@@ -1192,7 +1226,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '2',
         shape: 'Conduit',
-      }
+      },
     ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
@@ -1224,7 +1258,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '2',
         shape: 'Conduit',
-      }
+      },
     ];
     component.allSystemsSelected = true;
     component.visibleInvisibleSystems = systems;
@@ -1277,7 +1311,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '2',
         shape: 'Conduit',
-      }
+      },
     ];
     component.allSystemsSelected = false;
     component.specificMenuSystems = systems;
@@ -1302,7 +1336,7 @@ describe('SystemManagerComponent', () => {
         switchValue: false,
         index: '1',
         shape: 'Conduit',
-      }
+      },
     ];
     component.allSystemsSelected = false;
     component.specificMenuSystems = systems;
@@ -1550,7 +1584,7 @@ describe('SystemManagerComponent', () => {
 
     // Assert
     expect(systemManagerFacade.onSystemManagerItemClick).toHaveBeenCalledWith(
-      "dialog/create-system-dialog",
+      'dialog/create-system-dialog',
       sysquePopupConfig.width,
       sysquePopupConfig.height
     );

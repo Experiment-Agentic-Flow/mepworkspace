@@ -5,6 +5,10 @@
 import { Component, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { from, map, Observable } from 'rxjs';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'hcworkspace-root',
@@ -21,33 +25,31 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     let language = this.getUILanguage()
-    this.translocoService.setActiveLang(language);
+    language.subscribe(language => {
+      this.translocoService.setActiveLang(language);
+    });
   }
 
-  getUILanguage(): string {
-    let language = this.messageHandler.sendRequest('GetUILanguage');
-    switch(language) {
-      case 'en-en':
-        language = 'en';
-        break;
-      case 'nl-nl':
-      case 'nl-be':
-        language = 'nl';
-        break;
-      case 'fr-fr':
-      case 'fr-be':
-        language = 'fr';
-        break;
-      case 'de-de':
-        language = 'de';
-        break;
-      case 'ro-ro':
-        language = 'ro';
-        break;
-      default:
-        language = 'en';
-        break;
-    }
-    return language;
+  getUILanguage(): Observable<string> {
+    return from<any>(this.messageHandler.sendRequestAsync('GetUILanguage')).pipe(
+      map(language => {
+        switch(language) {
+          case 'en-en':
+            return 'en';
+          case 'nl-nl':
+          case 'nl-be':
+            return 'nl';
+          case 'fr-fr':
+          case 'fr-be':
+            return 'fr';
+          case 'de-de':
+            return 'de';
+          case 'ro-ro':
+            return 'ro';
+          default:
+            return 'en';
+        }
+      })
+    );
   }
 }

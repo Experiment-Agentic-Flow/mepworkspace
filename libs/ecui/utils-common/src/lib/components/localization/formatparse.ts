@@ -174,7 +174,7 @@ export class FormatParse {
         switch (fieldFormat.fieldFormatMode) {
             case FieldFormatMode.NumberCurrency:
                 let currencyCode: string;
-                let currencySign = fieldFormat.accountingNegative ? "accounting" : "standard";
+                let currencySign = fieldFormat.accountingNegative ? "accounting" as const : "standard" as const;
                 if (fieldFormat.currencyCodeOverride)
                     currencyCode = fieldFormat.currencyCodeOverride;
                 else

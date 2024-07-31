@@ -7,8 +7,6 @@ export interface IEnvironment {
   readonly applicationId: string;
   readonly applicationName: string;
   readonly aptrinsicKey: string;
-  readonly authenticationURI: string;
-  readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly connectLicensesURI: string;
   readonly connectURI: string;
@@ -18,8 +16,6 @@ export interface IEnvironment {
   readonly jobContentUrl: string;
   readonly modelItemUrl: string;
   readonly licenseFeatures: Array<Feature>;
-  readonly licenseURI: string;
-  readonly licenseURIv4: string;
   readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
@@ -47,8 +43,6 @@ export class IEnvironmentTest implements IEnvironment {
   applicationId = null;
   applicationName = null;
   aptrinsicKey = null;
-  authenticationURI = null;
-  authorizationURI = null;
   clientIdQ = null;
   connectLicensesURI = null;
   connectURI = null;
@@ -58,8 +52,6 @@ export class IEnvironmentTest implements IEnvironment {
   jobContentUrl = null;
   modelItemUrl = null;
   licenseFeatures = null;
-  licenseURI = null;
-  licenseURIv4 = null;
   loggerURI = null;
   logoutUrl = null;
   logRocketKey = null;

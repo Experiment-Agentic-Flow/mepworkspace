@@ -30,6 +30,7 @@ namespace liveCount_e2e.Steps.Models
     private WaitHelper _waitHelper;
     private WebDriverManager _webDriverManager;
     private ModelProperties _modelProperties = JsonConvert.DeserializeObject<ModelProperties>(File.ReadAllText(@"TestData/Models/ModelProperties.json"));
+    private TakeoffQuantities _takeoffQuantities = JsonConvert.DeserializeObject<TakeoffQuantities>(File.ReadAllText(@"TestData\Models\TakeoffQuantities.json"));
 
     public AddModelFromDocumentManagerStepDefinitions(
       JobsPage jobsPage,
@@ -65,8 +66,8 @@ namespace liveCount_e2e.Steps.Models
       Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
     }
 
-    [When(@"selects a model file, chooses the Item Types, Properties and clicks the Continue button in the Add Model dialog")]
-    public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesAndClicksTheContinueButtonInTheAddModelDialog()
+    [When(@"selects a model file, chooses the Item Types, Properties, Map Quantities, TOI Builder and clicks the Continue button in the Add Model dialog")]
+    public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
       // Selects the model file from the Document Manager
       _waitHelper.PowerNap("medium");
@@ -86,11 +87,22 @@ namespace liveCount_e2e.Steps.Models
 
       // Clicks the Continue button after selecting the item types
       _modelsPage.ClickAddModelContinueButton();
-      _waitHelper.PowerNap("large");
 
       // Selects the properties
       _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.modelProperties);
+      _modelsPage.ClickAddModelContinueButton();
+      _waitHelper.PowerNap("xlarge");
 
+      _modelsPage.SelectOrDeselectTakeoffQuantityByTheirValues(_takeoffQuantities.takeoffQuantities);
+
+      // Access the value from the JSON file
+      string volume = _modelProperties.modelProperties[0]; // Assuming "Volume" is the first element in the JSON array
+
+      _modelsPage.MapPropertiesToTakeoffQuantities(new string[] { volume });
+
+      _modelsPage.ClickAddModelContinueButton();
+
+      //  _modelsPage.ClickApplyFieldsButton();
       //_toastsPage.WaitForVisibilityOfToastMessage();
     }
 

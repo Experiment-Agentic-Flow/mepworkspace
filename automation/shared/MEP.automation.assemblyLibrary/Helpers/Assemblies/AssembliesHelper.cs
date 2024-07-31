@@ -139,7 +139,6 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 
     public void DeleteAllFolders()
     {
-      _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       var count = _assembliesPage.GetFolderCount();
 
@@ -150,6 +149,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
         _assembliesPage.ClickDeleteButton();
         _assembliesPage.ClickDeleteFolder();
         _assembliesPage.WaitUntilCreateAssemblyButtonIsInvisible();
+        _waitHelper.PowerNap("large");
       }
     }
 
@@ -171,6 +171,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
       _assembliesPage.ClickDuplicateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap("large");
     }
 
     public void EditFolder(string folderNameEdited)
@@ -221,7 +222,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.Assemblies
 
     public void SelectAssembly(int index)
     {
-      _assembliesPage.ClickFirstAssembly(index);
+      _assembliesPage.ClickAssembly(index);
     }
 
     public void SelectFolder(int index)

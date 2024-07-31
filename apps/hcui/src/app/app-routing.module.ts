@@ -4,7 +4,6 @@ import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
   AllEstimatesResolverService,
-  DeletedProjectGuard,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -57,6 +56,7 @@ import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -278,6 +278,7 @@ const appRoutes: Routes = [
         (m) => m.SharedEstimatingItemLibraryFeatureModule
       ),
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { TrimbleContentExplorerResolver },
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.home,
@@ -339,7 +340,7 @@ const appRoutes: Routes = [
   {
     path: 'estimate-takeoff',
     component: EstimateTakeoffComponent,
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {
@@ -365,7 +366,7 @@ const appRoutes: Routes = [
     path: 'graphical-takeoff',
     loadChildren: () =>
       import('@hcworkspace/takeoff/graphical/feature').then((m) => m.HcuiTakeoffGraphicalFeatureModule),
-    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard, DeletedProjectGuard],
+    canActivate: [EstimatesGuard, EstimateV2Guard, MepAuthenticateGuard, AccessGuard],
     data: {
       breadcrumb: {
         label: (breadcrumb, activatedRouteSnapshot) => {

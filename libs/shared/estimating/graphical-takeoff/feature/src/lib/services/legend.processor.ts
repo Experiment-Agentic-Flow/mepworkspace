@@ -5,14 +5,14 @@ import {
   Drawing,
   Legend,
   LegendPosition,
-  SortItem,
   SORT_DIRECTION,
+  SortItem,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { ActiveCanvasService, CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  FabricLegend,
   FABRIC_LEGEND_GROUP_ID,
   FABRIC_LEGEND_ID,
+  FabricLegend,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -20,8 +20,6 @@ import { fabric } from 'fabric';
 import cloneDeep from 'lodash/cloneDeep';
 import isArray from 'lodash/isArray';
 import orderBy from 'lodash/orderBy';
-import { take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';
 import { LegendItem, LegendItemProcessor } from './legend.item.processor';
 
@@ -61,7 +59,6 @@ export class LegendProcessor {
     private drawingsFacade: DrawingsFacade,
     private legendAnnotationProcessor: LegendAnnotationProcessor,
     private legendItemProcessor: LegendItemProcessor,
-    private stateService: StateService,
     private translocoService: TranslocoService
   ) {}
 
@@ -596,7 +593,7 @@ export class LegendProcessor {
   }
 
   isLegendActive(drawing: Drawing) {
-   return Boolean(drawing?.legend?.active);
+    return Boolean(drawing?.legend?.active);
   }
 
   /**

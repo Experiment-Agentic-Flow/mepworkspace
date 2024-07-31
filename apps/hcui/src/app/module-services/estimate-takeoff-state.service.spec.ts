@@ -22,7 +22,6 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -70,7 +69,6 @@ describe('EstimateTakeoffStateService', () => {
       get isUkLicenseFlag$() {
         return of(false);
       },
-      featureEstimateLevelWBS$: EMPTY,
       featureFlagData$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
     };
@@ -138,8 +136,6 @@ describe('EstimateTakeoffStateService', () => {
       get linkSuccessResult$() {
         return EMPTY;
       },
-      createTakeoffHubConnection() {},
-      disconnectTakeoffHub() {},
       get unlinkErrorInformation$() {
         return EMPTY;
       },
@@ -876,30 +872,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(linkSuccessResult);
   });
 
-  it('should call createTakeoffHubConnection on the TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'createTakeoffHubConnection');
-    const estimateId = 'estId1';
-    const userId = 'uId1';
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.createTakeoffHubConnection(estimateId, userId);
-
-    expect(takeoffOrchestratorFacade.createTakeoffHubConnection).toHaveBeenCalledWith(estimateId, userId);
-  });
-
-  it('should call disconnectTakeoffHub on the TakeoffOrchestratorFacade', () => {
-    const takeoffOrchestratorFacade: TakeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-    spyOn(takeoffOrchestratorFacade, 'disconnectTakeoffHub');
-    const estimateId = 'estId1';
-    const userId = 'uId1';
-
-    const service: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-    service.disconnectTakeoffHub(estimateId, userId);
-
-    expect(takeoffOrchestratorFacade.disconnectTakeoffHub).toHaveBeenCalledWith(estimateId, userId);
-  });
-
   it('should set unlinkErrorInformation$', () => {
     const unlinkErrorInformation = { errorMessage: 'My error' };
     const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
@@ -952,21 +924,6 @@ describe('EstimateTakeoffStateService', () => {
     service.currentAnnotationLinkedQty$.subscribe((res) => result.push(res));
 
     expect(result[0]).toEqual(quantities);
-  });
-
-
-  [true, false].forEach((testcase) => {
-    it('should set featureEstimateLevelWBS$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(testcase);
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureEstimateLevelWBS$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
   });
 
   it('should return featureRecommendedTakeoff$ from LicenseFacade', () => {

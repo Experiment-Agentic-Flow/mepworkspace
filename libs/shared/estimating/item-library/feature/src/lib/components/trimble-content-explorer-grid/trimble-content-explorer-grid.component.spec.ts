@@ -1,19 +1,31 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MEPGridComponent, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { EMPTY, of, NEVER, Observable } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { TrimbleContentExplorerGridComponent } from './trimble-content-explorer-grid.component';
+import { signal } from '@angular/core';
+import { Region } from '@hcworkspace/shared/application-settings/model';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { TrimbleContentListItem, TrimbleContentProps } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+import { TypedAction } from '@ngrx/store/src/models';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 describe('TrimbleContentExplorerGridComponent', () => {
   let component: TrimbleContentExplorerGridComponent;
   let fixture: ComponentFixture<TrimbleContentExplorerGridComponent>;
   let trimbleContentExplorerGridColumnDefinition: TrimbleContentExplorerGridColumnDefinition;
+  let applicationSettingsApi: ApplicationSettingsApi;
+  let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
+  let regionService: RegionService;
 
   beforeEach(async () => {
     trimbleContentExplorerGridColumnDefinition = MockService(TrimbleContentExplorerGridColumnDefinition, {
@@ -25,6 +37,43 @@ describe('TrimbleContentExplorerGridComponent', () => {
     trimbleContentExplorerGridColumnDefinition.netPrice = { dataField: 'netPrice' };
     trimbleContentExplorerGridColumnDefinition.customLabor = { dataField: 'customLabor' };
     trimbleContentExplorerGridColumnDefinition.laborUnit = { dataField: 'laborUnit' };
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region),
+    });
+
+    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
+      getExtendedData: () => EMPTY,
+      loadList: () => EMPTY,
+      createExtendedDataItem: () => EMPTY,
+      updateExtendedDataItem: () => EMPTY,
+      deleteExtendedDataItem: () => EMPTY,
+      createExtendedDataItemSuccess$: NEVER,
+      createExtendedDataItemFailure$: NEVER,
+      deleteExtendedDataItemSuccess$: NEVER,
+      deleteExtendedDataItemFailure$: NEVER,
+      updateExtendedDataItemSuccess$: NEVER,
+      updateExtendedDataItemFailure$: NEVER,
+    });
+    trimbleContentExplorerFacade.extendedData$ = of([
+      {
+        id: '21757',
+        itemProps: {
+          discountMultiplier: 20,
+          netPrice: 75,
+          customLabor: 6,
+        },
+      },
+      {
+        id: '242756',
+        itemProps: {
+          discountMultiplier: 2,
+          netPrice: 36,
+          customLabor: 1,
+        },
+      },
+    ] as TrimbleContentListItem[]);
+
+    regionService = MockService(RegionService);
 
     await TestBed.configureTestingModule({
       declarations: [TrimbleContentExplorerGridComponent, SearchInfographicComponent, MockComponent(MEPGridComponent)],
@@ -39,7 +88,12 @@ describe('TrimbleContentExplorerGridComponent', () => {
         }),
         FormsModule,
       ],
-      providers: [{ provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' }],
+      providers: [
+        { provide: TRANSLOCO_SCOPE, useValue: 'itemLibrary' },
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+        { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
+        { provide: RegionService, useValue: regionService },
+      ],
     })
       .overrideProvider(TrimbleContentExplorerGridColumnDefinition, {
         useValue: trimbleContentExplorerGridColumnDefinition,
@@ -56,7 +110,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('After initialisation', () => {
+  describe('After initialization', () => {
     it('should display the Begin Your Search image instead of the search results ONLY up until a search has been performed', () => {
       const beginYourSearchComponent = fixture.debugElement
         .query(By.directive(SearchInfographicComponent))
@@ -431,7 +485,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(component.componentBusy, 'emit');
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
@@ -443,7 +497,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(component.componentBusy, 'emit');
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(component.componentBusy.emit).toHaveBeenCalledWith(true);
     });
@@ -454,7 +508,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(gridDataSource, 'reload');
       jest.spyOn(gridDataSource, 'pageIndex').mockReturnValue(2 as any);
 
-      component.setSearchResults(['1', '2']);
+      component.setSearchResults([{ id: '1' }, { id: '2' }] as DiscoveryItem[]);
 
       expect(gridDataSource.pageIndex).toHaveBeenCalledWith(0);
     });
@@ -474,7 +528,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
       jest.spyOn(gridDataSource, 'reload');
 
-      component.setPagedSearchResults(['1'], 1, 0);
+      component.setPagedSearchResults([{ id: '1' }] as DiscoveryItem[], 1, 0);
 
       expect(gridDataSource.reload).not.toHaveBeenCalled();
     });
@@ -482,10 +536,34 @@ describe('TrimbleContentExplorerGridComponent', () => {
 
   describe('Grid Datasource', () => {
     it('should emit page changed event when current page and page to load is different and grid is loaded', fakeAsync(() => {
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      gridDataSource.pageSize(1);
+      jest.spyOn(gridDataSource, 'isLoaded').mockReturnValue(true);
+      component.setSearchResults([
+        { catalogNumber: 'cell-value-a', itemDescription: 'cell-value-b' },
+        { catalogNumber: 'cell-value-a-1', itemDescription: 'cell-value-b-1' },
+        { catalogNumber: 'cell-value-a-2', itemDescription: 'cell-value-b-2' },
+      ] as DiscoveryItem[]);
+      jest.spyOn(component.pageChanged, 'emit');
+
+      gridDataSource.pageIndex(1);
+      gridDataSource.load();
+      tick(100);
+
+      expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
+    }));
+
+    it('should return no data when there are no topaz items from the result', fakeAsync(() => {
       const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
       const component = fixture.componentInstance;
-      component.showBeginYourSearchImage = false;
-      component.pageSize = 1;
       component.config = {
         gridOptions: createGridOptions({
           columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
@@ -501,20 +579,519 @@ describe('TrimbleContentExplorerGridComponent', () => {
       } as any;
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       const gridDataSource = grid.gridOptions.dataSource as DataSource;
-      gridDataSource.pageSize(1);
-      jest.spyOn(gridDataSource, 'isLoaded').mockReturnValue(true);
-      component.setSearchResults([
-        { 'cell-value-a': 'cell-value-a', 'cell-value-b': 'cell-value-b' },
-        { 'cell-value-a': 'cell-value-a-1', 'cell-value-b': 'cell-value-b-1' },
-        { 'cell-value-a': 'cell-value-a-2', 'cell-value-b': 'cell-value-b-2' },
-      ]);
-      jest.spyOn(component.pageChanged, 'emit');
+      component.setSearchResults([]);
 
-      gridDataSource.pageIndex(1);
-      gridDataSource.load();
+      const expectedResult = [];
+      let resultData;
+      gridDataSource.load().then((data) => (resultData = data));
       tick(100);
 
-      expect(component.pageChanged.emit).toHaveBeenCalledWith({ pageNumber: 2, pageSize: 1 });
+      expect(resultData).toEqual(expectedResult);
     }));
+
+    it('should return mapped data correctly', fakeAsync(() => {
+      trimbleContentExplorerFacade.extendedData$ = of([
+        {
+          id: '21757',
+          itemProps: {
+            discountMultiplier: 20,
+            netPrice: 75,
+            customLabor: 6,
+          },
+          sourceIdentifier: '587',
+        },
+        {
+          id: '242756',
+          itemProps: {
+            discountMultiplier: 2,
+            netPrice: 36,
+            customLabor: 1,
+          },
+          sourceIdentifier: '04757',
+        },
+      ] as TrimbleContentListItem[]);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [
+            { dataField: 'id' },
+            { dataField: 'unitPrice' },
+            { dataField: 'discountMultiplier' },
+            { dataField: 'netPrice' },
+            { dataField: 'laborHours' },
+            { dataField: 'customLabor' },
+          ],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      const mockSearchResults = [
+        {
+          id: '587',
+          unitPrice: 458,
+          laborHours: 85,
+        },
+        {
+          id: '7458',
+          unitPrice: 758,
+          laborHours: 62,
+        },
+        {
+          id: '1',
+          unitPrice: 23,
+          laborHours: null,
+        },
+        {
+          id: '2',
+          unitPrice: 25,
+          laborHours: undefined,
+        },
+      ] as DiscoveryItem[];
+      component.setSearchResults(mockSearchResults);
+
+      const expectedResult = [
+        {
+          id: '587',
+          unitPrice: 458,
+          discountMultiplier: 20,
+          netPrice: 75,
+          laborHours: 85,
+          customLabor: 6,
+          extendedDataId: '21757',
+          customLaborManuallyChanged: false,
+        },
+        {
+          id: '7458',
+          unitPrice: 758,
+          discountMultiplier: 1,
+          netPrice: 758,
+          laborHours: 62,
+          customLabor: 62,
+          extendedDataId: undefined,
+          customLaborManuallyChanged: false
+        },
+        {
+          id: '1',
+          unitPrice: 23,
+          discountMultiplier: 1,
+          netPrice: 23,
+          laborHours: null,
+          customLabor: null,
+          extendedDataId: undefined,
+          customLaborManuallyChanged: false
+        },
+        {
+          id: '2',
+          unitPrice: 25,
+          discountMultiplier: 1,
+          netPrice: 25,
+          laborHours: undefined,
+          customLabor: undefined,
+          extendedDataId: undefined,
+          customLaborManuallyChanged: false
+        },
+      ];
+      let resultData;
+      gridDataSource.load().then((data) => (resultData = data));
+      tick(100);
+
+      expect(resultData).toEqual(expectedResult);
+    }));
+
+    it('should create the extendedDataItem when the extendedItemId is not found on the element', fakeAsync(() => {
+      const createSpy = jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
+      const deleteSpy = jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
+      const updateSpy = jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      gridDataSource.items().push({ id: '1', topazId: '1', itemDescription: 'description' });
+
+      gridDataSource.store().update('1', { customLabor: 2 });
+      tick(100);
+
+      expect(createSpy).toHaveBeenCalledWith({
+        sourceIdentifier: '1',
+        description: 'description',
+        itemProps: { customLabor: 2, customLaborManuallyChanged: true },
+      });
+      expect(deleteSpy).not.toHaveBeenCalled();
+      expect(updateSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should return promise from createExtendedDataItemSuccess when the extendedItemId is not found on the element and the extendedDataItem was successfully created', fakeAsync(async () => {
+      jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
+      trimbleContentExplorerFacade.createExtendedDataItemSuccess$ = of({ item: { id: 'idItem' } } as {
+        item: TrimbleContentListItem;
+      } & TypedAction<'[Trimble Content Explorer] Create Extended Data Item Success'>);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      gridDataSource.items().push({ id: '1', itemDescription: 'description' });
+
+      const createExtendedDataItemSuccessPromise = gridDataSource.store().update('1', { customLabor: 2 });
+      tick(100);
+
+      await expect(createExtendedDataItemSuccessPromise).resolves.toEqual({ item: { id: 'idItem' } });
+    }));
+
+    it('should return promise from createExtendedDataItemFailure extendedDataItem has NOT been successfully created', fakeAsync(async () => {
+      jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
+      trimbleContentExplorerFacade.createExtendedDataItemFailure$ = of({
+        error: 'Error',
+      }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Create Extended Data Item Failure'>>;
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      gridDataSource
+        .items()
+        .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+      const createExtendedDataItemFailurePromise = gridDataSource.store().update('1', { customLabor: 3 });
+      tick(100);
+
+      await expect(createExtendedDataItemFailurePromise).rejects.toThrow('Failure');
+    }));
+
+    [
+      { laborHours: 2, customLabor: 2 },
+      { laborHours: '2', customLabor: 2 },
+      { laborHours: null, customLabor: undefined },
+      { laborHours: undefined, customLabor: null },
+      { laborHours: '0.00', customLabor: 0 },
+    ].forEach((testCase) => {
+      it('should delete the extendedDataItem when the extendedItemId is found and the values are the same', fakeAsync(() => {
+        const createSpy = jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
+        const deleteSpy = jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
+        const updateSpy = jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
+
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+        fixture.detectChanges();
+        component.resultsGrid = {
+          dxGrid: {
+            pager: {
+              visible: false,
+            },
+          },
+        } as any;
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const gridDataSource = grid.gridOptions.dataSource as DataSource;
+        gridDataSource.items().push({
+          id: '1',
+          extendedDataId: '12',
+          laborHours: testCase.laborHours,
+          customLabor: 4,
+          discountMultiplier: 1,
+        });
+
+        gridDataSource.store().update('1', { customLabor: testCase.customLabor });
+        tick(100);
+
+        expect(deleteSpy).toHaveBeenCalledWith('12');
+        expect(createSpy).not.toHaveBeenCalled();
+        expect(updateSpy).not.toHaveBeenCalled();
+      }));
+    });
+
+    it('should return promise from deleteExtendedDataItemSuccess when the extendedItemId is found and the values are the same and the extendedDataItem has been successfully deleted', fakeAsync(async () => {
+      jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
+      trimbleContentExplorerFacade.deleteExtendedDataItemSuccess$ = of({ itemId: '12' } as {
+        itemId: string;
+      } & TypedAction<'[Trimble Content Explorer] Delete Extended Data Item Success'>);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      gridDataSource
+        .items()
+        .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+      const deleteExtendedDataItemSuccessPromise = gridDataSource.store().update('1', { customLabor: 2 });
+      tick(100);
+
+      await expect(deleteExtendedDataItemSuccessPromise).resolves.toEqual({ itemId: '12' });
+    }));
+
+    it('should return promise from deleteExtendedDataItemFailure extendedDataItem has NOT been successfully deleted', fakeAsync(async () => {
+      jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
+      trimbleContentExplorerFacade.deleteExtendedDataItemFailure$ = of({
+        error: 'Error',
+      }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Delete Extended Data Item Failure'>>;
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      gridDataSource
+        .items()
+        .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+      const deleteExtendedDataItemFailurePromise = gridDataSource.store().update('1', { customLabor: 3 });
+      tick(100);
+
+      await expect(deleteExtendedDataItemFailurePromise).rejects.toThrow('Failure');
+    }));
+
+    it('should update the extendedDataItem customLabor when the extendedItemId is found and the values are different', fakeAsync(() => {
+      const createSpy = jest.spyOn(trimbleContentExplorerFacade, 'createExtendedDataItem');
+      const deleteSpy = jest.spyOn(trimbleContentExplorerFacade, 'deleteExtendedDataItem');
+      const updateSpy = jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+      gridDataSource
+        .items()
+        .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+      gridDataSource.store().update('1', { customLabor: 3 });
+      tick(100);
+
+      expect(updateSpy).toHaveBeenCalledWith('12', { customLabor: 3, customLaborManuallyChanged: true });
+      expect(deleteSpy).not.toHaveBeenCalled();
+      expect(createSpy).not.toHaveBeenCalled();
+    }));
+
+    it('should return promise from updateExtendedDataItemSuccess when the extendedItemId is found and the values are different and the extendedDataItem has been successfully updated', fakeAsync(async () => {
+      jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
+      trimbleContentExplorerFacade.updateExtendedDataItemSuccess$ = of({ id: '12', itemProps: { customLabor: 3 } } as {
+        id: string;
+        itemProps: { customLabor: number };
+      } & TypedAction<'[Trimble Content Explorer] Update Extended Data Item Success'>);
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      gridDataSource
+        .items()
+        .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+      const updateExtendedDataItemSuccessPromise = gridDataSource.store().update('1', { customLabor: 3 });
+      tick(100);
+
+      await expect(updateExtendedDataItemSuccessPromise).resolves.toEqual({ id: '12', itemProps: { customLabor: 3 } });
+    }));
+
+    it('should return promise from updateExtendedDataItemFailure extendedDataItem has NOT been successfully updated', fakeAsync(async () => {
+      jest.spyOn(trimbleContentExplorerFacade, 'updateExtendedDataItem');
+      trimbleContentExplorerFacade.updateExtendedDataItemFailure$ = of({
+        error: 'Error',
+      }) as Observable<{ error: any } & TypedAction<'[Trimble Content Explorer] Update Extended Data Item Failure'>>;
+
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+        }),
+      };
+      fixture.detectChanges();
+      component.resultsGrid = {
+        dxGrid: {
+          pager: {
+            visible: false,
+          },
+        },
+      } as any;
+      const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+      const gridDataSource = grid.gridOptions.dataSource as DataSource;
+
+      gridDataSource
+        .items()
+        .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+      const updateExtendedDataItemFailurePromise = gridDataSource.store().update('1', { customLabor: 3 });
+      tick(100);
+
+      await expect(updateExtendedDataItemFailurePromise).rejects.toThrow('Failure');
+    }));
+
+    [
+      {
+        customLabor: 3, expected: {
+          customLabor: 3, customLaborManuallyChanged: true
+        }
+      },
+      {
+        customLabor: 2, expected: {
+          customLabor: 2, customLaborManuallyChanged: false
+        }
+      },
+    ].forEach((testCase) => {
+      it(`should update the customLabor to ${testCase.expected.customLabor} and customLaborManuallyChanged to  ${testCase.expected.customLaborManuallyChanged} when customLabor is changed`, fakeAsync(() => {
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+        fixture.detectChanges();
+        component.resultsGrid = {
+          dxGrid: {
+            pager: {
+              visible: false,
+            },
+          },
+        } as any;
+        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        const gridDataSource = grid.gridOptions.dataSource as DataSource;
+        gridDataSource
+          .items()
+          .push({ id: '1', extendedDataId: '12', laborHours: 2, customLabor: 4, discountMultiplier: 1 });
+
+        const values = { customLabor: testCase.customLabor } as TrimbleContentProps;
+        gridDataSource.store().update('1', values);
+        tick(100);
+        expect(values.customLaborManuallyChanged).toEqual(testCase.expected.customLaborManuallyChanged);
+        expect(values.customLabor).toEqual(testCase.expected.customLabor);
+      }))
+    });
+
+
+    [
+      { region: 'UK', expected: '£' },
+      { region: 'US', expected: '$' },
+      { region: 'CA', expected: '$' },
+    ].forEach((testCase) => {
+      it(`should set currency symbol ${testCase.expected} on data source when region is  ${testCase.region}`, () => {
+        const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+        const component = fixture.componentInstance;
+
+        jest.spyOn(applicationSettingsApi, 'region').mockReturnValue(testCase.region as Region);
+        jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
+
+        component.config = {
+          gridOptions: createGridOptions({
+            columns: [{ dataField: 'cell-value-a' }, { dataField: 'cell-value-b', visible: false }],
+          }),
+        };
+
+        fixture.detectChanges();
+
+        expect(regionService.getCurrencySymbolBasedOnRegion).toHaveBeenCalledWith(testCase.region);
+        expect(component.gridOptions.currencySymbol).toEqual(testCase.expected);
+      });
+    });
   });
 });

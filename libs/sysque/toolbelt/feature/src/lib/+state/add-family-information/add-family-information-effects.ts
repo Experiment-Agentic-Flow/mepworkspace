@@ -4,8 +4,8 @@
 
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
-import { concatMap, map } from "rxjs";
+import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { concatMap, map, of } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
 @Injectable()
@@ -15,21 +15,22 @@ export class FamilyInformationEffects {
   getAddFamilyInformationDialogType$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(GetAddFamilyInformationDialogType),
-      concatMap((action) =>
-        this.familyInformationService
-          .getAddFamilyInformationDialogType(action.data)
-          .pipe(map((data) => data && GetAddFamilyInformationDialogTypeSuccess({ response: data })))
-      )
+      concatMap((action) => {
+        this.familyInformationService.getAddFamilyInformationDialogType(action.data);
+        return of(GetAddFamilyInformationDialogTypeSuccess({ response: 'OK' }));
+      })
     );
   });
 
   saveFamilyInformationInXml$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveFamilyInformationInXml),
-      concatMap((action) =>
+      concatMap((action) => {
         this.familyInformationService
           .saveFamilyInformationInXml(action.item)
-          .pipe(map((data) => SaveFamilyInformationInXmlSuccess({ response: data })))
+        return of(SaveFamilyInformationInXmlSuccess({ response: 'OK' }))
+      }
+
       )
     );
   });
@@ -37,10 +38,11 @@ export class FamilyInformationEffects {
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeFamilyInformationDialogDimensions),
-      concatMap((action) =>
+      concatMap((action) => {
         this.familyInformationService
           .changeDialogDimensions(action.height)
-          .pipe(map((data) => data && ChangeFamilyInformationDialogDimensionsSuccess({ response: data })))
+        return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }))
+      }
       )
     );
   });
@@ -70,10 +72,42 @@ export class FamilyInformationEffects {
   sendClosePopupAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SendClosePopupAction),
-      concatMap(() =>
+      concatMap(() => {
+        this.familyInformationService.sendClosePopupAction();
+        return of(SendClosePopupActionSuccess({ response: 'OK' }));
+      })
+    );
+  });
+
+  saveServiceTypeAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(SaveServiceType),
+      concatMap((action) => {
         this.familyInformationService
-          .sendClosePopupAction()
-          .pipe(map((data) => data && SendClosePopupActionSuccess({ response: data })))
+          .saveServiceType(action.serviceTypeToSave);
+        return of(SaveServiceTypeSuccess({ response: 'OK' }));
+      })
+    );
+  });
+
+  deleteServiceTypeAction$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(DeleteServiceType),
+      concatMap((action) => {
+        this.familyInformationService
+          .deleteServiceType(action.serviceTypeToDelete);
+        return of(DeleteServiceTypeSuccess({ response: 'OK' }));
+      })
+    );
+  });
+
+  getUserCustomImage$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(GetUserCustomImage),
+      concatMap((action) =>
+        this.familyInformationService
+          .getUserCustomImage(action.systemName, action.name)
+          .pipe(map((data) => data && GetUserCustomImageSuccess({ response: data })))
       )
     );
   });

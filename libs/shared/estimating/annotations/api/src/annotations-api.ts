@@ -14,4 +14,11 @@ export abstract class AnnotationsApi {
    * Emits the annotations groups for the current drawing (the ones that already saved and the ones that are in pending).
    */
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
+
+  /**
+   * Emits the current adder or elevation value.
+   */
+  currentAdderOrElevationValue$: Observable<number>;
+
+  abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
 }

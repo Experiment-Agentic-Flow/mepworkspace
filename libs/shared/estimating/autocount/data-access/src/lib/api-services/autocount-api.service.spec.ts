@@ -93,4 +93,17 @@ describe('AutocountApiService', () => {
       expect(autocountFacade.pendingMissedSymbolsChanged).toHaveBeenCalledWith(missedSymbolsPatternCoords);
     });
   });
+
+  describe('updateSelectedMatches', () => {
+    it('should call updateSelectedMatches on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const selectedMatches = [{ searchId: '1', className: "test",selected: true }];    
+
+      spyOn(autocountFacade, 'updateSelectedMatches');
+
+      api.updateSelectedMatches(selectedMatches);
+
+      expect(autocountFacade.updateSelectedMatches).toHaveBeenCalledWith(selectedMatches);
+    });
+  });
 });

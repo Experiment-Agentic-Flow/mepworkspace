@@ -26,6 +26,18 @@ const reducer = createReducer(
     ...state,
     selectedFile: undefined,
   })),
+  on(ImportItemsActions.retryImport, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      id: Guid.create().toString(),
+      progressValue: 1,
+      estimatedTimeRemaining: undefined,
+      uploadStartTime: new Date().getTime(),
+      importStatus: undefined,
+      hasError: false,
+    },
+  })),
   on(ImportItemsActions.startImport, (state, { file }) => ({
     ...state,
     selectedFile: {
@@ -35,6 +47,14 @@ const reducer = createReducer(
       estimatedTimeRemaining: undefined,
       uploadStartTime: new Date().getTime(),
       importStatus: undefined,
+      hasError: false,
+    },
+  })),
+  on(ImportItemsActions.startImportFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      hasError: true,
     },
   })),
   on(ImportItemsActions.awaitingFileUpload, (state, _) => {
@@ -47,6 +67,13 @@ const reducer = createReducer(
     };
   }),
   on(ImportItemsActions.fileUploadProgressChanged, (state, action) => {
+    if (state.selectedFile.importStatus >= ImportItemsStatus.fileUploadCompleted) {
+      // We're in processing phase, ignore any progress delayed progress changes
+      // This scenario occurs when on a slow network connection. The file gets uploaded and we recieve a signalR message
+      // from the service that we have consumed the file and then the local azure client provides a final progress change event.
+      return state;
+    }
+
     return {
       ...state,
       selectedFile: {
@@ -64,19 +91,39 @@ const reducer = createReducer(
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: 0, // reset progress to 0
+      progressValue: 100,
       estimatedTimeRemaining: undefined,
       importStatus: ImportItemsStatus.fileUploadCompleted,
+    },
+  })),
+  on(ImportItemsActions.fileUploadFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      hasError: true,
     },
   })),
   on(ImportItemsActions.fileExtractionInProgress, (state) => ({
     ...state,
     selectedFile: {
       ...state.selectedFile,
-      progressValue: 5,
+      progressValue: 0,
       importStatus: ImportItemsStatus.fileExtractionInProgress,
     },
   })),
+  on(ImportItemsActions.importHubConnectionLost, (state) => {
+    if (state.selectedFile.importStatus >= ImportItemsStatus.fileUploadCompleted) {
+      // We're in processing phase no need to error, we can wait for connection to be restored
+      return state;
+    }
+    return {
+      ...state,
+      selectedFile: {
+        ...state.selectedFile,
+        hasError: true,
+      },
+    };
+  }),
   on(ImportItemsActions.collectionExtracted, (state) => ({
     ...state,
     selectedFile: {
@@ -92,6 +139,22 @@ const reducer = createReducer(
       importStatus: ImportItemsStatus.fileExtractionCompleted,
     },
   })),
+  on(ImportItemsActions.fileExtractionFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.fileExtractionFailed,
+      hasError: true,
+    },
+  })),
+  on(ImportItemsActions.dataMigrationInProgress, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: state.selectedFile.progressValue + 5,
+      importStatus: ImportItemsStatus.dataMigrationInProgress,
+    },
+  }))
 );
 
 export function importItemsReducer(state: ImportItemsState | undefined, action: Action) {

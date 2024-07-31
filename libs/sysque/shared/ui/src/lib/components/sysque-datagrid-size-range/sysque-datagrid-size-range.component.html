@@ -34,6 +34,11 @@
         [selectedRowKeys]="selectedRowKeys"
         [height]="dataGrid.height"
         (onSelectionChanged)="onSelectionChanged($event)"
+        [editing]="{
+          mode: 'cell',
+          allowUpdating: true
+        }"
+        (onEditorPreparing)="onEditorPreparing($event)"
         >
         <dxo-column-resizing [enabled]="true"></dxo-column-resizing>
         <dxo-sorting [mode]="'none'"></dxo-sorting>

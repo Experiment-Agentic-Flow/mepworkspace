@@ -13,10 +13,12 @@ import { OverlaySettingsComponent } from '@hcworkspace/shared/estimating/drawing
 import { SavedOverlaysComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingCompareSidePanelComponent } from './compare-drawing-side-panel.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('DrawingCompareSidePanelComponent', () => {
   let drawingsApiStub: DrawingsApi;
   let canvasManager: CanvasManager;
+  let estimatesApi: EstimatesApi;
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -28,8 +30,11 @@ describe('DrawingCompareSidePanelComponent', () => {
     jest.spyOn(canvasManager, 'setOverlayImage').mockReturnValue(Promise.resolve());
     jest.spyOn(canvasManager, 'removeOverlayImage');
 
-    drawingsApiStub = MockService(DrawingsApi, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id'),
+    });
+
+    drawingsApiStub = MockService(DrawingsApi, {
       updateDrawingOverlay: jest.fn(),
       drawingOverlays$: of([]),
       selectedDrawing$: of({ id: '1234' } as Drawing),
@@ -60,6 +65,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       providers: [
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });

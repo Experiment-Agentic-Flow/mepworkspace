@@ -78,7 +78,7 @@ describe('Estimates Reducer', () => {
         new Date()
       );
 
-      const oldState = {
+      const oldState: EstimatesState = {
         ...initialState,
         selectedEstimate: estimate,
       };
@@ -89,6 +89,17 @@ describe('Estimates Reducer', () => {
 
       expect(newState.allEstimatesInfo).toEqual([]);
       expect(newState.selectedEstimate).toEqual(estimate);
+    });
+
+    it('should reset spinner', () => {
+      const oldState: EstimatesState = {
+        ...initialState,
+        isSpinnerVisible: true,
+      };
+
+      const newState = reducer(oldState, EstimateActions.estimatesEffectsInit());
+
+      expect(newState.isSpinnerVisible).toBe(false);
     });
   });
 
@@ -277,7 +288,7 @@ describe('Estimates Reducer', () => {
 
     describe('selectNextEstimate', () => {
       it('should do nothing if next estimate is not set', () => {
-        const state = {          
+        const state = {
           nextEstimate: null,
           allEstimatesInfo: [],
           loaded: false,
@@ -334,11 +345,11 @@ describe('Estimates Reducer', () => {
           selectedEstimateLoaded: false,
           selectedEstimate: null,
         } as EstimatesState;
-  
+
         const result = reducer(state, EstimateActions.selectNextEstimate());
-  
+
         expect(result.allEstimatesInfo).toEqual([anotherEstimate, nextEstimate]);
-  
+
         expect(result.nextEstimate).toBeFalsy();
         expect(result.loaded).toBe(true);
         expect(result.selectedEstimateLoaded).toBe(true);
@@ -367,7 +378,7 @@ describe('Estimates Reducer', () => {
             industry: null,
           },
         } as EstimatesState;
-  
+
         const expectedNextEstimate = {
           id: 'next-id',
           name: 'Next Name',
@@ -379,7 +390,7 @@ describe('Estimates Reducer', () => {
           ],
         } as Estimate;
         const result = reducer(state, EstimateActions.selectNextEstimate());
-  
+
         expect(result.allEstimatesInfo).toEqual([anotherEstimate, expectedNextEstimate]);
         expect(result.selectedEstimate).toEqual(expectedNextEstimate);
       });
@@ -401,14 +412,14 @@ describe('Estimates Reducer', () => {
             subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
           },
         } as EstimatesState;
-  
+
         const expectedNextEstimate = {
           id: 'next-id',
           name: 'Next Name',
           subJobs: [{ id: 'subJob-id', name: 'SubJob Name' }],
         } as Estimate;
         const result = reducer(state, EstimateActions.selectNextEstimate());
-  
+
         expect(result.allEstimatesInfo).toEqual([anotherEstimate, expectedNextEstimate]);
       });
     });

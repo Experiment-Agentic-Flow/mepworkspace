@@ -1,8 +1,8 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ContentListManagementService } from './content-list-management.service';
-import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
+import { TestBed } from '@angular/core/testing';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
+import { ContentListManagementService } from './content-list-management.service';
 
 describe('ContentListManagementService', () => {
   beforeEach(() => {
@@ -317,20 +317,22 @@ describe('ContentListManagementService', () => {
     it('should call the specified URI with selected items Ids', () => {
       const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
 
-      const items = [{
-        description: 'item-description',
-        sourceIdentifier: 'item-id',
-        itemProps: { prop: 'item-prop' },
-        source: 'source',
-        sourceName: 'source-name',
-      },
-      {
-        description: 'item-description',
-        sourceIdentifier: 'item-id',
-        itemProps: { prop: 'item-prop' },
-        source: 'source',
-        sourceName: 'source-name',
-      }];
+      const items = [
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+        {
+          description: 'item-description',
+          sourceIdentifier: 'item-id',
+          itemProps: { prop: 'item-prop' },
+          source: 'source',
+          sourceName: 'source-name',
+        },
+      ];
 
       const httpTestingController = TestBed.inject(HttpTestingController);
       const subject = TestBed.inject(ContentListManagementService);
