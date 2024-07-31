@@ -3,7 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { estimateCloseoutRoutes } from '@hcworkspace/hcui/closeout/feature';
 import {
   AllEstimatesComponent,
-  AllEstimatesResolverService,  
+  AllEstimatesResolverService,
   EstimatesComponent,
   EstimatesGuard,
   EstimatesProjectGuard,
@@ -56,6 +56,7 @@ import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { ReportsComponent } from '@hcworkspace/hcui/shared/reports/feature';
 import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
 
 const appRoutes: Routes = [
   { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
@@ -277,6 +278,7 @@ const appRoutes: Routes = [
         (m) => m.SharedEstimatingItemLibraryFeatureModule
       ),
     canActivate: [MepAuthenticateGuard, AccessGuard],
+    resolve: { TrimbleContentExplorerResolver },
     data: {
       breadcrumb: { skip: true },
       menuType: menuType.home,

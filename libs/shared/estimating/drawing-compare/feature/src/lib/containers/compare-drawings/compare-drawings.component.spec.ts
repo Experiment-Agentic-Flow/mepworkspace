@@ -81,6 +81,15 @@ describe('CompareDrawingsComponent', () => {
 
     resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
+    drawingsApi = MockService(DrawingsApi, {
+      createVersionDrawingHubConnection(estimateId: string) {},
+      disconnectVersionDrawingHub(estimateId: string) {},
+      drawingsRealigned$: of(false),
+      realignDrawingOverlay() {},
+      updateDrawingMatrix() {},
+    });
+    spyOn(drawingsApi, 'createVersionDrawingHubConnection');
+
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
 
@@ -127,6 +136,7 @@ describe('CompareDrawingsComponent', () => {
   beforeEach(() => {
     annotationsFacade.drawingCompareMatrix$ = of();
     annotationsFacade.isDrawingAlignError$ = of(false);
+    
     fixture = TestBed.createComponent(CompareDrawingsComponent);
     component = fixture.componentInstance;
     component.drawingCompareConfig = <any>{ originalDrawing: { name: 'abc' }, revisedDrawing: { name: 'def' } };
@@ -162,6 +172,10 @@ describe('CompareDrawingsComponent', () => {
           hotkey: KEY_BINDING_ACTION.undo,
         },
       ]);
+    });
+
+    it('should connect to the signalR hub', () => {
+      expect(drawingsApi.createVersionDrawingHubConnection).toHaveBeenCalledWith('selectedEstimate');
     });
   });
 
@@ -1851,6 +1865,16 @@ describe('CompareDrawingsComponent', () => {
       const subSpy = jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
       expect(subSpy).toHaveBeenCalled();
+    });
+
+    it('should disconnect from the signalR hub', () => {
+      const drawingsApi = TestBed.inject(DrawingsApi);
+      spyOn(drawingsApi, 'disconnectVersionDrawingHub');
+
+      component.estimateId = 'estimate-id';
+
+      component.ngOnDestroy();
+      expect(drawingsApi.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
     });
   });
 });
