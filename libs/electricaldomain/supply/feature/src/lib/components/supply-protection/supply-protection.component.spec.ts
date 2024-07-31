@@ -39,11 +39,4 @@ describe('SupplyProtectionComponent', () => {
     // This test is mainly created to call component.ngOnInit -> handleNavigationAction.
     component.ngOnInit()
   });
-
-  it('should showPdc', () => {
-    // Remark:
-    // The logic inside the showPdc method is thoroughly tested in the protectivedevice.facade.spec.ts file.
-    // This test is mainly created to call component.showPdc.
-    component.showPdc(undefined);
-  });
 });
