@@ -96,12 +96,11 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const rowData = { unitPrice: 25 };
       expect(column.calculateCellValue(rowData)).toBe(25);
     });
+
     it('should have set headerCellTemplate to currencyHeaderCell', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.headerCellTemplate).toEqual('currencyHeaderCell');
-
     });
-
   });
 
   describe('CustomLabor', () => {
@@ -136,6 +135,11 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should show values with 3 decimals', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.cellTemplate).toEqual('precisionThreeCell');
+    });
+
+    it('should be number', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.dataType).toEqual('number');
     });
   });
 

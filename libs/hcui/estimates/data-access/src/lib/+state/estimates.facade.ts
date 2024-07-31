@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@angular/core';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
@@ -29,10 +28,6 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     protected store: Store<fromEstimates.EstimatesPartialState>
   ) {
     super(store);
-  }
-
-  manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
-    this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
   setIsOnManageEstimate(isOnManageEstimate: boolean) {

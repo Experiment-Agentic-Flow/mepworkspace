@@ -9,5 +9,4 @@ export abstract class WbsStateService {
   abstract featureProFixedWBS$: Observable<boolean>;
   abstract featureHvacIndustry$: Observable<boolean>;
   abstract estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
-  abstract featureEstimateLevelWBS$: Observable<boolean>;
 }
