@@ -95,11 +95,13 @@ describe('CompareDrawingsComponent', () => {
 
     resetMatrixSpy = jest.spyOn(annotationsFacade, 'resetDrawingCompareMatrix');
 
-    drawingsApi = MockService(DrawingsApiService, {
-      
+    drawingsApi = MockService(DrawingsApiService,{
+      createVersionDrawingHubConnection(estimateId: string) {},
+      disconnectVersionDrawingHub(estimateId: string) {},
       drawingsRealigned$: of(false),
-   });
-   createVersionDrawingHubConnectionSpy = jest.spyOn(drawingsApi, 'createVersionDrawingHubConnection');
+      realignDrawingOverlay() {},
+      updateDrawingMatrix() {},
+   });   
 
     drawingCompareSnackbarService = MockService(DrawingCompareSnackbarService);
     spyOnAllFunctions(drawingCompareSnackbarService);
@@ -188,6 +190,9 @@ describe('CompareDrawingsComponent', () => {
     });
 
     it('should connect to the signalR hub', () => {
+      createVersionDrawingHubConnectionSpy = jest.spyOn(drawingsApi, 'createVersionDrawingHubConnection');
+      TestBed.createComponent(CompareDrawingsComponent);
+
       expect(createVersionDrawingHubConnectionSpy).toHaveBeenCalledWith('selectedEstimate');
     });
   });

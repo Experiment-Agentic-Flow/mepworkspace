@@ -13,7 +13,21 @@ describe('OverlaySettingsComponent', () => {
   let canvasManager: CanvasManager;
 
   beforeEach(async () => {
-    canvasManager = MockService(CanvasManager);
+    canvasManager = {
+      endRun() {},
+      activateStep2ManualAlignmentMode() {},
+      resetDrawingCompare() {},
+      undo() {},
+      cancelRun() {},
+      activateManualAlignmentMode() {},
+      loadDrawingsForCompare() {},
+      changeImageColor() {},
+      changeImageOpacity() {},
+      hideImage() {},
+      removeOverlayImage() {},
+      setOverlayImage() {},
+      showImage() {},
+    } as any;
 
     await TestBed.configureTestingModule({
       imports: [
