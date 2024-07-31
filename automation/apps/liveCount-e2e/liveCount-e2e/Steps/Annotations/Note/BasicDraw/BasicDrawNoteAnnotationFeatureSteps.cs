@@ -33,8 +33,15 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     private NoteData _customNoteProperties = data[1];
     private NoteData _defaultNoteProperties = data[0];
     private NoteData _defaultNotePropertiesCustomText = data[2];
+    private NoteData _defaultStyleCustomTransparency = data[3];
 
     #endregion Note Data
+
+    #region Toaster Message Data
+
+    private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+
+    #endregion Toaster Message Data
 
     #region Private Variables
 
@@ -46,6 +53,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasToasterPage _canvasToasterPage;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private HeaderPage _headerPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
@@ -66,6 +74,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
      CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
+     CanvasToasterPage canvasToasterPage,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      HeaderPage headerPage,
      LC_AssertHelper assertHelper,
@@ -83,6 +92,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _canvasToasterPage = canvasToasterPage;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _headerPage = headerPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
@@ -173,7 +183,7 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     {
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _noteHelper.DrawNote("custom");
-      _assertHelper.NoteAssertHelper(_customStyleLayer, _defaultNoteProperties);
+      _assertHelper.NoteAssertHelper(_customStyleLayer, _defaultStyleCustomTransparency);
     }
 
     [When(@"the estimator updates the note text")]
@@ -188,12 +198,22 @@ namespace liveCount_e2e.Steps.Annotations.Note.BasicDraw
     #region Scenario: Update the note layer and move the note to a new location
 
     /// <summary>
-    /// This scenario test the following functionality:
+    /// This scenario tests the following functionality:
     /// 1. Draw a note annotation on the custom layer with default style > validate the note annotation
     /// 2. Update the note Layer via side panel > validate the note annotation
     /// 3. Move the note anotation to a new location  > validate the note annotation
+    /// 4. Note is deleted > validate the toaster message
     /// </summary>
     ///
+
+    [Then(@"the estimator deletes the annotation")]
+    public void ThenTheEstimatorDeletesTheAnnotation()
+    {
+      int[] xyCoords = { -425, 95 };
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords);
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
 
     [Then(@"the estimator moves the note to a new location")]
     public void ThenTheEstimatorMovesTheNoteToANewLocation()

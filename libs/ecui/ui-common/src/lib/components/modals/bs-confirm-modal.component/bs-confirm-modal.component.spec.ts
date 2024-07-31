@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
@@ -6,17 +6,17 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { BsConfirmModalComponent, ConfirmModalData, NumberConfig } from './bs-confirm-modal.component';
 
 import { CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
-import { InputLabelComponent } from '../../input-label/input-label.component';
-import { TextInputComponent } from '../../textinput/textinput.component';
 import { KeyboardEventKey } from '../../common/keyboard';
-import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
+import { InputLabelComponent } from '../../input-label/input-label.component';
 import { PlusMinusTextInputComponent } from '../../plus-minus-textinput/plus-minus-textinput.component';
 import { TextInputLogic, TextInputLogicMode } from '../../textinput/logic/text-input-logic';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
-import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
+import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
+import { TextInputComponent } from '../../textinput/textinput.component';
 
 describe(BsConfirmModalComponent.name, () => {
   let component: BsConfirmModalComponent;

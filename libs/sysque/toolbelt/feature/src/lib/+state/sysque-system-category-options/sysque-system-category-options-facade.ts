@@ -34,12 +34,12 @@ export class SystemCategoryOptionsFacade implements ISystemCategoryOptionsFacade
   ): Observable<SystemOptionsReturnCodes> {
     let result: Observable<SystemOptionsReturnCodes>;
     switch (nameOfRequest) {
-      case GlobalConstants.OnCreateSystemDialogClick:
+      case GlobalConstants.CreateSystemRequestName :
         result = from<Promise<SystemOptionsReturnCodes>>(
           this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [systemName, selectedSystemOrCategory])
         );
         break;
-      case GlobalConstants.OnRenameSystemDialogClick:
+      case GlobalConstants.RenameSystemRequestName:
         result = from<Promise<SystemOptionsReturnCodes>>(
           this.backendService.messageHandler.sendRequestAsync(nameOfRequest, [
             systemName,

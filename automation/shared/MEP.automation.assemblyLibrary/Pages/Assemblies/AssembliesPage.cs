@@ -79,7 +79,7 @@ namespace MEP.automation.assemblyLibrary.Pages.Assemblies
 
     public void ClickEditFolderButton() => ActionsHelper.Click(_byEditFolderButton);
 
-    public void ClickFirstAssembly(int index) => ActionsHelper.Click(_byAllAssembliesDisplayed, index: index);
+    public void ClickAssembly(int index) => ActionsHelper.Click(_byAllAssembliesDisplayed, index: index);
 
     public void ClickyCancelDeleteAssembly() => ActionsHelper.Click(_byCancelDeleteAssemblyButton);
 

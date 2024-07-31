@@ -21,3 +21,5 @@ export const PollDistributionCanceledNoWarnings = createAction('[HangersStatus] 
 export const PollDistributionCanceledSuccess = createAction('[HangersStatus] PollDistributionCanceledSuccess');
 
 export const PollCancel = createAction('[HangersStatus] PollCancel');
+
+export const NoAction = createAction('NoAction');

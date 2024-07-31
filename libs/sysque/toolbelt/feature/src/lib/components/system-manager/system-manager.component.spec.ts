@@ -41,7 +41,7 @@ describe('SystemManagerComponent', () => {
       updateLocalStorage: jest.fn(),
       onSystemManagerItemClick: jest.fn(),
       getState: jest.fn(),
-      saveReorderedSystems: jest.fn().mockReturnValue(SystemOptionsReturnCodes.Success),
+      saveSystemsChanges: jest.fn().mockReturnValue(SystemOptionsReturnCodes.Success),
     };
 
     TestBed.configureTestingModule({
@@ -1053,7 +1053,7 @@ describe('SystemManagerComponent', () => {
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
-  it('should return saveReorderedSystems Success ', () => {
+  it('should return saveSystemsChanges Success ', () => {
     // Arrange
     component.visibleInvisibleSystems = [
       {
@@ -1065,7 +1065,7 @@ describe('SystemManagerComponent', () => {
         selected: true,
       },
     ];
-    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(of(SystemOptionsReturnCodes.Success));
+    jest.spyOn(systemManagerFacade, 'saveSystemsChanges').mockReturnValue(of(SystemOptionsReturnCodes.Success));
     jest.spyOn(component, 'showAlert');
 
     // Act
@@ -1076,7 +1076,7 @@ describe('SystemManagerComponent', () => {
     expect(component.visibleInvisibleSystems[0].selected).toBeFalsy();
   });
 
-  it('should return saveReorderedSystems Failed ', () => {
+  it('should return saveSystemsChanges Failed ', () => {
     // Arrange
     component.visibleInvisibleSystems = [
       {
@@ -1087,7 +1087,7 @@ describe('SystemManagerComponent', () => {
         shape: 'Conduit',
       },
     ];
-    jest.spyOn(systemManagerFacade, 'saveReorderedSystems').mockReturnValue(of(SystemOptionsReturnCodes.Failed));
+    jest.spyOn(systemManagerFacade, 'saveSystemsChanges').mockReturnValue(of(SystemOptionsReturnCodes.Failed));
     jest.spyOn(component, 'showAlert');
 
     // Act

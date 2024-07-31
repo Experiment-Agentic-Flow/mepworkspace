@@ -1,10 +1,10 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
-import { RouterTestingModule } from "@angular/router/testing"
-import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
-import { CheckBoxComboBoxComponent } from "./checkbox-combobox.component";
 import { EventEmitter } from "@angular/core";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
+import { FormsModule } from "@angular/forms";
+import { RouterTestingModule } from "@angular/router/testing";
 import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
+import { CheckBoxComboBoxComponent } from "./checkbox-combobox.component";
 
 describe(CheckBoxComboBoxComponent.name, () => {
   let component: CheckBoxComboBoxComponent;

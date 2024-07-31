@@ -4,7 +4,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { DeviceComponent } from './device.component';
-import { afdd } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
@@ -30,6 +29,16 @@ describe('DeviceComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should ngOnInit', () => {
+    component.device = null;
+    component.ngOnInit();
+    expect(component.isDeviceAdded).toBe(false);
+
+    component.device = {} as ProtectiveDevice;
+    component.ngOnInit();
+    expect(component.isDeviceAdded).toBe(true);
   });
 
   it('should showDevice', () => {
@@ -130,11 +139,16 @@ describe('DeviceComponent', () => {
   });
 
   it('should showDeviceDetails', () => {
+    component.isDeviceMandatory = true;
     component.isDeviceAdded = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
     component.ocpdHasAfdd = true;
     let showDeviceDetails = component.showDeviceDetails();
+    expect(showDeviceDetails).toBe(true);
+
+    component.isDeviceMandatory = false;
+    showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
 
     component.isDeviceAdded = true;
