@@ -63,6 +63,7 @@ export function updateProperty(
   let updatedItem = { ...item, itemProps: { ...item.itemProps } };
   if (itemProps.customLabor !== undefined) {
     updatedItem.itemProps.customLabor = itemProps.customLabor;
+    updatedItem.itemProps.customLaborManuallyChanged = itemProps.customLaborManuallyChanged;
   }
   if (itemProps.discountMultiplier !== undefined) {
     updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier;
