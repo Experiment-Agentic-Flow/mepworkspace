@@ -56,7 +56,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
 
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-      featureAssemblyItemsEnhancements$: featureAssemblyItemsEnhancemfent$.asObservable(),
     });
 
     TestBed.configureTestingModule({
@@ -292,64 +291,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
       );
     });
 
-    it('should map the details of the selected assembly components', () => {
-      const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
-      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
-
-      const assemblyDetails: any = {
-        assemblyId: '42336',
-        name: '100A 480V SERVICE',
-        components: [
-          {
-            componentId: 'component-id',
-            componentGroup: undefined,
-            calculationBase: 'Count',
-            productClass: 'component-type',
-            productName: 'component-name',
-            productLine: undefined,
-            productType: 'undefined',
-            manufacturerName: 'component-manufacturer',
-            componentName: 'component-size',
-            catalog: "ItemLibrary",
-            catalogNumber: 'component-catalog-number',
-            quantity: 12,
-            material: 'component-material',
-            measureType: 'count',
-            traser: {
-              column3Price: 10,
-            },
-            accubid: {
-              labor: 20,
-            },
-          },
-        ],
-      };
-
-      spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
-
-      const emits: ContentItem[] = [];
-      subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
-
-      expect(emits[0].children).toEqual(
-        jasmine.arrayContaining([
-          jasmine.objectContaining({
-            catalog: "AssemblyLibrary",
-            catalogNumber: 'component-catalog-number',
-            itemId: 'component-id',
-            itemType: 'component-type',
-            manufacturerName: 'component-manufacturer',
-            size: 'component-size',
-            itemDescription: 'component-name',
-            measureType: ItemMeasureType.Count,
-            materialName: 'component-material',
-            quantity: 12,
-            unitPrice: 10,
-            laborHours: 20,
-          }),
-        ])
-      );
-    });
-
     ["ItemLibrary", "TopazComponent", "DummyCatalog"].forEach(catalog => it('should map the details of the selected length and count assembly components', () => {
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
       const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
@@ -373,6 +314,12 @@ describe('WorkbenchAssembliesContentProvider', () => {
             quantity: 12,
             material: 'component-material',
             measureType: 'count',
+            traser: {
+              column3Price: 10,
+            },
+            accubid: {
+              labor: 20,
+            },
             pricing: undefined,
             labor: undefined,
             unitPrice: 0,
@@ -399,8 +346,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
             measureType: ItemMeasureType.Count,
             materialName: 'component-material',
             quantity: 12,
-            unitPrice: 0,
-            laborHours: 0,
+            unitPrice: 10,
+            laborHours: 20,
           }),
         ])
       );
