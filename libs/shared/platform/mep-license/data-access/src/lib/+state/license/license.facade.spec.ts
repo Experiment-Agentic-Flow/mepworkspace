@@ -379,21 +379,6 @@ describe('LicenseFacade', () => {
   });
 
   [true, false].forEach((value) => {
-    it('featureDevTrimbleCreatorReplacement$ should return CT_TrimbleCreatorReplacement FF value', () => {
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === licenseQuery.getFlagsData) {
-          return of(<FeatureToggleData>{ CT_AssemblyItemsEnhancements: value });
-        }
-      });
-      const facade: LicenseFacade = TestBed.inject(LicenseFacade);
-      const emits = [];
-      facade.featureAssemblyItemsEnhancements$.subscribe((data) => emits.push(data));
-
-      expect(emits).toEqual([value]);
-    });
-  });
-
-  [true, false].forEach((value) => {
     it('featureMigrateLegacyItems$ should return TruEst_DEV_MigrateLegacyItems FF value', () => {
       jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === licenseQuery.getFlagsData) {
