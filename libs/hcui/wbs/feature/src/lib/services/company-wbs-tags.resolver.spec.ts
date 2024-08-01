@@ -20,7 +20,6 @@ describe('CompanyWbsTagsResolver', () => {
     const wbsStateService: WbsStateService = <any>{
       companySettings$: EMPTY,
       featureProFixedWBS$: EMPTY,
-      featureEstimateLevelWBS$: of(false),
     };
 
     TestBed.configureTestingModule({
@@ -266,7 +265,6 @@ describe('CompanyWbsTagsResolver', () => {
       const stateService: WbsStateService = TestBed.inject(WbsStateService);
       stateService.companySettings$ = of(<any>{ region: testData.region });
       stateService.featureProFixedWBS$ = of(false);
-      stateService.featureEstimateLevelWBS$ = of(true);
 
       const spyOnLoadTags = spyOn(wbsFacade, 'loadNodes');
 

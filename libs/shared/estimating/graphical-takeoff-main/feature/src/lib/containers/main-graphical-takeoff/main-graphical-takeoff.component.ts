@@ -288,7 +288,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
 
-  readonly enableAddersElevation$ = this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_AddersElevation);
+  readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
@@ -357,7 +357,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
-    private featureFlagsApi: FeatureFlagsApi,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     private savedOverlaysService: SavedOverlaysService,
@@ -413,10 +412,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.featureFlagsApi
-      .getFeatureFlagStatus(flags.TruEst_LC_AddersElevation)
-      .pipe(take(1))
-      .subscribe((featureFlag) => (this.isAddersAndElevationsEnabled = featureFlag));
+    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
+      this.isAddersAndElevationsEnabled = enableAddersElevation;
+    });
 
     this.startSubscriptions();
 

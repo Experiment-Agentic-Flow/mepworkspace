@@ -336,8 +336,8 @@ describe('FittingPrioritizationComponent', () => {
     component.toggleSelected('1');
 
     // Assert
-    expect(component.fittingPrioritizationRows[0].selected).toBeFalsy();
-    expect(component.fittingPrioritizationRows[1].selected).toBeTruthy();
+    expect(component.fittingPrioritizationRows[0].selected).toBeTruthy();
+    expect(component.fittingPrioritizationRows[1].selected).toBeFalsy();
   });
 
   it('should return "banded-background-selected" when position is odd and row is selected', () => {

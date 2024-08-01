@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
+import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from "rxjs";
-import { DeviceData, GetCombinationRequest, GetCombinationResponse, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
+import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
 import { ProtectivedeviceDataAccessConfig } from "../config/protectivedevice.config";
 
 const DEVICES_ENDPOINT = 'Devices';
@@ -15,16 +16,16 @@ export class ProtectivedeviceService {
 
     getFiltered(getFilteredRequest: GetFilteredRequest): Observable<GetFilteredResponse> {
         console.log('%cGetFiltered URL:', 'background: black; color: Orange');
-        var url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/filtered`;
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/filtered`;
         console.log(url);
         return this.httpClient.post<GetFilteredResponse>(url, getFilteredRequest);
     }
 
-    getCombination(getCombinationRequest: GetCombinationRequest): Observable<GetCombinationResponse> {
-        console.log('%cGetCombination URL:', 'background: black; color: Orange');
-        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/combination`;
+    getCombinationOptions(projectId: string, ownerId: string, locationId: string): Observable<DeviceCombinationEntity> {
+        console.log('%cGetCombinationOptions URL:', 'background: black; color: Orange');
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
         console.log(url);
-        return this.httpClient.post<GetCombinationResponse>(url, getCombinationRequest);
+        return this.httpClient.get<DeviceCombinationEntity>(url);
     }
 
     getDevice(getDeviceRequest: GetDeviceRequest): Observable<DeviceData> {

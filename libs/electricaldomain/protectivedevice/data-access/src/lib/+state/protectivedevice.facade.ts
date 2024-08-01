@@ -3,7 +3,7 @@ import { Store, select } from '@ngrx/store';
 import { CircuitProtectionDeviceType, NavigationServiceAction, ProjectSettingsRegulation } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
-import { GetCombinationRequest, GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
+import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
 import * as ProtectivedeviceSelectors from './protectivedevice.selectors';
 
 @Injectable()
@@ -18,16 +18,14 @@ export class ProtectivedeviceFacade {
   loaded$ = this.store.pipe(select(ProtectivedeviceSelectors.loaded));
   getFilteredResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getFilteredResponse));
   getCurrentlySelectedDevice$ = this.store.pipe(select(ProtectivedeviceSelectors.getCurrentlySelectedDeviceResponse));
-  ocpd$ = this.store.pipe(select(ProtectivedeviceSelectors.ocpd));
-  rcd$ = this.store.pipe(select(ProtectivedeviceSelectors.rcd));
-  afdd$ = this.store.pipe(select(ProtectivedeviceSelectors.afdd));
+  deviceCombinationEntity$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombinationEntity));
 
   getFiltered(getFilteredRequest: GetFilteredRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
   }
 
-  getCombination(getCombinationRequest: GetCombinationRequest): void {
-    this.store.dispatch(ProtectivedeviceActions.getCombination({ getCombinationRequest }));
+  getCombinationOptions(projectId: string, ownerId: string, locationId: string): void {
+    this.store.dispatch(ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId }));
   }
 
   getDevice(getDeviceRequest: GetDeviceRequest, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
@@ -50,13 +48,7 @@ export class ProtectivedeviceFacade {
         this.getDevice(getDeviceRequest, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
         break;
       default:
-        const getCombinationRequest = {
-          regulation: ProjectSettingsRegulation,
-          projectId,
-          ownerId,
-          locationId,
-        };
-        this.getCombination(getCombinationRequest);
+        this.getCombinationOptions(projectId, ownerId, locationId);
         this.navigationService.action = NavigationServiceAction.Cancel;
         break;
     }

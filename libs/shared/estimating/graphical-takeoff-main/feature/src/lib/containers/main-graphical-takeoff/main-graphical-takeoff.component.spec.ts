@@ -207,7 +207,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
-    jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((group) => group.annotations || []);
+    jest
+      .spyOn(annotationSerializer, 'ungroup')
+      .mockImplementation((group) => (group.annotations || []) as UngroupedAnnotation[]);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -262,6 +264,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
+      enableAddersElevation$: of(true),
     };
 
     scalesService = <any>{
@@ -1549,12 +1552,28 @@ describe('MainGraphicalTakeoffComponent', () => {
           jest.spyOn(component, 'toggleAdderElevationPane');
 
           component.activeCanvasToolName = 'connectedLine';
-          component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.onToolSelected(dummyCanvasCommand);
 
           expect(component.toggleAdderElevationPane).toHaveBeenCalledTimes(1);
           expect(component.processCommand).not.toHaveBeenCalled();
+        });
+
+        it(`should not call toggleAdderElevationPane when enableAddersElevation is false`, () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.toggleAddersAndElevations,
+          };
+          jest.spyOn(component, 'toggleAdderElevationPane');
+
+          stateService.enableAddersElevation$ = of(false);
+          component.ngOnInit();
+          component.activeCanvasToolName = 'connectedLine';
+          component.isIsometric = false;
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
+          expect(component.processCommand).toHaveBeenCalledTimes(1);
         });
 
         it(`should toggle the adder-elevation pane visibility`, () => {
@@ -1565,7 +1584,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
 
           component.activeCanvasToolName = 'connectedLine';
-          component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.showAdderElevationPane = false;
           component.onToolSelected(dummyCanvasCommand);
@@ -1581,7 +1599,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
 
           component.activeCanvasToolName = 'connectedLine';
-          component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.adderElevationMode = 'Adder';
           component.isInAdderMode = false;

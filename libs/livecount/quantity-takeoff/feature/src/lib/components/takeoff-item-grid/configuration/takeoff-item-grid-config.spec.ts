@@ -11,7 +11,6 @@ import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { UnitType } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitTypes } from '../../../assets/default-data/unit-definitions';
 
 describe('TakeoffItemGridConfig', () => {
