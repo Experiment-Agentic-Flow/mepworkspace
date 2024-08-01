@@ -131,7 +131,7 @@ jest.mock('lodash/cloneDeep', () => {
 function spyOnAllFunctions(obj: any) {
   Object.keys(obj).forEach((key) => {
     if (typeof obj[key] === 'function') {
-      jest.spyOn(obj, key);
+      jest.spyOn(obj, key).mockReturnValue("");
     }
   });
 }
