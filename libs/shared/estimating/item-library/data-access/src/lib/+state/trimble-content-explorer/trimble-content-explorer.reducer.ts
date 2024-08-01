@@ -14,7 +14,7 @@ export interface TrimbleContentExplorerPartialState {
 }
 
 export const initialTrimbleContentExplorerState: TrimbleContentExplorerState = {
-  extendedData: undefined,
+  extendedData: [],
   listId: undefined,
 };
 
