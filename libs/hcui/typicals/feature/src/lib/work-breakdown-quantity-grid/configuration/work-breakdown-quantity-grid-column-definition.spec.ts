@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownQuantityGridColumnDefinition } from './work-breakdown-quantity-grid-column-definition';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY } from 'rxjs';
 
 describe('WorkBreakdownQuantityGridColumnDefinition', () => {
   beforeEach(() => {
