@@ -69,6 +69,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
       'itemProps.laborHours',
       'itemProps.labor2Hours',
       'itemProps.labor3Hours',
+      'itemProps.necaNormal',
+      'itemProps.necaDifficult',
+      'itemProps.necaVeryDifficult',
       'itemProps.laborQuantity',
       'itemProps.manufacturer',
       'itemProps.material',
@@ -323,6 +326,129 @@ describe('ItemLibraryGridColumnDefinition', () => {
 
     it('should display numbers in the cell as 3dp when not editing', () => {
       const column = getMultiLaborColumnForTest(labor3Hours);
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionThreeCell',
+        })
+      );
+    });
+  });
+
+  describe('Neca Normal', () => {
+    const necaNormal = 'itemProps.necaNormal';
+
+    it('should have a translated caption', () => {
+      const column = getMultiLaborColumnForTest(necaNormal);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.necaNormal',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getMultiLaborColumnForTest(necaNormal);
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+      const column = getMultiLaborColumnForTest(necaNormal);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 3dp when not editing', () => {
+      const column = getMultiLaborColumnForTest(necaNormal);
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionThreeCell',
+        })
+      );
+    });
+  });
+
+  describe('Neca Difficult', () => {
+    const necaDifficult = 'itemProps.necaDifficult';
+
+    it('should have a translated caption', () => {
+      const column = getMultiLaborColumnForTest(necaDifficult);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.necaDifficult',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getMultiLaborColumnForTest(necaDifficult);
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+      const column = getMultiLaborColumnForTest(necaDifficult);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 3dp when not editing', () => {
+      const column = getMultiLaborColumnForTest(necaDifficult);
+      expect(column).toEqual(
+        expect.objectContaining({
+          cellTemplate: 'precisionThreeCell',
+        })
+      );
+    });
+  });
+
+  describe('Neca Very Difficult', () => {
+    const necaVeryDifficult = 'itemProps.necaVeryDifficult';
+
+    it('should have a translated caption', () => {
+      const column = getMultiLaborColumnForTest(necaVeryDifficult);
+      expect(column).toEqual(
+        expect.objectContaining({
+          caption: 'itemLibrary.columns.necaVeryDifficult',
+        })
+      );
+    });
+
+    it('should be configured as a number column and display right aligned', () => {
+      const column = getMultiLaborColumnForTest(necaVeryDifficult);
+      expect(column).toEqual(
+        expect.objectContaining({
+          alignment: 'right',
+          dataType: 'number',
+        })
+      );
+    });
+
+    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+      const column = getMultiLaborColumnForTest(necaVeryDifficult);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    });
+
+    it('should display numbers in the cell as 3dp when not editing', () => {
+      const column = getMultiLaborColumnForTest(necaVeryDifficult);
       expect(column).toEqual(
         expect.objectContaining({
           cellTemplate: 'precisionThreeCell',
