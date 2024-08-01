@@ -1,48 +1,51 @@
-import { EMPTY, Observable, of } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
+import { ActivatedRouteSnapshot, ResolveFn, RouterStateSnapshot } from '@angular/router';
+import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MockService } from 'ng-mocks';
-import { cold, hot } from 'jasmine-marbles';
-import { TrimbleContentExplorerResolver } from './trimble-content-explorer.resolver';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { Observable, of } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { cold, hot } from 'jest-marbles';
 
-describe('TrimbleContentExplorerResolver', () => {
-  let resolver: TrimbleContentExplorerResolver;
-  let actions$: Observable<any> = <any>{};
+describe('trimbleContentExplorerResolverServiceResolver', () => {
+  let actions$: Observable<any>;
   let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
   let licenseApi: LicenseApi;
 
+  const executeResolver: ResolveFn<boolean> = (...resolverParameters) =>
+    TestBed.runInInjectionContext(() => TrimbleContentExplorerResolver(...resolverParameters));
+
   beforeEach(() => {
-    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade);
-    trimbleContentExplorerFacade.listId$ = of(null);
-    licenseApi = MockService(LicenseApi);
-    licenseApi.getFeatureFlagStatus = () => of(false);
+    trimbleContentExplorerFacade = MockService(TrimbleContentExplorerFacade, {
+      loadList: () => {},
+      listId$: of(null),
+    });
+
+    licenseApi = MockService(LicenseApi, {
+      getFeatureFlagStatus: () => of(false),
+    });
 
     TestBed.configureTestingModule({
       providers: [
-        TrimbleContentExplorerResolver,
+        provideMockActions(() => actions$),
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
         { provide: LicenseApi, useValue: licenseApi },
-        provideMockActions(() => actions$),
       ],
     });
-    resolver = TestBed.inject(TrimbleContentExplorerResolver);
   });
 
   it('should be created', () => {
-    expect(resolver).toBeTruthy();
+    expect(executeResolver).toBeTruthy();
   });
 
   it('should return true if the user has no featureTopazUserPricing', () => {
-    licenseApi.getFeatureFlagStatus = () => of(false);
-
     const expected$ = cold('(a|)', { a: true });
 
-    expect(resolver.resolve()).toBeObservable(expected$);
+    expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
   });
 
   it('should return true if the user has featureTopazUserPricing and listId is already loaded', () => {
@@ -51,7 +54,7 @@ describe('TrimbleContentExplorerResolver', () => {
 
     const expected$ = cold('(a|)', { a: true });
 
-    expect(resolver.resolve()).toBeObservable(expected$);
+    expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
   });
 
   [
@@ -60,13 +63,17 @@ describe('TrimbleContentExplorerResolver', () => {
   ].forEach((testCase) => {
     it(`should emit true when content list is successfully ${testCase.action}`, () => {
       licenseApi.getFeatureFlagStatus = () => of(true);
-      const contactsFacadeSpy = jest.spyOn(trimbleContentExplorerFacade, 'loadList').mockImplementation(() => {});
+      const spy = jest.spyOn(trimbleContentExplorerFacade, 'loadList');
+
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
       const expected$ = cold('(b|)', { b: true });
 
-      expect(resolver.resolve()).toBeObservable(expected$);
-      expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
+      expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
+
+      expect(expected$).toSatisfyOnFlush(() => {
+        expect(spy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 
@@ -76,13 +83,16 @@ describe('TrimbleContentExplorerResolver', () => {
   ].forEach((testCase) => {
     it(`should emit an error if there is an error when ${testCase.action} content list`, () => {
       licenseApi.getFeatureFlagStatus = () => of(true);
-      const contactsFacadeSpy = jest.spyOn(trimbleContentExplorerFacade, 'loadList').mockImplementation(() => {});
+      const spy = jest.spyOn(trimbleContentExplorerFacade, 'loadList');
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
       const expected$ = cold('#', null, testCase.trimbleContentExplorerAction);
 
-      expect(resolver.resolve()).toBeObservable(expected$);
-      expect(contactsFacadeSpy).toHaveBeenCalledTimes(1);
+      expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
+
+      expect(expected$).toSatisfyOnFlush(() => {
+        expect(spy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });
