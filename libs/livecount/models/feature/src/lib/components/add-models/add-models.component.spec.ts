@@ -218,6 +218,9 @@ describe('AddModelsComponent', () => {
   });
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
+    estimatesApiStub.selectedEstimate$ = of({
+      measurementSystem: MeasurementSystem.MetricScale,
+    } as Estimate);
     createComponent();
     expect(component.isMetricJob).toBeTrue();
   });
