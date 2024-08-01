@@ -4,6 +4,7 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Pages;
+using System.Threading;
 
 namespace liveCount_e2e.Helper
 {
@@ -11,11 +12,6 @@ namespace liveCount_e2e.Helper
   {
     #region Private Variables
 
-    private LC_AssertHelper _assertHelper;
-    private CanvasAnnotationHelper _canvasAnnotationHelper;
-    private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasDrawingDropdownHelper _canvasDrawingDropdownHelper;
-    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -33,10 +29,6 @@ namespace liveCount_e2e.Helper
 
     public PolygonHelper
       (
-        CanvasAnnotationHelper canvasAnnotationHelper,
-        CanvasContextMenuHelper canvasContextMenuHelper,
-        CanvasDrawingDropdownPage canvasDrawingDropdownPage,
-        CanvasDrawingDropdownHelper canvasDrawingDropdownHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         CanvasSetupHelper canvasSetupHelper,
         GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
@@ -44,17 +36,11 @@ namespace liveCount_e2e.Helper
         GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
         GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
         HeaderPage headerPage,
-        LC_AssertHelper assertHelper,
         LeftHandNavigationPanelPage leftHandNavigationPanelPage,
         UserSettingsPage userSettingsPage,
         WaitHelper waitHelper
        )
     {
-      _assertHelper = assertHelper;
-      _canvasAnnotationHelper = canvasAnnotationHelper;
-      _canvasContextMenuHelper = canvasContextMenuHelper;
-      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
-      _canvasDrawingDropdownHelper = canvasDrawingDropdownHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -71,8 +57,7 @@ namespace liveCount_e2e.Helper
 
     public void DrawBasicPolygon()
     {
-      PointCoords[] xyPointCoords = {new(85, 85), new(200, 85), new(200, 250), new(85, 250)
-      };
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 85), new(200, 250), new(85, 250) };
 
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
@@ -91,6 +76,23 @@ namespace liveCount_e2e.Helper
         _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
         DrawBasicPolygon();
       }
+    }
+
+    public void DrawPolygonWithPolarMode()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 70), new(210, 250), new(85, 260) };
+
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+      Thread.Sleep(5000);
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      DrawPolygonOnLayerStyle("default");
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Polygon", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
     public void UpdatePolygonStyleProperties()
