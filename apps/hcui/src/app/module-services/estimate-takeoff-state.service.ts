@@ -89,7 +89,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   currentAnnotationLinkedQty$: Observable<Quantities>;
   featureRecommendedTakeoff$ = this.featureFlagsApi.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
-  featureAssemblyItemsEnhancements$ = this.featureFlagsApi.featureAssemblyItemsEnhancements$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,

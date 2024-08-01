@@ -59,7 +59,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   region: Region;
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
-  isMechanicalNA: boolean;
   isOnSubmit = false;
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
@@ -147,7 +146,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       this.setAvailableIndustries();
       this.loadPreviousIndustry();
-      this.setIsMechanicalNA(this.currentIndustry?.type);
     });
 
     this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
@@ -248,7 +246,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
         this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
       }
-      this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
+      this.currentLaborUnit = this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
     }
 
     this.currentStatus = this.statuses.filter(
@@ -481,8 +479,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         case LaborUnits.Labor3:
           return this.featureFlagMultipleLaborColumns;
         case LaborUnits.MCAALabor:
-          return isCreate ? this.isMechanicalNA && !this.isUkLicense
-            : industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
+          return this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense
         case LaborUnits.NECANormal:
         case LaborUnits.NECADifficult:
         case LaborUnits.NECAVeryDifficult:
@@ -531,9 +528,8 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onIndustryChanged(e: { type: DiscriminatorIndustry }) {
-    this.setIsMechanicalNA(e.type);
 
-    if (this.isMechanicalNA) {
+    if (this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
     this.setAllowedLaborUnits(e.type, true);
@@ -541,10 +537,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
       this.currentLaborUnit = this.allowedLaborUnits[0];
     }
-  }
-
-  setIsMechanicalNA(industry: DiscriminatorIndustry) {
-    this.isMechanicalNA = industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
   }
 
   onEstimateSelectionChanged(event) {

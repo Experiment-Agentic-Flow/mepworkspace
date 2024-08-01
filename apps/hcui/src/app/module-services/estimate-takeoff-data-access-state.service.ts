@@ -20,7 +20,6 @@ export class EstimateTakeoffDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string> = this.estimateFacade.selectedEstimateId$;
   accessToken$: Observable<string> = this.mepAuthenticateFacade.token$;
   featureAutomaticFittings$: Observable<boolean> = this.featureFlagsApi.featureAutomaticFittings$;
-  featureAssemblyItemsEnhancements$: Observable<boolean> = this.featureFlagsApi.featureAssemblyItemsEnhancements$;
   isFittingGenerationEnabled$: Observable<boolean> = this.automaticFittingsToggleFacade.isFittingGenerationEnabled$;
   currentAnnotation$: Observable<AnnotationGroup> = this.annotationsFacade.currentAnnotation$;
 

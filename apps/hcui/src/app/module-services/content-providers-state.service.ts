@@ -17,7 +17,6 @@ export class ContentProvidersStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   isFlagsLoaded$: Observable<boolean>;
   laborUnits$: Observable<LaborUnits>;
-  featureAssemblyItemsEnhancements$: Observable<boolean>;
 
   constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade, private featureFlagsApi: FeatureFlagsApi) {
     super();
@@ -27,7 +26,6 @@ export class ContentProvidersStateService extends StateService {
     this.isLicenseLoaded$ = licenseFacade.loaded$;
     this.featureFlagData$ = featureFlagsApi.featureFlagData$;
     this.isFlagsLoaded$ = featureFlagsApi.flagsLoaded$;
-    this.featureAssemblyItemsEnhancements$ = featureFlagsApi.featureAssemblyItemsEnhancements$;
     this.laborUnits$ = estimateFacade.selectedEstimate$.pipe(
       map((selectedEstimate) =>
         !selectedEstimate?.laborUnits || selectedEstimate.laborUnits == LaborUnits.UKLabour
