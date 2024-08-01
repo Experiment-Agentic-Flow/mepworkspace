@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import {
+  createAsyncRule,
+  createColumnOptions,
+  createCustomRule,
+  createRequiredRule,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -13,10 +19,7 @@ export class WorkBreakdownQuantityGridColumnDefinition {
   drawings: Drawing[];
   selectedEstimatePhysicalDrawings: PhysicalDrawing[];
   private readonly unsubscribe$ = new Subject<void>();
-  constructor(
-    private translocoService: TranslocoService
-  ) {
-  }
+  constructor(private translocoService: TranslocoService) {}
 
   name = createColumnOptions({
     dataField: 'name',
@@ -34,7 +37,24 @@ export class WorkBreakdownQuantityGridColumnDefinition {
     allowEditing: true,
     allowSorting: false,
     showInColumnChooser: false,
+    editorOptions: { format: '#0', step: 1, showClearButton: false },
+
+    validationRules: [
+      createCustomRule({
+        message: this.translocoService.translate('typicals.workBreakdown.grid.tagsQuantity'),
+        validationCallback: this.validateTagsQuantity.bind(this),
+        reevaluate: true,
+      }),
+    ],
   });
+
+  validateTagsQuantity(event): boolean {
+    const userInput = event.value;
+
+    if (Math.sign(userInput) === 1 || userInput === 0) return true;
+
+    return false;
+  }
 
   ngOnDestroy(): void {
     this.isAlive = false;
