@@ -14,6 +14,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   RecommendedItemsContentProvider,
+  TrimbleExplorerContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -61,7 +62,8 @@ export class ContentProviderFactory {
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
-    private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
+    private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
+    private trimbleContentExplorerContentProvider: TrimbleExplorerContentProvider
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
@@ -79,7 +81,9 @@ export class ContentProviderFactory {
     ]).pipe(
       takeUntil(this.unsubscribe$),
       map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
-        return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+        //TODO: add existing content providers when we are without FF
+        //return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+        return this.getTrimbleContentExplorerContentProviders();
       })
     );
 
@@ -128,6 +132,12 @@ export class ContentProviderFactory {
         return this.getContentProviders(isUKLicense, selectedEstimate.industry);
       })
     );
+  }
+
+  private getTrimbleContentExplorerContentProviders(): ContentProvider[] {
+    const contentProviders: ContentProvider[] = [];
+    contentProviders.push(this.trimbleContentExplorerContentProvider);
+    return contentProviders;
   }
 
   private getContentProviders(isUKLicense: boolean, industry: DiscriminatorIndustry, includeAssemblies = true) {
