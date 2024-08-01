@@ -22,7 +22,7 @@ import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import cloneDeep from 'lodash/cloneDeep';
 import isEqual from 'lodash/isEqual';
-import { BehaviorSubject, filter, first, map, Observable, Observer, raceWith } from 'rxjs';
+import { BehaviorSubject, filter, first, map, Observable, raceWith } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
@@ -315,7 +315,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
                 foundExtendedAttributesItem?.itemProps.customLabor ??
                 (item.laborHours != null ? Number(item.laborHours) : item.laborHours), //laborHours is string in topaz
               extendedDataId: foundExtendedAttributesItem?.id,
-              customLaborManuallyChanged: foundExtendedAttributesItem?.itemProps.customLaborManuallyChanged ?? false
+              customLaborManuallyChanged: foundExtendedAttributesItem?.itemProps.customLaborManuallyChanged ?? false,
             };
           });
 
@@ -349,13 +349,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return Number(num1) === Number(num2);
   }
 
-   private setManuallyChanged(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>){
+  private setManuallyChanged(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
     const item = { ...foundItem, ...values };
     const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
     values.customLaborManuallyChanged = !laborIsEqual;
     foundItem.customLaborManuallyChanged = !laborIsEqual;
-
-   }
+  }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
     return new Promise((resolve, reject) => {
