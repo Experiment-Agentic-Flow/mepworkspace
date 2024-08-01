@@ -13,6 +13,7 @@ import {
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
+  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -85,7 +86,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
-
+    this.gridOptions.extensionMethods = createExtensionMethods();
     this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(
       this.applicationSettingsApi.region()
     );
@@ -121,6 +122,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
+          this.setManuallyChanged(foundItem, values);
+
           if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,
@@ -312,6 +315,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
                 foundExtendedAttributesItem?.itemProps.customLabor ??
                 (item.laborHours != null ? Number(item.laborHours) : item.laborHours), //laborHours is string in topaz
               extendedDataId: foundExtendedAttributesItem?.id,
+              customLaborManuallyChanged: foundExtendedAttributesItem?.itemProps.customLaborManuallyChanged ?? false
             };
           });
 
@@ -344,6 +348,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
     return Number(num1) === Number(num2);
   }
+
+   private setManuallyChanged(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>){
+    const item = { ...foundItem, ...values };
+    const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
+    values.customLaborManuallyChanged = !laborIsEqual;
+    foundItem.customLaborManuallyChanged = !laborIsEqual;
+
+   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
     return new Promise((resolve, reject) => {

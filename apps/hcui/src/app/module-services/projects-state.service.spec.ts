@@ -18,7 +18,9 @@ describe('ProjectsFeatureStateService', () => {
   const estimatesFacadeStub = <any>{
     estimatesForProjectStatus$: of(DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectSuccess),
     deleteAllEstimatesForProject() {},
-    clearSelectedEstimate() {}
+    clearSelectedEstimate() {},
+    createEstimateHubConnection() {},
+    disconnectCreateEstimateHub() {}
   };
 
   beforeEach(() => {
@@ -73,5 +75,27 @@ describe('ProjectsFeatureStateService', () => {
       subject.userId$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual('111');
     });
+  });
+
+  it('should call estimatesFacade.createEstimateHubConnection', () => {
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
+    const createEstimateHubConnectionSpy = spyOn(estimatesFacade, 'createEstimateHubConnection');
+    const subject = TestBed.inject(ProjectsFeatureStateService);
+
+    const userId = '112';
+    subject.createEstimateHubConnection(userId);
+
+    expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should call estimatesFacade.disconnectCreateEstimateHub', () => {
+    const estimatesFacade = TestBed.inject(HcuiEstimatesFacade) as HcuiEstimatesFacade;
+    const disconnectCreateEstimateHubSpy = spyOn(estimatesFacade, 'disconnectCreateEstimateHub');
+    const subject = TestBed.inject(ProjectsFeatureStateService);
+
+    const userId = '112';
+    subject.disconnectCreateEstimateHub(userId);
+
+    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
   });
 });
