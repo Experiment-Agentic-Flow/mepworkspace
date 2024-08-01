@@ -13,6 +13,7 @@ import { CheckBoxConfig } from '@hcworkspace/sysque/shared/ui';
 import { SysqueNumberBoxVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-number-box-vm';
 import { ConvertOptionState } from '../../../models/convert-option-state';
 import { ActivatedRoute } from '@angular/router';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-convert-options',
@@ -60,7 +61,7 @@ export class ConvertOptionsComponent implements OnInit {
 
   constructor(
     @Inject(CONVERT_OPTIONS_FACADE_TOKEN) public facade: IConvertOptionsFacade,
-    private route: ActivatedRoute
+    private route: ActivatedRoute, private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   //#region Public methods
@@ -268,6 +269,7 @@ export class ConvertOptionsComponent implements OnInit {
    * Close the window
    */
   private closeWindow(): void {
+    this.acrylicSurfaceService.hide();
     this.facade.closeWindow();
     this.ngOnDestroy();
     this.close.emit();
