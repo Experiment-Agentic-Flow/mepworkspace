@@ -402,9 +402,8 @@ describe('EstimateDataService', () => {
         projectName: 'proj1',
         trimbleConnectLicenseId: 'id1',
       };
-      const transactionId = 'transactionId';
 
-      subject.createEstimateJob(transactionId, estimate, isNewEstimate, projectInfo, templateEstimateId).subscribe();
+      subject.createEstimateJob(estimate, isNewEstimate, projectInfo, templateEstimateId).subscribe();
 
       const requestResult = httpTestingController.expectOne(copyJobOrchestratorUri + '/copyjob/estimate');
       expect(requestResult.request.method).toEqual('POST');

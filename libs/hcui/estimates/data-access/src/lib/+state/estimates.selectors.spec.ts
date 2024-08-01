@@ -223,15 +223,5 @@ describe('Hcui Estimates Selectors', () => {
         });
       });
     });
-
-    describe('getEstimateToCreate()', () => {
-      it('should return the createEstimateInformation  from state', () => {
-        const estimateToCreate = null;
-        storeState.estimates.estimateToCreate = estimateToCreate;
-        const result = hcuiEstimatesQuery.getEstimateToCreate(storeState);
-
-        expect(result).toEqual(estimateToCreate);
-      });
-    });
   });
 });

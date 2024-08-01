@@ -28,9 +28,6 @@ describe('WbsStateService', () => {
     },
     get featureHvacIndustry$() {
       return of(false);
-    },
-    get featureEstimateLevelWBS$() {
-      return of(false);
     }
   };
 
@@ -138,16 +135,5 @@ describe('WbsStateService', () => {
     subject.estimateWbsTreeList$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(<any>{});
-  });
-
-  it('should return featureEstimateLevelWBS$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    spyOnProperty(licenseFacade, 'featureEstimateLevelWBS$').and.returnValue(of(true));
-    const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
-
-    const emit = [];
-    subject.featureEstimateLevelWBS$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
   });
 });

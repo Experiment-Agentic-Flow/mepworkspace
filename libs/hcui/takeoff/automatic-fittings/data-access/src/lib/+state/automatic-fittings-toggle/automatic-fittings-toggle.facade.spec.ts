@@ -36,7 +36,7 @@ describe('AutomaticFittingsToggleFacade', () => {
   describe('generateFittingsToggleInit', () => {
     it('should dispatch an action that the generate fittings toggle has been initialized', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutomaticFittingsToggleFacade);
       subject.generateFittingsToggleInit();
@@ -48,7 +48,7 @@ describe('AutomaticFittingsToggleFacade', () => {
   describe('generateFittingsToggled', () => {
     it('should dispatch an action that the generate fittings toggle value has changed', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(AutomaticFittingsToggleFacade);
       subject.generateFittingsToggled();
