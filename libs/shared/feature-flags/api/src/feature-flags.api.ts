@@ -26,7 +26,6 @@ export abstract class FeatureFlagsApi {
   featureSplitPrimaryDrawing$: Observable<boolean>; 
   featureDevRecommendedTakeoff$: Observable<boolean>;
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
-  featureEstimateLevelWBS$: Observable<boolean>;
   featureMigrateLegacyItems$: Observable<boolean>;
   featureCalculationsStateMachine$: Observable<boolean>;
 

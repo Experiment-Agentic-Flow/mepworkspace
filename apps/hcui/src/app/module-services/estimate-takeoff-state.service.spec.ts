@@ -926,21 +926,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(quantities);
   });
 
-
-  [true, false].forEach((testcase) => {
-    it('should set featureEstimateLevelWBS$', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureEstimateLevelWBS$ = of(testcase);
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureEstimateLevelWBS$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
   it('should return featureRecommendedTakeoff$ from FeatureFlagsApi', () => {
     const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
     featureFlagsApi.featureDevRecommendedTakeoff$ = of(true);
