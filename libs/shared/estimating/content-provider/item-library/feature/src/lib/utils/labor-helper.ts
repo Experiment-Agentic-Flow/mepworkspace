@@ -1,6 +1,7 @@
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
 import { LaborCustomDataField } from "./labor-custom-data-field";
 import { LaborValues } from '@hcworkspace/shared/content/provider/model';
+import { LaborItemProps } from "./labor-item-props";
 
 export class LaborHelper {
   static getLaborDataField(laborUnits: LaborUnits): string {
@@ -29,7 +30,7 @@ export class LaborHelper {
   }
 
   static getCustomItemLaborValueFromItemProps(
-    itemProps: any,
+    itemProps: Partial<LaborItemProps>,
     laborUnits: LaborUnits,
     defaultTrimbleLabor: boolean
   ) {
