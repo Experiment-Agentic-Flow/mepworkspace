@@ -40,8 +40,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureMigrateLegacyItems$ = this.featureFlagsFacade.featureMigrateLegacyItems$;
   featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
-  featureAssemblyItemsEnhancements$ = this.featureFlagsFacade.featureAssemblyItemsEnhancements$;
- 
   featureBatchDrawingVersioning$ = this.featureFlagsFacade.featureBatchDrawingVersioning$;
   featureTopazUserPricing$ = this.featureFlagsFacade.featureTopazUserPricing$;
 
