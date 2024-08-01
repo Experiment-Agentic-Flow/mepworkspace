@@ -41,11 +41,13 @@ export const toolGroupsData = [{
             items: [
                 {
                     itemName:'Check for Exceeding Fill %',
-                    itemIcon: 'Apply_data.png'
+                    itemIcon: 'Apply_data.png',
+                    disabled: false
                 },
                 {
                     itemName:'Check for Exceeding Max Angle',    
-                    itemIcon: 'Apply_data.png'
+                    itemIcon: 'Apply_data.png',
+                    disabled: false
                 }
             ]
         },
@@ -114,7 +116,14 @@ export const toolGroupsData = [{
         {
             itemName: 'Apply System Data',
             itemIcon: 'Trade=All, Icon=ApplySystem, SIze=Small, Enabled=True@2x.png',
-            items: []
+            items: [],
+            disabled: false
+        },
+        {
+            itemName: 'Apply Nominal Size',
+            itemIcon: 'Icon=Electrical_Apply Nominal,State=Default.png',
+            items: [],
+            disabled: false
         },
         {
             itemName: 'Download Missing Families',
@@ -129,6 +138,11 @@ export const toolGroupsData = [{
         {
             itemName: 'Import Schedule',
             itemIcon: 'Trade=All, Icon=ImportSchedule, SIze=Small, Enabled=True64w.png',
+            items: []
+        },
+        {
+            itemName: 'Update Extended Data',
+            itemIcon: 'UpdateExtendedData.png',
             items: []
         },
         {

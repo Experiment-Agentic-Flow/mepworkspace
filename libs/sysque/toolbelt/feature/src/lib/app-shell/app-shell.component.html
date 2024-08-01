@@ -131,7 +131,7 @@
     </dx-dialog>
   </div>
 
-  <div *ngIf="isWorksharingSyncInProgress || isProcessingInProgress" class="loading-overlay">
+  <div *ngIf="isWorksharingSyncInProgress || isProgressBarVisible" class="loading-overlay">
     <div style="z-index: 2; width: 70%">
       <sysque-progress-bar
         #sysqueProgress
