@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.models';
-import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
