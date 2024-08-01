@@ -1,8 +1,10 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import {
   createExtensionMethods,
+  createSelectionOptions,
+  MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -14,8 +16,9 @@ import { AssemblyType, CatalogTranslated, ItemMeasureType } from '@hcworkspace/d
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TypicalItemsGridExtensionMethods } from './configuration/typical-items-grid-extension-methods';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { take } from 'rxjs';
+import { BehaviorSubject, map, take } from 'rxjs';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -33,14 +36,16 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   sourceValues: CatalogTranslated[] = [];
   alive = true;
   dataSource: DataSource;
+  private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
+
+  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private estimateTakeoffApi: EstimateTakeoffApi
-  ) {
-  }
+  ) {}
 
   ngOnInit() {
     this.configureGrid();
@@ -69,10 +74,20 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       this.gridOptions.scrolling.rowRenderingMode = 'virtual';
       this.gridOptions.scrolling.mode = 'virtual';
 
+      this.gridOptions.selection = createSelectionOptions({
+        mode: 'multiple',
+        selectAllMode: 'page',
+        allowSelectAll: true,
+        showCheckBoxesMode: 'none',
+      });
+      this.gridOptions.selection.showRowSelector = true;
+
       this.gridOptions.extensionMethods = createExtensionMethods(<TypicalItemsGridExtensionMethods>{
         lengthAndCountCellLookupData: this.lengthAndCountCellLookupData,
         loadWbsLookUpData: this.loadWbsLookUpData,
       });
+
+      this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
 
       this.sourceValues = this.typicalItemsGridConfig.getSourceFilterValues();
       this.gridOptions.columns.find((col) => col.dataField === 'catalog').lookup = {
@@ -85,6 +100,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
         valueExpr: 'key',
         displayExpr: 'translation',
       };
+      this.prepareGridToolBar();
     });
   }
 
@@ -159,6 +175,36 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       const fieldName = dataField.charAt(0).toUpperCase() + dataField.slice(1);
       return fieldName;
     }
+  }
+
+  onSelectionChanged(e) {
+    debugger;
+    this.selectedRows.next(e.selectedRowsData || []);
+  }
+
+  deleteSelectedRow() {
+    const dxGridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowsData = dxGridInstance.getSelectedRowKeys()[0];
+    selectedRowsData.forEach((row) => {
+      this.mepGrid.dxGrid.instance.deleteRow(1);
+    });
+    this.mepGrid.dxGrid.instance.clearSelection();
+  }
+
+  private prepareGridToolBar() {
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' };
+    this.gridOptions.toolbarOptions.visible = true;
+    this.gridOptions.toolbarOptions.showColumnPicker = true;
+
+    this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultDeleteToolbarItem,
+        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
+        itemClicked: (action: MEPToolbarItem) => {
+          this.deleteSelectedRow();
+        },
+      },
+    ];
   }
 
   ngOnDestroy() {
