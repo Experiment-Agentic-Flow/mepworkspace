@@ -28,9 +28,6 @@ export abstract class FeatureFlagsApi {
   featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
   featureMigrateLegacyItems$: Observable<boolean>;
   featureCalculationsStateMachine$: Observable<boolean>;
-
-  featureAssemblyItemsEnhancements$: Observable<boolean>;
- 
   featureBatchDrawingVersioning$: Observable<boolean>;
   featureTopazUserPricing$: Observable<boolean>;
 

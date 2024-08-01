@@ -6,7 +6,6 @@ import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/f
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesStateService extends StateService {
