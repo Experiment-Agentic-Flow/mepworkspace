@@ -298,7 +298,6 @@ describe('TakeoffItemGridConfig', () => {
         return <any>'Manual';
       };
 
-      gridConfigFactory.jobModelProperties = ['Family Name, other'];
       const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
 
       expect(result).toEqual('Manual');
@@ -310,7 +309,6 @@ describe('TakeoffItemGridConfig', () => {
       transloco.translate = <T>() => {
         return <any>'3D Model';
       };
-      gridConfigFactory.jobModelProperties = ['Family Name, other'];
       const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
 
       expect(result).toEqual('3D Model');
@@ -318,14 +316,13 @@ describe('TakeoffItemGridConfig', () => {
 
     it('should return the translated value for the origin column value Varies', () => {
       const transloco = TestBed.inject(TranslocoService);
-      cellDataOrigin.value = 'varies';
+      cellDataOrigin.value = 'Varies';
       transloco.translate = <T>() => {
-        return <any>'varies';
+        return <any>'Varies';
       };
-      gridConfigFactory.jobModelProperties = ['Family Name, other'];
       const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
 
-      expect(result).toEqual('varies');
+      expect(result).toEqual('Varies');
     });
   });
 
