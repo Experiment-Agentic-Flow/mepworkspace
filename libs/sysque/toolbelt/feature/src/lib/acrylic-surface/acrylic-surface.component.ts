@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { AcrylicSurfaceService } from './acrylic-surface.service';
 import { GlobalConstants } from '../constants/global-constants';
