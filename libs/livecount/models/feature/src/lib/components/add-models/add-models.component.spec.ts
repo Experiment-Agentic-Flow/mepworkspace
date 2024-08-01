@@ -5,11 +5,18 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { of } from 'rxjs';
 
 describe('AddModelsComponent', () => {
   let component: AddModelsComponent;
   let fixture: ComponentFixture<AddModelsComponent>;
   let modelsFacade: ModelsFacade;
+  let estimatesApiStub = MockService(EstimatesApi);
+  estimatesApiStub.selectedEstimate$ = of({
+    measurementSystem: MeasurementSystem.MetricScale,
+  } as Estimate);
 
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade);
@@ -27,7 +34,10 @@ describe('AddModelsComponent', () => {
         }),
         DxPopupModule,
       ],
-      providers: [{ provide: ModelsFacade, useValue: modelsFacade }],
+      providers: [
+        { provide: ModelsFacade, useValue: modelsFacade },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+      ],
     }).compileComponents();
   });
 
@@ -172,7 +182,9 @@ describe('AddModelsComponent', () => {
   it('should continue to map quantities modal on click of continue button in Add Properites modal', () => {
     createComponent();
     component.isSelectToiBuilderPropertiesModalVisible = false;
-    component.continueToMapQuantities([{ id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string'}]);
+    component.continueToMapQuantities([
+      { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
+    ]);
     expect(component.isMapQuantitiesModalVisible).toBeTrue();
     expect(component.close.emit).toHaveBeenCalled();
   });
@@ -187,7 +199,7 @@ describe('AddModelsComponent', () => {
 
   it('should continue to TOI builder properties  modal on click of continue button in map quantities modal', () => {
     createComponent();
-    const quantityMappings = [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}];
+    const quantityMappings = [{ quantityName: MappingQuantities.width, mappingFields: ['Frame Width,Construction'] }];
     component.isSelectToiBuilderPropertiesModalVisible = false;
     component.isMapQuantitiesModalVisible = true;
     component.continueToAddToiBuilderProperties(quantityMappings);
@@ -203,5 +215,18 @@ describe('AddModelsComponent', () => {
     component.toggleSelectToiBuilderPropertiesModal();
     expect(component.isSelectToiBuilderPropertiesModalVisible).toBeFalse();
     expect(component.close.emit).toHaveBeenCalled();
+  });
+
+  it('should set isMetricJob to true if selectedEstimate is metric type', () => {
+    createComponent();
+    expect(component.isMetricJob).toBeTrue();
+  });
+
+  it('should set isMetricJob to false if selectedEstimate is not metric type', () => {
+    estimatesApiStub.selectedEstimate$ = of({
+      measurementSystem: MeasurementSystem.UsScale,
+    } as Estimate);
+    createComponent();
+    expect(component.isMetricJob).toBeFalse();
   });
 });
