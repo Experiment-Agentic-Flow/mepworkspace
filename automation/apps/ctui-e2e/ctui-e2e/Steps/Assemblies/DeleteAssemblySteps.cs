@@ -36,13 +36,13 @@ namespace ctui_e2e.Steps.Assemblies
     [Then(@"the assembly is deleted")]
     public void ThenTheAssemblyIsDeleted()
     {
-      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assemblyLibraryData.noAssemblyMessage);
+      _assertHelper.NoAssemblyMessagePresent(_assemblyLibraryData.noAssemblyMessage);
     }
 
     [Then(@"the assembly is not deleted")]
     public void ThenTheAssemblyIsNotDeleted()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
+      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
     }
   }
 }

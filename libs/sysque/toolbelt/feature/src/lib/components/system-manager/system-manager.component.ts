@@ -54,7 +54,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
   public showWarning = false;
   public visibleInvisibleSystems: SystemManagerRowVm[] = [];
   public menuItems: SystemManagerSystemsType[] = [];
-  public alertHeight = 820;
+  public alertHeight = 850;
   public nonAlertHeight = 780;
   public deletedSystemName = '';
   public duplicateSystemShape = '';
@@ -664,7 +664,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
 
     // Call the facade to save the reordered systems
     this.systemManagerFacade
-      .saveReorderedSystems(systems)
+      .saveSystemsChanges(systems)
       .pipe(take(1))
       .subscribe((result) => {
         if (result === SystemOptionsReturnCodes.Success) {
@@ -825,7 +825,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
           index: countRow.toString(),
           label: system.name,
           order: system.id,
-          switchValue: system.inVisibility === 'true',
+          switchValue: system.inVisibility === 'True',
           shape: system.systemShape,
         });
         countRow += 1;
@@ -863,7 +863,7 @@ export class SystemManagerComponent implements OnInit, OnDestroy {
         name: system.label,
         id: system.order,
         unitType: '',
-        inVisibility: '',
+        inVisibility: system.switchValue ? 'true' : 'false',
         systemShape: system.shape,
         isHangerEnabled: false,
         isClearance: false,

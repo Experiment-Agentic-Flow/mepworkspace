@@ -6,6 +6,8 @@ import { WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
+import { MockComponent } from 'ng-mocks';
 
 describe('TypicalsWorkBreakdownQuantityComponent', () => {
   let component: TypicalsWorkBreakdownQuantityComponent;
@@ -27,6 +29,7 @@ describe('TypicalsWorkBreakdownQuantityComponent', () => {
           },
         }),
       ],
+      declarations: [MockComponent(WorkBreakdownQuantityGridComponent)],
       providers: [
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
       ]
@@ -92,5 +95,26 @@ describe('TypicalsWorkBreakdownQuantityComponent', () => {
       { id: companyCategories[1].id, name: 'Area' },
       { id: companyCategories[0].id, name: 'Phase' },
     ]);
+  });
+
+  it('should set the selected category ', () => {
+    const wbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId1',
+        name: 'WorkBreakdown3',
+      },
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId2',
+        name: 'WorkBreakdown4',
+      },
+    ];
+
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
+
+    component.changeCategory({ id: 'treeId2', name: 'WorkBreakdown4' });
+    expect(component.selectedCategoryId).toEqual('treeId2');
   });
 });

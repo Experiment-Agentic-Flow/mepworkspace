@@ -1,19 +1,18 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { EditFormulaComponent } from './edit-formula.component';
+import { HttpClientModule } from '@angular/common/http';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HttpClientModule } from '@angular/common/http';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
+import { EditFormulaComponent } from './edit-formula.component';
 //import { FormulaService } from '../../services/formula.service';
-import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { FormulaMetaData, Variable} from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;

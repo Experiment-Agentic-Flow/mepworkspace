@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
@@ -133,24 +133,6 @@ describe('HcuiEstimatesFacade', () => {
   });
 
   describe('methods', () => {
-    it('manageEstimateWithNewProject() should dispatch a manageEstimateWithNewProject action', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
-
-      hcuiEstimatesFacade.manageEstimateWithNewProject(
-        { id: 'test' } as HcuiEstimateViewModel,
-        PendingEstimateMode.Create
-      );
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate: { id: 'test' } as HcuiEstimateViewModel,
-          pendingEstimateMode: PendingEstimateMode.Create,
-        })
-      );
-    });
-
-
     [
       {
         isNewProject: false,

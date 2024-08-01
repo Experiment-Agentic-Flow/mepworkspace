@@ -1,10 +1,11 @@
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManageTypicalsComponent } from './manage-typicals.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Router } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('ManageTypicalsComponent', () => {
   let component: ManageTypicalsComponent;
@@ -12,19 +13,24 @@ describe('ManageTypicalsComponent', () => {
 
   beforeEach(async () => {
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     const typicalsFacadeStub = {
       isTypicalSuccessfullyCreated$: of(false),
       createTypical() {},
-      resetTypicalCreated() {}
+      resetTypicalCreated() {},
+    };
+
+    const estimatesApiStub = {
+      selectedEstimateId$: of('id91292'),
     };
 
     await TestBed.configureTestingModule({
       imports: [
         ManageTypicalsComponent,
-        FormsModule, ReactiveFormsModule,
+        FormsModule,
+        ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -36,11 +42,12 @@ describe('ManageTypicalsComponent', () => {
       providers: [
         { provide: Router, useFactory: () => router },
         {
-          provide: TypicalsFacade, useFactory: () => typicalsFacadeStub
-        }
-      ]
-    })
-    .compileComponents();
+          provide: TypicalsFacade,
+          useFactory: () => typicalsFacadeStub,
+        },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ManageTypicalsComponent);
     component = fixture.componentInstance;
@@ -53,7 +60,6 @@ describe('ManageTypicalsComponent', () => {
 
   describe('on closePopUp', () => {
     it('should remove outlet route', () => {
-
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       component.closePopUp();
@@ -61,15 +67,15 @@ describe('ManageTypicalsComponent', () => {
       expect(routerSpy).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
     });
 
-     it('should reset the values in the form and call resetTypicalCreated from facade', () => {
+    it('should reset the values in the form and call resetTypicalCreated from facade', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const resetTypicalCreatedSpy = spyOn(typicalsFacade, 'resetTypicalCreated');
 
-       component.closePopUp();
+      component.closePopUp();
 
-       expect(component.manageTypicalsForm.get('typicalsName').value).toBeNull();
-       expect(resetTypicalCreatedSpy).toHaveBeenCalled();
-     });
+      expect(component.manageTypicalsForm.get('typicalsName').value).toBeNull();
+      expect(resetTypicalCreatedSpy).toHaveBeenCalled();
+    });
   });
 
   it('onPopupHiding should reset error and close popup', () => {
@@ -100,13 +106,26 @@ describe('ManageTypicalsComponent', () => {
   });
 
   describe('createTypicals', () => {
-    it('should call createTypical in facade with true', () => {
+    it('should call createTypical from typicals facade', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const createTypicalSpy = spyOn(typicalsFacade, 'createTypical');
 
       component.createTypicals();
 
-      expect(createTypicalSpy).toHaveBeenCalledOnceWith(true);
+      expect(createTypicalSpy).toHaveBeenCalledOnceWith({
+        estimateId: component.estimateId,
+        name: component.manageTypicalsForm.get('typicalsName').value,
+      });
+    });
+
+    it('should show spinner', () => {
+      component.createTypicals();
+
+      const result = [];
+      component.isSpinnerVisible$.subscribe((isSpinnerVisible) => {
+        result.push(isSpinnerVisible);
+      });
+      expect(result[0]).toEqual(true);
     });
   });
 
