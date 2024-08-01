@@ -28,7 +28,7 @@ describe('TrimbleContentExplorerService', () => {
     expect(contentListManagementService).toBeTruthy();
   });
 
-  describe('loadExtendedData', () => {
+  describe('getExtendedData', () => {
     it('should get extendedData for provided ids', () => {
       const listId = 'testListId';
       const topazIds = ['id1', 'id2', 'id3'];
