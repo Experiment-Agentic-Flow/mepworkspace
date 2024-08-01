@@ -13,6 +13,7 @@ import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-asse
 import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -34,6 +35,15 @@ describe('TakeoffAuditTrailComponent', () => {
     },
     get userId$() {
       return EMPTY;
+    },
+    get isTypicalsEnabled$(){
+      return of(false);
+    }
+  };
+
+  const typicalsApiStub: TypicalsApi = {
+    get isTypicalSuccessfullyCreated$() {
+      return of(false);
     },
   };
 
@@ -70,6 +80,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
+        { provide: TypicalsApi, useFactory: () => typicalsApiStub },
       ],
     }).compileComponents();
   });
@@ -521,5 +532,22 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('should refresh audit trail grid when typicalsFeature is ON and typical was successfully created', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isTypicalsEnabled$').and.returnValue(of(true));
+
+    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
+    spyOnProperty(typicalsApi, 'isTypicalSuccessfullyCreated$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    const refreshGridSpy = spyOn(component, 'refreshAuditTrail');
+    component.alive = true;
+
+    fixture.detectChanges();
+
+    expect(refreshGridSpy).toHaveBeenCalled();
   });
 });
