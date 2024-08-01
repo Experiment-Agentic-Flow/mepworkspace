@@ -47,11 +47,11 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     applicationSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
+    featureFlagsApi: FeatureFlagsApi,
     private wbsFacade: WbsFacade,
     private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
-    private projectsFacade: ProjectsFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private projectsFacade: ProjectsFacade
   ) {
     super();
     this.isUkLicense$ = featureFlagsApi.isUkLicenseFlag$;

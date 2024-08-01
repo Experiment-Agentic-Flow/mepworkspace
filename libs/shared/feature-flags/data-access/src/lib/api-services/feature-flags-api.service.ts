@@ -37,7 +37,6 @@ export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureSplitPrimaryDrawing$ = this.featureFlagsFacade.featureSplitPrimaryDrawing$;
   featureDevRecommendedTakeoff$ = this.featureFlagsFacade.featureDevRecommendedTakeoff$;
   featureTruEstDevTopazPriceUpdateMock$ =  this.featureFlagsFacade.featureTruEstDevTopazPriceUpdateMock$;
-  featureEstimateLevelWBS$ = this.featureFlagsFacade.featureEstimateLevelWBS$;
   featureMigrateLegacyItems$ = this.featureFlagsFacade.featureMigrateLegacyItems$;
   featureCalculationsStateMachine$ = this.featureFlagsFacade.featureCalculationsStateMachine$;
 
