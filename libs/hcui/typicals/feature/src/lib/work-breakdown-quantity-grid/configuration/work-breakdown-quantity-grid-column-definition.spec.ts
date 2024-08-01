@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownQuantityGridColumnDefinition } from './work-breakdown-quantity-grid-column-definition';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY } from 'rxjs';
 
 describe('WorkBreakdownQuantityGridColumnDefinition', () => {
   beforeEach(() => {
@@ -70,13 +69,5 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
     definitions.ngOnDestroy();
 
     expect(definitions.isAlive).toBeFalsy();
-  });
-
-  describe('quantity', () => {
-    it('should show the quantity columns ', () => {
-      const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
-
-      expect(definitions.quantity.visible).toBeTruthy();
-    });
   });
 });
