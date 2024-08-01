@@ -9,11 +9,7 @@ import {
   MeasurementReportRequest,
   TakeOffIdsByDrawingId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  AnnotationObjectInfo,
-  AnnotationQuantityProcessor,
-  AnnotationsConstants,
-} from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -23,7 +19,6 @@ import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { annotationsQuery } from './annotations.selectors';
-const { GROUP_TYPE } = AnnotationsConstants;
 
 describe('AnnotationsFacade', () => {
   let annotationObjectInfo: AnnotationObjectInfo;
@@ -607,7 +602,7 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    [GROUP_TYPE.dimensionLine, GROUP_TYPE.connectedLine].forEach((groupType) =>
+    [AnnotationGroupType.dimension, AnnotationGroupType.lengthTakeoff].forEach((groupType) =>
       it(`if selected group is ${groupType}, should return counted length with 2 decimals`, (done) => {
         const group = {
           annotations: [{ groupType }],
@@ -719,7 +714,7 @@ describe('AnnotationsFacade', () => {
   describe('selectedAnnotationSegmentsCount$', () => {
     it('should return segments of a selected connected line', (done) => {
       const group = {
-        annotations: [{ groupType: GROUP_TYPE.connectedLine }],
+        annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
       fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
@@ -730,7 +725,7 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    it(`if selected group is null or groupType is NOT ${GROUP_TYPE.connectedLine}, should return 0`, (done) => {
+    it(`if selected group is null or groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, (done) => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
@@ -741,9 +736,9 @@ describe('AnnotationsFacade', () => {
       });
     });
 
-    it(`if groupType is NOT ${GROUP_TYPE.connectedLine}, should return 0`, (done) => {
+    it(`if groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, (done) => {
       const group = {
-        annotations: [{ groupType: 'not_' + GROUP_TYPE.connectedLine }],
+        annotations: [{ groupType: 'not_' + AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
       fakeSelector(annotationsQuery.getSelectedAnnotationGroup, of(group));
 
@@ -1075,6 +1070,7 @@ describe('AnnotationsFacade', () => {
         estimateId: 'estimateId',
         estimateLineItemId: null,
         annotations: <any>[{ id: 'test' }],
+        order: 1,
       };
 
       const viewport = {
@@ -1239,6 +1235,23 @@ describe('AnnotationsFacade', () => {
       const emits = [];
       subject.selectionFromExternal$.subscribe((result) => emits.push(result));
       expect(emits[0]).toBeTruthy();
+    });
+  });
+
+  describe('setOrderAndSaveAnnotationGroups', () => {
+    it('should dispatch an action to set order and save annotation groups', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(AnnotationsFacade);
+
+      const groupIds = ['testGroupId0', 'testGroupId1'];
+      const orderDirection = 'front';
+
+      subject.setOrderAndSaveAnnotationGroups(groupIds, orderDirection);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        annotationsActions.setOrderAndSaveAnnotationGroups(groupIds, orderDirection)
+      );
     });
   });
 
