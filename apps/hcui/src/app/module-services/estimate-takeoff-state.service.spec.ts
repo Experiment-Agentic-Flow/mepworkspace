@@ -69,7 +69,6 @@ describe('EstimateTakeoffStateService', () => {
       get isUkLicenseFlag$() {
         return of(false);
       },
-      featureEstimateLevelWBS$: EMPTY,
       featureFlagData$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
     };

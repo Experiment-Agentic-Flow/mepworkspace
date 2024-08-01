@@ -29,9 +29,6 @@ describe('EstimatesStateService', () => {
       get featureProFixedWBS$() {
         return of(false);
       },
-      get featureEstimateLevelWBS$() {
-        return of(false);
-      },
       featureFlagData$: of(),
     };
 
