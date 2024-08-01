@@ -18,6 +18,7 @@ import { BooleanObject } from '../models/boolean-object';
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
 import { ShiftElementDirections } from '../../../../../shared/ui/src/lib/enums/shift-segment-directions';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-electrical-toolbelt',
@@ -43,7 +44,9 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExist = false;
   public isReportingDialog = false;
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade, private cdr: ChangeDetectorRef) {
+  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
+              private cdr: ChangeDetectorRef,
+              private acrylicSurfaceService: AcrylicSurfaceService) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
 
@@ -177,6 +180,8 @@ export class ElectricalToolbeltComponent implements OnInit {
     }
     if (dialogConstants.includes(item.itemName)) {
       this.facade.sendPopupRoutingWpfDialogs(item.itemName, dockedState.selectedSystem);
+      // This line currently covers WPF dialogues as well, but there is no Close in the BE for WPF dialogues
+      this.acrylicSurfaceService.show();
       return;
     }
     if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle')
@@ -189,6 +194,11 @@ export class ElectricalToolbeltComponent implements OnInit {
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
+    if (item.itemName !== GlobalConstants.SYSQUE_GAUGE_DIALOG && 
+        item.itemName !== GlobalConstants.AddDataParameters &&
+        item.itemName !== 'Code Checking') {
+      this.acrylicSurfaceService.show();
+    }
     if (item.items == undefined || item.items.length == 0) {
       this.facade.sendPopupRoutingAction(item.itemName, sysquePopupConfig.width, sysquePopupConfig.height);
       this.resetSelection();

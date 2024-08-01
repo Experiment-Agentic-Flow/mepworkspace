@@ -12,11 +12,14 @@ import { of } from 'rxjs';
 import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ApplyIdComponent', () => {
   let component: ApplyIdComponent;
   let fixture: ComponentFixture<ApplyIdComponent>;
   let mockActivatedRoute;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+
   const mockApplyIdFacade = {
     windowResize: jest.fn(),
     validateApplySelection: jest.fn().mockReturnValue(of(true)),
@@ -27,12 +30,18 @@ describe('ApplyIdComponent', () => {
     mockActivatedRoute = {
       data: of({ isConduitIdDialog: true })
     };
+
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     await TestBed.configureTestingModule({
       declarations: [ApplyIdComponent],
       imports: [FormsModule, DxButtonModule],
       providers: [
         { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
-        { provide: ActivatedRoute, useValue: mockActivatedRoute }
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
   });
@@ -128,6 +137,7 @@ describe('ApplyIdComponent', () => {
 
     // Assert
     expect(component.close.emit).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should call the validateApplyButton method', () => {
