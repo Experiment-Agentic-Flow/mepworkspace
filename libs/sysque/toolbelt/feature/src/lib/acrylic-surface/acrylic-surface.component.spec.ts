@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../constants/global-constants';
 import { LocalStorageService } from '../../../../utils/src/lib/local-storage/local-storage.service';
