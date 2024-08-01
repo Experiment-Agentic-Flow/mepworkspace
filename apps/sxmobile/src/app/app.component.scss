@@ -94,5 +94,9 @@
 
   .settings-popover {
     z-index: 1 !important;
+
+    .settings-menu {
+      display: none !important;
+    }
   }
 }
