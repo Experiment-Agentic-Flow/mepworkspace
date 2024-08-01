@@ -3,6 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnInit } from '@angular/core'
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { CircuitProtectionDeviceType, DeviceUseCase, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { loader } from '../transloco.scope';
@@ -42,7 +43,8 @@ export class DeviceComponent implements OnInit {
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
   constructor(private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private protectivedeviceFacade: ProtectivedeviceFacade) {
 
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
@@ -60,6 +62,10 @@ export class DeviceComponent implements OnInit {
 
   switchClickOnOff(onOff: boolean): void {
     this.isDeviceAdded = onOff;
+
+    if (this.device === null && onOff) {
+      this.protectivedeviceFacade.addDevice(this.deviceType);
+    }
   }
 
   isCheckedOnOff(): boolean {
