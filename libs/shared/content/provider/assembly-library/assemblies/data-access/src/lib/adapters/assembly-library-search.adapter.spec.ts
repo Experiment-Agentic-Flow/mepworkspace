@@ -8,11 +8,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 describe('AssemblyLibrarySearchAdapter', () => {
-   beforeEach(() => {
-    
+  beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);

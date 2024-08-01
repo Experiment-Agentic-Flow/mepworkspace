@@ -125,18 +125,4 @@ describe('TakeoffAssembliesFeatureStateService', () => {
       expect(emits[0]).toEqual([{ providerKey: 'Favorites' }]);
     });
   });
-
-  describe('favoritesSearchProviderConfigs$', () => {
-    it('should return featureAssemblyItemsEnhancements$ from FeatureFlagsApi', () => {
-      const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureAssemblyItemsEnhancements$ = of(true);
-
-      const subject: TakeoffAssembliesFeatureStateService = TestBed.inject(TakeoffAssembliesFeatureStateService);
-
-      const emit = [];
-      subject.featureAssemblyItemsEnhancements$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(true);
-    });
-  });
 });

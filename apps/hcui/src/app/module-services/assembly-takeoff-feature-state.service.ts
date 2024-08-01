@@ -17,13 +17,11 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   selectedEstimateId$: Observable<string>;
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
-  featureAssemblyItemsEnhancements$: Observable<boolean>;
 
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
     private estimateFacade: HcuiEstimatesFacade,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
-    private featureFlagsApi: FeatureFlagsApi,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
   ) {
     super();
@@ -41,6 +39,5 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
           .pipe(map((searchConfig) => [searchConfig]));
       })
     );
-    this.featureAssemblyItemsEnhancements$ = this.featureFlagsApi.featureAssemblyItemsEnhancements$;
   }
 }

@@ -71,6 +71,7 @@ describe('EstimateTakeoffStateService', () => {
       },
       featureFlagData$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
+      featureDevTypicals$: EMPTY,
     };
     const estimatesFacadeStub = <any>{
       get selectedEstimateRegion$() {
@@ -938,19 +939,7 @@ describe('EstimateTakeoffStateService', () => {
     expect(emit[0]).toEqual(true);
   });
 
-  it('should return featureAssemblyItemsEnhancements$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.featureAssemblyItemsEnhancements$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.featureAssemblyItemsEnhancements$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should return isTypicalsEnabled$ from FeatureFlagsApi', () => {
+  it('should return isTypicalsEnabled$ from LicenseFacade', () => {
     const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
     featureFlagsApi.featureDevTypicals$ = of(true);
 
