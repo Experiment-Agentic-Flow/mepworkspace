@@ -4,7 +4,7 @@ import {
   QuantityTakeoffItemQuantitiesFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QuantityAnnotationType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { LegacyAnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, AnnotationWith } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -158,9 +158,7 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (
-          this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
-        ) {
+        if (this.quantitiesUnitTypeMapping.countTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
           this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedCount,
@@ -176,9 +174,7 @@ export class TakeoffContainerComponent implements OnInit {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((qty) => {
-        if (
-          this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])
-        ) {
+        if (this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
           this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
             quantityTakeoffId: this.activeQuantityTakeoffId,
             value: qty.countedLength,
@@ -256,7 +252,7 @@ export class TakeoffContainerComponent implements OnInit {
     }
   }
 
-  updateTakeoffWithAreaAnnotation(annotationGroup: LegacyAnnotationGroup) {
+  updateTakeoffWithAreaAnnotation(annotationGroup: AnnotationGroup<AnnotationWith<'area'>>) {
     if (this.activeQuantity.annotationType === 'area') {
       if (this.quantitiesUnitTypeMapping.areaTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
         this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {

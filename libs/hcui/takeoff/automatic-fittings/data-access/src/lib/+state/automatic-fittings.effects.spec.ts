@@ -137,7 +137,6 @@ describe('AutomaticFittingsEffects', () => {
     });
 
     it('should dispatch generateCustomSolution when the line segments are available and node solver flag is off', () => {
-      const stateService = TestBed.inject(StateService);
       const automaticFittingsFacade = TestBed.inject(AutomaticFittingsFacade);
       const expectedLineSegments = [<LengthTakeoffLineAnnotation>{ id: '2' }, <LengthTakeoffLineAnnotation>{ id: '3' }];
       automaticFittingsFacade.lineSegments$ = of([<LengthTakeoffLineAnnotation>{ id: '1' }, ...expectedLineSegments]);
@@ -178,11 +177,11 @@ describe('AutomaticFittingsEffects', () => {
       };
 
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const getLineItemPartialSolutionSpy = spyOn(
+      const getLineItemPartialSolutionSpy = jest.spyOn(
         automaticFittingsSolverService,
         'getLineItemPartialSolution'
-      ).and.returnValue(lineItemBendSolution);
-      const getBendAngleSpy = spyOn(automaticFittingsSolverService, 'getBendAngle').and.returnValue(45);
+      ).mockReturnValue(lineItemBendSolution);
+      const getBendAngleSpy = jest.spyOn(automaticFittingsSolverService, 'getBendAngle').mockReturnValue(45);
 
       const lineSegments = {
         firstLine: <LengthTakeoffLineAnnotation>{ id: '2' },
@@ -205,8 +204,11 @@ describe('AutomaticFittingsEffects', () => {
           }),
         })
       );
-      expect(getBendAngleSpy).toHaveBeenCalledOnceWith(lineSegments.firstLine, lineSegments.secondLine);
-      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledOnceWith(45, groupInformation.id, connectorId);
+      expect(getBendAngleSpy).toHaveBeenCalledTimes(1);
+      expect(getBendAngleSpy).toHaveBeenCalledWith(lineSegments.firstLine, lineSegments.secondLine);
+
+      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledTimes(1);
+      expect(getLineItemPartialSolutionSpy).toHaveBeenCalledWith(45, groupInformation.id, connectorId);
     });
 
     it('should dispatch skipZeroDegreesBendSolution when the line item bend with 0 degree was generated', () => {
@@ -214,7 +216,7 @@ describe('AutomaticFittingsEffects', () => {
       const groupInformation = { id: '33', description: 'desc_test' };
 
       const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
-      const getBendAngleSpy = spyOn(automaticFittingsSolverService, 'getBendAngle').and.returnValue(0);
+      const getBendAngleSpy = jest.spyOn(automaticFittingsSolverService, 'getBendAngle').mockReturnValue(0);
 
       const lineSegments = {
         firstLine: <LengthTakeoffLineAnnotation>{ id: '2' },
@@ -235,7 +237,8 @@ describe('AutomaticFittingsEffects', () => {
           a: AutomaticFittingsActions.skipZeroDegreesBendSolution(),
         })
       );
-      expect(getBendAngleSpy).toHaveBeenCalledOnceWith(lineSegments.firstLine, lineSegments.secondLine);
+      expect(getBendAngleSpy).toHaveBeenCalledTimes(1);
+      expect(getBendAngleSpy).toHaveBeenCalledWith(lineSegments.firstLine, lineSegments.secondLine);
     });
   });
 });

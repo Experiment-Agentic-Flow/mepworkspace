@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { Drawing, DrawingOverlay, TransformMatrix, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, TransformMatrix, RenameDrawingContext, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 /**
@@ -87,4 +87,15 @@ export abstract class DrawingsApi {
   abstract selectDrawing(drawingId: string): void;
 
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
+
+  abstract editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType);
+  /**
+   * Create a hub connection for versioning a drawing
+   */
+  abstract createVersionDrawingHubConnection(estimateId: string);  
+
+  /**
+   * Disconnect from the version drawing hub
+   */
+  abstract disconnectVersionDrawingHub(estimateId: string);
 }

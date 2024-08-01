@@ -5,7 +5,8 @@ import { MockService } from 'ng-mocks';
 import { DrawingsService } from '../services/drawings.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsFacade } from '../+state/drawings.facade';
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
 
 describe('DrawingsApiService', () => {
   let actions$: ReplaySubject<any>;
@@ -21,11 +22,13 @@ describe('DrawingsApiService', () => {
 
     estimatesApi = MockService(EstimatesApi, {});
 
+    const versionDrawingFacade = MockService(VersionDrawingsFacade); 
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       providers: [
         DrawingsApiService,
         { provide: DrawingsFacade, useValue: drawingsFacade },
+        { provide: VersionDrawingsFacade, useValue: versionDrawingFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: DrawingsService, useValue: drawingsService },
       ],
@@ -144,6 +147,30 @@ describe('DrawingsApiService', () => {
     });
   });
 
+  describe('createVersionDrawingHubConnection', () => {
+    it('should call versionDrawingFacade function', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingFacade, 'createVersionDrawingHubConnection');
+
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.createVersionDrawingHubConnection('estimate-id');
+
+      expect(versionDrawingFacade.createVersionDrawingHubConnection).toHaveBeenCalledWith('estimate-id');
+    });
+  });
+
+  describe('disconnectVersionDrawingHub', () => {
+    it('should call versionDrawingFacade function', () => {
+      const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
+      spyOn(versionDrawingFacade, 'disconnectVersionDrawingHub');
+
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.disconnectVersionDrawingHub('estimate-id');
+
+      expect(versionDrawingFacade.disconnectVersionDrawingHub).toHaveBeenCalledWith('estimate-id');
+    });
+  });
+
   describe('activeDrawingScale$', () => {
     it('should provide the active drawing scales', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
@@ -256,6 +283,17 @@ describe('DrawingsApiService', () => {
       expect(drawingsFacade.updateDrawingOverlay).toHaveBeenCalledWith(drawingOverlay);
     });
   });
+
+  describe('editDrawingStatus', () => {
+    it('should call the drawingsFacade with editDrawingStatus', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.editDrawingStatus('drawing-id', StatusType.Complete, 1);
+
+      expect(drawingsFacade.editDrawingStatus).toHaveBeenCalledWith('drawing-id', StatusType.Complete, 1);
+    });
+  });
+
 
   describe('updateDrawingMatrix', () => {
     it('should call drawingsFacade editDrawingMatrix with drawing id and transformMatrix', () => {

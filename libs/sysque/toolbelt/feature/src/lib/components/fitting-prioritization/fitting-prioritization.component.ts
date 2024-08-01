@@ -160,11 +160,11 @@ export class FittingPrioritizationComponent implements OnInit {
 
   /**
    * Set clicked fitting as selected and unselect the rest of the fittings
-   * @param index - The index of the fitting
+   * @param order - The order of the fitting
    */
-  public toggleSelected(index: string): void {
+  public toggleSelected(order: string): void {
     this.fittingPrioritizationRows.forEach((fitting) => {
-      if (fitting.index !== index) {
+      if (fitting.order !== order) {
         // If the fitting is not the selected one, it will be unselected
         fitting.selected = false;
       } else {
