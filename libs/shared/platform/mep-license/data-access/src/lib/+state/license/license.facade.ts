@@ -36,11 +36,9 @@ export class LicenseFacade {
     map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow)
   );
   featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
-  featureAssemblyItemsEnhancements$ = this.featureFlagData$.pipe(map((data) => data.CT_AssemblyItemsEnhancements));
   featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagData$.pipe(
     map((data) => data.TruEst_DEV_TopazPriceUpdate_Mock)
   );
-  featureEstimateLevelWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_EstimateLevelWBS));
   featureMigrateLegacyItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_MigrateLegacyItems));
   featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine));
   featureBatchDrawingVersioning$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_BatchDrawingVersioning));

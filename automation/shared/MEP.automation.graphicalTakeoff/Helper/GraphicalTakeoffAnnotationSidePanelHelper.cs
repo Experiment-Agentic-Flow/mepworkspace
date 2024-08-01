@@ -1,4 +1,3 @@
-using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using System.Threading;
@@ -147,6 +146,12 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void SetPointTransparency(int transparencySliderValue)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(transparencySliderValue);
+      _waitHelper.PowerNap("large");
+    }
+
     public void SetStrokeWidth(string strokeWidth)
     {
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
@@ -173,6 +178,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       SetPointStyleAnnotationProperties("GFI");
       SetPointSize("15");
       SetPointText("LCN_Test");
+      SetPointTransparency(50);
       MoveAnnotationPropertiesPanelToBottom();
       SetPointTextColorYellow();
       SetPointTextBackgroundColorGreen();

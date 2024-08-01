@@ -11,15 +11,15 @@ import { SysqueDropdownConnectorsVM } from "../../../../../../../shared/ui/src/l
 import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm";
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
-import { HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from "../add-family-information-types";
-
+import { IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from "../add-family-information-types";
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-kick-hand-and-machine-bend-family-information',
   templateUrl: './kick-hand-and-machine-bend-family-information.component.html',
   styleUrl: './kick-hand-and-machine-bend-family-information.component.scss',
 })
-export class KickHandAndMachineBendFamilyInformation {
+export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public alertType = AlertType.Warning;
   public warningMessage = '';
   public title = '';
@@ -42,7 +42,8 @@ export class KickHandAndMachineBendFamilyInformation {
   private alertHeight = 815;
   private withoutAlertHeight = 765;
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
+  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
+              private acrylicSurfaceService: AcrylicSurfaceService) { }
 
   public ngOnInit(): void {
     this.addFamilyInformationFacade.registerControllers();
@@ -213,6 +214,14 @@ export class KickHandAndMachineBendFamilyInformation {
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.handleDataGridCellChanges();
+  }
+
+  public onCellValueChanged() : void {
+    this.handleDataGridCellChanges();
+  }
+
+  public handleDataGridCellChanges(): void {
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(this.dataGrid.sizeRangeItems);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
@@ -222,6 +231,7 @@ export class KickHandAndMachineBendFamilyInformation {
 
   public doneClick(): void {
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

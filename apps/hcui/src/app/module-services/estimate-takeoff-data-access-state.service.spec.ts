@@ -93,15 +93,6 @@ describe('EstimateTakeoffDataAccessStateService', () => {
       expect(result[0]).toEqual(true);
     });
 
-    it('should set featureAssemblyItemsEnhancements$ with the featureAssemblyItemsEnhancements$ from LicenseFacade', () => {
-      licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
-      const service: EstimateTakeoffDataAccessStateService = TestBed.inject(EstimateTakeoffDataAccessStateService);
-      const result = [];
-      service.featureAssemblyItemsEnhancements$.subscribe((res) => result.push(res));
-
-      expect(result[0]).toEqual(true);
-    });
-
     it('should set isFittingGenerationEnabled$ with the isFittingGenerationEnabled$ from AutomaticFittingsToggleFacade', () => {
       automaticFittingsToggleFacade.isFittingGenerationEnabled$ = of(true);
       const service: EstimateTakeoffDataAccessStateService = TestBed.inject(EstimateTakeoffDataAccessStateService);

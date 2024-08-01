@@ -27,6 +27,7 @@ import { Subscription } from 'rxjs';
 import { LineGraphicsDialogConfig } from '../line-graphics';
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'field-fab-family-information',
@@ -98,7 +99,8 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   //#endregion
 
   constructor(
-    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade
+    @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) { }
 
   public ngOnInit(): void {
@@ -395,6 +397,14 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
     this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.handleDataGridCellChanges();
+  }
+
+  public onCellValueChanged(): void {
+    this.handleDataGridCellChanges();
+  }
+
+  public handleDataGridCellChanges(): void {
     const fieldFabSizeRange = this.addFamilyInformationFacade.convertSysqueSizeRangeItemsVMToFieldFab(this.dataGrid.sizeRangeItems);
     this.item.sizeRange = fieldFabSizeRange?.sizeRange;
     this.item.bendRadius = fieldFabSizeRange?.bendRadius;
@@ -407,6 +417,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       return;
     }
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

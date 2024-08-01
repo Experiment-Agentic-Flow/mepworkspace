@@ -99,7 +99,6 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { SymbolPointCreateComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
@@ -153,7 +152,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
   let exportService: ExportService;
-  let licenseApi: LicenseApi;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let savedOverlaysService: SavedOverlaysService;
@@ -166,10 +164,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
-    licenseApi = MockService(LicenseApi, {
-      getFeatureFlagStatus: () => of(false),
-    });
-
     toolsProvider = new ToolsProvider(
       <any>{
         translate: (key: string) => key,
@@ -207,7 +201,9 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
-    jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((group) => group.annotations || []);
+    jest
+      .spyOn(annotationSerializer, 'ungroup')
+      .mockImplementation((group) => (group.annotations || []) as UngroupedAnnotation[]);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -262,6 +258,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         verticalLength: 'Adder',
         adderValue: 15,
       } as CanvasSettings),
+      enableAddersElevation$: of(true),
     };
 
     scalesService = <any>{
@@ -476,7 +473,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: LicenseApi, useValue: licenseApi },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
@@ -1549,12 +1545,28 @@ describe('MainGraphicalTakeoffComponent', () => {
           jest.spyOn(component, 'toggleAdderElevationPane');
 
           component.activeCanvasToolName = 'connectedLine';
-          component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.onToolSelected(dummyCanvasCommand);
 
           expect(component.toggleAdderElevationPane).toHaveBeenCalledTimes(1);
           expect(component.processCommand).not.toHaveBeenCalled();
+        });
+
+        it(`should not call toggleAdderElevationPane when enableAddersElevation is false`, () => {
+          const dummyCanvasCommand = <CanvasCommand>{
+            id: 'command-id',
+            command: COMMAND.toggleAddersAndElevations,
+          };
+          jest.spyOn(component, 'toggleAdderElevationPane');
+
+          stateService.enableAddersElevation$ = of(false);
+          component.ngOnInit();
+          component.activeCanvasToolName = 'connectedLine';
+          component.isIsometric = false;
+          component.onToolSelected(dummyCanvasCommand);
+
+          expect(component.toggleAdderElevationPane).not.toHaveBeenCalled();
+          expect(component.processCommand).toHaveBeenCalledTimes(1);
         });
 
         it(`should toggle the adder-elevation pane visibility`, () => {
@@ -1565,7 +1577,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           const showPaneSpy = jest.spyOn(component, 'toggleAdderElevationPane');
 
           component.activeCanvasToolName = 'connectedLine';
-          component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.showAdderElevationPane = false;
           component.onToolSelected(dummyCanvasCommand);
@@ -1581,7 +1592,6 @@ describe('MainGraphicalTakeoffComponent', () => {
           const adderModeSpy = jest.spyOn(component, 'toggleAdderMode');
 
           component.activeCanvasToolName = 'connectedLine';
-          component.isAddersAndElevationsEnabled = true;
           component.isIsometric = false;
           component.adderElevationMode = 'Adder';
           component.isInAdderMode = false;

@@ -22,7 +22,6 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -70,7 +69,6 @@ describe('EstimateTakeoffStateService', () => {
       get isUkLicenseFlag$() {
         return of(false);
       },
-      featureEstimateLevelWBS$: EMPTY,
       featureFlagData$: EMPTY,
       featureSplitPrimaryDrawing$: EMPTY,
     };
@@ -928,21 +926,6 @@ describe('EstimateTakeoffStateService', () => {
     expect(result[0]).toEqual(quantities);
   });
 
-
-  [true, false].forEach((testcase) => {
-    it('should set featureEstimateLevelWBS$', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(testcase);
-
-      const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-      const emit = [];
-      subject.featureEstimateLevelWBS$.subscribe((result) => emit.push(result));
-
-      expect(emit[0]).toEqual(testcase);
-    });
-  });
-
   it('should return featureRecommendedTakeoff$ from LicenseFacade', () => {
     const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.featureDevRecommendedTakeoff$ = of(true);
@@ -951,18 +934,6 @@ describe('EstimateTakeoffStateService', () => {
 
     const emit = [];
     subject.featureRecommendedTakeoff$.subscribe((result) => emit.push(result));
-
-    expect(emit[0]).toEqual(true);
-  });
-
-  it('should return featureAssemblyItemsEnhancements$ from LicenseFacade', () => {
-    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureAssemblyItemsEnhancements$ = of(true);
-
-    const subject: EstimateTakeoffStateService = TestBed.inject(EstimateTakeoffStateService);
-
-    const emit = [];
-    subject.featureAssemblyItemsEnhancements$.subscribe((result) => emit.push(result));
 
     expect(emit[0]).toEqual(true);
   });

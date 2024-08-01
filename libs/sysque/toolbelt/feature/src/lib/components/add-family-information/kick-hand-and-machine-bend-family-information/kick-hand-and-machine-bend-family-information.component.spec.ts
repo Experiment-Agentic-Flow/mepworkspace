@@ -11,11 +11,13 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { KickHandAndMachineBendFamilyInformation } from './kick-hand-and-machine-bend-family-information.component';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { of } from 'rxjs';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('KickHandAndMachineBendFamilyInformationComponent', () => {
   let component: KickHandAndMachineBendFamilyInformation;
   let fixture: ComponentFixture<KickHandAndMachineBendFamilyInformation>;
   let addFamilyInformationFacade: any;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   const item = {
     descriptionInstance: '',
@@ -113,10 +115,16 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn()
     };
+
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     TestBed.configureTestingModule({
       declarations: [KickHandAndMachineBendFamilyInformation],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -250,6 +258,34 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Lead Out Length': 4, 'Take Up': 4 }]);
   });
 
+  it('should call handleDataGridCellChanges when onCellValueChanged is called', () => {
+    const handleDataGridCellChangesSpy = jest.spyOn(component, 'handleDataGridCellChanges');
+
+    component.onCellValueChanged();
+
+    expect(handleDataGridCellChangesSpy).toHaveBeenCalled();
+  });
+
+  it('should update item properties based on dataGrid sizeRangeItems', () => {
+    const mockSizeRangeItems = [];
+    const mockFieldFabSizeRange = {
+      sizeRange: 'mockSizeRange',
+      bendRadius: 'mockBendRadius',
+      minimumStubLength: 'minimumStubLength',
+      deduct: 'deduct'
+    };
+
+    component.dataGrid = { sizeRangeItems: mockSizeRangeItems };
+    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString').mockReturnValue(mockFieldFabSizeRange);
+
+    component.handleDataGridCellChanges();
+
+    expect(component.item.sizeRange).toBe(mockFieldFabSizeRange.sizeRange);
+    expect(component.item.bendRadius).toBe(mockFieldFabSizeRange.bendRadius);
+    expect(component.item.leadLength).toBe(mockFieldFabSizeRange.minimumStubLength);
+    expect(component.item.takeUp).toBe(mockFieldFabSizeRange.deduct);
+  });
+
   it('should handle success response from saveFamilyInformationInXml', () => {
     // Arrange
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of('OK'));
@@ -259,6 +295,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
