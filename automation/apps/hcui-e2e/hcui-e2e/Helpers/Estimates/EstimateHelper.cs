@@ -229,11 +229,11 @@ namespace hcui_e2e.Helpers.Estimates
       editEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
       _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(editEstimateData.BidDateTime);
     }
-    public void CreateEstimateBasedOnExistingEstimate(CreateEstimateDataModel createEstimateBasedOnTemplateData, CreateEstimateDataModel templateEstimateData)
+    public void CreateEstimateBasedOnExistingEstimate(CreateEstimateDataModel createEstimateBasedOnTemplateData, string templateEstimateName)
     {
       _estimatesPage.ClickCreateEstimateButton();
       CommonStepsToCreateAnEstimate(ScenarioRegionIndustry, createEstimateBasedOnTemplateData);
-      _estimatePopUpPage.SelectCreateFromEstimate(templateEstimateData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"));
+      _estimatePopUpPage.SelectCreateFromEstimate(templateEstimateName);
       _estimatePopUpPage.ClickCreateButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
@@ -255,6 +255,37 @@ namespace hcui_e2e.Helpers.Estimates
       _assertHelper.AssertEstimateGrid(estimateData, 0);
     }
 
+    public void CreateTemplateEstimate(string randomEstimateName)
+    {
+      _estimatesPage.ClickCreateEstimateButton();
+      CommonStepsToCreateATemplateEstimate(ScenarioRegionIndustry, _createTemplateEstimateData, randomEstimateName);
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+    public void CreateTemplateEstimateFromProjectsPage(string randomEstimateName)
+    {
+      _projectHelper.NavigateToProjects();
+      _estimatesPage.ClickCreateEstimateButtonFromProjectPage();
+      CommonStepsToCreateATemplateEstimate(ScenarioRegionIndustry, _createTemplateEstimateData, randomEstimateName);
+      _estimatePopUpPage.SelectCreatNewProject();
+      _estimatePopUpPage.ClickCreateButton();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+    private void CommonStepsToCreateATemplateEstimate
+    (string regionIndustry, CreateEstimateDataModel createEstimateData,string randomEstimateName)
+    {
+      _waitHelper.PowerNap();
+      _estimatePopUpPage.EnterEstimateName(randomEstimateName);
+      _estimatePopUpPage.EnterEstimateId(randomEstimateName);
+      _estimatePopUpPage.SelectStatus(createEstimateData.Status);
+      createEstimateData.BidDateTime = DateTime.Today.ToString("MM/dd/yyyy");
+      _estimatePopUpPage.EnterDataInSubmitByDateTimeTextbox(createEstimateData.BidDateTime);
+      if (regionIndustry == "USMech" || regionIndustry == "USElec" || regionIndustry == "CAMech" || regionIndustry == "CAElec")
+      {
+        _estimatePopUpPage.SelectLaborUnits(createEstimateData.LaborUnits);
+        _estimatePopUpPage.SelectMeasurementUnits(createEstimateData.MeasurementUnits);
+      }
+    }
     #endregion Private Methods
   }
 }

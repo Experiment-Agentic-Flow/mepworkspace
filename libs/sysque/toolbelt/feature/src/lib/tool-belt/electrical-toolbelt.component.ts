@@ -158,7 +158,11 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.CONFIGURATION_EXPORT_DIALOG,
       GlobalConstants.CONDUIT_REPORT_DIALOG,
       GlobalConstants.CABLETRAY_REPORT_DIALOG,
-      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG
+      GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
+      GlobalConstants.APPLY_EQUIPMENT_DETAILS,
+      GlobalConstants.APPLY_SYSTEM_DATA,
+      GlobalConstants.APPLY_NOMINAL_SIZE,
+      GlobalConstants.UPDATE_EXTENDED_DATA
     ];
     const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
@@ -168,7 +172,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (item.items !== undefined) {
       this.toggleNestedMenu(item);
     }
-    if (item.itemName === GlobalConstants.AddDataParameters) {
+    if (item.itemName === GlobalConstants.AddDataParameters || item.itemName === GlobalConstants.CODE_CHECKING) {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
     if (dialogConstants.includes(item.itemName)) {
@@ -194,7 +198,7 @@ export class ElectricalToolbeltComponent implements OnInit {
   isItemDisabled(item: MenuItem) {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System', 'Place Coupling', 'Apply Equipment Details'].includes(item.itemName)) {
+    if (['Convert System', 'Place Coupling', 'Apply Equipment Details', 'Apply System Data', 'Apply Nominal Size'].includes(item.itemName)) {
       let shouldBeDisabled = true;
 
       if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {

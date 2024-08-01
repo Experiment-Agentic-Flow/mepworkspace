@@ -40,7 +40,7 @@ export const ESTIMATE_DATA_BASE_URI = new InjectionToken<string>('ESTIMATE_DATA_
     const platformServicesURI = inject(PLATFORM_SERVICES_URI);
     const serviceHostOverrideURI = inject(ESTIMATE_DATA_HOST_URI_OVERRIDE);
 
-    return `${serviceHostOverrideURI || platformServicesURI}/estimatedata`;
+    return `${serviceHostOverrideURI || platformServicesURI}/estimatedata`; 
   },
 });
 
