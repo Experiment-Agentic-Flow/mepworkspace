@@ -1,7 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
+import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from "rxjs";
-import { DeviceCombinationEntity, DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
+import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
 import { ProtectivedeviceDataAccessConfig } from "../config/protectivedevice.config";
 
 const DEVICES_ENDPOINT = 'Devices';

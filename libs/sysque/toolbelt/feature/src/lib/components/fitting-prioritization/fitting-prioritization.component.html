@@ -44,7 +44,7 @@
           [onReorder]="reorderLogic"
         ></dxo-item-dragging>
         <div *dxTemplate="let rowVm of 'item'">
-          <div [ngClass]="getRowClass(rowVm)" (click)="toggleSelected(rowVm.index)">
+          <div [ngClass]="getRowClass(rowVm)" (click)="toggleSelected(rowVm.order)">
             <fitting-prioritization-row-template [rowVm]="rowVm"> </fitting-prioritization-row-template>
           </div>
         </div>

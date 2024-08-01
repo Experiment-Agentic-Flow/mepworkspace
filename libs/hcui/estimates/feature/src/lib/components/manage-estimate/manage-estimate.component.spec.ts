@@ -3,9 +3,8 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, LaborUnits, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
@@ -20,7 +19,6 @@ import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { Guid } from 'guid-typescript';
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
@@ -65,7 +63,6 @@ describe('ManageEstimateComponent', () => {
       companySettings$: of(<CompanySettings>{ region: 'US', industry: 'Mechanical' }),
       featureFlagData$: of({
         TruEst_DEV_DuplicateEstimate: false,
-        TruEst_DEV_EstimateLevelWBS: false,
       }),
       estimateWbsReferenceTrees$: EMPTY,
       featureMCAALabor$: EMPTY,
@@ -83,8 +80,7 @@ describe('ManageEstimateComponent', () => {
     const estimatesFacadeStub = {
       createEstimate() {},
       editEstimate() {},
-      manageEstimateWithNewProject() {},
-      startCreateEstimateJob() {},
+      createEstimateJob() {},
       isActionResultSuccessfull$: of(true),
     };
 
@@ -127,22 +123,6 @@ describe('ManageEstimateComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    [
-      { industry: DiscriminatorIndustry.Mechanical, isUKLicense: false, result: true },
-      { industry: DiscriminatorIndustry.Mechanical, isUKLicense: true, result: false },
-      { industry: DiscriminatorIndustry.Mechanical, isUKLicense: true, result: false },
-      { industry: DiscriminatorIndustry.Electrical, isUKLicense: false, result: false },
-      { industry: DiscriminatorIndustry.Electrical, isUKLicense: true, result: false },
-    ].forEach((value) => {
-      it(`should set isMechanicalNA to ${value.result} when industry is ${value.industry} and isUKLicense is ${value.isUKLicense} `, () => {
-        const stateServiceStub = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<CompanySettings>{ region: 'US', industry: value.industry });
-        stateServiceStub.isUkLicense$ = of(value.isUKLicense);
-        initComponent();
-
-        expect(component.isMechanicalNA).toEqual(value.result);
-      });
-    });
 
     [
       { arrayValue: null, stringValue: 'null', selectIndustryEnabled: true },
@@ -712,14 +692,12 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = LaborUnits.MCAALabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          ];
+            { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+           ];
         });
 
         fixture.detectChanges();
-
-        component.isMechanicalNA = true;
         component.setDefaultValues();
 
         expect(component.currentLaborUnit).toEqual(expectedResult);
@@ -841,7 +819,7 @@ describe('ManageEstimateComponent', () => {
         component.onShowing();
 
         expect(component.selectedProjectId).toEqual('testId');
-        expect(component.allowedLaborUnits).toEqual([LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
+        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
       });
 
       it('should call setDefaultValues for isNewEstimate = true', () => {
@@ -858,7 +836,7 @@ describe('ManageEstimateComponent', () => {
         component.onShowing();
 
         expect(setDefaulValuesSpy).toHaveBeenCalledTimes(1);
-        expect(component.allowedLaborUnits).toEqual([LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
+        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
       });
 
       it('should fill in the create estimate dialog if isNewEstimate = true and estimateviewmodel contains values', () => {
@@ -875,7 +853,7 @@ describe('ManageEstimateComponent', () => {
 
         expect(component.estimateForm.controls['estimateName'].value).toEqual('testEstimate');
         expect(component.estimateForm.controls['estimateId'].value).toEqual('testId');
-        expect(component.allowedLaborUnits).toEqual([LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
+        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
       });
 
       it('should call setAllowedLaborUnits for isNewEstimate = true', () => {
@@ -889,7 +867,7 @@ describe('ManageEstimateComponent', () => {
         component.currentIndustry = { type: DiscriminatorIndustry.Electrical, name: 'Electrical' };
 
         component.onShowing();
-        expect(component.allowedLaborUnits).toEqual([LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
+        expect(component.allowedLaborUnits).toEqual([LaborUnits.TrimbleLabor, LaborUnits.NECANormal, LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
       });
 
       it('should call mapViewModelToFormFields for isNewEstimate = false', () => {
@@ -924,6 +902,7 @@ describe('ManageEstimateComponent', () => {
           component.isNewEstimate = false;
           spyOn(component, 'mapViewModelToFormFields').and.returnValue();
           component.currentIndustry = testData.industry;
+
 
           component.onShowing();
 
@@ -1340,52 +1319,6 @@ describe('ManageEstimateComponent', () => {
         expect(component.mapFormFieldsToViewModel).toHaveBeenCalled();
       });
 
-      it('should call manageEstimateWithNewProject if the form is valid and user creates estimate with Create New Project option', () => {
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.isUkLicense$ = of(true);
-
-        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => { }
-        );
-
-        initComponent();
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = true;
-        component.selectedProject = { isCreateNewProjectOption: true };
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
-          component.estimateViewModel,
-          PendingEstimateMode.Create
-        );
-      });
-
-      it('should call manageEstimateWithNewProject if the form is valid and user edits estimate with Create New Project option', () => {
-        const estimateFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const manageEstimateWithNewProjectSpy = spyOn(estimateFacade, 'manageEstimateWithNewProject').and.callFake(
-          () => { }
-        );
-        initComponent();
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-        component.isNewEstimate = false;
-        component.selectedProject = { isCreateNewProjectOption: true };
-
-        spyOnProperty(component.estimateForm, 'invalid').and.returnValue(false);
-
-        component.onSubmit();
-
-        expect(manageEstimateWithNewProjectSpy).toHaveBeenCalledWith(
-          component.estimateViewModel,
-          PendingEstimateMode.Edit
-        );
-      });
-
       it('should store the selected industry in local storage if selectIndustryEnabled is true', () => {
         initComponent();
         spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
@@ -1652,59 +1585,7 @@ describe('ManageEstimateComponent', () => {
       });
     });
 
-    it('should set workBreakdownTreeList on the estimateViewModel based on the current industry for the estimate when TruEst_DEV_EstimateLevelWBS is false', () => {
-      const expectedEstimateIndustry = DiscriminatorIndustry.Mechanical;
-      const expectedEstimateRegion = 'US';
-      const referenceData: WbsReferenceData[] = [
-        <any>{
-          color: 'red',
-          treeId: 'treeId1',
-          treeName: 'WorkBreakdown',
-          industry: DiscriminatorIndustry.Electrical,
-          region: expectedEstimateRegion,
-        },
-        <any>{
-          color: 'red',
-          treeId: 'treeId2',
-          treeName: 'WorkBreakdown',
-          industry: expectedEstimateIndustry,
-          region: expectedEstimateRegion,
-        },
-        <any>{
-          color: 'red',
-          treeId: 'treeId3',
-          treeName: 'WorkBreakdown',
-          industry: DiscriminatorIndustry.HVAC,
-          region: expectedEstimateRegion,
-        },
-      ];
-
-      const expectedWbsTreeList = [
-        <WorkBreakdownTree>{
-          color: 'red',
-          id: 'treeId2',
-          name: 'WorkBreakdown',
-        },
-      ];
-
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.estimateWbsReferenceTrees$ = of(referenceData);
-      stateServiceStub.companySettings$ = of(<any>{ region: expectedEstimateRegion, industry: 'HVAC' });
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_DEV_EstimateLevelWBS: false });
-      initComponent();
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      component.currentIndustry = { type: expectedEstimateIndustry, name: expectedEstimateIndustry.toString() };
-
-      component.setAppSettingsRequiredDataForNewEstimate();
-
-      expect(component.estimateViewModel.industry).toEqual(expectedEstimateIndustry);
-      expect(component.estimateViewModel.region).toEqual(expectedEstimateRegion);
-      expect(component.estimateViewModel.workBreakdownTreeList).toEqual(expectedWbsTreeList);
-    });
-
-    it('should not set workBreakdownTreeList on the estimateViewModel when TruEst_DEV_EstimateLevelWBS is true', () => {
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.featureFlagData$ = of(<any>{ TruEst_DEV_EstimateLevelWBS: true });
+    it('should not set workBreakdownTreeList on the estimateViewModel', () => {
       initComponent();
       component.estimateViewModel = {} as HcuiEstimateViewModel;
 
@@ -2597,16 +2478,12 @@ describe('ManageEstimateComponent', () => {
   describe('onIndustryChanged', () => {
     it(`should determine if the estimate is north America Mechanical, the current labor unit and call `, () => {
       initComponent();
-      spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
-        component.isMechanicalNA = true;
-      });
 
       fixture.detectChanges();
 
       component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
 
       expect(component.currentLaborUnit).toEqual(LaborUnits.MCAALabor);
-      expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
       expect(component.allowedLaborUnits).toEqual([LaborUnits.MCAALabor, LaborUnits.TrimbleLabor, LaborUnits.NECANormal,
       LaborUnits.NECADifficult, LaborUnits.NECAVeryDifficult]);
     });
@@ -2616,16 +2493,13 @@ describe('ManageEstimateComponent', () => {
       stateServiceStub.isUkLicense$ = of(true);
       initComponent();
 
-      spyOn(component, 'setIsMechanicalNA').and.callFake(() => {
-        component.isMechanicalNA = true;
-      });
+
       component.currentLaborUnit = LaborUnits.MCAALabor;
 
       fixture.detectChanges();
 
       component.onIndustryChanged({ type: DiscriminatorIndustry.Electrical });
 
-      expect(component.setIsMechanicalNA).toHaveBeenCalledWith(DiscriminatorIndustry.Electrical);
       expect(component.currentLaborUnit).toEqual(LaborUnits.TrimbleLabor);
     });
   });
@@ -2674,9 +2548,9 @@ describe('ManageEstimateComponent', () => {
       { isNewEstimate: true, selectedEstimateForCopy: null },
       { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
     ].forEach((testData) => {
-      it('should call startCreateEstimateJob function when the estimate is in the same project ', () => {
+      it('should call createEstimateJob function when the estimate is in the same project ', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
+        const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<CompanySettings>{
           region: 'US',
@@ -2684,12 +2558,7 @@ describe('ManageEstimateComponent', () => {
           tenant: '121',
           selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: true,
-        });
 
-        const transactionId = 'transactionId1';
-        Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
         const expectedCustomerForest = 'custForest11';
         stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
@@ -2705,16 +2574,16 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(startCreateEstimateJobSpy).toHaveBeenCalledWith({
-          transactionId: transactionId,
-          estimateViewModel: component.estimateViewModel,
-          generateNewProject: false,
-          projectInfo: {
+        expect(createEstimateJobSpy).toHaveBeenCalledWith(
+          component.estimateViewModel,
+          false,
+          undefined,
+          <any>{
             projectId: undefined,
           },
-          templateEstimateId: testData.selectedEstimateForCopy?.id,
-          customerForest: expectedCustomerForest
-        });
+          testData.selectedEstimateForCopy?.id,
+          expectedCustomerForest
+        );
       });
     });
 
@@ -2723,9 +2592,9 @@ describe('ManageEstimateComponent', () => {
       { isNewEstimate: true, selectedEstimateForCopy: null },
       { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
     ].forEach((testData) => {
-      it('should call startCreateEstimateJobSpy function when the estimate is in an existing project', () => {
+      it('should call createEstimateJob function when the estimate is in an existing project', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
+        const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
@@ -2733,12 +2602,7 @@ describe('ManageEstimateComponent', () => {
           tenant: '121',
           selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: true,
-        });
 
-        const transactionId = 'transactionId1';
-        Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
         const expectedCustomerForest = 'custForest11';
         stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
@@ -2761,17 +2625,16 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-
-        expect(startCreateEstimateJobSpy).toHaveBeenCalledWith({
-          transactionId: transactionId,
-          estimateViewModel: component.estimateViewModel,
-          generateNewProject: false,
-          projectInfo: {
+        expect(createEstimateJobSpy).toHaveBeenCalledWith(
+          component.estimateViewModel,
+          false,
+          undefined,
+          <any>{
             projectId: selectedProject.id,
           },
-          templateEstimateId: testData.selectedEstimateForCopy?.id,
-          customerForest: expectedCustomerForest
-        });
+          testData.selectedEstimateForCopy?.id,
+          expectedCustomerForest
+        );
       });
     });
 
@@ -2780,9 +2643,9 @@ describe('ManageEstimateComponent', () => {
       { isNewEstimate: true, selectedEstimateForCopy: null },
       { isNewEstimate: true, selectedEstimateForCopy: { id: null } as HcuiEstimateViewModel },
     ].forEach((testData) => {
-      it('should call startCreateEstimateJob function when the estimate is in a new project', () => {
+      it('should call createEstimateJob function when the estimate is in a new project', () => {
         const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
+        const createEstimateJobSpy = spyOn(estimatesFacade, 'createEstimateJob');
         const stateServiceStub: StateService = TestBed.inject(StateService);
         stateServiceStub.companySettings$ = of(<any>{
           region: 'US',
@@ -2790,14 +2653,10 @@ describe('ManageEstimateComponent', () => {
           tenant: '121',
           selectedIndustries: [DiscriminatorIndustry.Electrical],
         });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: true,
-        });
         const trimbleConnectLicenseId = 'connectlicenseid1';
         stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
-
-        const transactionId = 'transactionId1';
-        Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
+        const userId = 'userId1';
+        stateServiceStub.userId$ = of(userId);
         const expectedCustomerForest = 'custForest11';
         stateServiceStub.customerForest$ = of(expectedCustomerForest);
 
@@ -2820,108 +2679,18 @@ describe('ManageEstimateComponent', () => {
 
         component.onSubmit();
 
-        expect(startCreateEstimateJobSpy).toHaveBeenCalledWith({
-            transactionId: transactionId,
-            estimateViewModel: component.estimateViewModel,
-            generateNewProject: true,
-            projectInfo: {
-              projectId: undefined,
-              projectName: estName,
-              trimbleConnectLicenseId: trimbleConnectLicenseId,
-            },
-            templateEstimateId: testData.selectedEstimateForCopy?.id,
-            customerForest: expectedCustomerForest
+        expect(createEstimateJobSpy).toHaveBeenCalledWith(
+          component.estimateViewModel,
+          true,
+          'userId1',
+          <any>{
+            projectId: undefined,
+            projectName: estName,
+            trimbleConnectLicenseId: trimbleConnectLicenseId,
           },
+          testData.selectedEstimateForCopy?.id,
+          expectedCustomerForest
         );
-      });
-    });
-
-    [
-      { selectedEstimate: undefined },
-      { selectedEstimate: null },
-      { selectedEstimate: <any>{ id: undefined } },
-      { selectedEstimate: <any>{ id: null } },
-    ].forEach((testData) => {
-      it(`should not call the startCreateEstimateJob function if selectedTemplateEstimateInfo is ${testData.selectedEstimate} and TruEst_DEV_EstimateLevelWBS is false`, () => {
-        const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-        const createEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
-        const stateServiceStub: StateService = TestBed.inject(StateService);
-        stateServiceStub.companySettings$ = of(<any>{
-          region: 'US',
-          industry: DiscriminatorIndustry.Electrical,
-          tenant: '121',
-          selectedIndustries: [DiscriminatorIndustry.Electrical],
-        });
-        stateServiceStub.featureFlagData$ = of(<any>{
-          TruEst_DEV_EstimateLevelWBS: false,
-        });
-
-        initComponent();
-        spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-
-        fixture.detectChanges();
-
-        component.estimateViewModel = {} as HcuiEstimateViewModel;
-        component.selectedTemplateEstimateInfo = testData.selectedEstimate;
-        component.currentStatus = { type: 'draft', name: 'Draft' };
-
-        component.onSubmit();
-
-        expect(createEstimateJobSpy).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should call startCreateEstimateJobSpy for a template estimate when TruEst_DEV_EstimateLevelWBS is false', () => {
-      const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-      const startCreateEstimateJobSpy = spyOn(estimatesFacade, 'startCreateEstimateJob');
-      const stateServiceStub: StateService = TestBed.inject(StateService);
-      stateServiceStub.companySettings$ = of(<any>{
-        region: 'US',
-        industry: DiscriminatorIndustry.Electrical,
-        tenant: '121',
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-      });
-      stateServiceStub.featureFlagData$ = of(<any>{
-        TruEst_DEV_EstimateLevelWBS: false,
-      });
-      const trimbleConnectLicenseId = 'connectlicenseid1';
-      stateServiceStub.trimbleConnectLicenseId$ = of(trimbleConnectLicenseId);
-      const transactionId = 'transactionId1';
-      Guid.create = jasmine.createSpy('create').and.returnValue(transactionId);
-      const expectedCustomerForest = 'custForest11';
-      stateServiceStub.customerForest$ = of(expectedCustomerForest);
-
-      initComponent();
-      spyOn(component, 'isEstimateDataFormInvalid').and.returnValue(false);
-      component.isProjectSelectionEnabled = true;
-
-      fixture.detectChanges();
-
-      component.estimateViewModel = {} as HcuiEstimateViewModel;
-      const estName = 'est1';
-      component.estimateForm.get('estimateName').setValue(estName);
-      const selectedEstimateForCopy = { id: 'id1', name: 'Estimate 1' } as any;
-      component.selectedTemplateEstimateInfo = selectedEstimateForCopy;
-      component.currentStatus = { type: 'draft', name: 'Draft' };
-      component.selectedProject = {
-        isCreateNewProjectOption: true,
-      };
-      component.selectedProjectId = undefined;
-      component.isNewEstimate = true;
-
-      component.onSubmit();
-
-      expect(startCreateEstimateJobSpy).toHaveBeenCalledWith({
-        transactionId: transactionId,
-        estimateViewModel: component.estimateViewModel,
-        generateNewProject: true,
-        projectInfo: {
-          projectId: undefined,
-          projectName: estName,
-          trimbleConnectLicenseId: trimbleConnectLicenseId,
-        },
-        templateEstimateId: selectedEstimateForCopy?.id,
-        customerForest: expectedCustomerForest
       });
     });
   });
