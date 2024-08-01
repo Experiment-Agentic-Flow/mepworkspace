@@ -1,6 +1,9 @@
 import { createAction, props, union } from '@ngrx/store';
 
-export const createTypical = createAction('[Typicals] Create Typical', props<{ request: boolean }>());
+export const createTypical = createAction(
+  '[Typicals] Create Typical',
+  props<{ typicalData: { estimateId: string; name: string } }>()
+);
 
 export const createTypicalSuccess = createAction('[Typicals] Create Typical Success', props<{ response: boolean }>());
 
@@ -9,7 +12,7 @@ export const resetTypicalCreated = createAction('[Typicals] Reset Typical Create
 const typicalsActions = union({
   createTypical,
   createTypicalSuccess,
-  resetTypicalCreated
+  resetTypicalCreated,
 });
 
 export type TypicalsActionsUnion = typeof typicalsActions;
