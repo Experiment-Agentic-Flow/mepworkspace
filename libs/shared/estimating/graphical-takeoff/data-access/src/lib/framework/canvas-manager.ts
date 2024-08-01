@@ -14,11 +14,11 @@ import {
   ImageName,
   LATEST_ANNOTATION_VERSION,
   LinkedView,
+  OrderDirection,
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Count,
   MatchExtended,
@@ -70,7 +70,7 @@ import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
+import DataSerializer, { AnnotationGroupSaveData, CanvasDataSaveOptions } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { LocalizationUtilities } from './core/localization-utilities';
@@ -154,7 +154,6 @@ export class CanvasManager {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
-    private autocountFacade: AutocountFacade,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -175,7 +174,7 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private requestUtils: RequestUtils,
+    private requestUtils: RequestUtils
   ) {
     fabricExtensionsService.initialize();
 
@@ -1569,15 +1568,11 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  private changeReviewAnnotationZOrder(objects: any) {
-    for (const obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        ActiveCanvas.canvas.bringToFront(objects[obj]);
-      }
-    }
+  private changeReviewAnnotationZOrder(objects: any[]) {
+    objects.forEach((obj) => ActiveCanvas.canvas.bringToFront(obj));
   }
 
-  changeAnnotationZOrder(object, direction: 'forward' | 'backward' | 'front' | 'back') {
+  changeAnnotationZOrder(object, direction: OrderDirection) {
     let changeOrderFuncName;
     switch (direction) {
       case 'forward':
@@ -1978,7 +1973,9 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
 
-    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
+    if (resultsToSave.length > 0) {
+      this.saveObjects(resultsToSave, { isNew: true });
+    }
 
     resultsToSave.length = 0;
   }
@@ -2102,7 +2099,7 @@ export class CanvasManager {
     return Config.DRAWINGSCALE;
   }
 
-  saveObjects(objectsToSave: any[], options: any) {
+  saveObjects(objectsToSave: any[], options: CanvasDataSaveOptions) {
     this.dataSerializer.saveObjects(objectsToSave, options);
   }
 
