@@ -78,11 +78,7 @@ export class TrimbleContentExplorerService {
   }
 
   getExtendedData(listId: string, topazIds: string[]): Observable<TrimbleContentListItem[]> {
-    let params = new HttpParams();
-    topazIds.forEach((id) => {
-      params = params.append('TopazIds', id);
-    });
-
+    const params = new HttpParams().appendAll({ TopazIds: topazIds });
     return this.httpClient
       .get<ContentListItemsByIdsResponse>(
         `${this.listManagementBaseURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`,
