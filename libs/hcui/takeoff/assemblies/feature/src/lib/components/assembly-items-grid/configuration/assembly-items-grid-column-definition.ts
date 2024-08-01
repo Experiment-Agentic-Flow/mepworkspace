@@ -80,35 +80,13 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
-    dataField: 'measureType',
-    calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
-    width: '12%',
-    lookup: {
-      dataSource: () => {
-        return {
-          store: this.getBaseValues(),
-        };
-      },
-      valueExpr: 'baseKey',
-      displayExpr: 'baseTranslation',
-    },
-  });
-
-  baseNew = createColumnOptions({
-    alignment: 'left',
-    allowEditing: true,
-    allowResizing: false,
-    allowSorting: false,
-    allowReordering: false,
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
-    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
     dataField: 'calculationBase',
-    calculateDisplayValue: this.baseNewCalculateDisplayValue.bind(this),
+    calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     width: '12%',
     lookup: {
       dataSource: (options: { data?: any; key?: any }) => {
         return {
-          store: this.getBaseNewValues(options),
+          store: this.getBaseValues(options),
         };
       },
       valueExpr: 'baseKey',
@@ -186,13 +164,7 @@ export class AssemblyItemsGridDefinition {
       maximumFractionDigits,
     });
 
-  baseCalculateDisplayValue(lineItem) { // to be removed when CT_AssemblyItemsEnhancements is removed
-    return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
-      ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
-      : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
-  }
-
-  baseNewCalculateDisplayValue(lineItem) { // to be renamed when CT_AssemblyItemsEnhancements is removed
+  baseCalculateDisplayValue(lineItem) {
     const calculationBase = lineItem.calculationBase;
     if (calculationBase === CalculationBaseType.Count) {
       return this.countCalculationBaseEntry.baseTranslation;
@@ -203,20 +175,7 @@ export class AssemblyItemsGridDefinition {
     }
   }
 
-  getBaseValues = () => { // to be removed when CT_AssemblyItemsEnhancements is removed
-    return [
-      {
-        baseKey: ItemMeasureType.Count,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
-      },
-      {
-        baseKey: ItemMeasureType.Length,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
-      },
-    ];
-  };
-
-  getBaseNewValues = (options: { data?: any; key?: any }) => { // to be renamed when CT_AssemblyItemsEnhancements is removed
+  getBaseValues = (options: { data?: any; key?: any }) => { 
     if (this.allowedBaseValuesCallback) {
       const allowedValues = this.allowedBaseValuesCallback(options);
       switch (allowedValues) {
