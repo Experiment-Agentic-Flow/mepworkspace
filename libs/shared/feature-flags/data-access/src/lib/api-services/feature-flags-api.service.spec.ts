@@ -1,0 +1,51 @@
+import { TestBed } from '@angular/core/testing';
+import { MockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
+import { FeatureFlagsApiService } from './feature-flags-api.service';
+import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade';
+import { MepFeatureConfig } from '../config/feature-flags-config';
+import { SharedFeatureFlagsDataAccessModule } from '../shared-feature-flags-data-access.module';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepFeatureConfigService } from '../config/feature-flags-config.service';
+
+describe('FeatureFlagsApiService', () => {
+  let featureFlagsFacade;
+
+  beforeEach(() => {
+    featureFlagsFacade = { featureFlagData$: of({ testFeature: true }) };
+    
+    TestBed.configureTestingModule({
+      providers: [
+        FeatureFlagsApiService,
+        { provide: FeatureFlagsFacade, useValue: featureFlagsFacade },
+      ],
+    });
+  });
+
+  describe('SharedFeatureFlagsDataAccessModule', () => {
+    it('should provide the FeatureFlagsApi when forRoot is called', () => {
+      const config: MepFeatureConfig = {
+        featureFlagURI: "testURI"
+      };
+      const moduleWithProviders = SharedFeatureFlagsDataAccessModule.forRoot(config);
+
+      expect(moduleWithProviders.ngModule).toBe(SharedFeatureFlagsDataAccessModule);
+      expect(moduleWithProviders.providers).toEqual([
+        { provide: MepFeatureConfigService, useValue: config },
+        { provide: FeatureFlagsApi, useExisting: FeatureFlagsApiService }
+      ]);
+    });
+  });
+ 
+  describe('getFeatureFlagStatus', () => {
+    it('should provide the feature flag from license facade', () => {
+      const subject = TestBed.inject(FeatureFlagsApiService);
+
+      const emits = [];
+      subject.getFeatureFlagStatus('testFeature').subscribe(response => emits.push(response));
+
+      expect(emits[0]).toBe(true);
+     
+    });
+  });
+});
