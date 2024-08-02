@@ -5,14 +5,14 @@ import { ItemLibraryContentProvider } from './item-library-content-provider';
 import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { MockService } from 'ng-mocks';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Item Library Content Provider', () => {
   const componentMapper = MockService(ComponentPropertyMapper);
   const contentListManagementService = MockService(ContentListManagementService);
-  let licenseApi: LicenseApi;
+  let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
   beforeEach(() => {
     estimatesApi = MockService(EstimatesApi);
@@ -21,15 +21,15 @@ describe('Item Library Content Provider', () => {
       laborUnits: LaborUnits.TrimbleLabor
     } as Estimate);
 
-    licenseApi = MockService(LicenseApi);
-    licenseApi.getFeatureFlagStatus = () => of(false);
+    featureFlagApi = MockService(FeatureFlagsApi);
+    featureFlagApi.getFeatureFlagStatus = () => of(false);
     TestBed.configureTestingModule({
       providers: [
         ItemLibraryContentProvider,
         { provide: ContentListManagementService, useFactory: () => contentListManagementService },
         { provide: ComponentPropertyMapper, useFactory: () => componentMapper },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagApi },
       ],
     });
   });
@@ -112,7 +112,7 @@ describe('Item Library Content Provider', () => {
       ].forEach((testCase) =>
         it('should return the correctly mapped content item, featureFlagMultipleLaborColumns is true', () => {
           const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-          licenseApi.getFeatureFlagStatus = () => of(true);
+          featureFlagApi.getFeatureFlagStatus = () => of(true);
           estimatesApi.selectedEstimate$ = of({ laborUnits: testCase.estimateLabor } as Estimate);
           jest
             .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')

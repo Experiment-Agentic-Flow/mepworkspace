@@ -15,13 +15,13 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
-  let licenseApi: LicenseApi;
+  let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
   estimatesApi = MockService(EstimatesApi);
   estimatesApi.selectedEstimate$ = of({
@@ -29,8 +29,8 @@ describe('WorkbenchAssembliesContentProvider', () => {
     laborUnits: LaborUnits.TrimbleLabor
   } as Estimate);
 
-  licenseApi = MockService(LicenseApi);
-  licenseApi.getFeatureFlagStatus = () => of(false);
+  featureFlagApi = MockService(FeatureFlagsApi);
+  featureFlagApi.getFeatureFlagStatus = () => of(false);
 
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
@@ -75,7 +75,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagApi },
       ],
     });
   });

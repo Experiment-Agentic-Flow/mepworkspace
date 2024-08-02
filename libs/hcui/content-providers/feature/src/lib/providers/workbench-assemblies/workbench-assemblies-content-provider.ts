@@ -2,15 +2,13 @@ import { Injectable } from '@angular/core';
 import { catchError, map, take } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   AssemblyComponent,
-  LaborValues,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -18,7 +16,6 @@ import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../utils/flags';
 
 @Injectable({ providedIn: 'root' })
@@ -32,13 +29,13 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
-    private licenseApi: LicenseApi
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
 
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
   }
