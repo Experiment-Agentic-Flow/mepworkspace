@@ -103,8 +103,13 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.addAssemblyItem({ assemblyItem }));
   }
 
-  updateAssemblyItem(assemblyItemUpdate: AssemblyItemUpdate) {
-    this.store.dispatch(AssembliesActions.updateAssemblyItem({ assemblyItemUpdate }));
+  //TODO HON-27391 - Rename after assemblyItemsEnhancements feature flag is enabled
+  updateAssemblyItemNew(assemblyItemUpdate: AssemblyItemUpdate) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItemNew({ assemblyItemUpdate }));
+  }
+
+  updateAssemblyItem(id: string, quantity: number) {
+    this.store.dispatch(AssembliesActions.updateAssemblyItem({ id, quantity }));
   }
 
   moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {

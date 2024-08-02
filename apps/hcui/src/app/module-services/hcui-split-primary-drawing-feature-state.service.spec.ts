@@ -5,21 +5,21 @@ import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { HcuiSplitPrimaryDrawingFeatureStateService } from './hcui-split-primary-drawing-feature-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
-  let featureFlagsApi: FeatureFlagsApi;
+  let licenseFacade: LicenseFacade;
   let annotationFacade: AnnotationsFacade;
   let estimateFacade: EstimatesFacade;
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   let drawingsFacade: DrawingsFacade;
 
   beforeEach(async () => {
-    featureFlagsApi = MockService(FeatureFlagsApi, {
+    licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY,
     });
 
@@ -44,7 +44,7 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
 
     await TestBed.configureTestingModule({
       providers: [
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: AnnotationsFacade, useValue: annotationFacade },
         { provide: EstimatesFacade, useValue: estimateFacade },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
@@ -61,7 +61,7 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   describe('isPrimaryDrawingDetachable$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on environment feature flag`, () => {
-        featureFlagsApi.featureSplitPrimaryDrawing$ = of(value);
+        licenseFacade.featureSplitPrimaryDrawing$ = of(value);
         const service = TestBed.inject(HcuiSplitPrimaryDrawingFeatureStateService);
 
         let result: boolean;

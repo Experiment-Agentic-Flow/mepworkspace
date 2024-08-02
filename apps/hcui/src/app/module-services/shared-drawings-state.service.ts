@@ -5,12 +5,12 @@ import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, map, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -30,10 +30,10 @@ export class SharedDrawingsStateService extends StateService {
   selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
   filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = '/attachments';
-  featureBatchDrawingVersioning$ = this.featureFlagsApi.featureBatchDrawingVersioning$;
+  featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
@@ -48,7 +48,7 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
-    this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
+    this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;

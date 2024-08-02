@@ -8,15 +8,13 @@ import { of, Subject } from 'rxjs';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
-  AssemblyItemUpdate,
   CalculationBaseType,
-  ItemSourceType,
+  ItemSourceType
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyDetailsGridComponent } from './assembly-details-grid.component';
 import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { CalculationBaseTypeCombination } from './configuration/assembly-details-grid-column-definition';
 
 describe('AssemblyDetailsGridComponent', () => {
   let component: AssemblyDetailsGridComponent;
@@ -32,7 +30,7 @@ describe('AssemblyDetailsGridComponent', () => {
   });
   const activatedRouteMock = {
     paramMap: of({
-      get: () => { },
+      get: () => {},
     }),
   } as any;
 
@@ -45,7 +43,7 @@ describe('AssemblyDetailsGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AssemblyDetailsGridComponent],
       providers: [
-        { provide: TranslocoService, useValue: { translate: (key) => { return key } } },
+        { provide: TranslocoService, useValue: { translate: () => { return '' } } },
         { provide: AssemblyDetailsGridConfig, useFactory: () => gridConfigStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
@@ -59,7 +57,7 @@ describe('AssemblyDetailsGridComponent', () => {
     });
   });
 
-  beforeEach(() => { });
+  beforeEach(() => {});
 
   function initComponent() {
     fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
@@ -73,20 +71,92 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should set the grid options', () => {
-      fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+    describe('Grid Configuration', () => {
+      it('should set the editing mode to cell', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-      expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('standard');
-      expect(component.gridOptions.wordWrapEnabled).toEqual(true);
-      expect(component.gridOptions.editing.mode).toEqual('cell');
-      expect(component.gridOptions.selection.showRowSelector).toEqual(true);
-      expect(component.gridOptions.onRowValidating).toBeDefined();
+        expect(component.gridOptions.editing.mode).toEqual('cell');
+      });
+
+      it('should set wordWrapEnabled on true', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.gridOptions.wordWrapEnabled).toEqual(true);
+      });
+
+      it('should set scrolling options', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+        expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
+      });
+
+      it('should show row selector to select the row', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.gridOptions.selection.showRowSelector).toEqual(true);
+      });
+
+      it('should validate the row', () => {
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.gridOptions.onRowValidating).toBeDefined();
+      });
     });
 
-    it('should set dataSource by mapping values from assemblyItems$', () => {
+    describe('onContentReady', () => {
+      it('should prepare no data text on content ready', fakeAsync(() => {
+        const translocoService = TestBed.inject<TranslocoService>(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockReturnValue('noData');
+
+        const grid = document.createElement('div');
+        const noDataSpan = document.createElement('span');
+        noDataSpan.className = 'dx-datagrid-nodata';
+        grid.append(noDataSpan);
+        const contentReadyEventArgs = {
+          component: {
+            element: () => grid,
+          },
+        } as any;
+
+        const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        fixture.detectChanges();
+
+        fixture.componentInstance.gridOptions.onContentReady(contentReadyEventArgs);
+
+        tick(100);
+
+        expect(noDataSpan.innerHTML).toEqual('<span id=\"noDataSpan\">noData</span>');
+      }));
+
+      it('should not show the no data text when grid have items', () => {
+        (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([] as AssemblyItemUi[]);
+        const grid = document.createElement('div');
+        const contentReadyEventArgs = {
+          component: {
+            element: () => grid,
+          },
+        } as any;
+
+        initComponent();
+
+        component.gridOptions.onContentReady(contentReadyEventArgs);
+
+        expect(grid.innerHTML).toEqual('');
+      });
+    });
+
+    it('should set dataSource by mapping values from assemblyItems$ and topazItems$', () => {
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
       const expectedAssemblies = [
         {
@@ -103,7 +173,7 @@ describe('AssemblyDetailsGridComponent', () => {
           itemDescription: 'description', calculationBase: CalculationBaseType.Count, quantity: 1
         } as AssemblyItemUi,
       ]);
-
+     
       const fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
       const component = fixture.componentInstance;
       const gridSetupStub = jest.spyOn(component, 'setupGridOptions');
@@ -114,113 +184,60 @@ describe('AssemblyDetailsGridComponent', () => {
       expect(gridSetupStub).toHaveBeenCalledTimes(1);
       expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
     });
-    
-    it.each([
-      { testNumber: 1, bases: [CalculationBaseType.Count, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
-        idOfLastRemainingLengthOrCountItem: '0',
-      },
-      { testNumber: 2, bases: [CalculationBaseType.Count, CalculationBaseType.Count, CalculationBaseType.Absolute],
-        idOfLastRemainingLengthOrCountItem: null,
-      },
-      { testNumber: 3, bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Length],
-        idOfLastRemainingLengthOrCountItem: '2',
-      },
-      { testNumber: 4, bases: [],
-        idOfLastRemainingLengthOrCountItem: null,
-      },
-      { testNumber: 4, bases: [CalculationBaseType.Length],
-        idOfLastRemainingLengthOrCountItem: '0',
-      },
-      { testNumber: 5, bases: [CalculationBaseType.Absolute, CalculationBaseType.Absolute, CalculationBaseType.Absolute],
-        idOfLastRemainingLengthOrCountItem: null,
-      },
-    ])(
-      'should set idOfLastRemainingLengthOrCountItem from assemblyItems$. Test number: $testNumber',
-      (testCase) => {
-        let inx = 0;
-        const assemblyItems: AssemblyItemUi[] = testCase.bases ? testCase.bases.map((base) => ({ id: (inx++).toString(), calculationBase: base } as AssemblyItemUi)) : undefined;
+
+    describe('window.onresize', () => {
+      it('should prepare no data text on window resize', fakeAsync(() => {
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockReturnValue('noDataText');
+
+        const grid = document.createElement('div');
+        const noDataSpan : HTMLSpanElement = document.createElement('span');
+        noDataSpan.className = 'dx-datagrid-nodata';
+        grid.append(noDataSpan);
   
-        const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
-        assembliesFacadeStub.assemblyItems$ = of(assemblyItems);
-        
-        initComponent();
-  
-        expect(component.idOfLastRemainingLengthOrCountItem).toEqual(testCase.idOfLastRemainingLengthOrCountItem);
-      }
-    );
+        fixture = TestBed.createComponent(AssemblyDetailsGridComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
 
-    it.each([
-      { testNumber: 1, id: '1', idOfLastRemainingLengthOrCountItem: null, 
-        expectedTooltip: 'deleteButtonTooltip', isDeleteDisabled: false
-      },
-      { testNumber: 2, id: '1',  idOfLastRemainingLengthOrCountItem: '1', 
-        expectedTooltip: 'assemblyMustNotContainOnlyAbsoluteItems', isDeleteDisabled: true
-      },
-      { testNumber: 3, id: '1', idOfLastRemainingLengthOrCountItem: '2', 
-        expectedTooltip: 'deleteButtonTooltip', isDeleteDisabled: false
-      },
-      { testNumber: 4, id: null,  idOfLastRemainingLengthOrCountItem: null, 
-        expectedTooltip: 'selectRowToDelete', isDeleteDisabled: true
-      },
-    ])(
-      'should set the delete button tooltip and isDisabled from the selected row. Test number: $testNumber',
-      (testCase) => {        
-        initComponent();
-
-        component.idOfLastRemainingLengthOrCountItem = testCase.idOfLastRemainingLengthOrCountItem;
-
-        const selectedRow = !!testCase.id ? { id: testCase.id } : undefined;
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [selectedRow] } as any);
-        
-        expect(component.deleteTooltipSignal()).toEqual(`assemblies.assemblyDetailsGrid.${testCase.expectedTooltip}`);
-        expect(component.deleteIsDisabledSignal()).toEqual(testCase.isDeleteDisabled);
-      }
-    );
-  });
-
-  describe('onLookupBaseValues', () => {
-    it.each([
-      { testNumber: 1, assemblyItemId: '1', idOfLastRemainingItem: '1', 
-      defaultValues: CalculationBaseTypeCombination.All, expectedBaseValue: CalculationBaseTypeCombination.CountAndLength },
-      { testNumber: 2, assemblyItemId: '1', idOfLastRemainingItem: null, 
-        defaultValues: CalculationBaseTypeCombination.All, expectedBaseValue: CalculationBaseTypeCombination.All },
-    ])(
-      'should return the expected base values enumeration. Test number: $testNumber',
-      (testCase) => {
-        initComponent();
-
-        const options = {
-          key: {
-            id: testCase.assemblyItemId,
-          },
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              element: () => grid,
+            }
+          }
         };
 
-        component.idOfLastRemainingLengthOrCountItem = testCase.idOfLastRemainingItem;
-        component.defaultAllowedBaseValues = testCase.defaultValues;
+        window.dispatchEvent(new Event('resize'));
+        tick(100);
 
-        const result = component.onLookupBaseValues(options);
-        
-        expect(result).toBe(testCase.expectedBaseValue);
-      }
-    );
-  });
+        expect(noDataSpan.innerHTML).toEqual('<span id=\"noDataSpan\">noDataText</span>');
+      }));
 
-  describe('onRowValidating', () => {
-    it('should emit a validateAssembly event if a row has changed', () => {
-      initComponent();
-      const event = {
-        isValid: false,
-      };
-      const spy = jest.spyOn(component.validateAssembly, 'emit');
+      it('should NOT prepare no data text on window resize', fakeAsync(() => {
+        const grid = document.createElement('div');
 
-      component.onRowValidating(event);
+        initComponent();
 
-      expect(spy).toHaveBeenCalled();
+        component.mepGrid = <any>{
+          dxGrid: {
+            instance: <any>{
+              element: () => grid,
+            }
+          }
+        };
+
+        component['assemblyItems'] = [{ id: '1' } as AssemblyItemUi];
+
+        window.dispatchEvent(new Event('resize'));
+        tick(100);
+
+        expect(grid.innerHTML).toEqual('');
+      }));
     });
   });
 
   describe('onSelectionChanged', () => {
-    it('should unselect the dataGrid current selection on grid change', () => {
+    it('should reselect the dataGrid current selection', () => {
       const expectedSelection = [{ data: 'Some' }];
       const assemblyItems = new Subject<AssemblyItemUi[]>();
       const assembliesFacadeStub = TestBed.inject(AssembliesFacade);
@@ -242,27 +259,50 @@ describe('AssemblyDetailsGridComponent', () => {
 
       assemblyItems.next([{} as AssemblyItemUi]);
 
-      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenNthCalledWith(1, [], false);
+      expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenNthCalledWith(1, expectedSelection, true);
     });
+  });
 
-    it('should provide default tooltip of delete button when NO rows in grid', () => {
+  describe('onRowValidating', () => {
+    it('should emit a validateAssembly event if a row has changed', () => {
+      initComponent();
+      const event = {
+        isValid: false,
+      };
+      const spy = jest.spyOn(component.validateAssembly, 'emit');
+
+      component.onRowValidating(event);
+
+      expect(spy).toHaveBeenCalled();
+    });
+  });
+
+  describe('onSelectionChanged', () => {
+    it('should provide empty tooltip of delete button when NO rows in grid', () => {
       initComponent();
       (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([] as AssemblyItemUi[]);
 
-      const expected = component.gridOptions.toolbarOptions.items[0].tooltip();
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
 
+      const result = [];
+      component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
+        result.push(tooltipText);
+      });
       component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
 
-      expect(expected).toEqual('assemblies.assemblyDetailsGrid.selectRowToDelete');
+      expect(translateSpy).not.toHaveBeenCalled();
+      expect(result[0]).toEqual(undefined);
     });
 
     it('should disabled delete button if NO row is selected', () => {
       initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
-
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => {
+        expected = disabled;
+      });
       component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
-
-      const expected = component.gridOptions.toolbarOptions.items[0].isDisabled();
 
       expect(expected).toEqual(true);
     });
@@ -271,16 +311,16 @@ describe('AssemblyDetailsGridComponent', () => {
       initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
 
+      let expected: boolean;
+      component.gridOptions.toolbarOptions.items[0].disableItem$.subscribe((disabled) => (expected = disabled));
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
-
-      const expected = component.gridOptions.toolbarOptions.items[0].isDisabled();
 
       expect(expected).toEqual(false);
     });
 
     it('should call deleteSelectedAssembly() on the delete assembly button click', () => {
       jest.spyOn(assembliesFacade, 'deleteAssemblyItem');
-
+      
       initComponent();
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
@@ -291,13 +331,11 @@ describe('AssemblyDetailsGridComponent', () => {
   });
 
   describe('onRowUpdated', () => {
-    it('should update the assembly item properties', () => {
-      const updateAssemblyItem: AssemblyItemUpdate = {
+    it('should update the assembly item quantity', () => {
+      const updateAssemblyItem = {
         id: '1',
         quantity: 5,
-        frequency: 10,
-        calculationBase: CalculationBaseType.Count,
-      };
+      } as AssemblyItemUi;
       const event = {
         data: updateAssemblyItem,
       };
@@ -308,29 +346,10 @@ describe('AssemblyDetailsGridComponent', () => {
 
       component.onRowUpdated(event);
 
-      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(updateAssemblyItem);
-    });
-
-    it('should update the assembly item properties - absolute base', () => {
-      const updateAssemblyItem: AssemblyItemUpdate = {
-        id: '1',
-        quantity: 5,
-        frequency: 10,
-        calculationBase: CalculationBaseType.Absolute,
-      };
-      const event = {
-        data: updateAssemblyItem,
-      };
-
-      const spyUpdateAssemblyItem = jest.spyOn(assembliesFacade, 'updateAssemblyItem');
-
-      initComponent();
-
-      component.onRowUpdated(event);
-
-      const expectedUpdateAssemblyItem = { ...updateAssemblyItem, frequency: 1.00 };
-
-      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(expectedUpdateAssemblyItem);
+      expect(spyUpdateAssemblyItem).toHaveBeenCalledWith(
+        updateAssemblyItem.id,
+        updateAssemblyItem.quantity
+      );
     });
   });
 
@@ -346,115 +365,6 @@ describe('AssemblyDetailsGridComponent', () => {
       component.gridOptions.onKeyDown(event as any);
 
       expect(spy).toHaveBeenCalled();
-    });
-  });
-
-  describe('onCellPrepared', () => {
-    it('should add "read-only-cell" class to cell element if calculationBase is "Absolute"', () => {
-      initComponent();
-
-      const event = {
-        rowType: 'data',
-        column: {
-          dataField: 'frequency',
-        },
-        data: {
-          calculationBase: 'Absolute',
-        },
-        cellElement: {
-          classList: {
-            add: jest.fn(),
-            remove: jest.fn(),
-          },
-        },
-      };
-
-      component.onCellPrepared(event);
-
-      expect(event.cellElement.classList.add).toHaveBeenCalledWith('read-only-cell');
-      expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
-    });
-
-    it('should remove "read-only-cell" class from cell element if calculationBase is not "Absolute"', () => {
-      initComponent();
-
-      const event = {
-        rowType: 'data',
-        column: {
-          dataField: 'frequency',
-        },
-        data: {
-          calculationBase: 'Count',
-        },
-        cellElement: {
-          classList: {
-            add: jest.fn(),
-            remove: jest.fn(),
-          },
-        },
-      };
-
-      component.onCellPrepared(event);
-
-      expect(event.cellElement.classList.add).not.toHaveBeenCalled();
-      expect(event.cellElement.classList.remove).toHaveBeenCalledWith('read-only-cell');
-    });
-  });
-
-  describe('onEditingStart', () => {
-
-    it('should cancel editing if calculationBase is "Absolute" and column is "frequency"', () => {
-      initComponent();
-
-      const event = {
-        data: {
-          calculationBase: 'Absolute',
-        },
-        column: {
-          dataField: 'frequency',
-        },
-        cancel: false,
-      };
-
-      component.onEditingStart(event);
-
-      expect(event.cancel).toEqual(true);
-    });
-
-    it('should not cancel editing if calculationBase is not "Absolute"', () => {
-      initComponent();
-
-      const event = {
-        data: {
-          calculationBase: 'Count',
-        },
-        column: {
-          dataField: 'frequency',
-        },
-        cancel: false,
-      };
-
-      component.onEditingStart(event);
-
-      expect(event.cancel).toEqual(false);
-    });
-
-    it('should not cancel editing if column is not "frequency"', () => {
-      initComponent();
-
-      const event = {
-        data: {
-          calculationBase: 'Absolute',
-        },
-        column: {
-          dataField: 'otherColumn',
-        },
-        cancel: false,
-      };
-
-      component.onEditingStart(event);
-
-      expect(event.cancel).toEqual(false);
     });
   });
 });

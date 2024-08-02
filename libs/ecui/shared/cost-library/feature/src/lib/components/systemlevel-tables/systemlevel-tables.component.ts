@@ -1,10 +1,10 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { takeUntil, filter, take } from 'rxjs/operators';
+import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import {
@@ -19,7 +19,8 @@ import {
   MoreKeys,
   KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 enum WbsMoreKeys {
   statusOnline = 'Enable WBS Table Sharing',
@@ -163,12 +164,18 @@ export class SystemlevelTablesComponent implements OnInit, OnDestroy {
     private costLibraryService: CostLibraryService,
     private readonly _snackbarService: SnackbarService,
     private translation: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi
+    private licenseFacade: LicenseFacade,
   ) {
     // do this first
-    this.featureFlagsApi.featureFlagData$.pipe(take(1)).subscribe(data => {
-      this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
-    });
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+          }
+        });
+      });
+    }
   }
 
   ngOnInit() {

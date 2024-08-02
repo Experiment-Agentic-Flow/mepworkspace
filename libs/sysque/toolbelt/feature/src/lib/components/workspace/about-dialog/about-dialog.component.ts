@@ -2,21 +2,20 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnInit, Output } from '@angular/core';
 import { AboutInfo } from '../../../models/about-info';
 import {
   ABOUT_DIALOG_FACADE_TOKEN,
   IAboutDialogFacade,
 } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { take } from 'rxjs';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-about-dialog',
   templateUrl: './about-dialog.component.html',
   styleUrls: ['./about-dialog.component.scss'],
 })
-export class AboutDialogComponent implements OnInit, OnDestroy {
+export class AboutDialogComponent implements OnInit {
   public componentTitle = '';
   public data: AboutInfo = {
     companyName: '',
@@ -36,16 +35,11 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
     this.getInitialData();
   }
 
-  public ngOnDestroy(): void {
-    this.acrylicSurfaceService.hide();
-  }
-
-  constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
+  constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade) {}
 
   closeWindow() {
     this.aboutDialogFacade.closeWindow();
     this.close.emit();
-    this.acrylicSurfaceService.hide();
   }
 
   getInitialData() {

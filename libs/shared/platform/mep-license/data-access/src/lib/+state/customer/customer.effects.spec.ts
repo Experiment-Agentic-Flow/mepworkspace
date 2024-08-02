@@ -8,7 +8,7 @@ import { LicenseService } from '../../services/license.service';
 import * as CustomerActions from './customer.actions';
 import { Customer, LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { cold, hot } from 'jasmine-marbles';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '../license/license.facade';
 
 describe('CustomerEffects', () => {
   let actions$: Observable<any>;
@@ -22,7 +22,7 @@ describe('CustomerEffects', () => {
       },
     });
 
-    const featureFlagsApiStub: FeatureFlagsApi = <any>{
+    const licenseFacadeStub: LicenseFacade = <any>{
       isEmsV4$: of(false),
     };
 
@@ -34,7 +34,7 @@ describe('CustomerEffects', () => {
           provide: LicenseService,
           useFactory: () => licenseServiceStub,
         },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     });
   });
@@ -42,8 +42,8 @@ describe('CustomerEffects', () => {
   describe('loadCustomersToSelect$', () => {
     [true, false].forEach((isEmsv4) => {
       it('should dispatch an LoadCustomersSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        featureFlagsApi.isEmsV4$ = of(isEmsv4);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isEmsV4$ = of(isEmsv4);
         const effects$ = TestBed.inject(CustomerEffects);
         const licenseService = TestBed.inject(LicenseService) as LicenseService;
         const moqCustomers: Customer[] = [
@@ -119,8 +119,8 @@ describe('CustomerEffects', () => {
   describe('loadCustomersToSelect$', () => {
     [true, false].forEach((isEmsv4) => {
       it('should dispatch an LoadCustomersToSelectSuccess action which contains a list of customers as payload when the service returns an observable of customers', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        featureFlagsApi.isEmsV4$ = of(isEmsv4);
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.isEmsV4$ = of(isEmsv4);
         const effects$ = TestBed.inject(CustomerEffects);
         const licenseService = TestBed.inject(LicenseService) as LicenseService;
         const moqCustomers: Customer[] = [

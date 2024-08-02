@@ -20,7 +20,6 @@ import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { WorkbenchAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('FavoriteListsFeatureStateService', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -31,14 +30,10 @@ describe('FavoriteListsFeatureStateService', () => {
     const assembliesContentProvider = MockService(AssembliesContentProvider);
     const workbenchAssembliesContentProvider = MockService(WorkbenchAssembliesContentProvider);
 
-    const featureFlagsApi = MockService(FeatureFlagsApi, {
+    const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
-    });
-
-    const licenseFacade = MockService(LicenseFacade, {     
       license$: of({ features: [] } as TrimbleLicense),
     });
-
 
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
       getSearchConfig: () => of(libraryConfig),
@@ -68,7 +63,6 @@ describe('FavoriteListsFeatureStateService', () => {
         { provide: TopazAssembliesSearchConfigFactory, useFactory: () => topazAssembliesSearchConfigFactory },
         { provide: WorkbenchAssembliesSearchConfigFactory, useFactory: () => workbenchAssembliesSearchConfigFactory },
         { provide: LicenseFacade, useFactory: () => licenseFacade },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     });
   });
@@ -132,8 +126,8 @@ describe('FavoriteListsFeatureStateService', () => {
       const assembliesConfig = { provider: 'Assemblies' } as any;
       const expectedConfigs = [componentConfig, assembliesConfig, libraryConfig];
 
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = new BehaviorSubject({

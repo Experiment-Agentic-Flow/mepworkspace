@@ -5,12 +5,12 @@ import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable, of } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
@@ -36,7 +36,7 @@ export class SharedDrawingsStateService extends StateService {
     private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService
@@ -47,13 +47,13 @@ export class SharedDrawingsStateService extends StateService {
     this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
-    this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
+    this.featureFlags$ = this.licenseFacade.featureFlagData$;
     this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
     this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
     this.isMetric$ = this.estimatesFacade.isMetric$;
     this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
-    this.featureBatchDrawingVersioning$ = this.featureFlagsApi.featureBatchDrawingVersioning$;
+    this.featureBatchDrawingVersioning$ = this.licenseFacade.featureBatchDrawingVersioning$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

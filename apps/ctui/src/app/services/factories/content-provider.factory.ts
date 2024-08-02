@@ -6,7 +6,7 @@ import {
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsFacade } from '@hcworkspace/shared/feature-flags/data-access';
-import { Observable } from 'rxjs';
+import { Observable, combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
 @Injectable({
@@ -21,16 +21,19 @@ export class ContentProviderFactory {
     private itemLibraryProvider: ItemLibraryContentProvider,
     private featureFlagsFacade: FeatureFlagsFacade,
   ) {
-    this.contentProviders$ = this.featureFlagsFacade.isUkLicenseFlag$.pipe(
+    this.contentProviders$ = combineLatest([this.featureFlagsFacade.isUkLicenseFlag$, this.featureFlagsFacade.featureFlagData$]).pipe(
       take(1),
-      map((isUKLicense) => {
+      map(([isUKLicense, data]) => {
+        const isAssemmblyEnchancementsEnabled = data.CT_AssemblyItemsEnhancements ?? false;
         const contentProviders: ContentProvider[] = [];
         if (isUKLicense) {
           contentProviders.push(this.discoveryUKProvider);
         } else {
           contentProviders.push(this.discoveryNAProvider);
         }
-        contentProviders.push(this.itemLibraryProvider);
+        if (isAssemmblyEnchancementsEnabled) {
+          contentProviders.push(this.itemLibraryProvider);
+        }
         return contentProviders;
       })
     );

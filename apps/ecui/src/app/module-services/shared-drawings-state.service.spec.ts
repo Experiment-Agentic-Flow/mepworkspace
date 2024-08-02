@@ -9,13 +9,12 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
 
-  const featureFlagsApi = <any>{
+  const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
 
@@ -62,7 +61,7 @@ describe('SharedDrawingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },

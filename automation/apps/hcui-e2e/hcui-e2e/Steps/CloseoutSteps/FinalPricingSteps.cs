@@ -192,17 +192,5 @@ namespace hcui_e2e.Steps.CloseoutSteps
     {
       _finalPricingHelper.LaborCalculations(closeoutDataList[9]);
     }
-
-    [Given(@"the estimator navigates to closeout final pricing and adds final pricing details")]
-    public void GivenTheEstimatorNavigatesToCloseoutFinalPricingAndAddsFinalPricingDetails()
-    {
-      _finalPricingHelper.AddFinalPricingDetails(closeoutDataList[10]);
-    }
-
-    [Then(@"the estimate is created with the same final pricing details")]
-    public void ThenTheEstimateIsCreatedWithTheSameFinalPricingDetails()
-    {
-      _finalPricingHelper.FinalPricingCalculations(closeoutDataList[11]);
-    }
   }
 }

@@ -19,7 +19,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject, combineLatest } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 export interface NotifyHandlerOptions {
@@ -204,16 +204,6 @@ export class CanvasCallbackHandler implements OnDestroy {
       this.subJobId,
       existingGroup
     );
-
-    if (options.isNew) {
-      let maxOrder = 0;
-      this.annotationsFacade.maxOrder$.pipe(take(1)).subscribe((max) => {
-        maxOrder = max;
-      });
-
-      annotationGroup.order = maxOrder + 1;
-    }
-
     if (this.isLinked(annotationGroup)) {
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
@@ -255,7 +245,7 @@ export class CanvasCallbackHandler implements OnDestroy {
     }
   }
 
-  private getAnnotationGroupSaveObjects(saveObjects, actionType, activeDrawingId: string): AnnotationGroupSaveObject[] {
+  private getAnnotationGroupSaveObjects(saveObjects, actionType, activeDrawingId: string) {
     const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
 
     saveObjects.forEach((saveObject) => {

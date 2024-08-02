@@ -27,7 +27,6 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ROUTE_PATHS } from './../../app.constants';
 import { LoginEffects } from './login.effects';
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('LoginEffects', () => {
   let actions$: Observable<any>;
@@ -142,7 +141,7 @@ describe('LoginEffects', () => {
     const effects = TestBed.inject(LoginEffects);
     expect(effects.sessionAcquired$).toBeObservable(
       hot('(abcdef)', {
-        a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
+        a: LicenseActions.loadInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
         d: LayersActions.initializeLayersForest(),
@@ -192,7 +191,7 @@ describe('LoginEffects', () => {
   });
 
   it('should redirect to api error page on loadFeatureFlagsFailure', () => {
-    actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsFailure });
+    actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsFailure });
 
     const subject = TestBed.inject(LoginEffects);
     expect(subject.applicationSettingsError$).toBeObservable(

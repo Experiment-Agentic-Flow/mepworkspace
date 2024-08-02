@@ -3,12 +3,12 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { CloseoutStateService } from '@hcworkspace/hcui/closeout/feature';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, EstimateInfo, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class CloseoutStateApiService extends CloseoutStateService {
@@ -24,13 +24,13 @@ export class CloseoutStateApiService extends CloseoutStateService {
   constructor(
     private estimateExportFacade: EstimateExportFacade,
     private estimateFacade: HcuiEstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private drawingsFacade: DrawingsFacade
   ) {
     super();
     this.allEstimates$ = this.estimateFacade.allEstimatesInfo$;
     this.currency$ = this.estimateFacade.currency$;
-    this.featureFlagData$ = this.featureFlagsApi.featureFlagData$;
+    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.selectedEstimate$ = this.estimateFacade.selectedEstimate$;
     this.selectedEstimateId$ = this.estimateFacade.selectedEstimateId$;
     this.estimateWbsTreeList$ = this.estimateFacade.wbsTreeList$;

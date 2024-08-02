@@ -14,7 +14,7 @@ import {
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
@@ -29,7 +29,6 @@ import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/sha
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 validateDevExtremeLicense();
 
@@ -62,8 +61,8 @@ export class AppComponent implements OnInit {
   menuItems: MenuItem[] = null;
   featureMenuItems: FeatureMenuItem[] = [];
   graphicalTakeoffMenuItems: FeatureMenuItem[] = [];
-  featureFlagData$ = this.featureFlagsApi.featureFlagData$;
-  featureFlagLoaded$ = this.featureFlagsApi.flagsLoaded$;
+  featureFlagData$ = this.licenseFacade.featureFlagData$;
+  featureFlagLoaded$ = this.licenseFacade.flagsLoaded$;
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
@@ -146,6 +145,7 @@ export class AppComponent implements OnInit {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private router: Router,
     private readonly store: Store<AppState>,
+    private licenseFacade: LicenseFacade,
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private customerFacade: CustomerFacade,
@@ -159,8 +159,7 @@ export class AppComponent implements OnInit {
     private multiWindowService: MultiWindowService,
     private estimatesFacade: EstimatesFacade,
     private userAppSettingManager: UserAppSettingManager,
-    private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     this.labEqDatabaseURL = '/labor/tables';
     this.labEqRateTableURL = '/labor/ratetable';
@@ -305,8 +304,8 @@ export class AppComponent implements OnInit {
 
       //TODO: Fix it once feature flag ready
       this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
-        this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
-          this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+        this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
+          this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
             if (/*valid &&*/ flagsLoaded && data != null) {
               localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
 

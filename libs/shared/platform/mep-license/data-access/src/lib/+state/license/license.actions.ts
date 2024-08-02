@@ -14,7 +14,24 @@ export const loadLicenseFailure = createAction('[License] Load License Failure',
 export const newCustomerSelection = createAction('[License] New Customer Selection', props<{ customer: Customer }>());
 export const sameCustomerSelection = createAction('[License] Same Customer Selection');
 export const clearLicenseState = createAction('[License] Clear License State');
-
+export const loadInitialFeatureFlags = createAction('[License] Load Initial Feature Flags');
+export const loadInitialFeatureFlagsSuccess = createAction(
+  '[License] Load Initial Feature Flags Success',
+  props<{ flags: FeatureToggleData }>()
+);
+export const loadFeatureFlagsByGroup = createAction(
+  '[License] Load Feature Flags By Group',
+  props<{ region: Region }>()
+);
+export const loadFeatureFlagsByGroups = createAction(
+  '[License] Load Feature Flags By Groups',
+  props<{ groups: string[] }>()
+);
+export const loadFeatureFlagsByGroupSuccess = createAction(
+  '[License] Load Feature Flags By Group Success',
+  props<{ flags: FeatureToggleData }>()
+);
+export const loadFeatureFlagsFailure = createAction('[License] Load Feature Flags Failure', props<{ error: any }>());
 export const renewLicense = createAction('[License] Renew License', props<{ licenseId: string }>());
 export const renewLicenseSuccess = createAction(
   '[License] Renew License Success',

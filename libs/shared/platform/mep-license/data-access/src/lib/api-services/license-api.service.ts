@@ -16,4 +16,10 @@ import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 export class LicenseApiService implements LicenseApi {
 
   constructor(private licenseFacade: LicenseFacade) {}
+
+  getFeatureFlagStatus(featureFlagName: string): Observable<boolean> {
+    return this.licenseFacade.featureFlagData$.pipe(
+      map((data) => data[featureFlagName])
+    );
+  }
 }

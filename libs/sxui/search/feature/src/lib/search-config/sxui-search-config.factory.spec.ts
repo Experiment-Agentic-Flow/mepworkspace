@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { MockService } from 'ng-mocks';
@@ -8,12 +9,11 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { SxSearchConfigFactoryAdapter } from './adapters/sxui-search-config.adapter';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SxuiSearchConfigFactory ', () => {
   beforeEach(() => {
     const componentSearchConfigFactory = MockService(SxSearchConfigFactoryAdapter);
-    const featureFlagsApi = MockService(FeatureFlagsApi, {
+    const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false)
     });
     const appSettingsFacadeStub = <ApplicationSettingsFacade>{
@@ -27,7 +27,7 @@ describe('SxuiSearchConfigFactory ', () => {
         SxSearchConfigFactory,
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: SxSearchConfigFactoryAdapter, useFactory: () => componentSearchConfigFactory },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
@@ -35,9 +35,9 @@ describe('SxuiSearchConfigFactory ', () => {
   it('should provide Topaz UK Electrical configuration when the license is UK, the UK Discovery flag is enabled and the estimate industry is Electrical', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig];
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    const licenseFacade = TestBed.inject(LicenseFacade);
 
-    featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const componentSearchConfigFactory = TestBed.inject(SxSearchConfigFactoryAdapter);
     spyOn(componentSearchConfigFactory, 'getSearchConfig')
@@ -55,8 +55,8 @@ describe('SxuiSearchConfigFactory ', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig];
 
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const applicationFacade = TestBed.inject(ApplicationSettingsFacade);
     applicationFacade.applicationSettings$ = of(<ApplicationSettings>{

@@ -27,7 +27,6 @@ import { LineGraphicsDialogConfig } from '../line-graphics';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 import { CreateServiceTypeDialogConfig } from '../create-service-type';
 import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-conduit-family-information',
@@ -94,7 +93,6 @@ export class ConduitFamilyInformation implements OnInit {
 
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -408,7 +406,6 @@ export class ConduitFamilyInformation implements OnInit {
     // Set the line graphics success flag to true to update items in dockable/add fitting windows
     localStorage.removeItem(GlobalConstants.LINE_GRAPHICS_SUCCESS);
     localStorage.setItem(GlobalConstants.LINE_GRAPHICS_SUCCESS, 'true');
-    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

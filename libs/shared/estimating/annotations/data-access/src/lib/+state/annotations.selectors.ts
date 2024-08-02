@@ -18,7 +18,7 @@ const getCurrentAnnotationGroup = createSelector(
 );
 
 const getPersistentAnnotationGroups = createSelector(getAnnotationsState, (state: AnnotationsState) => {
-  return state.annotationGroups || [];
+  return state.annotationGroups;
 });
 
 const getPendingAnnotationGroupsById = createSelector(getAnnotationsState, (state: AnnotationsState) => {
@@ -38,24 +38,14 @@ const getAnnotationGroups = createSelector(
   getPendingAnnotationGroups,
   getDrawingId,
   (persistent, pending, drawingId) => {
-    const allAnnotationGroups = [...persistent];
-
     const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
     if (pendingForDrawing.length > 0) {
-      allAnnotationGroups.push(...pendingForDrawing);
+      return persistent.concat(pendingForDrawing);
     }
 
-    return allAnnotationGroups.sort((a, b) => a.order - b.order);
+    return persistent;
   }
 );
-
-const getMaxOrder = createSelector(getAnnotationGroups, (annotationGroups) => {
-  return annotationGroups[annotationGroups.length - 1]?.order || 0;
-});
-
-const getMinOrder = createSelector(getAnnotationGroups, (annotationGroups) => {
-  return annotationGroups[0]?.order || 0;
-});
 
 const getAnnotationsSaved = createSelector(getAnnotationsState, (state: AnnotationsState) => {
   return state.annotationsSaved;
@@ -114,6 +104,10 @@ const getSelectedAnnotationGroups = createSelector(
   getSelectedAnnotationGroupIds,
   getAnnotationGroups,
   (selectedAnnotationGroupIds, annotationGroups) => {
+    if (!annotationGroups) {
+      return [];
+    }
+
     return annotationGroups.filter((annotationGroup) => selectedAnnotationGroupIds.includes(annotationGroup.id));
   }
 );
@@ -362,8 +356,6 @@ export const annotationsQuery = {
   getIsDrawingAlignError,
   getIsEstimatingFilteringEnabled,
   getIsMeasurementReportInProgress,
-  getMaxOrder,
-  getMinOrder,
   getPendingAnnotationGroupsById,
   getSelectedAnnotation,
   getSelectedAnnotationGroup,

@@ -34,9 +34,7 @@ describe('ImageAnnotationProcessor', () => {
   let stylesFacade: StylesFacade;
 
   beforeEach(() => {
-    annotationsFacade = MockService(AnnotationsFacade, {
-      maxOrder$: of(3),
-    });
+    annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
 
     drawingsFacade = MockService(DrawingsFacade, {
@@ -235,7 +233,6 @@ describe('ImageAnnotationProcessor', () => {
             visible: true,
           },
         ],
-        order: 4,
       });
 
       // commitPendingAnnotationGroup

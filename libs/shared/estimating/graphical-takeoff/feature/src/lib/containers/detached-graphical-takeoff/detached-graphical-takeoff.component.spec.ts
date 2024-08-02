@@ -4,7 +4,6 @@ import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   UngroupedAnnotation,
@@ -264,14 +263,13 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         groupId: 'a1',
         id: 'foo42',
         takeoffId: 'abc123',
-        order: 1,
       } as UngroupedAnnotation;
-      const mockObject2 = { ...mockObject, id: 'foo43', order: 2 } as UngroupedAnnotation;
+      const mockObject2 = { ...mockObject, id: 'foo43' } as UngroupedAnnotation;
       const mockCanvasObjects = [mockObject, mockObject2] as UngroupedAnnotation[];
 
       const mockAnnotationGroups = [
-        { id: '1', annotations: [mockObject as Annotation], user: { id: 'a1', name: 'asdf' }, order: 1 },
-        { id: '2', annotations: [mockObject2 as Annotation], user: { id: 'b2', name: 'qwerty', order: 2 } },
+        { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
+        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
       ] as AnnotationGroup[];
 
       (annotationSerializer.ungroup as jasmine.Spy).and.returnValues([mockObject], [mockObject2]);
@@ -320,7 +318,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   });
 
   describe('onNotifyUser', () => {
-    [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
+    [
+      CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, 
+      CANVAS_CALLBACK_NAME.deletePreventedCallBack
+    ].forEach(
       (callbackName) => {
         it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
           const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;

@@ -32,10 +32,10 @@ import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings
 import { UiCommonModule, TextInputComponent, SidePanelComponent, BsComponentModalComponent, ImportOptions } from '@hcworkspace/ecui/ui-common';
 import { ActivatedRoute } from '@angular/router';
 import { UnitRepository } from "@hcworkspace/ecui/shared/units/data-access";
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { KeyQuantityTypeDto} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyQuantityTypeServiceStub } from 'libs/ecui/shared/keyquantitytypes/data-access/src/lib/services/keyquantitytype.service.spec';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export const wbsItemsFacadeStub = <any>{
   get allWbsItems$() {
@@ -64,7 +64,7 @@ const wbsTypeServiceStub = <any>{
 
 };
 
-const featureFlagsApiStub = {
+const licenseFacadeStub = {
   get featureFlagData$() { return of({ Twine_KeyQuantityTypes: true, Twine_WBSQuantities: true }) },
   get flagsLoaded$() { return of(true) }
 };
@@ -351,7 +351,7 @@ describe('WbsComponent', () => {
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         //{ provide: EstimateService, useFactory: () => estimateServiceStub },
         KeyQuantityTypeServiceStub.provide(),
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: WorkBreakdownStructuresConfig, useValue: {} }
       ]

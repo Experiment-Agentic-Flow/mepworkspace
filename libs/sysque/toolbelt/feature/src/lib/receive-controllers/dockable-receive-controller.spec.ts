@@ -12,7 +12,6 @@ import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/
 import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
-import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -51,13 +50,8 @@ describe('DockableReceiveController', () => {
     setCodeCheckingExceedingMaximumAngle: jest.fn()
   });
 
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-
   beforeEach(() => {
-    acrylicSurfaceService = {
-      hide: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
-    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
+    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService);
   });
 
   it('should update the element selection status in local storage', () => {
@@ -302,11 +296,6 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setCodeCheckingExceedingMaximumAngle');
     controller.CodeCheckingExceedingMaximumAngle(true, 90, 30);
     expect(spy).toHaveBeenCalledWith(true, 90, 30);
-  });
-
-  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {
-    controller.CloseAction();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
 });

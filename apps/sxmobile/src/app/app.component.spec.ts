@@ -3,7 +3,7 @@ import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade } from "@hcworkspace/shared-platform-mep-authenticate-data-access";
 import { MockComponent, MockService } from "ng-mocks";
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { NavigationFacade } from "@hcworkspace/shared/application/navigation/data-access";
 import { BehaviorSubject, EMPTY, of } from "rxjs";
@@ -49,8 +49,7 @@ describe('AppComponent', () => {
   };
   const navigationStateServiceStub = {
     tabletView: false,
-    projectsDropdownVisible: false,
-    projectsDropdownHiddenUrls: [],
+    isProjectsRoute: false,
     projectId$: new BehaviorSubject<string>('projectId'),
   };
 
@@ -112,6 +111,17 @@ describe('AppComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('it should set user settings after the translations are loaded', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+    translocoService.events$ = of({ type: 'translationLoadSuccess', payload: { scope: null } } as any);
+
+    const navigationFacade = TestBed.inject(NavigationFacade);
+    const navigationFacadeSpy = jest.spyOn(navigationFacade, 'setUserSettings');
+    fixture.detectChanges();
+
+    expect(navigationFacadeSpy).toHaveBeenCalled();
+  });
+
   it('it should change Project', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
@@ -154,13 +164,5 @@ describe('AppComponent', () => {
 
     const mockEventWithNoPopup = { component: {} };
     expect(() => component.onContentReady(mockEventWithNoPopup)).not.toThrow();
-  });
-
-  [true, false].forEach(visible => {
-    it(`should return projectsDropdownVisible() value when projectsDropdownVisible is ${visible} in NavigationStateService`, () => {
-      const service = TestBed.inject(NavigationStateService);
-      service.projectsDropdownVisible = visible;
-      expect(component.projectsDropdownVisible()).toBe(visible);
-    });
   });
 });

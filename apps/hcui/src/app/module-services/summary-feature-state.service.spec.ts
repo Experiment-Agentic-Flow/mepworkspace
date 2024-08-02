@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
@@ -14,11 +14,10 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { SummaryFeatureStateService } from './summary-feature-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SummaryFeatureStateService', () => {
   beforeEach(() => {
-    const featureFlagsApiStub: FeatureFlagsApi = <any>{
+    const licenseFacadeStub: LicenseFacade = <any>{
       isUkLicenseFlag$: EMPTY,
       isEUContent$: EMPTY,
       isCHLicenseFlag$: EMPTY,
@@ -70,7 +69,7 @@ describe('SummaryFeatureStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SummaryFeatureStateService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },

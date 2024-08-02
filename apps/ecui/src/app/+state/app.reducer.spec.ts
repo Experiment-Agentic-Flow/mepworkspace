@@ -60,7 +60,6 @@ describe('App Reducer', () => {
       'orchestration',
       'applicationSettings',
       'terms',
-      'feature-flags'
     ].forEach((value) =>
       it(`should call rehydrateApplicationState if actionType is storage and payload is ${value}`, () => {
         const reducer = (state, action) => {};

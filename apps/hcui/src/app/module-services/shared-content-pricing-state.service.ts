@@ -6,6 +6,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { TranslocoService } from '@ngneat/transloco';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -24,8 +25,10 @@ export class SharedContentPricingStateService extends StateService {
     navigationFacade: NavigationFacade,
     translocoService: TranslocoService,
     mepAuthenticateFacade: MepAuthenticateFacade,
+    licenseFacade: LicenseFacade
   ) {
     super();
+    const featureFlagData$ = licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     const menuText$ = translocoService.selectTranslateObject('menu');
     this.startingBreadcrumb$ = navigationFacade.title$.pipe(

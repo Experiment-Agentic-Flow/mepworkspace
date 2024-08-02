@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './livecount-jobs-feature-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('LivecountJobsFeatureStateService', () => {
   let estimatesFacade: EstimatesFacade;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
-  let featureFlagsApi: FeatureFlagsApi;
+  let licenseFacade: LicenseFacade;
   let projectsFacade: ProjectsFacade;
   let applicationSettingsFacade: ApplicationSettingsFacade;
 
@@ -22,7 +22,7 @@ describe('LivecountJobsFeatureStateService', () => {
       isSpinnerVisible$: EMPTY,
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
+    licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY,
     });
 
@@ -52,7 +52,7 @@ describe('LivecountJobsFeatureStateService', () => {
       ],
       providers: [
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: ProjectsFacade, useValue: projectsFacade },
         { provide: ApplicationSettingsFacade, useValue: applicationSettingsFacade },

@@ -13,7 +13,6 @@ import {
 } from '../../../../../../data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-apply-id',
@@ -43,8 +42,7 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(APPLY_ID_FACADE_TOKEN) private applyIdFacade: IApplyIdFacade,
-    private route: ActivatedRoute,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    private route: ActivatedRoute
   ) {}
 
   public ngOnInit(): void {
@@ -65,7 +63,6 @@ export class ApplyIdComponent implements OnInit, OnDestroy {
 
   public closeWindow() {
     this.close.emit();
-    this.acrylicSurfaceService.hide();
   }
 
   public onUserInputChanged(): void {

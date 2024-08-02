@@ -10,7 +10,7 @@ import {
   AfterViewChecked,
   AfterViewInit,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
@@ -26,13 +26,15 @@ import {
   BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
-import { Subject, forkJoin, Subscription } from 'rxjs';
+import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import {
+  AutoCompleteCustomEditor,
   SpreadsheetComponent,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
 import {
   GridOptions,
   GridOptionsPopupComponent,
+  RowHeight,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
@@ -64,6 +66,7 @@ import {
   ChangeType,
   FieldUtils,
   TwineException,
+  CanvasLink,
   FieldInfoBase,
 } from '@hcworkspace/ecui/utils-common';
 import {
@@ -97,6 +100,7 @@ import { BsComponentModalComponent } from 'libs/ecui/ui-common/src/lib/component
 import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
+  AutoCompleteComponent,
   ChangeMethod,
   CommandRouter,
   CommandState,
@@ -123,10 +127,11 @@ import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-a
 import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
-import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewColumnInfo, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
 import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
 import {
+  SelectionCellRange,
   ViewSelection,
 } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
@@ -174,6 +179,7 @@ import { WbsHierarchy } from '../../data/WbsHierarchy';
 import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
 import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
 
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
@@ -203,7 +209,6 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqDataLoader, LabEqAllData } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
 import { CostItem } from '../../data/CostItem';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -387,7 +392,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   public estimateStatusBar: EstimateStatusBar;
   public statusbarEntries: ViewColumnInfo[] = [];
-  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => {};
+  public statusbarEntryTextGetter = (columnInfo: ViewColumnInfo) => "";
   get undoRedoStack(): UndoRedoStack {
     return this.transition.undoRedoStack;
   }
@@ -446,6 +451,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   constructor(
     public router: Router,
+    private route: ActivatedRoute,
     private navigationFacade: NavigationFacade,
     public viewState: ViewState,
     public changeHelper: EstimateChangeHelper,
@@ -458,6 +464,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly keyQuantityTypeService: KeyQuantityTypeService,
     private readonly systemWbsService: WbsTypeService,
     private readonly wbsItemsService: WbsService,
+    //private labEqDbsFacade: LabEqDbsFacade,
     private labEqDataLoader: LabEqDataLoader,
     private changeDetectionRef: ChangeDetectorRef,
     public transition: Transition,
@@ -465,10 +472,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private wbsItemNotifier: WbsItemNotifier,
     private wbsTypeNotifier: WbsTypeNotifier,
     private eiNotifier: EstimateItemNotifier,    
+    private licenseFacade: LicenseFacade,
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,    
     private readonly formulaRepository: FormulaRepository,
-    assemblyFormulaRepository: AssemblyFormulaRepository,
+    private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     public readonly clipboard: SpreadsheetClipboard,
     public readonly unitRepository: UnitRepository,
     public readonly unitService: UnitService,
@@ -486,30 +494,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public takeoffCalculatorService: TakeoffCalculatorService,
     private multiWindowService: MultiWindowService,
     private unitsFacade: UnitsFacade,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     // do this first
-    
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-        if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
-          this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
-          this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
-          this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
-          this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
-          this.includeWbsTableInViewManager = false; //this.featureEnableWbsQuantities;
-          this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+          if (flagLoaded && data != undefined) {
+            this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
+            this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
+            this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
+            this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
+            this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
+            this.includeWbsTableInViewManager = false; //this.featureEnableWbsQuantities;
+            this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
 
-          if (this.estimate) {
-            this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
-            this.estimate.enableKeyQuantityTypes =
-              this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+            if (this.estimate) {
+              this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
+              this.estimate.enableKeyQuantityTypes =
+                this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+            }
           }
-        }
+        });
       });
-    });
-    
+    }
 
     this.customAutoCompleteEditor = new EstimateAutoCompleteCustomEditor((viewRec: ViewRec, fieldName: string, value: any, method: ChangeMethod) => { return this.viewState.applyUserChange(viewRec, fieldName, value, method); }, translation);
     this.formulaRepository.getFormulas().subscribe((data) => {
@@ -815,7 +822,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       let formulaRep = UnitRepository.createUnitRepositoryByKey(formulaUoms);
       let unitsOutOfSync = FormulaTools.formulaEngineUnitsNotInSync(formulaRep, units);
       if (unitsOutOfSync)
-        this.unitService.resetKafkaListeners().subscribe(() => {
+        this.unitService.resetKafkaListeners().subscribe((done) => {
           // this will cause the formula units to get reloaded
         });
     });
@@ -3847,7 +3854,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.chooseCrewDialog.hide();
   }
 
-  gridCellClicked() { }
+  gridCellClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) { }
 
   gridCellDblClicked(event: { event: MouseEvent; rowIndex: number; columnIndex: number }) {
     const row = this.viewState.getRowAtIndex(event.rowIndex);

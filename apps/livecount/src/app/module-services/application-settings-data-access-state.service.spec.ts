@@ -1,14 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { cold } from 'jasmine-marbles';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 import { hot } from 'jasmine-marbles';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ApplicationSettingsDataAccessStateService', () => {
-  const featureFlagsApi = <any>{
+  const licenseFacade = <any>{
     flagsLoaded$: of(),
     license$: of(),
     featureFlagData$: of(),
@@ -26,7 +25,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ApplicationSettingsDataAccessStateService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
@@ -45,8 +44,8 @@ describe('ApplicationSettingsDataAccessStateService', () => {
   describe('hvacIndustryEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
         const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
 
         expect(subject.hvacIndustryEnabled$).toBeObservable(hot('a', { a: value }));

@@ -4,16 +4,22 @@ import { AssemblyTakeoffService } from './assembly-takeoff.service';
 import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model'
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
+import { StateService } from '@hcworkspace/takeoff/estimate/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 describe('AssemblyTakeoffService', () => {
+  const stateServiceStub = MockService(StateService, {
+    featureAssemblyItemsEnhancements$: of(false),
+  });
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         AssemblyTakeoffService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
+        { provide: StateService, useFactory: () => stateServiceStub }
       ],
     });
   });
@@ -45,6 +51,41 @@ describe('AssemblyTakeoffService', () => {
 
   describe('calculateLengthCountAssemblyPriceLabor', () => {
     it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.featureAssemblyItemsEnhancements$ = of(false);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      let resultResponse: any;
+      subject
+        .calculateLengthCountAssemblyPriceLabor(1, 2, [
+          <any>{
+            unitPrice: 1,
+            laborHours: 2,
+            measureType: null,
+            priceQuantity: 0,
+            laborQuantity: 0,
+            assemblyProperties: undefined,
+            totalQuantity: 1,
+          },
+        ])
+        .subscribe((result) => (resultResponse = result));
+
+      const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
+      const request = httpTestingController.expectOne(
+        `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
+      );
+      const expectedResult = <any>{};
+      request.flush(expectedResult);
+
+      expect(resultResponse).toBeDefined();
+
+      expect(request.request.method).toEqual('POST');
+    });
+
+    it('should make an API version 2.0 request to calculate price/labor information with the specified assembly line item details - assembly item enhancements', () => {
+      const stateServiceStub = TestBed.inject(StateService);
+      stateServiceStub.featureAssemblyItemsEnhancements$ = of(true);
+
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       let resultResponse: any;

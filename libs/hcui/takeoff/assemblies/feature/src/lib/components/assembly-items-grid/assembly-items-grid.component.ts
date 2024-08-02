@@ -67,6 +67,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   defaultAllowedBaseValues: CalculationBaseTypeCombination = CalculationBaseTypeCombination.All;
 
   constructor(
+    private stateService: StateService,
     private assemblyItemsFacade: AssemblyItemsFacade,
     private assemblyFacade: AssemblyFacade,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -78,15 +79,21 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       this.isInEditMode = takeoff.mode === TakeoffMode.Edit;
       this.isInLinkingMode = takeoff.isLinked;
     });
+
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntil(this.unsubscribe$)).subscribe(featureAssemblyItemsEnhancements => {
+      this.assemblyItemsFacade.assemblyItemsEnhancementsLoaded(true); // Remove when CT_AssemblyItemsEnhancements is enabled
+    });
   }
 
   ngOnInit() {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
+    //Replace in column-definition after enabling CT_AssemblyItemsEnhancements 
+    //Change the base column based on enhancements feature flag in order to include Absolute Option
     let columns: MEPColumnOptions[] = [
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
-      this.columnDefinitions.base,
+      this.columnDefinitions.baseNew,
       this.columnDefinitions.howMany,
       this.columnDefinitions.howOften,
       this.columnDefinitions.totalQuantity,
@@ -135,7 +142,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   initFromAssemblyType(assemblyType: AssemblyType) {
-    if (this.calculationBaseIsNotEditable()) { // Otherwise the user can change the calculation base to any value
+    if (this.measureIsNotEditable()) { // Otherwise the user can change the calculation base to any value
       if (assemblyType === AssemblyType.Count) {      
         this.defaultAllowedBaseValues = CalculationBaseTypeCombination.CountAndAbsolute;
       } else if (assemblyType === AssemblyType.Length) {
@@ -180,7 +187,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     const singleCountItemIndex = countItemsIndices.length === 1 ? countItemsIndices[0] : -1;
     const singleLengthItemIndex = lengthItemsIndices.length === 1 ? lengthItemsIndices[0] : -1;
 
-    if (this.calculationBaseIsNotEditable()) {
+    if (this.measureIsNotEditable()) {
       // Disable the editing of the calculation base for the last remaining count or length item
       if (singleCountItemIndex > -1 && (assemblyType === AssemblyType.Count || assemblyType === AssemblyType.LengthAndCount)) {
         clonedItems[singleCountItemIndex]['isCalculationBaseDisabled'] = true;
@@ -226,7 +233,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  calculationBaseIsNotEditable() { 
+  measureIsNotEditable() { // Rename this method when CT_AssemblyItemsEnhancements is removed
     return (this.isInEditMode && this.isLinked) || this.isInLinkingMode;
   }
 
@@ -332,7 +339,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       return {itemCanBeDeleted: false, reason: AssemblyItemDeleteDisableReason.LastNonAbsoluteItem};
     }
 
-    if (this.calculationBaseIsNotEditable() && assemblyItem['isCalculationBaseDisabled'] === true) {
+    if (this.measureIsNotEditable() && assemblyItem['isCalculationBaseDisabled'] === true) {
       // We should not allow the user to remove the last Count or the last Length item
       return {itemCanBeDeleted: false, reason: AssemblyItemDeleteDisableReason.LastItemOfItsType};
     }
@@ -404,6 +411,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       } else if (changeKeys.includes(this.columnDefinitions.howMany.dataField)) {
         this.assemblyItemsFacade.itemCountChanged(change.key.assemblyItemId, change.data.quantity);
       } else if (changeKeys.includes(this.columnDefinitions.base.dataField)) {
+        this.assemblyItemsFacade.itemMeasureTypeChanged(change.key.assemblyItemId, change.data.measureType); // Remove when CT_AssemblyItemsEnhancements is deleted
+      } else if (changeKeys.includes(this.columnDefinitions.baseNew.dataField)) {
         this.assemblyItemsFacade.itemCalculationBaseChanged(change.key.assemblyItemId, change.data.calculationBase);
       }
     }

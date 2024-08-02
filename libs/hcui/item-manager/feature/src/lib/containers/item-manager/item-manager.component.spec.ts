@@ -21,15 +21,15 @@ import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemManagerModalComponent } from '../../components/item-manager-modal/item-manager-modal.component';
 import { FormsModule } from '@angular/forms';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ItemManagerListComponent } from '../../components/item-list/item-list.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
-import { Component, Input, signal } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Component({ selector: 'mep-slider-panel', template: '' })
 class SliderPanelStub {
@@ -54,8 +54,6 @@ describe('ItemManagerComponent', () => {
     @Input() toolbarHeight;
   }
 
-  let applicationSettingsApi: ApplicationSettingsApi;
-
   beforeEach(() => {
     const itemManagerFacadeStub = <any>{
       childFolders$: of([]),
@@ -73,11 +71,9 @@ describe('ItemManagerComponent', () => {
       accessCraftTableEnabled$: of(true),
     };
 
-    applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      get region() {
-        return signal('US' as const);
-      },
-    });
+    const regionServiceStub = <any>{
+      region$: of(),
+    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -115,7 +111,7 @@ describe('ItemManagerComponent', () => {
       providers: [
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub },
       ],
     }).compileComponents();
   });

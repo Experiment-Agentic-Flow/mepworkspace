@@ -33,6 +33,10 @@ describe('AssemblyDetailsComponent', () => {
       langChanges$: of(),
     };
 
+    stateService = MockService(StateService, {
+      assemblyItemsEnhancements$: of(false),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },

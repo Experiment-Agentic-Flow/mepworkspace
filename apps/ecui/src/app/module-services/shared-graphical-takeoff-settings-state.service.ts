@@ -1,14 +1,15 @@
 import { Injectable } from '@angular/core';
+import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { defaultData, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -23,9 +24,10 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
+    private licenseFacade: LicenseFacade,
+    private applicationSettingsFacade: ApplicationSettingsFacade,
     private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
-    private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     super();
     const environmentFeatures = environment.features;
@@ -34,8 +36,8 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
       this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$,
       this.sharedUserSettingsFacade.IsUserSettingsLoaded$,
     ]).pipe(
-      filter(([,, isLoaded]) => isLoaded),
-      map(([userSettings, defaultShortcuts]) => {
+      filter(([userSettings, defaultShortcuts, isLoaded]) => isLoaded),
+      map(([userSettings, defaultShortcuts, isLoaded]) => {
         let settings: any;
         if (userSettings) {
           const keyboardShortcuts: KeyboardShortcuts = { ...defaultShortcuts };
@@ -74,7 +76,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     );
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.allSelectedSymbolPointIds$;
-    this.enableAddersElevationFeature$ = this.featureFlagsApi.featureFlagData$.pipe(
+    this.enableAddersElevationFeature$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
     this.isEUContent$ = of(true);

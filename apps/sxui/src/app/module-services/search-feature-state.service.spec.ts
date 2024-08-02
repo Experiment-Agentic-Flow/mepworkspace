@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { SearchFeatureStateService } from './search-feature-state.service';
 import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
@@ -15,7 +16,6 @@ import { MockService } from 'ng-mocks';
 import { BomsService } from '@hcworkspace/sxui/procurement-projects/feature';
 import { BomLineInterface, BomModel } from '@hcworkspace/sxui/search/model';
 import { SxSearchConfigFactory } from '@hcworkspace/sxui/search/feature';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Service: SearchStateService', () => {
   let mockBom: BomModel;
@@ -24,7 +24,7 @@ describe('Service: SearchStateService', () => {
   let mockNewBomLine: BomLineInterface;
 
   beforeEach(() => {
-    const FeatureFlagsApiStub = <any>{
+    const LicenseFacadeStub = <any>{
       featureFlagData$: EMPTY,
     };
 
@@ -102,7 +102,7 @@ describe('Service: SearchStateService', () => {
       providers: [
         SearchFeatureStateService,
         provideMockStore({}),
-        { provide: FeatureFlagsApi, useFactory: () => FeatureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: SxuiProjectsFacade, useFactory: () => projectFacadeStub },
         { provide: SxSearchConfigFactory, useFactory: () => MockService(SxSearchConfigFactory) },
@@ -125,8 +125,8 @@ describe('Service: SearchStateService', () => {
   describe('isSearchItemEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { SX_SearchItemForBoms: value } });
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_SearchItemForBoms: value } });
         const subject = TestBed.inject(SearchFeatureStateService);
         expect(subject.isSearchItemEnabled$).toBeObservable(hot('a', { a: value }));
       })

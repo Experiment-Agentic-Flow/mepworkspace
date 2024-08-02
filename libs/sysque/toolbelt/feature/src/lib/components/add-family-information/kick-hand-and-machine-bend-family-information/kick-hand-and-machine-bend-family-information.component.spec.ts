@@ -11,13 +11,11 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { KickHandAndMachineBendFamilyInformation } from './kick-hand-and-machine-bend-family-information.component';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { of } from 'rxjs';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('KickHandAndMachineBendFamilyInformationComponent', () => {
   let component: KickHandAndMachineBendFamilyInformation;
   let fixture: ComponentFixture<KickHandAndMachineBendFamilyInformation>;
   let addFamilyInformationFacade: any;
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   const item = {
     descriptionInstance: '',
@@ -115,16 +113,10 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
       windowResize: jest.fn(),
       sendClosePopupAction: jest.fn()
     };
-
-    acrylicSurfaceService = {
-      hide: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
-
     TestBed.configureTestingModule({
       declarations: [KickHandAndMachineBendFamilyInformation],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -295,7 +287,6 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
 
     // Assert
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {

@@ -30,7 +30,6 @@ export interface AnnotationGroupProps {
   totalIsoLength?: number;
   workspaceId?: string;
   sourceName?: string;
-  order: number;
 }
 
 export interface AnnotationGroupUser {

@@ -31,7 +31,6 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -155,7 +154,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.loadFeatureFlags$).toBeObservable(
       hot('(abcde)', {
-        a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null } as any),
+        a: LicenseActions.loadInitialFeatureFlags(),
         b: loadScales(),
         c: LayersActions.initializeLayersForest(),
         d: LayersActions.initializeLayerTemplatesForest(),
@@ -166,7 +165,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch RequestLoadUserSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
+    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess });
     expect(subject.loadSettings$).toBeObservable(hot('a', { a: new RequestLoadUserSettings() }));
   });
 

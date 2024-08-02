@@ -10,7 +10,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class WbsStateApiService extends WbsStateService {
@@ -26,15 +26,15 @@ export class WbsStateApiService extends WbsStateService {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private hcuiEstimatesFacade: HcuiEstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade
   ) {
     super();
     this.accessToken$ = this.mepAuthenticateFacade.token$;
     this.companySettings$ = this.appSettingsFacade.applicationSettings$;
     this.estimateIndustry$ = this.hcuiEstimatesFacade.selectedEstimateIndustry$;
     this.estimateRegion$ = this.hcuiEstimatesFacade.selectedEstimateRegion$;
-    this.featureProFixedWBS$ = this.featureFlagsApi.featureProFixedWBS$;
-    this.featureHvacIndustry$ = this.featureFlagsApi.featureHvacIndustry$;
+    this.featureProFixedWBS$ = this.licenseFacade.featureProFixedWBS$;
+    this.featureHvacIndustry$ = this.licenseFacade.featureHvacIndustry$;
     this.estimateWbsTreeList$ = this.hcuiEstimatesFacade.wbsTreeList$;
   }
 }

@@ -10,6 +10,10 @@ describe('AssemblyCalculationService', () => {
   let stateService: StateService;
 
   beforeEach(() => {
+    stateService = MockService(StateService, {
+      featureAssemblyItemsEnhancements$: new BehaviorSubject(false),
+    });
+
     TestBed.configureTestingModule({
       providers: [{ provide: StateService, useValue: stateService }],
     });
@@ -18,6 +22,116 @@ describe('AssemblyCalculationService', () => {
   it('should be created', () => {
     const service = TestBed.inject(AssemblyCalculationService);
     expect(service).toBeTruthy();
+  });
+
+  [
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Length,
+        assemblyProperties: {
+          itemQuantity: 2,
+          itemFrequency: 1,
+        },
+      },
+      assemblyLength: undefined,
+      assemblyCount: undefined,
+      expectedResult: 0,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Length,
+        assemblyProperties: {
+          itemQuantity: 2,
+          itemFrequency: 1,
+        },
+      },
+      assemblyLength: 10,
+      assemblyCount: undefined,
+      expectedResult: 20,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        assemblyProperties: {
+          itemQuantity: 2,
+          itemFrequency: 1,
+        },
+      },
+      assemblyLength: undefined,
+      assemblyCount: undefined,
+      expectedResult: 0,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        assemblyProperties: {
+          itemQuantity: 2,
+          itemFrequency: 1,
+        },
+      },
+      assemblyLength: undefined,
+      assemblyCount: 10,
+      expectedResult: 20,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Length,
+        quantity: 2,
+        assemblyProperties: {},
+      },
+      assemblyLength: 10,
+      assemblyCount: 0,
+      isDuplicate: true,
+      expectedResult: 20,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        quantity: 2,
+        assemblyProperties: {},
+      },
+      assemblyLength: 0,
+      assemblyCount: 10,
+      isDuplicate: true,
+      expectedResult: 20,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        assemblyProperties: {
+          itemQuantity: 3,
+          itemFrequency: 1,
+        },
+      },
+      assemblyLength: 0,
+      assemblyCount: 10,
+      isDuplicate: true,
+      expectedResult: 30,
+    },
+    {
+      estimateLineItem: {
+        measureType: ItemMeasureType.Count,
+        assemblyProperties: {
+          itemQuantity: undefined,
+          itemFrequency: 1,
+        },
+      },
+      assemblyLength: 0,
+      assemblyCount: 10,
+      isDuplicate: true,
+      expectedResult: 10,
+    },
+  ].forEach((testCase) => {
+    it('calculateTotal should return the correct value', () => {
+      const service = TestBed.inject(AssemblyCalculationService);
+      const result = service.calculateTotal(
+        <any>testCase.estimateLineItem,
+        testCase.assemblyLength,
+        testCase.assemblyCount
+      );
+
+      expect(result).toEqual(testCase.expectedResult);
+    });
   });
 
   [
@@ -74,34 +188,9 @@ describe('AssemblyCalculationService', () => {
       assemblyCount: 1,
       expectedResult: 25,
     },
-    {
-      estimateLineItem: {
-        measureType: ItemMeasureType.Count,
-        quantity: 25,
-        assemblyProperties: {
-          itemFrequency: 1,
-          calculationBase: CalculationBaseType.Count,
-        },
-      },
-      assemblyLength: undefined,
-      assemblyCount: 1,
-      expectedResult: 1,
-    },
-    {
-      estimateLineItem: {
-        measureType: ItemMeasureType.Count,
-        quantity: 2,
-        assemblyProperties: {
-          calculationBase: CalculationBaseType.Count,
-        },
-      },
-      assemblyLength: 0,
-      assemblyCount: 10,
-      isDuplicate: true,
-      expectedResult: 20,
-    },
   ].forEach((testcase) => {
-    it('calculateTotal should return the correct value', () => {
+    it('calculateTotal should return the correct value - assemblyItemsEnhancements enabled', () => {
+      stateService.featureAssemblyItemsEnhancements$ = of(true);
       const service = TestBed.inject(AssemblyCalculationService);
 
       const result = service.calculateTotal(

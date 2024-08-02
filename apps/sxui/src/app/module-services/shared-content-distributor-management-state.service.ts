@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/content/distributor/management/feature';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentDistributorManagementStateService extends StateService {
@@ -24,12 +23,12 @@ export class SharedContentDistributorManagementStateService extends StateService
   constructor(
     customerFacade: CustomerFacade,
     private applicationSettingsFacade: ApplicationSettingsFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private licenseFacade: LicenseFacade
   ) {
     super();
 
     this.showRelationsAdditionalColumns$ = of(environment.features.showRelationsAdditionalColumns);
-    this.isSendToERPEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
+    this.isSendToERPEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_SendERP));
 
     this.companyName$ = customerFacade.customer$.pipe(map((customer) => customer?.accountName));
 

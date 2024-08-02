@@ -4,9 +4,9 @@ import { combineLatest, forkJoin, Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { SxSearchConfigFactoryAdapter } from './adapters/sxui-search-config.adapter';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +14,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 export class SxSearchConfigFactory {
   private searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private appSettingsFacade: ApplicationSettingsFacade,
     private sxuiSearchConfigAdapter: SxSearchConfigFactoryAdapter
   ) {}
@@ -25,7 +25,7 @@ export class SxSearchConfigFactory {
         filter((companySettings) => !!companySettings),
         map((companySettings) => companySettings.selectedIndustries)
       ),
-      this.featureFlagsApi.isUkLicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       switchMap(([industry, isUKLicense]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];

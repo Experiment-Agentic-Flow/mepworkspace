@@ -31,7 +31,6 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import * as OrchestrationActions from './orchestration.actions';
 import { OrchestrationEffects } from './orchestration.effects';
-import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('OrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -44,7 +43,8 @@ describe('OrchestrationEffects', () => {
 
     estimatesFacade = MockService(EstimatesFacade);
 
-    licenseFacade = MockService(LicenseFacade, {      
+    licenseFacade = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
       license$: of(undefined),
     });
     livecountJobsFacade = MockService(LivecountJobsFacade, {
@@ -77,7 +77,7 @@ describe('OrchestrationEffects', () => {
 
   describe('loadSettings$', () => {
     it('should dispatch LoadCompanySettings action on loadInitialFeatureFlagsSuccess', () => {
-      actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess });
+      actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadSettings$).toBeObservable(hot('a', { a: loadApplicationSettings() }));
@@ -106,7 +106,7 @@ describe('OrchestrationEffects', () => {
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [region, 'test-customer-id'], applicationSpecificFeatureFlags: null }),
+          b: LicenseActions.loadFeatureFlagsByGroups({ groups: [region, 'test-customer-id'] }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
@@ -123,7 +123,7 @@ describe('OrchestrationEffects', () => {
       expect(subject.companySettingsLoadedOrSaved$).toBeObservable(
         hot('(abc)', {
           a: LoginOrchestrationActions.sendGainsightInfo(),
-          b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [region, undefined], applicationSpecificFeatureFlags: null }),
+          b: LicenseActions.loadFeatureFlagsByGroups({ groups: [region, undefined] }),
           c: updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         })
       );
@@ -167,7 +167,7 @@ describe('OrchestrationEffects', () => {
 
   describe('loadFeatureFlagsByGroupSuccess', () => {
     it('should dispatch loginAndCustomerSetupDone action on loadFeatureFlagsByGroupSuccess', () => {
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess });
+      actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsByGroupSuccess });
       const subject = TestBed.inject(OrchestrationEffects);
 
       expect(subject.loadFeatureFlagsByGroupSuccess$).toBeObservable(

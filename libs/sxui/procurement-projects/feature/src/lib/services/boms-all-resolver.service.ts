@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 
-import {SxuiProjectsActions} from '@hcworkspace/sxui/procurement-projects/data-access';
+import {SxuiProjectsActions, SxuiProjectsFacade} from '@hcworkspace/sxui/procurement-projects/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { merge } from 'rxjs';
 import { map, mapTo, take } from 'rxjs/operators';
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { Router } from "@angular/router";
 import { BomsService } from './boms.services';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -17,12 +17,12 @@ export class BomsAllResolverService {
 
   constructor(
     private actions$: Actions,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private router: Router,
     private bomsService: BomsService) {}
 
   resolve() {
-    this.featureFlagsApi.featureFlagData$
+    this.licenseFacade.featureFlagData$
       .pipe(map((data) => data.SX_MyBomsGrid))
       .subscribe((visible: boolean) => {
         if (visible) {

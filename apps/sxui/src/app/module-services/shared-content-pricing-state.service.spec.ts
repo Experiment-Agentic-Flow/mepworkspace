@@ -3,10 +3,10 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { BomModel } from '@hcworkspace/sxui/procurement-projects/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
@@ -21,9 +21,9 @@ describe('SharedContentPricingStateService', () => {
             }),
         },
 {
-          provide: FeatureFlagsApi,
+          provide: LicenseFacade,
           useFactory: () =>
-            MockService(FeatureFlagsApi, {
+            MockService(LicenseFacade, {
               featureFlagData$: EMPTY,
             }),
         },
@@ -70,8 +70,8 @@ describe('SharedContentPricingStateService', () => {
   describe('isAlternatesVisible$', () => {
     [true, false].forEach((testcase) =>
       it(`should provide value (${testcase}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = of({ SX_DEV_Alternates: testcase } as FeatureToggleData);
+        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacade.featureFlagData$ = of({ SX_DEV_Alternates: testcase } as FeatureToggleData);
         const subject = TestBed.inject(SharedContentPricingStateService);
 
         const emits = [];

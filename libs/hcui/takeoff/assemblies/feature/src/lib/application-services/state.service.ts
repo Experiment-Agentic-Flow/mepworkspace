@@ -7,4 +7,5 @@ export abstract class TakeoffAssembliesFeatureStateServiceInterface {
   abstract librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   abstract selectedEstimateId$: Observable<string>;
+  abstract featureAssemblyItemsEnhancements$: Observable<boolean>;
 }

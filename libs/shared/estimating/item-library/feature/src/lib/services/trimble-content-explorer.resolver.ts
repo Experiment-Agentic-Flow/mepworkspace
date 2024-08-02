@@ -5,18 +5,18 @@ import {
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { Actions, ofType } from '@ngrx/effects';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '../../../../flags';
 import { ResolveFn } from '@angular/router';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
   const trimbleContentExplorerFacade = inject(TrimbleContentExplorerFacade);
   const actions$ = inject(Actions);
-  const featureFlagsApi = inject(FeatureFlagsApi);
+  const licenseApi = inject(LicenseApi);
 
   return combineLatest([
     trimbleContentExplorerFacade.listId$,
-    featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
+    licenseApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
   ]).pipe(
     take(1),
     switchMap(([listId, featureTopazUserPricing]) => {

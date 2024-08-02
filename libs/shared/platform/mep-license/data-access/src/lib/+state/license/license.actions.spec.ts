@@ -29,6 +29,30 @@ describe('License Actions', () => {
     expect(LicenseActions.clearLicenseState.type).toBe('[License] Clear License State');
   });
 
+  it('should return loadInitialFeatureFlags action', () => {
+    expect(LicenseActions.loadInitialFeatureFlags.type).toBe('[License] Load Initial Feature Flags');
+  });
+
+  it('should return loadInitialFeatureFlagsSuccess action', () => {
+    expect(LicenseActions.loadInitialFeatureFlagsSuccess.type).toBe('[License] Load Initial Feature Flags Success');
+  });
+
+  it('should return loadFeatureFlagsByGroup action', () => {
+    expect(LicenseActions.loadFeatureFlagsByGroup.type).toBe('[License] Load Feature Flags By Group');
+  });
+
+  it('should return loadFeatureFlagsByGroups action', () => {
+    expect(LicenseActions.loadFeatureFlagsByGroups.type).toBe('[License] Load Feature Flags By Groups');
+  });
+
+  it('should return loadFeatureFlagsByGroupSuccess action', () => {
+    expect(LicenseActions.loadFeatureFlagsByGroupSuccess.type).toBe('[License] Load Feature Flags By Group Success');
+  });
+
+  it('should return loadFeatureFlagsFailure action', () => {
+    expect(LicenseActions.loadFeatureFlagsFailure.type).toBe('[License] Load Feature Flags Failure');
+  });
+
   it('should return renewLicense action', () => {
     expect(LicenseActions.renewLicense.type).toBe('[License] Renew License');
   });

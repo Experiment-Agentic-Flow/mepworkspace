@@ -55,6 +55,7 @@ import {
   TitleBarService,
   TitleBarMode,
   TextInputLogicMode,
+  NameSearchProvider,
 } from '@hcworkspace/ecui/ui-common';
 import {
   ChangeMethod,
@@ -79,6 +80,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 
 import { HostListener } from '@angular/core';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 //import { ChooseBoxComponent, EstimateChangeHelper } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
 import {
@@ -90,8 +92,13 @@ import {
   LabEqType,
   MemberBaseRate,
   MemberUserRate,
+  MockLabEqRateTableDto,
+  MockLabEqTradeDto,
   UserRateColumn,
+  MockLabEqRateTableMemberDto,
   LabEqUserRateColumnType,
+  //LabEqActiveService,
+  MockLabEqDbDto,
   LabEqDbDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
@@ -101,11 +108,13 @@ import {
   LabEqTypeId,
 } from './labeqratetable-viewrec-manager';
 import {
-  TradePieceListCheckBox} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+  TradePieceListCheckBox,
+  TradePieceListCheckBoxChange
+} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
+import { runInThisContext } from "vm";
 import { LabEqService } from '../../utils/labeq-service';
 import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
 import { UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 //import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 //import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 
@@ -310,21 +319,22 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     public readonly snackbarService: SnackbarService,
     public readonly titleBarService: TitleBarService,
     private changeDetectionRef: ChangeDetectorRef,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     public readonly clipboard: SpreadsheetClipboard,
     private commandRouter: CommandRouter,
     private userAppSettingManager: UserAppSettingManager,
     private labeqService: LabEqService     
   ) {
-    
-      this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
-        this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
+    // do this first
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
           if (flagLoaded && data != undefined) {
             this.featureEnableRateTables = data.Twine_LaborRate ?? false;
           }
         });
       });
-    
+    }
 
     this.viewRecManager = new LabEqRateTableViewRecManager(
       this.viewState,

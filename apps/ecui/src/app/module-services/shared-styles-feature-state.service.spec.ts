@@ -1,10 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedStylesFeatureStateService } from './shared-styles-feature-state.service';
 
 describe('SharedStylesFeatureStateService', () => {
+  const licenseFacadeStub = MockService(LicenseFacade, {
+    featureFlagData$: EMPTY,
+  });
 
   const estimatesFacadeStub = MockService(EstimatesFacade, {
     selectedEstimate$: EMPTY,
@@ -14,6 +18,7 @@ describe('SharedStylesFeatureStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedStylesFeatureStateService,
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
       ],
     });

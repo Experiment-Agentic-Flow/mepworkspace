@@ -69,6 +69,7 @@ describe('AssemblyBuilderComponent', () => {
 
     stateService = MockService(StateService, {
       selectedCustomerId$: EMPTY,
+      assemblyItemsEnhancements$: of(false),
     });
 
     const translocoServiceStub: TranslocoService = <any>{
@@ -312,8 +313,10 @@ describe('AssemblyBuilderComponent', () => {
     });
   });
 
-  describe('splitterConfigurationForAssemblyBuilder', () => {
+  describe('splitterConfigurationForAssemblyBuilder with enhancements feature flag enabled', () => {
     it('should set up config correctly', () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+
       initComponent();
 
       expect(component.config.columns[0].size.toFixed(29));
@@ -322,6 +325,8 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     it('should set up config correctly after splitter update', () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       const enhancementsConfig: SplitterConfig = {
         name: 'AssemblyBuilder',
@@ -498,7 +503,9 @@ describe('AssemblyBuilderComponent', () => {
       expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems);
     });
 
-    it('should call saveAssembly with pending data', async () => {
+    it('should call saveAssembly with pending data with enhancements feature flag to true ', async () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
         {
@@ -534,7 +541,7 @@ describe('AssemblyBuilderComponent', () => {
 
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
-        assemblyDetailsGrid: {
+        assemblyDetailsGridNew: {
           mepGrid: {
             dxGrid: {
               instance: dataGrid,
@@ -777,6 +784,43 @@ describe('AssemblyBuilderComponent', () => {
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      component.onCloseAssembly();
+      const canDeactivate = component.canDeactivate();
+
+      expect(canDeactivate).toBe(true);
+      expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.ASSEMBLIES]);
+    });
+
+    it('should navigate to ASSEMBLIES when there are no unsaved changes and assemblyItemsEnhancements is true', () => {
+      stateService.assemblyItemsEnhancements$ = of(true);
+
+      const router = TestBed.inject(Router);
+      const routerSpy = jest.spyOn(router, 'navigate');
+
+      const items = [{ id: '1', itemDescription: 'Item 1' } as AssemblyItemUi]
+      const assembly = { description: 'AssemblyName' } as Assembly;
+
+      assembliesFacade.assemblyItems$ = of(items);
+      assembliesFacade.trackingAssemblyItems$ = of(items);
+      assembliesFacade.selectedAssembly$ = of(assembly);
+
+      initComponent();
+
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValue(false),
+      } as any;
+
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGridNew: {
           mepGrid: {
             dxGrid: {
               instance: dataGrid,

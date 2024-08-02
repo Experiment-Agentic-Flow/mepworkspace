@@ -23,6 +23,7 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
@@ -43,8 +44,6 @@ import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 import { ActionWithFeatureFlag } from '../orchestration.reducer';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$;
@@ -99,10 +98,6 @@ describe('LoginOrchestrationEffects', () => {
     };
 
     const licenseFacadeStub: LicenseFacade = <any>{
-      license$: EMPTY    
-    };
-
-    const featureFlagsApiStub: FeatureFlagsApi = <any>{
       get featureFlagData$() {
         return EMPTY;
       },
@@ -122,7 +117,6 @@ describe('LoginOrchestrationEffects', () => {
         { provide: TokenParserService, useFactory: () => tokenParserService },
         { provide: OrchestrationFacade, useFactory: () => orchestrationFacadeStub },
         { provide: RegionsIndustriesHelper, useValue: regionsIndustriesHelper },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -162,7 +156,7 @@ describe('LoginOrchestrationEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
 
-      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsFailure({ error: '' }) });
+      actions$ = hot('a', { a: LicenseActions.loadFeatureFlagsFailure({ error: '' }) });
 
       const subject = TestBed.inject(LoginOrchestrationEffects);
       expect(subject.applicationSettingsError$).toBeObservable(
@@ -263,7 +257,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.loadFeatureFlags$).toBeObservable(
       hot('(abcdef)', {
-        a: FeatureFlagsActions.loadInitialFeatureFlags({applicationSpecificFeatureFlags: null}),
+        a: LicenseActions.loadInitialFeatureFlags(),
         b: new RequestLoadUserSettings(),
         c: loadScales(),
         d: LayersActions.initializeLayersForest(),
@@ -312,7 +306,7 @@ describe('LoginOrchestrationEffects', () => {
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
           hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId], applicationSpecificFeatureFlags: null }),
+            b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           })
         );
@@ -343,7 +337,7 @@ describe('LoginOrchestrationEffects', () => {
         expect(subject.fetchFlagsByRegionAndCustomerId$).toBeObservable(
           hot('(abc)', {
             a: OrchestrationActions.sendGainsightInfo(),
-            b: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId], applicationSpecificFeatureFlags: null }),
+            b: LicenseActions.loadFeatureFlagsByGroups({ groups: [payload, trimbleLicense.accountId] }),
             c: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
           })
         );
@@ -369,7 +363,7 @@ describe('LoginOrchestrationEffects', () => {
   describe('featureFlagsByGroupSuccess$', () => {
     it('should dispatch loadWbsReferenceData action', () => {
       actions$ = hot('a', {
-        a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: <any>{ TruEst_FeatureFlag: true } }),
+        a: LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: <any>{ TruEst_FeatureFlag: true } }),
       });
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
@@ -395,7 +389,7 @@ describe('LoginOrchestrationEffects', () => {
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: <any>{} }) });
+    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({ flags: <any>{} }) });
 
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
@@ -765,9 +759,9 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
 
-      const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
 
-      spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: true }));
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: true }));
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
       expect(subject.executeActionBehindFeatureFlag$).toBeObservable(hot('a', { a: <any>{} }));
@@ -782,8 +776,8 @@ describe('LoginOrchestrationEffects', () => {
 
       actions$ = hot('a', { a: OrchestrationActions.executeActionWithFeatureFlag({ payload: actionWithFeatureFlag }) });
 
-      const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: false }));
+      const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+      spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(of(<any>{ Test_Flag: false }));
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 

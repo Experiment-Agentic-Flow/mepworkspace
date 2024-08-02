@@ -12,14 +12,11 @@ import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { LocalStorageService } from '../../../../../../utils/src/lib/local-storage/local-storage.service';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ApplyPanelDataComponent', () => {
   let component: ApplyPanelDataComponent;
   let fixture: ComponentFixture<ApplyPanelDataComponent>;
   let localStorageService: LocalStorageService;
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-
   const mockPanelDataFacade = {
     initializeProjectData: jest.fn().mockReturnValue(of(['project1'])),
     getPanelData: jest.fn().mockReturnValue(of(['panel1'])),
@@ -33,15 +30,11 @@ describe('ApplyPanelDataComponent', () => {
   };
 
   beforeEach(async () => {
-    acrylicSurfaceService = {
-      hide: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
       declarations: [ApplyPanelDataComponent],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [DxTemplateModule, DxPopupModule, DxSelectBoxModule, DxScrollViewModule],
-      providers: [{ provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }, LocalStorageService],
+      providers: [{ provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade }, LocalStorageService],
     }).compileComponents();
   });
 
@@ -353,7 +346,6 @@ describe('ApplyPanelDataComponent', () => {
     // Assert
     expect(closeWindowSpy).toHaveBeenCalled();
     expect(emitSpy).toHaveBeenCalled();
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should show sysque alert with the provided message and alert type', () => {

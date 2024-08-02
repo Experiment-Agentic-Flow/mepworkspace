@@ -46,6 +46,7 @@ describe('MyContentMenuService', () => {
     });
 
     const licenseFacadeStub = MockService(LicenseFacade, {
+      featureFlagData$: EMPTY,
       license$: EMPTY,
     });
 

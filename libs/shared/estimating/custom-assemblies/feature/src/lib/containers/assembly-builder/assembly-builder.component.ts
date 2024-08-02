@@ -62,6 +62,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
+  assemblyItemsEnhancements: boolean = false;
 
   private trackingItems: AssemblyItemUi[] = [];
   readonly itemsLimit = 100;
@@ -77,6 +78,11 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.stateService.selectedCustomerId$
       .pipe(take(1))
       .subscribe((customerId) => (this.currentCustomerId = customerId));
+    this.stateService.assemblyItemsEnhancements$
+      .pipe(take(1))
+      .subscribe((assemblyItemsEnhancements) => {
+        this.assemblyItemsEnhancements = assemblyItemsEnhancements
+      });
   }
 
   ngOnInit() {
@@ -100,6 +106,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
     this.assembliesFacade.splitterConfigurationForAssemblyBuilder$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
+
+      //TODO HON-27391 - Remove after the feature flag will be enabled
+      //Overwrite the default splitter config 
+      if (this.assemblyItemsEnhancements && this.config.columns[0].size < 29) {
+        this.config.columns[0].size = 29;
+        this.config.columns[0].minSize = 29;
+        this.config.columns[1].size = 71;
+      }
     });
 
     // Get the original item list to check for changes in the assembly.
@@ -110,7 +124,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
-    const dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    let dataGrid;
+    //TODO HON-27391 - Remove after the feature flag will be enabled
+    //Prevent accessing a non existing component
+    if (this.assemblyItemsEnhancements) {
+      dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
+    } else {
+      dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    }
     const hasUnsavedChanges =
       (JSON.stringify(this.assemblyItems) !== JSON.stringify(this.trackingItems)) ||
       (this.assemblyName !== this.trackingAssemblyName);
@@ -214,7 +235,13 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   onSaveAssembly() {
     let dataGrid;
-    dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    //Prevent accessing a non existing component
+    //To be removed when the feature flag will be enabled
+    if (this.assemblyItemsEnhancements) {
+      dataGrid = this.assemblyDetails.assemblyDetailsGridNew.mepGrid.dxGrid.instance;
+    } else {
+      dataGrid = this.assemblyDetails.assemblyDetailsGrid.mepGrid.dxGrid.instance;
+    }
     //Check if the grid has pending changes and save them 
     if (dataGrid.hasEditData()) {
       dataGrid.saveEditData().then(() => {

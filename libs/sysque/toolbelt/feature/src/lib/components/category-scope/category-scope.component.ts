@@ -41,7 +41,6 @@ import { FamilyInformationItem } from '../../models/family-information-model';
 import { MenuItems } from '../../models/menu-items';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
-import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-category-scope',
@@ -96,8 +95,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     @Inject(CATEGORY_SCOPE_FACADE_TOKEN) public categoryFacade: ICategoryScopeFacade,
     public copyPasteService: SysQueCopyPasteService,
     private zone: NgZone,
-    public cdr: ChangeDetectorRef,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    public cdr: ChangeDetectorRef
   ) {}
 
   public ngOnDestroy(): void {
@@ -307,7 +305,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         famInfoItem.isFromEdit = true;
         famInfoItem.isFromDuplicate = false;
         this.categoryFacade.getAddFamilyInformationDialogType(famInfoItem);
-        this.acrylicSurfaceService.show();
         break;
       }
       case GlobalConstants.Duplicate: {
@@ -721,7 +718,6 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public addFittingClickedNotification(): void {
     this.categoryFacade.updateLocalStorage(GlobalConstants.ADD_FITTING_MODE_CLICKED, true);
-    this.acrylicSurfaceService.show();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

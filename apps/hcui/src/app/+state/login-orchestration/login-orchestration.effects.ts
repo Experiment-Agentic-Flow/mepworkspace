@@ -17,7 +17,10 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
+import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
@@ -33,10 +36,9 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 // LoginOrchestrationEffects class is used to handle the actions dispatched in the login+customer selection process
 // The login+customer selection process is built in a synchronous way so each action waits for another action to be completely executed before continuing the process
@@ -73,7 +75,7 @@ export class LoginOrchestrationEffects {
     private aptrinsicService: AptrinsicService,
     private orchestrationFacade: OrchestrationFacade,
     private tokenParserService: TokenParserService,
-    private featureFlagsApi: FeatureFlagsApi 
+    private regionsIndustriesHelper: RegionsIndustriesHelper
   ) {}
 
   userAccessError$ = createEffect(
@@ -87,7 +89,7 @@ export class LoginOrchestrationEffects {
 
   applicationSettingsError$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadFeatureFlagsFailure, ApplicationSettingsActionTypes.applicationSettingsFailure),
+      ofType(LicenseActions.loadFeatureFlagsFailure, ApplicationSettingsActionTypes.applicationSettingsFailure),
       switchMap(() =>
         of(ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: false }))
       ),
@@ -160,7 +162,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
       mergeMap(() => [
-        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}),
+        LicenseActions.loadInitialFeatureFlags(),
         new RequestLoadUserSettings(),
         loadScales(),
         LayersActions.initializeLayersForest(),
@@ -172,7 +174,7 @@ export class LoginOrchestrationEffects {
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
+      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
       map(() => ApplicationSettingsActionTypes.loadApplicationSettings())
     )
   );
@@ -196,9 +198,8 @@ export class LoginOrchestrationEffects {
       mergeMap(([action, license]) => {
         return [
           OrchestrationActions.sendGainsightInfo(),
-          FeatureFlagsActions.loadFeatureFlagsByGroups({
+          LicenseActions.loadFeatureFlagsByGroups({
             groups: [action.applicationSettings.region, license?.accountId],
-             applicationSpecificFeatureFlags: null
           }),
           ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
         ];
@@ -220,7 +221,7 @@ export class LoginOrchestrationEffects {
 
   featureFlagsByGroupSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess),
+      ofType(LicenseActions.loadFeatureFlagsByGroupSuccess),
       map(() => {
         return WbsActions.loadWbsReferenceData();
       })
@@ -253,7 +254,7 @@ export class LoginOrchestrationEffects {
   executeActionBehindFeatureFlag$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OrchestrationActions.executeActionWithFeatureFlag),
-      withLatestFrom(this.featureFlagsApi.featureFlagData$),
+      withLatestFrom(this.licenseFacade.featureFlagData$),
       map(([action, featureFlagData]) => {
         if (featureFlagData[action.payload.flag] === true) {
           return action.payload.action;

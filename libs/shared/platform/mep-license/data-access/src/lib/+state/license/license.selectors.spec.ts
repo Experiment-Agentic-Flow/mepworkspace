@@ -59,7 +59,63 @@ describe('License Selectors', () => {
       expect(result).toEqual(expectedError);
     });
   });
-  
+
+  describe('Flags Loaded', () => {
+    it("getFlagsLoaded() should get the current 'flagsLoaded' status", () => {
+      storeState[LICENSE_FEATURE_KEY].flagsLoaded = false;
+      const expectedFlagsLoaded = false;
+
+      const result = licenseQuery.getFlagsLoaded(storeState);
+
+      expect(result).toEqual(expectedFlagsLoaded);
+    });
+  });
+
+  describe('Flags By Group Loaded', () => {
+    it("flagsByGroupLoaded() should get the current 'flagsByGroupLoaded' status", () => {
+      storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = false;
+      const expectedFlagsByGroupLoaded = false;
+
+      const result = licenseQuery.getFlagsLoaded(storeState);
+
+      expect(result).toEqual(expectedFlagsByGroupLoaded);
+    });
+  });
+
+  describe('Flags Data', () => {
+    test.each([
+      [true, false],
+      [false, true],
+      [true, true],
+    ])(
+      "getFlagsData() should get the current 'featureFlagsData' status when 'flagsLoaded' or 'flagsByGroupLoaded' are true",
+      (flagsLoaded, flagsByGroupLoaded) => {
+        let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
+        testFeatureFlagData.IndirectLabor = true;
+        storeState[LICENSE_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
+        storeState[LICENSE_FEATURE_KEY].flagsLoaded = flagsLoaded;
+        storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = flagsByGroupLoaded;
+        const expectedFeatureFlagData = testFeatureFlagData;
+
+        const result = licenseQuery.getFlagsData(storeState);
+
+        expect(result).toEqual(expectedFeatureFlagData);
+      }
+    );
+
+    it("getFlagsData() should get the 'initialFeatureData' when 'flagsLoaded' or 'flagsByGroupLoaded' are false", () => {
+      let testFeatureFlagData = FeatureFlagsData.initialFeatureData;
+      testFeatureFlagData.IndirectLabor = true;
+      storeState[LICENSE_FEATURE_KEY].featureFlagsData = testFeatureFlagData;
+      storeState[LICENSE_FEATURE_KEY].flagsLoaded = false;
+      storeState[LICENSE_FEATURE_KEY].flagsByGroupLoaded = false;
+      const expectedFeatureFlagData = FeatureFlagsData.initialFeatureData;
+
+      const result = licenseQuery.getFlagsData(storeState);
+
+      expect(result).toEqual(expectedFeatureFlagData);
+    });
+  });
   describe('licenseCheckedOut()', () => {
     it('should return the true if the license is not null', () => {
       storeState[LICENSE_FEATURE_KEY].license = {} as TrimbleLicense;
@@ -73,6 +129,17 @@ describe('License Selectors', () => {
       const result = licenseQuery.licenseCheckedOut(storeState);
 
       expect(result).toEqual(false);
+    });
+  });
+
+  [true, false].forEach((value) => {
+    it('getEmsV4Flag() should get the flagEMS4 value', () => {
+      storeState[LICENSE_FEATURE_KEY].flagEMS4 = value;
+      const expectedFlagEMS4 = value;
+
+      const result = licenseQuery.getEmsV4Flag(storeState);
+
+      expect(result).toEqual(expectedFlagEMS4);
     });
   });
 });

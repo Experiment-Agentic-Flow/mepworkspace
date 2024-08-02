@@ -8,6 +8,7 @@ import { ItemManagerFacade } from './item-manager.facade';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemManagerService } from '../services/item-manager.service';
 import { ItemManagerObject, Origin, Discriminator } from '../models/item-manager.model';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { FavoriteViewModel } from '@hcworkspace/hcui/item-manager/model';
 import { MockService } from 'ng-mocks';
@@ -72,6 +73,7 @@ describe('Item Manager Effects', () => {
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: ItemManagerService, useFactory: () => itemManagerService },
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacade },
+        { provide: MepFeatureApi, useFactory: () => featureApiService },
         { provide: MepToastService, useFacotry: () => MockService(MepToastService) },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
@@ -391,6 +393,24 @@ describe('Item Manager Effects', () => {
 
     // Assert
     expect(result).toEqual(expectedResult);
+  });
+
+  it('should set the created favoriteList as the currently selected item', () => {
+    const featureService: MepFeatureApi = TestBed.inject(MepFeatureApi);
+    featureService.region$ = of('');
+
+    let mockFavoriteList = Object.assign({}, { ...mockFolder, id: '1' });
+    const service: ItemManagerService = TestBed.inject(ItemManagerService);
+    service.saveFavoriteList = jasmine.createSpy('savedFavoriteList').and.returnValue(of(mockFavoriteList));
+    subject = <ItemManagerEffects>TestBed.inject(ItemManagerEffects);
+
+    // Act
+    actions$.next(ItemManagerActions.addFavoriteList(<any>mockFavoriteList));
+    let emits = [];
+    subject.addFavoriteList$.subscribe((action) => emits.push(action));
+
+    // Assert
+    expect(emits[1]).toEqual(ItemManagerActions.setSelectedItem('1'));
   });
 
   it('should make an API request and fail to save a favoriteList', () => {

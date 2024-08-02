@@ -19,6 +19,7 @@ import {
 import { UiCommonTestDoublesModule } from '@hcworkspace/shared/legacy/ui-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormsModule } from '@angular/forms';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerObject } from '@hcworkspace/hcui/item-manager/data-access';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { CustomItemFormModel } from '@hcworkspace/hcui/item-manager/data-access';
@@ -181,6 +182,7 @@ describe('ItemManagerListComponent', () => {
 
         { provide: ItemManagerFacade, useFactory: () => itemManagerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
+        { provide: MepFeatureApi, useFactory: () => regionServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: StateService, useValue: itemManagerStateServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },

@@ -26,6 +26,9 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
+      get featureAssemblyItemsEnhancements$() {
+        return of(false);
+      },
     };
     const assemblyTakeoffServiceSpy = {
       assemblyItemExists() {
@@ -83,6 +86,9 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
   describe('Description', () => {
     it('should only load description once for each new takeoff', () => {      
+      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+      spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+
       const takeoffSubject = new Subject<ActiveTakeoff>();
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
@@ -341,6 +347,9 @@ describe('AssemblyTakeoffDetailComponent', () => {
       { isAllAbsoluteAssembly: false },
     ].forEach((testCase) => {
       it('should set the value from the isAllAbsoluteAssembly$ observable', () => {
+        const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
+        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
+
         const isAllAbsoluteAssemblySubject = new BehaviorSubject(testCase.isAllAbsoluteAssembly);    
         const assemblyFacade = TestBed.inject(AssemblyFacade);
         assemblyFacade.isAllAbsoluteAssembly$ = isAllAbsoluteAssemblySubject.asObservable();

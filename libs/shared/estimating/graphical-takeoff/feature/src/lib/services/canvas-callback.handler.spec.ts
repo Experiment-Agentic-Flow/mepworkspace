@@ -1,4 +1,9 @@
 import { TestBed } from '@angular/core/testing';
+import { CanvasCallback, CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  DeletePreventedCallbackData,
+  SaveAnnotationGroupsCallbackData,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
@@ -18,13 +23,8 @@ import {
   SerializedAnnotationObject,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import {
-  DeletePreventedCallbackData,
-  SaveAnnotationGroupsCallbackData,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CanvasCallbackHandler, DataHandlerOptions } from './canvas-callback.handler';
 
@@ -37,9 +37,7 @@ describe('CanvasCallbackHandler', () => {
   let stateService: StateService;
 
   beforeEach(() => {
-    annotationsFacade = MockService(AnnotationsFacade, {
-      maxOrder$: of(3),
-    });
+    annotationsFacade = MockService(AnnotationsFacade);
     spyOnAllFunctions(annotationsFacade);
     annotationsFacade.annotationGroups$ = new Subject<AnnotationGroup[]>();
 
@@ -383,7 +381,6 @@ describe('CanvasCallbackHandler', () => {
           estimateLineItemId: '12346',
           annotations: mockCanvasObjects,
           user: { id: 'asdf1', name: 'pirithous' },
-          order: 1,
         } as AnnotationGroup;
 
         const annotationGroup2 = {
@@ -395,7 +392,6 @@ describe('CanvasCallbackHandler', () => {
           multiPageId: undefined,
           subJobId: undefined,
           totalIsoLength: null,
-          order: 2,
         } as AnnotationGroup;
 
         (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValues(
@@ -427,7 +423,6 @@ describe('CanvasCallbackHandler', () => {
             multiPageId: undefined,
             subJobId: undefined,
             totalIsoLength: null,
-            order: 2,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -510,7 +505,6 @@ describe('CanvasCallbackHandler', () => {
             estimateLineItemId: null,
             annotations: [],
             user: { id: 'asdf1', name: 'pirithous' },
-            order: 1,
           };
           (annotationsFacade.annotationGroups$ as Subject<AnnotationGroup[]>).next([
             existingGroup,
@@ -730,7 +724,6 @@ describe('CanvasCallbackHandler', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: null,
-          order: 1,
         } as AnnotationGroup;
         const options = { runEnded: false, isNew: false };
         const groupCount = { countedLength: 5, countedCount: 20 };
@@ -769,7 +762,6 @@ describe('CanvasCallbackHandler', () => {
             multiPageId: null,
             subJobId: undefined,
             totalIsoLength: null,
-            order: 1,
           },
           transform
         );
@@ -794,7 +786,6 @@ describe('CanvasCallbackHandler', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: null,
-          order: 1,
         } as AnnotationGroup;
         const options = { runEnded: false, isNew: false };
         const groupCount = { countedLength: 5, countedCount: 20 };
@@ -816,7 +807,6 @@ describe('CanvasCallbackHandler', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: null,
-          order: 1,
         });
       });
     });
@@ -844,7 +834,6 @@ describe('CanvasCallbackHandler', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: null,
-          order: 1,
         } as AnnotationGroup;
 
         (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
@@ -873,7 +862,6 @@ describe('CanvasCallbackHandler', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: null,
-          order: 1,
         } as AnnotationGroup;
 
         (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
@@ -902,7 +890,6 @@ describe('CanvasCallbackHandler', () => {
           multiPageId: null,
           subJobId: undefined,
           totalIsoLength: null,
-          order: 1,
         } as AnnotationGroup;
 
         (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);
@@ -936,7 +923,6 @@ describe('CanvasCallbackHandler', () => {
             multiPageId: null,
             subJobId: undefined,
             totalIsoLength: null,
-            order: 1,
           } as AnnotationGroup;
 
           (annotationSerializer.getAnnotationObjectsAsAnnotationGroup as jasmine.Spy).and.returnValue(annotationGroup);

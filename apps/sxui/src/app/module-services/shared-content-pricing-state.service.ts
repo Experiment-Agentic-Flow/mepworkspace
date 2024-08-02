@@ -3,10 +3,10 @@ import { Observable, of } from 'rxjs';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../../environments/environment';
 import { map } from 'rxjs/operators';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SharedContentPricingStateService extends StateService {
@@ -22,10 +22,11 @@ export class SharedContentPricingStateService extends StateService {
 
   constructor(
     mepAuthenticateFacade: MepAuthenticateFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private projectsFacade: SxuiProjectsFacade
   ) {
     super();
+    const featureFlagData$ = this.licenseFacade.featureFlagData$;
     const environmentFeatures = environment.features;
     //startingBreadcrumb will be required change in the upcoming stories
     this.startingBreadcrumb$ = this.projectsFacade.bom$.pipe(
@@ -43,6 +44,6 @@ export class SharedContentPricingStateService extends StateService {
     this.isDistributorStockVisible$ = of(environmentFeatures.showDistributorStock);
     this.isCurrencySymbolVisible$ = of(environmentFeatures.showCurrencySymbol);
 
-    this.isAlternatesVisible$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
+    this.isAlternatesVisible$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_DEV_Alternates));
   }
 }

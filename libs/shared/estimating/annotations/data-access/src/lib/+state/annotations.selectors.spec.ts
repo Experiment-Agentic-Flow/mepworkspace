@@ -159,7 +159,7 @@ describe('Annotations Selectors', () => {
 
       const result = annotationsQuery.getAnnotationGroups(state);
 
-      expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
+      expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
       expect(result.length).toEqual(1);
     });
 
@@ -170,7 +170,6 @@ describe('Annotations Selectors', () => {
           annotationGroups: <AnnotationGroup[]>[
             {
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 1,
             },
           ],
           pendingAnnotationGroupsById: {
@@ -180,7 +179,6 @@ describe('Annotations Selectors', () => {
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 1,
             },
           },
           drawingId: 'anotherDrawingId',
@@ -188,7 +186,7 @@ describe('Annotations Selectors', () => {
       };
 
       const result = annotationsQuery.getAnnotationGroups(state);
-      expect(result).toEqual(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
+      expect(result).toBe(state[ANNOTATIONS_FEATURE_KEY].annotationGroups);
     });
 
     it('should return persistent and pending annotations if there are pending annotations on the same drawing', () => {
@@ -198,7 +196,6 @@ describe('Annotations Selectors', () => {
           annotationGroups: <AnnotationGroup[]>[
             {
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 1,
             },
           ],
           pendingAnnotationGroupsById: {
@@ -208,7 +205,6 @@ describe('Annotations Selectors', () => {
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 1,
             },
           },
           drawingId: 'drawingId',
@@ -224,80 +220,6 @@ describe('Annotations Selectors', () => {
     });
   });
 
-  describe('getMaxOrder', () => {
-    it('should return the max order value', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          annotationGroups: [
-            {
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 1,
-            } as AnnotationGroup,
-            {
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 2,
-            } as AnnotationGroup,
-          ],
-        },
-      };
-
-      const result = annotationsQuery.getMaxOrder(state);
-
-      expect(result).toEqual(2);
-    });
-
-    it('should return 0 if there are no annotation groups', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          annotationGroups: [],
-        },
-      };
-
-      const result = annotationsQuery.getMaxOrder(state);
-
-      expect(result).toEqual(0);
-    });
-  });
-
-  describe('getMinOrder', () => {
-    it('should return the min order value', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          annotationGroups: [
-            {
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 1,
-            } as AnnotationGroup,
-            {
-              annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 2,
-            } as AnnotationGroup,
-          ],
-        },
-      };
-
-      const result = annotationsQuery.getMinOrder(state);
-
-      expect(result).toEqual(1);
-    });
-
-    it('should return 0 if there are no annotation groups', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          annotationGroups: [],
-        },
-      };
-
-      const result = annotationsQuery.getMinOrder(state);
-
-      expect(result).toEqual(0);
-    });
-  });
-
   describe('getPendingAnnotationGroupsById ', () => {
     it('should return pendingAnnotationGroupsById', () => {
       state = {
@@ -310,7 +232,6 @@ describe('Annotations Selectors', () => {
               estimateId: 'estimateId',
               estimateLineItemId: 'estimateLineItemId',
               annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
-              order: 1,
             },
           },
         },
@@ -1467,65 +1388,6 @@ describe('Annotations Selectors', () => {
     });
   });
 
-  describe('getSelectedAnnotationGroups', () => {
-    it('should return selected annotation groups', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationIds: ['id-1-0'],
-          annotationGroups: [
-            {
-              id: 'id-1',
-              annotations: [
-                { id: 'id-1-0', groupId: 'id-1', type: AnnotationType.line, length: 25 },
-                { id: 'id-1-1', groupId: 'id-1', type: AnnotationType.line, length: 75 },
-              ],
-              order: 1,
-            } as AnnotationGroup,
-            {
-              id: 'id-2',
-              annotations: [
-                { id: 'id-2-0', groupId: 'id-2', type: AnnotationType.line, length: 25 },
-                { id: 'id-2-1', groupId: 'id-2', type: AnnotationType.line, length: 75 },
-              ],
-              order: 2,
-            } as AnnotationGroup,
-          ],
-        },
-      };
-
-      const result = annotationsQuery.getSelectedAnnotationGroups(state);
-      expect(result).toEqual([state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0]]);
-    });
-
-    it('should return empty array when no selected annotations', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          selectedAnnotationIds: [],
-          annotationGroups: <AnnotationGroup[]>[
-            {
-              id: 'id-1',
-              annotations: [
-                { id: 'id-1-0', groupId: 'id-1', type: 'line', length: 25 },
-                { id: 'id-1-1', groupId: 'id-1', type: 'line', length: 75 },
-              ],
-            },
-            {
-              id: 'id-2',
-              annotations: [
-                { id: 'id-2-0', groupId: 'id-2', type: 'line', length: 25 },
-                { id: 'id-2-1', groupId: 'id-2', type: 'line', length: 75 },
-              ],
-            },
-          ],
-        },
-      };
-
-      const result = annotationsQuery.getSelectedAnnotationGroups(state);
-      expect(result).toEqual([]);
-    });
-  });
   describe('getSelectionFromExternal', () => {
     it('should return selectionFromExternal value', () => {
       let result = annotationsQuery.getSelectionFromExternal(state);

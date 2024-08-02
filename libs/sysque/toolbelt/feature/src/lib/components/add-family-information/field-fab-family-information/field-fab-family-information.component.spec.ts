@@ -12,14 +12,11 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm'
 import { Subscription, of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
   let fixture: ComponentFixture<FieldFabFamilyInformation>;
   let addFamilyInformationFacade: any;
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -124,15 +121,10 @@ describe('FieldFabFamilyInformation', () => {
       deleteServiceType: jest.fn()
     };
 
-    acrylicSurfaceService = {
-      hide: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
-
     TestBed.configureTestingModule({
       declarations: [FieldFabFamilyInformation],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -152,29 +144,6 @@ describe('FieldFabFamilyInformation', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
-  });
-
-  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
-    // Arrange
-    jest.spyOn(component, 'validateInput').mockReturnValue(true);
-    component.item = item;
-  
-    // Act
-    component.doneClick();
-  
-    // Assert
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
-  });
-
-  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
-    // Arrange
-    jest.spyOn(component, 'validateInput').mockReturnValue(false);
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {

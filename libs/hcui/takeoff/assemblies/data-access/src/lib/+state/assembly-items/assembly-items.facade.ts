@@ -49,4 +49,8 @@ export class AssemblyItemsFacade {
   itemDeleted(assemblyItemId: string) {
     this.store.dispatch(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: assemblyItemId }));
   }
+
+  assemblyItemsEnhancementsLoaded(assemblyItemsEnhancementsEnabled: boolean) {
+    this.store.dispatch(AssemblyItemsAction.assemblyItemsEnhancementsLoaded({ assemblyItemsEnhancementsEnabled: assemblyItemsEnhancementsEnabled }));
+  }
 }

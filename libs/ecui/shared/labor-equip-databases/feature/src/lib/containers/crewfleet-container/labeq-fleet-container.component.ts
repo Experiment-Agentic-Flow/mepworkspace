@@ -1,9 +1,12 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
-import { ActivatedRoute } from "@angular/router";
+import { Component, OnDestroy, OnInit, ViewChild } from "@angular/core";
+import { ActivatedRoute, Router } from "@angular/router";
+import { SnackbarService } from "@hcworkspace/ecui/ui-common";
+import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
+import { TranslocoService } from "@ngneat/transloco";
 import { Subject } from "rxjs";
-import { takeUntil } from "rxjs/operators";
+import { take, takeUntil } from "rxjs/operators";
 import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "../../../../../data-access/src";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 @Component({
   selector: "twineworkspace-labeqdb-fleet-container",
@@ -21,18 +24,18 @@ export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
 
   constructor(
     private labEqDbsFacade: LabEqDbsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private route: ActivatedRoute
   ) {
-    
-    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-        if (flagLoaded && data != undefined) {
-          this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
-        }
+    if (this.licenseFacade) {
+      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+          if (flagLoaded && data != undefined) {
+            this.featureRateTablesAndCrews = data.Twine_LaborRate ?? false;
+          }
+        });
       });
-    });
-    
+    }
   }
 
   ngOnInit(): void {
