@@ -45,9 +45,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
     #region Private Variables
 
     private CanvasScaleHelper _canvasScaleHelper;
-    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
@@ -147,7 +147,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.ScaleChange
     [When(@"the estimator modifies the drawing scale via canvas scale calibration")]
     public void WhenTheEstimatorModifiesTheDrawingScaleViaCanvasScaleCalibration()
     {
-      int[] xyCoords = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
+      PointCoords[] xyCoords = { new(700, 450), new(900, 450) };
+
       _canvasScaleHelper.CalibrateDrawingScale(xyCoords, "100");
     }
 
