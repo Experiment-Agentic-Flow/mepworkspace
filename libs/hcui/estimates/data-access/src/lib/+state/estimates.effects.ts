@@ -113,7 +113,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             action.isNewProject,
             action.projectInfo,
             action.templateEstimateId,
-            action.customerForestId)
+            action.customerForestId
+          )
           .pipe(
             switchMap(() => {
               localStorage.setItem('lastCreatedEstimateId-' + action.userId, action.templateEstimateId);
@@ -135,9 +136,13 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actions$.pipe(
       ofType(signalrConnected),
       filter((action) => action.hubName == this.copyJobSagaHub.hubName),
-      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$, this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue')),
-      filter(([_, , , isNewSignalrFlow]) => isNewSignalrFlow),
-      switchMap(([_, userId, estimateToCreate]) =>
+      withLatestFrom(
+        this.authenticateApi.userId$,
+        this.estimatesFacade.estimateToCreate$,
+        this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue')
+      ),
+      filter(([_, , , isNewSignalrFlow]) => { return isNewSignalrFlow }),
+      switchMap(([_, userId, estimateToCreate, ]) =>
         this.estimateDataService
           .createEstimateJob(
             estimateToCreate.estimateViewModel,
@@ -145,14 +150,11 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             estimateToCreate.projectInfo,
             estimateToCreate.templateEstimateId,
             estimateToCreate.customerForest,
-            estimateToCreate.transactionId,
+            estimateToCreate.transactionId
           )
           .pipe(
             switchMap(() => {
-              localStorage.setItem(
-                'lastCreatedEstimateId-' + userId,
-                estimateToCreate.templateEstimateId
-              );
+              localStorage.setItem('lastCreatedEstimateId-' + userId, estimateToCreate.templateEstimateId);
               return EMPTY;
             }),
             catchError((error) => {
@@ -170,40 +172,38 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   createEstimateJobDone$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(HcuiEstimateActions.createEstimateJobSuccess, HcuiEstimateActions.createEstimateJobFailed),
-      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$, this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue')),
-      filter(([_, , , isNewSignalrFlow]) => isNewSignalrFlow),
-      map(([action, userId, estimateToCreate]) => {
-        const hub = {
-          url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.copyJobSagaHub.hubName,
-          automaticReconnect: true,
-        };
-
+      withLatestFrom(
+        this.authenticateApi.userId$,
+        this.estimatesFacade.estimateToCreate$,
+        this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue')
+      ),
+      map(([action, userId, estimateToCreate, isNewSignalrFlow]) => {
         if (action.type === HcuiEstimateActions.createEstimateJobFailed.type) {
           this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
         }
 
-        return ngrxSignalr.stopSignalRHub(hub); // this dispatches signalrDisconnected
+        if (isNewSignalrFlow) {
+          const hub = {
+            url: `${this.copyJobSagaHub.url}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+            hubName: this.copyJobSagaHub.hubName,
+            automaticReconnect: true,
+          };
+          return ngrxSignalr.stopSignalRHub(hub); // this dispatches signalrDisconnected
+        }
+        return null;
       }),
-      mergeMap(stopHubAction => [
-        stopHubAction,
-        HcuiEstimateActions.clearEstimateToCreate()
-      ])
+      mergeMap((stopHubAction) => {
+        if (!!stopHubAction) {
+          return [
+            stopHubAction,
+            HcuiEstimateActions.clearEstimateToCreate()
+          ];
+        }
+        return null;
+      })
     )
   );
 
-  createEstimateJobFailed$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(HcuiEstimateActions.createEstimateJobFailed),
-        withLatestFrom(this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue')),
-        filter((isNewSignalrFlow) => !isNewSignalrFlow),
-        tap(() => {
-          this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
-        })
-      ),
-    { dispatch: false }
-  );
 
   deleteAllEstimatesForProject$ = createEffect(() =>
     this.actions$.pipe(
@@ -222,4 +222,3 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 }
-

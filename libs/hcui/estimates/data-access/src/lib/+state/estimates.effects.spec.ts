@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { EstimateActions, EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -11,20 +11,27 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { ISignalRHub, signalrConnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { EMPTY, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
   let projectsFacade: ProjectsFacade;
   let projectsApi: ProjectsApi;
   let estimatesFacade: HcuiEstimatesFacade;
+  let authenticateApi: AuthenticateApi;
+  let licenseApi: LicenseApi;
+
+  const copyJobOrchestratorConfigStub = {
+    hubName: 'createEstimateHub',
+    url: 'http://copyJobOrchestrator.service',
+  };
 
   beforeEach(() => {
     const initialState = {
@@ -43,10 +50,16 @@ describe('HcuiEstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    const copyJobOrchestratorConfigStub = {
-      hubName: 'createEstimateHub',
-      url: 'http://copyJobOrchestrator.service',
-    };
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(true);
+
+    estimatesFacade = MockService(HcuiEstimatesFacade, {
+      estimateToCreate$: EMPTY,
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: EMPTY,
+    });
 
     projectsFacade = MockService(ProjectsFacade, {
       allUserProjects$: of(),
@@ -76,6 +89,8 @@ describe('HcuiEstimatesEffects', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
+        { provide: AuthenticateApi, useFactory: () => authenticateApi },
+        { provide: LicenseApi, useValue: licenseApi },
 
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
         provideMockActions(() => actions$),
@@ -91,34 +106,47 @@ describe('HcuiEstimatesEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('deleteAllEstimatesForProject$', () => {
-    it('should emit an error action when there has been error deleting an estimate', () => {
-      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+  describe('createEstimateHub$', () => {
+    it('should create estimate hub', () => {
+      const userId = 'userId';
+      const transactionId = 'transactionId';
+      const estimate: Estimate = {
+        id: 'estimateId',
+        name: 'estimateName',
+      } as any;
+      estimatesFacade.estimateToCreate$ = of({
+        transactionId: transactionId,
+        estimateViewModel: estimate,
+        generateNewProject: undefined,
+        projectInfo: {},
+        templateEstimateId: 'estimateId',
+      });
+      authenticateApi.userId$ = of(userId);
+
+      spyOn(ngrxSignalr, 'createSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-createSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      const expectedHub = {
+        url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
+        hubName: copyJobOrchestratorConfigStub.hubName,
+        automaticReconnect: true,
+      };
+
+      actions$ = hot('a|', {
+        a: HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate: undefined }),
+      });
+
       const subject = TestBed.inject(HcuiEstimatesEffects);
-      const deleteAllEstimatesResponse = cold('#', null, 'error');
-      spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
 
-      actions$ = hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }) });
-
-      expect(subject.deleteAllEstimatesForProject$).toBeObservable(
-        hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProjectFailure({ error: 'error' }) })
+      expect(subject.createEstimateHub$).toBeObservable(
+        hot('a|', {
+          a: { type: 'fake-createSignalRHub', hub: expectedHub },
+        })
       );
-    });
-
-    it('should call estimate data service and return the project id if successful', () => {
-      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-      const deleteAllEstimatesResponse = cold('a', { a: true });
-      const serviceSpy = spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
-
-      actions$ = hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }) });
-
-      subject.deleteAllEstimatesForProject$.subscribe();
-
-      expect(subject.deleteAllEstimatesForProject$).toBeObservable(
-        hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: 'proj_123' }) })
-      );
-      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 
@@ -207,6 +235,20 @@ describe('HcuiEstimatesEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
+
+    it('should filter the hub', () => {
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callThrough();
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted({ hubName: 'createEstimateHub', url: 'http://copyJobOrchestrator.service' }),
+      });
+
+      const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+      let result = [];
+      hcuiEstimatesEffect.listenToCreateEstimateJobEvents$.subscribe((e) => result.push(e));
+      expect(result[0]).toBeUndefined();
+    });
   });
 
   describe('CreateEstimateCompleted$', () => {
@@ -291,55 +333,34 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('hubDisconnected$', () => {
-    it('should filter the hub', () => {
-      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
-      spyOn(ngrxSignalr, 'startSignalRHub').and.callThrough();
+  describe('deleteAllEstimatesForProject$', () => {
+    it('should emit an error action when there has been error deleting an estimate', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const deleteAllEstimatesResponse = cold('#', null, 'error');
+      spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
 
-      actions$ = hot('a|', {
-        a: signalrHubUnstarted({ hubName: 'createEstimateHub', url: 'http://copyJobOrchestrator.service' }),
-      });
+      actions$ = hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }) });
 
-      const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
-      let result = [];
-      hcuiEstimatesEffect.listenToCreateEstimateJobEvents$.subscribe((e) => result.push(e));
-      expect(result[0]).toBeUndefined();
-    });
-
-    it('should return copyjobOrchestratorDisconnected on signalrDisconnected', () => {
-      actions$ = hot('a|', {
-        a: signalrDisconnected({ hubName: 'createEstimateHub', url: 'http://copyJobOrchestrator.service' }),
-      });
-
-      const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
-
-      expect(hcuiEstimatesEffect.hubDisconnected$).toBeObservable(
-        hot('b|', {
-          b: HcuiEstimateActions.copyjobOrchestratorDisconnected(),
-        })
+      expect(subject.deleteAllEstimatesForProject$).toBeObservable(
+        hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProjectFailure({ error: 'error' }) })
       );
     });
-  });
 
-  describe('createEstimateFailed$', () => {
-    it('should show the toaster on createEstimateFailed', () => {
-      const message = 'Create estimate failed';
-      const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('mepEstimates.estimates.saveEstimateError')
-        .and.returnValue(message);
+    it('should call estimate data service and return the project id if successful', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const deleteAllEstimatesResponse = cold('a', { a: true });
+      const serviceSpy = spyOn(serviceStub, 'deleteAllEstimatesForProject').and.returnValue(deleteAllEstimatesResponse);
 
-      const toastServiceStub = TestBed.inject(ToastService);
-      const errorSpy = spyOn(toastServiceStub, 'error');
+      actions$ = hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProject({ projectId: 'proj_123' }) });
 
-      actions$ = hot('a', {
-        a: HcuiEstimateActions.createEstimateJobFailed({ createEstimateInformation: { success: false } }),
-      });
+      subject.deleteAllEstimatesForProject$.subscribe();
 
-      const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
-
-      expect(hcuiEstimatesEffect.createEstimateJobFailed$).toBeObservable(actions$);
-      expect(errorSpy).toHaveBeenCalledWith(message);
+      expect(subject.deleteAllEstimatesForProject$).toBeObservable(
+        hot('-a', { a: HcuiEstimateActions.deleteAllEstimatesForProjectSuccess({ projectId: 'proj_123' }) })
+      );
+      expect(serviceSpy).toHaveBeenCalled();
     });
   });
 });

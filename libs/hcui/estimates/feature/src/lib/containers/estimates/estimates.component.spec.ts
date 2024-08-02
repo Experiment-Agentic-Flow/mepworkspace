@@ -10,11 +10,13 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { MockService } from 'ng-mocks';
 
 class MockRouter {
   public navigate() {}
@@ -30,6 +32,7 @@ describe('EstimatesComponent', () => {
   let activatedRouteStub: Partial<ActivatedRoute>;
   let stateServiceStub: Partial<StateService>;
   let projectsApiStub: Partial<ProjectsApi>;
+  let licenseApi: LicenseApi;
 
   beforeEach(async () => {
     estimateFacadeStub = <HcuiEstimatesFacade>{
@@ -47,6 +50,9 @@ describe('EstimatesComponent', () => {
       disconnectCreateEstimateHub(userId: string) {},
       createEstimateHubConnection(userId: string) {},
     };
+
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(false);
 
     activatedRouteStub = <ActivatedRoute>{
       get paramMap() {
@@ -102,6 +108,7 @@ describe('EstimatesComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: Router, useClass: MockRouter },
+        { provide: LicenseApi, useValue: licenseApi },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
       ],
     }).compileComponents();
@@ -282,7 +289,7 @@ describe('EstimatesComponent', () => {
       expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
     });
 
-    it('should call createEstimateHubConnectionSpy and set userId with stateService.userId$', () => {
+    it('should call createEstimateHubConnection and set userId with stateService.userId$  when TruEst_DEV_CreateEstimateIssue is false', () => {
       const userId = 'UserId';
       spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
 
@@ -294,6 +301,17 @@ describe('EstimatesComponent', () => {
 
       expect(subject.userId).toEqual(userId);
       expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+    });
+
+    it('should not call createEstimateHubConnection when TruEst_DEV_CreateEstimateIssue is true ', () => {
+      const createEstimateHubConnectionSpy = spyOn(estimateFacadeStub, 'createEstimateHubConnection');
+
+      licenseApi.getFeatureFlagStatus = () => of(true);
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      fixture.detectChanges();
+
+      expect(createEstimateHubConnectionSpy).toHaveBeenCalledTimes(0);
     });
 
     [true, false].forEach((isOnManageEstimate) => {
@@ -308,7 +326,7 @@ describe('EstimatesComponent', () => {
       });
     });
 
-    it('should call disconnectCreateEstimateHub with the userId', () => {
+    it('should call disconnectCreateEstimateHub with the userId when TruEst_DEV_CreateEstimateIssue is false', () => {
       const userId = 'userId1';
       spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
 
@@ -321,6 +339,20 @@ describe('EstimatesComponent', () => {
       subject.ngOnDestroy();
 
       expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
+    });
+
+    it('should not call disconnectCreateEstimateHub when TruEst_DEV_CreateEstimateIssue is true', () => {
+      const disconnectCreateEstimateHubSpy = spyOn(estimateFacadeStub, 'disconnectCreateEstimateHub');
+
+      licenseApi.getFeatureFlagStatus = () => of(true);
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      subject.ngOnDestroy();
+
+      expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledTimes(0);
     });
   });
 

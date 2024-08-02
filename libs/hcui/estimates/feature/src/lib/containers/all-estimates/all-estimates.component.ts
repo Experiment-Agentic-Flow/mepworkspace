@@ -109,7 +109,7 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   }
 
   ngOnDestroy() {
-    if (this.isNewSignalrFlow) {
+    if (!this.isNewSignalrFlow) {
       this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
     }
   }
