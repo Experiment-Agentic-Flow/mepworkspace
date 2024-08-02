@@ -8,9 +8,6 @@ export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
 export interface ProtectivedeviceState {
   loaded: boolean;
   error?: string | null;
-  projectId?: string;
-  ownerId?: string;
-  locationId?: string;
   getFilteredResponse?: GetFilteredResponse;
   getDeviceResponse?: DeviceData;
   currentlySelectedDeviceData?: DeviceData;
@@ -38,12 +35,9 @@ const reducer = createReducer(
   on(ProtectivedeviceActions.getFilteredFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
   on(ProtectivedeviceActions.getCombinationOptions, (state) => ({ ...state, loaded: false, error: null })),
-  on(ProtectivedeviceActions.getCombinationOptionsSuccess, (state, { projectId, ownerId, locationId, deviceCombinationEntity }) => ({
+  on(ProtectivedeviceActions.getCombinationOptionsSuccess, (state, { deviceCombinationEntity }) => ({
     ...state,
     loaded: true,
-    projectId: projectId,
-    ownerId: ownerId,
-    locationId: locationId,
     deviceCombinationEntity: deviceCombinationEntity
   })),
   on(ProtectivedeviceActions.getCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),

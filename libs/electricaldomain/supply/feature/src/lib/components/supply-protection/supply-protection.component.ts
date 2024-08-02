@@ -30,7 +30,7 @@ export class SupplyProtectionComponent implements OnInit {
 
     navigationService.deviceCallerPath = `/supply/${this.projectId}/${this.supplyId}/protection`;
 
-    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$
+    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
   }
 
   ngOnInit(): void {
@@ -42,6 +42,6 @@ export class SupplyProtectionComponent implements OnInit {
   }
 
   onAddDevice(deviceType: CircuitProtectionDeviceType): void {
-    this.protectivedeviceFacade.addDevice(deviceType);
+    this.protectivedeviceFacade.addDevice(this.projectId, this.supplyId, this.locationId, deviceType);
   }
 }
