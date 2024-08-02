@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPColumnOptions, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
 
@@ -17,6 +17,12 @@ export class TrimbleContentExplorerGridColumnDefinition {
     allowEditing: true,
     dataType: 'number',
     calculateCellValue: (rowData) => this.calculateDiscountMultiplier(rowData),
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.discountMultiplierGreater`),
+      }),
+    ],
   });
 
   netPrice = createColumnOptions({
@@ -28,16 +34,29 @@ export class TrimbleContentExplorerGridColumnDefinition {
     allowEditing: true,
     dataType: 'number',
     calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
+    validationRules: [
+      createRangeRule({
+        max: 99999.0,
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.netPriceGreater`),
+      }),
+    ],
   });
 
   customLabor = createColumnOptions({
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.customLabor`),
     dataField: 'customLabor',
     cellTemplate: 'precisionThreeCell',
-    alignment: 'right',    
+    alignment: 'right',
     allowEditing: true,
     dataType: 'number',
     calculateCellValue: (rowData) => this.calculateLabor(rowData),
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.laborGreater`),
+      }),
+    ],
   });
 
   laborUnit = createColumnOptions({
@@ -58,7 +77,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
   }
 
   private calculateDiscountMultiplier(rowData): number {
-    return rowData.discountMultiplier ? rowData.discountMultiplier : 1;
+    return (rowData.discountMultiplier === null) ? rowData.discountMultiplier : 1;
   }
 
   private calculateLabor(rowData): number {
