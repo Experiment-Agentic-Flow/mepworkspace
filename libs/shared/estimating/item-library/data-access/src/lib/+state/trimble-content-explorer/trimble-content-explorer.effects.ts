@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
+import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
 import { TrimbleContentExplorerActions } from './trimble-content-explorer.actions';
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
@@ -17,10 +18,9 @@ export class TrimbleContentExplorerEffects {
     this.actions$.pipe(
       ofType(TrimbleContentExplorerActions.getExtendedData),
       withLatestFrom(this.trimbleContentExplorerFacade.listId$),
-      filter(([_, listId]) => !!listId),
       switchMap(([action, listId]) => {
         return this.trimbleContentExplorerService.getExtendedData(listId, action.topazIds).pipe(
-          map((extendedData: any) => {
+          map((extendedData: TrimbleContentListItem[]) => {
             return TrimbleContentExplorerActions.getExtendedDataSuccess({ extendedData });
           }),
           catchError((error) => {
