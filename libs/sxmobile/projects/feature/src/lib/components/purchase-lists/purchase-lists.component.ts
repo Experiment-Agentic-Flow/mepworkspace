@@ -4,6 +4,7 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Observable, Subject } from 'rxjs';
 import { PurchaseList } from '../../../../../model/src/lib/models/purchase-list';
+import { Router } from "@angular/router";
 
 @Component({
   selector: 'mep-purchase-lists',
@@ -58,7 +59,8 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     },
   ];
 
-  constructor(private projectsFacade: SxmobileProjectsFacade) {}
+  constructor(private projectsFacade: SxmobileProjectsFacade,
+              private router: Router) {}
 
   ngOnInit() {
     //TODO: replace projectName and id from the selected project in the store
@@ -80,6 +82,10 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   onItemSelected($event: any) {
     this.projectsFacade.projectBreadcrumbsChanged($event);
+  }
+
+  handlePurchaseItemClick(item: PurchaseList) {
+    this.router.navigate([`/purchaselist/${item.id}`]);
   }
 
   ngOnDestroy(): void {

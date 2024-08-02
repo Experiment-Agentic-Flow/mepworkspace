@@ -22,6 +22,7 @@ import { PurchaseListsComponent } from './components/purchase-lists/purchase-lis
 import { ProjectDetailsComponent } from './components/project-details/project-details.component';
 import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
+import { PurchaseListDetailsComponent } from "./components/purchase-list-details/purchase-list-details.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -34,6 +35,11 @@ export const projectRoutes: Route[] = [
     path: ':projectId',
     pathMatch: 'full',
     component: PurchaseListsComponent,
+  },
+  {
+    path: 'purchaselist/:listId',
+    pathMatch: 'full',
+    component: PurchaseListDetailsComponent,
   },
 ];
 @NgModule({
@@ -62,6 +68,7 @@ export const projectRoutes: Route[] = [
     PurchaseListsComponent,
     ProjectDetailsComponent,
     PurchaseListItemComponent,
+    PurchaseListDetailsComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
