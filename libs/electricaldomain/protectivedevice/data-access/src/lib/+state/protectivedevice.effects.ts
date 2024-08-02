@@ -39,9 +39,7 @@ export class ProtectivedeviceEffects {
       switchMap((action) => {
         return this.protectivedeviceService$.getCombinationOptions(action.projectId, action.ownerId, action.locationId).pipe(
           map((response: DeviceCombinationEntity) => {
-            return ProtectivedeviceActions.getCombinationOptionsSuccess({
-              projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, deviceCombinationEntity: response
-            });
+            return ProtectivedeviceActions.getCombinationOptionsSuccess({ deviceCombinationEntity: response });
           }),
           catchError((error) => {
             console.log(error.error.errors);
@@ -77,12 +75,9 @@ export class ProtectivedeviceEffects {
   changeDevice$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.changeDevice),
-      withLatestFrom(this.facade$.projectId$),
-      withLatestFrom(this.facade$.ownerId$),
-      withLatestFrom(this.facade$.locationId$),
       withLatestFrom(this.facade$.deviceCombination$),
-      switchMap(([[[[action, projectId], ownerId], locationId], deviceCombination]) => {
-        if (projectId === undefined || ownerId === undefined || locationId === undefined || deviceCombination === undefined) {
+      switchMap(([action, deviceCombination]) => {
+        if (action.projectId === undefined || action.ownerId === undefined || action.locationId === undefined || deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
 
@@ -138,7 +133,7 @@ export class ProtectivedeviceEffects {
         }
 
         return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: projectId, ownerId: ownerId, locationId: locationId, currentState: deviceCombination
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
         }));
       })
     )
@@ -147,12 +142,9 @@ export class ProtectivedeviceEffects {
   addDevice$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProtectivedeviceActions.addDevice),
-      withLatestFrom(this.facade$.projectId$),
-      withLatestFrom(this.facade$.ownerId$),
-      withLatestFrom(this.facade$.locationId$),
       withLatestFrom(this.facade$.deviceCombination$),
-      switchMap(([[[[action, projectId], ownerId], locationId], deviceCombination]) => {
-        if (projectId === undefined || ownerId === undefined || locationId === undefined || deviceCombination === undefined) {
+      switchMap(([action, deviceCombination]) => {
+        if (action.projectId === undefined || action.ownerId === undefined || action.locationId === undefined || deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
 
@@ -171,7 +163,7 @@ export class ProtectivedeviceEffects {
         }
 
         return of(ProtectivedeviceActions.updateCombinationOptions({
-          projectId: projectId, ownerId: ownerId, locationId: locationId, currentState: deviceCombination
+          projectId: action.projectId, ownerId: action.ownerId, locationId: action.locationId, currentState: deviceCombination
         }));
       })
     )

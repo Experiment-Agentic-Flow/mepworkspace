@@ -16,10 +16,6 @@ export class ProtectivedeviceFacade {
    * and expose them as observables through the facade.
    */
   loaded$ = this.store.pipe(select(ProtectivedeviceSelectors.loaded));
-  projectId$ = this.store.pipe(select(ProtectivedeviceSelectors.projectId));
-  ownerId$ = this.store.pipe(select(ProtectivedeviceSelectors.ownerId));
-  locationId$ = this.store.pipe(select(ProtectivedeviceSelectors.locationId));
-  
   getFilteredResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getFilteredResponse));
   getCurrentlySelectedDevice$ = this.store.pipe(select(ProtectivedeviceSelectors.getCurrentlySelectedDeviceResponse));
   deviceCombinationEntity$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombinationEntity));
@@ -33,13 +29,14 @@ export class ProtectivedeviceFacade {
     this.store.dispatch(ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId }));
   }
 
-  changeDevice(deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
-    this.store.dispatch(ProtectivedeviceActions.changeDevice({ deviceDataId, deviceType, isAutoRating, rating }));
+  changeDevice(projectId: string, ownerId: string, locationId: string,
+    deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
+    this.store.dispatch(ProtectivedeviceActions.changeDevice({ projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
   }
 
-  addDevice(deviceType: CircuitProtectionDeviceType): void {
+  addDevice(projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType): void {
     this.navigationService.action = NavigationServiceAction.Add;
-    this.store.dispatch(ProtectivedeviceActions.addDevice({ deviceType }));
+    this.store.dispatch(ProtectivedeviceActions.addDevice({ projectId, ownerId, locationId, deviceType }));
   }
 
   getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {
@@ -52,7 +49,8 @@ export class ProtectivedeviceFacade {
       case NavigationServiceAction.Add:
         return;
       case NavigationServiceAction.Select:
-        this.changeDevice(this.navigationService.deviceDataId, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
+        this.changeDevice(projectId, ownerId, locationId,
+          this.navigationService.deviceDataId, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
         break;
       default:
         this.getCombinationOptions(projectId, ownerId, locationId);

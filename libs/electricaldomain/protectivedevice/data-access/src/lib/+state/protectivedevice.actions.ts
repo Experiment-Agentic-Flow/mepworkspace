@@ -7,8 +7,7 @@ export const getFilteredSuccess = createAction('Protective Device Get Filtered S
 export const getFilteredFailure = createAction('Protective Device Get Filtered Failure', props<{ error: any }>());
 
 export const getCombinationOptions = createAction('[Protective Device Get Combination Options]', props<{ projectId: string, ownerId: string, locationId: string }>());
-export const getCombinationOptionsSuccess = createAction('Protective Device Get Combination Options Success',
-    props<{ projectId: string, ownerId: string, locationId: string, deviceCombinationEntity: DeviceCombinationEntity }>());
+export const getCombinationOptionsSuccess = createAction('Protective Device Get Combination Options Success', props<{ deviceCombinationEntity: DeviceCombinationEntity }>());
 export const getCombinationOptionsFailure = createAction('Protective Device Get Combination Options Failure', props<{ error: any }>());
 
 export const updateCombinationOptions = createAction('[Protective Device Update Combination Options]',
@@ -17,9 +16,10 @@ export const updateCombinationOptionsSuccess = createAction('Protective Device U
 export const updateCombinationOptionsFailure = createAction('Protective Device Update Combination Options Failure', props<{ error: any }>());
 
 export const changeDevice = createAction('[Protective Device Change Device]',
-    props<{ deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number }>());
+    props<{ projectId: string, ownerId: string, locationId: string, deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number }>());
 
-export const addDevice = createAction('[Protective Device Add Device]', props<{ deviceType: CircuitProtectionDeviceType }>());
+export const addDevice = createAction('[Protective Device Add Device]',
+    props<{ projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType }>());
 
 export const getCurrentlySelectedDevice = createAction('[Protective Device Get Currently Selected Device]', props<{ getDeviceRequest: GetDeviceRequest }>());
 export const getCurrentlySelectedDeviceSuccess = createAction('Protective Device Get Currently Selected Device Success', props<{ getDeviceResponse: DeviceData }>());

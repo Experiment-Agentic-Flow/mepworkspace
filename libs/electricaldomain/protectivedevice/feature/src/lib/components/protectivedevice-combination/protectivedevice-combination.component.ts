@@ -48,7 +48,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     setupTransloco(translocoService, lang);
 
-    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$
+    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
   }
 
   ngOnInit(): void {
@@ -60,6 +60,6 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   }
 
   onAddDevice(deviceType: CircuitProtectionDeviceType): void {
-    this.protectivedeviceFacade.addDevice(deviceType);
+    this.protectivedeviceFacade.addDevice(this.projectId, this.ownerId, this.locationId, deviceType);
   }
 }
