@@ -32,7 +32,6 @@ describe('AssembliesNAContentProvider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     const stateServiceStub = MockService(StateService, {
       laborUnits$: laborUnits$.asObservable(),
-      featureAssemblyItemsEnhancements$: of(false)
     }); 
 
     TestBed.configureTestingModule({
@@ -406,7 +405,7 @@ describe('AssembliesNAContentProvider', () => {
         ],
       };
 
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336', false).and.returnValue(of(assemblyDetails));
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
 
       const emits: ContentItem[] = [];
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
@@ -451,7 +450,7 @@ describe('AssembliesNAContentProvider', () => {
           };
 
           spyOn(assemblySearchService, 'getAssemblyDetails')
-            .withArgs('42336', false)
+            .withArgs('42336')
             .and.returnValue(new BehaviorSubject(assemblyDetails).asObservable());
 
           const emits: ContentItem[] = [];
@@ -641,7 +640,7 @@ describe('AssembliesNAContentProvider', () => {
           },
         ],
       };
-      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336', false).and.returnValue(of(assemblyDetails));
+      spyOn(assemblySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails));
     });
 
     [

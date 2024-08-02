@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction, ProjectSettingsRegulation } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction, DefaultRegulation } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
@@ -92,7 +92,7 @@ describe('ProtectivedeviceFacade', () => {
       facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
 
       expect(getDeviceSpy).toHaveBeenCalledWith({
-        regulation: ProjectSettingsRegulation,
+        regulation: DefaultRegulation,
         id: deviceDataId
       }, deviceType, isAutoRating, rating);
 

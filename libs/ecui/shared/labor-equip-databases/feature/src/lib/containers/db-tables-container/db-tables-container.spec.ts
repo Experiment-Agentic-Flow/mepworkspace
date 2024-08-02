@@ -11,12 +11,12 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SnackbarService, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { LabEqDbTableComponent } from '../../components/labeq-db-table/labeq-db-table.component';
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { MockComponent } from 'ng-mocks';
 import { LabEqDatabaseTablesContainer } from './db-tables-container';
 import { LabEqDbTableDefinition, TableType } from "../../models/tables";
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe(LabEqDatabaseTablesContainer.name, () => {
     let component: LabEqDatabaseTablesContainer;
@@ -82,7 +82,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
         clearEntry() { }
     };
 
-    const licenseFacadeStub = {
+    const featureFlagsApiStub = {
         get featureFlagData$() { return of({ Twine_LaborRate: true }) },
         get flagsLoaded$() { return of(true) }
     };
@@ -110,7 +110,7 @@ describe(LabEqDatabaseTablesContainer.name, () => {
             ],
             providers: [
                         { provide: Store },
-                { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+                { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
                 { provide: LabEqDbsFacade, useFactory: () => LabEqDbFacadeStub },
                 { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: 'http://localhost:49792/labeqdbs' } },
                 { provide: SnackbarService, useFactory: () => snackBarServiceStub },
