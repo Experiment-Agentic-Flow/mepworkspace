@@ -31,8 +31,7 @@ export class MenuJobsConfig {
       this.allJobsService.allJobsMenu$.pipe(take(1)),
     ]).pipe(
       map(([isStandaloneBrowserApp, featureFlagData, selectedEstimateId, isProjectsFeatureEnabled, allJobsMenu]) => {
-        const isModelsEnabled = featureFlagData?.LiveCount_Models;
-        const isTakeoffManagerEnabled = featureFlagData?.LiveCount_TakeoffManager;
+        const is3DQuantityTakeoffEnabled = featureFlagData?.LC_3dQuantityTakeoff;
         const menuTopItems: Menu[] = [];
         if (isStandaloneBrowserApp) {
           if (isProjectsFeatureEnabled) {
@@ -53,12 +52,12 @@ export class MenuJobsConfig {
             menuTopItems.push(this.menuDefinition.separator());
           }
           menuTopItems.push(this.menuDefinition.drawings());
-          if (isModelsEnabled) {
+          if (is3DQuantityTakeoffEnabled) {
             menuTopItems.push(this.menuDefinition.models());
-          }
-          menuTopItems.push(this.menuDefinition.graphicalTakeoff());
-          if (isTakeoffManagerEnabled) {
             menuTopItems.push(this.menuDefinition.quantityTakeoff());
+          }
+          else{
+            menuTopItems.push(this.menuDefinition.graphicalTakeoff());
           }
         }
 
