@@ -164,7 +164,13 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       showEditorAlways: false,
       cssClass: 'editable-dropdown-cell',
       width: '10%',
-      lookup: { dataSource: this.statusItems, displayExpr: 'value', valueExpr: 'id' },
+      lookup: {
+        dataSource: (options) => {
+          return this.setStatusItems(options.data);
+        },
+        displayExpr: 'value',
+        valueExpr: 'id'
+      },
       allowSorting: true,
     });
   }
@@ -240,6 +246,13 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', {
       versionNumber: versionNumber,
     });
+  }
+
+  setStatusItems(data) {
+    if (!!data && data?.status !== 3) {
+      return this.statusItems.filter(x => x.id !== 3);
+    }
+    return this.statusItems;
   }
 
   ngOnDestroy(): void {

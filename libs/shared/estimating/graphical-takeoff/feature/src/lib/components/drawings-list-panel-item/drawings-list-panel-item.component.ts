@@ -14,9 +14,13 @@ export class DrawingsListPanelItemComponent {
   set drawing(value: Drawing) {
     this._drawing = value;
     this.selectedStatus = this.drawing?.status;
-  
+
     //This is to allow for the fact that the drawing status number is different to the index in the array
     this.selectedStatusItem = this.statusItems.find(x => x.id === this.drawing?.status);
+
+    if (this.selectedStatusItem?.id !== 3) {
+      this.statusItems = this.statusItems.filter(x => x.id !== 3);
+    }
   }
   get drawing(): Drawing {
     return this._drawing;
@@ -25,8 +29,8 @@ export class DrawingsListPanelItemComponent {
   @Input() activeDrawing: Drawing;
   @Input() detachedMode: boolean = false;
   @Input() index: number;
-  @Output() setActiveDrawing = new EventEmitter<string>(); 
-  @Output() openInDetachedWindow: EventEmitter<string> = new EventEmitter<string>(); 
+  @Output() setActiveDrawing = new EventEmitter<string>();
+  @Output() openInDetachedWindow: EventEmitter<string> = new EventEmitter<string>();
   @Output() drawingStatusChanged: EventEmitter<{drawing: Drawing, newStatus: StatusType }> = new EventEmitter<any>();
 
   drawingSearchText = '';
@@ -63,30 +67,29 @@ export class DrawingsListPanelItemComponent {
       background: this.STATUS_COMPLETED_COLOUR,
       textColor: this.WHITE,
     },
-   
+
   ];
 
   selectedStatus: number;
   selectedStatusItem: any;
-  
 
-  constructor(   
+
+  constructor(
     private translocoService: TranslocoService
   ) { }
-  
+
 
   onOpenInDetachedWindow(drawingId: string) {
     this.openInDetachedWindow.emit(drawingId);
   }
-  
+
   onSetActiveDrawing(drawingId: string) {
     this.setActiveDrawing.emit(drawingId);
-   
+
   }
 
   onChange(e){
     this.selectedStatusItem = this.statusItems.find(x => x.id === e.id);
     this.drawingStatusChanged.emit({drawing: this.drawing, newStatus: e.id});
   }
- 
 }
