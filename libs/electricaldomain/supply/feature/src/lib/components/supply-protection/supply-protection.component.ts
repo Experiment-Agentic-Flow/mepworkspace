@@ -3,7 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { Observable } from 'rxjs';
@@ -21,7 +21,7 @@ export class SupplyProtectionComponent implements OnInit {
   locationId: string;
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
-  
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
@@ -39,5 +39,9 @@ export class SupplyProtectionComponent implements OnInit {
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
     return this.navigationService.showPdc(deviceCombinationEntity);
+  }
+
+  onAddDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.addDevice(deviceType);
   }
 }

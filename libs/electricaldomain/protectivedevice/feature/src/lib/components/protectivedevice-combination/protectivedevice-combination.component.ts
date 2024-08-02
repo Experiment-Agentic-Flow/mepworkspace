@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
@@ -57,5 +57,9 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
     return this.navigationService.showPdc(deviceCombinationEntity);
+  }
+
+  onAddDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.addDevice(deviceType);
   }
 }
