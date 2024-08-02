@@ -10,7 +10,7 @@ import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../utils/flags';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -27,11 +27,11 @@ export class ItemLibrarySearchConfigFactory {
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
     private estimateApi: EstimatesApi,
-    private licenseApi: LicenseApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private regionService: RegionService
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed(), switchMap((featureMultiLaborColumns: boolean) => {
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed(), switchMap((featureMultiLaborColumns: boolean) => {
       // set the multiple labor columns feature flag
       this.featureMultipleLaborColumns = featureMultiLaborColumns
 
