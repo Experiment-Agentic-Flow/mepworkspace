@@ -5,6 +5,7 @@ import { TrimbleContentExplorerService } from '../../service/trimble-content-exp
 import { TrimbleContentExplorerActions } from './trimble-content-explorer.actions';
 import { Store } from '@ngrx/store';
 import { getListId } from './trimble-content-explorer.selectors';
+import { TrimbleContentListItem } from '../../models/trimble-content-list-item.model';
 
 @Injectable()
 export class TrimbleContentExplorerEffects {

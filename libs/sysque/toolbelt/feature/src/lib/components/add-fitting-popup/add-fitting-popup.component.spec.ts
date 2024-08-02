@@ -2,13 +2,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingPopupComponent } from './add-fitting-popup.component';
 import { of } from 'rxjs';
 import { ADD_FITTING_POPUP_FACADE_TOKEN, IAddFittingPopupFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
-import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingPopupComponent;
   let fixture: ComponentFixture<AddFittingPopupComponent>;
   let facadeMock: Partial<IAddFittingPopupFacade>;
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   beforeEach(async () => {
     facadeMock = {
@@ -19,15 +17,10 @@ describe('AddFittingPopupComponent', () => {
       sendClosePopupActionForManageMode: jest.fn(),
     };
 
-    acrylicSurfaceService = {
-      hide: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
-
     await TestBed.configureTestingModule({
       declarations: [AddFittingPopupComponent],
       providers: [
         { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facadeMock },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -75,19 +68,5 @@ describe('AddFittingPopupComponent', () => {
     const unsubscribeSpy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
     component.ngOnDestroy();
     expect(unsubscribeSpy).toHaveBeenCalled();
-  });
-
-  it('should call acrylicSurfaceService.hide() when onDoneClick is executed if isManageMode === false', () => {
-    component.isManageMode = false;
-    component.onDoneClick();
-
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
-  });
-
-  it('should not call acrylicSurfaceService.hide() when onDoneClick is executed if isManageMode === true', () => {
-    component.isManageMode = true;
-    component.onDoneClick();
-
-    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 });

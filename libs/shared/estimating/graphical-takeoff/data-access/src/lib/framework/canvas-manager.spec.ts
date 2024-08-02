@@ -22,6 +22,7 @@ import {
   AnnotationsConstants,
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -128,6 +129,7 @@ describe('CanvasManager', () => {
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
   let annotationToolsHandler: AnnotationToolsHandler;
+  let autocountFacade: AutocountFacade;
   let calculate: Calculate;
   let canvasBackgroundManager: CanvasBackgroundManager;
   let canvasManager: CanvasManager;
@@ -176,6 +178,9 @@ describe('CanvasManager', () => {
 
     annotationToolsHandler = MockService(AnnotationToolsHandler);
     spyOnAllFunctions(annotationToolsHandler);
+
+    autocountFacade = MockService(AutocountFacade);
+    spyOnAllFunctions(autocountFacade);
 
     canvasBackgroundManager = MockService(CanvasBackgroundManager);
     spyOnAllFunctions(canvasBackgroundManager);
@@ -339,6 +344,7 @@ describe('CanvasManager', () => {
         { provide: AnnotationQuantityProcessor, useValue: annotationQuantityProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
         { provide: AnnotationToolsHandler, useValue: annotationToolsHandler },
+        { provide: AutocountFacade, useValue: autocountFacade },
         { provide: Calculate, useValue: calculate },
         { provide: CanvasBackgroundManager, useValue: canvasBackgroundManager },
         { provide: CanvasStyleMapper, useValue: canvasStyleMapper },
@@ -381,12 +387,12 @@ describe('CanvasManager', () => {
 
   function buildDocs(length) {
     const annotationDocuments = [
-      { type: 'circle', id: 0, order: 1 },
-      { type: 'line', id: 1, order: 2 },
-      { type: 'circle', id: 2, order: 3 },
-      { type: 'line', id: 3, order: 4 },
-      { type: 'circle', id: 4, order: 5 },
-      { type: 'line', id: 5, order: 6 },
+      { type: 'circle', id: 0 },
+      { type: 'line', id: 1 },
+      { type: 'circle', id: 2 },
+      { type: 'line', id: 3 },
+      { type: 'circle', id: 4 },
+      { type: 'line', id: 5 },
     ] as any as Annotation[];
     if (length) {
       annotationDocuments.length = length;
@@ -414,6 +420,7 @@ describe('CanvasManager', () => {
         annotationQuantityProcessor,
         annotationSplitProcessor,
         annotationToolsHandler,
+        autocountFacade,
         calculate,
         canvasBackgroundManager,
         canvasStyleMapper,
@@ -1171,7 +1178,7 @@ describe('CanvasManager', () => {
 
   describe('enlivenObjects', () => {
     it('it should enliven annotation objects', () => {
-      const annotationObject = { objects: buildDocs(2) as (Annotation & { order: number })[] };
+      const annotationObject = { objects: buildDocs(2) as Annotation[] };
       const result = canvasManager.enlivenObjects(annotationObject.objects);
 
       const fromObject0 = spies.fabric.util.getKlass[buildDocs(2)[0].type].fromObject.calls.all();
@@ -5097,7 +5104,7 @@ describe('CanvasManager', () => {
           type: AnnotationType.polygonWorkspace,
           sendToBack: jasmine.createSpy() as any,
         },
-      ] as (Annotation & fabric.Object & { order: number })[];
+      ] as (Annotation & fabric.Object)[];
 
       activeCanvasService.waitDrawingLoadedForAnnotations = jasmine
         .createSpy('waitDrawingLoadedForAnnotations')

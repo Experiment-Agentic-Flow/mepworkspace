@@ -26,6 +26,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { environment } from '../environments/environment';
 import { AppComponent } from './app.component';
 import { menuType } from './menu/menu-type';
@@ -73,6 +74,11 @@ describe('AppComponent', () => {
       isLogRocketEnabled$: of(false),
     };
 
+    const licenseFacadeStub = <LicenseFacade>{
+      featureFlagData$: of({}),
+      license$: of({}),
+    };
+
     TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -103,6 +109,10 @@ describe('AppComponent', () => {
         },
         { provide: ApplicationSettingsConfigService, useFactory: () => appSettingsConfig },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
+        {
+          provide: LicenseFacade,
+          useFactory: () => MockService(LicenseFacade, licenseFacadeStub),
+        },
         { provide: LoggerConfigService, useValue: {} },
         {
           provide: LogRocketService,

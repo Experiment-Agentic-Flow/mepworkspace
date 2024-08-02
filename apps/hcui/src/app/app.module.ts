@@ -174,6 +174,8 @@ import {
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import {
+  MepFeatureApi,
+  MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
@@ -283,6 +285,8 @@ import { LibraryTakeoffStateService } from './module-services/library-takeoff-st
 import { LicenseStateService } from './module-services/license-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { McaaFeatureStateService } from './module-services/mcaa-feature-state.service';
+import { MepFeatureApiService } from './module-services/mep-feature-api.service';
+import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProjectsDataAccessStateService } from './module-services/projects-data-access-state.service';
 import { ProjectsFeatureStateService } from './module-services/projects-state.service';
@@ -364,6 +368,8 @@ import { ManageTypicalsComponent } from '@hcworkspace/hcui/typicals/feature';
     { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
     { provide: CloseoutStateServiceInterface, useExisting: CloseoutStateApiService },
     { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
+    { provide: MepFeatureApi, useExisting: MepFeatureApiService },
+    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: EstimateExportStateService, useExisting: EstimateExportStateServiceInterface },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },

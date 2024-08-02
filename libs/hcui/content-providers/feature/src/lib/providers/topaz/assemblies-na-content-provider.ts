@@ -30,6 +30,7 @@ export class AssembliesNAContentProvider implements ContentProvider {
   contentSearchConfig: ContentSearchProviderConfig;
   assemblySearchAdapter: AssemblySearchAdapter;
   private laborUnits: LaborUnits;
+  private isAssemblyItemsEnhancementsEnabled: boolean;
 
   constructor(
     private assemblySearchService: AssemblySearchService,
@@ -50,6 +51,10 @@ export class AssembliesNAContentProvider implements ContentProvider {
 
     this.stateService.laborUnits$.subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
+    });
+
+    this.stateService.featureAssemblyItemsEnhancements$.subscribe((isAssemblyItemsEnhancementsEnabled) => {
+       this.isAssemblyItemsEnhancementsEnabled = isAssemblyItemsEnhancementsEnabled
     });
 
     this.translocoService.events$
@@ -80,11 +85,11 @@ export class AssembliesNAContentProvider implements ContentProvider {
     ]).pipe(
       switchMap((assembly) => {
         if (assembly[0]) {
-          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[0]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[0]), this.isAssemblyItemsEnhancementsEnabled);
         } else if (assembly[1]) {
-          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[1]));
+          return this.assemblySearchService.loadAssemblyComponentDetails(cloneDeep(assembly[1]), this.isAssemblyItemsEnhancementsEnabled);
         }
-        return this.assemblySearchService.getAssemblyDetails(assemblyId);
+        return this.assemblySearchService.getAssemblyDetails(assemblyId, this.isAssemblyItemsEnhancementsEnabled);
       }),
       map((assembly) => {
         const item: ContentItem = {

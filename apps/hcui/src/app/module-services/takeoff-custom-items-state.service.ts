@@ -4,6 +4,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { StateService } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Observable, Subject } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';

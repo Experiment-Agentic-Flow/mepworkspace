@@ -60,4 +60,26 @@ describe('CtuiAssembliesStateService', () => {
       expect(emits[0]).toEqual({});
     });
   });
+
+  describe('assemblyItemsEnhancements$', () => {
+    it('should be true if feature flag data exists', () => {
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
+      featureFlagsFacadeStub.featureFlagData$ = hot('a', { a: { CT_AssemblyItemsEnhancements: true } });
+      const subject = TestBed.inject(CtuiAssembliesStateService);
+
+      subject.assemblyItemsEnhancements$.subscribe((result) => {
+        expect(result).toEqual(true);
+      });
+    });
+
+    it('should be false if feature flag data does not exist', () => {
+      const featureFlagsFacadeStub = TestBed.inject(FeatureFlagsFacade) as FeatureFlagsFacade;
+      featureFlagsFacadeStub.featureFlagData$ = hot('a', { a: {} });
+      const subject = TestBed.inject(CtuiAssembliesStateService);
+
+      subject.assemblyItemsEnhancements$.subscribe((result) => {
+        expect(result).toEqual(true);
+      });
+    });
+  });
 });

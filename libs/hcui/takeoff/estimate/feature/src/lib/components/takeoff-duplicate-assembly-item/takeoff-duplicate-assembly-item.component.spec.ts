@@ -48,6 +48,7 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     const stateServiceStub = MockService(StateService, {
       currencySymbol$: of(undefined),
       wbsNodes$: of([]),
+      featureAssemblyItemsEnhancements$: of(false),
     });
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
       calculateLengthCountAssemblyPriceLabor() {
@@ -266,6 +267,91 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
             estimateId: 'estimateId',
             id: 'id1',
             quantity: 3,
+            measureType: ItemMeasureType.Length,
+          },
+          {
+            estimateId: 'estimateId',
+            id: 'id2',
+            quantity: 4,
+            measureType: ItemMeasureType.Count,
+          },
+        ],
+      },
+      {
+        assemblyLength: 3,
+        assemblyType: AssemblyType.Length,
+        children: [
+          {
+            estimateId: 'estimateId',
+            id: 'id1',
+            quantity: 3,
+            measureType: ItemMeasureType.Length,
+          },
+          {
+            estimateId: 'estimateId',
+            id: 'id2',
+            quantity: 6,
+            measureType: ItemMeasureType.Length,
+          },
+        ],
+      },
+      {
+        assemblyCount: 4,
+        assemblyType: AssemblyType.Count,
+        children: [
+          {
+            estimateId: 'estimateId',
+            id: 'id1',
+            quantity: 4,
+            measureType: ItemMeasureType.Count,
+          },
+          {
+            estimateId: 'estimateId',
+            id: 'id2',
+            quantity: 8,
+            measureType: ItemMeasureType.Count,
+          },
+        ],
+      },
+    ].forEach((testCase) => {
+      it('should update duplicating line item children with assembly contents', () => {
+        const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+        const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
+        component = fixture.componentInstance;
+        component.duplicateItem = <any>{
+          itemDescription: 'description',
+          catalogNumber: 'catalog-number',
+          sizeString: 'size',
+          isAssembly: true,
+          estimateId: 'estimateId',
+          id: 'id',
+          assemblyType: testCase.assemblyType,
+          assemblyLength: testCase.assemblyLength,
+          assemblyCount: testCase.assemblyCount,
+        };
+        component.isOpen = true;
+        const assemblyContents = testCase.children as any;
+        spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
+
+        fixture.componentInstance.ngOnChanges({
+          duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
+        });
+        fixture.detectChanges();
+
+        expect(component.duplicateItem.children).toEqual(assemblyContents);
+      });
+    });
+
+    [
+      {
+        assemblyLength: 1,
+        assemblyCount: 1,
+        assemblyType: AssemblyType.LengthAndCount,
+        children: [
+          {
+            estimateId: 'estimateId',
+            id: 'id1',
+            quantity: 3,
             assemblyProperties:{
               calculationBase: CalculationBaseType.Length,
             }
@@ -325,7 +411,9 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
         ],
       },
     ].forEach((testCase) => {
-      it('should update duplicating line item children with assembly contents', () => {
+      it('should update duplicating line item children with assembly contents - assemblyItemsEnhancementsEnabled', () => {
+        const stateService = TestBed.inject(StateService);
+        stateService.featureAssemblyItemsEnhancements$ = of(true);
         const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
         spyOn(assemblyCalculationService, 'getCalculationBase').and.callFake((item) => item.assemblyProperties.calculationBase);
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
@@ -356,7 +444,51 @@ describe('TakeoffDuplicateAssemblyItemComponent', () => {
     });
 
     it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly', () => {
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const fixture = TestBed.createComponent(TakeoffDuplicateAssemblyItemComponent);
+      component = fixture.componentInstance;
+      component.duplicateItem = <any>{
+        itemDescription: 'description',
+        catalogNumber: 'catalog-number',
+        sizeString: 'size',
+        isAssembly: true,
+        estimateId: 'estimateId',
+        id: 'id',
+        quantity: 5,
+      };
+      component.isOpen = true;
+
+      const assemblyContents = [
+        {
+          estimateId: 'estimateId',
+          id: 'id1',
+          quantity: 3,
+          measureType: ItemMeasureType.Length,
+        },
+        {
+          estimateId: 'estimateId',
+          id: 'id2',
+          quantity: 6,
+          measureType: ItemMeasureType.Count,
+        },
+      ] as any;
+      spyOn(assemblyTakeoffService, 'getAssemblyContents').and.returnValue(of(assemblyContents));
+
+      fixture.componentInstance.ngOnChanges({
+        duplicateItem: { currentValue: fixture.componentInstance.duplicateItem },
+      });
+      fixture.detectChanges();
+
+      component.duplicateItem.children.forEach((item) => {
+        expect(item.measureType).toEqual(ItemMeasureType.Count);
+      });
+      expect(component.duplicateItem.assemblyType).toEqual(AssemblyType.Count);
+      expect(component.duplicateItem.assemblyCount).toEqual(component.duplicateItem.quantity);
+    });
+
+    it('should update duplicating line item assembly type and assembly count quantity when selecting old assembly - assemblyItemsEnhancementsEnabled', () => {
       const stateService = TestBed.inject(StateService);
+      stateService.featureAssemblyItemsEnhancements$ = of(true);
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       const assemblyCalculationService = TestBed.inject(AssemblyCalculationService);
       spyOn(assemblyCalculationService, 'getCalculationBase').and.callFake((item) => item.assemblyProperties.calculationBase);

@@ -12,14 +12,11 @@ import { of } from 'rxjs';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
 import { IFamilyInformationItem, Param } from '../add-family-information-types';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('CableTrayFamilyInformation', () => {
   let component: CableTrayFamilyInformation;
   let fixture: ComponentFixture<CableTrayFamilyInformation>;
   let addFamilyInformationFacade: any;
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -126,15 +123,9 @@ describe('CableTrayFamilyInformation', () => {
       deleteServiceType: jest.fn()
     };
 
-    acrylicSurfaceService = {
-      hide: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
-
-
     TestBed.configureTestingModule({
       declarations: [CableTrayFamilyInformation],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }],
+      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -153,32 +144,6 @@ describe('CableTrayFamilyInformation', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
-  });
-
-  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
-    // Arrange
-    const mockUpdatedProjectParameters = { updatedProjectParameters: 'value' };
-    jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue(mockUpdatedProjectParameters);
-    jest.spyOn(component, 'validateInput').mockReturnValue(true);
-    component.item = item;
-    component.isProjectDataBtnDisabled = false;
-  
-    // Act
-    component.doneClick();
-  
-    // Assert
-    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
-  });
-
-  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
-    // Arrange
-    jest.spyOn(component, 'validateInput').mockReturnValue(false);
-
-    // Act
-    component.doneClick();
-
-    // Assert
-    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {

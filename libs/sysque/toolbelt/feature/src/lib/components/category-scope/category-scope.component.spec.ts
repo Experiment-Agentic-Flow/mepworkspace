@@ -21,13 +21,10 @@ import { IImageLabel } from '../../models/image-label-interface';
 import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
-import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
-  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
-
   const mockCategoryScopeFacade = {
     registerControllers: jest.fn(),
     sendDrawingOptions: jest.fn(),
@@ -217,10 +214,6 @@ describe('CategoryScopeComponent', () => {
   });
 
   beforeEach(async () => {
-    acrylicSurfaceService = {
-      show: jest.fn(),
-    } as unknown as jest.Mocked<AcrylicSurfaceService>;
-
     await TestBed.configureTestingModule({
       declarations: [CategoryScopeComponent],
       imports: [DxSelectBoxModule, DevExtremeModule],
@@ -228,7 +221,6 @@ describe('CategoryScopeComponent', () => {
       providers: [
         { provide: CATEGORY_SCOPE_FACADE_TOKEN, useValue: mockCategoryScopeFacade },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
-        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ],
     }).compileComponents();
 
@@ -1320,7 +1312,6 @@ it('should handle "remove default"', () => {
     component.onContextMenuItemClick(event, famInfoItem, index);
 
     expect(famInfoItem.isFromEdit).toEqual(true);
-    expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
 
   it('should handle Duplicate', () => {
@@ -1497,7 +1488,6 @@ it('should handle "remove default"', () => {
     component.addFittingClickedNotification();
 
     expect(updateLocalStorageSpy).toHaveBeenCalled();
-    expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
 
   it('should return correct tooltip data', () => {

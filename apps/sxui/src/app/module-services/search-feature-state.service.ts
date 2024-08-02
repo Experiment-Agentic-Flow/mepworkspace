@@ -1,5 +1,6 @@
 import { Injectable } from "@angular/core";
 import { Observable } from 'rxjs';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { map } from 'rxjs/operators';
 import { SearchStateService } from '@hcworkspace/sxui/search/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
@@ -9,7 +10,6 @@ import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-
 import { BomsService } from "@hcworkspace/sxui/procurement-projects/feature";
 import { Paginated } from "@hcworkspace/shared/content/distributor/management/model";
 import { AddNewBomModel, BomLineInterface, BomModel } from "@hcworkspace/sxui/search/model";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 @Injectable({
     providedIn: 'root',
@@ -29,14 +29,14 @@ import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
     allUserProjects$: Observable<ProjectResponse[]>;
 
     constructor(
-      private featureFlagsApi: FeatureFlagsApi,
+      private licenseFacade: LicenseFacade,
       private projectsFacade: SxuiProjectsFacade,
       private bomsService: BomsService,
       searchConfigFactory: SxSearchConfigFactory,
     ) {
         super();
 
-        this.isSearchItemEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.SX_SearchItemForBoms));
+        this.isSearchItemEnabled$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.SX_SearchItemForBoms));
         this.searchProviderConfigs$ = searchConfigFactory.getSearchConfigs();
         this.selectedBom$ = this.projectsFacade.selectedBom$;
         this.selectedProject$ = this.projectsFacade.selectedProject$;

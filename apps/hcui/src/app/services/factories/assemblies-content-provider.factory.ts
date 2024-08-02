@@ -4,7 +4,7 @@ import {
   DiscoveryUKContentProvider,
 } from '@hcworkspace/ctui/content-providers/feature';
 import { ContentProvider } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 
@@ -15,11 +15,11 @@ export class AssembliesContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private discoveryNAProvider: DiscoveryNAContentProvider,
     private discoveryUKProvider: DiscoveryUKContentProvider,
   ) {
-    this.contentProviders$ = this.featureFlagsApi.isUkLicenseFlag$.pipe(
+    this.contentProviders$ = this.licenseFacade.isUkLicenseFlag$.pipe(
       take(1),
       map((isUKLicense) => {
         const contentProviders: ContentProvider[] = [];

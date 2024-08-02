@@ -54,7 +54,7 @@ export default class DataSerializer {
   /**
    * Serializes all fabricjs objects into a format for saving in the database.
    */
-  serializeAllObjects(objectsToSerialize: any[]): SerializedAnnotationObject[] {
+  serializeAllObjects(objectsToSerialize: any[]) {
     const objects: SerializedAnnotationObject[] = [];
     objectsToSerialize.forEach((obj) => {
       const object = this.serializeObject(obj);

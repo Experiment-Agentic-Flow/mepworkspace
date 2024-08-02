@@ -20,6 +20,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
+  featureAssemblyItemsEnhancements: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
@@ -29,6 +30,10 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
+    });
+
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntilDestroyed()).subscribe((featureAssemblyItemsEnhancements) => {
+      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
     });
   }
 
@@ -104,13 +109,13 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: component.measureType,
+          measureType: this.featureAssemblyItemsEnhancements ? component.measureType : this.getMeasureType(component),
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: component.catalog,
+          catalog: this.featureAssemblyItemsEnhancements ? component.catalog : WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
         }
@@ -145,5 +150,10 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     }
 
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
+  }
+
+  private getMeasureType(component): string {
+    const measureType = component.measureType ?? component.calculationType;
+    return measureType ? measureType.toLowerCase() : 'count';
   }
 }

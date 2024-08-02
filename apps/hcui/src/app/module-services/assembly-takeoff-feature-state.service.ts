@@ -6,9 +6,9 @@ import { Observable } from 'rxjs';
 import { AssembliesTakeoffSearchConfigFactory } from '../services/factories/assemblies-takeoff-search-config.factory';
 import { LibraryTakeoffSearchConfigFactory } from '../services/factories/library-takeoff-search-config.factory';
 import { map, switchMap } from 'rxjs/operators';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatureStateServiceInterface {
@@ -17,11 +17,13 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
   selectedEstimateId$: Observable<string>;
   librarySearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   favoritesSearchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  featureAssemblyItemsEnhancements$: Observable<boolean>;
 
   constructor(
     private assembliesTakeoffSearchConfigFactory: AssembliesTakeoffSearchConfigFactory,
     private estimateFacade: HcuiEstimatesFacade,
     private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
+    private licenseFacade: LicenseFacade,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory
   ) {
     super();
@@ -39,5 +41,6 @@ export class TakeoffAssembliesFeatureStateService extends TakeoffAssembliesFeatu
           .pipe(map((searchConfig) => [searchConfig]));
       })
     );
+    this.featureAssemblyItemsEnhancements$ = this.licenseFacade.featureAssemblyItemsEnhancements$;
   }
 }

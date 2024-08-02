@@ -307,18 +307,6 @@ describe('TakeoffElementGridComponent', () => {
     });
   });
 
-  describe('onRowUpdated', () => {
-    it('should emit the updated element id', () => {
-      createComponent();
-      fixture.detectChanges();
-
-      const emitterSpy = spyOn(component.elementUpdated, 'emit');
-
-      component.gridOptions.onRowUpdated({ key: '1' } as any);
-      expect(emitterSpy).toHaveBeenCalledWith('1');
-    });
-  });
-
   describe('deSelecting the rows', () => {
     it('should clear the Takeoff Element selection if the user has clicked Takeoff Item', () => {
       createComponent();

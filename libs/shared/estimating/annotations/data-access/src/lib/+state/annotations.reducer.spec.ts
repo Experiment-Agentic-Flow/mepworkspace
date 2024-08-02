@@ -139,7 +139,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          order: 1,
         },
       ];
 
@@ -292,7 +291,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            order: 1,
           },
           {
             id: '156',
@@ -300,7 +298,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -316,7 +313,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          order: 1,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -381,7 +377,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            order: 1,
           },
           {
             id: '156',
@@ -389,7 +384,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -405,7 +399,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
-          order: 2,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -423,7 +416,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            order: 1,
           },
           {
             id: '156',
@@ -431,7 +423,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -448,7 +439,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '123456',
-          order: 2,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);
@@ -472,7 +462,6 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
         };
 
         const action = annotationAction(mockNewAnnotationGroup);
@@ -495,7 +484,6 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
         };
 
         const state = <any>{
@@ -599,7 +587,6 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
         };
 
         const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -629,7 +616,6 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
         };
 
         const state = {
@@ -679,7 +665,6 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: 'estimateLineId',
-          order: 1,
         };
 
         const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -703,7 +688,6 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: 'estimateLineId',
-          order: 2,
         };
 
         const state = <any>{
@@ -752,7 +736,6 @@ describe('Annotations Reducer', () => {
           ],
           drawingId: 'test-drawingId',
           estimateId: '333',
-          order: 1,
         };
 
         const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -782,7 +765,6 @@ describe('Annotations Reducer', () => {
           drawingId: 'test-drawingId',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
         };
 
         const state = <any>{
@@ -843,7 +825,6 @@ describe('Annotations Reducer', () => {
             drawingId: 'test-drawingId',
             estimateId: 'test-estimateId',
             estimateLineItemId: null,
-            order: 1,
           })
         );
 
@@ -950,7 +931,7 @@ describe('Annotations Reducer', () => {
 
   describe('saveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: {
             id: '111',
@@ -958,7 +939,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 1,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -970,7 +951,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 2,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -984,7 +965,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
+          measureType: null,
         },
         {
           id: '112',
@@ -992,7 +973,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
@@ -1005,7 +986,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const annotationGroups: AnnotationGroup[] = [
+      const annotationGroups = [
         {
           id: 'g1',
           annotations: <any>[
@@ -1016,7 +997,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
+          measureType: null,
         },
         {
           id: 'g2',
@@ -1028,11 +1009,11 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: { ...annotationGroups[0] },
           crudOperation: CrudOperation.save,
@@ -1076,7 +1057,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: {
             id: '111',
@@ -1084,7 +1065,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 1,
+            measureType: null,
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1096,7 +1077,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 2,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1111,14 +1092,14 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const mockNewAnnotationGroups: AnnotationGroup[] = [
+      const mockNewAnnotationGroups = [
         {
           id: '112',
           annotations: [<any>{ id: '1234' }],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
@@ -1286,7 +1267,7 @@ describe('Annotations Reducer', () => {
 
   describe('mergeSaveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: {
             id: '111',
@@ -1294,7 +1275,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 1,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -1306,21 +1287,21 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 2,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
       ];
 
-      const mockNewAnnotationGroups: AnnotationGroup[] = [
+      const mockNewAnnotationGroups = [
         {
           id: '111',
           annotations: [],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
+          measureType: null,
         },
         {
           id: '112',
@@ -1328,7 +1309,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
@@ -1341,7 +1322,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const annotationGroups: AnnotationGroup[] = [
+      const annotationGroups = [
         {
           id: 'g1',
           annotations: <any>[
@@ -1352,7 +1333,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
+          measureType: null,
         },
         {
           id: 'g2',
@@ -1364,7 +1345,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
@@ -1412,7 +1393,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: {
             id: '111',
@@ -1420,7 +1401,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 1,
+            measureType: null,
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1432,7 +1413,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 2,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1447,14 +1428,14 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const mockNewAnnotationGroups: AnnotationGroup[] = [
+      const mockNewAnnotationGroups = [
         {
           id: '112',
           annotations: [<any>{ id: '1234' }],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
@@ -1508,7 +1489,7 @@ describe('Annotations Reducer', () => {
 
   describe('splitSaveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: {
             id: '111',
@@ -1516,7 +1497,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 1,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
@@ -1528,21 +1509,21 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 2,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.split,
         },
       ];
 
-      const mockNewAnnotationGroups: AnnotationGroup[] = [
+      const mockNewAnnotationGroups = [
         {
           id: '111',
           annotations: [],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
+          measureType: null,
         },
         {
           id: '112',
@@ -1550,7 +1531,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
@@ -1563,7 +1544,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const annotationGroups: AnnotationGroup[] = [
+      const annotationGroups = [
         {
           id: 'g1',
           annotations: <any>[
@@ -1574,7 +1555,7 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 1,
+          measureType: null,
         },
         {
           id: 'g2',
@@ -1586,11 +1567,11 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: { ...annotationGroups[0] },
           crudOperation: CrudOperation.save,
@@ -1634,7 +1615,7 @@ describe('Annotations Reducer', () => {
     });
 
     it('should remove groups that are marked as delete from annotationGroups', () => {
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+      const annotationGroupSaveObjects = [
         {
           annotationGroup: {
             id: '111',
@@ -1642,7 +1623,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 1,
+            measureType: null,
           },
           crudOperation: CrudOperation.delete,
           actionType: ActionType.merge,
@@ -1654,7 +1635,7 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: null,
-            order: 2,
+            measureType: null,
           },
           crudOperation: CrudOperation.save,
           actionType: ActionType.merge,
@@ -1669,14 +1650,14 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const mockNewAnnotationGroups: AnnotationGroup[] = [
+      const mockNewAnnotationGroups = [
         {
           id: '112',
           annotations: [<any>{ id: '1234' }],
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: null,
-          order: 2,
+          measureType: null,
         },
       ];
 
@@ -1802,7 +1783,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        order: 1,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -1832,7 +1812,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        order: 2,
       };
 
       const state = <any>{
@@ -1882,7 +1861,6 @@ describe('Annotations Reducer', () => {
         ],
         drawingId: '222',
         estimateId: '333',
-        order: 1,
       };
 
       const mockNewAnnotationGroup2: AnnotationGroup = {
@@ -1912,7 +1890,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        order: 2,
       };
 
       const state = <any>{
@@ -1940,7 +1917,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        order: 1,
       };
 
       const mockedLinkedViewPartner: AnnotationGroup = {
@@ -1959,7 +1935,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        order: 2,
       };
 
       const state = <any>{
@@ -2002,7 +1977,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        order: 1,
       };
 
       const mockedLinkedViewPartner: AnnotationGroup = {
@@ -2021,7 +1995,6 @@ describe('Annotations Reducer', () => {
         drawingId: '222',
         estimateId: '333',
         estimateLineItemId: null,
-        order: 2,
       };
 
       const state = <any>{
@@ -2674,7 +2647,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            order: 1,
           },
           {
             id: deletedAnnotationGroupId,
@@ -2696,7 +2668,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          order: 1,
         },
       ]);
     });
@@ -2714,7 +2685,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            order: 1,
           },
           {
             id: deletedAnnotationGroupId,
@@ -2722,7 +2692,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            order: 2,
           },
         ],
         selectedAnnotationGroupId: deletedAnnotationGroupId,
@@ -2738,7 +2707,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          order: 1,
         },
       ]);
     });
@@ -3022,7 +2990,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '999',
-            order: 1,
           },
           {
             id: '156',
@@ -3030,7 +2997,6 @@ describe('Annotations Reducer', () => {
             drawingId: '222',
             estimateId: '333',
             estimateLineItemId: '123456',
-            order: 2,
           },
         ],
         isAnnotationGroupDeleted: false,
@@ -3046,7 +3012,6 @@ describe('Annotations Reducer', () => {
           drawingId: '222',
           estimateId: '333',
           estimateLineItemId: '999',
-          order: 1,
         },
       ]);
       expect(result.isAnnotationGroupDeleted).toBe(true);

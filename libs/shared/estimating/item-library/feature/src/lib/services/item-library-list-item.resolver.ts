@@ -2,16 +2,16 @@ import { Injectable } from '@angular/core';
 import { ContentListItemResolver, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { Observable, of, take } from 'rxjs';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '../../../../flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class ItemLibraryListItemResolver implements ContentListItemResolver {
   scope = FEATURE_SCOPE_IDENTIFIER;
   private featureMultipleLaborColumns: boolean = false;
 
-  constructor(private featureFlagsApi: FeatureFlagsApi) {
-    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(take(1))
+  constructor(private licenseApi: LicenseApi) {
+    this.licenseApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(take(1))
       .subscribe((featureMultiLaborColumns) => {
         this.featureMultipleLaborColumns = featureMultiLaborColumns
       });

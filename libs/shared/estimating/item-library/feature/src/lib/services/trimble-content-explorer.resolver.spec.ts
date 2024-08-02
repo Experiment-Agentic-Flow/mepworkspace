@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, ResolveFn, RouterStateSnapshot } from '@angular/router';
 import { TrimbleContentExplorerResolver } from '@hcworkspace/shared/estimating/item-library/feature';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
@@ -9,12 +10,11 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('trimbleContentExplorerResolverServiceResolver', () => {
   let actions$: Observable<any>;
   let trimbleContentExplorerFacade: TrimbleContentExplorerFacade;
-  let featureFlagsApi: FeatureFlagsApi;
+  let licenseApi: LicenseApi;
 
   const executeResolver: ResolveFn<boolean> = (...resolverParameters) =>
     TestBed.runInInjectionContext(() => TrimbleContentExplorerResolver(...resolverParameters));
@@ -25,7 +25,7 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
       listId$: of(null),
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
+    licenseApi = MockService(LicenseApi, {
       getFeatureFlagStatus: () => of(false),
     });
 
@@ -33,7 +33,7 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
       providers: [
         provideMockActions(() => actions$),
         { provide: TrimbleContentExplorerFacade, useValue: trimbleContentExplorerFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: LicenseApi, useValue: licenseApi },
       ],
     });
   });
@@ -50,7 +50,7 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
 
   it('should return true if the user has featureTopazUserPricing and listId is already loaded', () => {
     trimbleContentExplorerFacade.listId$ = of('id');
-    featureFlagsApi.getFeatureFlagStatus = () => of(true);
+    licenseApi.getFeatureFlagStatus = () => of(true);
 
     const expected$ = cold('(a|)', { a: true });
 
@@ -62,7 +62,7 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
     { trimbleContentExplorerAction: TrimbleContentExplorerActions.createListSuccess, action: 'created' },
   ].forEach((testCase) => {
     it(`should emit true when content list is successfully ${testCase.action}`, () => {
-      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+      licenseApi.getFeatureFlagStatus = () => of(true);
       const spy = jest.spyOn(trimbleContentExplorerFacade, 'loadList');
 
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
@@ -82,7 +82,7 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
     { trimbleContentExplorerAction: TrimbleContentExplorerActions.createListFailure, action: 'creating' },
   ].forEach((testCase) => {
     it(`should emit an error if there is an error when ${testCase.action} content list`, () => {
-      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+      licenseApi.getFeatureFlagStatus = () => of(true);
       const spy = jest.spyOn(trimbleContentExplorerFacade, 'loadList');
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 

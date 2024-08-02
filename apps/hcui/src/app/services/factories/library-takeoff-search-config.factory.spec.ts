@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
@@ -12,7 +13,6 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { signal } from '@angular/core';
 import { Region } from '@hcworkspace/shared/application-settings/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('LibraryTakeoffSearchConfigFactory ', () => {
   const libraryConfig = { providerKey: 'ItemLibrary' } as any;
@@ -26,7 +26,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const itemLibrarySearchConfigFactory = MockService(ItemLibrarySearchConfigFactory, {
       getSearchConfig: () => of(libraryConfig),
     });
-    const featureFlagsApi = MockService(FeatureFlagsApi, {
+    const licenseFacade = MockService(LicenseFacade, {
       isUkLicenseFlag$: new BehaviorSubject(false),
     });
 
@@ -40,7 +40,7 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: EstimatesFacade, useFactory: () => estimateFacade },
         { provide: ItemLibrarySearchConfigFactory, useFactory: () => itemLibrarySearchConfigFactory },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
         { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
       ],
     });
@@ -50,8 +50,8 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig, libraryConfig];
 
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
     spyOn(applicationSettingsApi, 'region').and.returnValue('UK' as Region);
@@ -73,8 +73,8 @@ describe('LibraryTakeoffSearchConfigFactory ', () => {
     const componentConfig = { provider: 'TopazComponent' } as any;
     const expectedConfigs = [componentConfig, libraryConfig];
 
-    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    featureFlagsApi.isUkLicenseFlag$ = new BehaviorSubject(true);
+    const licenseFacade = TestBed.inject(LicenseFacade);
+    licenseFacade.isUkLicenseFlag$ = new BehaviorSubject(true);
 
     const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
     spyOn(applicationSettingsApi, 'region').and.returnValue('UK' as Region);

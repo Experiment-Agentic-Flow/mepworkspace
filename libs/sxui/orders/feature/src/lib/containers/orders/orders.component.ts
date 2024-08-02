@@ -1,7 +1,7 @@
 import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, merge, Observable, of, Subject } from 'rxjs';
-import { filter, takeUntil, map, take, withLatestFrom, switchMap, mapTo } from 'rxjs/operators';
+import { BehaviorSubject, combineLatest, forkJoin, merge, Observable, of, Subject } from 'rxjs';
+import { filter, takeUntil, map, take, withLatestFrom, switchMap, mapTo, catchError } from 'rxjs/operators';
 import { Location } from '@angular/common';
 import cloneDeep from 'lodash/cloneDeep';
 
@@ -36,7 +36,7 @@ import { RelationshipResponse, RelationshipStatus } from "@hcworkspace/shared/co
 import { OrderDetailsCardComponent } from "../../components/order-details-card/order-details-card.component";
 import { OrderItemsCardComponent } from "../../components/order-items-card/order-items-card.component";
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 
 @Component({
   selector: 'mep-orders',
@@ -100,7 +100,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private navigationFacade: NavigationFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private actions$: Actions
   ) { }
 
@@ -1076,7 +1076,7 @@ export class OrdersComponent implements OnInit, CanComponentDeactivate {
   }
 
   private enableNewQuoteOrderUI() {
-    this.featureFlagsApi.featureFlagData$
+    this.licenseFacade.featureFlagData$
       .pipe(map((data) => data.SX_NewQuoteOrderUI))
       .subscribe((visible: boolean) => {
         if (visible) {

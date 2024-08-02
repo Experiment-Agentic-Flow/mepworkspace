@@ -21,12 +21,7 @@ export class NavigationStateService implements StateService {
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
   tabletView: boolean;
-  projectsDropdownVisible = false;
-  projectsDropdownHiddenUrls = [
-    '/projects',
-    '/eula/download',
-    '/eula'
-  ];
+  isProjectsRoute = true;
   projectId$ = new BehaviorSubject<string>('');
 
   constructor(
@@ -50,7 +45,7 @@ export class NavigationStateService implements StateService {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => {
-        this.projectsDropdownVisible = this.projectsDropdownHiddenUrls.every(url => this.router.url !== url);
+        this.isProjectsRoute = this.router.url === '/projects';
       });
     this.breakpointObserver
       .observe(['(min-width: 768px)'])

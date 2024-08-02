@@ -16,7 +16,6 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { Item } from '../../../../../../data-access/src/lib/domain/item';
 import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-info';
-import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-configuration-location',
@@ -53,8 +52,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(
-    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade,
-    private acrylicSurfaceService: AcrylicSurfaceService
+    @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade
   ) {}
 
   ngOnDestroy(): void {
@@ -74,7 +72,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     const response = this.configurationLocationFacade.closeWindow();
     if (response) {
       this.close.emit();
-      this.acrylicSurfaceService.hide();
     }
   }
 

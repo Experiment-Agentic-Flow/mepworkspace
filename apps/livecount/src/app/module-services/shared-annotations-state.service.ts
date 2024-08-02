@@ -15,6 +15,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
@@ -22,7 +23,6 @@ import { ReceivedNotificationMessage } from '../+state/notifications/models/noti
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -70,7 +70,7 @@ export class SharedAnnotationStateService extends StateService {
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private notificationsHandler: NotificationsHandler,
     private scalesFacade: ScalesFacade,
@@ -78,7 +78,7 @@ export class SharedAnnotationStateService extends StateService {
     private viewsFacade: ViewsFacade
   ) {
     super();
-    this.featureFlagData$ = this.featureFlagsApi.featureFlagData$;
+    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
     this.allLayers$ = this.layersFacade.layers$;
     this.allCalibratedScales$ = this.drawingsFacade.allCalibratedDrawingScales$;
@@ -100,10 +100,10 @@ export class SharedAnnotationStateService extends StateService {
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
     const environmentFeatures = environment.features;
-    this.enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
+    this.enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
       map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
     );
-    this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_DEV_ShowSourceName));
+    this.featureShowSourceName$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_DEV_ShowSourceName));
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );

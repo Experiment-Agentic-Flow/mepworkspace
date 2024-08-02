@@ -5,6 +5,7 @@ import { CloseoutFacade, CloseoutState } from '@hcworkspace/hcui/closeout/data-a
 import { StateService } from '@hcworkspace/hcui/estimate-export/data-access';
 import { Observable } from 'rxjs';
 import { EstimateLineItemSummaryService } from '@hcworkspace/hcui/takeoff/summary/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 

@@ -16,9 +16,9 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { takeWhile, distinctUntilChanged, filter } from 'rxjs/operators';
 import cloneDeep from 'lodash/cloneDeep';
 import { DxPopupComponent } from 'devextreme-angular';
+import { MepFeatureApi } from '@hcworkspace/shared/feature-flags/data-access';
 import { ItemManagerChildComponent } from '../../models/item-manager-child-component';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Component({
   selector: 'mep-item-library',
@@ -53,7 +53,7 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
     private itemManagerFacade: ItemManagerFacade,
     private translocoService: TranslocoService,
     private router: Router,
-    private applicationSettingsApi: ApplicationSettingsApi,
+    private regionService: MepFeatureApi,
     private route: ActivatedRoute
   ) {
     this.itemManagerFacade.resetFolderState();
@@ -90,7 +90,9 @@ export class ItemLibraryComponent implements OnInit, OnDestroy, ItemManagerChild
         this.populateNavItems(folderData);
       });
 
-    this.region = this.applicationSettingsApi.region();
+    this.regionService.region$.pipe(takeWhile(() => this.alive)).subscribe((region) => {
+      this.region = region;
+    });
 
     this.route.paramMap.subscribe((pMap) => {
       const folderId = pMap.get('folderId') || '';

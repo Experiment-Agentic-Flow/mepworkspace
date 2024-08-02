@@ -22,6 +22,7 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   private estimateId: string = null;
   private catalog: string;
   private originalItemId: string = null;
+  private featureAssemblyItemsEnhancements = false;
 
   isCountDisabled$ = this.assemblyFacade.assemblyType$.pipe(
     map((assemblyType) => assemblyType === AssemblyType.Length)
@@ -43,6 +44,10 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.isDestroyed$)).subscribe((estimateId) => {
       this.estimateId = estimateId;
+    });
+
+    this.stateService.featureAssemblyItemsEnhancements$.pipe(take(1)).subscribe((featureAssemblyItemsEnhancements) => {
+      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
     });
 
     this.assemblyFacade.assemblyCatalog$
@@ -86,7 +91,9 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         takeUntil(this.isDestroyed$)
       )
       .subscribe((isAllAbsoluteAssembly) => {
-        this.takeoffForm.controls.allAbsolute.setValue(isAllAbsoluteAssembly, { emitEvent: true } );
+        if (this.featureAssemblyItemsEnhancements) {
+          this.takeoffForm.controls.allAbsolute.setValue(isAllAbsoluteAssembly, { emitEvent: true } );
+        }
       });
 
     this.coreTakeoffFacade.activeTakeoff$
@@ -102,7 +109,9 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
         }
 
         this.takeoffForm.controls.description.setValue(description, { emitEvent: false });
-        this.takeoffForm.controls.allAbsolute.setValue(false, { emitEvent: false } );
+        if (this.featureAssemblyItemsEnhancements) {
+          this.takeoffForm.controls.allAbsolute.setValue(false, { emitEvent: false } );
+        }
       });
 
     this.coreTakeoffFacade.activeTakeoff$
@@ -177,9 +186,11 @@ export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
 
   
   private allAbsoluteAssembly(control: AbstractControl) {
-    const isAllAbsolute = control.value === true;
-    if (isAllAbsolute) {
-      return of({ invalid: true, required: true });
+    if (this.featureAssemblyItemsEnhancements) {
+      const isAllAbsolute = control.value === true;
+      if (isAllAbsolute) {
+        return of({ invalid: true, required: true });
+      }
     }
 
     return of(null);

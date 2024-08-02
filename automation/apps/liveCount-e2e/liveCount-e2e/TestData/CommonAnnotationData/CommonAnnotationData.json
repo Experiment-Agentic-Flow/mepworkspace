@@ -101,16 +101,5 @@
   {
     // 20 - Custom Annotation Description Text
     "annotationDescription": "Annotation Description"
-  },
-  {
-    //21
-    // Scenario : Annotation Draw - Custom Layer and Style
-    "fillColor": "#ff00ff",
-    "layer": "Default",
-    "lineStyle": "Dashed",
-    "outlineColor": "#9900ff",
-    "strokeWidth": "15",
-    "style": "Default",
-    "transparency": "50%"
   }
 ]

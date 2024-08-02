@@ -2,20 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { ItemLibraryListItemResolver } from './item-library-list-item.resolver';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ItemLibraryListItemResolver', () => {
-  let featureFlagsApi: FeatureFlagsApi;
+  let licenseApi: LicenseApi;
   beforeEach(() => {
-    featureFlagsApi = MockService(FeatureFlagsApi);
-    featureFlagsApi.getFeatureFlagStatus = () => of(false);
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(false);
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         ItemLibraryListItemResolver,
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: LicenseApi, useValue: licenseApi },
       ],
     });
   });
@@ -59,7 +59,7 @@ describe('ItemLibraryListItemResolver', () => {
     });
 
     it('should return a new list item with default properties set - multiple labor enabled', () => {
-      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+      licenseApi.getFeatureFlagStatus = () => of(true);
 
       const expectedNewItem: ResolvedListItem = {
         description: undefined,

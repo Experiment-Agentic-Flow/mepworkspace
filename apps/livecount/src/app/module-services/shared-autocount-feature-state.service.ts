@@ -5,6 +5,7 @@ import { StateService } from '@hcworkspace/shared/estimating/autocount/feature';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -20,6 +21,7 @@ export class SharedAutocountFeatureStateService extends StateService {
     drawingsFacade: DrawingsFacade,
     estimatesFacade: EstimatesFacade,
     private annotationsService: AnnotationsService,
+    private licenseFacade: LicenseFacade,
   ) {
     super();
 

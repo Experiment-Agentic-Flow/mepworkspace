@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
@@ -20,7 +20,6 @@ import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platfor
 import { PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class SummaryFeatureStateService extends StateService {
@@ -50,7 +49,7 @@ export class SummaryFeatureStateService extends StateService {
   constructor(
     hcuiEstimatesFacade: HcuiEstimatesFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
-    featureFlagsApi: FeatureFlagsApi,
+    licenseFacade: LicenseFacade,
     customerFacade: CustomerFacade,
     private contactsFacade: ContactsFacade,
     private drawingFacade: DrawingsFacade,
@@ -68,7 +67,7 @@ export class SummaryFeatureStateService extends StateService {
       })
     );
     this.estimateWbsTrees$ = hcuiEstimatesFacade.wbsTreeList$;
-    this.isProcurementEnabled$ = featureFlagsApi.featureProcurement$;
+    this.isProcurementEnabled$ = licenseFacade.featureProcurement$;
     this.selectedEstimateId$ = hcuiEstimatesFacade.selectedEstimateId$;
     this.selectedEstimate$ = hcuiEstimatesFacade.selectedEstimate$;
     this.estimatePhysicalDrawings$ = hcuiEstimatesFacade.selectedEstimatePhysicalDrawings$;

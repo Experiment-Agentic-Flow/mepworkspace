@@ -28,7 +28,8 @@ export class MenuEstimatesConfig {
     private myContentMenuService: MyContentMenuService,
     private allEstimatesService: AllEstimatesMenuService,
     private wbsStateService: WbsStateService,
-    private wbsFacade: WbsFacade  ) {
+    private wbsFacade: WbsFacade
+  ) {
     this.getMenuItems();
   }
 

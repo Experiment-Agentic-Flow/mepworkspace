@@ -1,10 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsDataAccessStateService } from './application-settings-data-access-state.service';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ApplicationSettingsDataAccessStateService', () => {
   const customerFacade = <any>{
@@ -12,7 +11,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
     sku$: of(),
   };
 
-  const featureFlagsApi = <any>{
+  const licenseFacade = <any>{
     featureFlagData$: of(),
   };
 
@@ -21,7 +20,7 @@ describe('ApplicationSettingsDataAccessStateService', () => {
       providers: [
         ApplicationSettingsDataAccessStateService,
         { provide: CustomerFacade, useFactory: () => customerFacade },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
@@ -48,8 +47,8 @@ describe('ApplicationSettingsDataAccessStateService', () => {
   describe('hvacIndustryEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = of({ TruEst_HVAC: value } as FeatureToggleData);
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = of({ TruEst_HVAC: value } as FeatureToggleData);
         const subject = TestBed.inject(ApplicationSettingsDataAccessStateService);
 
         const emits = [];

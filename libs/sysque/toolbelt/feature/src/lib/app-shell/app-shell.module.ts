@@ -10,7 +10,6 @@ import { SysqueAlertModule } from 'libs/sysque/shared/ui/src/lib/components/sysq
 import { DxPopupModule, DxProgressBarModule } from 'devextreme-angular';
 import { ElectricalToolbeltModule } from '../tool-belt/electrical-toolbelt.module';
 import { SysqueProgressBarModule } from '../../../../../shared/ui/src/lib/components/sysque-progress-bar';
-import { AcrylicSurfaceModule } from '../acrylic-surface';
 
 @NgModule({
   declarations: [AppShellComponent],
@@ -21,8 +20,7 @@ import { AcrylicSurfaceModule } from '../acrylic-surface';
     DxProgressBarModule,
     DxPopupModule,
     ElectricalToolbeltModule,
-    SysqueProgressBarModule,
-    AcrylicSurfaceModule
+    SysqueProgressBarModule
   ],
   exports: [AppShellComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

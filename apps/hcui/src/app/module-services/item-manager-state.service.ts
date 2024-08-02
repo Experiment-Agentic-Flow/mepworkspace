@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySettings, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/item-manager/feature';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
@@ -10,7 +10,6 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { ContentViewTypeService } from '../services/content-view-type.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -28,7 +27,7 @@ export class ItemManagerStateService extends StateService {
   hvacFeatureEnabled$: Observable<boolean>;
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private contentProviderFactory: ContentProviderFactory,
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -37,7 +36,7 @@ export class ItemManagerStateService extends StateService {
     private contentViewTypeService: ContentViewTypeService
   ) {
     super();
-    const featureFlagData$ = this.featureFlagsApi.featureFlagData$;
+    const featureFlagData$ = this.licenseFacade.featureFlagData$;
     this.favoriteItemsContentProviders$ = this.contentProviderFactory.favoriteItemsContentProviders$;
     this.companySettings$ = this.applicationSettingsFacade.applicationSettings$;
     this.importFavourites$ = featureFlagData$.pipe(map((data) => data.TruEst_ImportFavourites));

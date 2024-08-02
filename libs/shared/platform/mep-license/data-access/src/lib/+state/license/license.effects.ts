@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { of, throwError } from 'rxjs';
+import { forkJoin, of, throwError } from 'rxjs';
 import {
   catchError,
   concatMap,
@@ -13,13 +13,15 @@ import {
   withLatestFrom,
 } from 'rxjs/operators';
 
+import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
+import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { MepLicenseConfig } from '../../config/mep-license.config';
 import { CustomerFacade } from '../customer/customer.facade';
 import { LicenseService } from './../../services/license.service';
 import * as LicenseActions from './license.actions';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from './license.facade';
 
 @Injectable()
 export class LicenseEffects {
@@ -28,7 +30,7 @@ export class LicenseEffects {
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.loadLicense),
-      withLatestFrom(this.customerFacade.customer$, this.featureFlagsApi.isEmsV4$),
+      withLatestFrom(this.customerFacade.customer$, this.licenseFacade.isEmsV4$),
       concatMap(([action, customer, isEmsV4]) => {
         const selectedCustomerCoreFeature = customer.feature;
         const type = LicenseType[action.licenseType as unknown as keyof LicenseType];
@@ -43,6 +45,66 @@ export class LicenseEffects {
             return LicenseActions.loadLicenseSuccess({ license: license });
           }),
           catchError((error) => of(LicenseActions.loadLicenseFailure(error)))
+        );
+      })
+    )
+  );
+
+  loadFeatureFlags$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadInitialFeatureFlags),
+      concatMap(() =>
+        this.featureFlagsService.requestFeatureFlags().pipe(
+          map((data) => {
+            const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
+            const featureFlags = { ...featureFlagsData };
+            data.forEach((item) => {
+              featureFlags[item] = true;
+            });
+            return LicenseActions.loadInitialFeatureFlagsSuccess({ flags: featureFlags });
+          }),
+          catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))
+        )
+      )
+    )
+  );
+
+  loadFeatureFlagsByGroup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadFeatureFlagsByGroup),
+      concatMap((action) =>
+        this.featureFlagsService.getFeatureFlagsByGroup(action.region).pipe(
+          map((data) => {
+            const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
+            const featureFlags = { ...featureFlagsData };
+            data.forEach((item) => {
+              featureFlags[item] = true;
+            });
+            return LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlags });
+          }),
+          catchError((error) => of(LicenseActions.loadFeatureFlagsFailure(error)))
+        )
+      )
+    )
+  );
+
+  loadFeatureFlagsByGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LicenseActions.loadFeatureFlagsByGroups),
+      concatMap((action) => {
+        const results = action.groups.map((group) => this.featureFlagsService.getFeatureFlagsByGroup(group));
+        const joinedResults = forkJoin(results);
+        return joinedResults.pipe(
+          map((flagsArrays) => {
+            const featureFlagsData: FeatureFlagsData.FeatureToggleData = FeatureFlagsData.initialFeatureData;
+            const featureFlags = { ...featureFlagsData };
+            flagsArrays.forEach((flags) => {
+              flags.forEach((flag) => {
+                featureFlags[flag] = true;
+              });
+            });
+            return LicenseActions.loadFeatureFlagsByGroupSuccess({ flags: featureFlags });
+          })
         );
       })
     )
@@ -65,7 +127,7 @@ export class LicenseEffects {
         const refreshLicenseDelayMs = Math.max(0, tokenExpiryTimeMs - expiryThresholdMs);
         return of(license.id).pipe(delay(refreshLicenseDelayMs));
       }),
-      withLatestFrom(this.featureFlagsApi.isEmsV4$),
+      withLatestFrom(this.licenseFacade.isEmsV4$),
       switchMap(([licenseId, isEmsV4]) => {
         if (this.maxPooledLicenseRenewalLimit > this.config.maxPooledLicenseRenewalLimit) {
           return of(LicenseActions.renewLicenseFailureCausedByInactivity());
@@ -92,7 +154,7 @@ export class LicenseEffects {
   deleteLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LicenseActions.deleteLicense),
-      withLatestFrom(this.featureFlagsApi.isEmsV4$),
+      withLatestFrom(this.licenseFacade.isEmsV4$),
       concatMap(([action, isEmsV4]) =>
         this.licenseService.deleteLicense(action.licenseId, isEmsV4).pipe(
           map(() => LicenseActions.deleteLicenseSuccess()),
@@ -106,7 +168,8 @@ export class LicenseEffects {
     @Inject(MepLicenseConfig) private config: MepLicenseConfig,
     private actions$: Actions,
     private licenseService: LicenseService,
-    private customerFacade: CustomerFacade,    
-    private featureFlagsApi: FeatureFlagsApi 
+    private featureFlagsService: MepFeatureService,
+    private customerFacade: CustomerFacade,
+    private licenseFacade: LicenseFacade
   ) {}
 }

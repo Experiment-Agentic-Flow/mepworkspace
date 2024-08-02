@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
@@ -14,6 +15,7 @@ export class TakeoffWorkflowsOrchestrationEffects {
   constructor(
     private actions$: Actions,
     private annotationsFacade: AnnotationsFacade,
+    private licenseFacade: LicenseFacade,
     private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 

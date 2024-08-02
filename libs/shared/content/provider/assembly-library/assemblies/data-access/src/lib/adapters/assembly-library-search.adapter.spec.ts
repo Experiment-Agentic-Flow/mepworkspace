@@ -8,12 +8,20 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { AssembliesApi } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/api';
 
 describe('AssemblyLibrarySearchAdapter', () => {
+  let licenseFacade: LicenseFacade;
   beforeEach(() => {
+    const licenseFacade = MockService(LicenseFacade, {
+      featureAssemblyItemsEnhancements$: of(false)
+    });
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const mepToastServiceStub = MockService(MepToastService);
     const translocoServiceStub = MockService(TranslocoService);
+    const assembliesApi = MockService( {
+      featureAssemblyItemsEnhancements$: of(false),
+    });
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -33,6 +41,8 @@ describe('AssemblyLibrarySearchAdapter', () => {
           provide: TranslocoService,
           useFactory: () => translocoServiceStub,
         },
+        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: AssembliesApi, useValue: assembliesApi },
       ],
     });
   });

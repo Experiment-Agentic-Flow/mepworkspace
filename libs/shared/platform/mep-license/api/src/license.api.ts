@@ -4,4 +4,8 @@ import { Observable } from 'rxjs';
  */
 export abstract class LicenseApi {
 
+  /**
+   * Return the feature flag data for the given feature flag keys
+   */
+  abstract getFeatureFlagStatus(featureFlagName: string): Observable<boolean>;
 }

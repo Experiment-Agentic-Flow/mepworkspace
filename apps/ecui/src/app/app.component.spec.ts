@@ -32,7 +32,7 @@ import {
 import { MockService } from 'ng-mocks';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -44,7 +44,6 @@ import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { environment } from '../environments/environment';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 interface TestSchema {
   app: AppState;
@@ -185,7 +184,7 @@ describe('AppComponent', () => {
         return of({});
       },
     };
-    const featureFlagsApi = <FeatureFlagsApi>{
+    const licenseFacadeStub = <LicenseFacade>{
       get featureFlagData$() {
         return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false });
       },
@@ -282,8 +281,8 @@ describe('AppComponent', () => {
           useFactory: () => mepAuthenticateFacadeStub,
         },
         {
-          provide: FeatureFlagsApi,
-          useFactory: () => MockService(FeatureFlagsApi, featureFlagsApi),
+          provide: LicenseFacade,
+          useFactory: () => MockService(LicenseFacade, licenseFacadeStub),
         },
         {
           provide: LogRocketService,
@@ -635,8 +634,8 @@ describe('AppComponent', () => {
     sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
     component.ngOnInit();
 
-    let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(
+    let licenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureFlagData$').and.returnValue(
       of(<any>{ Twine_Estimate: false, Twine_CostLib: true })
     );
     const router = TestBed.inject(Router);
@@ -653,8 +652,8 @@ describe('AppComponent', () => {
     userDataModelValue.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
     sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
 
-    let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    let featureFlagData = spyOnProperty(featureFlagsApi, 'featureFlagData$');
+    let licenseFacade = TestBed.inject(LicenseFacade);
+    let featureFlagData = spyOnProperty(licenseFacade, 'featureFlagData$');
     featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: false }));
     component.ngOnInit();
     expect(featureFlagData).toHaveBeenCalled();

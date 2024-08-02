@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateExportFacade } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -9,11 +10,10 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { CloseoutStateApiService } from './closeout-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CloseoutStateService', () => {
   beforeEach(() => {
-    const featureFlagsApiStub = <FeatureFlagsApi>{
+    const licenseFacadeStub = <LicenseFacade>{
       get featureFlagData$() {
         return of({});
       },
@@ -43,7 +43,7 @@ describe('CloseoutStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         CloseoutStateApiService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
         EstimateExportFacade,

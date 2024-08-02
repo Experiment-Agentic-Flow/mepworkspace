@@ -94,13 +94,6 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void SetLinePattern(string linePattern)
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
-      Thread.Sleep(2000);
-    }
-
     public void SetOutlineColorPurple()
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickOutlineColorPicker();
@@ -111,7 +104,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void SetPointSize(string pointSize)
     {
       _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
-      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }
@@ -152,23 +145,19 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void SetStrokeWidth(string strokeWidth)
-    {
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
-      _waitHelper.PowerNap("large");
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
-    }
-
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
     {
       // the thread sleeps are needed to allow the canvas to update the style properties of the annotation
       // and have them reflected in the side panel to be retained on the save
       // TO DO : find a way to remove the thread sleeps
 
-      SetPointSize(pointSize);
-      SetLinePattern(linePattern);
-      SetStrokeWidth(strokeWidth);
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
+      Thread.Sleep(2000);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
+      Thread.Sleep(2000);
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
+      Thread.Sleep(2000);
     }
 
     public void UpdatePointStyleAnnotationProperties()

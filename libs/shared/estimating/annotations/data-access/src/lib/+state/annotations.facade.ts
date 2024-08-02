@@ -7,7 +7,6 @@ import {
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
-  OrderDirection,
   TakeOffIdsByDrawingId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
@@ -179,8 +178,6 @@ export class AnnotationsFacade {
   isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
   isAutoAlignComplete$ = this.store.select(annotationsQuery.getIsAutoAlignComplete);
   isDrawingAlignError$ = this.store.select(annotationsQuery.getIsDrawingAlignError);
-  maxOrder$ = this.store.select(annotationsQuery.getMaxOrder);
-  minOrder$ = this.store.select(annotationsQuery.getMinOrder);
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
@@ -410,12 +407,7 @@ export class AnnotationsFacade {
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.store.dispatch(AnnotationActions.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue));
   }
-
   deleteAnnotationGroupsByItemIds(itemIds: string[]) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupsByItemIds(itemIds));
-  }
-
-  setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection) {
-    this.store.dispatch(AnnotationActions.setOrderAndSaveAnnotationGroups(groupIds, orderDirection));
   }
 }

@@ -15,8 +15,8 @@ import { Router, Routes } from '@angular/router';
 import { Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimateCloseoutComponent', () => {
   let routes: Routes;
@@ -54,7 +54,7 @@ describe('EstimateCloseoutComponent', () => {
     },
   };
 
-  const featureFlagsApiStub = <FeatureFlagsApi>{
+  const licenseFacadeStub = <LicenseFacade>{
     featureFlagData$: of({}),
   };
 
@@ -98,7 +98,7 @@ describe('EstimateCloseoutComponent', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacade },
         { provide: CloseoutStateService, useFactory: () => closeoutStateService },
         { provide: AptrinsicService, useFactory: () => aptrinsicStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
       ],
     }).compileComponents();
   });
@@ -381,8 +381,8 @@ describe('EstimateCloseoutComponent', () => {
   describe("TruEst_DEV_QuotationbyAreaReport", () => {
     [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
       it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        featureFlagsApi.featureFlagData$ = of ({
+        const licenseFacade = TestBed.inject(LicenseFacade);
+        licenseFacade.featureFlagData$ = of ({
           TruEst_DEV_QuotationbyAreaReport: hasQuotationbyAreaReportEnabled,
         } as FeatureFlagsData.FeatureToggleData);
 

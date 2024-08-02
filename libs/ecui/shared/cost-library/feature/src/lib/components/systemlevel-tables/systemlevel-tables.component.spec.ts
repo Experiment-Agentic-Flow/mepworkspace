@@ -1,25 +1,23 @@
-import { async, ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SystemlevelTablesComponent, LibraryType, LibraryElement } from './systemlevel-tables.component';
 import { RouterTestingModule } from '@angular/router/testing';
+import { LibraryElement, LibraryType, SystemlevelTablesComponent } from './systemlevel-tables.component';
 
-import { of, Observable, throwError } from 'rxjs';
 import { HttpClientModule } from '@angular/common/http';
-import { StoreModule, Store } from '@ngrx/store';
 import { FormsModule } from '@angular/forms';
-import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsTypeDto, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { Router, ActivatedRoute, ActivatedRouteSnapshot } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CostLibraryService, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsComponent } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
+import { BsConfirmModalComponent, BsDropdownComponent, BsSimpleModalComponent, DropdownItem, KeyboardEventKey, MoreMenuComponent, PrimaryButtonComponent, SnackbarEntryActionType, SnackbarEntryMessageType, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UiCommonModule, BsConfirmModalComponent, ConfirmModalData, BaseModalData, BsSimpleModalComponent, SnackbarEntryActionType, SnackbarEntryMessageType, DropdownItem, BsDropdownComponent, MoreMenuComponent, TextInputErrorComponent, PrimaryButtonComponent } from '@hcworkspace/ecui/ui-common';
+import { Store, StoreModule } from '@ngrx/store';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
-import { WbsComponent } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { of, throwError } from 'rxjs';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -51,7 +49,7 @@ const costLibraryServiceStub = <any>{
   checkWbsTypeIsInUseAndOnline() { return of([]); }
 }
 
-const featureFlagsApiStub = {
+const licenseFacadeStub = {
   get featureFlagData$() { return of({ Twine_LaborRate: true }) },
   get flagsLoaded$() { return of(true) }
 };
@@ -200,7 +198,7 @@ describe('SystemlevelTablesComponent', () => {
       ],
       providers: [
         { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();
@@ -584,4 +582,3 @@ describe('SystemlevelTablesComponent', () => {
   });
 
 });
-

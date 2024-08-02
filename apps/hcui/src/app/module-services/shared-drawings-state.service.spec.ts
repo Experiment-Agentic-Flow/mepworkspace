@@ -3,20 +3,20 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, take } from 'rxjs';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
   let projectsFacade: ProjectsFacade;
   let takeoffOrchestratorFacade : TakeoffOrchestratorFacade ;
 
-  const featureFlagsApiStub = <any>{
+  const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
 
@@ -47,7 +47,7 @@ describe('SharedDrawingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         SharedDrawingsStateService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: AnnotationsFacade, useValue: {} },
         { provide: GraphicalTakeoffFacade, useValue: {} },

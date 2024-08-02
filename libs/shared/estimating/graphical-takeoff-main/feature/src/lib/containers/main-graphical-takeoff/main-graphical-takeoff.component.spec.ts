@@ -118,7 +118,6 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 jest.mock('lodash/cloneDeep', () => {
   return {
@@ -131,7 +130,7 @@ jest.mock('lodash/cloneDeep', () => {
 function spyOnAllFunctions(obj: any) {
   Object.keys(obj).forEach((key) => {
     if (typeof obj[key] === 'function') {
-      jest.spyOn(obj, key).mockReturnValue("");
+      jest.spyOn(obj, key);
     }
   });
 }
@@ -153,7 +152,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
   let exportService: ExportService;
-  let featureFlagsApi: FeatureFlagsApi;
   let linkedViewService: LinkedViewService;
   let multiWindowService: MultiWindowService;
   let savedOverlaysService: SavedOverlaysService;
@@ -166,10 +164,6 @@ describe('MainGraphicalTakeoffComponent', () => {
   let toolsProvider: ToolsProvider;
 
   beforeEach(async () => {
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFeatureFlagStatus: () => of(false),
-    });
-
     toolsProvider = new ToolsProvider(
       <any>{
         translate: (key: string) => key,
@@ -207,9 +201,7 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
-    jest
-      .spyOn(annotationSerializer, 'ungroup')
-      .mockImplementation((group) => (group.annotations || []) as UngroupedAnnotation[]);
+    jest.spyOn(annotationSerializer, 'ungroup').mockImplementation((group) => group.annotations || []);
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
     spyOnAllFunctions(annotationObjectInfo);
@@ -479,7 +471,6 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: ToolsProvider, useValue: toolsProvider },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },

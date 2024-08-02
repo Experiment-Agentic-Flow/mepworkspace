@@ -22,6 +22,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { Estimate, MeasurementSystem, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { StateService } from '@hcworkspace/takeoff/estimate/feature';
@@ -33,7 +34,6 @@ import { filter, map, switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class EstimateTakeoffStateService extends StateService implements OnDestroy {
@@ -87,11 +87,13 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
   updateScaleInformation$: Observable<{ success: boolean }>;
   isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
   currentAnnotationLinkedQty$: Observable<Quantities>;
-  featureRecommendedTakeoff$ = this.featureFlagsApi.featureDevRecommendedTakeoff$;
+  featureRecommendedTakeoff$ = this.licenseFacade.featureDevRecommendedTakeoff$;
   isTypicalsEnabled$: Observable<boolean>;
+  featureAssemblyItemsEnhancements$ = this.licenseFacade.featureAssemblyItemsEnhancements$;
 
   constructor(
     private contentProviderFactory: ContentProviderFactory,
+    private licenseFacade: LicenseFacade,
     private estimatesFacade: HcuiEstimatesFacade,
     private drawingFacade: DrawingsFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
@@ -104,8 +106,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     private applicationSettingsFacade: ApplicationSettingsFacade,
     private regionsIndustriesHelper: RegionsIndustriesHelper,
     private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
-    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private featureFlagsApi: FeatureFlagsApi 
+    private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory
   ) {
     super();
     this.contentProviders$ = this.contentProviderFactory.contentProviders$;
@@ -155,7 +156,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.contentViewType$ = this.contentViewTypeService.viewType$;
 
-    this.isEUContent$ = this.featureFlagsApi.isEUContent$;
+    this.isEUContent$ = this.licenseFacade.isEUContent$;
     this.estimateIndustry$ = this.estimatesFacade.selectedEstimateIndustry$;
     this.wbsNodes$ = this.wbsFacade.wbsNodes$;
     this.wbsLastCreatedNode$ = this.wbsFacade.lastCreatedNode$;
@@ -177,12 +178,12 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.nodesLoaded$ = this.wbsFacade.nodesLoaded$;
     this.userId$ = this.mepAuthenticateFacade.userId$;
     this.isAttachmentsSliderOpened$ = this.estimatesFacade.isAttachmentsSliderOpened$;
-    this.isDuplicateRowAuditTrailEnabled$ = this.featureFlagsApi.featureDuplicateRowAuditTrail$;
+    this.isDuplicateRowAuditTrailEnabled$ = this.licenseFacade.featureDuplicateRowAuditTrail$;
 
     this.selectedDrawing$ = this.drawingFacade.selectedDrawing$;
-    this.featureLineItemAttachments$ = this.featureFlagsApi.featureLineItemAttachments$;
+    this.featureLineItemAttachments$ = this.licenseFacade.featureLineItemAttachments$;
     this.estimateWbsTrees$ = this.estimatesFacade.wbsTreeList$;
-    this.isAutomaticFittingsEnabled$ = this.featureFlagsApi.featureAutomaticFittings$;
+    this.isAutomaticFittingsEnabled$ = this.licenseFacade.featureAutomaticFittings$;
     this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
     this.selectedEstimatePhysicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
     this.selectedEstimateMeasurementSystem$ = this.estimatesFacade.selectedEstimateMeasurementSystem$;
@@ -190,8 +191,8 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     this.isAssembliesTakeoffEnabled$ = combineLatest([
       this.estimatesFacade.selectedEstimateIndustry$,
       this.applicationSettingsFacade.applicationSettings$,
-      this.featureFlagsApi.isNALicenseFlag$,
-      this.featureFlagsApi.isUkLicenseFlag$,
+      this.licenseFacade.isNALicenseFlag$,
+      this.licenseFacade.isUkLicenseFlag$,
     ]).pipe(
       takeWhile(() => this.alive),
       // TODO HON-26867 - according to the conversations with David (PM) we should always have assemblies takeoff enabled
@@ -207,7 +208,7 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.userName$ = this.mepAuthenticateFacade.userName$;
 
-    this.hvacIndustryEnabled$ = this.featureFlagsApi.featureHvacIndustry$;
+    this.hvacIndustryEnabled$ = this.licenseFacade.featureHvacIndustry$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
 
     this.isUnlinkedSuccessfully$ = this.takeoffOrchestratorFacade.isUnlinkedSuccessfully$;
@@ -218,11 +219,11 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
 
     this.updateScaleInformation$ = this.takeoffOrchestratorFacade.updateScaleInformation$;
 
-    this.featureAutomaticFittings$ = this.featureFlagsApi.featureAutomaticFittings$;
+    this.featureAutomaticFittings$ = this.licenseFacade.featureAutomaticFittings$;
     this.isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
     this.currentAnnotationLinkedQty$ = this.annotationsFacade.currentAnnotationLinkedQty$;
 
-    this.isTypicalsEnabled$ = this.featureFlagsApi.featureDevTypicals$;
+    this.isTypicalsEnabled$ = this.licenseFacade.featureDevTypicals$;
   }
 
   loadNodes(treesInformation: { forestId: string; treeId: string; deletedNodes: boolean }[]) {

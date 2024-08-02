@@ -2,16 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { defaultData, KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { hot } from 'jasmine-marbles';
 import { of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedGraphicalTakeoffSettingsStateService', () => {
-  const featureFlagsApi = <any>{
+  const licenseFacadeStub = <any>{
     featureFlagData$: of(),
     isEUContent$: of(),
   };
@@ -43,7 +43,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
       providers: [
         SharedGraphicalTakeoffSettingsStateService,
         { provide: SymbolPointsFacade, useFactory: () => symbolpointsFacadeStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
         {
           provide: SharedUserSettingsDataAccessStateService,
@@ -78,7 +78,7 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.addersElevation = false;
-        const licenseFacadeStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
         licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
         const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
         expect(subject.enableAddersElevationFeature$).toBeObservable(hot('a', { a: value }));

@@ -29,6 +29,7 @@ describe('AssemblyContentSearchComponent', () => {
 
   const stateServiceStub = MockService(StateService, {
     contentProviders$: EMPTY,
+    assemblyItemsEnhancements$: of(false)
   });
 
   const toastServiceStub = MockService(MepToastService, {
@@ -328,6 +329,7 @@ describe('AssemblyContentSearchComponent', () => {
       it(testCase.message, () => {
 
         const stateService: StateService = TestBed.inject(StateService);
+        stateService.assemblyItemsEnhancements$ = of(true);
 
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();
@@ -524,6 +526,9 @@ describe('AssemblyContentSearchComponent', () => {
       { expected: expectedAssemblyCustomLenghtItemNoLaborQty, item: customLenghtItemNoLaborQty, message: "should use the priceQuantity value when an custom lenght item search result with no laborQuantity value is added" },
     ].forEach(testCase =>
       it(testCase.message, () => {
+        const stateService: StateService = TestBed.inject(StateService);
+        stateService.assemblyItemsEnhancements$ = of(true);
+
         const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
         fixture.detectChanges();
 

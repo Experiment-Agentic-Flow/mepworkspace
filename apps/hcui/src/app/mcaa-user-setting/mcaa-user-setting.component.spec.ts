@@ -4,13 +4,13 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { cold } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('McaaUserSettingComponent', () => {
   beforeEach(async () => {
@@ -30,9 +30,9 @@ describe('McaaUserSettingComponent', () => {
           useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }),
         },
         {
-          provide: FeatureFlagsApi,
+          provide: LicenseFacade,
           useFactory: () =>
-            MockService(FeatureFlagsApi, { featureMCAALabor$: EMPTY}),
+            MockService(LicenseFacade, { featureMCAALabor$: EMPTY}),
         },
         {
           provide: ApplicationSettingsFacade,
@@ -182,8 +182,8 @@ describe('McaaUserSettingComponent', () => {
     it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor} 
       and industry is ${industry}
       and selectedIndustries is ${selectedIndustries}`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureMCAALabor$ = cold('a', { a: featureMCAALabor });     
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureMCAALabor$ = cold('a', { a: featureMCAALabor });     
       const applicationSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       applicationSettingsFacade.applicationSettings$ = cold('a', {
         a: <any>{ industry: industry, selectedIndustries: selectedIndustries },

@@ -6,7 +6,7 @@ import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Observable, map } from 'rxjs';
 
@@ -16,7 +16,7 @@ import { Observable, map } from 'rxjs';
 export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingStateService {
 
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
-  isPrimaryDrawingDetachable$ = this.featureFlagsApi.featureSplitPrimaryDrawing$;
+  isPrimaryDrawingDetachable$ = this.licenseFacade.featureSplitPrimaryDrawing$;
   selectedDrawing$: Observable<Drawing>;
   selectedEstimateId$: Observable<string>;
   isDeleteTakeoffSuccessfully$: Observable<boolean>;
@@ -25,7 +25,7 @@ export class HcuiSplitPrimaryDrawingFeatureStateService extends PrimaryDrawingSt
   currentAnnotationLinkedQty$: Observable<Quantities>;
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
+    private licenseFacade: LicenseFacade,
     private annotationsFacade: AnnotationsFacade,
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,

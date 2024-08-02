@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { EMPTY, of } from 'rxjs';
 import { ContentProviderFactory } from '../services/factories/content-provider.factory';
 import { TakeoffHvacFeatureStateService  } from './takeoff-hvac-feature-state.service';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffHvacStateService', () => {
   beforeEach(() => {
@@ -12,7 +12,7 @@ describe('TakeoffHvacStateService', () => {
       hvacContentProviders$: of(),
     };
 
-    const featureFlagsApi = MockService(FeatureFlagsApi, {
+    const licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY
     })
 
@@ -20,7 +20,7 @@ describe('TakeoffHvacStateService', () => {
       providers: [
         TakeoffHvacFeatureStateService ,
         { provide: ContentProviderFactory, useFactory: () => contentProviderFactoryStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+        { provide: LicenseFacade, useFactory: () => licenseFacade },
       ],
     });
   });
@@ -42,8 +42,8 @@ describe('TakeoffHvacStateService', () => {
 
   [true, false].forEach((testcase) => {
     it('should set featureHvacDynamicForms', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureFlagData$ = of({ TruEst_Hvac_Dynamic_Forms: testcase } as FeatureToggleData);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      licenseFacade.featureFlagData$ = of({ TruEst_Hvac_Dynamic_Forms: testcase } as FeatureToggleData);
       const subject = TestBed.inject(TakeoffHvacFeatureStateService);
 
       const emits = [];

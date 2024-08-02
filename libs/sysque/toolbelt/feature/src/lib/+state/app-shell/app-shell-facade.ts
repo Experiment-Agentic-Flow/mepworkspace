@@ -36,7 +36,6 @@ import { DockableReceiveController } from '../../receive-controllers/dockable-re
 import { WorksharingService } from '../../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
-import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 @Injectable({
   providedIn: 'root',
@@ -50,10 +49,9 @@ export class AppShellFacade implements IAppShellFacade {
     private worksharingService: WorksharingService,
     private processingService: ProcessingService,
     private dockableMessagesService: DockableMessagesService,
-    private acrylicSurfaceService: AcrylicSurfaceService
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService)
     );
   }
 

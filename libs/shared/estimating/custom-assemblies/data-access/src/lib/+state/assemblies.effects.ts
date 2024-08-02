@@ -18,12 +18,15 @@ import { AssembliesFacade } from './assemblies.facade';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AssembliesHelper } from './assemblies.helper';
+import { StateService } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { CustomAssembliesApi } from "@hcworkspace/shared/estimating/custom-assemblies/api"
 
 @Injectable()
 export class AssembliesEffects {
 
   private readonly Topaz_Query_Limit = 100;
+
+  assemblyItemsEnhancements: boolean = false;
 
   constructor(
     private readonly actions$: Actions,
@@ -34,7 +37,13 @@ export class AssembliesEffects {
     private assembliesFacade: AssembliesFacade,
     private router: Router,
     private customAssembliesService: CustomAssembliesApi,
-  ) { }
+    private stateService: StateService,
+  ) {
+    this.stateService.assemblyItemsEnhancements$
+      .subscribe((assemblyItemsEnhancements) => {
+        this.assemblyItemsEnhancements = assemblyItemsEnhancements
+      });
+  }
 
   loadLists$ = createEffect(() =>
     this.actions$.pipe(
@@ -280,7 +289,9 @@ export class AssembliesEffects {
             const modifiedItems = contentListManagerItems.map((item) => {
               const matchingContentItem = contentItems.find((contentItem) => contentItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertContentListItemToAssemblyItemUi(matchingContentItem, item);
-         
+              if (!this.assemblyItemsEnhancements) {
+                assemblyItem.calculationBase = CalculationBaseType.Count;
+              }
               return assemblyItem;
             });
             return modifiedItems;
@@ -293,7 +304,9 @@ export class AssembliesEffects {
             const modifiedItems = topazItems.map((item) => {
               const matchingTopazItem = topazResponses.find((topazItem) => topazItem.id === item.sourceId);
               let assemblyItem = AssembliesHelper.convertTopaztemToAssemblyItemUi(matchingTopazItem, item);
-
+              if (!this.assemblyItemsEnhancements) {
+                assemblyItem.calculationBase = CalculationBaseType.Count;
+              }
               return assemblyItem;
             });
             return modifiedItems;

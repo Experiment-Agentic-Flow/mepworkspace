@@ -3,13 +3,13 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedDrawingsStateService } from './shared-drawings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedDrawingsStateService', () => {
   let exportService: ExportService;
@@ -23,7 +23,7 @@ describe('SharedDrawingsStateService', () => {
     clearSession() {},
   };
 
-  const featureFlagsApiStub = <any>{
+  const licenseFacadeStub = <any>{
     featureFlagData$: of(),
   };
 
@@ -52,7 +52,7 @@ describe('SharedDrawingsStateService', () => {
         { provide: AnnotationsFacade, useValue: {} },
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: ExportService, useValue: exportService },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        { provide: LicenseFacade, useValue: licenseFacadeStub },
         { provide: LivecountConnectLicenseService, useValue: livecountConnectLicenseService },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacadeStub },
         { provide: ProjectsFacade, useValue: projectsFacade },

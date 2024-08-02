@@ -50,6 +50,10 @@ describe('Orchestration effects', () => {
       getRegionalWbsReferenceDataByTierAndIndustry() {},
     };
 
+    const licenseFacadeStub: LicenseFacade = <any>{
+      featureProFixedWBS$: EMPTY,
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -66,6 +70,7 @@ describe('Orchestration effects', () => {
         { provide: MepAuthenticateFacade, useValue: <any>{} },
         { provide: EstimateLineItemSummaryService, useFactory: () => estimateLineItemSummaryServiceStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         provideMockActions(() => actions$),
       ],
     });

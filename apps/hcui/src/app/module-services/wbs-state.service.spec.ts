@@ -5,7 +5,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('WbsStateService', () => {
   const mepAuthenticateFacadeStub = <any>{
@@ -22,7 +22,7 @@ describe('WbsStateService', () => {
     estimateWbsTreeList$: EMPTY,
   };
 
-  const featureFlagsApiStub = <any>{
+  const licenseFacadeStub = <any>{
     get featureProFixedWBS$() {
       return of(false);
     },
@@ -48,8 +48,8 @@ describe('WbsStateService', () => {
           useFactory: () => estimatesFacadeStub,
         },
         {
-          provide: FeatureFlagsApi,
-          useFactory: () => featureFlagsApiStub,
+          provide: LicenseFacade,
+          useFactory: () => licenseFacadeStub,
         },
       ],
     })
@@ -103,9 +103,9 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(region);
   });
 
-  it('should return featureProFixedWBS$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    spyOnProperty(featureFlagsApi, 'featureProFixedWBS$').and.returnValue(of(false));
+  it('should return featureProFixedWBS$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureProFixedWBS$').and.returnValue(of(false));
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 
     const emit = [];
@@ -114,9 +114,9 @@ describe('WbsStateService', () => {
     expect(emit[0]).toEqual(false);
   });
 
-  it('should return featureHvacIndustry$ from FeatureFlagsApi', () => {
-    const featureFlagsApi: FeatureFlagsApi = TestBed.inject(FeatureFlagsApi);
-    spyOnProperty(featureFlagsApi, 'featureHvacIndustry$').and.returnValue(of(false));
+  it('should return featureHvacIndustry$ from LicenseFacade', () => {
+    const licenseFacade: LicenseFacade = TestBed.inject(LicenseFacade);
+    spyOnProperty(licenseFacade, 'featureHvacIndustry$').and.returnValue(of(false));
     const subject: WbsStateApiService = TestBed.inject(WbsStateApiService);
 
     const emit = [];

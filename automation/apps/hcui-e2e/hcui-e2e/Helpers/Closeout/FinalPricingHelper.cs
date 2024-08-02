@@ -107,41 +107,5 @@ namespace hcui_e2e.Helpers.AuditTrail
       Assert.Equal(laborData.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
       _projectHelper.DeleteAllProjects();
     }
-    public void AddFinalPricingDetails(CloseoutLineItemData finalPricingData)
-    {
-      _navigationMenuPage.ClickCloseoutLink();
-      _navigationMenuPage.ClickFinalPricingLink();
-      _waitHelper.PowerNap("large");
-      _finalPricingPage.EnterTax(finalPricingData.MaterialTax, 0);
-      _finalPricingPage.EnterOverhead(finalPricingData.MaterialOverhead, 0);
-      _finalPricingPage.EnterMarkup(finalPricingData.MaterialMarkup, 0);
-      _finalPricingPage.EnterTax(finalPricingData.LaborTax, 1);
-      _finalPricingPage.EnterOverhead(finalPricingData.LaborOverhead, 1);
-      _finalPricingPage.EnterMarkup(finalPricingData.LaborMarkup, 1);
-      _finalPricingPage.EnterAdjustment(finalPricingData.RentalEquipmentAdjustment, 0);
-      _finalPricingPage.EnterAdjustment(finalPricingData.GeneralExpensesAdjustment, 1);
-      _finalPricingPage.EnterAdjustment(finalPricingData.SubContractorAdjustment, 2);
-      _finalPricingPage.EnterTaxInFooter(finalPricingData.TaxInFooter);
-      _finalPricingPage.EnterOverheadInFooter(finalPricingData.OverheadInFooter);
-      _finalPricingPage.EnterMarkupInFooter(finalPricingData.MarkupInFooter);
-      _waitHelper.PowerNap("large");
-    }
-    public void FinalPricingCalculations(CloseoutLineItemData finalPricingData)
-    {
-      _waitHelper.PowerNap("large");
-      Assert.Equal(finalPricingData.MaterialTax, _finalPricingPage.ReturnTaxForMaterial());
-      Assert.Equal(finalPricingData.MaterialOverhead, _finalPricingPage.ReturnOverheadForMaterial());
-      Assert.Equal(finalPricingData.MaterialMarkup, _finalPricingPage.ReturnMarkupForMaterial());
-      Assert.Equal(finalPricingData.LaborTax, _finalPricingPage.ReturnTaxForLabor());
-      Assert.Equal(finalPricingData.LaborOverhead, _finalPricingPage.ReturnOverheadForLabor());
-      Assert.Equal(finalPricingData.LaborMarkup, _finalPricingPage.ReturnMarkupForLabor());
-      Assert.Equal(finalPricingData.RentalEquipmentAdjustment, _finalPricingPage.ReturnTotalRentalEquipmentAfterAdjustment());
-      Assert.Equal(finalPricingData.GeneralExpensesAdjustment, _finalPricingPage.ReturnTotalGeneralExpenseAfterAdjustment());
-      Assert.Equal(finalPricingData.SubContractorAdjustment, _finalPricingPage.ReturnTotalSubcontractorsAfterAdjustment());
-      Assert.Equal(finalPricingData.TaxInFooter, _finalPricingPage.ReturnTaxInFooter());
-      Assert.Equal(finalPricingData.OverheadInFooter, _finalPricingPage.ReturnOverheadInFooter());
-      Assert.Equal(finalPricingData.MarkupInFooter, _finalPricingPage.ReturnMarkupInFooter());
-      _projectHelper.DeleteAllProjects();
-    }
   }
 }

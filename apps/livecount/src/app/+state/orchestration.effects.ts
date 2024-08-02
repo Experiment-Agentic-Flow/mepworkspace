@@ -23,7 +23,6 @@ import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-acce
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import * as OrchestrationActions from './orchestration.actions';
-import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class OrchestrationEffects {
@@ -36,7 +35,7 @@ export class OrchestrationEffects {
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
+      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
       map(() => loadApplicationSettings())
     )
   );
@@ -85,15 +84,14 @@ export class OrchestrationEffects {
       withLatestFrom(this.licenseFacade.license$),
       mergeMap(([action, license]) => [
         LoginOrchestrationActions.sendGainsightInfo(),
-        FeatureFlagsActions.loadFeatureFlagsByGroups(
-          { groups: [action.applicationSettings.region, license?.accountId], applicationSpecificFeatureFlags: null }),
+        LicenseActions.loadFeatureFlagsByGroups({ groups: [action.applicationSettings.region, license?.accountId] }),
         updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       ])
     )
   );
   loadFeatureFlagsByGroupSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(FeatureFlagsActions.loadFeatureFlagsByGroupSuccess),
+      ofType(LicenseActions.loadFeatureFlagsByGroupSuccess),
       map(() => {
         return OrchestrationActions.loginAndCustomerSetupDone();
       })

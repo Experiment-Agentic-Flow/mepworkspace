@@ -6,7 +6,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { Observable, firstValueFrom, from, of } from 'rxjs';
 import { catchError, filter, map, switchMap, take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class LivecountConnectLicenseService {
@@ -34,7 +33,7 @@ export class LivecountConnectLicenseService {
     })
   );
 
-  enableTrimbleConnectProjects$ = this.featureFlagsApi.featureFlagData$.pipe(
+  enableTrimbleConnectProjects$ = this.licenseFacade.featureFlagData$.pipe(
     switchMap((data) => {
       if (data.LC_TrimbleConnectProjects_OptOut) {
         return of(false);
@@ -65,8 +64,7 @@ export class LivecountConnectLicenseService {
   constructor(
     private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: ProjectsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private projectsFacade: ProjectsFacade
   ) {}
 
   private hasConnectLicense(): Observable<boolean> {

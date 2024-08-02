@@ -50,6 +50,7 @@ import {
 } from "@hcworkspace/ecui/ui-common";
 import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import {
   TradePieceListCheckBox,
   TradePieceListCheckBoxChange, TradePieceListSidePanelComponent,
@@ -70,7 +71,6 @@ import {
   LabEqUserRateColumnType,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqService } from "../../utils/labeq-service";
-import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 describe(LabEqRateTableComponent.name, () => {
   let component: LabEqRateTableComponent;
@@ -96,7 +96,7 @@ describe(LabEqRateTableComponent.name, () => {
       },
     };
 
-    const featureFlagsApiStub = {
+    const licenseFacadeStub = {
       get featureFlagData$() { return of({ Twine_LaborRate: true }) },
       get flagsLoaded$() { return of(true) }
     };
@@ -142,7 +142,7 @@ describe(LabEqRateTableComponent.name, () => {
       ],
       providers: [
         { provide: Store },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         LabEqDbsFacadeStub.provide(),
         { provide: LaborEquipDatabasesConfig, useValue: { costLibraryURI: "http://localhost:49792/labeqdbs" } },
@@ -261,7 +261,7 @@ describe(LabEqRateTableComponent.name, () => {
   it("should gridCommandKeyPressed, onToolbarButton", () => {
     // spreadsheet might not exist yet due to angular setup delays
     if ( ! component.spreadsheet)
-      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined);
+      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined, undefined);
 
     component.queryClipboardCut();
     const kbo = {key: "X", preventDefault: () => {}};

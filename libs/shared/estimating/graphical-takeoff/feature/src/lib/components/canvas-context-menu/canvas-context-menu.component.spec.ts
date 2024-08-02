@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NextTakeoff } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -35,7 +34,6 @@ describe('CanvasContextMenuComponent', () => {
 
   let activeCanvasService: ActiveCanvasService;
   let annotationAddPointProcessor: AnnotationAddPointProcessor;
-  let annotationsApi: AnnotationsApi;
   let annotationClipboard: AnnotationClipboard;
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationSplitProcessor: AnnotationSplitProcessor;
@@ -59,13 +57,6 @@ describe('CanvasContextMenuComponent', () => {
 
     activeCanvasService = MockService(ActiveCanvasService);
     spyOnAllFunctions(activeCanvasService);
-
-    annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
-    spyOnAllFunctions(annotationAddPointProcessor);
-
-    annotationsApi = MockService(AnnotationsApi, {
-      setOrderAndSaveAnnotationGroups: jasmine.createSpy('annotationsApi.setOrderAndSaveAnnotationGroups'),
-    });
 
     annotationClipboard = MockService(AnnotationClipboard);
     spyOnAllFunctions(annotationClipboard);
@@ -91,6 +82,9 @@ describe('CanvasContextMenuComponent', () => {
     annotationSplitProcessor = MockService(AnnotationSplitProcessor);
     spyOnAllFunctions(annotationSplitProcessor);
 
+    annotationAddPointProcessor = MockService(AnnotationAddPointProcessor);
+    spyOnAllFunctions(annotationAddPointProcessor);
+
     TestBed.configureTestingModule({
       declarations: [
         CanvasContextMenuComponent,
@@ -110,7 +104,6 @@ describe('CanvasContextMenuComponent', () => {
       providers: [
         { provide: ActiveCanvasService, useValue: activeCanvasService },
         { provide: AnnotationAddPointProcessor, useValue: annotationAddPointProcessor },
-        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationClipboard, useValue: annotationClipboard },
         { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationSplitProcessor, useValue: annotationSplitProcessor },
@@ -487,7 +480,7 @@ describe('CanvasContextMenuComponent', () => {
         describe('selectedObject', () => {
           let selectedObject: ContextInfo['selectedObject'];
           beforeEach(() => {
-            selectedObject = { id: 'test-selected-object-id', groupId: 'test-group-id' };
+            selectedObject = { id: 'test-selected-object-id' };
             contextInfo.selectedObject = selectedObject;
           });
 
@@ -502,10 +495,6 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.bringToFront');
 
               item.callback();
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
-                [selectedObject.groupId],
-                'front'
-              );
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'front');
             });
 
@@ -519,11 +508,6 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.bringForward');
 
               item.callback();
-
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
-                [selectedObject.groupId],
-                'forward'
-              );
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'forward');
             });
 
@@ -537,10 +521,6 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.sendBackward');
 
               item.callback();
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
-                [selectedObject.groupId],
-                'backward'
-              );
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'backward');
             });
 
@@ -554,10 +534,6 @@ describe('CanvasContextMenuComponent', () => {
               expect(item.text).toBe('canvas.contextMenu.sendToBack');
 
               item.callback();
-              expect(annotationsApi.setOrderAndSaveAnnotationGroups).toHaveBeenCalledOnceWith(
-                [selectedObject.groupId],
-                'back'
-              );
               expect(canvasManager.changeAnnotationZOrder).toHaveBeenCalledWith(selectedObject, 'back');
             });
           });

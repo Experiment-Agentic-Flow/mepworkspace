@@ -6,6 +6,8 @@ import { EMPTY, of } from 'rxjs';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedContentPricingStateService } from './shared-content-pricing-state.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SharedContentPricingStateService', () => {
   beforeEach(() => {
@@ -43,6 +45,13 @@ describe('SharedContentPricingStateService', () => {
           useFactory: () =>
             MockService(MepAuthenticateFacade, {
               sessionToken$: EMPTY,
+            }),
+        },
+        {
+          provide: LicenseFacade,
+          useFactory: () =>
+            MockService(LicenseFacade, {
+              featureFlagData$: EMPTY,
             }),
         },
       ],

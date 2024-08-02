@@ -12,7 +12,6 @@ import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/p
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { HVAC_STANDARDS_FEATURE_KEY } from '@hcworkspace/shared/hvac/standards/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
-import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 
 
 export interface AppState {
@@ -47,8 +46,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       APPLICATION_SETTINGS_FEATURE_KEY,
       TERMS_FEATURE_KEY,
       HVAC_STANDARDS_FEATURE_KEY,
-      PROJECTS_FEATURE_KEY,
-      FEATURE_FLAGS_FEATURE_KEY
+      PROJECTS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

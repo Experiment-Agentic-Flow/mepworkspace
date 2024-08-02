@@ -1,19 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { hot } from 'jasmine-marbles/es6';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ManageContractorsStateService } from './manage-contractors-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Service: ManageContractorsStateService', () => {
   beforeEach(() => {
-    const featureFlagsApiStub = <any>{
+    const LicenseFacadeStub = <any>{
       featureFlagData$: EMPTY,
     };
 
     TestBed.configureTestingModule({
       providers: [
         ManageContractorsStateService,
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
+        { provide: LicenseFacade, useFactory: () => LicenseFacadeStub },
       ],
     });
   });
@@ -26,8 +26,8 @@ describe('Service: ManageContractorsStateService', () => {
   describe('isDistributorPortalEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { SX_DistributorPortal: value } });
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DistributorPortal: value } });
         const subject = TestBed.inject(ManageContractorsStateService);
         expect(subject.isDistributorPortalEnabled$).toBeObservable(hot('a', { a: value }));
       })

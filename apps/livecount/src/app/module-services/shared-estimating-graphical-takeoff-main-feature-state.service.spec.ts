@@ -5,12 +5,13 @@ import { EMPTY, of } from 'rxjs';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService  } from './shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { environment } from '../../environments/environment';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
-  let featureFlagsApi: FeatureFlagsApi;
+  let licenseFacade: LicenseFacade;
 
   beforeEach(() => {
 
@@ -23,7 +24,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       }),
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
+    licenseFacade = MockService(LicenseFacade, {
       featureFlagData$: EMPTY,
     });
 
@@ -42,7 +43,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi }
+        { provide: LicenseFacade, useValue: licenseFacade }
       ],
     });
   });
@@ -75,8 +76,8 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.addersElevation = false;
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
+        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
 
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
 

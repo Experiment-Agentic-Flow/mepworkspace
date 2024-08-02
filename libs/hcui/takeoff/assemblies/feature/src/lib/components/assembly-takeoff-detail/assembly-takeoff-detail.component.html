@@ -14,7 +14,9 @@
       {{ t('assemblyDescriptionNotUnique') }}
     </div>
 
-    <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute">
+    <div *ngIf="featureAssemblyItemsEnhancements">
+      <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute">
+    </div>
 
   </div>
 

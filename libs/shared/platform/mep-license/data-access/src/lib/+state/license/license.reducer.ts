@@ -40,6 +40,16 @@ const licenseReducer = createReducer(
   on(LicenseActions.licenseSelected, (state, { licenseId }) => ({ ...state, licenseId: licenseId, loaded: true })),
   on(LicenseActions.newCustomerSelection, (state) => ({ ...state, loaded: false, license: null })),
   on(LicenseActions.clearLicenseState, (state) => ({ ...state, loaded: false, license: null })),
+  on(LicenseActions.loadInitialFeatureFlagsSuccess, (state, action) => ({
+    ...state,
+    flagsLoaded: true,
+    featureFlagsData: { ...action.flags },
+  })),
+  on(LicenseActions.loadFeatureFlagsByGroupSuccess, (state, action) => ({
+    ...state,
+    flagsByGroupLoaded: true,
+    featureFlagsData: { ...action.flags },
+  })),
   on(LicenseActions.renewLicense, (state) => ({ ...state, loaded: false, license: null })),
   on(LicenseActions.renewLicenseSuccess, (state, { license }) => ({ ...state, loaded: true, license: license })),
   on(LicenseActions.deleteLicenseSuccess, (state) => ({ ...state, loaded: false, license: null })),
