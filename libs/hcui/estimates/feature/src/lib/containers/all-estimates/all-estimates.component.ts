@@ -7,7 +7,7 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-all-estimates',
@@ -33,7 +33,7 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private destroyRef: DestroyRef,
-    private licenseApi: LicenseApi
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.isAuthenticated$ = this.estimateStateService.isAuthenticated$;
   }
@@ -43,7 +43,7 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
     this.projectsApi.resetSelectedProject();
 
     combineLatest([
-      this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
+      this.featureFlagsApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
       this.estimateStateService.userId$,
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))

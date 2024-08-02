@@ -15,8 +15,8 @@ import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { MockService } from 'ng-mocks';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 class MockRouter {
   public navigate() {}
@@ -32,7 +32,7 @@ describe('EstimatesComponent', () => {
   let activatedRouteStub: Partial<ActivatedRoute>;
   let stateServiceStub: Partial<StateService>;
   let projectsApiStub: Partial<ProjectsApi>;
-  let licenseApi: LicenseApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     estimateFacadeStub = <HcuiEstimatesFacade>{
@@ -51,8 +51,8 @@ describe('EstimatesComponent', () => {
       createEstimateHubConnection(userId: string) {},
     };
 
-    licenseApi = MockService(LicenseApi);
-    licenseApi.getFeatureFlagStatus = () => of(false);
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.getFeatureFlagStatus = () => of(false);
 
     activatedRouteStub = <ActivatedRoute>{
       get paramMap() {
@@ -108,7 +108,7 @@ describe('EstimatesComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: Router, useClass: MockRouter },
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
       ],
     }).compileComponents();
@@ -306,7 +306,7 @@ describe('EstimatesComponent', () => {
     it('should not call createEstimateHubConnection when TruEst_DEV_CreateEstimateIssue is true ', () => {
       const createEstimateHubConnectionSpy = spyOn(estimateFacadeStub, 'createEstimateHubConnection');
 
-      licenseApi.getFeatureFlagStatus = () => of(true);
+      featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       fixture.detectChanges();
@@ -344,7 +344,7 @@ describe('EstimatesComponent', () => {
     it('should not call disconnectCreateEstimateHub when TruEst_DEV_CreateEstimateIssue is true', () => {
       const disconnectCreateEstimateHubSpy = spyOn(estimateFacadeStub, 'disconnectCreateEstimateHub');
 
-      licenseApi.getFeatureFlagStatus = () => of(true);
+      featureFlagsApi.getFeatureFlagStatus = () => of(true);
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const subject = fixture.componentInstance;

@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from './content-view-type.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ContentViewTypeService', () => {
-  const licenseFacade = {
+  const featureFlagsApi = {
     isUkLicenseFlag$: EMPTY,
     isCHLicenseFlag$: EMPTY,
   };
@@ -18,7 +18,7 @@ describe('ContentViewTypeService', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: EstimatesFacade, useFactory: () => estimatesFacade },
       ],
     })
@@ -30,8 +30,8 @@ describe('ContentViewTypeService', () => {
   });
 
   it('should return a ContentViewType of UK when the region is UK', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(true);
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = of(true);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateIndustry$ = of(undefined);
 
@@ -42,8 +42,8 @@ describe('ContentViewTypeService', () => {
   });
 
   it('should return a ContentViewType of NAMechanical when the region is North America and the estimate industry set to Mechanical', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = of(false);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Mechanical);
 
@@ -54,8 +54,8 @@ describe('ContentViewTypeService', () => {
   });
 
   it('should return a ContentViewType of NAElectrical when the region is North America and the estimate industry set to Electrical', () => {
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.isUkLicenseFlag$ = of(false);
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = of(false);
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     estimatesFacade.selectedEstimateIndustry$ = of(DiscriminatorIndustry.Electrical);
 

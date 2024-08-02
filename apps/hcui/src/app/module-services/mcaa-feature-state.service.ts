@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { StateService } from '@hcworkspace/hcui/mcaa/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 
@@ -8,8 +8,8 @@ import { Observable } from 'rxjs';
 export class McaaFeatureStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
 
-  constructor(private licenseFacade: LicenseFacade) {
+  constructor( private featureFlagsApi: FeatureFlagsApi,) {
     super();
-    this.featureFlagData$ = this.licenseFacade.featureFlagData$;
+    this.featureFlagData$ = this.featureFlagsApi.featureFlagData$;
   }
 }

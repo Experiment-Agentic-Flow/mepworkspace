@@ -19,19 +19,20 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;
   let fixture: ComponentFixture<ProjectsHcuiComponent>;
-  let licenseApi: LicenseApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     const router: Router = <any>{
       navigateByUrl() {},
     };
 
-    licenseApi = MockService(LicenseApi);
-    licenseApi.getFeatureFlagStatus = () => of(false);
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.featureDevCreateEstimateIssue$ = of(false);
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
@@ -100,7 +101,7 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: LicenseApi, useValue: featureFlagsApi },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     }).compileComponents();
@@ -332,7 +333,7 @@ describe('ProjectsComponent', () => {
 
   it('should not call createEstimateHubConnection with the userId when TruEst_DEV_CreateEstimateIssue is true', () => {
     const stateService = TestBed.inject(StateService);
-    licenseApi.getFeatureFlagStatus = () => of(true);
+    featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
     const createEstimateHubConnectionSpy = spyOn(stateService, 'createEstimateHubConnection');
 
     const fixture = TestBed.createComponent(ProjectsHcuiComponent);
@@ -359,7 +360,7 @@ describe('ProjectsComponent', () => {
   it('should not call disconnectCreateEstimateHub with the userId when TruEst_DEV_CreateEstimateIssue is true', () => {
     const stateService: StateService = TestBed.inject(StateService);
 
-    licenseApi.getFeatureFlagStatus = () => of(true);
+    featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
     const disconnectCreateEstimateHubSpy = spyOn(stateService, 'disconnectCreateEstimateHub');
 
     const fixture = TestBed.createComponent(ProjectsHcuiComponent);
