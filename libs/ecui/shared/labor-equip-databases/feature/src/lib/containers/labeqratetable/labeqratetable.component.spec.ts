@@ -261,7 +261,7 @@ describe(LabEqRateTableComponent.name, () => {
   it("should gridCommandKeyPressed, onToolbarButton", () => {
     // spreadsheet might not exist yet due to angular setup delays
     if ( ! component.spreadsheet)
-      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined, undefined);
+      component.spreadsheet= new SpreadsheetComponent(component.translation, new CommandRouter(), new CommandInfo(), new SpreadsheetClipboard(), undefined, undefined, undefined);
 
     component.queryClipboardCut();
     const kbo = {key: "X", preventDefault: () => {}};
