@@ -12,21 +12,26 @@ import {
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsHcuiComponent;
   let fixture: ComponentFixture<ProjectsHcuiComponent>;
+  let licenseApi: LicenseApi;
 
   beforeEach(async () => {
     const router: Router = <any>{
       navigateByUrl() {},
     };
+
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(false);
 
     const translocoServiceStub: TranslocoService = <any>{
       translateObject() {
@@ -58,7 +63,7 @@ describe('ProjectsComponent', () => {
     const stateServiceStub = <any>{
       estimatesForProjectStatus$: of(ProjectStatus.Undefined),
       clearSelectedEstimate() {},
-      userId$: EMPTY,
+      userId$: of({}),
       featureDuplicateEstimate$: EMPTY,
       disconnectCreateEstimateHub() {},
       createEstimateHubConnection() {},
@@ -95,6 +100,7 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
+        { provide: LicenseApi, useValue: licenseApi },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     }).compileComponents();
@@ -324,6 +330,17 @@ describe('ProjectsComponent', () => {
     expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
   });
 
+  it('should not call createEstimateHubConnection with the userId when TruEst_DEV_CreateEstimateIssue is true', () => {
+    const stateService = TestBed.inject(StateService);
+    licenseApi.getFeatureFlagStatus = () => of(true);
+    const createEstimateHubConnectionSpy = spyOn(stateService, 'createEstimateHubConnection');
+
+    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+    fixture.detectChanges();
+
+    expect(createEstimateHubConnectionSpy).toHaveBeenCalledTimes(0);
+  });
+
   it('should call disconnectCreateEstimateHub with the userId', () => {
     const stateService: StateService = TestBed.inject(StateService);
     const userId = 'userId1';
@@ -337,5 +354,20 @@ describe('ProjectsComponent', () => {
     subject.ngOnDestroy();
 
     expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
+  });
+
+  it('should not call disconnectCreateEstimateHub with the userId when TruEst_DEV_CreateEstimateIssue is true', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+
+    licenseApi.getFeatureFlagStatus = () => of(true);
+    const disconnectCreateEstimateHubSpy = spyOn(stateService, 'disconnectCreateEstimateHub');
+
+    const fixture = TestBed.createComponent(ProjectsHcuiComponent);
+    const subject = fixture.componentInstance;
+    fixture.detectChanges();
+
+    subject.ngOnDestroy();
+
+    expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledTimes(0);
   });
 });

@@ -11,6 +11,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MockService } from 'ng-mocks';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { ProjectsApiService } from 'libs/shared/platform/projects/data-access/src/lib/api-services/projects-api.service';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @Component({ selector: 'mep-hcui-all-estimate-grid', template: 'content' })
 class HcuiAllEstimateGridStubComponent {
@@ -24,11 +25,15 @@ describe('AllEstimatesComponent', () => {
   let stateServiceStub: Partial<StateService>;
   let projectsApi: ProjectsApi;
   let mepDialogService: MepDialogService;
+  let licenseApi: LicenseApi;
 
   beforeEach(() => {
     estimateFacadeStub = MockService(HcuiEstimatesFacade);
     estimateFacadeStub.isOnManageEstimate$ = of();
     spyOnAllFunctions(estimateFacadeStub);
+
+    licenseApi = MockService(LicenseApi);
+    licenseApi.getFeatureFlagStatus = () => of(false);
 
     stateServiceStub = <StateService>{
       get isAuthenticated$() {
@@ -65,6 +70,7 @@ describe('AllEstimatesComponent', () => {
         { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ProjectsApi, useValue: projectsApi },
+        { provide: LicenseApi, useValue: licenseApi },
         { provide: MepDialogService, useValue: mepDialogService },
       ],
     }).compileComponents();
@@ -124,7 +130,7 @@ describe('AllEstimatesComponent', () => {
       expect(projectsApi.resetSelectedProject).toHaveBeenCalledTimes(1);
     });
 
-    it('should call createEstimateHubConnection from estimatesFacade', () => {
+    it('should call createEstimateHubConnection from estimatesFacade when TruEst_DEV_CreateEstimateIssue is false', () => {
       const userId = 'user-id';
       spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
 
@@ -132,6 +138,15 @@ describe('AllEstimatesComponent', () => {
       fixture.detectChanges();
 
       expect(estimateFacadeStub.createEstimateHubConnection).toHaveBeenCalledWith(userId);
+    });
+
+    it('should not call createEstimateHubConnection from estimatesFacade when TruEst_DEV_CreateEstimateIssue is true', () => {
+      licenseApi.getFeatureFlagStatus = () => of(true);
+
+      fixture = TestBed.createComponent(AllEstimatesComponent);
+      fixture.detectChanges();
+
+      expect(estimateFacadeStub.createEstimateHubConnection).toHaveBeenCalledTimes(0);
     });
   });
 
