@@ -4,6 +4,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { of } from 'rxjs';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
@@ -29,12 +30,17 @@ describe('LoginOrchestrationStateService', () => {
       featureFlagData$: of({ TruEst_HCUI_ClearLocalStorage: true }),
     };
 
+    const featureFlagsApiStub = {     
+      featureFlagData$: of({ TruEst_HCUI_ClearLocalStorage: true }),
+    };
+
     TestBed.configureTestingModule({
       providers: [
         LoginOrchestrationStateService,
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
       ],
     });
   });
@@ -76,8 +82,8 @@ describe('LoginOrchestrationStateService', () => {
 
   describe('clearLocalStorage$', () => {
     [true, false].forEach((value) => {
-      it(`should provide clearLocalStorage flag value from licenseFacade: value=${value}`, () => {
-        const facade = TestBed.inject(LicenseFacade);
+      it(`should provide clearLocalStorage flag value from featureFlagsApi: value=${value}`, () => {
+        const facade = TestBed.inject(FeatureFlagsApi);
         facade.featureFlagData$ = of({ TruEst_HCUI_ClearLocalStorage: value } as FeatureToggleData);
 
         const subject = TestBed.inject(LoginOrchestrationStateService);
