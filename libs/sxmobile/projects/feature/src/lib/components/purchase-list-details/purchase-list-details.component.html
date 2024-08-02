@@ -1,0 +1,16 @@
+<div class="purchase-list-details-container">
+  <div class="breadcrumbs-container">
+    <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
+                    maxItemsShown="2"></mep-breadcrumb>
+  </div>
+  <div class="purchase-list-details-header">
+    <div class="d-flex flex-row justify-content-between">
+      <div class="flex-column">
+        <h5 class="purchase-list-name">{{ mockPurchaseList.name }}</h5>
+        <div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

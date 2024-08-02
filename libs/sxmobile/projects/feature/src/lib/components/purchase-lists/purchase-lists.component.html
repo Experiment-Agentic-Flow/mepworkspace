@@ -9,7 +9,7 @@
 <div class="purchase-list-container">
   <ng-container *ngIf="mockLists?.length">
     <h4 class="list-title">Purchase lists</h4>
-    <mep-purchase-list-item *ngFor="let list of mockLists" [item]="list"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of mockLists" [item]="list" (click)="handlePurchaseItemClick(list)"></mep-purchase-list-item>
   </ng-container>
   <h4 class="list-title">Trimble Preset Lists</h4>
   <mep-purchase-list-item [item]="mockPresetLists[0]" [isPresetList]="true"></mep-purchase-list-item>

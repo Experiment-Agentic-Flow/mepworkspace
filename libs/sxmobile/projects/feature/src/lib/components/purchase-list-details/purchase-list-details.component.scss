@@ -1,0 +1,23 @@
+@import 'trimbleThemes/theme.scss';
+
+.breadcrumbs-container {
+  padding: 24px 24px 0;
+  background-color: $col_neutral_white;
+}
+
+.purchase-list-details-container {
+  margin-bottom: 20px;
+
+  background-color: $col_neutral_white;
+  position: relative;
+  width: 100%;
+  display: block;
+
+  .purchase-list-details-header {
+    padding: 24px;
+
+    .purchase-list-name {
+      font-size: 24px;
+    }
+  }
+}
