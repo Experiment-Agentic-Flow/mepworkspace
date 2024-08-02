@@ -76,6 +76,11 @@ describe('Item Library Content Provider', () => {
           itemId: 'item-id',
           itemType: 'item-type',
           laborHours: 10,
+          laborValues: {
+            labor2Hours: 0,
+            labor3Hours: 0,
+            laborHours: 10,
+          },
           manufacturerName: 'manufacturer',
           materialName: 'material',
           measureType: ItemMeasureType.Count,
@@ -124,6 +129,11 @@ describe('Item Library Content Provider', () => {
           itemId: 'item-id',
           itemType: 'item-type',
           laborHours: 0,
+          laborValues: {
+            labor2Hours: 0,
+            labor3Hours: 0,
+            laborHours: 0,
+          },
           manufacturerName: 'manufacturer',
           materialName: 'material',
           measureType: ItemMeasureType.Length,

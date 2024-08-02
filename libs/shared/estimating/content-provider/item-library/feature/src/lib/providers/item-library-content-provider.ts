@@ -31,6 +31,11 @@ export class ItemLibraryContentProvider implements ContentProvider {
           manufacturerName: itemLibraryItem.itemProps.manufacturer,
           catalogNumber: itemLibraryItem.itemProps.catalogNumber,
           laborHours: itemLibraryItem.itemProps.laborHours || 0,
+          laborValues: {
+            labor2Hours: itemLibraryItem.itemProps.labor2Hours || 0,
+            labor3Hours: itemLibraryItem.itemProps.labor3Hours|| 0,
+            laborHours: itemLibraryItem.itemProps.laborHours|| 0
+          },
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
           itemType: itemLibraryItem.itemProps.itemType,
           materialName: itemLibraryItem.itemProps.material,
