@@ -80,7 +80,7 @@ describe('ManageTypicalsComponent', () => {
   });
 
   it('onPopupHiding should reset error and close popup', () => {
-    spyOn(component.closeManageTypicalsPopUp, 'emit');
+    jest.spyOn(component.closeManageTypicalsPopUp, 'emit');
 
     component.onPopupHiding();
 
