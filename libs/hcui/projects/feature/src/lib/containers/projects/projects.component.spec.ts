@@ -18,7 +18,6 @@ import { EMPTY, of } from 'rxjs';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as ProjectsHcuiComponent } from './projects.component';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ProjectsComponent', () => {
@@ -101,7 +100,7 @@ describe('ProjectsComponent', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Router, useFactory: () => router },
-        { provide: LicenseApi, useValue: featureFlagsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
       ],
     }).compileComponents();
