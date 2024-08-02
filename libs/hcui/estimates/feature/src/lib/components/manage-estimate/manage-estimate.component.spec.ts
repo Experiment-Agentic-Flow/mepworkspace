@@ -19,6 +19,9 @@ import { StateService } from '../../application-services/state.service';
 import { SelectEstimateComponent } from '../select-estimate/select-estimate.component';
 import { ManageEstimateComponent } from './manage-estimate.component';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('ManageEstimateComponent', () => {
   let component: ManageEstimateComponent;
