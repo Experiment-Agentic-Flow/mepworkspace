@@ -1,11 +1,13 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Observable } from 'rxjs';
+import { combineLatest, Observable } from 'rxjs';
 import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-estimates',
@@ -23,12 +25,15 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   autoCreateEstimateMode = false;
   userId: string;
   isOnManageEstimate = false;
+  isNewSignalrFlow = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
     private estimateStateService: StateService,
     private route: ActivatedRoute,
-    private projectsApi: ProjectsApi
+    private projectsApi: ProjectsApi,
+    private licenseApi: LicenseApi,
+    private destroyRef: DestroyRef,
   ) {
     this.isAuthenticated$ = estimateStateService.isAuthenticated$;
 
@@ -55,16 +60,15 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
         this.projectId = projectId;
       });
     } else {
-      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.alive))
-        .subscribe((allUserProjects) => {
-          const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
+      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.alive)).subscribe((allUserProjects) => {
+        const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
 
-          if (!selectedProject) {
-            this.projectsApi.setProjectWithoutAccess(this.projectId);
-          } else {
-            this.estimateStateService.setProjectId(this.projectId);
-          }
-        });
+        if (!selectedProject) {
+          this.projectsApi.setProjectWithoutAccess(this.projectId);
+        } else {
+          this.estimateStateService.setProjectId(this.projectId);
+        }
+      });
     }
 
     this.estimatesFacade.clearSelectedEstimate();
@@ -84,11 +88,19 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
         }
       });
 
-    this.estimateStateService.userId$.pipe(takeWhile(() => this.alive)).subscribe((userId) => {
-      this.userId = userId;
+      combineLatest([
+        this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
+        this.estimateStateService.userId$,
+      ])
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(([isNewSignalrFlow, userId]) => {
+          this.userId = userId;
+          this.isNewSignalrFlow = isNewSignalrFlow;
 
-      this.estimatesFacade.createEstimateHubConnection(userId);
-    });
+          if (!this.isNewSignalrFlow) {
+            this.estimatesFacade.createEstimateHubConnection(userId);
+          }
+        });
 
     this.estimatesFacade.isOnManageEstimate$.pipe(takeWhile(() => this.alive)).subscribe((isOnManageEstimate) => {
       this.isOnManageEstimate = isOnManageEstimate;
@@ -100,7 +112,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
+    if (!this.isNewSignalrFlow) {
+      this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
+    }
     this.alive = false;
   }
 }

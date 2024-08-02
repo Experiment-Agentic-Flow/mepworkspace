@@ -7,6 +7,7 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @Component({
   selector: 'mep-all-estimates',
@@ -23,6 +24,7 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   };
 
   private userId: string;
+  isNewSignalrFlow = false;
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
@@ -30,7 +32,8 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
     private estimateStateService: StateService,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
-    private destroyRef: DestroyRef
+    private destroyRef: DestroyRef,
+    private licenseApi: LicenseApi
   ) {
     this.isAuthenticated$ = this.estimateStateService.isAuthenticated$;
   }
@@ -38,11 +41,20 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   ngOnInit(): void {
     this.estimatesFacade.clearSelectedEstimate();
     this.projectsApi.resetSelectedProject();
-    this.estimateStateService.userId$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((userId) => {
-      this.userId = userId;
 
-      this.estimatesFacade.createEstimateHubConnection(userId);
-    });
+    combineLatest([
+      this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
+      this.estimateStateService.userId$,
+    ])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([isNewSignalrFlow, userId]) => {
+        this.userId = userId;
+        this.isNewSignalrFlow = isNewSignalrFlow;
+
+        if (!this.isNewSignalrFlow) {
+          this.estimatesFacade.createEstimateHubConnection(userId);
+        }
+      });
 
     this.estimatesFacade.isOnManageEstimate$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -97,6 +109,8 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
   }
 
   ngOnDestroy() {
-    this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
+    if (this.isNewSignalrFlow) {
+      this.estimatesFacade.disconnectCreateEstimateHub(this.userId);
+    }
   }
 }

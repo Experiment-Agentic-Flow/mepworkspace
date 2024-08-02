@@ -46,6 +46,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
   featureFlagMultipleLaborColumns = false;
+  featureDevCreateEstimateIssue = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -109,6 +110,13 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       .pipe(takeUntilDestroyed())
       .subscribe((featureFlagMultipleLabor) => {
         this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      });
+
+    this.licenseApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue)
+      .pipe(takeUntilDestroyed())
+      .subscribe((featureDevCreateEstimateIssue) => {
+        this.featureDevCreateEstimateIssue = featureDevCreateEstimateIssue;
       });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
@@ -249,7 +257,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
         this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
       }
-      this.currentLaborUnit = this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
+      this.currentLaborUnit =
+        this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense
+          ? LaborUnits.MCAALabor
+          : LaborUnits.TrimbleLabor;
     }
 
     this.currentStatus = this.statuses.filter(
@@ -433,16 +444,27 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
       }
 
-      var transactionId = Guid.create().toString();
+      if (this.featureDevCreateEstimateIssue) {
+        var transactionId = Guid.create().toString();
 
-      this.estimateFacade.createEstimateJob(
-        this.estimateViewModel,
-        generateNewProject,
-        this.userId,
-        projectInfo,
-        this.selectedTemplateEstimateInfo?.id,
-        this.customerForest
-      );
+        this.estimateFacade.startCreateEstimateJob({
+          transactionId: transactionId,
+          estimateViewModel: { ...this.estimateViewModel },
+          generateNewProject: generateNewProject,
+          projectInfo: projectInfo,
+          templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+          customerForest: this.customerForest
+        });
+      } else {
+        this.estimateFacade.createEstimateJob(
+          this.estimateViewModel,
+          generateNewProject,
+          this.userId,
+          projectInfo,
+          this.selectedTemplateEstimateInfo?.id,
+          this.customerForest
+        );
+      }
 
       this.storeSelectedIndustry();
     } else {
@@ -482,7 +504,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         case LaborUnits.Labor3:
           return this.featureFlagMultipleLaborColumns;
         case LaborUnits.MCAALabor:
-          return this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense
+          return this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
         case LaborUnits.NECANormal:
         case LaborUnits.NECADifficult:
         case LaborUnits.NECAVeryDifficult:
@@ -531,7 +553,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onIndustryChanged(e: { type: DiscriminatorIndustry }) {
-
     if (this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
