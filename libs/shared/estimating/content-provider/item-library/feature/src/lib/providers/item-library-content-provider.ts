@@ -5,15 +5,14 @@ import {
   ContentProvider,
 } from '@hcworkspace/data-models/estimate-models';
 import { Observable } from 'rxjs';
-import { map, take, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../utils/flags';
 import { LaborHelper } from '../utils/labor-helper';
-import { LaborCustomDataField } from '../utils/labor-custom-data-field';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibraryContentProvider implements ContentProvider {
@@ -25,9 +24,9 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private contentListManagementService: ContentListManagementService,
     private componentPropertyMapper: ComponentPropertyMapper,
     private estimateApi: EstimatesApi,
-    private licenseApi: LicenseApi
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
     })
   }
