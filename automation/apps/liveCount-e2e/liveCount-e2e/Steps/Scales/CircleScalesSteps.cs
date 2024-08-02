@@ -135,7 +135,7 @@ namespace liveCount_e2e.Steps.Scales
     [When(@"the estimator updates annotation scale via calibration")]
     public void WhenTheEstimatorUpdatesAnnotationScaleViaCalibration()
     {
-      int[] xyCoords1 = { xy700CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord, xy900CanvasCoordinates.xCoord, xy450CanvasCoordinates.yCoord };
+      PointCoords[] xyCoords1 = { new(700, 450), new(900, 450) };
 
       _ = CreateJobDrawCircle();
       _canvasScaleHelper.CalibrateDrawingScale(xyCoords1, "100");

@@ -20,6 +20,7 @@ import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import * as LoginOrchestrationActions from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { TestObservable } from 'jasmine-marbles/src/test-observables';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import {FeatureFlagsActions} from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<any>;
@@ -127,7 +128,7 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
-    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
+    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: {} as any }) });
     expect(subject.loadSettings$).toBeObservable(
       hot('a', {
         a: ApplicationSettingsActionTypes.loadApplicationSettings(),
@@ -161,7 +162,7 @@ describe('LoginOrchestrationEffects', () => {
 
     expect(subject.fetchFlagsByRegion$).toBeObservable(
       hot('(ab)', {
-        a: LicenseActions.loadFeatureFlagsByGroup({ region: 'UK' }),
+        a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null }),
         b: ApplicationSettingsActionTypes.updateApplicationSettingsLoading({ isApplicationSettingsPending: true }),
       })
     );
@@ -173,14 +174,14 @@ describe('LoginOrchestrationEffects', () => {
 
     actions$ = hot('a', { a: new SessionAcquired() });
 
-    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: LicenseActions.loadInitialFeatureFlags() }));
+    expect(subject.loadFeatureFlags$).toBeObservable(hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null}) }));
   });
 
   it('should dispatch loadApplicationSettings on loadInitialFeatureFlagsSuccess action', () => {
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
     const payload = FeatureFlagsData.initialFeatureData;
 
-    actions$ = hot('a', { a: LicenseActions.loadInitialFeatureFlagsSuccess({} as any) });
+    actions$ = hot('a', { a: FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ applicationSpecificFeatureFlags: null} as any) });
 
     expect(subject.loadSettings$).toBeObservable(
       hot('a', { a: ApplicationSettingsActionTypes.loadApplicationSettings() })
