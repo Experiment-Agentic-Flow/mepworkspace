@@ -16,17 +16,10 @@
   </div>
 
   <div class="assembly-grid-container fx-flex">
-    @if (assemblyItemsEnhancements) {
-      <mep-assembly-details-grid-new
-        #assemblyGrid
-        (validateAssembly)="onValidateAssembly($event)"
-      ></mep-assembly-details-grid-new>
-    } @else {
-      <mep-assembly-details-grid
-        #assemblyGrid
-        (validateAssembly)="onValidateAssembly($event)"
-      ></mep-assembly-details-grid>
-    }
+    <mep-assembly-details-grid
+      #assemblyGrid
+      (validateAssembly)="onValidateAssembly($event)"
+    ></mep-assembly-details-grid>
   </div>
   <mep-assembly-price-labor></mep-assembly-price-labor>
 </div>

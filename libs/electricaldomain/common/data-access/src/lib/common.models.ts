@@ -341,7 +341,7 @@ export enum Regulation {
     Iec,
     Vde
 }
-export const ProjectSettingsRegulation = Regulation.UkAmendment2;
+export const DefaultRegulation = Regulation.UkAmendment2;
 
 export interface ButtonStatus{
     isApplyEnabled: boolean;
@@ -525,6 +525,9 @@ export interface DeviceCombinationEntity {
   export interface DeviceCombinationOptions {
     // The OCPD options.
     ocpd?: OcpdOptions | null;
+
+    // Regulation
+    regulation?: Regulation | null;
   }
   
   // The OCPD options.
@@ -538,3 +541,5 @@ export interface DeviceCombinationEntity {
     // Specifies whether the OCPD has AFDD.
     hasAfdd?: boolean;
   }
+
+  export const qpRegulation = 'reg';
