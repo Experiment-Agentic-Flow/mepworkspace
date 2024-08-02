@@ -10,8 +10,8 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -36,7 +36,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private router: Router,
     private route: ActivatedRoute,
-    private licenseApi: LicenseApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private destroyRef: DestroyRef
   ) {
     this.setHcuiToolbarItems();
@@ -71,7 +71,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
     this.stateService.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
 
-    combineLatest([this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'), this.stateService.userId$])
+    combineLatest([this.featureFlagsApi.featureDevCreateEstimateIssue$, this.stateService.userId$])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([isNewSignalrFlow, userId]) => {
         this.userId = userId;

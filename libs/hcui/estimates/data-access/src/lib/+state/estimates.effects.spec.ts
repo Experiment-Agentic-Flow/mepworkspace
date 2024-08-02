@@ -18,7 +18,7 @@ import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -26,7 +26,7 @@ describe('HcuiEstimatesEffects', () => {
   let projectsApi: ProjectsApi;
   let estimatesFacade: HcuiEstimatesFacade;
   let authenticateApi: AuthenticateApi;
-  let licenseApi: LicenseApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const copyJobOrchestratorConfigStub = {
     hubName: 'createEstimateHub',
@@ -50,8 +50,9 @@ describe('HcuiEstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    licenseApi = MockService(LicenseApi);
-    licenseApi.getFeatureFlagStatus = () => of(true);
+    featureFlagsApi = MockService(FeatureFlagsApi,{
+      featureDevCreateEstimateIssue$: of(true)
+    });
 
     estimatesFacade = MockService(HcuiEstimatesFacade, {
       estimateToCreate$: EMPTY,
@@ -90,7 +91,7 @@ describe('HcuiEstimatesEffects', () => {
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
-        { provide: LicenseApi, useValue: licenseApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
 
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
         provideMockActions(() => actions$),
@@ -105,6 +106,62 @@ describe('HcuiEstimatesEffects', () => {
     const effects = TestBed.inject(HcuiEstimatesEffects);
     expect(effects).toBeTruthy();
   });
+
+  // [
+  //   {
+  //     isNewProject: false,
+  //     projectInfo: { projectId: '11' },
+  //     userId: '123',
+  //     customerForestId: null,
+  //   },
+  //   {
+  //     isNewProject: true,
+  //     projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+  //     userId: '124',
+  //     customerForestId: 'forest1',
+  //   },
+  // ].forEach((data) => {
+  //   fit('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successful', () => {
+  //     const serviceStub = TestBed.inject(EstimateDataService);
+  //     const estimateId = '112';
+  //     const transactionId = 'transactionId';
+  //     const estimate: Estimate = {
+  //       id: 'estimateId',
+  //       name: 'estimateName',
+  //     } as any;
+  //     estimatesFacade.estimateToCreate$ = of({
+  //       transactionId: transactionId,
+  //       estimateViewModel: estimate,
+  //       generateNewProject: data.isNewProject,
+  //       projectInfo: data.projectInfo,
+  //       templateEstimateId: estimateId,
+  //       customerForest: data.customerForestId
+  //     });
+  //     authenticateApi.userId$ = of(data.userId);
+
+  //     const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of({}));
+
+  //     actions$ = hot('-a', {
+  //       a: signalrConnected({
+  //         hubName: 'createEstimateHub',
+  //         url: `${copyJobOrchestratorConfigStub.url}?userId=${data.userId}&transactionId=${transactionId}`,
+  //       } as any),
+  //     });
+  //     const subject = TestBed.inject(HcuiEstimatesEffects);
+
+  //     expect(subject.createEstimateJob$).toBeObservable(cold(''));
+  //     expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
+  //     expect(serviceSpy).toHaveBeenCalledOnceWith(
+  //       estimate,
+  //       data.isNewProject,
+  //       data.projectInfo,
+  //       estimateId,
+  //       data.customerForestId,
+  //       transactionId,
+  //     );
+  //     localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
+  //   });
+  // });
 
   describe('createEstimateHub$', () => {
     it('should create estimate hub', () => {

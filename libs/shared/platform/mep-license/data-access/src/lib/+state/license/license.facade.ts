@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
 
 import * as LicenseActions from './license.actions';
 import * as fromLicense from './license.reducer';
@@ -12,41 +11,6 @@ export class LicenseFacade {
   loaded$ = this.store.select(licenseQuery.getLicenseLoaded);
   licenseCheckedOut$ = this.store.select(licenseQuery.licenseCheckedOut);
   license$ = this.store.select(licenseQuery.getLicense);
-  featureFlagData$ = this.store.select(licenseQuery.getFlagsData);
-  flagsLoaded$ = this.store.select(licenseQuery.getFlagsLoaded);
-
-  isUkLicenseFlag$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
-  isEmsV4$ = this.store.select(licenseQuery.getEmsV4Flag);
-
-  isNALicenseFlag$ = this.featureFlagData$.pipe(map((data) => !data.TruEst_UKLicense));
-  featureMCAALabor$ = this.featureFlagData$.pipe(map((data) => data.TruEst_MCAA_Labor));
-  isEUContent$ = this.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
-  flagsByGroupLoaded$ = this.store.select(licenseQuery.getFlagsByGroupLoaded);
-  featureDuplicateRowAuditTrail$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DuplicateRowAuditTrail));
-  featureProFixedWBS$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ProFixedWBS));
-  featureLineItemAttachments$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LineItemAttachments));
-  featureLMP$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LMP));
-
-  featureAutomaticFittings$ = this.featureFlagData$.pipe(map((data) => data.TruEst_AutomaticFittings));
-  featureProcurement$ = this.featureFlagData$.pipe(map((data) => data.TruEst_CX_Procurement));
-  featureImproveFavorites$ = this.featureFlagData$.pipe(map((data) => data.TruEst_ImproveFavorites));
-  featureHvacIndustry$ = this.featureFlagData$.pipe(map((data) => data.TruEst_HVAC));
-  featureHvacDynamicForms$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Hvac_Dynamic_Forms));
-  featureSplitPrimaryDrawing$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_DEV_2DTakeoffCanvasSeparateWindow)
-  );
-  featureDevRecommendedTakeoff$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_RecommendedProducts));
-  featureTruEstDevTopazPriceUpdateMock$ = this.featureFlagData$.pipe(
-    map((data) => data.TruEst_DEV_TopazPriceUpdate_Mock)
-  );
-  featureMigrateLegacyItems$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_MigrateLegacyItems));
-  featureCalculationsStateMachine$ = this.featureFlagData$.pipe(map((data) => data.TruEst_Calculations_State_Machine));
-  featureBatchDrawingVersioning$ = this.featureFlagData$.pipe(map((data) => data.TruEst_LC_BatchDrawingVersioning));
-  featureTopazUserPricing$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_TopazUserPricing));
-
-  featureDevTypicals$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_Typicals));
-
-  featureDevCreateEstimateIssue$ = this.featureFlagData$.pipe(map((data) => data.TruEst_DEV_CreateEstimateIssue));
 
   constructor(private store: Store<fromLicense.LicensePartialState>) {}
 

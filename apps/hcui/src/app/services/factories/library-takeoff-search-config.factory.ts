@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
@@ -10,6 +9,7 @@ import { filter, map, switchMap } from 'rxjs/operators';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +19,7 @@ export class LibraryTakeoffSearchConfigFactory {
 
   constructor(
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi,
@@ -31,7 +31,7 @@ export class LibraryTakeoffSearchConfigFactory {
         filter((estimate) => !!estimate),
         map((estimate) => ({ industry: estimate.industry, laborUnits: estimate.laborUnits }))
       ),
-      this.licenseFacade.isUkLicenseFlag$,
+      this.featureFlagsApi.isUkLicenseFlag$,
     ]).pipe(
       switchMap(([{ industry, laborUnits }, isUKLicense]) => {
         const configs: Observable<ContentSearchProviderConfig>[] = [];

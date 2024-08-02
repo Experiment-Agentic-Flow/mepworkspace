@@ -8,7 +8,6 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import {
   HubAction,
   switchMapHubToAction,
@@ -24,6 +23,7 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mapTo, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -46,7 +46,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected toastService: ToastService,
     protected translocoService: TranslocoService,
     protected actions$: Actions,
-    protected licenseApi: LicenseApi,
+    protected featureFlagsApi: FeatureFlagsApi,
     protected aptrinsicService: AptrinsicService,
     protected actionsHub$: Actions<HubAction>,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub
@@ -139,7 +139,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(
         this.authenticateApi.userId$,
         this.estimatesFacade.estimateToCreate$,
-        this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue')
+        this.featureFlagsApi.featureDevCreateEstimateIssue$
       ),
       filter(([_, , , isNewSignalrFlow]) => { return isNewSignalrFlow }),
       switchMap(([_, userId, estimateToCreate, ]) =>
@@ -175,7 +175,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(
         this.authenticateApi.userId$,
         this.estimatesFacade.estimateToCreate$,
-        this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue')
+        this.featureFlagsApi.featureDevCreateEstimateIssue$
       ),
       map(([action, userId, estimateToCreate, isNewSignalrFlow]) => {
         if (action.type === HcuiEstimateActions.createEstimateJobFailed.type) {

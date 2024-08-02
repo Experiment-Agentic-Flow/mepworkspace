@@ -6,8 +6,8 @@ import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-estimates',
@@ -32,7 +32,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
     private estimateStateService: StateService,
     private route: ActivatedRoute,
     private projectsApi: ProjectsApi,
-    private licenseApi: LicenseApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private destroyRef: DestroyRef,
   ) {
     this.isAuthenticated$ = estimateStateService.isAuthenticated$;
@@ -89,7 +89,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
       });
 
       combineLatest([
-        this.licenseApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
+        this.featureFlagsApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
         this.estimateStateService.userId$,
       ])
         .pipe(takeUntilDestroyed(this.destroyRef))
