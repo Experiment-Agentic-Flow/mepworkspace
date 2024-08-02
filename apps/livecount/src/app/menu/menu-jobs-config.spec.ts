@@ -66,7 +66,7 @@ describe('MenuJobsConfig', () => {
     });
     spyOnAllFunctions(mepAuthenticateFacade);
     licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: of({ LiveCount_Models: false, LiveCount_TakeoffManager: false } as FeatureToggleData),
+      featureFlagData$: of({ LC_3dQuantityTakeoff: false } as FeatureToggleData),
     });
 
     livecountConnectLicenseService = MockService(LivecountConnectLicenseService, {
@@ -182,11 +182,11 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[1].id).toEqual('menuGraphicalTakeoff');
   });
 
-  it('should include Models when Livecount_Models Feature flag enabled', () => {
+  it('should include Models and Quantity takeoff when LC_3dQuantityTakeoff Feature flag enabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of(true);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ LiveCount_Models: true } as FeatureToggleData);
+    licenseFacade.featureFlagData$ = of({ LC_3dQuantityTakeoff: true } as FeatureToggleData);
     const subject = TestBed.inject(MenuJobsConfig);
 
     const emissions = [];
@@ -200,14 +200,14 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[4].id).toEqual('menuModels');
-    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
+    expect(emissions[0].menuTop[5].id).toEqual('menuQuantityTakeoff');
   });
 
-  it('should not include Models when Livecount_Models Feature flag disabled', () => {
+  it('should not include Models and Quantity takeoff when LC_3dQuantityTakeoff Feature flag disabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.hasIdToken$ = of(true);
     const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ LiveCount_Models: false } as FeatureToggleData);
+    licenseFacade.featureFlagData$ = of({ LC_3dQuantityTakeoff: false } as FeatureToggleData);
     const subject = TestBed.inject(MenuJobsConfig);
 
     const emissions = [];
@@ -221,49 +221,6 @@ describe('MenuJobsConfig', () => {
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
     expect(emissions[0].menuTop[4].id).toEqual('menuGraphicalTakeoff');
-  });
-
-  it('should include Quantity takeoff when LiveCount_TakeoffManager Feature flag enabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(true);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ LiveCount_Models: true, LiveCount_TakeoffManager: true } as FeatureToggleData);
-    const subject = TestBed.inject(MenuJobsConfig);
-
-    const emissions = [];
-    const menuOptions = subject.getMenuItems();
-    menuOptions.subscribe((opt: MenuOptions) => {
-      emissions.push(opt);
-    });
-
-    expect(emissions[0].menuTop[0].id).toEqual('menuAllJobs');
-    expect(emissions[0].menuTop[1].id).toEqual('menuJobs');
-    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[4].id).toEqual('menuModels');
-    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
-    expect(emissions[0].menuTop[6].id).toEqual('menuQuantityTakeoff');
-  });
-
-  it('should not include Quantity takeoff when LiveCount_TakeoffManager Feature flag disabled', () => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.hasIdToken$ = of(true);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    licenseFacade.featureFlagData$ = of({ LiveCount_Models: true, LiveCount_TakeoffManager: false } as FeatureToggleData);
-    const subject = TestBed.inject(MenuJobsConfig);
-
-    const emissions = [];
-    const menuOptions = subject.getMenuItems();
-    menuOptions.subscribe((opt: MenuOptions) => {
-      emissions.push(opt);
-    });
-
-    expect(emissions[0].menuTop[0].id).toEqual('menuAllJobs');
-    expect(emissions[0].menuTop[1].id).toEqual('menuJobs');
-    expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[3].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[4].id).toEqual('menuModels');
-    expect(emissions[0].menuTop[5].id).toEqual('menuGraphicalTakeoff');
   });
 
   it('should not include Models and Quantity takeoff when feature flag data is undefined', () => {
