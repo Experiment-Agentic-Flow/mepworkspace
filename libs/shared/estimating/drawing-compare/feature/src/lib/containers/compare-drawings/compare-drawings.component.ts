@@ -18,8 +18,8 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -64,7 +64,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     private dialogService: MepDialogService,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
-    private licenseApi: LicenseApi
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
@@ -76,7 +76,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       this.drawingsApi.createVersionDrawingHubConnection(this.estimateId);
     });
 
-    this.licenseApi.getFeatureFlagStatus(flags.TruEst_LC_DrawingVersioningSaga).pipe(take(1))
+    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_DrawingVersioningSaga).pipe(take(1))
     .subscribe(featureFlag => this.featureDrawingVersioningSagaEnabled = featureFlag);
   }
 
