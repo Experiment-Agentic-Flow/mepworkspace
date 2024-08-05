@@ -17,6 +17,11 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Area"
     },
+    "grid": {
+      "name": "Name",
+      "quantity": "Quantity",
+      "tagsQuantity": "Quantity must be a number greater than or equal to 0"
+    },
     "createTypicalSucces": "Typical successfully saved"
   },
   "typicalItems": {
@@ -58,6 +63,22 @@
       "drawing": "Drawing",
       "noDrawing": "No drawing",
       "origin": "Origin"
+    },
+    "source": {
+      "ItemLibrary": "Item Library",
+      "Assemblies": "Trimble Assemblies",
+      "BuildingData": "Trade Service",
+      "Custom": "Custom",
+      "EstimateItems": "Estimate Items",
+      "Luckins": "Luckins",
+      "LuckinsIGH": "IGH",
+      "TopazNaElectrical": "Trade Service",
+      "TopazComponent": "Trade Service",
+      "CustomAssembly": "Custom Assembly",
+      "AssemblyLibrary": "Assembly Library",
+      "UPCCODE": "Supplier Priced",
+      "EstimateAssembly": "Estimate Assemblies",
+      "CustomLibrary": "Custom Library"
     }
   }
 }

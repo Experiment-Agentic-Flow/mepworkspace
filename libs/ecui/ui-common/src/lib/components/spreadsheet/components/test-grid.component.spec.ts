@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@grapecity/wijmo.angular2.grid';
-import { TestGridComponent, BaseGridWrapper } from './test-grid.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@grapecity/wijmo.angular2.grid';
+import { BaseGridWrapper, TestGridComponent } from './test-grid.component';
 
 describe('TestGridComponent', () => {
   let component: TestGridComponent;

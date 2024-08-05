@@ -10,3 +10,5 @@ export const selectAddFamilyInformationState = createFeatureSelector<AddFamilyIn
 export const selectPdfLocationPath = createSelector(selectAddFamilyInformationState, (state) => state.pdfLocationPath);
 
 export const selectOpenPdfFile = createSelector(selectAddFamilyInformationState, (state) => state.openPdfFile);
+
+export const selectUserCustomImage = createSelector(selectAddFamilyInformationState, (state) => state.userCustomImage);

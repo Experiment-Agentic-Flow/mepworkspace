@@ -1,13 +1,13 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
-import { SearchPersonLogic } from './SearchPersonLogic';
-import { setUsers } from './SearchPersonLogic.spec';
-import { SearchPersonComponent } from './SearchPersonComponent';
-import { MockComponent } from 'ng-mocks';
 import { InputLabelComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { MockComponent } from 'ng-mocks';
+import { SearchPersonComponent } from './SearchPersonComponent';
+import { SearchPersonLogic } from './SearchPersonLogic';
+import { setUsers } from './SearchPersonLogic.spec';
 
 describe(SearchPersonComponent.name, () => {
   let comp: SearchPersonComponent;

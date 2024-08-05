@@ -213,8 +213,10 @@
       "@hcworkspace/hcui/takeoff/summary/feature": ["libs/hcui/takeoff/summary/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/summary/tokens": ["libs/hcui/takeoff/summary/tokens.ts"],
       "@hcworkspace/hcui/takeoff/tokens": ["libs/hcui/takeoff/tokens.ts"],
+      "@hcworkspace/hcui/typicals/api": ["libs/hcui/typicals/api/src/index.ts"],
       "@hcworkspace/hcui/typicals/data-access": ["libs/hcui/typicals/data-access/src/index.ts"],
       "@hcworkspace/hcui/typicals/feature": ["libs/hcui/typicals/feature/src/index.ts"],
+      "@hcworkspace/hcui/wbs/api": ["libs/hcui/wbs/api/src/index.ts"],
       "@hcworkspace/hcui/wbs/data-access": ["libs/hcui/wbs/data-access/src/index.ts"],
       "@hcworkspace/hcui/wbs/feature": ["libs/hcui/wbs/feature/src/index.ts"],
       "@hcworkspace/hcui/wbs/model": ["libs/hcui/wbs/model/src/index.ts"],
@@ -335,7 +337,9 @@
       ],
       "@hcworkspace/shared/content/unified-search/feature": ["libs/shared/content/unified-search/feature/src/index.ts"],
       "@hcworkspace/shared/content/unified-search/ui": ["libs/shared/content/unified-search/ui/src/index.ts"],
-      "@hcworkspace/shared/estimating/annotation-layers/api": ["libs/shared/estimating/annotation-layers/api/src/index.ts"],
+      "@hcworkspace/shared/estimating/annotation-layers/api": [
+        "libs/shared/estimating/annotation-layers/api/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/annotation-layers/data-access": [
         "libs/shared/estimating/annotation-layers/data-access/src/index.ts"
       ],
@@ -490,6 +494,7 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/model": [
         "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/item-library/api": ["libs/shared/estimating/item-library/api/src/index.ts"],
       "@hcworkspace/shared/estimating/item-library/data-access": [
         "libs/shared/estimating/item-library/data-access/src/index.ts"
       ],
@@ -517,6 +522,7 @@
       ],
       "@hcworkspace/shared/estimating/wbs/feature": ["libs/shared/estimating/wbs/feature/src/index.ts"],
       "@hcworkspace/shared/feature-flags/data-access": ["libs/shared/feature-flags/data-access/src/index.ts"],
+      "@hcworkspace/shared/feature-flags/api": ["libs/shared/feature-flags/api/src/index.ts"],
       "@hcworkspace/shared/feature-flags/model": ["libs/shared/feature-flags/model/src/index.ts"],
       "@hcworkspace/shared/hvac/hvac-settings/feature": ["libs/shared/hvac/hvac-settings/feature/src/index.ts"],
       "@hcworkspace/shared/hvac/standards/data-access": ["libs/shared/hvac/standards/data-access/src/index.ts"],
@@ -652,6 +658,7 @@
       "@hcworkspace/sxmobile/projects/data-access": ["libs/sxmobile/projects/data-access/src/index.ts"],
       "@hcworkspace/sxmobile/projects/feature": ["libs/sxmobile/projects/feature/src/index.ts"],
       "@hcworkspace/sxmobile/projects/model": ["libs/sxmobile/projects/model/src/index.ts"],
+      "@hcworkspace/sxmobile/projects/tokens": ["libs/sxmobile/projects/tokens.ts"],
       "@hcworkspace/sysque/shared/ui": ["libs/sysque/shared/ui/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/data-access": ["libs/sysque/toolbelt/data-access/src/index.ts"],
       "@hcworkspace/sysque/toolbelt/feature": ["libs/sysque/toolbelt/feature/src/index.ts"],
@@ -680,8 +687,12 @@
       "exceljs": ["node_modules/exceljs/dist/exceljs.js"],
       "flat": ["node_modules/flat/index.js"],
       "jszip": ["node_modules/jszip/dist/jszip.min.js"],
-      "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": ["libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"],
-      "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": ["libs/shared/estimating/graphical-takeoff-main/flags"],
+      "@hcworkspace/shared/estimating/graphical-takeoff-main/feature": [
+        "libs/shared/estimating/graphical-takeoff-main/feature/src/index.ts"
+      ],
+      "@hcworkspace/shared/estimating/graphical-takeoff-main/flags": [
+        "libs/shared/estimating/graphical-takeoff-main/flags"
+      ],
       "specific-phase": ["libs/electricaldomain/common/components/specific-phase/src/index.ts"]
     }
   },

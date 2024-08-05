@@ -19,7 +19,7 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { WbsComponent } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 export const systemWbsesFacadeStub = <any>{
   get allSystemWbses$() {
@@ -51,7 +51,7 @@ const costLibraryServiceStub = <any>{
   checkWbsTypeIsInUseAndOnline() { return of([]); }
 }
 
-const licenseFacadeStub = {
+const featureFlagsApiStub = {
   get featureFlagData$() { return of({ Twine_LaborRate: true }) },
   get flagsLoaded$() { return of(true) }
 };
@@ -200,7 +200,7 @@ describe('SystemlevelTablesComponent', () => {
       ],
       providers: [
         { provide: Store }, { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: ActivatedRoute, useValue: { snapshot: { url: [{ path: 'wbsType' }] } } }]
     }).compileComponents();

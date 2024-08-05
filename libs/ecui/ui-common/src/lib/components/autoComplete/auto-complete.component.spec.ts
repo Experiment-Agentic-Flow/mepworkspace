@@ -1,19 +1,19 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from '@angular/forms';
 
-import { AutoCompleteComponent } from "./auto-complete.component"
+import { EventEmitter } from "@angular/core";
+import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { EventEmitter } from "@angular/core";
-import { TextInputComponent } from "../textinput/textinput.component";
-import { InputLabelComponent } from "../input-label/input-label.component";
-import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
-import { UnitSearchProvider, ISearchType } from "./search-providers";
-import { TextInputLogic } from "../textinput/logic/text-input-logic";
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
-import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { KeyboardEventKey } from "../common/keyboard";
+import { InputLabelComponent } from "../input-label/input-label.component";
+import { TextInputLogic } from "../textinput/logic/text-input-logic";
+import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
+import { TextInputComponent } from "../textinput/textinput.component";
+import { AutoCompleteComponent } from "./auto-complete.component";
+import { ISearchType, UnitSearchProvider } from "./search-providers";
 
 describe(AutoCompleteComponent.name, () => {
   let component: AutoCompleteComponent;

@@ -16,12 +16,14 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { ConvertOptionState } from '../../../models/convert-option-state';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ConvertOptionsComponent', () => {
   let component: ConvertOptionsComponent;
   let fixture: ComponentFixture<ConvertOptionsComponent>;
   let facade: IConvertOptionsFacade;
   let mockActivatedRoute;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
 
   facade = {} as IConvertOptionsFacade;
   facade.changeDialogSizes = jest.fn();
@@ -39,6 +41,11 @@ describe('ConvertOptionsComponent', () => {
     mockActivatedRoute = {
       data: of({}),
     };
+    
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     await TestBed.configureTestingModule({
       declarations: [ConvertOptionsComponent, SysqueAlertComponent],
       imports: [DxPopupModule, DxButtonModule, DxTemplateModule],
@@ -46,6 +53,7 @@ describe('ConvertOptionsComponent', () => {
       providers: [ 
         { provide: CONVERT_OPTIONS_FACADE_TOKEN, useValue: facade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ],
     }).compileComponents();
 
@@ -421,6 +429,7 @@ describe('ConvertOptionsComponent', () => {
     // Assert
     expect(facade.saveData).toHaveBeenCalledWith(convertSystemInfo);
     expect(facade.closeWindow).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should change alignment', () => {

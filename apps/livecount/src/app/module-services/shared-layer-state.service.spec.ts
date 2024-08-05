@@ -13,7 +13,6 @@ describe('SharedLayerStateService', () => {
   let annotationsFacade: AnnotationsFacade;
   let estimatesFacade: EstimatesFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let licenseFacade: LicenseFacade;
   let stylesFacade: StylesFacade;
 
   const JOB_STYLES_MOCK = [
@@ -60,10 +59,6 @@ describe('SharedLayerStateService', () => {
       userId$: EMPTY,
     });
 
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: EMPTY,
-    });
-
     stylesFacade = MockService(StylesFacade, {
       companyStyles$: of([]),
       jobStyles$: of([]),
@@ -74,7 +69,6 @@ describe('SharedLayerStateService', () => {
         SharedLayerStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
       ],

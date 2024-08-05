@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction, ProjectSettingsRegulation } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction, DefaultRegulation } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
@@ -63,12 +63,12 @@ describe('ProtectivedeviceFacade', () => {
       navigationService.action = NavigationServiceAction.Cancel;
 
       const getDeviceSpy = jest.spyOn(facade, 'getDevice');
-      const getCombinationSpy = jest.spyOn(facade, 'getCombination');
+      const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
 
       facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
 
       expect(getDeviceSpy).not.toHaveBeenCalled();
-      expect(getCombinationSpy).not.toHaveBeenCalled();
+      expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
 
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
@@ -87,16 +87,16 @@ describe('ProtectivedeviceFacade', () => {
       navigationService.rating = rating;
 
       const getDeviceSpy = jest.spyOn(facade, 'getDevice');
-      const getCombinationSpy = jest.spyOn(facade, 'getCombination');
+      const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
 
       facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
 
       expect(getDeviceSpy).toHaveBeenCalledWith({
-        regulation: ProjectSettingsRegulation,
+        regulation: DefaultRegulation,
         id: deviceDataId
       }, deviceType, isAutoRating, rating);
 
-      expect(getCombinationSpy).not.toHaveBeenCalled();
+      expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
 
       expect(navigationService.action).toBe(NavigationServiceAction.Select);
     });
@@ -105,18 +105,13 @@ describe('ProtectivedeviceFacade', () => {
       navigationService.action = NavigationServiceAction.NoAction;
 
       const getDeviceSpy = jest.spyOn(facade, 'getDevice');
-      const getCombinationSpy = jest.spyOn(facade, 'getCombination');
+      const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
 
       facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
 
       expect(getDeviceSpy).not.toHaveBeenCalled();
 
-      expect(getCombinationSpy).toHaveBeenCalledWith({
-        regulation: ProjectSettingsRegulation,
-        projectId: 'projectId',
-        ownerId: 'ownerId',
-        locationId: 'locationId',
-      });
+      expect(getCombinationOptionsSpy).toHaveBeenCalledWith('projectId', 'ownerId', 'locationId');
 
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });

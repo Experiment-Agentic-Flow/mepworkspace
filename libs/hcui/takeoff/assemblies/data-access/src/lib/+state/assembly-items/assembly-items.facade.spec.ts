@@ -124,18 +124,4 @@ describe('AssemblyFacade', () => {
       );
     });
   });
-
-  describe('assemblyItemsEnhancementsLoaded', () => {
-    it('should dispatch the assemblyItemsEnhancementsLoaded action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(AssemblyItemsFacade);
-      subject.assemblyItemsEnhancementsLoaded(true);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyItemsAction.assemblyItemsEnhancementsLoaded({ assemblyItemsEnhancementsEnabled: true })
-      );
-    });
-  });
 });
