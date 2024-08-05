@@ -35,6 +35,8 @@ import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-
 import { DockableReceiveController } from '../../receive-controllers/dockable-receive-controller';
 import { WorksharingService } from '../../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../constants/global-constants';
@@ -49,15 +51,18 @@ export class AppShellFacade implements IAppShellFacade {
     public readonly receiveMessageHandler: ReceiveMessageHandler,
     public backendService: BackendService,
     private worksharingService: WorksharingService,
-    private processingService: ProcessingService
+    private processingService: ProcessingService,
+    private dockableMessagesService: DockableMessagesService,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService)
     );
   }
 
   public getExistingFittings(): Item[] {
-    return this.localStorageService.getStorage(GlobalConstants.EXISTING_FITTING_LIST);
+   const result= this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE) as SysqueElectricalState;
+   return result?.fittingList ;
   }
 
   public dispatchShowSysquePopupAction(action: any): void {

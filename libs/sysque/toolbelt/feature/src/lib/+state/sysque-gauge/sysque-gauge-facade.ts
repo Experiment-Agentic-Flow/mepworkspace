@@ -23,6 +23,14 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   ) {}
 
   /**
+   * Retrieves the existing dockable state from the local storage.
+   * @returns The existing dockable state.
+   */
+  getExistingDockableState(): SysqueElectricalState {
+   return this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE);
+  }
+
+  /**
    * Retrieves the SysQue connect fitting variables.
    *
    * @returns A promise that resolves to an array of strings representing the SysQue connect fitting variables.

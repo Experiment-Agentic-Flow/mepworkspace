@@ -1,9 +1,12 @@
 using MEP.automation.assemblyLibrary.Helpers;
 using MEP.automation.assemblyLibrary.Helpers.Assemblies;
 using MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder;
+using MEP.automation.assemblyLibrary.Pages.AssemblyBuilder;
 using MEP.automation.assemblyLibrary.TestData.AssemblyLibraryData;
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace ctui_e2e.Steps.AssemblyBuilderSteps
 {
@@ -16,13 +19,18 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     private AssemblyBuilderHelper _assemblyBuilderHelper;
     private AssertHelper _assertHelper;
     private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
+    private AssemblyBuilderPage _assemblyBuilderPage;
 
-    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper, AssertHelper assertHelper)
+    public CreateAssemblySteps(WebDriverManager webDriverManager, AssemblyBuilderHelper assemblyBuilderHelper, AssembliesHelper assembliesHelper,
+      AssertHelper assertHelper, AssemblyBuilderPage assemblyBuilderPage)
     {
       _webDriverManager = webDriverManager;
       _assemblyBuilderHelper = assemblyBuilderHelper;
       _assembliesHelper = assembliesHelper;
       _assertHelper = assertHelper;
+      _waitHelper = new WaitHelper(webDriverManager);
+      _assemblyBuilderPage = assemblyBuilderPage;
     }
 
     [Given(@"the estimator adds an item")]
@@ -72,23 +80,56 @@ namespace ctui_e2e.Steps.AssemblyBuilderSteps
     {
       _assemblyBuilderHelper.SaveAssembly();
     }
+        
+
+    [When(@"an assembly is added that has base absolute")]
+    public void WhenAnAssemblyIsAddedThatHasBaseAbsolute()
+    {
+
+      _waitHelper.WaitUntilUrlContains("assemblies");
+      _assembliesHelper.AddFolder(_assemblyLibraryData.folderName);
+      _assembliesHelper.AddAssembly(0);
+      _assemblyBuilderHelper.AddAssemblyName(_assemblyLibraryData.assemblyName);
+      _assemblyBuilderHelper.AddItem(_assemblyBuilderData.itemName);
+      _assemblyBuilderHelper.AddItem(_assemblyBuilderData.itemName);
+      _assemblyBuilderHelper.ChangeHowOften(0, "99");
+      _assemblyBuilderHelper.ChangeHowMany("99");
+      _assemblyBuilderHelper.ChangeBase(0, "Absolute");
+      _assemblyBuilderHelper.SaveAssembly();
+      _assemblyBuilderHelper.CloseAssembly();
+    }
+
+    [Then(@"the absolute assembly is saved successfully")]
+    public void ThenTheAbsoluteAssemblyIsSavedSuccessfully()
+    {
+      _assembliesHelper.OpenAssembly();
+      Assert.Equal("Absolute", _assemblyBuilderPage.ReturnTextForBase(0));
+      Assert.Equal("1.00", _assemblyBuilderPage.ReturnTextForHowOften(0));
+      Assert.Equal("99.00", _assemblyBuilderPage.ReturnTextForHowMany(0));
+      Assert.True(_assemblyBuilderPage.IsHowOftenDisabled(0));
+      _assemblyBuilderPage.ClickItemRow(1);
+      _assemblyBuilderPage.MoveToDeleteButton();
+      Assert.False(_assemblyBuilderPage.IsDeleteItemButtonDisabled());
+      Assert.Equal("Last non-Absolute item cannot be deleted", _assemblyBuilderPage.ReturnTextForTooltipDeleteAssemblyItemButton(0));
+    }
+
 
     [Then(@"the assembly is saved successfully")]
     public void ThenTheAssemblyIsSavedSuccessfully()
     {
-      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
+      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
     }
 
     [Then(@"the estimator cancels creation of the assembly")]
     public void ThenTheEstimatorCancelsCreationOfTheAssembly()
     {
-      _assertHelper.AssertHelper_NoAssemblyCardPresent(_assemblyLibraryData.noAssemblyMessage);
+      _assertHelper.NoAssemblyMessagePresent(_assemblyLibraryData.noAssemblyMessage);
     }
 
     [Then(@"the estimator remains with the assembly opened")]
     public void ThenTheEstimatorRemainsWithTheAssemblyOpened()
     {
-      _assertHelper.AssertHelper_AssemblyBuilderPageOpened();
+      _assertHelper.AssemblyBuilderPageOpened();
     }
   }
 }

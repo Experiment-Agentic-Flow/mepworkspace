@@ -407,6 +407,45 @@ export function convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString(inpu
 }
 //#endregion
 
+//#region User Custom Content
+
+export function getUserCustomContentConnectors(): connectorDescription[] {
+  return [{
+    connector: 'Male Threads',
+    connectsTo: 'Female Threads',
+    notation: 100
+  },
+  {
+    connector: 'Female Threads',
+    connectsTo: 'Male Threads',
+    notation: 101
+  },
+  {
+    connector: 'Plain',
+    connectsTo: 'Bell',
+    notation: 106
+  },
+  {
+    connector: 'Bell',
+    connectsTo: 'Plain',
+    notation: 107
+  },
+  {
+    connector: 'Knockout Male',
+    connectsTo: 'Knockout Female',
+    notation: 108
+  },
+  {
+    connector: 'Knockout Female',
+    connectsTo: 'Knockout Male',
+    notation: 109
+  }
+];
+
+}
+
+//#endregion
+
 export function convertFeetToMm(feet: number): number {
   return feet * 304.8;
 }

@@ -12,4 +12,5 @@ export enum SysQueGaugeReturnCodes {
   Reset = 4,
   ResetAll = 5,
   FaceBased = 6,
+  ShowAcrylicSurface = 7,
 }

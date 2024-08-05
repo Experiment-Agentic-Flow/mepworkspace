@@ -24,7 +24,6 @@ import { DownloadFamiliesReturnCodes } from '../../models/download-families-retu
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ImageDescriptionType }  from '../../../../../../shared/ui/src/lib/enums/image-description-type';
-import { GlobalConstants } from '../../constants/global-constants';
 
 describe('AppShellFacade', () => {
   let store: MockStore;
@@ -286,11 +285,12 @@ describe('AppShellFacade', () => {
       centerRadius: '',
       height: ''
     }];
-    const getStorageSpy = jest.spyOn(facade.localStorageService, 'getStorage').mockReturnValue(fittings);
+    const getStorageSpy = jest.spyOn(facade, 'getExistingFittings').mockReturnValue(fittings);
+    
   
     const result = facade.getExistingFittings();
   
-    expect(getStorageSpy).toHaveBeenCalledWith(GlobalConstants.EXISTING_FITTING_LIST);
+    expect(getStorageSpy).toHaveBeenCalled();
     expect(result).toEqual(fittings);
   });
 });

@@ -12,11 +12,14 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm'
 import { Subscription, of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
   let fixture: ComponentFixture<FieldFabFamilyInformation>;
   let addFamilyInformationFacade: any;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -121,10 +124,15 @@ describe('FieldFabFamilyInformation', () => {
       deleteServiceType: jest.fn()
     };
 
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     TestBed.configureTestingModule({
       declarations: [FieldFabFamilyInformation],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
 
@@ -144,6 +152,29 @@ describe('FieldFabFamilyInformation', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
+  });
+
+  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
+    // Arrange
+    jest.spyOn(component, 'validateInput').mockReturnValue(true);
+    component.item = item;
+  
+    // Act
+    component.doneClick();
+  
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+
+  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
+    // Arrange
+    jest.spyOn(component, 'validateInput').mockReturnValue(false);
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
@@ -342,6 +373,34 @@ describe('FieldFabFamilyInformation', () => {
     // Act
     component.onSizeRangeSelectedItems([{ id: 1 }]);
     expect(component.dataGrid.sizeRangeItems).toEqual([{ id: 1, isChecked: 1, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }, { id: 2, isChecked: 0, 'Diameter': 1, 'Bend Radius': 2, 'Lead Length': 3, 'Take Up': 4 }]);
+  });
+
+  it('should call handleDataGridCellChanges when onCellValueChanged is called', () => {
+    const handleDataGridCellChangesSpy = jest.spyOn(component, 'handleDataGridCellChanges');
+
+    component.onCellValueChanged();
+
+    expect(handleDataGridCellChangesSpy).toHaveBeenCalled();
+  });
+
+  it('should update item properties based on dataGrid sizeRangeItems', () => {
+    const mockSizeRangeItems = [];
+    const mockFieldFabSizeRange = {
+      sizeRange: 'mockSizeRange',
+      bendRadius: 'mockBendRadius',
+      leadLength: 'mockLeadLength',
+      takeUp: 'mockTakeUp'
+    };
+
+    component.dataGrid = { sizeRangeItems: mockSizeRangeItems };
+    jest.spyOn(addFamilyInformationFacade, 'convertSysqueSizeRangeItemsVMToFieldFab').mockReturnValue(mockFieldFabSizeRange);
+
+    component.handleDataGridCellChanges();
+
+    expect(component.item.sizeRange).toBe(mockFieldFabSizeRange.sizeRange);
+    expect(component.item.bendRadius).toBe(mockFieldFabSizeRange.bendRadius);
+    expect(component.item.leadLength).toBe(mockFieldFabSizeRange.leadLength);
+    expect(component.item.takeUp).toBe(mockFieldFabSizeRange.takeUp);
   });
 
   it('should handle success response from saveFamilyInformationInXml', () => {
@@ -661,7 +720,11 @@ describe('FieldFabFamilyInformation', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      guid: '',
+      model: '',
+      nominalSize: '',
+      userCustomFamilyID: ''
     };
 
     jest.spyOn(addFamilyInformationFacade, 'getPatterns').mockReturnValue(of(patterns));

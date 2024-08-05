@@ -26,7 +26,7 @@
     "annotateOnDrawingMessage": "U kunt op elk moment annoteren op de tekening, zonder uw schaal in te stellen.",
     "customDrawingNotification": "Klik om een ​​afstand op de tekening te tekenen. Voer de dimensie van de bekende lengte in.",
     "footer": {
-      "unableToRotate": "Het is niet mogelijk om de tekening te roteren omdat er annotaties of hoeveelheden bepaald zijn, of de tekening is al vergeleken met een andere tekening",
+      "unableToRotate": "Het is niet mogelijk om de tekening te roteren omdat er annotaties, weergaves, hoeveelheden bepaald zijn, of de tekening is al vergeleken met een andere tekening",
       "rotateLeft": "Draai naar links",
       "rotateRight": "Draai naar rechts"
     },
@@ -132,7 +132,8 @@
     "drawingStatus": {
       "none": "Geen",
       "inProgress": "In uitvoering",
-      "complete": "Gereed"
+      "complete": "Gereed",
+      "newVersion": "Nieuwe versie"
     },
     "editDrawingStatusError": "Kan de tekeningstatus niet bijwerken naar",
     "selectContextMenu": {

@@ -1,60 +1,12 @@
-/*!
- * Copyright (c) Trimble Inc. All rights reserved
- */
+import jestConfigBuilder from '../../../../jest.config-builder';
 
-module.exports = {
-  preset: 'jest-preset-angular',
-  setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
-  "moduleDirectories": [
-    "node_modules"
-  ],
-  globals: {
-    'ts-jest': {
-      tsconfig: '<rootDir>/tsconfig.spec.json',
-      stringifyContentPathRegex: '\\.html$',
-      astTransformers: [
-        "jest-preset-angular/build/InlineFilesTransformer",
-        "jest-preset-angular/build/StripStylesTransformer"
-      ],
+export default jestConfigBuilder('sysque/toolbelt/utils', {
+    coverageThreshold: {
+        global : {
+            functions : 91,
+            statements : 93,
+            branches : 81,
+            lines : 93,
+        },
     },
-  },
-  testMatch: ['**/+(*.)+(spec).+(ts)'],
-  collectCoverage: true,
-  coverageReporters: ['html', 'lcovonly', 'clover', 'text-summary'],
-  coverageDirectory: '<rootDir>/../../../../testreports/sysque-toolbelt-utils/coverage',
-  coverageThreshold: {
-    global: {
-      branches: 80,
-      functions: 80,
-      lines: 80,
-      statements: 80
-    }
-  },
-  moduleNameMapper: {
-    "^@/(.*)$": "<rootDir>/src/$1"
-  },
-  verbose: false,
-  reporters: [
-    'default',
-    [
-      'jest-html-reporter',
-      {
-        pageTitle: 'Test Report',
-        outputPath: '<rootDir>/../../../../testreports/sysque-toolbelt-utils/sysque-toolbelt-utils.html',
-        includeFailureMsg: true,
-        includeSuiteFailure: true
-      }
-    ],
-    [
-      'jest-junit',
-      {
-        suiteName: 'jest tests',
-        outputDirectory: '<rootDir>../../testreports/sysque-toolbelt-utils',
-        outputName: 'sysque-toolbelt-utils.xml',
-        uniqueOutputName: 'false',
-        classNameTemplate: '{classname}-{title}',
-        titleTemplate: '{classname}-{title}'
-      }
-    ]
-  ]
-};
+});

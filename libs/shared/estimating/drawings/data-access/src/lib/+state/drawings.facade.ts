@@ -7,6 +7,7 @@ import {
   DrawingsSelection,
   DrawingsSelectionOptions,
   Legend,
+  RenameDrawingContext,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
@@ -21,6 +22,7 @@ import {
   deleteDrawing,
   deleteDrawingOverlay,
   deleteDrawings,
+  editDrawingMatrix,
   editDrawingName,
   editDrawingOrder,
   editDrawingRotation,
@@ -34,6 +36,7 @@ import {
   nextDrawing,
   orchestrateCopyAnnotationsToNewDrawing,
   previousDrawing,
+  realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
   restoreDrawing,
@@ -48,6 +51,7 @@ import {
   selectPreviouslySelectedDrawing,
   setCurrentDrawingsSelection,
   setDrawingsListFilterText,
+  setRenameDrawingContext,
   sortDrawings,
   updateDrawingOverlay,
 } from './drawings.actions';
@@ -64,6 +68,8 @@ export class DrawingsFacade {
   ) {}
 
   loaded$ = this.store.select(drawingsQuery.getDrawingsLoaded);
+
+  drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
   selectedDrawing$ = this.store.select(drawingsQuery.getSelectedDrawing);
 
@@ -116,6 +122,8 @@ export class DrawingsFacade {
   activeSort$ = this.store.select(drawingsQuery.getActiveSort);
 
   drawingsListFilterText$ = this.store.select(drawingsQuery.getDrawingsListFilterText);
+
+  renameContext$ = this.store.select(drawingsQuery.getRenameContext);
 
   drawingOverlays$ = this.store.select(drawingsQuery.getDrawingOverlayList);
 
@@ -211,6 +219,10 @@ export class DrawingsFacade {
     this.store.dispatch(selectNextSelectedDrawing());
   }
 
+  editDrawingMatrix(drawingId: string, matrix: TransformMatrix) {
+    this.store.dispatch(editDrawingMatrix({ drawingId, matrix }));
+  }
+
   editDrawingName(drawingId: string, newName: string, oldName: string) {
     this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
   }
@@ -275,12 +287,20 @@ export class DrawingsFacade {
     this.store.dispatch(setDrawingsListFilterText({ text }));
   }
 
+  setRenameDrawingContext(context: RenameDrawingContext) {
+    this.store.dispatch(setRenameDrawingContext({ context }));
+  }
+
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {
     if (onCopyAnnotations) {
       this.store.dispatch(saveAndSwapDrawingOverlay({ overlay }));
     } else {
       this.store.dispatch(saveDrawingOverlay({ overlay }));
     }
+  }
+
+  realignDrawingOverlay(overlay: Partial<DrawingOverlay>) {
+    this.store.dispatch(realignDrawingOverlay({ overlay }));
   }
 
   replaceDrawingOverlay(overlay: DrawingOverlay) {

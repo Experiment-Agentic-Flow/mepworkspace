@@ -12,6 +12,7 @@ import {
   IMPORT_SCHEDULE_FACADE_TOKEN
 } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-import-schedule',
@@ -25,20 +26,20 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
     buttonName: ''
   }
   public componentTitle = '';
-  validFileName: string;
-  scheduleName: string = '';
-  isImportButtonDisabled: boolean = true;
-  isScheduleNameValid: boolean = true;
-  warningMessage: string;
-  alertType: string;
-  alertHeight = 338;
-  nonAlertHeight = 282;
+  public validFileName = '';
+  public scheduleName = '';
+  public isImportButtonDisabled = true;
+  public warningMessage = '';
+  public alertType = '';
+  public alertHeight = 342;
+  public nonAlertHeight = 282;
 
-  selectedFileName: string;
-  selectedFileName$: Observable<string>;
-  selectedFileNameSub: Subscription;
+  private isScheduleNameValid = true;
+  private selectedFileName= '';
+  private selectedFileName$: Observable<string>;
+  private selectedFileNameSub: Subscription;
 
-  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade) {}
+  constructor(@Inject(IMPORT_SCHEDULE_FACADE_TOKEN) private importScheduleFacade: IImportScheduleFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
 
   ngOnInit(): void {
     this.data.buttonName = GlobalConstants.ImportButton;
@@ -86,11 +87,11 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   validateImportButton() {
     this.isScheduleNameValid = /^[a-zA-Z]/.test(this.scheduleName);
     this.isImportButtonDisabled = !this.validFileName || !this.isScheduleNameValid;
-    if (!this.isScheduleNameValid) {
-      this.showAlert('Name must start with alphabetic character', AlertType.Info);
-    }
     if (this.scheduleName.trim() === '' || this.isScheduleNameValid) {
       this.hideAlert();
+    }
+    if (!this.isScheduleNameValid && this.scheduleName.trim() !== '') {
+      this.showAlert('Name must start with alphabetic character', AlertType.Info);
     }
   }
 
@@ -107,6 +108,7 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
 
   closeWindow() {
     this.close.emit();
+    this.acrylicSurfaceService.hide();
   }
 
   importSchedule() {
@@ -120,7 +122,12 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
       }
       const result = JSON.parse(event.newValue);
       if (result == ImportScheduleReturnCodes.Success) {
-        this.showAlert('<b>"' + this.scheduleName + '"</b> was imported successfully', AlertType.Success);
+        const scheduleName = this.scheduleName;
+        this.showAlert('<b>"' + scheduleName + '"</b> was imported successfully', AlertType.Success);
+        this.validFileName = '';
+        this.selectedFileName = '';
+        this.scheduleName = '';
+        this.isImportButtonDisabled = true;
       } else if (result == ImportScheduleReturnCodes.ExcelNotFound) {
         this.showAlert('Microsoft Excel application not found', AlertType.Error);
       } else if (result == ImportScheduleReturnCodes.DataNotFound) {

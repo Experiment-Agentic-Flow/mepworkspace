@@ -1,11 +1,11 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 //import * as fc from "./filter-conditions"
-import { FilterConditionComponent } from "./filter-condition-component"
+import { BetweenCondition, NoneCondition } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BetweenCondition, NoneCondition } from '@hcworkspace/ecui/ui-common';
+import { FilterConditionComponent } from "./filter-condition-component";
 
 describe(FilterConditionComponent.name, () => {
     let component: FilterConditionComponent;

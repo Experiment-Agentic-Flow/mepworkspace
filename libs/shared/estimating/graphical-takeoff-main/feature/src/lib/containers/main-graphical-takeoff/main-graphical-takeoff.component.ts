@@ -44,6 +44,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType, UnitOfMeasure } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
@@ -68,7 +69,6 @@ import {
   LinkedViewService,
   MainGraphicalTakeoffToolbarComponent,
   QuantityEventData,
-  RenameDrawingComponent,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
@@ -78,12 +78,10 @@ import {
   CanvasCommand,
   LinkType,
   MultiPageRunInfo,
-  RenameMenuOptions,
   TOOL_CATEGORY,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -92,7 +90,6 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -106,7 +103,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
   @ViewChild(CreateWorkspacePopupComponent) createWorkspacePopupComponent: CreateWorkspacePopupComponent;
-  @ViewChild(RenameDrawingComponent) renameDrawingComponent: RenameDrawingComponent;
 
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
@@ -291,7 +287,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDrawingComparePanelOpen = false;
   currentDrawingOverlay: DrawingOverlay = null;
 
-  readonly enableAddersElevation$ = this.licenseApi.getFeatureFlagStatus(flags.TruEst_LC_AddersElevation);
+  readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
   adderCanvasValue = 0;
@@ -308,10 +304,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   quantityEventData: QuantityEventData;
 
   readonly renameCurrentDrawingToolId = this.toolsProvider.renameCurrentDrawing.id;
-  showRenameCurrentDrawingForm = false;
-  showManualRenameDrawing = false;
-  showAutoRenameDrawingPanel = false;
-  isRenameDrawingActive = false;
 
   readonly takeoffEditingDisabled$ = this.activeCanvasService.takeoffEditingDisabled$;
   readonly showPointText$ = this.annotationsFacade.selectedCircleAnnotations$.pipe(
@@ -364,7 +356,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
     private exportService: ExportService,
-    private licenseApi: LicenseApi,
     private linkedViewService: LinkedViewService,
     private multiWindowService: MultiWindowService,
     private savedOverlaysService: SavedOverlaysService,
@@ -420,10 +411,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.licenseApi
-      .getFeatureFlagStatus(flags.TruEst_LC_AddersElevation)
-      .pipe(take(1))
-      .subscribe((featureFlag) => (this.isAddersAndElevationsEnabled = featureFlag));
+    this.stateService.enableAddersElevation$.pipe(take(1)).subscribe((enableAddersElevation) => {
+      this.isAddersAndElevationsEnabled = enableAddersElevation;
+    });
 
     this.startSubscriptions();
 
@@ -463,9 +453,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
-    this.prepareAutoRenameCancelled();
-    this.prepareAutoRenameCompleted();
-    this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
 
     this.drawingViewsApi.loadViewsForEstimate(this.selectedEstimateId);
   }
@@ -639,12 +626,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.snackbarService.toggleLinkedViewSecond(linkingProgress === LinkedViewStep.firstLinkAdded);
     });
 
-    this.sharedGraphicalTakeoffApi.showRenameCurrentDrawingForm$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((showRenameDrawingWindow) => {
-        this.showRenameCurrentDrawingForm = showRenameDrawingWindow;
-      });
-
     this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.isMetric = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
@@ -790,13 +771,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return isIsometric && annotationGroups.length > 0;
     })
   );
-  get showRenameMenu() {
-    const result = this.isRenameDrawingActive && !this.showManualRenameDrawing && !this.showAutoRenameDrawingPanel;
-    return result;
-  }
-  get showManualRename() {
-    return this.isRenameDrawingActive && this.showManualRenameDrawing;
-  }
 
   processCommand(command: CanvasCommand) {
     if (!command) {
@@ -824,24 +798,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
 
     if (command.command === COMMAND.renameCurrentDrawing) {
-      this.isRenameDrawingActive = !command.state;
-      this.showManualRenameDrawing = false;
-      this.showAutoRenameDrawingPanel = false;
       this.autoRenameApi.cancelAutoRename();
-      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(!this.showRenameCurrentDrawingForm);
+      this.drawingsApi.renameContext$.pipe(take(1)).subscribe((renameDrawingContext) => {
+        this.drawingsApi.setRenameDrawingContext(renameDrawingContext === 'none' ? 'chooseManualOrAuto' : 'none');
+      });
       return;
     }
 
     if (command.command === COMMAND.manualRenameCurrentDrawing) {
-      this.isRenameDrawingActive = !command.state;
-      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(true);
-      this.showManualRenameDrawing = true;
-
-      /* Keyboard shortcut not selecting input test as selecting manual rename from menu by clicking rename icon.
-         This is the workaround to select input text box. */
-      setTimeout(() => {
-        this.renameDrawingComponent.selectInputText();
-      }, 550);
+      this.drawingsApi.setRenameDrawingContext('manual');
       return;
     }
 
@@ -924,24 +889,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCloseCurrentOverlay() {
     this.currentDrawingOverlay = null;
     this.savedOverlaysService.closeOverlayClicked();
-  }
-
-  onSelectRenameMenuOption(renameMenuOptionSelected: RenameMenuOptions) {
-    switch (renameMenuOptionSelected) {
-      case RenameMenuOptions.ManualRename:
-        this.showManualRenameDrawing = true;
-        break;
-      case RenameMenuOptions.AutoRename:
-        this.autoRenameApi.startAutoRename({
-          id: this.activeDrawing.id,
-          name: this.activeDrawing.name,
-          imageUrl: this.activeDrawing.pngPath,
-        });
-        this.showAutoRenameDrawingPanel = true;
-        break;
-      default:
-        break;
-    }
   }
 
   onFilterSelected(show: boolean) {
@@ -1463,19 +1410,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       command.commandArgs = false;
       this.processCommand(command);
     }
-  }
-
-  private prepareAutoRenameCancelled(): void {
-    this.autoRenameApi.autoRenameCancelled$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
-    });
-  }
-
-  private prepareAutoRenameCompleted(): void {
-    this.autoRenameApi.autoRenameCompleted$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.sharedGraphicalTakeoffApi.toggleRenameCurrentDrawingForm(false);
-      this.drawingsApi.loadAll(this.selectedEstimateId);
-    });
   }
 
   private toggleDebugToolsPanel() {

@@ -1,20 +1,20 @@
-import { ComponentFixture, TestBed, async, inject } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { ChipWbsBoxComponent } from './chip-wbsbox.component';
-import { ChangeDetectorRef, Input, ElementRef, QueryList, SimpleChange } from '@angular/core';
+import { ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ChipComponent, FilterChipConfig, ChipSelectionLogic, InputChipConfig, ChipItem, InputChipItem, CostCenterErrorCodes } from '../chip/chip.component';
+import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { ChipComponent, ChipItem, ChipSelectionLogic, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip.component';
 import { KeyboardEventKey } from '../common/keyboard';
-import { TextInputComponent } from '../textinput/textinput.component';
-import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
+import { TextInputComponent } from '../textinput/textinput.component';
+import { ChipWbsBoxComponent } from './chip-wbsbox.component';
 
 describe(ChipWbsBoxComponent.name, () => {
   let component: ChipWbsBoxComponent;

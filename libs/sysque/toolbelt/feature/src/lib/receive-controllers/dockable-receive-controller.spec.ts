@@ -11,6 +11,8 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
+import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 describe('DockableReceiveController', () => {
@@ -39,8 +41,24 @@ describe('DockableReceiveController', () => {
     setProcessingConduitRunsAngleError: jest.fn(),
   });
 
+  let dockableMessagesService: DockableMessagesService = <DockableMessagesService>(<unknown>{
+    set: jest.fn(),
+    setInvalidSelection: jest.fn(),
+    setSelectionMismatchCodeChecking: jest.fn(),
+    setSelectionMismatchConduits: jest.fn(),
+    setSpecificationMissing: jest.fn(),
+    setSelectionMismatchEquipment: jest.fn(),
+    setFamilyNotExists: jest.fn(),
+    setCodeCheckingExceedingMaximumAngle: jest.fn()
+  });
+
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+
   beforeEach(() => {
-    controller = new DockableReceiveController(localStorageService, worksharingService, processingService);
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+    controller = new DockableReceiveController(localStorageService, worksharingService, processingService, dockableMessagesService, acrylicSurfaceService);
   });
 
   it('should update the element selection status in local storage', () => {
@@ -116,6 +134,15 @@ describe('DockableReceiveController', () => {
     const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
 
     controller.KickHandAndMachineBendFamilyInformationResult(response);
+
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  });
+
+  it('should update the family information response in local storage', () => {
+    const response = {} as FamilyInformationItem;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    controller.UserCustomContentFamilyInformationResult(response);
 
     expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   });
@@ -235,6 +262,54 @@ describe('DockableReceiveController', () => {
     controller.ProcessingConduitRunsAngleError(3, 9);
     expect(spy).toHaveBeenCalledWith(3, 9);
   });
+
+  it('should call setInvalidSelection when InvalidSelection is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setInvalidSelection');
+    controller.InvalidSelection();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setSelectionMismatchCodeChecking when SelectionMismatchCableTray is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setSelectionMismatchCodeChecking');
+    controller.SelectionMismatchCableTray();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setSelectionMismatchConduits when SelectionMismatchConduits is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setSelectionMismatchConduits');
+    controller.SelectionMismatchConduits();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setSpecificationMissing when SpecificationMissing is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setSpecificationMissing');
+    controller.SpecificationMissing();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setSelectionMismatchEquipment when SelectionMismatchEquipment is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setSelectionMismatchEquipment');
+    controller.SelectionMismatchEquipment();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setFamilyNotExists when FamilyNotExists is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setFamilyNotExists');
+    controller.FamilyNotExists();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setCodeCheckingExceedingMaximumAngle when CodeCheckingExceedingMaximumAngle is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setCodeCheckingExceedingMaximumAngle');
+    controller.CodeCheckingExceedingMaximumAngle(true, 90, 30);
+    expect(spy).toHaveBeenCalledWith(true, 90, 30);
+  });
+
+  it('should call hide on acrylicSurfaceService when CloseAction is called', () => {
+    controller.CloseAction();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+
 
   it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
     const response: SysQueGaugeReturnCodes = SysQueGaugeReturnCodes.Success;

@@ -40,6 +40,8 @@ export class SysqueGaugeComponent implements OnInit {
    */
   public ngOnInit(): void {
     this.sysqueGaugeFacade.initializeSysQueGauge();
+
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
   }
 
   /**
@@ -101,10 +103,10 @@ export class SysqueGaugeComponent implements OnInit {
    * Finally, it updates the system state and closes the window.
    */
   public async applyGaugeValue(): Promise<void> {
-    this.state = this.previousState = this.sysqueGaugeFacade.getSystemState();
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+    this.state = this.sysqueGaugeFacade.getSystemState();
     this.displayUnit = this.state.systemList[0].unitType;
-    this.sysqueGaugeFacade.updateSystemState(this.state);
-    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_FITTING_LIST, this.state.fittingList);
+    this.getExistingFittings();
 
     await this.getDiameterAndSizeCheck();
     this.state.fittingList.forEach((item) => {
@@ -112,7 +114,27 @@ export class SysqueGaugeComponent implements OnInit {
       this.enableDisableSysQueConnect(item, sizeList);
     });
     this.sysqueGaugeFacade.updateSystemState(this.state);
+    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
     this.sysqueGaugeFacade.closeWindow();
+  }
+
+  /**
+   * Retrieves the existing fittings from the SysQue Gauge Facade.
+   * If the existing dockable state is not null and the selected system matches the current state's selected system,
+   * the fitting list is updated with the existing dockable state's fitting list.
+   * Otherwise, the current state is updated in the local storage using the SysQue Gauge Facade.
+   */
+  private getExistingFittings(): void {
+    if (
+      this.sysqueGaugeFacade.getExistingDockableState() !== null &&
+      this.sysqueGaugeFacade.getExistingDockableState().selectedSystem === this.state.selectedSystem
+    ) 
+      {
+        this.state.fittingList = this.sysqueGaugeFacade.getExistingDockableState().fittingList;
+      }
+
+      this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, this.state);
+    
   }
 
   /**
@@ -345,7 +367,12 @@ export class SysqueGaugeComponent implements OnInit {
    * @param diameter - The diameter of the conduit.
    * @param sizeList - The list of sizes for the conduit.
    */
-  private enableDisableConduitElectricalTypeItem(item: Item, displayUnit: string, diameter: number, sizeList: string[]): void {
+  private enableDisableConduitElectricalTypeItem(
+    item: Item,
+    displayUnit: string,
+    diameter: number,
+    sizeList: string[]
+  ): void {
     if (
       sizeList.some(
         (size) => !size.includes('*') && size.startsWith(this.getSizeAsPerTemplate(diameter, displayUnit).toString())

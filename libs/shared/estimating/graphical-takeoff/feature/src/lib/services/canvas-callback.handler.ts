@@ -6,7 +6,6 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
   CrudOperation,
-  LegacyAnnotationGroup,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
@@ -20,7 +19,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CANVAS_CALLBACK_NAME, CanvasCallback } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Subject, combineLatest } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 export interface NotifyHandlerOptions {
@@ -131,27 +130,42 @@ export class CanvasCallbackHandler implements OnDestroy {
     activeDrawingId: string
   ) {
     if (data.objects.length === 1 && data.objects[0].crudOperation === CrudOperation.save) {
-      const command = data.objects[0].command;
-      if (
-        (command.options.isNew || command.options.isAddition) &&
-        command.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
-        command.objects[1]?.isIsometric
-      ) {
-        // handle iso separately, because it should show quantity popup
-        dataHandlerOptions.saveNewIsometricCallback(command);
-      } else {
-        this.saveAnnotationObjects(
-          command.objects,
-          command.groupCount,
-          command.options,
-          dataHandlerOptions,
-          activeDrawingId,
-          command.viewport
-        );
-      }
-      return;
+      this.onSaveSingleGroup(data, dataHandlerOptions, activeDrawingId);
+    } else {
+      this.onSaveMultipleGroups(data, activeDrawingId, dataHandlerOptions);
     }
+  }
 
+  private onSaveSingleGroup(
+    data: SaveAnnotationGroupsCallbackData,
+    dataHandlerOptions: DataHandlerOptions,
+    activeDrawingId: string
+  ) {
+    const command = data.objects[0].command;
+    if (
+      (command.options.isNew || command.options.isAddition) &&
+      command.objects[1]?.groupType === AnnotationGroupType.lengthTakeoff &&
+      command.objects[1]?.isIsometric
+    ) {
+      // handle iso separately, because it should show quantity popup
+      dataHandlerOptions.saveNewIsometricCallback(command);
+    } else {
+      this.saveAnnotationObjects(
+        command.objects,
+        command.groupCount,
+        command.options,
+        dataHandlerOptions,
+        activeDrawingId,
+        command.viewport
+      );
+    }
+  }
+
+  private onSaveMultipleGroups(
+    data: SaveAnnotationGroupsCallbackData,
+    activeDrawingId: string,
+    dataHandlerOptions: DataHandlerOptions
+  ) {
     const annotationGroupSaveObjects = this.getAnnotationGroupSaveObjects(
       data.objects,
       data.options.actionType,
@@ -190,6 +204,16 @@ export class CanvasCallbackHandler implements OnDestroy {
       this.subJobId,
       existingGroup
     );
+
+    if (options.isNew) {
+      let maxOrder = 0;
+      this.annotationsFacade.maxOrder$.pipe(take(1)).subscribe((max) => {
+        maxOrder = max;
+      });
+
+      annotationGroup.order = maxOrder + 1;
+    }
+
     if (this.isLinked(annotationGroup)) {
       if (options.runEnded && options.isNew) {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
@@ -231,7 +255,7 @@ export class CanvasCallbackHandler implements OnDestroy {
     }
   }
 
-  private getAnnotationGroupSaveObjects(saveObjects, actionType, activeDrawingId: string) {
+  private getAnnotationGroupSaveObjects(saveObjects, actionType, activeDrawingId: string): AnnotationGroupSaveObject[] {
     const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
 
     saveObjects.forEach((saveObject) => {
@@ -248,7 +272,7 @@ export class CanvasCallbackHandler implements OnDestroy {
           this.selectedEstimateId,
           this.subJobId,
           existingGroup
-        ) as LegacyAnnotationGroup,
+        ),
         crudOperation: saveObject.crudOperation,
         actionType: actionType,
       });

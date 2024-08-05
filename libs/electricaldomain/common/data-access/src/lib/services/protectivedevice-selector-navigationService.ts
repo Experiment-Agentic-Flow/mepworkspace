@@ -1,17 +1,17 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationServiceAction, Ocpd, ProtectiveDevice } from '../common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ProtectivedeviceSelectorNavigationService {
   deviceCallerPath: string;
-  deviceType: CircuitProtectionDeviceType | undefined;
+  deviceType: CircuitProtectionDeviceType;
   selectedDevice: ProtectiveDevice | null | undefined;
 
-  deviceDataId: DeviceDataId | undefined;
-  isAutoRating: boolean | undefined;
-  rating: number | undefined;
+  deviceDataId: DeviceDataId;
+  isAutoRating: boolean;
+  rating: number;
 
   action: NavigationServiceAction;
   selectionDetailsRetrieved: boolean;
@@ -20,23 +20,34 @@ export class ProtectivedeviceSelectorNavigationService {
 
   constructor() {
     this.deviceCallerPath = "";
+    this.deviceType = CircuitProtectionDeviceType.Ocpd;
+
+    this.deviceDataId = { family: "", manufacturer: "", protection: "", type: "" };
+    this.isAutoRating = true;
+    this.rating = -1;
+
     this.action = NavigationServiceAction.NoAction;
     this.selectionDetailsRetrieved = false;
+
     this.deviceUseCase = null;
   }
 
-  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined): boolean {
-    if (ocpd !== undefined && ocpd !== null &&
-      ocpd.isMandatory !== undefined && ocpd.protectiveDevice !== undefined &&
-      rcd !== undefined) {
-      if (this.action === NavigationServiceAction.Select) {
-        if (this.selectionDetailsRetrieved) {
-          this.action = NavigationServiceAction.Cancel;
-        }
-        return this.selectionDetailsRetrieved;
-      }
-      return true;
+  showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
+    let currentState = deviceCombinationEntity?.currentState;
+    let ocpdOptions = deviceCombinationEntity?.options?.ocpd;
+
+    if (currentState === undefined ||
+      currentState.ocpd === undefined || currentState.rcd === undefined || currentState.afdd === undefined ||
+      ocpdOptions === undefined || ocpdOptions === null) {
+      return false;
     }
-    return false;
+
+    if (this.action === NavigationServiceAction.Select) {
+      if (this.selectionDetailsRetrieved) {
+        this.action = NavigationServiceAction.Cancel;
+      }
+      return this.selectionDetailsRetrieved;
+    }
+    return true;
   }
 }

@@ -7,6 +7,7 @@ import {
   Drawing,
   DrawingOverlay,
   SORT_DIRECTION,
+  TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Store } from '@ngrx/store';
@@ -170,6 +171,22 @@ describe('DrawingService', () => {
       });
     });
 
+    describe('updateDrawingMatrix', () => {
+      it('should send a patch request to replace drawing matrix', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+        const transformMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingMatrix('drawing-1', transformMatrix).subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/transformMatrix', value: transformMatrix }]);
+
+        req.flush([]);
+      });
+    });
+
     describe('swapDrawingOverlay', () => {
       it('should send a patch request to swap the ids on overlays that have either drawing id', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -225,15 +242,17 @@ describe('DrawingService', () => {
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
         subject
-          .orchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 })
+          .orchestrateCopyAnnotationsToNewDrawing('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }, 'estimate-id')
           .subscribe((drawings) => {});
 
-        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawingcompare/orchestrate`);
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/v2/drawing/versions`);
         expect(req.request.method).toEqual('POST');
         expect(req.request.body).toEqual({
           originalDrawingId: 'drawing1',
           revisedDrawingId: 'drawing2',
           transformMatrix: '1,2,3,4,5,6',
+          estimateId: 'estimate-id',
+          correlationId: jasmine.any(String),
         });
 
         req.flush([]);
@@ -513,6 +532,32 @@ describe('DrawingService', () => {
       const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/drawing/drawing-1`);
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.url).toEqual(`${drawingsBaseUri}/overlay/drawing/drawing-1`);
+    });
+  });
+
+  describe('realignDrawingOverlay', () => {
+    it('should realign drawing overlay', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const initialDrawingMatrix = <TransformMatrix>{ a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
+      const revisedDrawingMatrix = <TransformMatrix>{ a: 7, b: 8, c: 9, d: 10, tx: 11, ty: 12 };
+      const partialOverlay = <Partial<DrawingOverlay>>{
+        id: 'overlay-id',
+        initialDrawingMatrix: initialDrawingMatrix,
+        revisedDrawingMatrix: revisedDrawingMatrix
+      }
+
+      const subject: DrawingsService = TestBed.inject(DrawingsService);
+      subject.patchDrawingOverlay(partialOverlay, 'overlay-id').subscribe((overlay) => {});
+
+      const req = httpTestingController.expectOne(`${drawingsBaseUri}/overlay/overlay-id`);
+      expect(req.request.method).toEqual('PATCH');
+      expect(req.request.body).toEqual([
+        { op: 'replace', path: '/initialDrawingMatrix', value: initialDrawingMatrix },
+        { op: 'replace', path: '/revisedDrawingMatrix', value: revisedDrawingMatrix },
+      ]);
+
+      req.flush([]);
     });
   });
 });

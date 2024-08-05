@@ -1,31 +1,26 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 
-import { CreateCostlibraryComponent } from './createcostlibrary.component';
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TestScheduler } from 'rxjs/testing';
-import { HttpClientModule, HttpClient } from '@angular/common/http';
-import { StoreModule, Store } from '@ngrx/store';
 import {
-  CostLibrariesFacade,
   CostCenter,
+  CostLibrariesFacade,
+  CostLibraryService,
   SystemwbsesFacade,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
-  CostLibraryCreateDto,
-  CostLibraryService,
-  CostLibraryDto
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { ChipComponent, ChipItem, ChipWbsBoxComponent, InputLabelComponent, KeyboardEventKey, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { FormsModule } from '@angular/forms';
-import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { ChipWbsBoxComponent, ChipComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, InputLabelComponent, ChipItem, KeyboardEventKey, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
-import { ChangeDetectorRef } from '@angular/core';
-import { Router } from '@angular/router';
+import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
+import { TestScheduler } from 'rxjs/testing';
 import { CostLibraryComponent } from '../../../containers/cost-library/cost-library.component';
+import { CreateCostlibraryComponent } from './createcostlibrary.component';
 
 describe(CreateCostlibraryComponent.name, () => {
   let component: CreateCostlibraryComponent;
