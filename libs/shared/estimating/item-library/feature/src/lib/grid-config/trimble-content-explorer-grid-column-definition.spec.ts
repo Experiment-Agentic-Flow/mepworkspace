@@ -66,6 +66,21 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       const rowData = { discountMultiplier: 10 };
       expect(column.calculateCellValue(rowData)).toBe(10);
     });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.discountMultiplierGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
+    });
   });
 
   describe('NetPrice', () => {
@@ -100,6 +115,22 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should have set headerCellTemplate to currencyHeaderCell', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.headerCellTemplate).toEqual('currencyHeaderCell');
+    });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              max: 99999.0,
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.netPriceGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
     });
   });
 
@@ -140,6 +171,21 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should be number', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.dataType).toEqual('number');
+    });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.laborGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
     });
   });
 
