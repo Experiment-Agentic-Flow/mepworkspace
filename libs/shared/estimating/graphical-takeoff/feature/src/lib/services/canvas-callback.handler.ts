@@ -1,6 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationFiltersService } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -61,7 +60,6 @@ export class CanvasCallbackHandler implements OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private annotationSerializer: AnnotationSerializer,
     private annotationObjectInfo: AnnotationObjectInfo,
-    private annotationFiltersService: AnnotationFiltersService,
     private stateService: StateService
   ) {
     this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe)).subscribe((estimateId) => {
@@ -174,12 +172,6 @@ export class CanvasCallbackHandler implements OnDestroy {
 
     if (annotationGroupSaveObjects.some((saveObject) => this.isLinked(saveObject.annotationGroup as AnnotationGroup))) {
       dataHandlerOptions.saveLinkedAnnotationGroupsCallBack?.(annotationGroupSaveObjects);
-
-      const takeoffIds: string[] = annotationGroupSaveObjects
-        .filter((x) => Boolean(x.annotationGroup.estimateLineItemId))
-        .map((x) => x.annotationGroup.estimateLineItemId);
-
-      this.annotationFiltersService.appendTakeoffIdsToFilter(takeoffIds);
     } else if (annotationGroupSaveObjects.length > 0) {
       this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroupSaveObjects);
     }
@@ -209,8 +201,6 @@ export class CanvasCallbackHandler implements OnDestroy {
         // new linked annotation groups are not currently saved here, but handled separately by graphical takeoff component(s)
 
         dataHandlerOptions.endRunCallBack?.(annotationGroup);
-
-        this.annotationFiltersService.appendTakeoffIdsToFilter([annotationGroup.estimateLineItemId]);
       } else {
         this.updateLinkedAnnotationObjects(
           annotationGroup,
