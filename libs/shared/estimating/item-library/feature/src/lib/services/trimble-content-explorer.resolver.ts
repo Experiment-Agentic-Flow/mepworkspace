@@ -1,48 +1,42 @@
-import { Injectable } from '@angular/core';
+import { inject } from '@angular/core';
 import { combineLatest, map, merge, of, switchMap, take, throwError } from 'rxjs';
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { Actions, ofType } from '@ngrx/effects';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '../../../../flags';
+import { ResolveFn } from '@angular/router';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class TrimbleContentExplorerResolver {
-  constructor(
-    private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
-    private licenseApi: LicenseApi,
-    private actions$: Actions
-  ) {}
+export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
+  const trimbleContentExplorerFacade = inject(TrimbleContentExplorerFacade);
+  const actions$ = inject(Actions);
+  const featureFlagsApi = inject(FeatureFlagsApi);
 
-  resolve() {
-    return combineLatest([
-      this.trimbleContentExplorerFacade.listId$,
-      this.licenseApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
-    ]).pipe(
-      take(1),
-      switchMap(([listId, featureTopazUserPricing]) => {
-        if (!featureTopazUserPricing || (featureTopazUserPricing && !!listId)) {
-          return of(true); // Allow navigation if the user has no featureTopazUserPricing or the user has featureTopazUserPricing and the listId is already loaded
-        } else {
-          this.trimbleContentExplorerFacade.loadList();
+  return combineLatest([
+    trimbleContentExplorerFacade.listId$,
+    featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_TopazUserPricing),
+  ]).pipe(
+    take(1),
+    switchMap(([listId, featureTopazUserPricing]) => {
+      if (!featureTopazUserPricing || (featureTopazUserPricing && !!listId)) {
+        return of(true); // Allow navigation if the user has no featureTopazUserPricing or the user has featureTopazUserPricing and the listId is already loaded
+      } else {
+        trimbleContentExplorerFacade.loadList();
 
-          const success$ = this.actions$.pipe(
-            ofType(TrimbleContentExplorerActions.loadListSuccess, TrimbleContentExplorerActions.createListSuccess),
-            map(() => true)
-          );
+        const success$ = actions$.pipe(
+          ofType(TrimbleContentExplorerActions.loadListSuccess, TrimbleContentExplorerActions.createListSuccess),
+          map(() => true)
+        );
 
-          const error$ = this.actions$.pipe(
-            ofType(TrimbleContentExplorerActions.loadListFailure, TrimbleContentExplorerActions.createListFailure),
-            switchMap((error) => throwError(() => error))
-          );
+        const error$ = actions$.pipe(
+          ofType(TrimbleContentExplorerActions.loadListFailure, TrimbleContentExplorerActions.createListFailure),
+          switchMap((error) => throwError(() => error))
+        );
 
-          return merge(success$, error$).pipe(take(1));
-        }
-      })
-    );
-  }
-}
+        return merge(success$, error$).pipe(take(1));
+      }
+    })
+  );
+};

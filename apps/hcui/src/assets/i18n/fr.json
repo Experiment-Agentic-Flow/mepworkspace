@@ -640,7 +640,8 @@
     "AssemblyLibrary": "Bibliothèque des assemblages",
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblages d'estimation",
-    "CustomLibrary": "Bibliothèque personnalisée"
+    "CustomLibrary": "Bibliothèque personnalisée",
+    "Typical": "Typique"
   },
   "takeoff": {
     "countBased": "Coût",

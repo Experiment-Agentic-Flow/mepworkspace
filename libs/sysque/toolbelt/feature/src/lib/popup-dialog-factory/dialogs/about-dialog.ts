@@ -12,10 +12,10 @@ export class AboutDialog implements PopupDialog {
     create(sysquePopupConfig: SysquePopupConfig): any {
         sysquePopupConfig.component = AboutDialogComponent;
         sysquePopupConfig.data = new AboutInfo();
-        (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc";
+        (sysquePopupConfig.data as AboutInfo).companyName = "Trimble Inc.";
         (sysquePopupConfig.data as AboutInfo).productName = "SysQue Electrical";
         (sysquePopupConfig.data as AboutInfo).copyrights = "© Copyright 2024, Trimble Inc.";
-        sysquePopupConfig.width = 700;
+        sysquePopupConfig.width = 650;
         sysquePopupConfig.height = 515;
         sysquePopupConfig.componentTitle = "";
     }

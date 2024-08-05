@@ -4,7 +4,6 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { StateService } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 @Injectable({ providedIn: 'root' })
 export class SharedLayerStateService extends StateService {
@@ -18,7 +17,6 @@ export class SharedLayerStateService extends StateService {
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: EstimatesFacade,
-    private licenseFacade: LicenseFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private stylesFacade: StylesFacade
   ) {

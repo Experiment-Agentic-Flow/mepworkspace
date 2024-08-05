@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 
 /**
@@ -14,12 +15,16 @@ import { AnnotationsFacade } from '../+state/annotations.facade';
 })
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
-  readonly annotationGroups$ =  this.annotationsFacade.annotationGroups$;
+  readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
-  
+
   constructor(private annotationsFacade: AnnotationsFacade) {}
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {
+    this.annotationsFacade.setOrderAndSaveAnnotationGroups(groupIds, orderDirection);
   }
 }

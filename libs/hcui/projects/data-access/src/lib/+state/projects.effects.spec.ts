@@ -8,6 +8,7 @@ import { Observable, of, ReplaySubject, throwError } from 'rxjs';
 import * as HcuiProjectsActions from './projects.actions';
 import { HcuiProjectsEffects } from './projects.effects';
 import { HcuiProjectsFacade } from './projects.facade';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('HcuiProjectsEffects', () => {
   let actions$: Observable<any>;
@@ -35,6 +36,7 @@ describe('HcuiProjectsEffects', () => {
         { provide: ProfilesService, useFactory: () => MockService(ProfilesService) },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: HcuiProjectsFacade, useFactory: () => hcuiProjectsFacadeStub },
+        { provide: ToastService, useFactory: () => MockService(ToastService) },
         provideMockActions(() => actions$),
       ],
     });

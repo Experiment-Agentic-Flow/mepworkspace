@@ -96,4 +96,25 @@ describe('TypicalsWorkBreakdownQuantityComponent', () => {
       { id: companyCategories[0].id, name: 'Phase' },
     ]);
   });
+
+  it('should set the selected category ', () => {
+    const wbsTreeList = [
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId1',
+        name: 'WorkBreakdown3',
+      },
+      <WorkBreakdownTree>{
+        color: 'red',
+        id: 'treeId2',
+        name: 'WorkBreakdown4',
+      },
+    ];
+
+    const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of(wbsTreeList);
+
+    component.changeCategory({ id: 'treeId2', name: 'WorkBreakdown4' });
+    expect(component.selectedCategoryId).toEqual('treeId2');
+  });
 });
