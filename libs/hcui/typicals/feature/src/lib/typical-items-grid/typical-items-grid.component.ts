@@ -19,6 +19,8 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { BehaviorSubject, map, take } from 'rxjs';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -26,7 +28,15 @@ import { defaultDeleteToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/us
   imports: [CommonModule, SharedUserInterfaceMepGridModule],
   templateUrl: './typical-items-grid.component.html',
   styleUrl: './typical-items-grid.component.scss',
-  providers: [TypicalItemsGridConfig, TypicalItemsGridColumnDefinition],
+  providers: [
+    TypicalItemsGridConfig,
+    TypicalItemsGridColumnDefinition,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
@@ -44,7 +54,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     private typicalItemsGridConfig: TypicalItemsGridConfig,
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private estimateTakeoffApi: EstimateTakeoffApi
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private translocoService: TranslocoService
   ) {}
 
   ngOnInit() {
@@ -178,21 +189,19 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   }
 
   onSelectionChanged(e) {
-    debugger;
     this.selectedRows.next(e.selectedRowsData || []);
   }
 
   deleteSelectedRow() {
     const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowsData = dxGridInstance.getSelectedRowKeys()[0];
-    selectedRowsData.forEach((row) => {
-      this.mepGrid.dxGrid.instance.deleteRow(1);
-    });
-    this.mepGrid.dxGrid.instance.clearSelection();
+    const selectedRowsData = dxGridInstance.getSelectedRowKeys();
+
+    this.mepGrid.dxGrid.instance.getDataSource().store().remove(selectedRowsData);
+    this.mepGrid.dxGrid.instance.refresh();
   }
 
   private prepareGridToolBar() {
-    this.gridOptions.toolbarOptions.elementAttr = { id: 'auditTrailGridToolbar' };
+    this.gridOptions.toolbarOptions.elementAttr = { id: 'typicalItemsGridToolbar' };
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
 
@@ -200,6 +209,15 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
       {
         ...defaultDeleteToolbarItem,
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              rows.length > 0
+                ? this.translocoService.translate('typicals.typicalItems.deleteButtonTooltip')
+                : this.translocoService.translate('typicals.typicalItems.disabledDeleteButtonTooltip')
+            )
+          ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedRow();
         },
