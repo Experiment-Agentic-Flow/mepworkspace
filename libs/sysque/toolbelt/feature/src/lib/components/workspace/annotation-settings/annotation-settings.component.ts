@@ -35,11 +35,11 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   };
   public componentTitle = 'Annotation Settings';
   alertType: string;
-  warningMessage: string = '';
-  isDiscardButtonDisabled: boolean = false;
-  isApplyButtonDisabled: boolean = false;
+  warningMessage = '';
+  isDiscardButtonDisabled = false;
+  isApplyButtonDisabled = false;
   currentSelectionResult: CurrentSelectionResult = new CurrentSelectionResult();
-  buttonName: string = '';
+  buttonName = '';
   private readonly closed$ = new Subject<void>();
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {

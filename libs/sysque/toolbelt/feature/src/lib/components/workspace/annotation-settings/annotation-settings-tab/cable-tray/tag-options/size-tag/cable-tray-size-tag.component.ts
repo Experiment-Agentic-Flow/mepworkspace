@@ -27,39 +27,39 @@ export class CableTraySizeTagComponent implements OnInit, OnDestroy {
   selectedFittingsPathSubscription: Subscription;
 
   //Placement initialization
-  placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
-  placementPlaceholder: string = GlobalConstants.DEFAULT;
-  placementSelectedValue: string = '';
+  placementLabel = GlobalConstants.PLACEMENT_LABEL;
+  placementPlaceholder = GlobalConstants.DEFAULT;
+  placementSelectedValue = '';
   placementItems: string[] = [GlobalConstants.ABOVE, GlobalConstants.CENTER, GlobalConstants.BELOW];
 
   //Offset initialization
   offsetLabel: string = GlobalConstants.OFFSET_LABEL;
-  showOffsetSpinButtons: boolean = true;
+  showOffsetSpinButtons = true;
   offsetItems: SysqueNumberBoxVM[] = [];
 
   //Occurrence initialization
-  occurrenceLabel: string = GlobalConstants.OCCURRENCE_LABEL;
+  occurrenceLabel = GlobalConstants.OCCURRENCE_LABEL;
   occurrenceItems: SysqueRadioButtonVM[] = [];
 
   //Properties initialization
-  propertiesLabel: string = GlobalConstants.PROPERTIES_LABEL;
-  propertiesSelectedValue: string = '';
+  propertiesLabel = GlobalConstants.PROPERTIES_LABEL;
+  propertiesSelectedValue = '';
   propertiesItems: SysqueCheckBoxVM[] = [];
 
   //Ignore straights under initialization
-  ignoreStraightsLabel: string = GlobalConstants.IGNORE_STRAIGHTS_LABEL;
-  ignoreStraightsSpinButtons: boolean = true;
+  ignoreStraightsLabel = GlobalConstants.IGNORE_STRAIGHTS_LABEL;
+  ignoreStraightsSpinButtons = true;
   ignoreStraightsItems: SysqueNumberBoxVM[] = [];
 
   //Location initialization
   locationLabel: string = GlobalConstants.SIZE_LOCATION_LABEL;
-  locationPlaceholder: string = '';
-  locationPath: string = '';
+  locationPlaceholder = '';
+  locationPath = '';
 
   //Fitting Location initialization
-  fittingLocationLabel: string = GlobalConstants.SIZE_FITTING_LOCATION_LABEL;
-  fittingLocationPlaceholder: string = '';
-  fittingLocationPath: string = '';
+  fittingLocationLabel = GlobalConstants.SIZE_FITTING_LOCATION_LABEL;
+  fittingLocationPlaceholder = '';
+  fittingLocationPath = '';
 
   constructor(@Inject(ANNOTATION_SETTINGS_FACADE_TOKEN) private annotationSettingsFacade: IAnnotationSettingsFacade) {}
 

@@ -23,9 +23,9 @@ export class ConduitSettingsItemNumberTagComponent implements OnInit, OnDestroy 
   selectedFittingsPathSubscription: Subscription;
 
   //Placement initialization
-  placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
-  placementPlaceholder: string = GlobalConstants.DEFAULT;
-  placementSelectedValue: string = "";
+  placementLabel = GlobalConstants.PLACEMENT_LABEL;
+  placementPlaceholder = GlobalConstants.DEFAULT;
+  placementSelectedValue = "";
   placementItems: string[] = [
     GlobalConstants.ABOVE,
     GlobalConstants.CENTER,
@@ -33,18 +33,18 @@ export class ConduitSettingsItemNumberTagComponent implements OnInit, OnDestroy 
   ];
 
   //Properties initialization
-  propertiesLabel: string = GlobalConstants.PROPERTIES_LABEL;
+  propertiesLabel = GlobalConstants.PROPERTIES_LABEL;
   propertiesItems: SysqueCheckBoxVM[] = [];
 
   //Location initialization
-  locationLabel: string = GlobalConstants.ITEM_NUMBER_LOCATION_LABEL;
-  locationPlaceholder: string = '';
-  locationPath: string = '';
+  locationLabel = GlobalConstants.ITEM_NUMBER_LOCATION_LABEL;
+  locationPlaceholder = '';
+  locationPath = '';
 
   //Fitting location initialization
-  fittingLocationLabel: string = GlobalConstants.ITEM_NUMBER_FITTINGS_LOCATION_LABEL;
-  fittingLocationPlaceholder: string = '';
-  fittingLocationPath: string = '';
+  fittingLocationLabel = GlobalConstants.ITEM_NUMBER_FITTINGS_LOCATION_LABEL;
+  fittingLocationPlaceholder = '';
+  fittingLocationPath = '';
 
   public ngOnInit(): void {
     //retrieve data from xml file

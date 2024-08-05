@@ -127,7 +127,7 @@ export class AnnotationSettingsLabelsManager {
     }
 
     private getCanvasByTabName(tabName: string): HTMLCanvasElement {
-      const canvas = tabName == GlobalConstants.CABLE_TRAY_TAB_NAME ?
+      const canvas = tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ?
           <HTMLCanvasElement>document.getElementById('cable-tray-canvas') :
           <HTMLCanvasElement>document.getElementById('conduit-settings-canvas');
       canvas.width = 640;
@@ -138,9 +138,9 @@ export class AnnotationSettingsLabelsManager {
     private setImageByTabName(tabName: string, tagState: TagsState) {
         const image = new Image();
         if (tagState.spoolTag === true) {
-            image.src = tabName == GlobalConstants.CABLE_TRAY_TAB_NAME ? 'assets/img/CableTraySpool.jpg' : 'assets/img/ConduitSpool.jpg';
+            image.src = tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ? 'assets/img/CableTraySpool.jpg' : 'assets/img/ConduitSpool.jpg';
         } else {
-            image.src = tabName == GlobalConstants.CABLE_TRAY_TAB_NAME ? 'assets/img/CableTray.jpg' : 'assets/img/Conduit.jpg';
+            image.src = tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ? 'assets/img/CableTray.jpg' : 'assets/img/Conduit.jpg';
         }
         return image;
     }
