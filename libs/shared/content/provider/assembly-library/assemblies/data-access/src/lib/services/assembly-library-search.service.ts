@@ -15,6 +15,7 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemSourceType } from '../models/assembly-item-source-type';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',

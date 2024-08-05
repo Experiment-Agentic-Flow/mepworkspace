@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
+import { CircuitProtectionDeviceType, DefaultRegulation, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice, Regulation } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +17,8 @@ export class ProtectivedeviceSelectorNavigationService {
   selectionDetailsRetrieved: boolean;
 
   deviceUseCase: DeviceUseCase | null;
+
+  deviceRegulation: Regulation = DefaultRegulation;
 
   constructor() {
     this.deviceCallerPath = "";
