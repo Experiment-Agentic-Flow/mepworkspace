@@ -34,13 +34,11 @@ namespace hcui_e2e.Steps.EstimatesSteps
     private DirectLaborHelper _directLaborHelper;
     private BreakdownFactoringHelper _breakdownFactoringHelper;
     private IndirectLaborHelper _indirectLaborHelper;
-    private CreateEstimateDataModel _templateEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
-    private CreateEstimateDataModel _createEstimateBasedOnTemplateData2 = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[5];
     private List<CreateEstimateDataModel> _estimateDataList = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"));
     private List<CloseoutLineItemData> closeoutDirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/DirectLabor.json"));
     private List<CloseoutLineItemData> closeoutBreakdownFactoringDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private List<CloseoutLineItemData> closeoutIndirectLaborDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
-
+    string templateEstimateName;
     public EstimateFeatureSteps(EstimateHelper estimateHelper, EstimatesPage estimatesPage, ProjectHelper projectHelper, WaitHelper waitHelper, AuditTrailPage auditTrailPage, CommonHelper commonHelper, NavigationMenuPage navigationMenuPage, LaborPage laborPage, DirectLaborHelper directLaborHelper, BreakdownFactoringHelper breakdownFactoringHelper, IndirectLaborHelper indirectLaborHelper)
     {
       _estimateHelper = estimateHelper;
@@ -54,6 +52,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
       _directLaborHelper = directLaborHelper;
       _breakdownFactoringHelper = breakdownFactoringHelper;
       _indirectLaborHelper = indirectLaborHelper;
+      templateEstimateName = _commonHelper.GenerateRandomValue();
     }
 
     [Given(@"the estimator created a project")]
@@ -236,13 +235,13 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void GivenTheEstimatorCreatedAProjectAndTemplateEstimate()
     {
       _commonHelper.CommonStepsToCreateProject();
-      _estimateHelper.CreateEstimate();
+      _estimateHelper.CreateTemplateEstimate(templateEstimateName);
     }
 
     [Given(@"the estimator creates a template estimate by selecting Create New Project")]
     public void GivenTheEstimatorCreatesATemplateEstimateBySelectingCreateNewProject()
     {
-      _estimateHelper.CreateEstimateFromProjectPageNewProject();
+      _estimateHelper.CreateTemplateEstimateFromProjectsPage(templateEstimateName);
     }
 
     [Given(@"the estimator navigates to estimates page")]
@@ -254,26 +253,26 @@ namespace hcui_e2e.Steps.EstimatesSteps
     [When(@"the estimator creates an estimate based on template estimate with same estimate details")]
     public void WhenTheEstimatorCreatesAnEstimateBasedOnExistingEstimateWithSameEstimateDetails()
     {
-      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_estimateDataList[0], _templateEstimateData);
+      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_estimateDataList[4], templateEstimateName);
     }
 
     [When(@"the estimator creates an estimate based on template estimate with different estimate details")]
     public void WhenTheEstimatorCreatesAnEstimateBasedOnTemplateEstimateWithDifferentEstimateDetails()
     {
-      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_createEstimateBasedOnTemplateData2, _templateEstimateData);
+      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_estimateDataList[5], templateEstimateName);
     }
 
     [Then(@"the estimate is created with the same estimate details as existing")]
     public void ThenTheEstimateIsCreatedWithTheSameEstimateDetailsAsExisting()
     {
-      _estimateHelper.VerifyRowInEstimateGrid(_estimateDataList[0]);
+      _estimateHelper.VerifyRowInEstimateGrid(_estimateDataList[4]);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the estimate is created with different estimate details from existing")]
     public void ThenTheEstimateIsCreatedWithDifferentEstimateDetailsFromExisting()
     {
-      _estimateHelper.VerifyRowInEstimateGrid(_createEstimateBasedOnTemplateData2);
+      _estimateHelper.VerifyRowInEstimateGrid(_estimateDataList[5]);
       _projectHelper.DeleteAllProjects();
     }
 
@@ -299,7 +298,7 @@ namespace hcui_e2e.Steps.EstimatesSteps
     public void WhenTheEstimatorCreatesAnEstimateBasedOnTemplateEstimate()
     {
       GivenTheEstimatorNavigatesToEstimatesPage();
-      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_estimateDataList[0], _templateEstimateData);
+      _estimateHelper.CreateEstimateBasedOnExistingEstimate(_estimateDataList[4], templateEstimateName);
     }
 
     [Then(@"the estimate is created with the same direct labor details")]
