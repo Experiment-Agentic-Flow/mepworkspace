@@ -89,6 +89,7 @@ export class LibraryTakeoffEffects {
         CoreTakeoffAction.pricingLoaded({
           price: action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
+          priceOrigin: action.content.priceOrigin,
         })
       )
     )

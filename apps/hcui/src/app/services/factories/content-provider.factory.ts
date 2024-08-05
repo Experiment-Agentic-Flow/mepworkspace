@@ -77,9 +77,9 @@ export class ContentProviderFactory {
       })
     );
 
-    this.libraryTakeoffProviders$ = combineLatest([      
-      this.featureFlagsApi.featureTopazUserPricing$,
+    this.libraryTakeoffProviders$ = combineLatest([            
       this.featureFlagsApi.isUkLicenseFlag$,
+      this.featureFlagsApi.featureTopazUserPricing$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),

@@ -1,5 +1,6 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
 
 // The actions define within this file are core to the takeoff feature and are to be consumed by the various takeoff libraries built around it
@@ -39,13 +40,13 @@ export const detailsLoaded = createAction(
     details: TakeoffDetail & { measureType: ItemMeasureType };
     length?: number;
     isLinked?: boolean;
-    isLengthAndCount?: boolean // HON-26282 - Investigate core takeoff supporting length and count measure
+    isLengthAndCount?: boolean; // HON-26282 - Investigate core takeoff supporting length and count measure
   }>()
 );
 
 export const pricingLoaded = createAction(
   '[Core Takeoff] Pricing Loaded',
-  props<{ price: number; priceQuantity: number }>()
+  props<{ price: number; priceQuantity: number; priceOrigin?: PriceOrigin }>()
 );
 
 export const priceTotalCalculated = createAction(
