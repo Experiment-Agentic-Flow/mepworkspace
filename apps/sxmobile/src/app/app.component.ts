@@ -1,8 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { filter, takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
-import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Router } from '@angular/router';
 import { ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
 import DevExpress from 'devextreme';
@@ -22,30 +19,12 @@ export class AppComponent implements OnInit, OnDestroy {
   allUserProjectsItems$: Observable<ProcurementProject[]>;
 
   constructor(
-    private translocoService: TranslocoService,
-    private navigationFacade: NavigationFacade,
     private router: Router,
     private navigationStateService: NavigationStateService,
     private projectsFacade: SxmobileProjectsFacade
   ) {}
 
   ngOnInit() {
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && !event.payload.scope),
-        takeUntil(this.unsubscribe)
-      )
-      .subscribe(() => {
-        this.navigationFacade.setUserSettings([
-          {
-            id: 'companySettingsMenuLink',
-            link: '/companysettings',
-            description: this.translocoService.translate('settingsMenu.companySettings'),
-            isVisible: true,
-          },
-        ]);
-      });
-
     this.tabletView = this.navigationStateService.tabletView;
     this.navigationStateService.projectId$.subscribe((projectId) => {
       if (projectId) {
@@ -55,8 +34,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.allUserProjectsItems$ = this.projectsFacade.allUserProjectsItems$;
   }
 
-  isProjectsRoute() {
-    return this.navigationStateService.isProjectsRoute;
+  projectsDropdownVisible() {
+    return this.navigationStateService.projectsDropdownVisible;
   }
 
   changeProject(e: ValueChangedEvent) {

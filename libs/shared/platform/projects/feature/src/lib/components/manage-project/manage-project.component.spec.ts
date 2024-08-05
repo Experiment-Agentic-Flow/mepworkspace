@@ -23,6 +23,9 @@ import { StateService } from '../../application-services/state.service';
 import { ManageProjectService } from '../../services/manage-project.service';
 import { ManageProjectComponent } from './manage-project.component';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;

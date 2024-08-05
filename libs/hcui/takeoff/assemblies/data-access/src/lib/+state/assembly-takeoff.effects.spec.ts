@@ -1,5 +1,5 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -94,7 +94,6 @@ describe('AssemblyTakeoffEffects', () => {
       manufacturer: 'manufacturer',
       material: 'material',
       measureType: ItemMeasureType.Count,
-      calculationBase: CalculationBaseType.Count,
       quantity: 0,
       size: 'size',
       priceQuantity: 1,
@@ -748,6 +747,7 @@ describe('AssemblyTakeoffEffects', () => {
                 {
                   assemblyItemId: emits[0].assembly.items[0].assemblyItemId,
                   catalog: undefined,
+                  calculationBase: undefined,
                   catalogNumber: undefined,
                   frequency: undefined,
                   frequencyManuallyChanged: false,
@@ -759,7 +759,6 @@ describe('AssemblyTakeoffEffects', () => {
                   manufacturer: undefined,
                   material: undefined,
                   measureType: undefined,
-                  calculationBase: undefined,
                   priceQuantity: undefined,
                   quantity: undefined,
                   quantityManuallyChanged: false,
@@ -871,12 +870,6 @@ describe('AssemblyTakeoffEffects', () => {
         action: AssemblyItemsAction.assemblyItemMeasureTypeChanged({
           assemblyItemId: 'id1',
           measureType: ItemMeasureType.Count,
-        }),
-      },
-      {
-        action: AssemblyItemsAction.assemblyItemCalculationBaseChanged({
-          assemblyItemId: 'id1',
-          calculationBase: CalculationBaseType.Count,
         }),
       },
       { action: AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }) },
