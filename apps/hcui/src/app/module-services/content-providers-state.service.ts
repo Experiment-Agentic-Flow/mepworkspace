@@ -6,6 +6,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class ContentProvidersStateService extends StateService {
@@ -17,14 +18,14 @@ export class ContentProvidersStateService extends StateService {
   isFlagsLoaded$: Observable<boolean>;
   laborUnits$: Observable<LaborUnits>;
 
-  constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade) {
+  constructor(licenseFacade: LicenseFacade, estimateFacade: EstimatesFacade, private featureFlagsApi: FeatureFlagsApi) {
     super();
-    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
-    this.isEUContent$ = licenseFacade.isEUContent$;
+    this.isUkLicense$ = featureFlagsApi.isUkLicenseFlag$;
+    this.isEUContent$ = featureFlagsApi.isEUContent$;
     this.selectedEstimate$ = estimateFacade.selectedEstimate$;
     this.isLicenseLoaded$ = licenseFacade.loaded$;
-    this.featureFlagData$ = licenseFacade.featureFlagData$;
-    this.isFlagsLoaded$ = licenseFacade.flagsLoaded$;
+    this.featureFlagData$ = featureFlagsApi.featureFlagData$;
+    this.isFlagsLoaded$ = featureFlagsApi.flagsLoaded$;
     this.laborUnits$ = estimateFacade.selectedEstimate$.pipe(
       map((selectedEstimate) =>
         !selectedEstimate?.laborUnits || selectedEstimate.laborUnits == LaborUnits.UKLabour
