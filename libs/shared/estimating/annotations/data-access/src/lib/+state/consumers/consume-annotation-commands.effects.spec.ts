@@ -24,7 +24,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
-  let licenseFacadeStub: LicenseFacade;
 
   beforeEach(() => {
     broadcastServiceStub = MockService(BroadcastService);
@@ -34,9 +33,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     spyOnAllFunctions(mepToastServiceStub);
 
     translocoServiceStub = MockService(TranslocoService);
-
-    licenseFacadeStub = MockService(LicenseFacade);
-    licenseFacadeStub.featureSplitPrimaryDrawing$ = new BehaviorSubject<boolean>(false);
 
     TestBed.configureTestingModule({
       imports: [
@@ -53,7 +49,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
-        { provide: LicenseFacade, useValue: licenseFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
       ],

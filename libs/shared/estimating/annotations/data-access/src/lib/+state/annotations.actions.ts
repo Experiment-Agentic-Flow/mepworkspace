@@ -4,6 +4,7 @@ import {
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
   MeasurementReportRequest,
+  OrderDirection,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
@@ -428,6 +429,14 @@ export const deleteAnnotationGroupsByItemIdsSuccess = createAction(
 
 export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
+);
+
+export const setOrderAndSaveAnnotationGroups = createAction(
+  '[Annotations] Set Order And Save Annotation Groups',
+  (groupIds: string[], orderDirection: OrderDirection) => ({
+    groupIds,
+    orderDirection,
+  })
 );
 
 const allAnnotationActions = union({

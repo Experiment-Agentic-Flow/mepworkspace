@@ -17,6 +17,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -47,9 +48,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  constructor(private stateService: StateService, 
+  constructor(private stateService: StateService,
     private estimateLineItemService: EstimateLineItemService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private typicalsApi: TypicalsApi
   ) {}
 
   ngOnInit() {
@@ -71,7 +73,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         };
         this.auditTrail = this.estimateLineItemService.getDataSourceConfiguration(this.auditTrail, requestOptions);
       });
-    
+
     if (!this.hasGraphicalTakeoff) {
       combineLatest([this.stateService.selectedEstimateId$, this.stateService.userId$])
         .pipe(take(1))
@@ -81,6 +83,17 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
         });
     }
+
+    combineLatest([this.stateService.isTypicalsEnabled$, this.typicalsApi.isTypicalSuccessfullyCreated$])
+      .pipe(
+        takeWhile(() => this.alive),
+        filter(([isTypicalsFeatureEnabled, _]) => isTypicalsFeatureEnabled)
+      )
+      .subscribe(([_, isTypicalCreated]) => {
+        if (isTypicalCreated) {
+          this.refreshAuditTrail();
+        }
+      });
   }
 
   onSelectItemId(id: string) {
