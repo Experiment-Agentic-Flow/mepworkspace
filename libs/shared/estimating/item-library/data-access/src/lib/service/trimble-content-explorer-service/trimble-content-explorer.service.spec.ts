@@ -72,6 +72,20 @@ describe('TrimbleContentExplorerService', () => {
       expect(emits.length).toBe(1);
       expect(emits[0]).toEqual([]);
     });
+
+    it(`should return empty list and don't make request when list with provided ids is empty`, () => {
+      const listId = 'testListId';
+
+      const emits = [];
+      service.getExtendedData(listId, []).subscribe((items: TrimbleContentListItem[]) => emits.push(items));
+
+      httpTestingController.expectNone(
+        `${listManagementURI}/contentlist/items/${listId}/${Catalog.TopazComponent}?SourceIdentifiers=`
+      );
+
+      expect(emits[0].length).toBe(0);
+      expect(emits[0]).toEqual([]);
+    });
   });
 
   describe('getList', () => {

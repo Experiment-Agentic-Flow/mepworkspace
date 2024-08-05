@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ContentList, ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
 import { LIST_MANAGEMENT_BASE_URI } from '@hcworkspace/shared/content/list-management/tokens';
-import { map, Observable } from 'rxjs';
+import { map, Observable, of } from 'rxjs';
 import {
   TrimbleContentListItem,
   TrimbleContentListItemCreation,
@@ -78,12 +78,15 @@ export class TrimbleContentExplorerService {
   }
 
   getExtendedData(listId: string, topazIds: string[]): Observable<TrimbleContentListItem[]> {
+    if (!topazIds.length) {
+      return of([]);
+    }
     const params = new HttpParams().appendAll({ SourceIdentifiers: topazIds });
     return this.httpClient
       .get<ContentListItemsByIdsResponse>(
         `${this.listManagementBaseURI}/contentlist/items/${listId}/${Catalog.TopazComponent}`,
         { params }
       )
-      .pipe(map((response) => (response.items)));
+      .pipe(map((response) => response.items));
   }
 }
