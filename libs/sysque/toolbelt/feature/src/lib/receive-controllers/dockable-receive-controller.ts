@@ -11,10 +11,11 @@ import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/
 import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService
+    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private acrylicSurfaceService: AcrylicSurfaceService
   ) { }
 
   public UpdateSelectionChangesStatus(response: boolean): void {
@@ -167,6 +168,10 @@ export class DockableReceiveController {
 
   public UpdatingNominalSizeStatus(totalCount: number): void {
     this.dockableMessagesService.setUpdatingNominalSizeStatus(totalCount);
+  }
+
+  public CloseAction(): void {
+    this.acrylicSurfaceService.hide();
   }
 
 }

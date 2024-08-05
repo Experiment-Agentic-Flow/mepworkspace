@@ -14,6 +14,7 @@ import { SelectedPanelDataItem } from '../../../models/selected-panel-data-item'
 import { GlobalConstants } from '../../../constants/global-constants';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { DxSelectBoxComponent } from 'devextreme-angular';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-apply-panel-data',
@@ -50,7 +51,7 @@ export class ApplyPanelDataComponent implements OnInit {
   showDismissBtn: boolean = true;
   isDropDownOpened: boolean = false;
   @ViewChild('panelSelectBoxRef', { static: false }) selectBox: DxSelectBoxComponent;
-  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade) {}
+  constructor(@Inject(PANEL_DATA_FACADE_TOKEN) private panelDataFacade: IPanelDataFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
 
   ngOnInit(): void {
     this.componentTitle = "Apply Panel / Circuit ID";
@@ -174,6 +175,7 @@ export class ApplyPanelDataComponent implements OnInit {
   closeWindow() {
     this.panelDataFacade.closeWindow();
     this.close.emit();
+    this.acrylicSurfaceService.hide();
   }
 
   windowResize(alertHeight: number) {

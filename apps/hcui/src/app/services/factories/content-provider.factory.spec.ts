@@ -26,12 +26,12 @@ import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { of } from 'rxjs';
 import { ContentProviderFactory } from './content-provider.factory';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ContentProviderFactory ', () => {
   let mockItemLibraryContentProvider;
@@ -39,9 +39,12 @@ describe('ContentProviderFactory ', () => {
 
   beforeEach(() => {
     const licenseFacadeStub = {
+      license$: of({features: []} as TrimbleLicense),
+    };
+
+    const featureFlagsApiStub = {
       featureItemManager$: of(true),
       featureHvacIndustry$: of(false),
-      license$: of({features: []} as TrimbleLicense),
     };
     const itemLibraryContentProvider = {};
     const discoveryNAElectricalProvider = {};
@@ -86,6 +89,7 @@ describe('ContentProviderFactory ', () => {
         { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
       ],
     });
 
@@ -185,8 +189,8 @@ describe('ContentProviderFactory ', () => {
       hvacRectangularProvider.providerKey = 'rectangular';
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
       hvacRoundProvider.providerKey = 'round';
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureHvacIndustry$ = of(true);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureHvacIndustry$ = of(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -201,8 +205,8 @@ describe('ContentProviderFactory ', () => {
       hvacRectangularProvider.providerKey = 'rectangular';
       const hvacRoundProvider = TestBed.inject(DiscoveryHvacRoundProvider);
       hvacRoundProvider.providerKey = 'round';
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureHvacIndustry$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureHvacIndustry$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -217,8 +221,8 @@ describe('ContentProviderFactory ', () => {
     it('should return Discovery NA Mechanical provider and Item Library providers if the Takeoff Refactor feature is enabled without country specific flags and the NA Mech Discovery flag is enabled', () => {
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -231,10 +235,10 @@ describe('ContentProviderFactory ', () => {
     it('should return Discovery UK and Item Library providers', () => {
       const discoveryProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
-      const licenseFacade = TestBed.inject(LicenseFacade);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -247,8 +251,9 @@ describe('ContentProviderFactory ', () => {
 
   describe('contentProviders$', () => {
     it('should return the discoveryUKElectrical, Item Library and workbenchAssemblies as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Electrical', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
@@ -280,7 +285,8 @@ describe('ContentProviderFactory ', () => {
 
     it('should return the discoveryUKMechanical, Item Library and workbenchAssemblies as Providers when the license is UK, featureTopazDiscoveryUK is available and the estimate industry is Mechanical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
@@ -316,7 +322,8 @@ describe('ContentProviderFactory ', () => {
     assemblies provider with drilldown
   when the when the license is non-eu and the estimate industry is Electrical`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -353,7 +360,8 @@ describe('ContentProviderFactory ', () => {
         when the when the license is non-eu and the estimate industry is Electrical
         And the Assembly library provider if the craft table feature is enabled`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
@@ -384,8 +392,8 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should return Discovery NA Mechanical provider and Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
@@ -398,8 +406,8 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should return Discovery NA Mechanical provider and New Item Library provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
@@ -418,8 +426,8 @@ describe('ContentProviderFactory ', () => {
           Discovery NA Electrical provider
           Item Library Provider
         when the when the license is non-eu and the estimate industry is Electrical`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
 
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -444,8 +452,8 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should return Discovery NA Mechanical provider and Item Library Provider when the license is non-eu, the estimate industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
 
       const discoveryNAMechanicalProvider = TestBed.inject(DiscoveryNAMechanicalContentProvider);
       discoveryNAMechanicalProvider.providerKey = Catalog.TopazComponent;
@@ -461,8 +469,9 @@ describe('ContentProviderFactory ', () => {
   describe('favoriteItemsContentProviders$', () => {
     it('should return the discoveryUKElectrical, Item Library and assembliesUkElectrical as Providers when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.featureImproveFavorites$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.featureImproveFavorites$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKElectricalContentProvider = TestBed.inject(DiscoveryUKElectricalContentProvider);
@@ -494,8 +503,9 @@ describe('ContentProviderFactory ', () => {
 
     it('should return the discoveryUKMechanical, Item Library and assembliesUkMechanical as Providers when the license is UK, featureTopazDiscoveryUK is available and the selected Favorite industry is Mechanical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(true);
-      licenseFacade.featureImproveFavorites$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.featureImproveFavorites$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const discoveryUKMechanicalContentProvider = TestBed.inject(DiscoveryUKMechanicalContentProvider);
@@ -527,8 +537,9 @@ describe('ContentProviderFactory ', () => {
 
     it('should return the Discovery NA Electrical provider, Assembly Provider, Assembly library provider and Item Library Provider when the when the license is non-eu and the selected Favorite industry is Electrical', () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureImproveFavorites$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
@@ -558,8 +569,9 @@ describe('ContentProviderFactory ', () => {
     it(`should return the Discovery NA Electrical provider, Assembly Provider, and Item Library Provider but not the Assembly library provider
     when the license is non-eu and the selected Favorite industry is Electrical`, () => {
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureImproveFavorites$ = of(false);
       licenseFacade.license$ = of({ features: ['FEA-MEP-CRAFTTABLE'] } as TrimbleLicense);
 
       const workbenchAssembliesContentProvider = TestBed.inject(WorkbenchAssembliesContentProvider);
@@ -587,9 +599,9 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should return Discovery NA Mechanical provider and Item Library Provider when the license is non-eu, the selected Favorite industry is Mechanical and the NA Mech Discovery flag is enabled', () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.isUkLicenseFlag$ = of(false);
-      licenseFacade.featureImproveFavorites$ = of(false);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureImproveFavorites$ = of(false);
 
       const itemManagerFacade = TestBed.inject(ItemManagerFacade);
       itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -606,9 +618,9 @@ describe('ContentProviderFactory ', () => {
 
     describe('Assemblies Provider', () => {
       it('should be included when TruEst_TopazDiscovery feature is enabled & the selected Favorite industry is Electrical and featureImproveFavorites is false ', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(false);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
+        featureFlagsApi.featureImproveFavorites$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -624,9 +636,9 @@ describe('ContentProviderFactory ', () => {
       });
 
       it('should NOT be included when TruEst_TopazDiscovery feature is enabled & the selected Favorite industry is Electrical but featureImproveFavorites is true', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(true);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
+        featureFlagsApi.featureImproveFavorites$ = of(true);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
@@ -642,9 +654,9 @@ describe('ContentProviderFactory ', () => {
       });
 
       it('should NOT be included when the selected favorite industry is NOT Electrical', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(false);
-        licenseFacade.featureImproveFavorites$ = of(false);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
+        featureFlagsApi.featureImproveFavorites$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
@@ -660,9 +672,9 @@ describe('ContentProviderFactory ', () => {
       });
 
       it('should NOT be included when the region is UK', () => {
-        const licenseFacade = TestBed.inject(LicenseFacade);
-        licenseFacade.isUkLicenseFlag$ = of(true);
-        licenseFacade.featureImproveFavorites$ = of(false);
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        featureFlagsApi.isUkLicenseFlag$ = of(true);
+        featureFlagsApi.featureImproveFavorites$ = of(false);
 
         const itemManagerFacade = TestBed.inject(ItemManagerFacade);
         itemManagerFacade.selectedFavorite$ = of(<any>{ industry: DiscriminatorIndustry.Mechanical });
