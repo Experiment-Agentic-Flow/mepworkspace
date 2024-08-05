@@ -26,9 +26,9 @@ export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
   selectedFittingsPathSubscription: Subscription;
 
   //Placement initialization
-  placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
-  placementPlaceholder: string = GlobalConstants.DEFAULT;
-  placementSelectedValue: string = '';
+  placementLabel = GlobalConstants.PLACEMENT_LABEL;
+  placementPlaceholder = GlobalConstants.DEFAULT;
+  placementSelectedValue = '';
   placementItems: string[] = [
     GlobalConstants.ABOVE,
     GlobalConstants.CENTER,
@@ -36,33 +36,33 @@ export class CableTrayElevationTagComponent implements OnInit, OnDestroy {
   ];
 
   //Offset initialization
-  offsetLabel: string = GlobalConstants.OFFSET_LABEL;
-  showOffsetSpinButtons: boolean = true;
+  offsetLabel = GlobalConstants.OFFSET_LABEL;
+  showOffsetSpinButtons = true;
   offsetItems: SysqueNumberBoxVM[] = [];
 
   //Occurrence initialization
-  occurrenceLabel: string = GlobalConstants.OCCURRENCE_LABEL;
+  occurrenceLabel = GlobalConstants.OCCURRENCE_LABEL;
   occurrenceItems: SysqueRadioButtonVM[] = [];
 
   //Properties initialization
-  propertiesLabel: string = GlobalConstants.PROPERTIES_LABEL;
-  propertiesSelectedValue: string = '';
+  propertiesLabel = GlobalConstants.PROPERTIES_LABEL;
+  propertiesSelectedValue = '';
   propertiesItems: SysqueCheckBoxVM[] = [];
 
   //Ignore straights under initialization
-  ignoreStraightsLabel: string = GlobalConstants.IGNORE_STRAIGHTS_LABEL;
-  ignoreStraightsSpinButtons: boolean = true;
+  ignoreStraightsLabel = GlobalConstants.IGNORE_STRAIGHTS_LABEL;
+  ignoreStraightsSpinButtons = true;
   ignoreStraightsItems: SysqueNumberBoxVM[] = [];
 
   //Location initialization
-  locationLabel: string = GlobalConstants.ELEVATION_LOCATION_LABEL;
-  locationPlaceholder: string = '';
-  locationPath: string = '';
+  locationLabel = GlobalConstants.ELEVATION_LOCATION_LABEL;
+  locationPlaceholder = '';
+  locationPath = '';
 
   //Fitting Location initialization
-  fittingLocationLabel: string = GlobalConstants.ELEVATION_FITTINGS_LOCATION_LABEL;
-  fittingLocationPlaceholder: string = '';
-  fittingLocationPath: string = '';
+  fittingLocationLabel = GlobalConstants.ELEVATION_FITTINGS_LOCATION_LABEL;
+  fittingLocationPlaceholder = '';
+  fittingLocationPath = '';
 
   public ngOnInit(): void {
     //retrieve data from xml file
