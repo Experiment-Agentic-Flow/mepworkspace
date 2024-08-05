@@ -89,4 +89,13 @@ export abstract class DrawingsApi {
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
 
   abstract editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType);
+  /**
+   * Create a hub connection for versioning a drawing
+   */
+  abstract createVersionDrawingHubConnection(estimateId: string);  
+
+  /**
+   * Disconnect from the version drawing hub
+   */
+  abstract disconnectVersionDrawingHub(estimateId: string);
 }

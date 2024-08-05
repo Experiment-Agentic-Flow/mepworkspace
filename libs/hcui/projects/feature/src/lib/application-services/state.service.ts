@@ -5,4 +5,6 @@ import { Observable } from 'rxjs';
 export abstract class StateService extends SharedProjectsStateService {
   abstract estimatesForProjectStatus$: Observable<HcuiProjectStatus>;
   abstract clearSelectedEstimate();
+  abstract createEstimateHubConnection(userId: string);
+  abstract disconnectCreateEstimateHub(userId: string);
 }

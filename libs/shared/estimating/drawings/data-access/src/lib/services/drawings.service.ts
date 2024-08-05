@@ -11,6 +11,7 @@ import {
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { Guid } from 'guid-typescript';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -89,14 +90,18 @@ export class DrawingsService {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
   }
 
-  orchestrateCopyAnnotationsToNewDrawing(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+  orchestrateCopyAnnotationsToNewDrawing(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix, estimateId: string) {
     var matrixAsString = `${matrix.a},${matrix.b},${matrix.c},${matrix.d},${matrix.tx},${matrix.ty}`;
 
-    return this.httpClient.post(`${this.drawingsBaseUri}/drawing/drawingcompare/orchestrate`, {
-      originalDrawingId: originalDrawingId,
-      revisedDrawingId: revisedDrawingId,
-      transformMatrix: matrixAsString,
-    });
+    return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/versions`, 
+        { 
+          correlationId: Guid.create().toString(),
+          originalDrawingId: originalDrawingId, 
+          revisedDrawingId: revisedDrawingId, 
+          transformMatrix: matrixAsString,
+          estimateId: estimateId
+        }
+    );
   }
 
   updateDrawingOrder(drawingId: string, newOrder: number) {

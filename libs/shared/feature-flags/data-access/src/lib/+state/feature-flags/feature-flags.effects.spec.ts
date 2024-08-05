@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { FeatureToggleData, initialFeatureData } from '@hcworkspace/shared/feature-flags/model';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { StoreModule } from '@ngrx/store';
@@ -47,7 +47,7 @@ describe('FeatureFlagsEffects', () => {
   });
 
   describe('loadFeatureFlags$', () => {
-    it('should return featureFlagData when the service returns results', () => {
+    it('should return featureFlagData specifc to an application when the service returns results and applicationSpecificFeatureFlags is not null', () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(featureFlagServiceResponse));
@@ -58,6 +58,25 @@ describe('FeatureFlagsEffects', () => {
       featureFlagsEffects.loadFeatureFlags$.subscribe((d) => (resultFlags = d));
 
       expect(resultFlags).toEqual(FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: expectedFeatureFlagData }));
+      expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should return all featureFlagData when the service returns results and applicationSpecificFeatureFlags is null', () => {
+      const mepFeatureService = TestBed.inject(MepFeatureService);
+      const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
+      const initialFlags = <any>['TruestEventLog'];
+      const mepFeatureServiceSpy = spyOn(mepFeatureService, 'requestFeatureFlags').and.returnValue(of(initialFlags));
+      const expectedFlags: FeatureToggleData = initialFeatureData;
+      initialFlags.forEach(function (item) {
+        expectedFlags[item] = true;
+      });
+
+      actions$ = of(FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }));
+
+      let resultFlags: any = null;
+      featureFlagsEffects.loadFeatureFlags$.subscribe((d) => (resultFlags = d));
+
+      expect(resultFlags).toEqual(FeatureFlagsActions.loadInitialFeatureFlagsSuccess({ flags: expectedFlags }));
       expect(mepFeatureServiceSpy).toHaveBeenCalledTimes(1);
     });
 
@@ -76,7 +95,8 @@ describe('FeatureFlagsEffects', () => {
   });
 
   describe('loadFeatureFlagsByGroup', () => {
-    it('should return loadFeatureFlagsByGroupSuccess with the feature flags on LoadFeatureFlagsByGroup when the service returns results', () => {
+    it(`should return loadFeatureFlagsByGroupSuccess with the application specific feature flags on LoadFeatureFlagsByGroup
+       when the service returns results and applicationSpecificFeatureFlags is not null`, () => {
       const mepFeatureService = TestBed.inject(MepFeatureService);
       const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
       spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(featureFlagServiceResponse));
@@ -85,6 +105,25 @@ describe('FeatureFlagsEffects', () => {
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroup$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: expectedFeatureFlagData }) })
+      );
+    });
+
+    it(`should return loadFeatureFlagsByGroupSuccess with all feature flags on LoadFeatureFlagsByGroup
+      when the service returns results and applicationSpecificFeatureFlags is not null`, () => {
+      const mepFeatureService = TestBed.inject(MepFeatureService);
+      const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
+      const flagsByGroup = <any>['TruEst_UKLicense'];
+      spyOn(mepFeatureService, 'getFeatureFlagsByGroup').and.returnValue(of(flagsByGroup));
+
+      const expectedFlags: FeatureToggleData = initialFeatureData;
+      flagsByGroup.forEach(function (item) {
+        expectedFlags[item] = true;
+      });
+
+      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroup({ region: 'UK', applicationSpecificFeatureFlags: null }) });
+
+      expect(featureFlagsEffects.loadFeatureFlagsByGroup$).toBeObservable(
+        hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: expectedFlags }) })
       );
     });
 
@@ -103,7 +142,7 @@ describe('FeatureFlagsEffects', () => {
   });
 
   describe('loadFeatureFlagsByGroups$', () => {
-    it('should get feature flags for every group and combine them (flag is on if provided by at least one group)', () => {
+    it('should get feature flags for every group and combine them (flag is on if provided by at least one group) for application specific feature flags', () => {
       const regionResponse = ['TruEst_UKLicense', 'TruEst_LineItemAttachments'];
       const customerIdResponse = ['TruEst_UKLicense', 'SX_DEV_CreateBOM', 'TruEst_HVAC'];
       const expectedResponse = {
@@ -128,6 +167,29 @@ describe('FeatureFlagsEffects', () => {
 
       expect(featureFlagsEffects.loadFeatureFlagsByGroups$).toBeObservable(
         hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: expectedResponse }) })
+      );
+    });
+
+    it(`should get feature flags for every group and combine them (flag is on if provided by at least one group) for non application specific feature flags when 
+        application specific feature flags is null`, () => {
+      const region = 'US';
+      const customerId = 'test-customer-id';
+      spyOn(featureFlagsService, 'getFeatureFlagsByGroup').and.callFake((group) => {
+        if (group === region) {
+          return of(['CommonFlag', 'RegionFlag']);
+        }
+        if (group === customerId) {
+          return of(['CommonFlag', 'CustomerFlag']);
+        }
+      });
+
+      actions$ = hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroups({ groups: [region, customerId], applicationSpecificFeatureFlags: null }) });
+      const featureFlagsEffects = TestBed.inject(FeatureFlagsEffects);
+
+      const expectedFlags = { ...initialFeatureData, CommonFlag: true, RegionFlag: true, CustomerFlag: true };
+
+      expect(featureFlagsEffects.loadFeatureFlagsByGroups$).toBeObservable(
+        hot('a', { a: FeatureFlagsActions.loadFeatureFlagsByGroupSuccess({ flags: expectedFlags }) })
       );
     });
   });
