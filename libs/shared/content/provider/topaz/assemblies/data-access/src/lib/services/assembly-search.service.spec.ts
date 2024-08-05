@@ -257,7 +257,7 @@ describe('AssemblySearchService', () => {
       );
 
       const emits = [];
-      subject.getAssemblyDetails('12345', true).subscribe((results) => emits.push(results));
+      subject.getAssemblyDetails('12345').subscribe((results) => emits.push(results));
 
       expect(emits[0]).toEqual({
         assemblyId: 'assembly_1',
@@ -545,7 +545,7 @@ describe('AssemblySearchService', () => {
       } as LengthCountAssemblyDetail;
 
       const emits = [];
-      subject.loadAssemblyComponentDetails(assembly, true).subscribe((results) => emits.push(results));
+      subject.loadAssemblyComponentDetails(assembly).subscribe((results) => emits.push(results));
 
       expect(emits[0]).toEqual({
         assemblyId: 'assembly_1',

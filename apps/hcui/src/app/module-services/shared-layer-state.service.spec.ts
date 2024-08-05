@@ -12,7 +12,6 @@ import { SharedLayerStateService } from './shared-layer-state.service';
 describe('SharedLayerStateService', () => {
   let annotationsFacade: AnnotationsFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let licenseFacade: LicenseFacade;
   let stylesFacade: StylesFacade;
   let estimatesFacade: HcuiEstimatesFacade;
 
@@ -56,10 +55,6 @@ describe('SharedLayerStateService', () => {
       selectedEstimate$: EMPTY,
     });
 
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: EMPTY,
-    });
-
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       userId$: EMPTY,
     });
@@ -74,7 +69,6 @@ describe('SharedLayerStateService', () => {
         SharedLayerStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
       ],

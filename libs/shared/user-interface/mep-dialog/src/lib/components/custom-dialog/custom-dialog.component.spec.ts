@@ -4,6 +4,7 @@ import { DialogRef } from '@ngneat/dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CustomDialogComponent } from './custom-dialog.component';
 import { DxTooltipModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
 
 describe('CustomDialogComponent', () => {
   let component: CustomDialogComponent;
@@ -33,7 +34,7 @@ describe('CustomDialogComponent', () => {
             defaultLang: 'en',
           }
         }),
-        DxTooltipModule
+        MockModule(DxTooltipModule)
       ],
       declarations: [CustomDialogComponent, DialogCloseStubDirective],
       providers: [{ provide: DialogRef, useFactory: () => dialogRef }],

@@ -7,14 +7,17 @@ import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-acces
 
 import { RateTableMemberResolverService } from './ratetable-member.resolver.service';
 import { hot } from 'jasmine-marbles';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MockService } from 'ng-mocks';
 
 describe('RatetableMemberResolverService', () => {
   let subject: RateTableMemberResolverService;
   let actions$: Observable<any> = <any>{};
+  let mepToastService: MepToastService;
 
   beforeEach(() => {
     const labEqDbsFacadeStub: LabEqDbsFacade = <any>{
-      loadAllRateTableMembers() { },
+      loadAllRateTableMembers() {},
       get selectedRateTableId$() {
         return;
       },
@@ -26,16 +29,17 @@ describe('RatetableMemberResolverService', () => {
         return;
       },
       get selectedDbId$() {
-        return
-      }
+        return;
+      },
     };
-    const routerStub: Router = <any>{ navigate() { }, getCurrentNavigation() { } };
-
+    const routerStub: Router = <any>{ navigate() {}, getCurrentNavigation() {} };
+    mepToastService = MockService(MepToastService);
     TestBed.configureTestingModule({
       providers: [
         RateTableMemberResolverService,
         { provide: LabEqDbsFacade, useFactory: () => labEqDbsFacadeStub },
         { provide: Router, useFactory: () => routerStub },
+        { provide: MepToastService, useValue: mepToastService },
         provideMockActions(() => actions$),
       ],
     });
@@ -72,7 +76,7 @@ describe('RatetableMemberResolverService', () => {
     const route: ActivatedRouteSnapshot = <any>{};
     flush();
     subject.resolve(route, <any>{});
-    expect(loadAllSpy).toHaveBeenCalled()
+    expect(loadAllSpy).toHaveBeenCalled();
   }));
 
   it('should NOT perform any redirects when there is an error loading rateTableMembers ', () => {

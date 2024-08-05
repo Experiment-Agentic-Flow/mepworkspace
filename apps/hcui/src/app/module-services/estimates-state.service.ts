@@ -3,7 +3,6 @@ import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/dat
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
 import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
   ApplicationSettingsConfig,
@@ -13,12 +12,12 @@ import {
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { switchMap, takeWhile } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class EstimatesStateService extends StateService implements OnDestroy {
@@ -43,23 +42,22 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   trimbleConnectLicenseId$: Observable<string>;
   isProjectsLoaded$: Observable<boolean>;
   customerForest$: Observable<string>;
-  featureEstimateLevelWBS$: Observable<boolean>;
 
   constructor(
     applicationSettingsFacade: ApplicationSettingsFacade,
     mcaaFacade: McaaFacade,
     mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
+    featureFlagsApi: FeatureFlagsApi,
     private wbsFacade: WbsFacade,
     private drawingFacade: DrawingsFacade,
     @Inject(ApplicationSettingsConfigService) appSettingsConfig: ApplicationSettingsConfig,
     private projectsFacade: ProjectsFacade
   ) {
     super();
-    this.isUkLicense$ = licenseFacade.isUkLicenseFlag$;
-    this.featureMCAALabor$ = licenseFacade.featureMCAALabor$;
-    this.isEUContent$ = licenseFacade.isEUContent$;
-    this.featureFlagData$ = licenseFacade.featureFlagData$;
+    this.isUkLicense$ = featureFlagsApi.isUkLicenseFlag$;
+    this.featureMCAALabor$ = featureFlagsApi.featureMCAALabor$;
+    this.isEUContent$ = featureFlagsApi.isEUContent$;
+    this.featureFlagData$ = featureFlagsApi.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
     this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
@@ -72,22 +70,11 @@ export class EstimatesStateService extends StateService implements OnDestroy {
     this.allUserProjects$ = this.projectsFacade.allUserProjects$;
     this.selectedProject$ = this.projectsFacade.selectedProject$;
     this.isProjectsLoaded$ = this.projectsFacade.isLoaded$;
-    this.featureEstimateLevelWBS$ = licenseFacade.featureEstimateLevelWBS$;
 
-    this.estimateWbsReferenceTrees$ = combineLatest([this.region$, this.licenseFacade.featureProFixedWBS$, this.licenseFacade.featureEstimateLevelWBS$]).pipe(
+    this.estimateWbsReferenceTrees$ = this.region$.pipe(
       takeWhile(() => this.alive),
-      switchMap(([region, featureProFixedWBS, featureEstimateLevelWBS]) => {
-        if (!featureEstimateLevelWBS) {
-          let tier = Tier.Base;
-
-          if (featureProFixedWBS) {
-            tier = Tier.Pro;
-          }
-
-          return this.wbsFacade.getRegionalWbsReferenceDataByTier(region, tier);
-        } else {
-          return this.wbsFacade.getRegionalWbsReferenceData(region);
-        }
+      switchMap((region) => {
+        return this.wbsFacade.getRegionalWbsReferenceData(region);
       })
     );
     this.userId$ = mepAuthenticateFacade.userId$;

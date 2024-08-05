@@ -54,9 +54,9 @@ describe('SystemCategoryOptionsFacade', () => {
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
     selectSpy.mockReturnValue(Promise.resolve(SystemOptionsReturnCodes.Success));
   
-    facade.requestSystemOptions(GlobalConstants.OnCreateSystemDialogClick, systemName, selectedCategory);
+    facade.requestSystemOptions(GlobalConstants.CreateSystemRequestName, systemName, selectedCategory);
   
-    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.OnCreateSystemDialogClick, [systemName, selectedCategory]);
+    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.CreateSystemRequestName, [systemName, selectedCategory]);
   });
 
   it('should request system options Rename/Apply', () => {
@@ -65,8 +65,8 @@ describe('SystemCategoryOptionsFacade', () => {
     const oldSystemName = 'oldTest';
     const selectSpy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
     selectSpy.mockReturnValue(Promise.resolve(SystemOptionsReturnCodes.Success));
-    facade.requestSystemOptions(GlobalConstants.OnRenameSystemDialogClick, systemName, selectedCategory, oldSystemName);
-    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.OnRenameSystemDialogClick, [
+    facade.requestSystemOptions(GlobalConstants.RenameSystemRequestName, systemName, selectedCategory, oldSystemName);
+    expect(selectSpy).toHaveBeenCalledWith(GlobalConstants.RenameSystemRequestName, [
       systemName,
       oldSystemName,
       selectedCategory,
