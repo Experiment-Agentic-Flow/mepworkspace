@@ -348,4 +348,64 @@ describe('FeatureFlagsFacade', () => {
       expect(emits).toEqual([testCase.expectedResult]);
     });
   });
+
+  [{ featureFlagData: { TruEst_LC_BatchDrawingVersioning: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
+    it('featureBatchDrawingVersioning$ should return TruEst_LC_BatchDrawingVersioning FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === featureFlagsQuery.getFlagsData) {
+          return of(testCase.featureFlagData);
+        }
+      });
+      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+      const emits = [];
+      facade.featureBatchDrawingVersioning$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([testCase.expectedResult]);
+    });
+  });
+
+  [{ featureFlagData: { TruEst_DEV_TopazUserPricing: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
+    it('featureTopazUserPricing$ should return TruEst_DEV_TopazUserPricing FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === featureFlagsQuery.getFlagsData) {
+          return of(testCase.featureFlagData);
+        }
+      });
+      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+      const emits = [];
+      facade.featureTopazUserPricing$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([testCase.expectedResult]);
+    });
+  });
+
+  [{ featureFlagData: { TruEst_DEV_Typicals: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
+    it('featureDevTypicals$ should return TruEst_DEV_Typicals FF value', () => {
+      spyOn(store, 'select').and.callFake((selector) => {
+        if (selector === featureFlagsQuery.getFlagsData) {
+          return of(testCase.featureFlagData);
+        }
+      });
+      const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+      const emits = [];
+      facade.featureDevTypicals$.subscribe((data) => emits.push(data));
+
+      expect(emits).toEqual([testCase.expectedResult]);
+    });
+
+    [{ featureFlagData: { TruEst_DEV_CreateEstimateIssue: true } as FeatureToggleData, expectedResult: true }, { featureFlagData: {} as FeatureToggleData, expectedResult: false }].forEach((testCase) => {
+      it('featureDevCreateEstimateIssue$ should return TruEst_DEV_CreateEstimateIssue FF value', () => {
+        spyOn(store, 'select').and.callFake((selector) => {
+          if (selector === featureFlagsQuery.getFlagsData) {
+            return of(testCase.featureFlagData);
+          }
+        });
+        const facade: FeatureFlagsFacade = TestBed.inject(FeatureFlagsFacade);
+        const emits = [];
+        facade.featureDevCreateEstimateIssue$.subscribe((data) => emits.push(data));
+
+        expect(emits).toEqual([testCase.expectedResult]);
+      });
+    });
+  });
 });

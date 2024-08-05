@@ -11,7 +11,7 @@ import {
   WbsTypeService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Subject } from 'rxjs';
-import { takeUntil, filter } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
@@ -31,10 +31,10 @@ import {
 import { ChangeType, DataType, FieldInfoBase, FieldPath, FieldUtils, FileHelper, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { UnitRepository, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { WbsItemRowComponent } from "../../components/wbs-item-row/wbs-item-row.component";
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'twineworkspace-wbs',
@@ -101,7 +101,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     private readonly _snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private router: Router,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private wbsItemsFacade: WbsItemsFacade
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -150,19 +150,19 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
   }
 
   loadFeatureFlags() {
-    if (this.licenseFacade) {
-      this.licenseFacade.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
-        this.licenseFacade.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
-          if (flagLoaded && data != undefined) {
-            this.featureKeyQtyTypes = data.Twine_KeyQuantities;
-            this.featureWbsQtyAndUnit = data.Twine_WBSQuantities;
+   
+    this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe(flagLoaded => {
+      this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe(data => {
+        if (flagLoaded && data != undefined) {
+          this.featureKeyQtyTypes = data.Twine_KeyQuantities;
+          this.featureWbsQtyAndUnit = data.Twine_WBSQuantities;
 
-            this.showUnits = this.featureWbsQtyAndUnit;
-            this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
-          }
-        });
+          this.showUnits = this.featureWbsQtyAndUnit;
+          this.showKeyQuantityTypes = this.featureKeyQtyTypes && this.keyQuantityTypes.length > 0
+        }
       });
-    }
+    });
+    
   }
 
 

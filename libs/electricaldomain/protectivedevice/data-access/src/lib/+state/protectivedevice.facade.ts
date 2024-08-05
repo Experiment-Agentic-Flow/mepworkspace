@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import { CircuitProtectionDeviceType, NavigationServiceAction, ProjectSettingsRegulation } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, NavigationServiceAction, Regulation } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
@@ -42,7 +42,7 @@ export class ProtectivedeviceFacade {
         return;
       case NavigationServiceAction.Select:
         const getDeviceRequest = {
-          regulation: ProjectSettingsRegulation,
+          regulation: this.navigationService.deviceRegulation,
           id: this.navigationService.deviceDataId
         };
         this.getDevice(getDeviceRequest, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
