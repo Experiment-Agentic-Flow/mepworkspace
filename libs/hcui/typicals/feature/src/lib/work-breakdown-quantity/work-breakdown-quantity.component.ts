@@ -4,6 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { featureScopeFactory } from '../transloco.scope';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
 
 @Component({
   selector: 'mep-work-breakdown-quantity',
@@ -14,7 +15,8 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
     TranslocoDirective,
     HcuiSharedLegacyUiModule,
     TranslocoModule,
-    NgSelectModule
+    WorkBreakdownQuantityGridComponent,
+    NgSelectModule,
   ],
   providers: [
     {
@@ -27,20 +29,20 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 })
 export class TypicalsWorkBreakdownQuantityComponent {
   workBreakdownStorageKey = 'typicals-panel';
-  wbsList: { id: string; name: string; }[];
+  wbsList: { id: string; name: string }[];
+  selectedCategoryId: string;
 
-  constructor(
-    public hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService,
-  ) {
+  constructor(public hcuiEstimatesApi: HcuiEstimatesApi, private translocoService: TranslocoService) {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.subscribe((estimateWbsTreeList) => {
+      this.wbsList = estimateWbsTreeList.map((category) => ({
+        id: category.id,
+        name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+      }));
+      this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
+    });
+  }
 
-    this.hcuiEstimatesApi.estimateWbsTreeList$
-      .subscribe((estimateWbsTreeList) => {
-        this.wbsList = estimateWbsTreeList.map((category) => ({
-          id: category.id,
-          name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
-        }));
-        this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
-      });
+  changeCategory(value: { id: string; name: string; }) {
+    this.selectedCategoryId = value.id;
   }
 }

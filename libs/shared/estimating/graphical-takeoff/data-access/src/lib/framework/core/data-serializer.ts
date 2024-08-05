@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ActionType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   AnnotationObjectInfo,
   AnnotationQuantityProcessor,
@@ -11,6 +11,7 @@ import {
   CANVAS_CALLBACK_NAME,
   CANVAS_OBJECT_GROUP_TYPE,
   FabricLegend,
+  FabricNoteAnnotation,
   FabricObjectWith,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -53,7 +54,7 @@ export default class DataSerializer {
   /**
    * Serializes all fabricjs objects into a format for saving in the database.
    */
-  serializeAllObjects(objectsToSerialize: any[]) {
+  serializeAllObjects(objectsToSerialize: any[]): SerializedAnnotationObject[] {
     const objects: SerializedAnnotationObject[] = [];
     objectsToSerialize.forEach((obj) => {
       const object = this.serializeObject(obj);
@@ -96,6 +97,8 @@ export default class DataSerializer {
           return;
         }
 
+        this.applyChangesBeforeSave(groupedAnnotations);       
+
         const commandData = this.getSaveAnnotationsCommandData(groupedAnnotations, data.group, options);
         // prevent null saves
         if (commandData?.objects.length > 0) {
@@ -108,6 +111,13 @@ export default class DataSerializer {
       objects: commandObjects,
       options: { actionType: options.actionType },
     });
+  }
+
+  private applyChangesBeforeSave(group: FabricObjectWith<"groupId">[]) {
+    if (group[0].groupType === AnnotationGroupType.note) {
+      const obj = group[0] as FabricNoteAnnotation;
+      obj.resizeToTextWidth();
+    }
   }
 
   /**

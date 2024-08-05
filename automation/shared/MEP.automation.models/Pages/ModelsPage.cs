@@ -23,6 +23,11 @@ namespace liveCount_e2e.Pages.Models
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
     private By _byItemTypePropertyCheckboxes = By.ClassName("add-models-label-shared");
     private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
+    private By _byAddTakeoffQuantityContainer = By.Id("addTakeoffQuantityContainer");
+    private By _byTakeoffQuantityCheckboxes = By.ClassName("add-takeoff-quantity-label");
+    private By _byApplyButton = By.CssSelector("modus-button[color=\"primary\"][class=\"hydrated\"]");
+    private By _byTakeoffQuantityTextBox = By.ClassName("dx-texteditor-container");
+    private By _byPropertiesMappingDropdown = By.ClassName("propertyListItems-shared");
 
     #endregion // By Locators
 
@@ -92,6 +97,44 @@ namespace liveCount_e2e.Pages.Models
         SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
       }
     }
+
+    public void ClickAddTakeoffQuantityContainer() => ActionsHelper.Click(_byAddTakeoffQuantityContainer);
+
+    public void SelectOrDeselectAtakeoffQuantityCheckboxByValue(string takeoffQuantity)
+    {
+      ActionsHelper.ClickOnEqualText(_byTakeoffQuantityCheckboxes, takeoffQuantity);
+    }
+
+    public void SelectOrDeselectTakeoffQuantityByTheirValues(string[] takeoffQuantites)
+    {
+      ClickAddTakeoffQuantityContainer();
+      for (int i = 0; i < takeoffQuantites.Length; i++)
+      {
+        SelectOrDeselectAtakeoffQuantityCheckboxByValue(takeoffQuantites[i]);
+      }
+      Thread.Sleep(2000);
+      ClickApplyFieldsButton();
+    }
+
+    public void ClickApplyFieldsButton() => ActionsHelper.Click(_byApplyButton);
+
+    //Map the properties to takeoff quantities
+    public void MapPropertiesToTakeoffQuantities(string[] properties)
+    {
+      ClickTakeoffQuantityTextBox();
+      SelectPropertiesMappingDropdownItem(properties);
+    }
+
+    public void ClickTakeoffQuantityTextBox() => ActionsHelper.Click(_byTakeoffQuantityTextBox);
+
+    public void SelectPropertiesMappingDropdownItem(string[] properties)
+    {
+      foreach (string property in properties)
+      {
+        ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
+      }
+    }
+
     #endregion // Methods
   }
 }

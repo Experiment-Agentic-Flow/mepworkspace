@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { TypicalItemsGridConfig } from './typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './typical-items-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 
 describe('TypicalItemsGridConfig', () => {
   beforeEach(() => {
@@ -16,7 +17,7 @@ describe('TypicalItemsGridConfig', () => {
       material: { dataField: 'material', name: 'material' },
       color: { dataField: 'color', name: 'color' },
       finish: { dataField: 'finish', name: 'finish' },
-      workBreakdownExtendedColumns: [
+      wbsColumns: [
         { dataField: 'wbs-extended-1', name: 'wbs-extended-1' },
         { dataField: 'wbs-extended-2', name: 'wbs-extended-2' },
       ],
@@ -103,5 +104,47 @@ describe('TypicalItemsGridConfig', () => {
     columnNames.forEach((name, index) => {
       expect(config.options.columns[index].name).toEqual(name);
     });
+  });
+
+  it('should provide the source filter values to TypicalItems grid', () => {
+    const expectedSourceFilterValues: CatalogTranslated[] = [
+      {
+        key: Catalog.Custom,
+        translation: 'typicals.typicalItems.source.EstimateItems',
+      },
+      {
+        key: Catalog.ItemLibrary,
+        translation: 'typicals.typicalItems.source.ItemLibrary',
+      },
+      {
+        key: Catalog.TopazComponent,
+        translation: 'typicals.typicalItems.source.TopazComponent',
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: 'typicals.typicalItems.source.UPCCODE',
+      },
+      {
+        key: Catalog.EstimateAssembly,
+        translation: 'typicals.typicalItems.source.EstimateAssembly',
+      },
+      {
+        key: Catalog.CustomAssembly,
+        translation: 'typicals.typicalItems.source.EstimateAssembly',
+      },
+      {
+        key: Catalog.Assemblies,
+        translation: 'typicals.typicalItems.source.Assemblies'
+      },
+      {
+        key: Catalog.AssemblyLibrary,
+        translation: 'typicals.typicalItems.source.AssemblyLibrary',
+      },
+    ];
+
+    const config = TestBed.inject(TypicalItemsGridConfig);
+    const result = config.getSourceFilterValues();
+
+    expect(result).toEqual(expectedSourceFilterValues);
   });
 });

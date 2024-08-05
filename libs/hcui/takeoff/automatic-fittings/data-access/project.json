@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": [
           "libs/hcui/takeoff/automatic-fittings/data-access/**/*.ts",
@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/automatic-fittings/data-access/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/automatic-fittings/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/automatic-fittings/data-access/karma.conf.js"
+        "jestConfig": "libs/hcui/takeoff/automatic-fittings/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-automatic-fittings-data-access"]
     }

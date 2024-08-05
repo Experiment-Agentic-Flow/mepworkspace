@@ -1,12 +1,12 @@
-import { TestBed, async } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
+import { HttpClientModule } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
-import { LivecountJobsEffects } from './jobs.effects';
-import { HttpClientModule } from '@angular/common/http';
-import * as JobsActions from './jobs.actions';
+import { cold, hot } from 'jasmine-marbles';
+import { Observable, of } from 'rxjs';
 import { CopyJobOrchestratorService } from '../services/copy-job-orchestrator.service';
-import { hot, cold } from 'jasmine-marbles';
+import * as JobsActions from './jobs.actions';
+import { LivecountJobsEffects } from './jobs.effects';
 
 describe('JobsEffects', () => {
   let actions: Observable<any>;

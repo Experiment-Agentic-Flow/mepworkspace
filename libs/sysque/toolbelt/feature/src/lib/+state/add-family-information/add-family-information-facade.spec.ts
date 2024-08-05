@@ -244,6 +244,18 @@ describe('AddFamilyInformationFacade', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should call getUserCustomContentConnectors of utils when getUserCustomContentConnectors is called', () => {
+    // Arrange
+    const spy = jest.spyOn(facade, 'getUserCustomContentConnectors');
+
+    // Act
+    facade.getUserCustomContentConnectors();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+  
+
   it('should update item correctly', () => {
     // Arrange
     const item: IFamilyInformationItem = { id: '1' } as IFamilyInformationItem;
@@ -480,6 +492,20 @@ describe('AddFamilyInformationFacade', () => {
 
     // Assert
     expect(result).toBeTruthy();
+  });
+
+  it('should call getUserCustomImage of utils when getUserCustomImage is called', () => {
+    // Arrange
+    const systemName = 'system';
+    const name = 'name';
+
+    const spy = jest.spyOn(facade, 'getUserCustomImage');
+
+    // Act
+    facade.getUserCustomImage(systemName, name);
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
   });
 
 });

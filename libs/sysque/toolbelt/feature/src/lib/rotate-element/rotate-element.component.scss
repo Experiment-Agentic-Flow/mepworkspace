@@ -54,5 +54,12 @@
             width: 85px;
             margin-top: 5px;
         }
+
+        .centered-number ::ng-deep .dx-texteditor-input {
+            padding-bottom: 17px;
+            padding-left: 10px;
+        }
+        
     }
 }
+

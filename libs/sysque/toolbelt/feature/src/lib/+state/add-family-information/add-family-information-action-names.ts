@@ -28,4 +28,7 @@ export class AddFamilyInformationActionsNames {
 
   static DeleteServiceType = (): string => '[AddFamilyInformation] DeleteServiceType';
   static DeleteServiceTypeSuccess = (): string => '[AddFamilyInformation] DeleteServiceType Success';
+
+  static GetUserCustomImage = (): string => '[AddFamilyInformation] GetUserCustomImage';
+  static GetUserCustomImageSuccess = (): string => '[AddFamilyInformation] GetUserCustomImage Success';
 }
