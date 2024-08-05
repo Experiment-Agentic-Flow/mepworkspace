@@ -16,6 +16,7 @@ import {
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-electrical-settings',
@@ -83,7 +84,8 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(ELECTRICAL_SETTINGS_FACADE_TOKEN) private electricalSettingsFacade: IElectricalSettingsFacade,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   ngOnInit(): void {
@@ -376,5 +378,6 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   closeWindow() {
     this.electricalSettingsFacade.closeWindow();
     this.close.emit();
+    this.acrylicSurfaceService.hide();
   }
 }
