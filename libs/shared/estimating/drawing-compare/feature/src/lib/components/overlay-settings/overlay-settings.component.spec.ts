@@ -61,7 +61,7 @@ describe('OverlaySettingsComponent', () => {
     describe('hide/show active image', () => {
       it('should hide the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched on', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'hideImage');
+        jest.spyOn(canvasManager, 'hideImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -76,7 +76,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should show the active image and set the activeImageToggle if there is not a reset in progress and the toggle for the active image is switched off', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -91,7 +91,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should not call show or hide or set the activeImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
         component.resetInProgress = true;
         const isOverlayImage = 0;
         component.activeImageToggle = null;
@@ -108,7 +108,7 @@ describe('OverlaySettingsComponent', () => {
     describe('hide/show overlay image', () => {
       it('should hide the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched on', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'hideImage');
+        jest.spyOn(canvasManager, 'hideImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 1;
         component.activeImageToggle = null;
@@ -123,7 +123,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should show the overlay image and set the overlayImageToggle if there is not a reset in progress and the toggle for the overlay image is switched off', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
         component.resetInProgress = false;
         const isOverlayImage = 1;
         const opacity = component.transparencyToOpacity(component.entries[isOverlayImage].transparency);
@@ -139,7 +139,7 @@ describe('OverlaySettingsComponent', () => {
 
       it('should not call show or hide or set the overlayImageToggle if a reset in progress', () => {
         const canvasManager = TestBed.inject(CanvasManager);
-        jest.spyOn(canvasManager, 'showImage');
+        jest.spyOn(canvasManager, 'showImage').mockReturnValue();
         component.resetInProgress = true;
         const isOverlayImage = 1;
         component.activeImageToggle = null;
@@ -172,7 +172,7 @@ describe('OverlaySettingsComponent', () => {
   describe('resetSettings', () => {
     it('should set', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'hideImage');
+      jest.spyOn(canvasManager, 'hideImage').mockReturnValue();
       component.resetInProgress = false;
       const isOverlayImage = 0;
       component.activeImageToggle = null;

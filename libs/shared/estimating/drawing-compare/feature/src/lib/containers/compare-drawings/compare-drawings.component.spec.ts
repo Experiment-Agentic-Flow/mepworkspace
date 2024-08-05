@@ -22,11 +22,11 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasComponent, CanvasLayoutComponent, CanvasNavigationToolbarComponent, 
   CanvasToolbarComponent, ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { DrawingsApiService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { LicenseApiService } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { CompareDrawingsToolbarComponent } from '../../components/compare-drawings-toolbar/compare-drawings-toolbar.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 
 
 function spyOnAllFunctions(obj: any) {
@@ -50,7 +50,7 @@ describe('CompareDrawingsComponent', () => {
   let drawingCompareSnackbarService;
   let dialogService: MepDialogService;
   let drawingsApi: DrawingsApi;
-  let licenseApi: LicenseApi
+  let featureFlagsApi: FeatureFlagsApi
   let estimatesApi: EstimatesApiService;
 
   beforeEach(async () => {
@@ -110,7 +110,7 @@ describe('CompareDrawingsComponent', () => {
 
     drawingsApi = MockService(DrawingsApiService);
 
-    licenseApi = MockService(LicenseApiService, {
+    featureFlagsApi = MockService(FeatureFlagsApiService, {
       getFeatureFlagStatus() { return of(false);},
     });
 
@@ -142,7 +142,7 @@ describe('CompareDrawingsComponent', () => {
         { provide: DrawingCompareSnackbarService, useValue: drawingCompareSnackbarService },
         { provide: MepDialogService, useValue: dialogService },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
-        { provide: LicenseApi, useFactory: () => licenseApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     }).compileComponents();
@@ -1351,7 +1351,7 @@ describe('CompareDrawingsComponent', () => {
     it(`should call orchestrateCopyAnnotations with original drawing id and revised drawing id
     and created matrix when the featureDrawingVersioningSagaEnabled = true and the values are not null`, () => {
       const drawingsApi = TestBed.inject(DrawingsApi);
-      jest.spyOn(licenseApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
+      jest.spyOn(featureFlagsApi, 'getFeatureFlagStatus').mockReturnValue(of(true));
       
       const fixture = TestBed.createComponent(CompareDrawingsComponent);
       const component = fixture.componentInstance;
