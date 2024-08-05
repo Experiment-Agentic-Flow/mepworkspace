@@ -23,7 +23,6 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
   conduitSettingsSizeDataSelection: Annotation;
   getUnitSubscription: Subscription;
   selectedPathSubscription: Subscription;
-  selectedFittingsPathSubscription: Subscription;
 
   //Placement initialization
   placementLabel: string = GlobalConstants.PLACEMENT_LABEL;
@@ -58,15 +57,10 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
 
   //Location initialization
   locationLabel: string = GlobalConstants.SIZE_LOCATION_LABEL;
-  locationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
+  locationPlaceholder: string = '';
   locationPath: string = '';
 
-  //Fitting Location initialization
-  fittingLocationLabel: string = GlobalConstants.SIZE_FITTING_LOCATION_LABEL;
-  fittingLocationPlaceholder: string = "C:\\ProgramData\\Building Data\\Support";
-  fittingLocationPath: string = '';
-
-  ngOnInit(): void {
+  public ngOnInit(): void {
     //retrieve data from xml file
     this.sizeDataFromXml = this.annotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME);
     console.log('Size Tag Data', this.sizeDataFromXml);
@@ -89,15 +83,15 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadData(data: Annotation) {
+  public loadData(data: Annotation): void {
 
     //Placement value initialization from xml file
-    this.placementSelectedValue = data.location;
+    this.placementSelectedValue = data.location || this.placementItems[0];
 
     //Offset items initialization from xml file
     let unit = DisplayUnit.Metric;
-    this.getUnitSubscription = this.annotationSettingsFacade.getDisplayUnitsFromStore().subscribe((data) => {
-      unit = data;
+    this.getUnitSubscription = this.annotationSettingsFacade.getRevitInformationFromStore().subscribe((data) => {
+      unit = data.revitDisplayUnit;
     });
 
     this.offsetItems = [
@@ -124,76 +118,60 @@ export class ConduitSettingsSizeTagComponent implements OnInit, OnDestroy {
     ];
 
     //Location initialization from xml file
-    this.locationPath = data.tagPath;
-
-    //Fitting Location initialization from xml file
-    this.fittingLocationPath = data.fittingTagPath;
+    this.locationPath = data.active === GlobalConstants.FALSE ? "" : data.tagPath;
 
     //load image and labels
     const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [data]);
   }
 
-  onPlacementValueChanged(item: string) {
+  public onPlacementValueChanged(item: string): void {
     this.annotationSettingsFacade.setPlacementValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item);
     //load image and labels
     this.loadImage();
   }
 
-  onOffsetValueChanged(item: { label: string, value: number }) {
+  public onOffsetValueChanged(item: { label: string, value: number }): void {
     this.annotationSettingsFacade.setOffsetValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.label, item.value);
     //load image and labels
     this.loadImage();
   }
 
-  onOccurrenceValueChanged(label) {
+  public onOccurrenceValueChanged(label): void {
     this.propertiesSelectedValue = label;
     this.annotationSettingsFacade.setOccurrenceValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, label);
     //load image and labels
     this.loadImage();
   }
 
-  onPropertiesValueChanged(item: SysqueCheckBoxVM) {
+  public onPropertiesValueChanged(item: SysqueCheckBoxVM): void {
     this.annotationSettingsFacade.setPropertiesValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.label, item.isChecked);
   }
 
-  onIgnoreStraightValueChanged(item: { label: string, value: number }) {
+  public onIgnoreStraightValueChanged(item: { label: string, value: number }): void {
     this.annotationSettingsFacade.setIgnoreStraightsValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item.value);
   }
 
-  onLocationValueChanged(item: string) {
+  public onLocationValueChanged(item: string): void {
     this.annotationSettingsFacade.setTagPathValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item);
   }
 
-  onFittingsLocationValueChanged(item: string) {
-    this.annotationSettingsFacade.setFittingTagPathValueToStorage(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME, item);
-  }
-
-  getTagLocationPath() {
+  public getTagLocationPath(): void {
     this.selectedPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
       this.locationPath = data;
     });
   }
 
-  getFittingsTagLocationPath() {
-    this.selectedFittingsPathSubscription = this.annotationSettingsFacade.getTagLocationPath().subscribe((data) => {
-      this.fittingLocationPath = data;
-    });
-  }
-
-  ngOnDestroy(): void {
+  public ngOnDestroy(): void {
     if (this.getUnitSubscription) {
       this.getUnitSubscription.unsubscribe();
     }
     if (this.selectedPathSubscription) {
       this.selectedPathSubscription.unsubscribe();
     }
-    if (this.selectedFittingsPathSubscription) {
-      this.selectedFittingsPathSubscription.unsubscribe();
-    }
   }
 
-  loadImage() {
+  public loadImage(): void {
     const tagsState = this.annotationSettingsFacade.getTagsStateFromStorageByTabName(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME);
     const selectionData = this.annotationSettingsFacade.getTagDataFromLocalStorageByTagName(GlobalConstants.CONDUIT_SETTINGS_SIZE_DATA_SELECTION_NAME);
     this.annotationSettingsFacade.loadImageByTabAndState(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, tagsState, [selectionData]);
