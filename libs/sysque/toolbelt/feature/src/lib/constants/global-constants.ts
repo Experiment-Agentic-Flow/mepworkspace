@@ -108,7 +108,7 @@ export class GlobalConstants {
 
   public static GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME = 'GetAnnotationSettingsInfo';
   public static SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME = 'SaveAnnotationSettingsInfo';
-  public static GET_DISPLAY_UNITS_METHOD_NAME = 'GetDisplayUnits';
+  public static GET_REVIT_INFORMATION_METHOD_NAME = 'GetRevitInformation';
   public static GET_TAG_LOCATION_PATH_METHOD_NAME = 'GetTagLocationPath';
   public static IS_CURRENT_SELECTION_VALID_METHOD_NAME = 'IsCurrentSelectionValid';
   public static APPLY_DATA_METHOD_NAME = 'ApplyData';
@@ -200,6 +200,29 @@ export class GlobalConstants {
   public static PLEASE_SELECT_ONE_ELEMENT = 'Please select at least one element.';
   public static VIEW_3D_UNLOCKED = '3D View is unlocked.';
   public static SELECTED_TAG_WRONG_CATEGORY = 'Selected Tag is not of the Correct Category.';
+  
+  public static SUPPORT_PATH = 'C:\\ProgramData\\BuildingData\\Support';
+  public static TAG_FAMILIES_PATH = GlobalConstants.SUPPORT_PATH + '\\SysQue Annotation Tags\\' + 'ElectricalTagFamily - ';
+
+  public static CONDUIT_SIZE_TAG = 'SysQue Conduit Size';
+  public static CONDUIT_ELEVATION_TAG = "SysQue Conduit Elevation BOC";
+  public static CONDUIT_SPOOL_TAG = "SysQue Conduit Spool Number";
+  public static CONDUIT_FITTING_SPOOL_TAG = "SysQue Conduit Fitting Spool Number";
+  public static CONDUIT_ITEM_NUMBER_TAG = "SysQue Conduit Item Number";
+  public static CONDUIT_ITEM_NUMBER_FITTING_TAG = "SysQue Conduit Fitting Item Number";
+
+  public static CABLETRAY_SIZE_TAG = "SysQue Cable Tray Size";
+  public static CABLETRAY_SIZE_FITTING_TAG = "SysQue Cable Tray Fitting Size";
+  public static CABLETRAY_ELEVATION_TAG = "SysQue Cable Tray Elevation BOCT";
+  public static CABLETRAY_ELEVATION_FITTING_TAG = "SysQue Cable Tray Fitting Elevation BOCT";
+  public static CABLETRAY_SPOOL_TAG = "SysQue Cable Tray Spool Number";
+  public static CABLETRAY_FITTING_SPOOL_TAG = "SysQue Cable Tray Fitting Spool Number";
+  public static CABLETRAY_ITEM_NUMBER_TAG = "SysQue Cable Tray Item Number";
+  public static CABLETRAY_ITEM_NUMBER_FITTING_TAG = "SysQue Cable Tray Fitting Item Number";
+
+  public static TAG_FAMILY_EXTENSION = '.1.100.rfa';
+  public static REVIT_VERSION = 'RevitVersion';
+
   //#endregion
 
   //#region Family Information
