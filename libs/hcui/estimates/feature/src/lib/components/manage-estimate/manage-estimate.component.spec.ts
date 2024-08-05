@@ -712,8 +712,8 @@ describe('ManageEstimateComponent', () => {
         const expectedResult = LaborUnits.TrimbleLabor;
         spyOn(component, 'setAvailableIndustries').and.callFake(() => {
           component.availableIndustries = [
-            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
+            { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
            ];
         });
 
@@ -902,7 +902,6 @@ describe('ManageEstimateComponent', () => {
           component.isNewEstimate = false;
           spyOn(component, 'mapViewModelToFormFields').and.returnValue();
           component.currentIndustry = testData.industry;
-
           
           component.onShowing();
 
@@ -2492,7 +2491,6 @@ describe('ManageEstimateComponent', () => {
       const stateServiceStub: StateService = TestBed.inject(StateService);
       stateServiceStub.isUkLicense$ = of(true);
       initComponent();
-
 
       component.currentLaborUnit = LaborUnits.MCAALabor;
 
