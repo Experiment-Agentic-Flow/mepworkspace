@@ -414,6 +414,9 @@
       "@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model": [
         "libs/shared/estimating/content-provider/workbench-assemblies/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/content-provider/trimble-library/feature": [
+        "libs/shared/estimating/content-provider/trimble-library/feature/src/index.ts"
+      ],
       "@hcworkspace/shared/estimating/custom-assemblies-new/api": [
         "libs/shared/estimating/custom-assemblies-new/api/src/index.ts"
       ],
