@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -24,6 +23,7 @@ import { environment } from '../../environments/environment';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -32,7 +32,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let estimatesFacade: EstimatesFacade;
   let layersFacade: LayersFacade;
   let stylesFacade: StylesFacade;
-  let licenseFacade: LicenseFacade;
+  let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
   let drawingsService: DrawingsService;
   let livecountConnectLicenseService: LivecountConnectLicenseService;
@@ -64,7 +64,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     stylesFacade = MockService(StylesFacade);
     spyOnAllFunctions(stylesFacade);
 
-    licenseFacade = MockService(LicenseFacade, {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
     });
 
@@ -96,7 +96,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: StylesFacade, useValue: stylesFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
@@ -164,8 +164,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.addersElevation = false;
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
 
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
 
@@ -177,9 +177,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   describe('enableAreaTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
         environment.features.areaTool = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
       })
@@ -187,9 +187,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on environment feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
         environment.features.areaTool = value;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: false } });
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: false } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
       })
@@ -199,8 +199,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   describe('enableAutoCountTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AutoCount: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableAutoCountTool$).toBeObservable(hot('a', { a: value }));
       })
@@ -210,8 +210,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   describe('enableDebugTool$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { LC_DebugTools: value } });
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { LC_DebugTools: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableDebugTool$).toBeObservable(hot('a', { a: value }));
       })
@@ -221,9 +221,9 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   describe('enableMergeSplitAnnotations$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
         environment.features.mergeSplit = false;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
       })
@@ -234,8 +234,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.multiPageRuns = false;
-        const licenseFacade = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacade.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
         const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
         expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
       })

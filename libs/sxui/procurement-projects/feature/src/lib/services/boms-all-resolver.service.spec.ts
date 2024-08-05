@@ -7,15 +7,15 @@ import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { BomsAllResolverService } from './boms-all-resolver.service';
-import { LicenseFacade } from "@hcworkspace/shared/platform/mep-license/data-access";
 import { FeatureToggleData } from "@hcworkspace/shared/feature-flags/model";
 import { Router } from "@angular/router";
 import { BomsService } from './boms.services';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('BomsAllResolverService', () => {
   let actions$: Subject<any>;
   let bomsService: BomsService;
-  let licenseFacade: LicenseFacade;
+  let featureFlagsApi: FeatureFlagsApi;
   let service: BomsAllResolverService;
 
   const storeStub = {
@@ -28,7 +28,7 @@ describe('BomsAllResolverService', () => {
     }
   }
 
-  const licenseFacadeStub = {
+  const featureFlagsApiStub = {
   };
 
   beforeEach(() => {
@@ -39,14 +39,14 @@ describe('BomsAllResolverService', () => {
       providers: [
         BomsAllResolverService,
         { provide: Store, useFactory: () => storeStub },
-        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
+        { provide: FeatureFlagsApi, useFactory: () => MockService(FeatureFlagsApi, featureFlagsApiStub) },
         { provide: BomsService, useFactory: () => bomsServiceStub },
         provideMockActions(() => actions$),
       ],
     });
     service = TestBed.inject(BomsAllResolverService);
     bomsService = TestBed.inject(BomsService);
-    licenseFacade = TestBed.inject(LicenseFacade);
+    featureFlagsApi = TestBed.inject(FeatureFlagsApi);
   });
 
 
@@ -55,7 +55,7 @@ describe('BomsAllResolverService', () => {
   });
 
   it('should provide true on action loadBomsSuccess', () => {
-    licenseFacade.featureFlagData$ = of({ SX_MyBomsGrid: true } as FeatureToggleData);
+    featureFlagsApi.featureFlagData$ = of({ SX_MyBomsGrid: true } as FeatureToggleData);
     const loadBomsSpy = spyOn(bomsService, 'loadAllBoms');
 
     const emits = [];
@@ -68,7 +68,7 @@ describe('BomsAllResolverService', () => {
   });
 
   it('should navigate to projects when feature flag disabled', () => {
-    licenseFacade.featureFlagData$ = of({ SX_MyBomsGrid: false } as FeatureToggleData);
+    featureFlagsApi.featureFlagData$ = of({ SX_MyBomsGrid: false } as FeatureToggleData);
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
@@ -79,7 +79,7 @@ describe('BomsAllResolverService', () => {
   });
 
   it('should provide false on action loadBomsFailure', () => {
-    licenseFacade.featureFlagData$ = of({ SX_MyBomsGrid: true } as FeatureToggleData);
+    featureFlagsApi.featureFlagData$ = of({ SX_MyBomsGrid: true } as FeatureToggleData);
     const service = TestBed.inject(BomsAllResolverService);
     const emits = [];
     service.resolve().subscribe((result) => emits.push(result));

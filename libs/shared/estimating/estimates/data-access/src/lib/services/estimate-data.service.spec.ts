@@ -404,7 +404,7 @@ describe('EstimateDataService', () => {
       };
       const transactionId = 'transactionId';
 
-      subject.createEstimateJob(transactionId, estimate, isNewEstimate, projectInfo, templateEstimateId).subscribe();
+      subject.createEstimateJob(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId).subscribe();
 
       const requestResult = httpTestingController.expectOne(copyJobOrchestratorUri + '/copyjob/estimate');
       expect(requestResult.request.method).toEqual('POST');

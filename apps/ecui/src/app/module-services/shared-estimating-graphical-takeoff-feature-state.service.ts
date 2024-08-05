@@ -4,7 +4,7 @@ import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/d
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
@@ -18,6 +18,7 @@ import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -27,26 +28,26 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
+  canBranchLengthTakeoff$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
  
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
+  enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
-  enableAreaTool$ = this.licenseFacade.featureFlagData$.pipe(
+  enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
   );
-  enableAutoCountTool$ = this.licenseFacade.featureFlagData$.pipe(
+  enableAutoCountTool$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
   );
   enableDebugTool$ = of(environment.features.debugTools);
-  enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
+  enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
   );
-  enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
+  enableMultiPageRuns$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
   enableTrimbleConnectProjects$ = of(false);
@@ -102,9 +103,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
-    private stylesFacade: StylesFacade
+    private stylesFacade: StylesFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
   }
