@@ -35,6 +35,7 @@ export const mapToEstimateLineItem = (
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice: takeoff.pricing.price,
+    priceOrigin: takeoff.pricing.priceOrigin,
   };};
 
 const mapChildEstimateLineItems = (drawing: Drawing, estimateId, estimateLineItem): EstimateLineItem[] => {
