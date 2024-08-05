@@ -127,30 +127,11 @@ export class AnnotationSettingsLabelsManager {
     }
 
     private getCanvasByTabName(tabName: string): HTMLCanvasElement {
-      const canvas = tabName === GlobalConstants.CABLE_TRAY_TAB_NAME ?
+      const canvas = tabName == GlobalConstants.CABLE_TRAY_TAB_NAME ?
           <HTMLCanvasElement>document.getElementById('cable-tray-canvas') :
           <HTMLCanvasElement>document.getElementById('conduit-settings-canvas');
-      
-      const devicePixelRatio = window.devicePixelRatio || 1; // Default to 1 if undefined
-  
-      // Define the canvas size in CSS pixels
-      const widthInCssPixels = 640;
-      const heightInCssPixels = 365;
-  
-      // Set the canvas size in CSS pixels for layout
-      canvas.style.width = `${widthInCssPixels}px`;
-      canvas.style.height = `${heightInCssPixels}px`;
-  
-      // Set the canvas size in actual pixels to support high resolution
-      canvas.width = widthInCssPixels * devicePixelRatio;
-      canvas.height = heightInCssPixels * devicePixelRatio;
-  
-      // Scale the canvas context to ensure proper rendering
-      const context = canvas.getContext('2d');
-      if (context) {
-          context.scale(devicePixelRatio, devicePixelRatio);
-      }
-  
+      canvas.width = 640;
+      canvas.height = 365;
       return canvas;
   }
 
