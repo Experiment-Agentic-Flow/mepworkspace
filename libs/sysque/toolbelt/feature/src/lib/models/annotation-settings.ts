@@ -35,7 +35,7 @@ export class Annotation {
     fittingTagPath!: string;
     ignoreLength!: string;
 
-    constructor(annotationType: string) {
+    constructor(tabName: string, annotationType: string, revitVersion: string) {
         this.id = Guid.create().toString();
         switch (annotationType) {
             case GlobalConstants.SIZE_ANNOTATION_NAME:
@@ -61,16 +61,82 @@ export class Annotation {
                 this.annotationName = '';
                 break;
         }
-        this.active = '';
+        this.active = 'False';
         this.location = 'Above';
         this.xOffset = '0';
         this.yOffset = '0';
-        this.tagPath = '';
+        this.tagPath = this.getTagPath(tabName, annotationType, revitVersion);
         this.showLeader = 'False';
         this.horizontal = 'False';
         this.showBorder = 'False';
-        this.fittingTagPath = '';
-        this.ignoreLength = '';
+        this.fittingTagPath = this.getFittingsTagPath(tabName, annotationType, revitVersion);
+        this.ignoreLength = '0';
+    }
+
+    private getTagPath(tabName : string, annotationType: string, revitVersion: string): string {
+        switch (tabName){
+            case GlobalConstants.CABLE_TRAY_TAB_NAME:
+                switch (annotationType){
+                    case GlobalConstants.SIZE_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' + GlobalConstants.CABLETRAY_SIZE_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ELEVATION_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' + GlobalConstants.CABLETRAY_ELEVATION_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' + GlobalConstants.CABLETRAY_ITEM_NUMBER_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.SPOOL_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' + GlobalConstants.CABLETRAY_SPOOL_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    default:
+                        return '';
+                }
+            case GlobalConstants.CONDUIT_SETTINGS_TAB_NAME:
+                switch (annotationType){
+                    case GlobalConstants.SIZE_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_SIZE_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ELEVATION_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_ELEVATION_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_ITEM_NUMBER_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.SPOOL_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_SPOOL_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    default:
+                        return '';
+                }
+            default:
+                return '';
+        }
+    }
+
+    private getFittingsTagPath(tabName : string, annotationType: string, revitVersion: string): string {
+        switch (tabName){
+            case GlobalConstants.CABLE_TRAY_TAB_NAME:
+                switch (annotationType){
+                    case GlobalConstants.SIZE_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_SIZE_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ELEVATION_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_ELEVATION_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_ITEM_NUMBER_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.SPOOL_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CABLETRAY_SPOOL_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    default:
+                        return '';
+                }
+            case GlobalConstants.CONDUIT_SETTINGS_TAB_NAME:
+                switch (annotationType){
+                    case GlobalConstants.SIZE_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_SIZE_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ELEVATION_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_ELEVATION_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_ITEM_NUMBER_FITTING_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    case GlobalConstants.SPOOL_ANNOTATION_NAME:
+                        return GlobalConstants.TAG_FAMILIES_PATH + revitVersion + '\\' +  GlobalConstants.CONDUIT_FITTING_SPOOL_TAG + '_v' + revitVersion + GlobalConstants.TAG_FAMILY_EXTENSION;
+                    default:
+                        return '';
+                }
+            default:
+                return '';
+        }
     }
 }
 
@@ -84,6 +150,11 @@ export class TagsState {
 export enum DisplayUnit {
     Metric = 0,
     Imperial = 1
+}
+
+export class RevitInformation {
+    revitVersion: string = '2024';
+    revitDisplayUnit: DisplayUnit = DisplayUnit.Metric;
 }
 
 export class CurrentSelectionResult {
