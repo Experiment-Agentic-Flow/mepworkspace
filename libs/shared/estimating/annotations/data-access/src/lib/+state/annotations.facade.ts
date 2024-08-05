@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   ActionType,
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -17,22 +18,23 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Store } from '@ngrx/store';
 import cloneDeep from 'lodash/cloneDeep';
-import { Observable, of } from 'rxjs';
+import { Observable, combineLatest, of } from 'rxjs';
 import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
-import { annotationsQuery } from './annotations.selectors';
+import { AnnotationsSelectors } from './annotations.selectors';
 
 @Injectable()
 export class AnnotationsFacade {
-  annotationGroups$ = this.store.select(annotationsQuery.getAnnotationGroups);
-  pendingAnnotationGroupsById$ = this.store.select(annotationsQuery.getPendingAnnotationGroupsById);
+  annotationGroups$ = this.store.select(this.annotationsSelectors.getAnnotationGroups);
+  pendingAnnotationGroupsById$ = this.store.select(this.annotationsSelectors.getPendingAnnotationGroupsById);
 
-  annotationsSaved$ = this.store.select(annotationsQuery.getAnnotationsSaved);
-  annotationsDeleted$ = this.store.select(annotationsQuery.getAnnotationsDeleted);
+  annotationsSaved$ = this.store.select(this.annotationsSelectors.getAnnotationsSaved);
+  annotationsDeleted$ = this.store.select(this.annotationsSelectors.getAnnotationsDeleted);
 
   /**
    * Emits when annotation groups are saved and quantities or linked/unlinked status changed.
@@ -70,7 +72,7 @@ export class AnnotationsFacade {
     filter((result) => result.changedAnnotationGroupIds.length > 0)
   );
 
-  currentAnnotationLinkedQty$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup).pipe(
+  currentAnnotationLinkedQty$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup).pipe(
     map((group) => {
       if (!group?.estimateLineItemId || !group.annotations) {
         return undefined;
@@ -80,16 +82,16 @@ export class AnnotationsFacade {
     })
   );
 
-  currentAnnotation$ = this.store.select(annotationsQuery.getCurrentAnnotationGroup);
-  isAnnotationGroupUpdated$ = this.store.select(annotationsQuery.getIsAnnotationGroupUpdated);
-  isAnnotationGroupDeleted$ = this.store.select(annotationsQuery.getIsAnnotationGroupDeleted);
-  isAnnotationGroupError$ = this.store.select(annotationsQuery.getIsAnnotationGroupError);
-  activeCanvasCommand$ = this.store.select(annotationsQuery.getActiveCanvasCommand);
-  isAnnotationScaleUpdated$ = this.store.select(annotationsQuery.getIsAnnotationScaleUpdated);
-  annotationGroupType$ = this.store.select(annotationsQuery.getAnnotationGroupType);
-  currentAdderOrElevationValue$ = this.store.select(annotationsQuery.getCurrentAdderOrElevationValue);
+  currentAnnotation$ = this.store.select(this.annotationsSelectors.getCurrentAnnotationGroup);
+  isAnnotationGroupUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupUpdated);
+  isAnnotationGroupDeleted$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupDeleted);
+  isAnnotationGroupError$ = this.store.select(this.annotationsSelectors.getIsAnnotationGroupError);
+  activeCanvasCommand$ = this.store.select(this.annotationsSelectors.getActiveCanvasCommand);
+  isAnnotationScaleUpdated$ = this.store.select(this.annotationsSelectors.getIsAnnotationScaleUpdated);
+  annotationGroupType$ = this.store.select(this.annotationsSelectors.getAnnotationGroupType);
+  currentAdderOrElevationValue$ = this.store.select(this.annotationsSelectors.getCurrentAdderOrElevationValue);
 
-  annotationLength$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+  annotationLength$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
       const groupType = annotationGroup?.annotations[0].groupType;
 
@@ -100,7 +102,7 @@ export class AnnotationsFacade {
     })
   );
 
-  annotationCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+  annotationCount$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
       if (this.annotationObjectInfo.isCountable(annotationGroup?.annotations[0])) {
         const { countedCount, totalCount } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
@@ -112,7 +114,7 @@ export class AnnotationsFacade {
     })
   );
 
-  selectedGroupAdderInfo$ = this.store.select(annotationsQuery.getSelectedGroupAdders).pipe(
+  selectedGroupAdderInfo$ = this.store.select(this.annotationsSelectors.getSelectedGroupAdders).pipe(
     switchMap(
       (
         adders
@@ -138,7 +140,7 @@ export class AnnotationsFacade {
     )
   );
 
-  selectedAnnotationSegmentsCount$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup).pipe(
+  selectedAnnotationSegmentsCount$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup).pipe(
     map((annotationGroup) => {
       if (annotationGroup?.annotations[0].groupType === AnnotationsConstants.GROUP_TYPE.connectedLine) {
         const { countedSegments, totalSegments } = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
@@ -154,34 +156,57 @@ export class AnnotationsFacade {
    * * `undefined` if 0 or more than 1 annotation groups are selected.
    * @deprecated Use `selectedAnnotationGroups$` instead (multiple annotation groups can be selected at the same time).
    */
-  selectedAnnotationGroup$ = this.store.select(annotationsQuery.getSelectedAnnotationGroup);
-  selectionFromExternal$ = this.store.select(annotationsQuery.getSelectionFromExternal);
+  selectedAnnotationGroup$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroup);
+  selectionFromExternal$ = this.store.select(this.annotationsSelectors.getSelectionFromExternal);
 
-  selectedAnnotationGroups$ = this.store.select(annotationsQuery.getSelectedAnnotationGroups);
-  selectedAnnotationStyleId$ = this.store.select(annotationsQuery.getSelectedAnnotationStyleId);
-  selectedAnnotationLayerId$ = this.store.select(annotationsQuery.getSelectedAnnotationLayerId);
-  selectedAnnotationId$ = this.store.select(annotationsQuery.getSelectedAnnotationId);
-  selectedAnnotation$ = this.store.select(annotationsQuery.getSelectedAnnotation);
-  selectedAnnotationIds$ = this.store.select(annotationsQuery.getSelectedAnnotationIds);
-  selectedCountAnnotations$ = this.store.select(annotationsQuery.getSelectedCountAnnotations);
-  countedValueByAnnotationId$ = this.store.select(annotationsQuery.getCountedValueByAnnotationId);
-  selectedAnnotationHasAdderOrElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationHasAdderOrElevation);
-  selectedAnnotationsAdderElevation$ = this.store.select(annotationsQuery.getSelectedAnnotationsAdderElevation);
-  selectedCircleAnnotations$ = this.store.select(annotationsQuery.getSelectedCircleAnnotations);
-  drawingCompareMatrix$ = this.store.select(annotationsQuery.getDrawingCompareMatrix);
-  selectedAnnotationSegmentDetails$ = this.store.select(annotationsQuery.getSelectedAnnotationSegmentDetails);
-  isCloneAndUnlinkAnnotationsComplete$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsComplete);
-  isCloneAndUnlinkAnnotationsError$ = this.store.select(annotationsQuery.getIsCloneAndUnlinkAnnotationsError);
-  isAnnotationDetailsPanelPinned$ = this.store.select(annotationsQuery.getIsAnnotationDetailsPanelPinned);
-  isAnnotationDetailsPanelOpen$ = this.store.select(annotationsQuery.getShowAnnotationDetailsPanel);
-  isEstimatingFilteringEnabled$ = this.store.select(annotationsQuery.getIsEstimatingFilteringEnabled);
-  isMeasurementReportInProgress$ = this.store.select(annotationsQuery.getIsMeasurementReportInProgress);
-  isAutoAlignComplete$ = this.store.select(annotationsQuery.getIsAutoAlignComplete);
-  isDrawingAlignError$ = this.store.select(annotationsQuery.getIsDrawingAlignError);
+  selectedAnnotationGroups$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationGroups);
+  selectedAnnotationStyleId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationStyleId);
+  selectedAnnotationLayerId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationLayerId);
+  selectedAnnotationId$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationId);
+  selectedAnnotation$ = this.store.select(this.annotationsSelectors.getSelectedAnnotation);
+  selectedAnnotationIds$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationIds);
+  selectedCountAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCountAnnotations);
+  countedValueByAnnotationId$ = this.store.select(this.annotationsSelectors.getCountedValueByAnnotationId);
+  selectedAnnotationHasAdderOrElevation$ = this.store.select(
+    this.annotationsSelectors.getSelectedAnnotationHasAdderOrElevation
+  );
+  selectedAnnotationsAdderElevation$ = this.store.select(
+    this.annotationsSelectors.getSelectedAnnotationsAdderElevation
+  );
+  selectedCircleAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCircleAnnotations);
+  drawingCompareMatrix$ = this.store.select(this.annotationsSelectors.getDrawingCompareMatrix);
+  selectedAnnotationSegmentDetails$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationSegmentDetails);
+  isCloneAndUnlinkAnnotationsComplete$ = this.store.select(
+    this.annotationsSelectors.getIsCloneAndUnlinkAnnotationsComplete
+  );
+  isCloneAndUnlinkAnnotationsError$ = this.store.select(this.annotationsSelectors.getIsCloneAndUnlinkAnnotationsError);
+  isAnnotationDetailsPanelPinned$ = this.store.select(this.annotationsSelectors.getIsAnnotationDetailsPanelPinned);
+  isAnnotationDetailsPanelOpen$ = this.store.select(this.annotationsSelectors.getShowAnnotationDetailsPanel);
+  isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
+  isMeasurementReportInProgress$ = this.store.select(this.annotationsSelectors.getIsMeasurementReportInProgress);
+  isAutoAlignComplete$ = this.store.select(this.annotationsSelectors.getIsAutoAlignComplete);
+  isDrawingAlignError$ = this.store.select(this.annotationsSelectors.getIsDrawingAlignError);
+  filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
+  anyFilterTakeoffIds$ = this.store.select(this.annotationsSelectors.getAnyFilterTakeoffIds);
+  baseFilters$ = this.store.select(this.annotationsSelectors.getBaseFilters);
+  filteredAnnotationGroups$ = this.store.select(this.annotationsSelectors.getFilteredAnnotationGroups);
+
+  /**
+   * All annotation groups on the current drawing and (if applicable) the current sub-job.
+   */
+  annotationGroupsBySubJob$ = combineLatest([this.annotationGroups$, this.estimatesApi.selectedSubJob$]).pipe(
+    map(([annotationGroups, selectedSubJob]) =>
+      selectedSubJob
+        ? annotationGroups.filter((annotationGroup) => annotationGroup.subJobId === selectedSubJob.id)
+        : annotationGroups
+    )
+  );
 
   constructor(
     private annotationObjectInfo: AnnotationObjectInfo,
+    private annotationsSelectors: AnnotationsSelectors,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
+    private estimatesApi: EstimatesApi,
     private store: Store<AnnotationsPartialState>
   ) {}
 
@@ -409,5 +434,13 @@ export class AnnotationsFacade {
   }
   deleteAnnotationGroupsByItemIds(itemIds: string[]) {
     this.store.dispatch(AnnotationActions.deleteAnnotationGroupsByItemIds(itemIds));
+  }
+
+  updateFilterTakeoffIds(takeoffIds: string[]) {
+    this.store.dispatch(AnnotationActions.updateFilterTakeoffIds(takeoffIds));
+  }
+
+  updateAnnotationBaseFilters(baseFilters: AnnotationFilterState) {
+    this.store.dispatch(AnnotationActions.updateAnnotationBaseFilters(baseFilters));
   }
 }

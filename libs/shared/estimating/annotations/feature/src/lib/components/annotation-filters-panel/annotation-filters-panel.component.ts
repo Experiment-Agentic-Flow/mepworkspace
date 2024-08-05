@@ -1,9 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { AnnotationFiltersService } from '../../services/annotation-filters.service';
+import * as cloneDeep from 'lodash/cloneDeep';
+import { Subject, combineLatest } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-annotation-filters-panel',
@@ -11,36 +12,60 @@ import { AnnotationFiltersService } from '../../services/annotation-filters.serv
   styleUrls: ['./annotation-filters-panel.component.scss'],
 })
 export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
-  filterState: AnnotationFilterState;
-  isEstimatingFilteringToggled: boolean;
+  baseFilters: AnnotationFilterState;
+  readonly anyFilterTakeoffIds$ = this.annotationsFacade.anyFilterTakeoffIds$;
+  readonly isEstimatingFilteringEnabled$ = this.annotationsFacade.isEstimatingFilteringEnabled$;
+  readonly areBaseFiltersDisabled$ = combineLatest([
+    this.annotationsFacade.anyFilterTakeoffIds$,
+    this.annotationsFacade.isEstimatingFilteringEnabled$,
+  ]).pipe(
+    map(([anyFilterTakeoffIds, isEstimatingFilteringEnabled]) => {
+      return anyFilterTakeoffIds && isEstimatingFilteringEnabled;
+    })
+  );
+  layerNames: Record<string, string> = {};
+  userNames: Record<string, string> = {};
   readonly unsubscribe = new Subject<void>();
 
   constructor(
-    private annotationFiltersService: AnnotationFiltersService,
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private annotationLayersApi: AnnotationLayersApi
   ) {}
-  
+
   ngOnDestroy(): void {
     this.unsubscribe.next();
   }
 
   ngOnInit(): void {
-    this.annotationFiltersService.baseFilters$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationBaseFilters) => {
-      this.filterState = annotationBaseFilters;
-    });
-    this.annotationsFacade.isEstimatingFilteringEnabled$
+    combineLatest([
+      this.annotationsFacade.baseFilters$,
+      this.annotationsFacade.annotationGroups$,
+      this.annotationLayersApi.layers$,
+    ])
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isEstimationFilteringToggled) => {
-        this.isEstimatingFilteringToggled = isEstimationFilteringToggled;
+      .subscribe(([baseFilters, annotationGroups, layers]) => {
+        this.baseFilters = cloneDeep(baseFilters);
+
+        this.layerNames = {};
+        Object.keys(baseFilters.layersChecked).forEach((layerId) => {
+          const layerName = layers.find((layerNode) => layerNode.id === layerId)?.nodeName;
+          this.layerNames[layerId] = layerName;
+        });
+
+        this.userNames = {};
+        Object.keys(baseFilters.usersChecked).forEach((userId) => {
+          const userName = annotationGroups.find((annotationGroup) => annotationGroup.user?.id === userId)?.user.name;
+
+          this.userNames[userId] = userName;
+        });
       });
   }
 
   onCheckboxChange() {
-    this.annotationFiltersService.updateAnnotationBaseFilters(this.filterState);
+    this.annotationsFacade.updateAnnotationBaseFilters(this.baseFilters);
   }
 
   toggleEstimationFilters(enableEstimatingFiltersToggle) {
     this.annotationsFacade.toggleEstimatingFilters(enableEstimatingFiltersToggle.value);
-    this.annotationFiltersService.updateAnnotationBaseFilters(this.filterState);
   }
 }

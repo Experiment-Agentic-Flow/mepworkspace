@@ -21,7 +21,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AdderElevationPaneComponent,
-  AnnotationFiltersService,
   CreateWorkspacePopupComponent,
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
@@ -177,8 +176,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     );
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
   annotationGroupIdToDelete: string = null;
+  
   /**
-   * All annotation groups on the current drawing and (if applicable) the current sub-job.
+   * TODO: Use `annotationGroupsBySubJob$`
    */
   readonly annotationGroups$ = combineLatest([
     this.annotationsFacade.annotationGroups$,
@@ -191,20 +191,18 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     )
   );
   annotationGroups: AnnotationGroup[];
+
   readonly filteredAnnotationGroups$ = combineLatest([
-    this.annotationGroups$,
-    this.annotationFiltersService.baseFilters$, // baseFilters included in combine so that we call `filterAnnotationGroups` when it changes; TODO: filtering logic feels like it should be somewhere in the annotations data-access lib
+    this.annotationsApi.filteredAnnotationGroups$,
     this.activeDrawing$,
     this.autocountFacade.activeContextRequiresCanvas$,
   ]).pipe(
-    map(([annotationGroups, _baseFilters, activeDrawing, autocountContextRequiresCanvas]) => {
-      let filteredAnnotationGroups = this.annotationFiltersService.filterAnnotationGroups(
-        annotationGroups,
-        this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id)
-      );
+    map(([filteredAnnotationGroups, activeDrawing, autocountContextRequiresCanvas]) => {
+      filteredAnnotationGroups = [...filteredAnnotationGroups];
+      filteredAnnotationGroups.push(...this.linkedViewService.getTemporaryLinksForDrawing(activeDrawing?.id));
 
       if (autocountContextRequiresCanvas) {
-        filteredAnnotationGroups = annotationGroups.filter((group) => {
+        filteredAnnotationGroups = filteredAnnotationGroups.filter((group) => {
           const groupType = group.annotations[0].groupType;
           return (
             groupType === AnnotationGroupType.rectangularWorkspace || groupType === AnnotationGroupType.polygonWorkspace
@@ -343,7 +341,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   constructor(
     private activeCanvasService: ActiveCanvasService,
-    private annotationFiltersService: AnnotationFiltersService,
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
@@ -379,8 +376,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.handleSymbolPointContextChange(context);
       });
     });
-
-    this.updateAnnotationFilterCategories();
   }
 
   private getUnitOfMeasureForKnownLength(isMetric: boolean): UnitOfMeasure {
@@ -678,31 +673,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       case SymbolPointContextType.none:
         break;
     }
-  }
-
-  private updateAnnotationFilterCategories() {
-    let lastDrawingId: string;
-    combineLatest([this.annotationGroups$, this.annotationLayersApi.layers$])
-      .pipe(takeUntilDestroyed())
-      .subscribe(([annotationGroups, layers]) => {
-        const currentDrawingId = annotationGroups?.[0]?.drawingId;
-        const drawingChanged = lastDrawingId !== currentDrawingId;
-        lastDrawingId = currentDrawingId;
-
-        this.annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, drawingChanged);
-      });
-
-    //it is possible to not have transloco loaded and in this case annotation types are not translated.
-    //call one more time updateAnnotationFilterCategories to be sure that annotation type filters are translated
-    this.translocoService.events$
-      .pipe(
-        filter((event) => event.type === 'translationLoadSuccess' && event.payload.scope === 'sharedAnnotations'),
-        take(1),
-        withLatestFrom(this.annotationGroups$, this.annotationLayersApi.layers$)
-      )
-      .subscribe(([_, annotationGroups, layers]) => {
-        this.annotationFiltersService.updateAnnotationFilterCategories(annotationGroups, layers, true);
-      });
   }
 
   streamActiveScale() {
@@ -1196,7 +1166,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         );
         break;
       case CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds: {
-        this.annotationFiltersService.setOrClearFilterTakeoffIds(event.data.filterTakeoffIds);
+        const takeoffIds = event.data.filterTakeoffIds;
+        this.annotationsApi.updateFilterTakeoffIds(takeoffIds);
         break;
       }
       case CANVAS_CALLBACK_NAME.changeDrawingCallBack:

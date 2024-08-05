@@ -1,5 +1,5 @@
-import { Observable } from 'rxjs';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Observable } from 'rxjs';
 
 /**
  * `AnnotationsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -16,9 +16,22 @@ export abstract class AnnotationsApi {
   readonly annotationGroups$: Observable<AnnotationGroup[]>;
 
   /**
+   * Emits the annotations groups filtered:
+   * - by Users, Layers and Annotation Type from the UI;
+   * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
+   */
+  readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
+
+  /**
    * Emits the current adder or elevation value.
    */
   currentAdderOrElevationValue$: Observable<number>;
 
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
+
+  /**
+   * Updates the takeoffIds to filter the annotations groups (see `filteredAnnotationGroups$`).
+   * Send an empty array to clear the filter.
+   */
+  abstract updateFilterTakeoffIds(takeoffIds: string[]): void;
 }
