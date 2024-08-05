@@ -16,8 +16,7 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-management/model';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItemSourceType } from '../models/assembly-item-source-type'
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 
 describe('AssemblyLibrarySearchService', () => {
   beforeEach(() => {
