@@ -77,13 +77,17 @@ export class ContentProviderFactory {
 
     this.libraryTakeoffProviders$ = combineLatest([
       this.licenseFacade.isUkLicenseFlag$,
+      this.licenseFacade.featureTopazUserPricing$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
-        //TODO: add existing content providers when we are without FF
-        //return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
-        return this.getTrimbleContentExplorerContentProviders();
+      map(([isUKLicense, featureTopazUserPricing, selectedEstimate]: [boolean, boolean, Estimate]) => {
+        //add existing content providers when we are without FF
+        if (!featureTopazUserPricing) {
+          return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
+        } else {
+          return this.getTrimbleContentExplorerContentProviders();
+        }
       })
     );
 
