@@ -8,6 +8,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../flags';
 
 @Component({
   selector: 'mep-all-estimates',
@@ -43,7 +44,7 @@ export class AllEstimatesComponent implements OnInit, OnDestroy, CanComponentDea
     this.projectsApi.resetSelectedProject();
 
     combineLatest([
-      this.featureFlagsApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
+      this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue),
       this.estimateStateService.userId$,
     ])
       .pipe(takeUntilDestroyed(this.destroyRef))

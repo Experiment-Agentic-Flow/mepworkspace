@@ -8,6 +8,7 @@ import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../flags';
 
 @Component({
   selector: 'mep-estimates',
@@ -89,7 +90,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
       });
 
       combineLatest([
-        this.featureFlagsApi.getFeatureFlagStatus('TruEst_DEV_CreateEstimateIssue'),
+        this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue),
         this.estimateStateService.userId$,
       ])
         .pipe(takeUntilDestroyed(this.destroyRef))
