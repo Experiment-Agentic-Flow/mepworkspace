@@ -12,11 +12,13 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { of, Subscription } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('UserCustomContentFamilyInformationComponent', () => {
   let component: UserCustomContentFamilyInformation;
   let fixture: ComponentFixture<UserCustomContentFamilyInformation>;
   let addFamilyInformationFacade: any;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -117,9 +119,15 @@ describe('UserCustomContentFamilyInformationComponent', () => {
       getEditFamilyInformationItem: jest.fn(),
     };
 
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     TestBed.configureTestingModule({
       declarations: [UserCustomContentFamilyInformation],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }],
+      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      ],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -364,6 +372,7 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     expect(addFamilyInformationFacade.saveFamilyInformationInXml).toHaveBeenCalled();
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should validate input before calling saveFamilyInformationInXml', () => {

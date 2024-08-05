@@ -9,10 +9,12 @@ import { ELECTRICAL_SETTINGS_FACADE_TOKEN } from '../../../../../../data-access/
 import { of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
   let fixture: ComponentFixture<ElectricalSettingsComponent>;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   const mockElectricalSettingsFacade = {
     getElectricalSystemsInformation: jest.fn().mockReturnValue(of({})),
     getElectricalShortcutsModifiersInformation: jest.fn().mockReturnValue(of({})),
@@ -25,10 +27,14 @@ describe('ElectricalSettingsComponent', () => {
   }
 
   beforeEach(async () => {
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
       declarations: [ElectricalSettingsComponent],
       providers: [
         { provide: ELECTRICAL_SETTINGS_FACADE_TOKEN, useValue: mockElectricalSettingsFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ]
     }).compileComponents();
 
@@ -383,5 +389,6 @@ describe('ElectricalSettingsComponent', () => {
     jest.spyOn(component.close, 'emit');
     component.closeWindow();
     expect(component.close.emit).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 });

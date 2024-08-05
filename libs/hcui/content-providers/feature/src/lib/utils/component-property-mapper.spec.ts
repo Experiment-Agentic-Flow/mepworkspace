@@ -62,7 +62,7 @@ describe('ComponentPropertyMapper', () => {
     [null, undefined].forEach(testValue => {
       it(`should not map any properties when the item specified is ${testValue}`, () => {
         const subject = TestBed.inject(ComponentPropertyMapper);
-        const result = subject.mapLibraryItemToComponent(testValue);
+        const result = subject.mapDiscoveryItemToComponent(testValue);
   
         expect(result).toEqual(null);
       });

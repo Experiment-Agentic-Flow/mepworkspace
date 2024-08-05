@@ -26,6 +26,7 @@ import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-acc
 import { Observable, Subject, combineLatest, of } from 'rxjs';
 import { filter, map, takeUntil } from 'rxjs/operators';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -63,21 +64,22 @@ export class ContentProviderFactory {
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
-    private trimbleContentExplorerContentProvider: TrimbleExplorerContentProvider
+    private trimbleContentExplorerContentProvider: TrimbleExplorerContentProvider,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
     this.recommendedItemsContentProviders$ = of([this.recommendedItemsContentProvider]);
 
-    this.hvacContentProviders$ = this.licenseFacade.featureHvacIndustry$.pipe(
+    this.hvacContentProviders$ = this.featureFlagsApi.featureHvacIndustry$.pipe(
       takeUntil(this.unsubscribe$),
       map((isHvacFeatureEnabled) => {
         return isHvacFeatureEnabled ? [this.hvacRectangularProvider, this.hvacRoundProvider] : [];
       })
     );
 
-    this.libraryTakeoffProviders$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
-      this.licenseFacade.featureTopazUserPricing$,
+    this.libraryTakeoffProviders$ = combineLatest([      
+      this.featureFlagsApi.featureTopazUserPricing$,
+      this.featureFlagsApi.isUkLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
@@ -106,9 +108,9 @@ export class ContentProviderFactory {
     this.takeoffAssemblyFavoritesContentProviders$ = of([this.assemblyFavoritesContentProvider]);
 
     this.favoriteItemsContentProviders$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
+      this.featureFlagsApi.isUkLicenseFlag$,
       this.itemManagerFacade.selectedFavorite$.pipe(filter((selectedFavourite) => !!selectedFavourite)),
-      this.licenseFacade.featureImproveFavorites$,
+      this.featureFlagsApi.featureImproveFavorites$,
     ]).pipe(
       takeUntil(this.unsubscribe$),
       //anything over 6 observables in a combine latest needs to be typed
@@ -118,7 +120,7 @@ export class ContentProviderFactory {
     );
 
     this.libraryContentProviders$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
+      this.featureFlagsApi.isUkLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
@@ -128,7 +130,7 @@ export class ContentProviderFactory {
     );
 
     this.contentProviders$ = combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
+      this.featureFlagsApi.isUkLicenseFlag$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
