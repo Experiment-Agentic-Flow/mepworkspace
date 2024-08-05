@@ -4,12 +4,44 @@
                     maxItemsShown="2"></mep-breadcrumb>
   </div>
   <div class="purchase-list-details-header">
-    <div class="d-flex flex-row justify-content-between">
-      <div class="flex-column">
-        <h5 class="purchase-list-name">{{ mockPurchaseList.name }}</h5>
-        <div>
-
-        </div>
+    <h5 class="purchase-list-name">{{ mockPurchaseList.name }}</h5>
+    <div class="header-buttons">
+      <dx-button
+        id="sortBtn"
+        stylingMode="outlined"
+        class="mobile-btn-outlined"
+        type="default"
+        height="48px"
+      >
+        <img src="/assets/images/sort-a-z-down.svg" />
+        <span class="mobile-btn-outlined-text">Sort by: A to Z</span>
+        <img src="/assets/images/chevron-down.svg" />
+      </dx-button>
+      <div class="toggle-btn-wrapper">
+        <dx-button
+          id="cardViewBtn"
+          stylingMode="outlined"
+          class="mobile-btn-outlined"
+          type="default"
+          height="48px"
+          [ngClass]="{'toggle-btn-active': cardViewActive}"
+          (click)="handleToggleClick(cardViewActive)"
+        >
+          <img src="/assets/images/card-view-white.svg" *ngIf="cardViewActive" />
+          <img src="/assets/images/card-view-black.svg" *ngIf="!cardViewActive" />
+        </dx-button>
+        <dx-button
+          id="listViewBtn"
+          stylingMode="outlined"
+          class="mobile-btn-outlined"
+          type="default"
+          height="48px"
+          [ngClass]="{'toggle-btn-active': !cardViewActive}"
+          (click)="handleToggleClick(!cardViewActive)"
+        >
+          <img src="/assets/images/list-view-white.svg" *ngIf="!cardViewActive" />
+          <img src="/assets/images/list-view-black.svg" *ngIf="cardViewActive" />
+        </dx-button>
       </div>
     </div>
   </div>

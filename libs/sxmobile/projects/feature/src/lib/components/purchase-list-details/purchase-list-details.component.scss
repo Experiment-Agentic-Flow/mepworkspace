@@ -15,9 +15,20 @@
 
   .purchase-list-details-header {
     padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    flex-direction: row;
 
     .purchase-list-name {
       font-size: 24px;
+    }
+
+    .header-buttons {
+      display: flex;
+    }
+
+    .toggle-btn-wrapper {
+      margin-left: 8px;
     }
   }
 }
