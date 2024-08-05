@@ -406,6 +406,6 @@ describe('FeatureFlagsFacade', () => {
 
         expect(emits).toEqual([testCase.expectedResult]);
       });
+    });
   });
-
 });
