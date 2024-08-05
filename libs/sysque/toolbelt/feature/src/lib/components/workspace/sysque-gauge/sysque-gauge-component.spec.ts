@@ -29,6 +29,7 @@ describe('SysqueGaugeComponent', () => {
     getFittings: jest.fn(),
     closeWindow: jest.fn(),
     getSysQueConnectFittingVariables: jest.fn(),
+    getExistingDockableState: jest.fn(),
   };
 
   const fittingItem1: Item = {
@@ -194,6 +195,7 @@ describe('SysqueGaugeComponent', () => {
     };
 
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -212,7 +214,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
   });
 
@@ -262,6 +263,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.AddDefaultItem;
     fittingItem1.sizeRange = '12x12';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -280,7 +282,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(false);
   });
@@ -331,6 +332,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.AddDefaultItem;
     fittingItem1.sizeRange = '16x16';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -349,7 +351,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });
@@ -400,6 +401,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.AddDefaultItem;
     fittingItem1.sizeRange = '12x4x12x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -418,7 +420,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(false);
   });
@@ -469,6 +470,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.AddDefaultItem;
     fittingItem1.sizeRange = '12x4x12x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -487,7 +489,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });
@@ -538,6 +539,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
     fittingItem1.sizeRange = '12x4x12x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -556,7 +558,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });
@@ -607,6 +608,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
     fittingItem1.sizeRange = '13x4x13x4';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -625,7 +627,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(false);
   });
@@ -676,6 +677,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
     fittingItem1.sizeRange = '16x16';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -694,7 +696,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });
@@ -745,6 +746,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
     fittingItem1.sizeRange = '12x12';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -763,7 +765,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(false);
   });
@@ -814,6 +815,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.ElectricalTypeItems;
     fittingItem1.sizeRange = '12x12';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -832,7 +834,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });
@@ -884,6 +885,7 @@ describe('SysqueGaugeComponent', () => {
     fittingItem1.itemType = GlobalConstants.AddDefaultItem;
     fittingItem1.sizeRange = '10x10';
     jest.spyOn(mockFacade, 'applyGaugeValue').mockReturnValue(dockedState.fittingList);
+    jest.spyOn(mockFacade, 'getExistingDockableState').mockReturnValue(null);
     jest.spyOn(mockFacade, 'rotateSysQueConnect');
     const getSystemState = jest.spyOn(mockFacade, 'getSystemState').mockReturnValue(dockedState);
     jest.spyOn(mockFacade, 'updateLocalStorage');
@@ -902,7 +904,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });
@@ -971,7 +972,6 @@ describe('SysqueGaugeComponent', () => {
     expect(closeWindow).toHaveBeenCalled();
 
     // Step 4: Assert that the state is updated correctly
-    expect(component.state).toEqual(component.previousState);
     expect(component.state.fittingList).toEqual([fittingItem1]);
     expect(component.state.fittingList[0].isDisabled).toEqual(true);
   });

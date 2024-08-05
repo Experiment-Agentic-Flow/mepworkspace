@@ -56,4 +56,18 @@ Scenario: Draw an unlinked multi page manual count
   And the estimator deletes a continuation point
   Then the estimator updates the layer
 
+  @basicDrawUnlinkedManualCount @defaultLayerStyle @updateStyle
+  Scenario: Update unlinked manual count annotation style properties
+    Given the estimator for LcSelenium has logged in
+    When the etimator applies a new style preset to the unlinked manual count annotation
+    Then the estimator updates the individual style properties
+    And the estimator deletes the custom style
+
+  @basicDrawUnlinkedManualCount @copyPaste
+  Scenario: Copy and Paste unlinked manual count annotation same / different page
+    Given the estimator for LcSelenium has logged in
+    When the etimator copy and pastes unlinked manual count annotation on the same page
+    Then the estimator copy and pastes unlinked manual count annotation on a different page
+
+   
 

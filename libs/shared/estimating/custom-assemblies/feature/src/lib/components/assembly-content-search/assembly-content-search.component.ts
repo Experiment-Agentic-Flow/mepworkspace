@@ -13,6 +13,8 @@ import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { combineLatest } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+
 
 @Component({
   selector: 'mep-assembly-content-search',
@@ -36,7 +38,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 })
 export class AssemblyContentSearchComponent implements OnInit {
   contentSearchOptions = new ContentSearchOptions();
-  assemblyItemsEnhancements: boolean = false;
   private readonly Items_Limit = 100;
 
   constructor(
@@ -45,6 +46,7 @@ export class AssemblyContentSearchComponent implements OnInit {
     private assembliesFacade: AssembliesFacade,
     private toastService: MepToastService,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
+    private applicationSettingsApi: ApplicationSettingsApi,
   ) {
     this.contentSearchOptions.actions.addSearchItem.text = this.translocoService.translateObject(
       'assemblies.assembliesContentSearch.addButtonText'
@@ -66,13 +68,8 @@ export class AssemblyContentSearchComponent implements OnInit {
           .map((provider) => provider.contentSearchConfig)
       )
     );
-    this.stateService.assemblyItemsEnhancements$
-      .pipe(take(1))
-      .subscribe((assemblyItemsEnhancements) => {
-        this.assemblyItemsEnhancements = assemblyItemsEnhancements
-      });
     const itemLibrarySearchConfig = this.itemLibrarySearchConfigFactory
-      .getSearchConfig()
+      .getSearchConfig(this.applicationSettingsApi.region())
       .pipe(map((searchConfig) => [searchConfig]));
 
     return combineLatest([searchConfigs, itemLibrarySearchConfig]).pipe(
@@ -120,7 +117,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.Topaz,
-      calculationBase: CalculationBaseType.Count, //The item type should always be count
+      calculationBase: itemData0.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
       measureType: itemData0.measureType, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
@@ -131,12 +128,6 @@ export class AssemblyContentSearchComponent implements OnInit {
       priceUnit: priceUnit,
       laborUnit: laborUnit
     };
-
-    //Set the correct calculation base if the feature flag is enabled
-    if (this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.measureType === MeasureType.Length
-        ? CalculationBaseType.Length : CalculationBaseType.Count;
-    }
 
     return assemblyItem;
   }
@@ -161,7 +152,7 @@ export class AssemblyContentSearchComponent implements OnInit {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
       source: ItemSourceType.ContentListManager,
-      calculationBase: CalculationBaseType.Count, //The item type should always be count
+      calculationBase: itemData0.itemProps.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
       measureType: itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length, //Used to display proper icon in the grid
       quantity: 1,
       frequency: 1,
@@ -171,12 +162,6 @@ export class AssemblyContentSearchComponent implements OnInit {
       labor: itemData0.itemProps.laborHours ?? 0,
       priceUnit: priceUnit,
       laborUnit: laborUnit
-    }
-
-    //Set the correct calculation base if the feature flag is enabled
-    if (this.assemblyItemsEnhancements) {
-      assemblyItem.calculationBase = itemData0.itemProps.measureType === MeasureType.Length
-        ? CalculationBaseType.Length : CalculationBaseType.Count;
     }
 
     return assemblyItem;

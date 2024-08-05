@@ -159,8 +159,7 @@ const determineModelSources = (response: DiscoveryItemResponse): string[] => {
 
 const mapFromDiscoveryItemResponse = (
   discoveryItem: DiscoveryItemResponse,
-  assemblyComponent: LengthCountAssemblyComponent,
-  isAssemblyItemsEnhancementsEnabled: boolean
+  assemblyComponent: LengthCountAssemblyComponent
 ): LengthCountAssemblyComponent => {
   if (!discoveryItem) {
     throw new Error('item details not found');
@@ -182,9 +181,7 @@ const mapFromDiscoveryItemResponse = (
   mappedData.productLine = discoveryItem.product.line;
   mappedData.material = discoveryItem.attributes.material;
   mappedData.manufacturerName = discoveryItem.product.manufacturerName;
-  if (isAssemblyItemsEnhancementsEnabled) {
-    mappedData.measureType = discoveryItem.attributes.measureType;
-  }
+  mappedData.measureType = discoveryItem.attributes.measureType;
 
   mappedData.pricing = <any>{
     provider: 'traser',
@@ -210,10 +207,11 @@ const laborHoursFromLaborValue = (
 ): number => {
   let laborHours = defaultLaborHours;
 
+  // TODO HON-27777: Currently, the default laborHour property is set to zero only when the item has some labor values, but not the desired one.
+  // In this story, we want to set the default laborHours to zero for all items, even if laborValues is empty.
   if (laborUnits && laborValues && Object.values(laborValues).length) {
     laborHours = laborValues[laborUnits] ?? 0;
   }
-
   return laborHours;
 };
 

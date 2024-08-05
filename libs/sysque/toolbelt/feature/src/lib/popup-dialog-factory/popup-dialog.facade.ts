@@ -32,7 +32,8 @@ import {
   FittingPrioritizationDialogCreator,
   HandAndMachineBendFamilyInformationDialogCreator,
   SysQueGaugeDialogCreator,
-  KickHandAndMachineBendFamilyInformationDialogCreator
+  KickHandAndMachineBendFamilyInformationDialogCreator,
+  UserCustomContentFamilyInformationDialogCreator
 } from './popup-dialog.creator';
 import { PopupDialog } from './popup-dialog.interface';
 import { GlobalConstants } from '../constants/global-constants';
@@ -87,6 +88,8 @@ export function createDialog(sysquePopupConfig: SysquePopupConfig, dialogName: s
       return create(new HandAndMachineBendFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.KICK_HAND_AND_MACHINE_BEND_FAMILY_INFORMATION_DIALOG:
       return create(new KickHandAndMachineBendFamilyInformationDialogCreator(), sysquePopupConfig);
+    case GlobalConstants.USER_CUSTOM_CONTENT_FAMILY_INFORMATION_DIALOG:
+      return create(new UserCustomContentFamilyInformationDialogCreator(), sysquePopupConfig);
     case GlobalConstants.SYSTEM_MANAGER_DIALOG:
       return create(new SystemManagerDialogCreator(), sysquePopupConfig);
     case GlobalConstants.PROJECT_DATA_DIALOG:

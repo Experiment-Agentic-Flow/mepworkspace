@@ -33,10 +33,11 @@ export class TrimbleContentExplorerGridColumnDefinition {
   customLabor = createColumnOptions({
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.customLabor`),
     dataField: 'customLabor',
-    cellTemplate: 'precisionTwoCell',
-    alignment: 'right',
+    cellTemplate: 'precisionThreeCell',
+    alignment: 'right',    
     allowEditing: true,
-    calculateCellValue: (rowData) => rowData.customLabor ? rowData.customLabor : rowData.laborHours,
+    dataType: 'number',
+    calculateCellValue: (rowData) => this.calculateLabor(rowData),
   });
 
   laborUnit = createColumnOptions({
@@ -58,5 +59,9 @@ export class TrimbleContentExplorerGridColumnDefinition {
 
   private calculateDiscountMultiplier(rowData): number {
     return rowData.discountMultiplier ? rowData.discountMultiplier : 1;
+  }
+
+  private calculateLabor(rowData): number {
+    return rowData.customLabor ? rowData.customLabor : rowData.laborHours
   }
 }

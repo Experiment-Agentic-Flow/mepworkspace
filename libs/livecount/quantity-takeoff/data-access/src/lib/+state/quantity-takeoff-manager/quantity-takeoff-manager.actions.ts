@@ -8,8 +8,8 @@ export const clearItemType = createAction('[Quantity Takeoff Manager] Clear Item
 export const loadTakeoffManager = createAction('[Quantity Takeoff Manager] Load Takeoff Manager');
 export const takeoffManagerLoadedSuccess = createAction('[Quantity Takeoff Manager] Takeoff Manager Loaded Success');
 export const resetIsTakeoffManagerLoaded = createAction('[Quantity Takeoff Manager] Reset Is Takeoff Manager Loaded');
-export const itemDelete = createAction('[Quantity Takeoff Manager] Delete Takeoff Item', props<{ itemId: string }>());
-export const itemDeleteSuccess = createAction('[Quantity Takeoff Manager] Delete Takeoff Item Success');
+export const itemDelete = createAction('[Quantity Takeoff Manager] Delete Takeoff Item', props<{ takeoffItem: QuantityTakeoffItem }>());
+export const itemDeleteSuccess = createAction('[Quantity Takeoff Manager] Delete Takeoff Item Success', props<{ annotationTakeoffIds: string[] }>());
 export const itemDeleteFailed = createAction('[Quantity Takeoff Manager] Delete Takeoff Item Failed');
 
 export const setCurrentGridState = createAction('[Quantity Takeoff Manager] Set Current Grid State', props<{ gridState: any }>());

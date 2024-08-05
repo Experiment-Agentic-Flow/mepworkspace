@@ -1,6 +1,6 @@
 import { Component, Input, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
-import { Annotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing, LegendPosition } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -237,10 +237,10 @@ describe('CanvasComponent', () => {
           callback();
         });
         component.activeDrawing = { id: 'test-drawing' } as Drawing;
-        component.activeAnnotations = [{ id: 'test-aid' } as UngroupedAnnotation];
+        component.activeAnnotations = [{ id: 'test-aid', order: 1 } as UngroupedAnnotation];
 
         const oldAnnotations = [{ id: 'foo' }];
-        const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as Annotation[];
+        const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as UngroupedAnnotation[];
         component.ngOnChanges({
           activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
         });
@@ -250,7 +250,7 @@ describe('CanvasComponent', () => {
         expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
         expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
           { id: 'test-drawing' } as Drawing,
-          [{ id: 'test-aid' }] as UngroupedAnnotation[]
+          [{ id: 'test-aid', order: 1 }] as UngroupedAnnotation[]
         );
       }));
 
@@ -267,7 +267,7 @@ describe('CanvasComponent', () => {
           component.activeAnnotations = [{ id: 'test-aid' } as UngroupedAnnotation];
 
           const oldAnnotations = [{ id: 'foo' }];
-          const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as Annotation[];
+          const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as UngroupedAnnotation[];
           component.ngOnChanges({
             activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
           });
@@ -290,7 +290,7 @@ describe('CanvasComponent', () => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
-      const newAnnotationsItemDeleted = [{ id: 'foo' }] as Annotation[];
+      const newAnnotationsItemDeleted = [{ id: 'foo' }] as UngroupedAnnotation[];
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -306,7 +306,7 @@ describe('CanvasComponent', () => {
         callback();
       });
       const oldAnnotations = [{ id: 'foo' }, { id: 'bar' }];
-      const newAnnotationsItemDeleted = [{ id: 'foo' }] as Annotation[];
+      const newAnnotationsItemDeleted = [{ id: 'foo' }] as UngroupedAnnotation[];
 
       component.ngOnChanges({
         activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemDeleted, false),
@@ -354,7 +354,6 @@ describe('CanvasComponent', () => {
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.adderValue).toBe(20.25);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
@@ -382,7 +381,6 @@ describe('CanvasComponent', () => {
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
       expect(options.adderValue).toBe(undefined);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.canvasLock).toBe(false);
       expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');

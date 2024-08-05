@@ -12,7 +12,7 @@ export interface LengthCountAssemblyDetail {
   path?: string;
   downloadUrl?: string;
 
-  // New Workbench Endpoint - remove components TODOSS
+  // TODO HON-27770 - Refactor data model to clarify what fields are actually available
   items?: LengthCountAssemblyComponent[];
   totalItems?: number;
   totalPages?: number;

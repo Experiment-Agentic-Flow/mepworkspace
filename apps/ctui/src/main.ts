@@ -75,6 +75,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -141,7 +142,8 @@ bootstrapApplication(AppComponent, {
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedEstimatingUtilitiesRegionsIndustriesModule,
-      SharedLegacyUtilsCommonModule
+      SharedLegacyUtilsCommonModule,
+      SharedEstimatesDataAccessModule
     ),
     {
       provide: ENVIRONMENT_TYPE,

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
-import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, Ocpd, ProtectiveDevice, VoltageLevel } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
 import { loader } from '../transloco.scope';
 
@@ -22,8 +22,7 @@ import { loader } from '../transloco.scope';
   ]
 })
 export class ProtectionComponent {
-  @Input({ required: true }) ocpd!: Ocpd;
-  @Input({ required: true }) rcd!: ProtectiveDevice | null;
+  @Input({ required: true }) deviceCombinationEntity!: DeviceCombinationEntity;
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
   readonly lvOcpdUseCase: DeviceUseCase = {
@@ -34,5 +33,10 @@ export class ProtectionComponent {
   readonly lvRcdUseCase: DeviceUseCase = {
     voltageLevel: VoltageLevel.LowVoltage,
     deviceType: DeviceType.Rcd
+  };
+
+  readonly lvAfddUseCase: DeviceUseCase = {
+    voltageLevel: VoltageLevel.LowVoltage,
+    deviceType: DeviceType.Afdd
   };
 }

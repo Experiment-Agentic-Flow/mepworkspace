@@ -20,7 +20,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
-  featureAssemblyItemsEnhancements: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
@@ -30,10 +29,6 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
-    });
-
-    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntilDestroyed()).subscribe((featureAssemblyItemsEnhancements) => {
-      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
     });
   }
 
@@ -95,8 +90,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   }
 
   private mapSplitPriceLaborAssemblyComponentToContentItem(
-    // TODOSS - remove AssemblyComponent and consolidate the LengthCountAssemblyComponent type (pick better name)
-    // All ifs should be handled in assemblyLibrarySearchService
+    // TODO HON-27770 - Refactor data model to clarify what fields are actually available
     assemblyComponents: AssemblyComponent[] | LengthCountAssemblyComponent[]
   ): ContentItem[] {
     const mappedItems = assemblyComponents.map(
@@ -110,13 +104,13 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: this.featureAssemblyItemsEnhancements ? component.measureType : this.getMeasureType(component),
+          measureType: component.measureType,
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: this.featureAssemblyItemsEnhancements ? component.catalog : WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          catalog: component.catalog,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
         }
@@ -151,10 +145,5 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     }
 
     return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
-  }
-
-  private getMeasureType(component): string {
-    const measureType = component.measureType ?? component.calculationType;
-    return measureType ? measureType.toLowerCase() : 'count';
   }
 }

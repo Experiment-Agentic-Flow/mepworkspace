@@ -21,6 +21,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
+  parentGridScrollValue: number;
   private _gridState: any;
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -29,9 +30,11 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
   @Input() set scrollLeft(value: number) {
-    this.elementGrid.dxGrid?.instance.getScrollable().scrollTo({ left: value });
+    this.parentGridScrollValue = value;
+    this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
+  @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
   isRowSelected: boolean;
 
   constructor(
@@ -47,7 +50,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         if (!row[0].parentId) {
           this.elementGrid.dxGrid?.instance?.deselectAll();
         } else if (
-          row[0].parentId !== null && this.selectedRow &&
+          row[0].parentId !== null &&
+          this.selectedRow &&
           this.selectedRow?.parentId !== null &&
           this.selectedRow?.parentId !== row[0].parentId //different takeoff element selected
         ) {
@@ -59,8 +63,15 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngOnChanges(changes: any) {
-    this._gridState = changes.gridState.currentValue;
-    this.setGridState();
+    if (changes.gridState && changes.gridState.currentValue && !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)) {
+      this._gridState = changes.gridState.currentValue;
+      this.setGridState();
+    }
+  }
+
+  // Utility function to deep compare objects
+  private isEqual(obj1: any, obj2: any): boolean {
+    return JSON.stringify(obj1) === JSON.stringify(obj2);
   }
 
   ngAfterViewInit(): void {
@@ -110,8 +121,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       customCellDisplayValue: this.gridConfig.getCustomCellDisplayValue,
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
+    this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
   }
 
+  private onRowUpdated(e): void {
+    this.elementUpdated.emit(e.key);
+  }
+  
   private buildStore() {
     let dataSource = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId, this.id);
     return dataSource;
@@ -125,6 +142,10 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       this.selectedRow = e.selectedRowsData[0];
       this.isRowSelected = false;
     }
+  }
+
+  private onContentReady(e) {
+    this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: this.parentGridScrollValue });
   }
 
   onCellClick = (event: CellClickEvent) => {

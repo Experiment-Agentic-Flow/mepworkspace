@@ -4,7 +4,6 @@
 
 import { InjectionToken } from '@angular/core';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
-import { Item } from '../item';
 
 /**
  * Represents the interface for the SysQue Gauge Facade.
@@ -50,6 +49,12 @@ export interface ISysQueGaugeFacade {
    * Closes the window.
    */
   closeWindow(): void;
+
+  /**
+   * Retrieves the existing dockable state.
+   * @returns The existing SysqueElectricalState.
+   */
+  getExistingDockableState(): SysqueElectricalState;
 }
 
 export const SYSQUE_GAUGE_FACADE_TOKEN = new InjectionToken<ISysQueGaugeFacade>('SYSQUE_GAUGE_FACADE_TOKEN');

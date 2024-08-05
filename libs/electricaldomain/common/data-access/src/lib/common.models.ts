@@ -379,18 +379,6 @@ export interface FilterOptions<T> {
 
 export const accessTokenConstant = 'accessToken';
 
-// The OCPD data.
-export interface Ocpd {
-    // The details of the protective device.
-    protectiveDevice: ProtectiveDevice | null;
-
-    // Specifies whether the OCPD is mandatory.
-    isMandatory: boolean;
-
-    // Specifies whether the OCPD has RCD.
-    hasRcd: boolean;
-}
-
 // Data about a device.
 export interface ProtectiveDevice {
     // Primary key for storing the model information, this key is used to distinguish the protective device in the project.
@@ -511,3 +499,39 @@ export enum VoltageLevel {
     // The device is for high voltage
     HighVoltage
 }
+
+// The device combination entity.
+export interface DeviceCombinationEntity {
+    currentState?: DeviceCombination;
+    options?: DeviceCombinationOptions;
+  }
+  
+  // The device combination data.
+  export interface DeviceCombination {
+    // The OCPD data.
+    ocpd?: ProtectiveDevice | null;
+  
+    // The RCD data.
+    rcd?: ProtectiveDevice | null;
+  
+    // The AFDD data.
+    afdd?: ProtectiveDevice | null;
+  }
+  
+  // The device combination options.
+  export interface DeviceCombinationOptions {
+    // The OCPD options.
+    ocpd?: OcpdOptions | null;
+  }
+  
+  // The OCPD options.
+  export interface OcpdOptions {
+    // Specifies whether the OCPD is mandatory.
+    isMandatory?: boolean;
+  
+    // Specifies whether the OCPD has RCD.
+    hasRcd?: boolean;
+  
+    // Specifies whether the OCPD has AFDD.
+    hasAfdd?: boolean;
+  }

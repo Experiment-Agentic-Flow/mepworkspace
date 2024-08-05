@@ -1,4 +1,4 @@
-using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using System.Threading;
 
@@ -8,9 +8,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
   {
     #region Private Variables
 
+    private ActionsHelper _actionsHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffWorkspacePage _graphicalTakeoffWorkspacePage;
-    private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
 
     #endregion Private Variables
 
@@ -18,14 +19,16 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public GraphicalTakeoffAnnotationSidePanelHelper
       (
+      ActionsHelper actionsHelper,
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       GraphicalTakeoffWorkspacePage graphicalTakeoffWorkspacePage,
-      WebDriverManager WebDriverManager
+      WaitHelper waitHelper
       )
     {
-      _webDriverManager = WebDriverManager;
+      _actionsHelper = actionsHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffWorkspacePage = graphicalTakeoffWorkspacePage;
+      _waitHelper = waitHelper;
     }
 
     #endregion Constructor
@@ -38,19 +41,147 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickSaveStyleChangesButton();
     }
 
+    public void MoveAnnotationPropertiesPanelToBottom()
+    {
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _actionsHelper.PressEndKey();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SelectNoteFont()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificNoteFontInDropdown("Comic Sans");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SelectNoteFontSize()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontSizeDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificNoteFontSizeOption("24");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SelectNoteFontWeight()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontWeightDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickNoteFontWeightOption("Bold");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesStyleDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordStyleComboBox("Default");
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetAnnotationDescription(string description)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationDescriptionField();
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysAnnotationDescriptionField(description);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+    }
+
+    public void SetFillColorPink()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickFillColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorPink();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetLinePattern(string linePattern)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
+      Thread.Sleep(2000);
+    }
+
+    public void SetOutlineColorPurple()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickOutlineColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorPurple();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointSize(string pointSize)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointStyleAnnotationProperties(string pointSyle)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointStyleSelectBox();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordPointStyleSelectBox(pointSyle);
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointText(string pointText)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextField();
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysToPointTextField(pointText);
+      _waitHelper.PowerNap("medium");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointTextBackgroundColorGreen()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextBackgroundColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorGreen();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointTextColorYellow()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickPointTextColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorYellow();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetPointTransparency(int transparencySliderValue)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(transparencySliderValue);
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetStrokeWidth(string strokeWidth)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
     public void UpdateCanvasStyleProperties(string pointSize, string linePattern, string strokeWidth)
     {
       // the thread sleeps are needed to allow the canvas to update the style properties of the annotation
       // and have them reflected in the side panel to be retained on the save
       // TO DO : find a way to remove the thread sleeps
 
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysPointSizeField(pointSize);
-      Thread.Sleep(2000);
-      _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificLinePatternInDropdown(linePattern);
-      Thread.Sleep(2000);
-      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(strokeWidth);
-      Thread.Sleep(2000);
+      SetPointSize(pointSize);
+      SetLinePattern(linePattern);
+      SetStrokeWidth(strokeWidth);
+    }
+
+    public void UpdatePointStyleAnnotationProperties()
+    {
+      SetFillColorPink();
+      SetOutlineColorPurple();
+      SetPointStyleAnnotationProperties("GFI");
+      SetPointSize("15");
+      SetPointText("LCN_Test");
+      SetPointTransparency(50);
+      MoveAnnotationPropertiesPanelToBottom();
+      SetPointTextColorYellow();
+      SetPointTextBackgroundColorGreen();
     }
 
     public void UpdateWorkspaceScaleAnnotationSidePanel(string unitOfMeasure)

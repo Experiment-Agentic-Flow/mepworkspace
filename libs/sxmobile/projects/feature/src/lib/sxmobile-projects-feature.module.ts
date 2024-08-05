@@ -18,12 +18,22 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { ProjectsComponent } from './containers/projects/projects.component';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { ProjectItemComponent } from './components/project-item/project-item.component';
+import { PurchaseListsComponent } from './components/purchase-lists/purchase-lists.component';
+import { ProjectDetailsComponent } from './components/project-details/project-details.component';
+import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
+import { ProjectsResolverService } from './services/projects-resolver.service';
 
 export const projectRoutes: Route[] = [
   {
     path: '',
     canActivate: [MepAuthenticateGuard],
     component: ProjectsComponent,
+    resolve: { data: ProjectsResolverService },
+  },
+  {
+    path: ':projectId',
+    pathMatch: 'full',
+    component: PurchaseListsComponent,
   },
 ];
 @NgModule({
@@ -46,8 +56,14 @@ export const projectRoutes: Route[] = [
     TranslocoDirective,
     SharedUserInterfaceMepCardModule,
   ],
-  declarations: [ProjectsComponent, ProjectItemComponent],
-  exports: [ProjectsComponent],
+  declarations: [
+    ProjectsComponent,
+    ProjectItemComponent,
+    PurchaseListsComponent,
+    ProjectDetailsComponent,
+    PurchaseListItemComponent,
+  ],
+  exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
