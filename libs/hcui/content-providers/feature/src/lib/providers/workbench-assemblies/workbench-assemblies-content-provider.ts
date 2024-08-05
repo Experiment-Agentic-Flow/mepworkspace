@@ -5,6 +5,7 @@ import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMe
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   AssemblyComponent,
+  AssemblyItemSourceType,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
@@ -15,6 +16,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlags } from '../../utils/flags';
 
@@ -152,6 +154,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
       laborHours = component.labor.value;
     }
 
-    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
+    // The setting of labor is different for custom items because we have support for labor2 and labor3 
+    const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
+    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? LaborHelper.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits) :
+      discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 }

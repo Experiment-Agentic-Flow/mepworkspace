@@ -22,11 +22,10 @@ export class LaborHelper {
     laborValues: LaborValues,
     laborUnits: LaborUnits
   ) {
-    let laborHours = defaultLaborHours;
     if (laborUnits && laborValues && Object.values(laborValues).length) {
       return laborValues[LaborHelper.getLaborDataField(laborUnits)] ?? 0;
     }
-    return laborHours;
+    return defaultLaborHours;
   }
 
   static getCustomItemLaborValueFromItemProps(
