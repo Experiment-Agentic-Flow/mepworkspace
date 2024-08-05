@@ -7,7 +7,6 @@ import {
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
@@ -22,7 +21,6 @@ export class SharedEstimatingGraphicalTakeoffDataAccessStateService extends Stat
   enableTrimbleConnectProjects$ = of(true);
 
   constructor(
-    private licenseFacade: LicenseFacade,
     sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     symbolPointsFacade: SymbolPointsFacade
   ) {

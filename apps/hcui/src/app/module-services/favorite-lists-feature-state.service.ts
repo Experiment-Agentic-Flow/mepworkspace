@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Assembly, Component, ContentProvider, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Assembly, Component, ContentProvider } from '@hcworkspace/data-models/estimate-models';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { StateService } from '@hcworkspace/shared/estimating/favorite-lists/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Observable, combineLatest, forkJoin, of } from 'rxjs';
-import { ItemLibrarySearchConfigFactory as ItemLibrarySearchConfigFactoryOld } from '@hcworkspace/hcui/content-provider/item-library/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
@@ -13,7 +12,6 @@ import { map, switchMap } from 'rxjs/operators';
 import {
   AssembliesContentProvider,
   TopazComponentContentProvider,
-  ItemLibraryContentProvider as ItemLibraryContentProviderOld,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { TopazAssembliesSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
@@ -23,6 +21,7 @@ import { environment } from '../../environments/environment';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsFeatureStateService extends StateService {
@@ -41,18 +40,19 @@ export class FavoriteListsFeatureStateService extends StateService {
     private topazComponentContentProvider: TopazComponentContentProvider,
     private itemLibraryProvider: ItemLibraryContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
-    private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider
+    private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
+    private featureFlagsApi: FeatureFlagsApi, 
   ) {
     super();
     this.assemblyProviders$ = of([this.assembliesContentProvider, this.workbenchAssembliesContentProvider]);
     this.componentProviders$ = of([this.topazComponentContentProvider, this.itemLibraryProvider]);
     this.applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
-    this.isUkLicense$ = this.licenseFacade.isUkLicenseFlag$;
+    this.isUkLicense$ = this.featureFlagsApi.isUkLicenseFlag$;
   }
 
   getSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
     return combineLatest([
-      this.licenseFacade.isUkLicenseFlag$,
+      this.featureFlagsApi.isUkLicenseFlag$,
       this.licenseFacade.license$.pipe(map((license) => license.features.indexOf('FEA-MEP-CRAFTTABLE') > -1)),
       this.applicationSettingsFacade.applicationSettings$,
     ]).pipe(
