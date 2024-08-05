@@ -113,8 +113,7 @@
   },
   "origin": {
     "manual": "Manual",
-    "model3D": "3D Model",
-    "varies": "Varies"
+    "model3D": "3D Model"
   },
   "columnOptions": "Column Options",
   "downloadTakeoffData": {
