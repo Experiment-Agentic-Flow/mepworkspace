@@ -15,13 +15,13 @@ import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-gri
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
 import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container/trimble-content-explorer-container.component';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
   let stateService: StateService;
-  let licenseApi: LicenseApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(waitForAsync(() => {
     stateService = stateService = MockService(StateService, {
@@ -30,7 +30,7 @@ describe('ItemLibraryContainerComponent', () => {
       searchProviderConfigs$: EMPTY,
     });
 
-    licenseApi = MockService(LicenseApi,
+    featureFlagsApi = MockService(FeatureFlagsApi,
       {
         getFeatureFlagStatus: () => of(false)
       }
@@ -82,8 +82,8 @@ describe('ItemLibraryContainerComponent', () => {
           useFactory: () => importItemsFacade,
         },
         {
-          provide: LicenseApi,
-          useValue: licenseApi
+          provide: FeatureFlagsApi,
+          useValue: featureFlagsApi
         }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -159,7 +159,7 @@ describe('ItemLibraryContainerComponent', () => {
     });
 
     it('should provide column options with the columns from the grid column definition', () => {
-      licenseApi.getFeatureFlagStatus = () => of(true);
+      featureFlagsApi.getFeatureFlagStatus = () => of(true);
       initComponent();
       fixture.detectChanges();
       const contentListContainer = contentListContainerQuery();
