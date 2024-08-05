@@ -1,48 +1,88 @@
 <div id="versionDrawingsContainer" *transloco="let t; read: 'drawingsFeature'">
-    <div id="linkInstructions">
-      {{t('batchDrawingVersioning.linkInstructions')}}
+  <div id="linkInstructions">
+    {{ t('batchDrawingVersioning.linkInstructions') }}
+  </div>
+  <div id="drawings-list-container">
+    <div id="currentVersionsContainer">
+      <mep-version-drawings-selection-grid
+        [drawings]="availableCurrentDrawings"
+        [initiallySelected]="selectedCurrentDrawing"
+        (drawingSelected)="onCurrentDrawingSelected($event)"
+      ></mep-version-drawings-selection-grid>
     </div>
-    <div id="drawings-list-container">
 
-      <div id="currentVersionsContainer">
-        <mep-version-drawings-selection-grid
-          [drawings]="availableCurrentDrawings"
-          [initiallySelected]="selectedCurrentDrawing"
-          (drawingSelected)="onCurrentDrawingSelected($event)"
-        ></mep-version-drawings-selection-grid>
-      </div>
-
-      <div id="newVersionsContainer">
-        <mep-new-version-drawings-grid
-          [drawings]="availableNewDrawings"
-          [allowLinking]="!!selectedCurrentDrawing"
-          (drawingLinkClicked)="onNewDrawingLinkClicked($event)"
-        ></mep-new-version-drawings-grid>
-      </div>
-      
-      <div id="linkedDrawingsContainer">
-        <mep-version-drawings-linked-grid
-          [linkedDrawings]="selectedLinkedDrawings"
-          (unlinkDrawingsClicked)="onUnlinkDrawingsClicked($event)"
-        ></mep-version-drawings-linked-grid>        
-      </div>
-      
-
+    <div id="newVersionsContainer">
+      <mep-new-version-drawings-grid
+        [drawings]="availableNewDrawings"
+        [allowLinking]="!!selectedCurrentDrawing"
+        (drawingLinkClicked)="onNewDrawingLinkClicked($event)"
+      ></mep-new-version-drawings-grid>
     </div>
-    <div class="version-drawings-modal-buttons">
-      <span id="selected-drawings-counter" [innerHTML]="t('batchDrawingVersioning.drawingsOfLinked', { count: drawingsSelectedQuantity, of: drawingsSelectedOfQuantity})"></span>
-      <button
-        id="version-drawings-cancel"
-        class="theme-button-outline"
-        (click)="cancelClicked()"
-      >
-        {{ t('batchDrawingVersioning.cancel') }}
-      </button>
-      <button 
-        id="version-drawings-copy-annotations"
-        class="theme-button-primary btn-primary"
-      >
-        {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
-      </button>
+
+    <div id="linkedDrawingsContainer">
+      <mep-version-drawings-linked-grid
+        [linkedDrawings]="selectedLinkedDrawings"
+        (unlinkDrawingsClicked)="onUnlinkDrawingsClicked($event)"
+      ></mep-version-drawings-linked-grid>
     </div>
+  </div>
+  <div class="version-drawings-modal-buttons">
+    <span
+      id="selected-drawings-counter"
+      [innerHTML]="
+        t('batchDrawingVersioning.drawingsOfLinked', {
+          count: drawingsSelectedQuantity,
+          of: drawingsSelectedOfQuantity,
+        })
+      "
+    ></span>
+    <button id="version-drawings-cancel" class="theme-button-outline" (click)="cancelClicked()">
+      {{ t('batchDrawingVersioning.cancel') }}
+    </button>
+    <button
+      id="version-drawings-copy-annotations"
+      class="theme-button-primary btn-primary"
+      (click)="copyAnnotationsToNewVersions()"
+    >
+      {{ t('batchDrawingVersioning.copyAnnotationsButton') }}
+    </button>
+  </div>
 </div>
+
+<dx-popup
+  #ItemLibraryModal
+  [width]="600"
+  [height]="280"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [shading]="true"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="true"
+  [visible]="inProgressModelVisible"
+  (onHidden)="onModalHidden($event)"
+  [wrapperAttr]="{ class: 'itemManagerDxPopup' }"
+>
+  <div *dxTemplate="let data of 'content'">
+    
+    <div id="progress-modal">
+      <div id="progress-section">
+        <div id="progress-modal-title">Drawing Versioning</div>
+
+     
+        <div id="progress-modal-progress">
+          <div [mepSpinner]="true" mepSpinnerSize="medium" mepSpinnerPosition="top"></div>
+          <div >Processing versioning - 4 of 10 completed...</div>
+        </div>
+      
+      </div>
+      
+
+      <div id="progress-modal-buttons">
+        <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCancelDrawingVersioning()">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+  </div>
+</dx-popup>
