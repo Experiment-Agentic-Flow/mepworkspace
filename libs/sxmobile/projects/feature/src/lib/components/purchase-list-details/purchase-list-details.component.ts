@@ -23,6 +23,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     itemCount: 15,
     description: 'A collection of office supplies including pens, notepads, and staplers.',
   };
+  cardViewActive = true;
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
@@ -54,6 +55,11 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
+  handleToggleClick(toggled: boolean) {
+    if (!toggled) {
+      this.cardViewActive = !this.cardViewActive;
+    }
+  }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();

@@ -11,7 +11,7 @@ import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule } from 'devextreme-angular';
+import { DxTooltipModule, DxSelectBoxModule, DxScrollViewModule, DxButtonModule } from 'devextreme-angular';
 import { featureScopeFactory } from './transloco.scope';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -61,6 +61,7 @@ export const projectRoutes: Route[] = [
     SharedUserInterfaceMepSpinnerModule,
     TranslocoDirective,
     SharedUserInterfaceMepCardModule,
+    DxButtonModule,
   ],
   declarations: [
     ProjectsComponent,
