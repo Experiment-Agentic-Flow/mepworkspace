@@ -3,6 +3,7 @@
   "compilerOptions": {
     "outDir": "../../../../../dist/out-tsc",
     "types": ["jest"],
+    "esModuleInterop": true,
     "target": "ES2022",
     "useDefineForClassFields": false
   },

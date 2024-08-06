@@ -288,7 +288,6 @@ describe('ManageProjectComponent', () => {
 
           createComponent(() => {
             component.isProjectAddressVisible = true;
-            component.isProjectAddressVisible = true;
           });
           component.ngOnChanges({ isPopUpVisible: { currentValue: true } as SimpleChange });
 
@@ -877,6 +876,51 @@ describe('ManageProjectComponent', () => {
         expect(component.isFormSubmitted).toEqual(false);
         expect(component.showSpinner).toEqual(false);
         expect(component.closePopUp).toHaveBeenCalledWith({ createdProjectId: 'selected-project-id' });
+      });
+
+      it('should not update project and address when createAddress operation failed', () => {
+        const projectsFacadeSpy = jest.spyOn(projectsFacade, 'createAddress');
+        projectForm = { valid: true } as FormGroup;
+        createComponent();
+        component.isProjectAddressVisible = true;
+        component.addressUuid = undefined;
+
+        component.civicAddressComponent = {
+          civicAddressForm: {
+            valid: true,
+            value: {
+              address1: 'address1',
+              address2: 'address2',
+              city: 'city',
+              country: 'country',
+              stateProvince: 'stateProvince',
+              postalCode: 'postalCode',
+            },
+          },
+        } as CivicAddressComponent;
+        const closePopupSpy = jest.spyOn(component, 'closePopUp').mockImplementation(() => {});
+
+        const expected = {
+          address1: 'address1',
+          address2: 'address2',
+          city: 'city',
+          country: 'country',
+          stateProvince: 'stateProvince',
+          postalCode: 'postalCode',
+        } as AddressRequest;
+
+        const isCreatedAddressFailure = new Subject<any>();
+
+        projectsFacade.isCreatedAddressFailure$ = isCreatedAddressFailure.asObservable();
+        jest.spyOn(projectsFacade.isCreatedAddressFailure$, 'pipe').mockReturnValue(of({ errorMessage: 'error' }));
+
+        isCreatedAddressFailure.next(true);
+
+        component.onUpdateEvent();
+
+        expect(projectsFacadeSpy).toHaveBeenCalledWith(expected);
+        expect(component.showSpinner).toEqual(false);
+        expect(closePopupSpy).toHaveBeenCalled();
       });
     });
 
