@@ -61,6 +61,23 @@
           width: 100%;
         }
       }
+
+      .card-title {
+        font-size: $font-size-16;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 24px;
+        letter-spacing: 0.15px;
+      }
+
+      .card-manufacturer, .card-catalogCode {
+        color: $col_neutral_gray_6;
+        font-size: $font-size-12;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: 0.15px;
+      }
     }
   }
 
