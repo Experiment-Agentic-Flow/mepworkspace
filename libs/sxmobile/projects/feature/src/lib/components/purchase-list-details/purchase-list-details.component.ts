@@ -48,6 +48,38 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   ];
   innerWidth: any;
   toggleVisible = false;
+  purchaseListItems = [
+    {
+      img: 'yellow',
+      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
+      manufacturer: 'Manufacturer: Cooper Building...',
+      catalogCode: 'Catalog Code: THW-300-YEL-37S...',
+    },
+    {
+      img: 'brown',
+      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
+      manufacturer: 'Manufacturer: Cooper Building...',
+      catalogCode: 'Catalog Code: THW-300-BRN-37S...',
+    },
+    {
+      img: 'silver',
+      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
+      manufacturer: 'Manufacturer: Cooper Building...',
+      catalogCode: 'Catalog Code: THW-300-GRY-37S...',
+    },
+    {
+      img: 'red',
+      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
+      manufacturer: 'Manufacturer: Cooper Building...',
+      catalogCode: 'Catalog Code: THW-300-RED-37S...',
+    },
+    {
+      img: 'green',
+      title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
+      manufacturer: 'Manufacturer: Cooper Building...',
+      catalogCode: 'Catalog Code: THW-300-GRN-37S...',
+    },
+  ];
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
@@ -73,6 +105,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     ]);
 
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
+    this.toggleVisible = this.isToggleVisible();
   }
 
   onItemSelected($event: any) {
@@ -89,8 +122,12 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   @HostListener('window:resize', ['$event'])
   onResize(event) {
+    this.toggleVisible = this.isToggleVisible();
+  }
+
+  isToggleVisible() {
     this.innerWidth = window.innerWidth;
-    this.toggleVisible = this.innerWidth > 767;
+    return this.innerWidth > 767;
   }
 
   ngOnDestroy(): void {

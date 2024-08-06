@@ -5,12 +5,12 @@
   background-color: $col_neutral_white;
 }
 
-.purchase-list-details-container {
+.purchase-list-details-header-container {
   margin-bottom: 20px;
-
   background-color: $col_neutral_white;
   position: relative;
   width: 100%;
+  height: 228px;
   display: block;
 
   .purchase-list-details-header {
@@ -29,6 +29,20 @@
 
     .toggle-btn-wrapper {
       margin-left: 8px;
+    }
+  }
+}
+
+.purchase-list-details-body-container {
+  padding: 16px 24px;
+
+  .purchase-list-item {
+    .custom-card-body {
+      .card-image {
+        @media screen and (max-width: 767px) {
+          width: 100%;
+        }
+      }
     }
   }
 }
