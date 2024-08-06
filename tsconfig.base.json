@@ -497,6 +497,7 @@
       "@hcworkspace/shared/estimating/graphical-takeoff/model": [
         "libs/shared/estimating/graphical-takeoff/model/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/item-library/api": ["libs/shared/estimating/item-library/api/src/index.ts"],
       "@hcworkspace/shared/estimating/item-library/data-access": [
         "libs/shared/estimating/item-library/data-access/src/index.ts"
       ],
