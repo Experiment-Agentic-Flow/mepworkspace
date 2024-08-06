@@ -10,6 +10,8 @@ export const initialPricingState: TakeoffPricingState = {
   price: 0,
   priceQuantity: 1,
   priceTotal: 0,
+  priceOrigin: null,
+  discountMultiplier: 1,
 };
 
 export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
