@@ -703,6 +703,7 @@ describe('ManageEstimateComponent', () => {
         });
 
         fixture.detectChanges();
+
         component.setDefaultValues();
 
         expect(component.currentLaborUnit).toEqual(expectedResult);
@@ -719,7 +720,7 @@ describe('ManageEstimateComponent', () => {
           component.availableIndustries = [
             { type: DiscriminatorIndustry.Electrical, name: 'mepEstimates.industry.electrical' },
             { type: DiscriminatorIndustry.Mechanical, name: 'mepEstimates.industry.mechanical' },
-          ];
+           ];
         });
 
         fixture.detectChanges();
