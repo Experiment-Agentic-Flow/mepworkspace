@@ -1,7 +1,7 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -19,19 +19,19 @@ describe('DrawingsListPanelItemComponent', () => {
 
   const statusItemsDefault = [
     {
-      id: 0,
+      id: StatusType.None,
       text: 'drawingsFeature.newDrawingList.drawingStatus.none',
       background: '#CBCDD6',
       textColor: '#252A2E',
     },
     {
-      id: 1,
+      id: StatusType.InProgress,
       text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
       background: '#FBAD26',
       textColor: '#252A2E',
     },
     {
-      id: 2,
+      id: StatusType.Complete,
       text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
       background: '#006638',
       textColor: '#FFFFFF',
@@ -164,7 +164,7 @@ describe('DrawingsListPanelItemComponent', () => {
 
       component.drawing = {
         id: 'drawing1',
-        status: 0,
+        status: StatusType.None,
       } as Drawing;
 
       fixture.detectChanges();
@@ -177,13 +177,13 @@ describe('DrawingsListPanelItemComponent', () => {
       component = fixture.componentInstance;
       component.drawing = {
         id: 'drawing1',
-        status: 3,
+        status: StatusType.NewVersion,
         name: 'test_name',
       } as Drawing;
 
       component.activeDrawing = {
         id: 'drawing2',
-        status: 3,
+        status: StatusType.NewVersion,
         name: 'test_name',
       } as Drawing;
 
@@ -191,25 +191,25 @@ describe('DrawingsListPanelItemComponent', () => {
 
       expect(component.statusItems).toEqual([
         {
-          id: 0,
+          id: StatusType.None,
           text: 'drawingsFeature.newDrawingList.drawingStatus.none',
           background: '#CBCDD6',
           textColor: '#252A2E',
         },
         {
-          id: 3,
+          id: StatusType.NewVersion,
           text: 'drawingsFeature.newDrawingList.drawingStatus.newVersion',
           background: '#0063A3',
           textColor: '#FFFFFF',
         },
         {
-          id: 1,
+          id: StatusType.InProgress,
           text: 'drawingsFeature.newDrawingList.drawingStatus.inProgress',
           background: '#FBAD26',
           textColor: '#252A2E',
         },
         {
-          id: 2,
+          id: StatusType.Complete,
           text: 'drawingsFeature.newDrawingList.drawingStatus.complete',
           background: '#006638',
           textColor: '#FFFFFF',

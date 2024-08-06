@@ -18,8 +18,8 @@ export class DrawingsListPanelItemComponent {
     //This is to allow for the fact that the drawing status number is different to the index in the array
     this.selectedStatusItem = this.statusItems.find(x => x.id === this.drawing?.status);
 
-    if (this.selectedStatusItem?.id !== 3) {
-      this.statusItems = this.statusItems.filter(x => x.id !== 3);
+    if (this.selectedStatusItem?.id !== StatusType.NewVersion) {
+      this.statusItems = this.statusItems.filter(x => x.id !== StatusType.NewVersion);
     }
   }
   get drawing(): Drawing {
@@ -43,26 +43,26 @@ export class DrawingsListPanelItemComponent {
 
   statusItems = [
    {
-      id: 0,
+      id: StatusType.None,
       text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.none'),
       background: this.STATUS_NONE_COLOUR,
       textColor: this.TRIMBLE_GRAY,
     },
     //this is here in the array, so that it is displayed second in the drop down even though it is 4th in the statusType enum
     {
-      id: 3,
+      id: StatusType.NewVersion,
       text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.newVersion'),
       background: this.TRIMBLE_BLUE,
       textColor: this.WHITE,
     },
     {
-      id: 1,
+      id: StatusType.InProgress,
       text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.inProgress'),
       background: this.STATUS_IN_PROGRESS_COLOUR,
       textColor: this.TRIMBLE_GRAY,
     },
     {
-      id: 2,
+      id: StatusType.Complete,
       text: this.translocoService.translate('drawingsFeature.newDrawingList.drawingStatus.complete'),
       background: this.STATUS_COMPLETED_COLOUR,
       textColor: this.WHITE,
