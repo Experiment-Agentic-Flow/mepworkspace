@@ -1,20 +1,23 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentProvidersStateService } from './content-providers-state.service';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 describe('ContentProvidersStateService', () => {
   beforeEach(() => {
     const estimateFacadeMock = MockService(EstimatesFacade, { selectedEstimate$: EMPTY });
-    const licenseFacadeMock = MockService(LicenseFacade, { featureFlagData$: EMPTY });
+    const featureFlagsApiMock = MockService(FeatureFlagsApi, { featureFlagData$: EMPTY });
+    const licenseFacadeMock = MockService(LicenseFacade);
 
     TestBed.configureTestingModule({
       providers: [
         ContentProvidersStateService,
         { provide: EstimatesFacade, useFactory: () => estimateFacadeMock },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiMock },
         { provide: LicenseFacade, useFactory: () => licenseFacadeMock },
       ],
     });

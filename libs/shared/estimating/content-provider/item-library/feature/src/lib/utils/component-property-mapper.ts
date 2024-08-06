@@ -4,10 +4,10 @@ import { ContentListItem } from '@hcworkspace/shared/content/list-management/mod
 
 @Injectable({ providedIn: 'root' })
 export class ComponentPropertyMapper {
-  constructor() {}
+  constructor() { }
 
-  mapLibraryItemToComponent(itemLibraryItem: ContentListItem): Component | null {
-    if(!itemLibraryItem) return null;
+  mapLibraryItemToComponent(itemLibraryItem: ContentListItem, laborUnitValue: number): Component | null {
+    if (!itemLibraryItem) return null;
 
     const component = {
       catalogNumber: itemLibraryItem.itemProps.catalogNumber,
@@ -15,7 +15,7 @@ export class ComponentPropertyMapper {
       itemId: itemLibraryItem.id,
       itemType: itemLibraryItem.itemProps.itemType,
       labor: {
-        laborHours: itemLibraryItem.itemProps.laborHours,
+        laborHours: laborUnitValue,
         laborQuantity: itemLibraryItem.itemProps.laborQuantity,
       },
       manufacturerName: itemLibraryItem.itemProps.manufacturer,
