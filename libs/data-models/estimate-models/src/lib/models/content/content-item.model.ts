@@ -24,6 +24,8 @@ export interface ContentItem<T = any> {
   size: string;
   availableSizes?: ContentItemSize[];
   unitPrice: number;
+  priceOrigin?: PriceOrigin;
+  discountMultiplier?: number;
   quantity?: number;
   totalQuantity?: number;
   laborValues?: {};
@@ -33,5 +35,4 @@ export interface ContentItem<T = any> {
   catalog: string;
   itemDescription: string;
   itemProps?: T;
-  priceOrigin?: PriceOrigin
 }

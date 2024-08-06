@@ -46,7 +46,7 @@ export const detailsLoaded = createAction(
 
 export const pricingLoaded = createAction(
   '[Core Takeoff] Pricing Loaded',
-  props<{ price: number; priceQuantity: number; priceOrigin?: PriceOrigin }>()
+  props<{ price: number; priceQuantity: number; priceOrigin?: PriceOrigin; discountMultiplier?: number }>()
 );
 
 export const priceTotalCalculated = createAction(

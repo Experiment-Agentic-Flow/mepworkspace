@@ -5,4 +5,5 @@ export interface TakeoffPricing {
   priceQuantity: number;
   priceTotal: number;
   priceOrigin?: PriceOrigin
+  discountMultiplier?: number;
 }
