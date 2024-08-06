@@ -380,5 +380,39 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
+  it('selectedItems$ should return the selected line items', () => {
+    const estimateItems: EstimateLineItem[] = <any>[{
+      id: '123456',
+      name: 'test',
+    }];
 
+    const storeMock = TestBed.inject(Store);
+    spyOn(storeMock, 'select').and.callFake((selector) => {
+      if (selector === EstimateTakeoffSelectors.getSelectedItems) {
+        return of(estimateItems);
+      }
+      return EMPTY;
+    });
+
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const emits = [];
+    subject.selectedItems$.subscribe((result) => emits.push(result));
+
+    expect(emits[0]).toEqual(estimateItems);
+  });
+
+  it('setSelectedItems() should dispatch a setSelectedItems() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jasmine.createSpy('dispatch');
+    const subject = TestBed.inject(EstimateTakeoffFacade);
+
+    const estimateItems: EstimateLineItem[] = <any>[{
+      id: '123456',
+      name: 'test',
+    }];
+    subject.setSelectedItems(estimateItems);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedItems({ items: estimateItems }));
+  });
 });

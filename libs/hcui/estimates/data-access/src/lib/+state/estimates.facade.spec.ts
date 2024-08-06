@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { HcuiEstimate, HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
+import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as HcuiEstimateActions from './estimates.actions';
@@ -105,7 +105,7 @@ describe('HcuiEstimatesFacade', () => {
 
   describe('createEstimateInformation$', () => {
     it('should provide the createEstimateInformation from state', () => {
-      const createEstimateInformation  = { success: true };
+      const createEstimateInformation = { success: true };
       store.overrideSelector(hcuiEstimatesQuery.getCreateEstimateInformation, createEstimateInformation);
 
       const emits = [];
@@ -132,25 +132,27 @@ describe('HcuiEstimatesFacade', () => {
     );
   });
 
-  describe('methods', () => {
-    it('manageEstimateWithNewProject() should dispatch a manageEstimateWithNewProject action', () => {
-      const store = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
-      const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
+  describe('estimateToCreate$', () => {
+    it('should provide the estimate to create from state', () => {
+      const estimateToCreate = {
+        transactionId: 'transactionId',
+        estimateViewModel: {} as EstimateViewModel,
+        generateNewProject: undefined,
+        projectInfo: {},
+        templateEstimateId: 'estimateId',
+      };
+      store.overrideSelector(hcuiEstimatesQuery.getEstimateToCreate, estimateToCreate);
 
-      hcuiEstimatesFacade.manageEstimateWithNewProject(
-        { id: 'test' } as HcuiEstimateViewModel,
-        PendingEstimateMode.Create
-      );
+      const emits = [];
+      hcuiEstimatesFacade.estimateToCreate$.subscribe((estimate) => {
+        emits.push(estimate);
+      });
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.manageEstimateWithNewProject({
-          pendingEstimate: { id: 'test' } as HcuiEstimateViewModel,
-          pendingEstimateMode: PendingEstimateMode.Create,
-        })
-      );
+      expect(emits[0]).toEqual(estimateToCreate);
     });
+  });
 
-
+  describe('methods', () => {
     [
       {
         isNewProject: false,
@@ -188,7 +190,14 @@ describe('HcuiEstimatesFacade', () => {
           name: 'estimateName',
         };
 
-        subject.createEstimateJob(estimate, data.isNewProject, data.userId, data.projectInfo, templateEstimateId, data.customerForestId);
+        subject.createEstimateJob(
+          estimate,
+          data.isNewProject,
+          data.userId,
+          data.projectInfo,
+          templateEstimateId,
+          data.customerForestId
+        );
 
         expect(storeMock.dispatch).toHaveBeenCalledWith(
           HcuiEstimateActions.createEstimateJob({
@@ -199,6 +208,63 @@ describe('HcuiEstimatesFacade', () => {
             projectInfo: data.projectInfo,
             customerForestId: data.customerForestId,
           })
+        );
+      });
+    });
+
+    [
+      {
+        isNewProject: false,
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+      },
+      { isNewProject: false, projectInfo: undefined },
+      {
+        isNewProject: true,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+      },
+      {
+        isNewProject: false,
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+      },
+      { isNewProject: false, projectInfo: undefined },
+      {
+        isNewProject: true,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+      },
+    ].forEach((data) => {
+      it('startCreateEstimateJob() should dispatch a startCreateEstimateJob() action with transactionId, the estimate id, isNewProject and projectInfo', () => {
+        const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(HcuiEstimatesFacade);
+        const templateEstimateId = '112';
+        const transactionId = 'transactionId';
+        const customerForest = 'customerForest';
+        const estimate: Estimate = <any>{
+          id: 'estimateId',
+          name: 'estimateName',
+        };
+
+        subject.startCreateEstimateJob({
+          transactionId: transactionId,
+          estimateViewModel: estimate,
+          generateNewProject: data.isNewProject,
+          projectInfo: data.projectInfo,
+          templateEstimateId,
+          customerForest
+        });
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          HcuiEstimateActions.startCreateEstimateJob(
+            {
+              estimateToCreate: {
+                transactionId: transactionId,
+                estimateViewModel: estimate,
+                generateNewProject: data.isNewProject,
+                projectInfo: data.projectInfo,
+                templateEstimateId,
+                customerForest
+              }
+            })
         );
       });
     });
@@ -244,6 +310,25 @@ describe('HcuiEstimatesFacade', () => {
           HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate: value })
         );
       })
+    );
+  });
+
+  it('startCreateEstimateJob() should dispatch a startCreateEstimateJob action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+
+    const estimateToCreate = {
+      transactionId: '1',
+      estimateViewModel: {} as Estimate,
+      generateNewProject: false,
+      projectInfo: undefined,
+      templateEstimateId: 'estimateId',
+      customerForest: 'customerForest',
+    };
+
+    hcuiEstimatesFacade.startCreateEstimateJob(estimateToCreate);
+
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate: estimateToCreate })
     );
   });
 });

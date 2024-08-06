@@ -7,8 +7,11 @@ import {
   MepAuthenticateActionTypes,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { APPLICATION_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/application-settings/data-access';
-import { LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NAVIGATION_FEATURE_KEY } from '@hcworkspace/shared/application/navigation/data-access';
+import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
+import { PROJECTS_FEATURE_KEY } from '@hcworkspace/sxmobile/projects/data-access';
+import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 
 export interface AppState {
   router: fromRouter.RouterReducerState;
@@ -36,9 +39,13 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
   return (state: State<AppState>, action: any) => {
     const keys = [
       MEP_AUTHENTICATE_FEATURE_KEY,
+      CUSTOMER_FEATURE_KEY,
       LICENSE_FEATURE_KEY,
       APPLICATION_SETTINGS_FEATURE_KEY,
+      TERMS_FEATURE_KEY,
+      PROJECTS_FEATURE_KEY,
       NAVIGATION_FEATURE_KEY,
+      FEATURE_FLAGS_FEATURE_KEY
     ];
 
     if (action.type === STORAGE && keys.includes(action.payload)) {

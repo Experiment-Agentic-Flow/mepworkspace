@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
-  createColumnOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -21,6 +20,10 @@ import DataSource from 'devextreme/data/data_source';
 import { QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject } from 'rxjs';
 import { ItemTypesQuantitiesMapping } from '../../../assets/default-data/item-types-quantities-mapping';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-unit-type-mapping';
+import { UnitDefinitions, UnitTypes } from '../../../assets/default-data/unit-definitions';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -32,6 +35,8 @@ export class TakeoffItemGridConfig {
   private unsubscribe$ = new Subject<void>();
   jobModelProperties: string[];
   columnsToShow: string[] = [];
+  variesString = 'Varies';
+  selectedEstimateMeasurementSystem: MeasurementSystem;
 
   validEditOperations = [
     ValidEditOperations.filtering,
@@ -41,18 +46,28 @@ export class TakeoffItemGridConfig {
   ];
 
   constructor(
-    private columnDefinitions: TakeoffItemGridColumnDefinition,
+    private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
     private itemTypesQuantitiesMapping: ItemTypesQuantitiesMapping,
-    private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition
+    private estimatesApi: EstimatesApi,
+    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping
   ) {
-    const gridColumns = this.getGridColumns();
-    this.options = createGridOptions({
-      columns: gridColumns,
-      toolbarOptions: createToolbarOptions(),
-    });
+    this.estimatesApi.selectedEstimate$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((selectedEstimate) => selectedEstimate != undefined && selectedEstimate.measurementSystem != undefined),
+        map((selectedEstimate) => selectedEstimate.measurementSystem)
+      )
+      .subscribe((measurementSystem) => {
+        this.selectedEstimateMeasurementSystem = measurementSystem;
+        const gridColumns = this.getGridColumns();
+        this.options = createGridOptions({
+          columns: gridColumns,
+          toolbarOptions: createToolbarOptions(),
+        });
+      });
 
     this.stateService.userId$
       .pipe(
@@ -60,7 +75,7 @@ export class TakeoffItemGridConfig {
         map((userId) => `takeoff-manager-grid-user-state-${userId}`)
       )
       .subscribe((gridStorageKey) => (this.options.stateStoring.storageKey = gridStorageKey));
-    this.columnDefinitions.origin.lookup = {
+    this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
         return {
           store: this.getOriginValues(),
@@ -98,16 +113,39 @@ export class TakeoffItemGridConfig {
     });
 
     return [
-      this.columnDefinitions.itemDescription,
-      this.columnDefinitions.itemType,
-      this.columnDefinitions.origin,
-      this.columnDefinitions.documentName,
+      this.takeoffItemGridColumnDefinition.itemDescription,
+      this.takeoffItemGridColumnDefinition.itemType,
+      this.takeoffItemGridColumnDefinition.origin,
+      this.takeoffItemGridColumnDefinition.documentName,
       ...columnDefinitionsForAllColumns,
     ];
   }
 
   getDefaultColumnDefinitionsForColumn(column: string) {
-    return this.columnDefinitions.getDefaultColumnDefinitions(column, column);
+    let unitType: UnitTypes = this.getUnitTypeForColumn(column);
+    let unit: string = this.getUnitBasedOnTypeAndMeasurementSystem(unitType, this.selectedEstimateMeasurementSystem);
+    let unitSuffix: string = unit ? ' (' + unit + ')' : '';
+
+    return this.takeoffItemGridColumnDefinition.getDefaultColumnDefinitions(column, column, unitSuffix);
+  }
+
+  getUnitTypeForColumn(column: string): UnitTypes {
+    if (this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[column])) {
+      return UnitTypes.Length;
+    } else if (
+      this.quantitiesUnitTypeMapping.areaTypeQuantities.includes(QuantityNames[column]) ||
+      this.quantitiesUnitTypeMapping.perimeterTypesQuantities.includes(QuantityNames[column])
+    ) {
+      return UnitTypes.Area;
+    } else if (this.quantitiesUnitTypeMapping.volumeTypeQuantities.includes(QuantityNames[column])) {
+      return UnitTypes.Volume;
+    } else {
+      return undefined;
+    }
+  }
+
+  getUnitBasedOnTypeAndMeasurementSystem(unitType: UnitTypes, measurementSystem: MeasurementSystem): string {
+    return UnitDefinitions[unitType]?.[measurementSystem] || '';
   }
 
   getOriginValues = (): OriginTypeTranslated[] => {
@@ -153,8 +191,13 @@ export class TakeoffItemGridConfig {
       case this.takeoffItemGridColumnDefinition.documentName.dataField:
         const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
         return documentNames.find((details) => details.id === cell.data.jobModelId)?.name;
+      case this.jobModelProperties.filter((property) => property === cell.column.dataField)[0]:
+        if (cell.value === this.variesString) {
+          return this.translocoService.translate(`quantityTakeoffFeature.varies`);
+        }
+      default:
+        return cell.value;
     }
-    return cell.value;
   };
 
   takeoffQuantityCellLookupData = (cell) => {
@@ -188,15 +231,7 @@ export class TakeoffItemGridConfig {
   }
 
   getPropertiesColumnConfiguration(columnName: string) {
-    return createColumnOptions({
-      dataField: columnName,
-      name: columnName,
-      dataType: 'string',
-      visible: false,
-      caption: columnName.split(',')[0], // to show only propertyName
-      allowEditing: false,
-      allowSorting: false,
-    });
+    return this.takeoffItemGridColumnDefinition.getPropertiesColumnConfigurations(columnName);
   }
 
   validateGridEditEvent(event: any): boolean {

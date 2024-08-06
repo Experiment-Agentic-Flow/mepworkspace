@@ -1,0 +1,18 @@
+@import 'trimbleThemes/theme.scss';
+
+.typical-wbs-grid-container {
+  height: 100%;
+  ::ng-deep .dx-scrollable-container {
+    max-height: 165px;
+  }
+}
+:host ::ng-deep #typicalWbsGrid .dx-datagrid-nodata {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-height: 110px;
+  min-height: 70px;
+  font-size: 14px;
+  color: $col_gray_10;
+}

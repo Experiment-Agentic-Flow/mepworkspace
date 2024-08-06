@@ -27,8 +27,9 @@
     "update:check": "nx update",
     "dep-graph": "./node_modules/.bin/nx dep-graph",
     "help": "./node_modules/.bin/nx help",
+    "setup-dx": "node ./setup-dx.mjs",
     "web-driver-update": "webdriver-manager update",
-    "postinstall": "node ./decorate-angular-cli.js",
+    "postinstall": "node ./decorate-angular-cli.js && node ./setup-dx.mjs",
     "workspace-generator": "nx workspace-generator"
   },
   "private": true,
@@ -211,6 +212,6 @@
     "@microsoft/signalr": {
       "eventsource": "2.0.2"
     },
-    "fast-xml-parser": "4.2.5"
+    "fast-xml-parser": "4.4.1"
   }
 }

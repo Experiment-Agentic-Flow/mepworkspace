@@ -50,7 +50,7 @@ namespace ctui_e2e.Steps.DragAndDropSteps
     public void ThenTheAssemblyIsPresentInTheDestinationFolder()
     {
       _assembliesHelper.SelectFolder(1);
-      _assertHelper.AssertHelper_AssembliesGrid(_assemblyLibraryData.assemblyName);
+      _assertHelper.AssemblyNamePresent(_assemblyLibraryData.assemblyName);
     }
   }
 }

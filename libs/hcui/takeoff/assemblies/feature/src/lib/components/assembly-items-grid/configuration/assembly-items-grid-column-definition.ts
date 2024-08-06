@@ -1,15 +1,27 @@
 import { Injectable } from '@angular/core';
-import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 
+export enum CalculationBaseTypeCombination {
+  CountAndLength,
+  CountAndAbsolute,
+  LengthAndAbsolute,
+  All,
+};
+
+type AllowedBaseValuesDelegate = (options: { data?: any; key?: any }) => CalculationBaseTypeCombination;
+
+
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyItemsGridDefinition {
+  private allowedBaseValuesCallback: AllowedBaseValuesDelegate = null;
+
   constructor(private translocoService: TranslocoService, private translocoLocaleService: TranslocoLocaleService) {}
 
   private countCalculationBaseEntry = {
@@ -25,26 +37,17 @@ export class AssemblyItemsGridDefinition {
     baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.absolute'),
   };
 
-  private allowedCalculationBaseValues = 
+  private defaultCalculationBaseValues = 
     [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private countAndAbsoluteCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private lengthAndAbsoluteCalculationBaseValues = 
+    [this.lengthCalculationBaseEntry, this.absoluteCalculationBaseEntry];
+  private countAndLengthCalculationBaseValues = 
+    [this.countCalculationBaseEntry, this.lengthCalculationBaseEntry];
 
-  setAllowedBaseValuesToDefault() {
-    this.allowedCalculationBaseValues.length = 0;
-    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
-  }
-
-  setAllowedBaseValuesToCountAndAbsolute() {
-    this.allowedCalculationBaseValues.length = 0;
-    this.allowedCalculationBaseValues.push(this.countCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
-  }
-
-  setAllowedBaseValuesToLengthAndAbsolute() {
-    this.allowedCalculationBaseValues.length = 0;
-    this.allowedCalculationBaseValues.push(this.lengthCalculationBaseEntry);
-    this.allowedCalculationBaseValues.push(this.absoluteCalculationBaseEntry);
+  registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
+    this.allowedBaseValuesCallback = callback;
   }
     
   itemDescription = createColumnOptions({
@@ -77,35 +80,13 @@ export class AssemblyItemsGridDefinition {
     allowReordering: false,
     caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
     columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
-    dataField: 'measureType',
+    dataField: 'calculationBase',
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     width: '12%',
     lookup: {
-      dataSource: () => {
+      dataSource: (options: { data?: any; key?: any }) => {
         return {
-          store: this.getBaseValues(),
-        };
-      },
-      valueExpr: 'baseKey',
-      displayExpr: 'baseTranslation',
-    },
-  });
-
-  baseNew = createColumnOptions({
-    alignment: 'left',
-    allowEditing: true,
-    allowResizing: false,
-    allowSorting: false,
-    allowReordering: false,
-    caption: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnCaptions.base'),
-    columnHeaderTooltip: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.gridColumnTooltips.base'),
-    dataField: 'calculationBase',
-    calculateDisplayValue: this.baseNewCalculateDisplayValue.bind(this),
-    width: '12%',
-    lookup: {
-      dataSource: () => {
-        return {
-          store: this.getBaseNewValues(),
+          store: this.getBaseValues(options),
         };
       },
       valueExpr: 'baseKey',
@@ -183,13 +164,7 @@ export class AssemblyItemsGridDefinition {
       maximumFractionDigits,
     });
 
-  baseCalculateDisplayValue(lineItem) { // to be removed when CT_AssemblyItemsEnhancements is removed
-    return lineItem.measureType.toLowerCase() === ItemMeasureType.Count
-      ? this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count')
-      : this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length');
-  }
-
-  baseNewCalculateDisplayValue(lineItem) {
+  baseCalculateDisplayValue(lineItem) {
     const calculationBase = lineItem.calculationBase;
     if (calculationBase === CalculationBaseType.Count) {
       return this.countCalculationBaseEntry.baseTranslation;
@@ -200,21 +175,20 @@ export class AssemblyItemsGridDefinition {
     }
   }
 
-  getBaseValues = () => { // to be removed when CT_AssemblyItemsEnhancements is removed
-    return [
-      {
-        baseKey: ItemMeasureType.Count,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.count'),
-      },
-      {
-        baseKey: ItemMeasureType.Length,
-        baseTranslation: this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.length'),
-      },
-    ];
-  };
+  getBaseValues = (options: { data?: any; key?: any }) => { 
+    if (this.allowedBaseValuesCallback) {
+      const allowedValues = this.allowedBaseValuesCallback(options);
+      switch (allowedValues) {
+        case CalculationBaseTypeCombination.CountAndLength:
+          return this.countAndLengthCalculationBaseValues;
+        case CalculationBaseTypeCombination.CountAndAbsolute:
+          return this.countAndAbsoluteCalculationBaseValues;
+        case CalculationBaseTypeCombination.LengthAndAbsolute:
+          return this.lengthAndAbsoluteCalculationBaseValues;
+      }
+    }
 
-  getBaseNewValues = () => {
-    return this.allowedCalculationBaseValues;
+    return this.defaultCalculationBaseValues;
   };
 }
 

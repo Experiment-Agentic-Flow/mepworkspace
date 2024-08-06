@@ -132,10 +132,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.isSpinnerVisible = value;
   }
 
-  onCancelCurrentTakeoff() {
-    this.canvasManager.cancelRun(true);
-  }
-
   ngOnDestroy(): void {
     this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe.next();

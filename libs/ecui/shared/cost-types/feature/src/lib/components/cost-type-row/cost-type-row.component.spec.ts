@@ -1,24 +1,23 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CostTypeRowComponent } from './cost-type-row.component';
-import { RouterTestingModule } from '@angular/router/testing';
-import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { of, throwError } from 'rxjs';
-import { Store, StoreModule } from '@ngrx/store';
-import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
-import { CosttypeService, CostTypeDto, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { ElementRef } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { RouterTestingModule } from '@angular/router/testing';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostTypeDto, CosttypeService, CosttypesFacade, CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { BsComboBoxComponent, BsSimpleModalComponent, DropdownItem, MoreKeys, MoreMenuComponent, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { MoreMenuComponent, DropdownItem, MoreKeys, TextInputComponent, TextInputLogic, BsSimpleModalComponent, BsComboBoxComponent, PrimaryButtonComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { Component, ElementRef, Input } from '@angular/core';
+import { Store, StoreModule } from '@ngrx/store';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { MockComponent } from 'ng-mocks';
-import { EditingCostTypeRow } from '../../editing-cost-type-row';
+import { of, throwError } from 'rxjs';
+import { CostTypeTableComponent } from '../../containers/cost-type/cost-type.component';
 import { CostTypeTemplates } from '../../cost-type-templates';
+import { EditingCostTypeRow } from '../../editing-cost-type-row';
+import { CostTypeRowComponent } from './cost-type-row.component';
 
 describe('CostTypeRowComponent', () => {
   let component: CostTypeRowComponent;

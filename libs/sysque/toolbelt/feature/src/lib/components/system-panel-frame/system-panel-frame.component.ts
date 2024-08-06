@@ -49,6 +49,7 @@ import { SystemCategories } from '../../models/system-categories';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-system-panel-frame',
@@ -145,7 +146,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     public copyPasteService: SysQueCopyPasteService,
     private proccessingService: ProcessingService,
     private zone: NgZone,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public ngOnChanges(changes: SimpleChanges): void {
@@ -647,6 +649,9 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.LINE_GRAPHICS_SUCCESS:
         this.onCategoryChanged({ value: this.selectedCategory });
+        break;
+      case 'acrylicOverlay':
+        this.acrylicSurfaceService.syncState(event);
         break;
       default:
         console.log('Unhandled storage event key:', event.key);

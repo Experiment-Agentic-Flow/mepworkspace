@@ -24,12 +24,8 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { FeatureFlagsApiService } from './module-services/feature-flags-api.service';
-import { FeatureFlagsAuthService } from './module-services/feature-flags-auth.service';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import {
-  MepFeatureApi,
-  MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
@@ -61,6 +57,7 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
   declarations: [AppComponent],
@@ -96,8 +93,6 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
       provide: ProjectFeatureStateServiceInterface,
       useExisting: ProcurementProjectsStateService,
     },
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
-    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
@@ -112,6 +107,7 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
     },
   ],
   imports: [
+    AppEndpointModule,
     BrowserModule,
     CommonModule,
     HttpClientModule,

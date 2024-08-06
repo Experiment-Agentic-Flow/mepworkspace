@@ -10,12 +10,14 @@ import { RotateElementReturnCodes } from '../../../../../shared/ui/src/lib/enums
 import { ShiftSegmentReturnCodes } from '../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
 import { WorksharingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-worksharing/sysque-worksharing.service';
 import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
+import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
+import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { from } from 'rxjs';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService, private backendService: BackendService
+    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private backendService: BackendService
   ) {}
 
   public GetSystemsList(systemsList: SystemInfo[]): void{
@@ -56,6 +58,10 @@ export class DockableReceiveController {
   }
 
   public KickHandAndMachineBendFamilyInformationResult(response: FamilyInformationItem): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
+  }
+
+  public UserCustomContentFamilyInformationResult(response: FamilyInformationItem): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_INFORMATION_RESPONSE, response);
   }
 
@@ -134,4 +140,45 @@ export class DockableReceiveController {
   public ProcessingConduitRunsAngleError(maxAngle: number, bendAngle: number): void {
     this.processingService.setProcessingConduitRunsAngleError(maxAngle, bendAngle);
   }
+
+  public SelectionMismatchCableTray(): void {
+    this.dockableMessagesService.setSelectionMismatchCodeChecking(true);
+  }
+
+  public SelectionMismatchConduits(): void {
+    this.dockableMessagesService.setSelectionMismatchConduits(true);
+  }
+
+  public SpecificationMissing(): void {
+    this.dockableMessagesService.setSpecificationMissing(true);
+  }
+
+  public SelectionMismatchEquipment(): void {
+    this.dockableMessagesService.setSelectionMismatchEquipment(true);
+  }
+
+  public FamilyNotExists(): void {
+    this.dockableMessagesService.setFamilyNotExists(true);
+  }
+
+  public InvalidSelection(): void {
+    this.dockableMessagesService.setInvalidSelection(true);
+  }
+
+  public CodeCheckingExceedingMaximumAngle(isExceeded: boolean, maxAngle: number, bendAngle: number): void {
+    this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(isExceeded, maxAngle, bendAngle);
+  }
+
+  public ProcessingApplySystemData(count: number): void {
+    this.dockableMessagesService.setProcessingApplySystemData(count);
+  }
+
+  public UpdatingNominalSizeStatus(totalCount: number): void {
+    this.dockableMessagesService.setUpdatingNominalSizeStatus(totalCount);
+  }
+
+  public CloseAction(): void {
+    this.acrylicSurfaceService.hide();
+  }
+
 }

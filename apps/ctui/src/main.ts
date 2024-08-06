@@ -13,8 +13,6 @@ import { provideTransloco } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
-import { FeatureFlagsApiService } from './app/module-services/feature-flags-api.service';
-import { FeatureFlagsAuthService } from './app/module-services/feature-flags-auth.service';
 import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
 import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';
@@ -29,8 +27,6 @@ import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
-  MepFeatureApi,
-  MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -75,6 +71,7 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { SharedEstimatingUserInterfaceIndustryToolbarModule } from '@hcworkspace/shared/estimating/user-interface/industry-toolbar';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
@@ -141,7 +138,8 @@ bootstrapApplication(AppComponent, {
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedEstimatingUtilitiesRegionsIndustriesModule,
-      SharedLegacyUtilsCommonModule
+      SharedLegacyUtilsCommonModule,
+      SharedEstimatesDataAccessModule
     ),
     {
       provide: ENVIRONMENT_TYPE,
@@ -171,8 +169,6 @@ bootstrapApplication(AppComponent, {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: MepFeatureApi, useExisting: FeatureFlagsApiService },
-    { provide: MepFeatureAuthApi, useExisting: FeatureFlagsAuthService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: SharedAssembliesStateServiceInterface, useExisting: CtuiAssembliesStateService },
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },

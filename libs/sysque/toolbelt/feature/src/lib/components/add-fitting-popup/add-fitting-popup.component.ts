@@ -8,6 +8,7 @@ import {
   ADD_FITTING_POPUP_FACADE_TOKEN,
   IAddFittingPopupFacade,
 } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-add-fitting-popup',
@@ -22,7 +23,7 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
   isManageMode: boolean = false;
   isApplyButtonDisabled: boolean = true;
   isManageModeSubscription: Subscription;
-  constructor(@Inject(ADD_FITTING_POPUP_FACADE_TOKEN) public facade: IAddFittingPopupFacade) {}
+  constructor(@Inject(ADD_FITTING_POPUP_FACADE_TOKEN) public facade: IAddFittingPopupFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
 
   ngOnInit(): void {
     this.componentTitle = "Add Fittings";
@@ -40,6 +41,7 @@ export class AddFittingPopupComponent implements OnInit, OnDestroy {
       this.facade.setManageModeAction(false);
     } else {
       this.facade.sendClosePopupAction();
+      this.acrylicSurfaceService.hide();
     }
   }
 

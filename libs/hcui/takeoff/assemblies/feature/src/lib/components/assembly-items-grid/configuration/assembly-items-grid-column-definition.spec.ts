@@ -1,11 +1,10 @@
-import { AssemblyItemsGridDefinition } from './assembly-items-grid-column-definition';
+import { AssemblyItemsGridDefinition, CalculationBaseTypeCombination } from './assembly-items-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemQuantityCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
 import { AssemblyItemFrequencyCellTemplateComponent } from '@hcworkspace/hcui/takeoff/assemblies/ui';
-import exp from 'node:constants';
 
 describe('AssemblyItemsGridDefinition', () => {
   beforeEach(() => {
@@ -61,7 +60,7 @@ describe('AssemblyItemsGridDefinition', () => {
           allowResizing: false,
           allowSorting: false,
           allowReordering: false,
-          dataField: 'measureType',
+          dataField: 'calculationBase',
           width: '12%',
         },
       },
@@ -198,62 +197,11 @@ describe('AssemblyItemsGridDefinition', () => {
 
         const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
 
-        expect(assemblyGridDefinition.baseNewCalculateDisplayValue(lineItem)).toEqual(testCase.text);
-      });
-    });
-
-    [
-      {
-        measureType: ItemMeasureType.Count,
-        text: 'Count',
-      },
-      {
-        measureType: ItemMeasureType.Length,
-        text: 'Length',
-      },
-    ].forEach((testCase) => {
-      it('baseCalculateDisplayValue should return the translated value for base column', () => {
-        const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.returnValue(testCase.text);
-
-        const lineItem = {
-          measureType: testCase.measureType,
-        };
-
-        const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
-
         expect(assemblyGridDefinition.baseCalculateDisplayValue(lineItem)).toEqual(testCase.text);
       });
     });
 
     it('should lookup the values for base column', () => {
-      const expectedResult = <any>[
-        {
-          baseKey: 'count',
-          baseTranslation: 'Count',
-        },
-        {
-          baseKey: 'length',
-          baseTranslation: 'Length',
-        },
-      ];
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = (text) => {
-        if (text === 'assembliesTakeoffFeature.assemblyItems.count') {
-          return <any>'Count';
-        }
-        if (text === 'assembliesTakeoffFeature.assemblyItems.length') {
-          return <any>'Length';
-        }
-      };
-
-      const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
-      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
-
-      expect(result).toEqual(expectedResult);
-    });
-
-    it('should lookup the values for baseNew column', () => {
       const expectedResult = <any>[
         {
           baseKey: 'Count',
@@ -282,42 +230,62 @@ describe('AssemblyItemsGridDefinition', () => {
       };
 
       const gridConfigFactory = TestBed.inject(AssemblyItemsGridDefinition);
-      const result = (gridConfigFactory.baseNew.lookup.dataSource as Function)().store;
+      const result = (gridConfigFactory.base.lookup.dataSource as Function)().store;
 
       expect(result).toEqual(expectedResult);
     });
   });
 
-  describe('setAllowedBaseValues', () => {
-    it('should call setAllowedBaseValuesToDefault and return the expected entries', () => {
+  describe('getBaseValues ', () => {
+    it('should call allowedBaseValuesCallback and return the expected entries', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
-      assemblyGridDefinition.setAllowedBaseValuesToDefault();
+      assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.All);
 
-      const entries = assemblyGridDefinition.getBaseNewValues();
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(3);
-      expect(entries[0].baseKey).toEqual('Count');
-      expect(entries[1].baseKey).toEqual('Length');
-      expect(entries[2].baseKey).toEqual('Absolute');
+      expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
+      expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);
+      expect(entries[2].baseKey).toEqual(CalculationBaseType.Absolute);
     });
 
-    it('should call setAllowedBaseValuesToCountAndAbsolute and return the expected entries', () => {
+    it('should call allowedBaseValuesCallback and return the expected entries', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
-      assemblyGridDefinition.setAllowedBaseValuesToCountAndAbsolute();
+      assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.CountAndAbsolute);
 
-      const entries = assemblyGridDefinition.getBaseNewValues();
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(2);
-      expect(entries[0].baseKey).toEqual('Count');
-      expect(entries[1].baseKey).toEqual('Absolute');
+      expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
+      expect(entries[1].baseKey).toEqual(CalculationBaseType.Absolute);
     });
 
-    it('should call setAllowedBaseValuesToLengthAndAbsolute and return the expected entries', () => {
+    it('should call allowedBaseValuesCallback and return the expected entries', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
-      assemblyGridDefinition.setAllowedBaseValuesToLengthAndAbsolute();
+      assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.LengthAndAbsolute);
 
-      const entries = assemblyGridDefinition.getBaseNewValues();
+      const entries = assemblyGridDefinition.getBaseValues(null);
       expect(entries.length).toEqual(2);
-      expect(entries[0].baseKey).toEqual('Length');
-      expect(entries[1].baseKey).toEqual('Absolute');
+      expect(entries[0].baseKey).toEqual(CalculationBaseType.Length);
+      expect(entries[1].baseKey).toEqual(CalculationBaseType.Absolute);
+    });
+
+    it('should call allowedBaseValuesCallback and return the expected entries', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+      assemblyGridDefinition.registerBaseValuesCallback(() => CalculationBaseTypeCombination.CountAndLength);
+
+      const entries = assemblyGridDefinition.getBaseValues(null);
+      expect(entries.length).toEqual(2);
+      expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
+      expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);
+    });
+
+    it('should NOT call allowedBaseValuesCallback and return the expected entries', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyItemsGridDefinition);
+
+      const entries = assemblyGridDefinition.getBaseValues(null);
+      expect(entries.length).toEqual(3);
+      expect(entries[0].baseKey).toEqual(CalculationBaseType.Count);
+      expect(entries[1].baseKey).toEqual(CalculationBaseType.Length);
+      expect(entries[2].baseKey).toEqual(CalculationBaseType.Absolute);
     });
   });
 });

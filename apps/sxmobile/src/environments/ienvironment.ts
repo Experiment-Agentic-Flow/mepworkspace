@@ -5,8 +5,6 @@ export interface IEnvironment {
   readonly applicationHome: string;
   readonly applicationId: string;
   readonly applicationName: string;
-  readonly authenticationURI: string;
-  readonly authorizationURI: string;
   readonly clientIdQ: string;
   readonly featureFlagURI: string;
   readonly consumerKey: string;
@@ -20,8 +18,6 @@ export interface IEnvironment {
   readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
   readonly licenseFeatures: Array<Feature>;
-  readonly licenseURI: string;
-  readonly licenseURIv4: string;
   readonly redirectUrl: string;
   readonly tpaasUrl: string;
 }
@@ -32,8 +28,6 @@ export class IEnvironmentTest implements IEnvironment {
   applicationHome = null;
   applicationId = null;
   applicationName = null;
-  authenticationURI = null;
-  authorizationURI = null;
   clientIdQ = null;
   featureFlagURI = null;
   consumerKey = null;
@@ -47,8 +41,6 @@ export class IEnvironmentTest implements IEnvironment {
   region = null;
   type = null;
   licenseFeatures = null;
-  licenseURI = null;
-  licenseURIv4 = null;
   redirectUrl = null;
   tpaasUrl = null;
 }

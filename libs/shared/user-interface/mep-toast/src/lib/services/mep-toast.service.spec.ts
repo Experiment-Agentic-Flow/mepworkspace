@@ -1,5 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { MepToastService } from './mep-toast.service';
+import { MepToastService, devextremeUi } from './mep-toast.service';
 
 describe('MepToastService', () => {
   beforeEach(() => {
@@ -9,6 +9,8 @@ describe('MepToastService', () => {
     spyOn(window.console, 'log');
     spyOn(window.console, 'error');
     spyOn(window.console, 'warn');
+
+    spyOn(devextremeUi, 'notify');
   });
 
   it('should be created', inject([MepToastService], (service: MepToastService) => {
@@ -142,14 +144,15 @@ describe('MepToastService', () => {
   });
 
   describe('multiline error messages', () => {
-    it('should use multiLineToastTemplate for a multi-line error message', () => {
+    it('should use multiLineToastTemplate for a multi-line error message', (done) => {
       const service = TestBed.inject(MepToastService);
       const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
-      spyOn(service, 'multiLineToastTemplate').and.callThrough();
+      (devextremeUi.notify as jasmine.Spy).and.callFake((messageOptions) => {
+        expect(messageOptions.contentTemplate).toBe(service.multiLineToastTemplate);
+        done();
+      });
 
       service.error('', 'toastError', 2000, multilineErrorMessage);
-
-      expect(service.multiLineToastTemplate).toHaveBeenCalled();
     });
 
     it('should clear the messageArray after use if a multi-line error message was used', () => {

@@ -10,8 +10,8 @@ import {
   ApplyDataSuccess,
   GetAnnotationSettingsFromXMLFile,
   GetAnnotationSettingsFromXMLFileSuccess,
-  GetDisplayUnits,
-  GetDisplayUnitsSuccess,
+  GetRevitInformation,
+  GetRevitInformationSuccess,
   GetTagLocationPath,
   GetTagLocationPathSuccess,
   IsCurrentSelectionValid,
@@ -47,13 +47,13 @@ export class AnnotationSettingsEffects {
     );
   });
 
-  getDisplayUnits$ = createEffect(() => {
+  getRevitInformation$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(GetDisplayUnits),
+      ofType(GetRevitInformation),
       concatMap(() =>
         this.annotationSettingService
-          .getDisplayUnits()
-          .pipe(map((data) => data && GetDisplayUnitsSuccess({ response: data })))
+          .getRevitInformation()
+          .pipe(map((data) => data && GetRevitInformationSuccess({ response: data })))
       )
     );
   });

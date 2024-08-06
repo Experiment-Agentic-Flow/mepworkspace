@@ -66,9 +66,9 @@ describe('ReportsComponent', () => {
 
   it('should update reportConfig when ngOnInit is called and selectedEstimate, accessToken are set', () => {
     const response = {
-      EmbedToken: { Token: 'token' },
-      Id: 'id',
-      EmbedUrl: 'url',
+      embedToken: 'token',
+      id: 'id',
+      embedUrl: 'url',
     };
     jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
 
@@ -92,9 +92,9 @@ describe('ReportsComponent', () => {
 
   it('should not update reportConfig when selectedEstimate, accessToken are not set', () => {
     const response = {
-      EmbedToken: { Token: 'token' },
-      Id: 'id',
-      EmbedUrl: 'testUrl',
+      embedToken: 'token',
+      id: 'id',
+      embedUrl: 'testUrl',
     };
     jest.spyOn(reportService, 'getQuotationEmbedConfig').mockReturnValue(of(response));
     authenticateApi = TestBed.inject(AuthenticateApi);
@@ -114,10 +114,7 @@ describe('ReportsComponent', () => {
       embedUrl: "",
       tokenType: 1,
       type: "report",
-
     });
-
   });
-
 });
 

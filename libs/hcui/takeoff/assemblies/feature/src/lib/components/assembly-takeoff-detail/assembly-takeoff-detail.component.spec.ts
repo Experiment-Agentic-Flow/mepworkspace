@@ -26,9 +26,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
     const stateServiceSpy = {
       selectedEstimateId$: EMPTY,
-      get featureAssemblyItemsEnhancements$() {
-        return of(false);
-      },
     };
     const assemblyTakeoffServiceSpy = {
       assemblyItemExists() {
@@ -86,9 +83,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
 
   describe('Description', () => {
     it('should only load description once for each new takeoff', () => {      
-      const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
-
       const takeoffSubject = new Subject<ActiveTakeoff>();
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
@@ -347,9 +341,6 @@ describe('AssemblyTakeoffDetailComponent', () => {
       { isAllAbsoluteAssembly: false },
     ].forEach((testCase) => {
       it('should set the value from the isAllAbsoluteAssembly$ observable', () => {
-        const stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-        spyOnProperty(stateService, 'featureAssemblyItemsEnhancements$').and.returnValue(of(true));
-
         const isAllAbsoluteAssemblySubject = new BehaviorSubject(testCase.isAllAbsoluteAssembly);    
         const assemblyFacade = TestBed.inject(AssemblyFacade);
         assemblyFacade.isAllAbsoluteAssembly$ = isAllAbsoluteAssemblySubject.asObservable();
@@ -485,31 +476,39 @@ describe('AssemblyTakeoffDetailComponent', () => {
     });
   });
 
-  describe('countChanged', () => {
-    it('should emit count changed to AssemblyFacade and update count', () => {
+  describe('activeTakeoff$ countChanged', () => {
+    it('should emit count changed to AssemblyFacade', () => {
       const assemblyFacade = TestBed.inject(AssemblyFacade);
       spyOn(assemblyFacade, 'countChanged');
 
-      const fixture = setupFixture();
-      const component = fixture.componentInstance;
+      const takeoffSubject = new Subject<ActiveTakeoff>();
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
 
-      component.countChanged(4);
+      setupFixture();
 
-      expect(assemblyFacade.countChanged).toHaveBeenCalledWith(4);
+      takeoffSubject.next({ count: null } as ActiveTakeoff);
+      takeoffSubject.next({ count: 100 } as ActiveTakeoff);
+
+      expect(assemblyFacade.countChanged).toHaveBeenCalledWith(100);
     });
   });
 
-  describe('lengthChanged', () => {
-    it('should emit length changed to AssemblyFacade and update length', () => {
+  describe('activeTakeoff$ lengthChanged', () => {
+    it('should emit length changed to AssemblyFacade', () => {
       const assemblyFacade = TestBed.inject(AssemblyFacade);
       spyOn(assemblyFacade, 'lengthChanged');
 
-      const fixture = setupFixture();
-      const component = fixture.componentInstance;
+      const takeoffSubject = new Subject<ActiveTakeoff>();
+      const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+      coreTakeoffFacade.activeTakeoff$ = takeoffSubject.asObservable();
 
-      component.lengthChanged(7.77);
+      setupFixture();
 
-      expect(assemblyFacade.lengthChanged).toHaveBeenCalledWith(7.77);
+      takeoffSubject.next({ length: undefined } as ActiveTakeoff);
+      takeoffSubject.next({ length: 200 } as ActiveTakeoff);
+
+      expect(assemblyFacade.lengthChanged).toHaveBeenCalledWith(200);
     });
   });
 
@@ -525,12 +524,13 @@ describe('AssemblyTakeoffDetailComponent', () => {
       expect(takeoffSubject.observers.length).toEqual(0);
     });
 
-    it('should remove description control from the takeoff form', () => {
+    it('should remove description and allAbsolute controls from the takeoff form', () => {
       const fixture = setupFixture();
       spyOn(fixture.componentInstance.takeoffForm, 'removeControl');
       fixture.destroy();
 
       expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('description');
+      expect(fixture.componentInstance.takeoffForm.removeControl).toHaveBeenCalledWith('allAbsolute');
     });
   });
 });

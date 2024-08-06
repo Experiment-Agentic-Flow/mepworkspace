@@ -4,7 +4,6 @@ import {
   createColumnOptions,
   createRangeRule,
   createRequiredRule,
-  defaultRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
@@ -16,7 +15,71 @@ export class ItemLibraryGridColumnDefinition {
     this.setupColumns();
   }
 
-  getColumns(): MEPColumnOptions[] {
+  getColumns(isMultipleLaborEnabled): MEPColumnOptions[] {
+    //If the multiple labor FF is enabeld add labor2 and labor3 columns 
+    //TODO HON-27772 - TruEst_DEV_MultipleLaborColumns - After the FF is removed move the columns declaration in setup
+    if (isMultipleLaborEnabled) {
+      this.columns.splice(9, 0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours`),
+          cellTemplate: 'precisionThreeCell',
+          dataField: 'itemProps.labor2Hours',
+          dataType: 'number',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+
+      this.columns.splice(10, 0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours`),
+          cellTemplate: 'precisionThreeCell',
+          dataField: 'itemProps.labor3Hours',
+          dataType: 'number',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+
+      this.columns.splice(11, 0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal`),
+          cellTemplate: 'precisionThreeCell',
+          dataField: 'itemProps.necaNormal',
+          dataType: 'number',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+
+      this.columns.splice(12, 0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult`),
+          cellTemplate: 'precisionThreeCell',
+          dataField: 'itemProps.necaDifficult',
+          dataType: 'number',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+
+      this.columns.splice(13, 0,
+        createColumnOptions({
+          alignment: 'right',
+          allowEditing: true,
+          caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult`),
+          cellTemplate: 'precisionThreeCell',
+          dataField: 'itemProps.necaVeryDifficult',
+          dataType: 'number',
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+        })
+      );
+    }
+
     return this.columns;
   }
 
@@ -72,12 +135,13 @@ export class ItemLibraryGridColumnDefinition {
         dataField: 'itemProps.unitPrice',
         dataType: 'number',
         cellTemplate: 'precisionTwoCell',
+        headerCellTemplate: 'currencyHeaderCell',
         editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
         validationRules: [
           createRangeRule({
             min: 0.0,
             max: 99999.0,
-            message:`${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
+            message: `${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
           }),
         ],
       }),

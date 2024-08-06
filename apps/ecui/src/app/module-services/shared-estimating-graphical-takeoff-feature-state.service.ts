@@ -1,14 +1,10 @@
 import { Injectable } from '@angular/core';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingOverlay, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
@@ -17,44 +13,40 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { CanvasStyleMapper } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { Observable, combineLatest, of } from 'rxjs';
+import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateService {
-  activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   activeLayerId$ = this.layersFacade.activeLayerId$;
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  allLayers$ = this.layersFacade.layers$;
-  canBranchLengthTakeoff$ = this.licenseFacade.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
+  canBranchLengthTakeoff$ = this.featureFlagsApi.featureFlagData$.pipe(map((data) => data.TruEst_LC_BranchLengthTakeoff));
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
-  currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
-  currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  enableAddersElevation$ = this.licenseFacade.featureFlagData$.pipe(
+  enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
-  enableAreaTool$ = this.licenseFacade.featureFlagData$.pipe(
+  enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
   );
-  enableAutoCountTool$ = this.licenseFacade.featureFlagData$.pipe(
+  enableAutoCountTool$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
   );
   enableDebugTool$ = of(environment.features.debugTools);
-  enableMergeSplitAnnotations$ = this.licenseFacade.featureFlagData$.pipe(
+  enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
   );
-  enableMultiPageRuns$ = this.licenseFacade.featureFlagData$.pipe(
+  enableMultiPageRuns$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
   );
   enableTrimbleConnectProjects$ = of(false);
@@ -66,7 +58,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
   selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-  selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
   selectedOrDefaultStyle$ = combineLatest([this.stylesFacade.activeStyle$, this.layersFacade.activeLayerId$]).pipe(
     map(([style, layerId]) => {
       const canvasStyle = this.canvasStyleMapper.mapToCanvasProperties(style);
@@ -76,8 +67,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
       };
     })
   );
-  userName$ = this.mepAuthenticationFacade.userName$;
-  userId$ = this.mepAuthenticationFacade.userId$;
 
   selectedSubJob$ = of(<SubJob>{});
   showPointText$ = this.canvasSettings$.pipe(pluck('showPointText'));
@@ -90,11 +79,10 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     })
   );
   showVerticalLength$ = this.canvasSettings$.pipe(pluck('showVerticalLength'));
-  featureDrawingVersioningSagaEnabled$ = this.licenseFacade.featureFlagData$.pipe(
+  featureDrawingVersioningSagaEnabled$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_DrawingVersioningSaga)
   );
 
-  canDeleteLinkedAnnotations = () => false;
   deleteDrawingOverlay = (drawingOverlayId: string) => {
     this.drawingsFacade.deleteDrawingOverlay(drawingOverlayId);
   };
@@ -103,8 +91,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   };
   replaceDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.replaceDrawingOverlay(overlay);
   updateDrawingOverlay = (overlay: DrawingOverlay) => this.drawingsFacade.updateDrawingOverlay(overlay);
-  saveCalibratedDrawingScale = (calibratedScale: Scale) =>
-    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   saveDrawingOverlay = (overlay: DrawingOverlay, onCopyAnnotations: boolean) =>
     this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
   selectDrawing = (drawingId: any) => this.drawingsFacade.selectDrawing(drawingId);
@@ -112,38 +98,24 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   setActiveLayer = (layerId: string) => this.layersFacade.setActiveLayer(layerId);
   createDrawingVersion = (originalDrawingId, revisedDrawingId, revisedDrawingMatrix) =>
     this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
-  updateCurrentAdderOrElevationValue = (currentAdderOrElevationValue?: number) =>
-    this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
-  updateSelectedMatches = (matchSelections: MatchSelection[]) =>
-    this.autocountFacade.updateSelectedMatches(matchSelections);
   setDrawingsListFilterText = (filteredText: string) => {
     this.drawingsFacade.setDrawingsListFilterText(filteredText);
   };
 
   constructor(
-    private annotationsFacade: AnnotationsFacade,
-    private autocountFacade: AutocountFacade,
     private canvasStyleMapper: CanvasStyleMapper,
     private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private licenseFacade: LicenseFacade,
     private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
     private stylesFacade: StylesFacade,
-    private mepAuthenticationFacade: MepAuthenticateFacade
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
   }
 
   linkAnnotationGroup() {
     throw new Error('linkAnnotationGroup is not implemented');
-  }
-
-  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
-    if (scale && activeDrawing) {
-      this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
-    }
   }
 
   selectNextDrawing() {
@@ -160,13 +132,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
 
   selectNextSelectedDrawing(): void {
     this.drawingsFacade.selectNextSelectedDrawing();
-  }
-
-  checkDrawingNameExistance = (estimateId: string, drawingName: string): Observable<boolean> =>
-    this.drawingsService.drawingNameExists(estimateId, drawingName);
-
-  renameDrawing(drawingId: string, newName: string, oldName: string) {
-    this.drawingsFacade.editDrawingName(drawingId, newName, oldName);
   }
 
   orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
