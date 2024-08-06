@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { ReplaySubject } from 'rxjs';
+import { TrimbleContentListItem, TrimbleContentListItemCreation } from '../../models/trimble-content-list-item.model';
 import * as TrimbleContentExplorerActions from './trimble-content-explorer.actions';
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
 import { trimbleContentExplorerQuery } from './trimble-content-explorer.selectors';
-import { ReplaySubject } from 'rxjs';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { TrimbleContentListItem, TrimbleContentListItemCreation } from '../../models/trimble-content-list-item.model';
 
 describe('TrimbleContentExplorerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -57,6 +57,7 @@ describe('TrimbleContentExplorerFacade', () => {
 
       // Assert
       expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[Trimble Content Explorer] Create Extended Data Item Success');
     });
   });
 
@@ -71,6 +72,7 @@ describe('TrimbleContentExplorerFacade', () => {
 
       // Assert
       expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[Trimble Content Explorer] Create Extended Data Item Failure');
     });
   });
 
@@ -90,6 +92,7 @@ describe('TrimbleContentExplorerFacade', () => {
 
       // Assert
       expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[Trimble Content Explorer] Update Extended Data Item Success');
     });
   });
 
@@ -104,6 +107,7 @@ describe('TrimbleContentExplorerFacade', () => {
 
       // Assert
       expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[Trimble Content Explorer] Update Extended Data Item Failure');
     });
   });
 
@@ -118,6 +122,7 @@ describe('TrimbleContentExplorerFacade', () => {
 
       // Assert
       expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[Trimble Content Explorer] Delete Extended Data Item Success');
     });
   });
 
@@ -132,6 +137,22 @@ describe('TrimbleContentExplorerFacade', () => {
 
       // Assert
       expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[Trimble Content Explorer] Delete Extended Data Item Failure');
+    });
+  });
+
+  describe('getExtendedDataFailure$', () => {
+    it('should provide getExtendedDataFailure from action', () => {
+      const emits = [];
+
+      facade.getExtendedDataFailure$.subscribe((emit) => emits.push(emit));
+
+      // Act
+      actions$.next(TrimbleContentExplorerActions.getExtendedDataFailure({ error: 'Failure' }));
+
+      // Assert
+      expect(emits.length).toEqual(1);
+      expect(emits[0].type).toEqual('[Trimble Content Explorer] Get Extended Data Failure');
     });
   });
 
