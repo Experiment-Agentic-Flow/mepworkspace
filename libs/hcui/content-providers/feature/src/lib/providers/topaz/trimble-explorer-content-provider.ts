@@ -10,6 +10,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { combineLatest, Observable, of } from 'rxjs';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleExplorerContentProvider implements ContentProvider {
@@ -35,15 +36,17 @@ export class TrimbleExplorerContentProvider implements ContentProvider {
         console.log('Item Details:', itemDetails);
 
         const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(itemDetails, laborUnits);
-        const unitPrice = extendedData.length > 0 ? extendedData[0].itemProps.netPrice : discoveryItem.unitPrice;
-        const priceOrigin = extendedData.length > 0 ? PriceOrigin.CompanyDefined : null;
+        const useCompanyDefinedValues = this.useCompanyDefinedValues(extendedData);
+        const unitPrice = useCompanyDefinedValues ? extendedData[0].itemProps.netPrice : discoveryItem.unitPrice;
+        const discountMultiplier = useCompanyDefinedValues ? extendedData[0].itemProps.discountMultiplier : 1;
+        const priceOrigin = useCompanyDefinedValues ? PriceOrigin.CompanyDefined : null;
         const item: ContentItem = {
           itemDescription: discoveryItem.itemDescription,
           size: discoveryItem.size,
           measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
           laborHours: discoveryItem.laborHours,
-          unitPrice: unitPrice,
-          itemId: itemId,
+          unitPrice,
+          itemId,
           manufacturerName: discoveryItem.manufacturerName,
           catalogNumber: discoveryItem.catalogNumber,
           itemType: discoveryItem.itemType,
@@ -53,11 +56,19 @@ export class TrimbleExplorerContentProvider implements ContentProvider {
           catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
           laborValues: discoveryItem.laborValues,
           itemProps: this.componentPropertyMapper.mapDiscoveryItemToComponent(discoveryItem) || {},
-          priceOrigin: priceOrigin,
+          priceOrigin,
+          discountMultiplier
         };
 
         return item;
       })
+    );
+  }
+
+  private useCompanyDefinedValues(extendedData: TrimbleContentListItem[]): boolean {
+    return (
+      extendedData.length > 0 &&
+      (extendedData[0].itemProps.netPriceManuallyChanged || extendedData[0].itemProps.discountMultiplierManuallyChanged)
     );
   }
 }

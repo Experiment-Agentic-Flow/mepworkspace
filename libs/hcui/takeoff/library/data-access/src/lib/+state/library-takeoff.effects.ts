@@ -90,6 +90,7 @@ export class LibraryTakeoffEffects {
           price: action.content.unitPrice,
           priceQuantity: action.content.priceQuantity,
           priceOrigin: action.content.priceOrigin,
+          discountMultiplier: action.content.discountMultiplier || 1,
         })
       )
     )
