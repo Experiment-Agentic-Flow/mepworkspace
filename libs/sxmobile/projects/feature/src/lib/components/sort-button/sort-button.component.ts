@@ -7,7 +7,7 @@ import { Component, EventEmitter, Output } from "@angular/core";
 })
 export class SortButtonComponent {
 
-  @Output() valueChange: EventEmitter<string> = new EventEmitter<string>();
+  @Output() isAscending: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   open = false;
   ascending = 'asc';
@@ -23,6 +23,6 @@ export class SortButtonComponent {
   handleValueChanges() {
     this.activeBtn = this.activeBtn === this.ascending ? this.descending : this.ascending;
     this.toggleDropdown();
-    this.valueChange.emit(this.activeBtn);
+    this.isAscending.emit(this.activeBtn === this.ascending);
   }
 }

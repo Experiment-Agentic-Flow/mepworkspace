@@ -7,7 +7,7 @@
     <h5 class="purchase-list-name">{{ mockPurchaseList.name }}</h5>
     <div class="header-buttons">
       <div class="sort-btn-wrapper">
-        <mep-sort-button (valueChange)="handleSortChange($event)"></mep-sort-button>
+        <mep-sort-button (isAscending)="sortDirectionChanged($event)"></mep-sort-button>
       </div>
       <div class="toggle-btn-wrapper">
         <mep-toggle-button [toggleConfigs]="toggleConfigs" (toggleChange)="handleToggleChange($event)"></mep-toggle-button>
