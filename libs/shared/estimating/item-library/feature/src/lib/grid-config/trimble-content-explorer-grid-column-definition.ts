@@ -15,6 +15,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     alignment: 'right',
     cellTemplate: 'precisionThreeCell',
     allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
     dataType: 'number',
     validationRules: [
       createRangeRule({
@@ -31,6 +32,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     headerCellTemplate: 'currencyHeaderCell',
     allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     dataType: 'number',
     validationRules: [
       createRangeRule({
@@ -47,6 +49,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     alignment: 'right',
     allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
     dataType: 'number',
     validationRules: [
       createRangeRule({
