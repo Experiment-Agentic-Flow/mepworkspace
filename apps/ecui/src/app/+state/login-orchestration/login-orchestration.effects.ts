@@ -24,6 +24,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../../app.constants';
 import * as OrchestrationActions from '../orchestration.actions';
+import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -85,7 +86,7 @@ export class LoginOrchestrationEffects {
     this.actions$.pipe(
       ofType(MepAuthenticateActionTypes.SessionAcquired),
       mergeMap(() => [
-        LicenseActions.loadInitialFeatureFlags(),
+        FeatureFlagsActions.loadInitialFeatureFlags({ applicationSpecificFeatureFlags: null }),
         loadScales(),
         LayersActions.initializeLayersForest(),
         LayersActions.initializeLayerTemplatesForest(),
@@ -96,7 +97,7 @@ export class LoginOrchestrationEffects {
 
   loadSettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LicenseActions.loadInitialFeatureFlagsSuccess),
+      ofType(FeatureFlagsActions.loadInitialFeatureFlagsSuccess),
       map(() => new RequestLoadUserSettings())
     )
   );

@@ -545,8 +545,6 @@ export class LengthTakeoffAnnotationTool extends AnnotationTool {
 
     ActiveTool.properties.elevation = 0;
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.displayVerticalInputCallback, { displayState: false });
-
     super.resetToolState();
   }
 

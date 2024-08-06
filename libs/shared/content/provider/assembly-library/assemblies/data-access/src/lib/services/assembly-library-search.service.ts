@@ -14,7 +14,7 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItemSourceType } from '../models/assembly-item-source-type';
+import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 
 @Injectable({
   providedIn: 'root',
