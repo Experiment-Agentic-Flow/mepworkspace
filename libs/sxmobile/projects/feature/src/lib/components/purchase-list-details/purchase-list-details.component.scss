@@ -35,6 +35,10 @@
 .purchase-list-details-body-container {
   padding: 0 19px 16px 19px;
 
+  @media screen and (max-width: 767px) {
+    padding: 0 24px 16px 24px;
+  }
+
   .purchase-list-item {
     width: 235px;
     height: 368px;
@@ -47,7 +51,12 @@
     }
 
     .custom-card-body {
+      padding: 8px;
+
       .card-image {
+        width: 219px;
+        height: 186px;
+
         @media screen and (max-width: 767px) {
           width: 100%;
         }
