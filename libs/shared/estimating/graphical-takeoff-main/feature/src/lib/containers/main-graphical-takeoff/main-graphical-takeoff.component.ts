@@ -286,7 +286,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isDebugToolsPanelOpen = false;
 
   isDrawingComparePanelOpen = false;
-  currentDrawingOverlay: DrawingOverlay = null;
 
   readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
   readonly selectedAddersElevation$ =
@@ -882,16 +881,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   onCompareDrawingClicked() {
     this.showDrawingCompareDrawingListDialog();
   }
-
-  currentOverlayChanged(currentOverlay: DrawingOverlay) {
-    this.currentDrawingOverlay = currentOverlay;
-  }
-
-  onCloseCurrentOverlay() {
-    this.currentDrawingOverlay = null;
-    this.savedOverlaysService.closeOverlayClicked();
-  }
-
+ 
   onFilterSelected(show: boolean) {
     if (!show) {
       this.closeLeftCanvasPanel();
