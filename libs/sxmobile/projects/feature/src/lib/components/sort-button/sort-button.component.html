@@ -7,10 +7,16 @@
     height="48px"
     width="184px"
     (click)="toggleDropdown()"
+    [ngClass]="{'toggle-dropdown': open}"
   >
-    <img [src]="'/assets/images/sort-'+activeBtn+'.svg'" />
-    <span class="mobile-btn-outlined-text">{{ activeBtn === ascending ? ascendingText : descendingText }}</span>
-    <img src="/assets/images/chevron-down.svg" class="chevron-icon" [ngClass]="{'chevron-icon-up': open}" />
+    <img [src]="'/assets/images/sort-'+activeBtn+'-'+ (open ? 'white' : 'black') +'.svg'" />
+    <span class="mobile-btn-outlined-text"
+          [ngClass]="{'toggle-dropdown-text': open}">
+      {{ activeBtn === ascending ? ascendingText : descendingText }}
+    </span>
+    <img [src]="'/assets/images/chevron-down-'+ (open ? 'white' : 'black') +'.svg'"
+         class="chevron-icon"
+         [ngClass]="{'chevron-icon-up': open}" />
   </dx-button>
   <dx-button
     id="sortBtnDesc"
@@ -22,8 +28,9 @@
     (click)="handleValueChanges()"
     [ngClass]="{'hidden':!open}"
   >
-    <img [src]="'/assets/images/sort-'+(activeBtn !== ascending ? ascending : descending)+'.svg'" />
-    <span class="mobile-btn-outlined-text">{{ activeBtn !== ascending ? ascendingText : descendingText }}</span>
-    <span class="mobile-btn-outlined-text"></span>
+    <img [src]="'/assets/images/sort-'+(activeBtn !== ascending ? ascending : descending)+'-black.svg'" />
+    <span class="mobile-btn-outlined-text">
+      {{ activeBtn !== ascending ? ascendingText : descendingText }}
+    </span>
   </dx-button>
 </div>

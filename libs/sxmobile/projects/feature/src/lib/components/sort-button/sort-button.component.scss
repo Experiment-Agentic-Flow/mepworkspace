@@ -12,6 +12,14 @@
     background-color: $col_neutral_white;
   }
 
+  .toggle-dropdown {
+    background-color: $col_trimble_blue;
+
+    &-text {
+      color: $col_neutral_white;
+    }
+  }
+
   .chevron-icon-up {
     transform: rotate(180deg);
   }
