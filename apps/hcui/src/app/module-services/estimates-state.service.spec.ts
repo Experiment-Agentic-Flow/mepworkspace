@@ -11,12 +11,12 @@ import {
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimatesStateService } from './estimates-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimatesStateService', () => {
   beforeEach(() => {
@@ -25,7 +25,7 @@ describe('EstimatesStateService', () => {
       regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
     };
 
-    const licenseFacadeStub: LicenseFacade = <any>{
+    const featureFlagsApiStub: FeatureFlagsApi = <any>{
       get featureProFixedWBS$() {
         return of(false);
       },
@@ -73,7 +73,7 @@ describe('EstimatesStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         EstimatesStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: McaaFacade, useFactory: () => MockService(McaaFacade) },
         { provide: MepAuthenticateFacade, useFactory: () => MockService(MepAuthenticateFacade) },

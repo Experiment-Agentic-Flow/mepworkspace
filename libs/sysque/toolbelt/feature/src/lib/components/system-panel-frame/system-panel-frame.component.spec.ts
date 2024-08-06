@@ -25,6 +25,7 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
+import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 
 describe('SystemPanelFrameComponent', () => {
   let event: StorageEvent;
@@ -36,6 +37,7 @@ describe('SystemPanelFrameComponent', () => {
   copyPasteService.copiedItemsList$ = of([]);
   let ngZone: NgZone;
   let cd: ChangeDetectorRef;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   facade = {} as ISystemPanelFrameFacade;
   facade.notifyGetFittingsListAction = jest.fn();
   facade.notifyGetCategoryListAction = jest.fn();
@@ -174,6 +176,11 @@ describe('SystemPanelFrameComponent', () => {
   beforeEach(async () => {
     event = new StorageEvent(GlobalConstants.STORAGE);
 
+    acrylicSurfaceService = {
+      syncState: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
+
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
       providers: [
@@ -181,6 +188,7 @@ describe('SystemPanelFrameComponent', () => {
         { provide: RootPathSelectorComponent, useValue: {} },
         { provide: CategoryScopeComponent, useValue: {} },
         { provide: SysQueCopyPasteService, useValue: copyPasteService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -645,7 +653,7 @@ describe('SystemPanelFrameComponent', () => {
         getFittings: jest.fn().mockReturnValue(of([])),
       } as unknown as ISystemPanelFrameFacade;
 
-      component = new SystemPanelFrameComponent(facade, copyPasteService, ngZone, cd);
+      component = new SystemPanelFrameComponent(facade, copyPasteService, ngZone, cd, acrylicSurfaceService);
     });
 
     it('should have the manage-mode class when in manage mode', () => {
@@ -735,6 +743,14 @@ describe('SystemPanelFrameComponent', () => {
 
       expect(component.dockedState).toEqual({ test: 'test' });
     });
+  });
+
+  it('should call syncState when event key is acrylicOverlay', () => {
+    event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: 'acrylicOverlay',
+    });
+    component.storageEventListener(event);
+    expect(acrylicSurfaceService.syncState).toHaveBeenCalled();
   });
 
   it('should hide the add fitting button on beforeunload event', () => {
