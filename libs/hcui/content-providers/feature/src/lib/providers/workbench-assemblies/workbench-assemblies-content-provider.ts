@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, take } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   AssemblyComponent,
+  AssemblyItemSourceType,
   LengthCountAssemblyComponent,
   LengthCountAssemblyDetail,
 } from '@hcworkspace/shared/content/provider/model';
@@ -14,27 +16,30 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlags } from '../../utils/flags';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
   providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
   laborUnits: LaborUnits;
-  featureAssemblyItemsEnhancements: boolean;
+  featureFlagMultipleLaborColumns: boolean;
 
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
     private stateService: StateService,
     private toastService: MepToastService,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
 
-    this.stateService.featureAssemblyItemsEnhancements$.pipe(takeUntilDestroyed()).subscribe((featureAssemblyItemsEnhancements) => {
-      this.featureAssemblyItemsEnhancements = featureAssemblyItemsEnhancements;
-    });
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
+      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+    })
   }
 
   getContentDetails(assemblyId: string) {
@@ -109,13 +114,13 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
           materialName: component.material,
-          measureType: this.featureAssemblyItemsEnhancements ? component.measureType : this.getMeasureType(component),
+          measureType: component.measureType,
           priceQuantity: component.pricing?.uomQuantity,
           laborQuantity: component.labor?.uomQuantity,
           unitPrice: this.setUnitPrice(component),
           laborHours: this.setLaborHours(component),
           laborValues: component.labor?.laborValues,
-          catalog: this.featureAssemblyItemsEnhancements ? component.catalog : WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          catalog: component.catalog,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
         }
@@ -149,11 +154,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
       laborHours = component.labor.value;
     }
 
-    return discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
-  }
-
-  private getMeasureType(component): string {
-    const measureType = component.measureType ?? component.calculationType;
-    return measureType ? measureType.toLowerCase() : 'count';
+    // The setting of labor is different for custom items because we have support for labor2 and labor3 
+    const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
+    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? LaborHelper.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits) :
+      discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 }

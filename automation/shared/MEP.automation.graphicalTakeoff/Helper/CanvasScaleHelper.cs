@@ -1,14 +1,15 @@
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core;
+using MEP.automation.graphicalTakeoff.TestData;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class CanvasScaleHelper
   {
-    private WebDriverManager _webDriverManager;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasScaleDropdownPage _canvasScaleDropdownPage;
     private GraphicalTakeoffWorkspacePage _graphicalTakeoffWorkspacePage;
+    private WebDriverManager _webDriverManager;
 
     public CanvasScaleHelper(WebDriverManager WebDriverManager)
     {
@@ -18,13 +19,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffWorkspacePage = new GraphicalTakeoffWorkspacePage(_webDriverManager);
     }
 
-    public void CalibrateDrawingScale(int[] xyCoords, string distance)
+    public void CalibrateDrawingScale(PointCoords[] xyCoords, string distance)
     {
       _canvasScaleDropdownPage.ClickCanvasScaleDropdown();
       _canvasScaleDropdownPage.ClickCalibrateDrawingScaleButton();
       _graphicalTakeoffWorkspacePage.WaitForVisibilityOfCalibrateWorkspaceScaleModal();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCreateWorkspaceModal();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyCoords);
       _graphicalTakeoffWorkspacePage.SendKeysCalibrateWorkspaceDistanceInputField(distance);
       _graphicalTakeoffWorkspacePage.ClickSetCalibratedScaleButton();
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
