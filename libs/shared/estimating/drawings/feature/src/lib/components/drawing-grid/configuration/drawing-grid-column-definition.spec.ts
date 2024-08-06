@@ -6,19 +6,20 @@ import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
+import { StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingGridColumnDefinition', () => {
   const defaultStatusItems = [
-    { id: 0, value: 'drawingsFeature.newDrawingList.drawingStatus.none' },
-    { id: 1, value: 'drawingsFeature.newDrawingList.drawingStatus.inProgress' },
-    { id: 2, value: 'drawingsFeature.newDrawingList.drawingStatus.complete' },
+    { id: StatusType.None, value: 'drawingsFeature.newDrawingList.drawingStatus.none' },
+    { id: StatusType.InProgress, value: 'drawingsFeature.newDrawingList.drawingStatus.inProgress' },
+    { id: StatusType.Complete, value: 'drawingsFeature.newDrawingList.drawingStatus.complete' },
   ];
 
   const allStatusItems = [
-    { id: 0, value: 'drawingsFeature.newDrawingList.drawingStatus.none' },
-    { id: 1, value: 'drawingsFeature.newDrawingList.drawingStatus.inProgress' },
-    { id: 2, value: 'drawingsFeature.newDrawingList.drawingStatus.complete' },
-    { id: 3, value: 'drawingsFeature.newDrawingList.drawingStatus.newVersion' },
+    { id: StatusType.None, value: 'drawingsFeature.newDrawingList.drawingStatus.none' },
+    { id: StatusType.InProgress, value: 'drawingsFeature.newDrawingList.drawingStatus.inProgress' },
+    { id: StatusType.Complete, value: 'drawingsFeature.newDrawingList.drawingStatus.complete' },
+    { id: StatusType.NewVersion, value: 'drawingsFeature.newDrawingList.drawingStatus.newVersion' },
   ];
 
   beforeEach(() => {
@@ -155,7 +156,7 @@ describe('DrawingGridColumnDefinition', () => {
   describe('Status Column', () => {
     it(`should set statusItems list to fill the lookup box with setStatusItems`, () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data', status: 3 }]);
+      drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data', status: StatusType.NewVersion }]);
 
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
@@ -337,7 +338,7 @@ describe('DrawingGridColumnDefinition', () => {
   describe('setStatusItems', () => {
     it('should filter New Version out of statusItems when New Version is not the current status', () => {
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
-      definitions.drawings = <any>[{ id: 'test', name: 'test-data', status: 0 }];
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data', status: StatusType.None }];
 
       const result = definitions.setStatusItems(definitions.drawings[0]);
 
@@ -347,7 +348,7 @@ describe('DrawingGridColumnDefinition', () => {
 
     it('should include New Version in statusItems when it is the current drawing status', () => {
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
-      definitions.drawings = <any>[{ id: 'test', name: 'test-data', status: 3 }];
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data', status: StatusType.NewVersion }];
 
       const result = definitions.setStatusItems(definitions.drawings[0]);
 
