@@ -28,7 +28,7 @@
     height="48px"
     [width]="fullButtonSize ? '184px' : '72px'"
     (click)="handleValueChanges()"
-    [ngClass]="{'hidden':!open}"
+    *ngIf="open"
   >
     <img [src]="'/assets/images/sort-'+(activeBtn !== ascending ? ascending : descending)+'-black.svg'" />
     <span
