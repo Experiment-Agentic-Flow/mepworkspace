@@ -1,0 +1,26 @@
+<dx-button
+  [id]="toggleConfigs[0].btnId"
+  [stylingMode]="toggleConfigs[0].stylingMode"
+  [class]="toggleConfigs[0].class"
+  [type]="toggleConfigs[0].type"
+  [height]="toggleConfigs[0].height"
+  [width]="toggleConfigs[0].width"
+  [ngClass]="{'toggle-btn-active': firstBtnActive}"
+  (click)="handleToggleClick(firstBtnActive)"
+>
+  <img [src]="toggleConfigs[0].imgWhite" *ngIf="firstBtnActive" />
+  <img [src]="toggleConfigs[0].imgBlack" *ngIf="!firstBtnActive" />
+</dx-button>
+<dx-button
+  [id]="toggleConfigs[1].btnId"
+  [stylingMode]="toggleConfigs[1].stylingMode"
+  [class]="toggleConfigs[1].class"
+  [type]="toggleConfigs[1].type"
+  [height]="toggleConfigs[1].height"
+  [width]="toggleConfigs[1].width"
+  [ngClass]="{'toggle-btn-active': !firstBtnActive}"
+  (click)="handleToggleClick(!firstBtnActive)"
+>
+  <img [src]="toggleConfigs[1].imgWhite" *ngIf="!firstBtnActive" />
+  <img [src]="toggleConfigs[1].imgBlack" *ngIf="firstBtnActive" />
+</dx-button>

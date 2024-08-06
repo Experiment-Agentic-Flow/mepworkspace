@@ -23,6 +23,7 @@ import { ProjectDetailsComponent } from './components/project-details/project-de
 import { PurchaseListItemComponent } from './components/purchase-list-item/purchase-list-item.component';
 import { ProjectsResolverService } from './services/projects-resolver.service';
 import { PurchaseListDetailsComponent } from "./components/purchase-list-details/purchase-list-details.component";
+import { ToggleButtonComponent } from "./components/toggle-button/toggle-button.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -70,8 +71,13 @@ export const projectRoutes: Route[] = [
     ProjectDetailsComponent,
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
+    ToggleButtonComponent,
   ],
-  exports: [ProjectsComponent, PurchaseListsComponent],
+  exports: [
+    ProjectsComponent,
+    PurchaseListsComponent,
+    ToggleButtonComponent
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
