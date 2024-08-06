@@ -1,8 +1,14 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StoreModule } from '@ngrx/store';
 import { of } from 'rxjs';
 import { SelectCategoryComponent } from './select-category.component';
 import { SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
+import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 describe('SelectCategoryComponent', () => {
   let component: SelectCategoryComponent;
@@ -14,17 +20,16 @@ describe('SelectCategoryComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SelectCategoryComponent],
-      imports: [StoreModule.forRoot({})],
-      providers: [
-        { provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade }],
-
+      imports: [CommonModule, SysqueSelectBoxModule],
+      providers: [{ provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
     fixture = TestBed.createComponent(SelectCategoryComponent);
     component = fixture.componentInstance;
-    component.placeholder = "Categories";
+    component.placeholder = 'Categories';
     component.showClearButton = true;
     component.disabled = false;
-    component.key = "name";
+    component.key = 'name';
     fixture.detectChanges();
   });
 

@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingTabComponent } from './add-fitting-tab.component';
 import { CurateSearchComponent } from './curate-search/curate-search.component';

@@ -10,6 +10,13 @@ import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueRadioButtonOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
+import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
+import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
 
 describe('SizeTagComponent', () => {
   let component: CableTraySizeTagComponent;
@@ -33,16 +40,22 @@ describe('SizeTagComponent', () => {
     setFittingTagPathValueToStorage: jest.fn(),
     getTagLocationPath: jest.fn().mockReturnValue(of('test')),
     getTagsStateFromStorageByTabName: jest.fn(),
-    loadImageByTabAndState: jest.fn()
+    loadImageByTabAndState: jest.fn(),
   };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [CableTraySizeTagComponent],
-      imports: [FormsModule, DxButtonModule],
-      providers: [
-        { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }
-      ]
+      imports: [
+        CommonModule,
+        SysqueDropdownOptionsLineModule,
+        SysqueNumberBoxOptionsLineModule,
+        SysqueRadioButtonOptionsLineModule,
+        SysqueCheckBoxOptionsLineModule,
+        SysqueLocationOptionsLineModule,
+      ],
+      providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableTraySizeTagComponent);
@@ -108,7 +121,7 @@ describe('SizeTagComponent', () => {
   it('should have a value occurrenceItems', () => {
     expect(component.occurrenceItems).toEqual([
       { label: GlobalConstants.AT_SIZE_CHANGE, isChecked: true },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true }
+      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true },
     ]);
   });
 
@@ -116,7 +129,7 @@ describe('SizeTagComponent', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -172,7 +185,7 @@ describe('SizeTagComponent', () => {
     // Assert
     expect(component.offsetItems).toEqual([
       { label: GlobalConstants.X_OFFSET, value: parseInt(xmlAnnotation.xOffset), isMetric: true },
-      { label: GlobalConstants.Y_OFFSET, value: parseInt(xmlAnnotation.yOffset), isMetric: true }
+      { label: GlobalConstants.Y_OFFSET, value: parseInt(xmlAnnotation.yOffset), isMetric: true },
     ]);
   });
 
@@ -183,7 +196,7 @@ describe('SizeTagComponent', () => {
     // Assert
     expect(component.occurrenceItems).toEqual([
       { label: GlobalConstants.AT_SIZE_CHANGE, isChecked: true },
-      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true }
+      { label: GlobalConstants.UPON_SIZE_OR_DIRECTION_CHANGE, isChecked: true },
     ]);
   });
 
@@ -195,7 +208,7 @@ describe('SizeTagComponent', () => {
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
-      { label: GlobalConstants.SHOW_BORDER, isChecked: true }
+      { label: GlobalConstants.SHOW_BORDER, isChecked: true },
     ]);
   });
 
@@ -205,7 +218,7 @@ describe('SizeTagComponent', () => {
 
     // Assert
     expect(component.ignoreStraightsItems).toEqual([
-      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true }
+      { label: '', value: parseInt(xmlAnnotation.ignoreLength), isMetric: true },
     ]);
   });
 

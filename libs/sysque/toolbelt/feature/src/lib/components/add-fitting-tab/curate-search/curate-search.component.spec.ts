@@ -1,6 +1,9 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CurateSearchComponent } from './curate-search.component';
-import { SelectionVm } from '../../../models/selection-vm';
 import { DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Store } from '@ngrx/store';
@@ -8,7 +11,6 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { ToolBeltState } from '../../../+state/tool-belt.reducer';
 import { toolGroupsData } from '../../../../../../data-access/src/lib/domain/data/tool-items.data';
 import { CurateSearchVm } from '../../../models/curate-search-vm';
-import { showAddFittingResultPanelAction } from '../../../+state/curate-search/curate-search-actions';
 import { CurateSearchFacade } from '../../../+state/curate-search/curate-search-facade';
 import { of } from 'rxjs';
 import { CURATE_SEARCH_FACADE_TOKEN } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/curate-search-facade-interface';

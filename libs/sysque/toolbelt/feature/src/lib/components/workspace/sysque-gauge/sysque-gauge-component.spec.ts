@@ -4,6 +4,12 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueGaugeComponent } from './sysque-gauge-component';
+import { CommonModule } from '@angular/common';
+import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame/sysque-frame.module';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.module';
+import { MockModule } from 'ng-mocks';
+import { DxButtonModule, DxCircularGaugeModule, DxNumberBoxModule } from 'devextreme-angular';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueGaugeComponent', () => {
   let component: SysqueGaugeComponent;
@@ -12,6 +18,15 @@ describe('SysqueGaugeComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [SysqueGaugeComponent],
+      imports: [
+        CommonModule,
+        SysqueFrameModule,
+        SysqueAlertModule,
+        MockModule(DxButtonModule),
+        MockModule(DxCircularGaugeModule),
+        MockModule(DxNumberBoxModule),
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
   });
 

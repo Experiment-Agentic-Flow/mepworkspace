@@ -5,6 +5,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CreateServiceTypeComponent } from './create-service-type.component';
 import { CreateServiceTypeDialogConfig } from './types';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AngularDraggableModule } from 'angular2-draggable';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 describe('CreateServiceTypeComponent', () => {
   let component: CreateServiceTypeComponent;
@@ -21,6 +25,7 @@ describe('CreateServiceTypeComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [CreateServiceTypeComponent],
+      imports: [CommonModule, FormsModule, AngularDraggableModule, SysqueAlertModule]
     }).compileComponents();
   });
 

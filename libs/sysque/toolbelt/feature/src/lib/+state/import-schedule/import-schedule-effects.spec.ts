@@ -1,3 +1,7 @@
+/*!
+ * Copyright (c) Trimble Inc. All rights reserved
+ */
+
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Observable, of } from 'rxjs';
@@ -26,6 +30,12 @@ describe('ImportScheduleEffects', () => {
   service.onWindowResize = jest.fn(() => of(undefined));
 
   beforeEach(() => {
+    if (!(window as any).DotNetRequest) {
+      (window as any).DotNetRequest = function (message: any) {
+        console.log('Mock DotNetRequest handler called with message:', message);
+      };
+    }
+    
     TestBed.configureTestingModule({
       providers: [
         ImportScheduleEffects,

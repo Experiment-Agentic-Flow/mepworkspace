@@ -12,6 +12,23 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { DxButtonModule } from 'devextreme-angular';
+import { MockModule } from 'ng-mocks';
+import { CommonModule } from '@angular/common';
+import { LineGraphicsModule } from '../line-graphics';
+import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CreateServiceTypeModule } from '../create-service-type';
+import { DeleteServiceTypeModule } from '../delete-service-type';
+import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownServiceTypeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-service-type';
+import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
+import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ConduitFamilyInformationComponent', () => {
@@ -133,8 +150,27 @@ describe('ConduitFamilyInformationComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [ConduitFamilyInformation],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
-                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }],
+      imports: [
+        CommonModule,
+        MockModule(SysquePropertiesListModule),
+        MockModule(SysqueNumberBoxOptionsLineModule),
+        MockModule(SysqueDropdownServiceTypeModule),
+        MockModule(SysqueDropdownConnectorsModule),
+        MockModule(SysqueToggleButtonModule),
+        MockModule(SysqueTextBoxDescriptionModule),
+        MockModule(SysqueDatagridSizeRangeModule),
+        MockModule(SysqueAlertModule),
+        MockModule(DxButtonModule),
+        MockModule(LineGraphicsModule),
+        MockModule(CreateServiceTypeModule),
+        MockModule(DeleteServiceTypeModule),
+        MockModule(SysqueContextMenuModule),
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+          { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      ],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -143,6 +179,7 @@ describe('ConduitFamilyInformationComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(ConduitFamilyInformation);
     component = fixture.componentInstance;
+    component.dataGrid = new SysqueSizeRangeVM();
     fixture.detectChanges();
   });
 
