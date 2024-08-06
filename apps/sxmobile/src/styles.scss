@@ -44,30 +44,6 @@ body {
   }
 }
 
-.toggle-btn-wrapper {
-
-  .dx-button-mode-outlined.dx-button-default.dx-state-focused {
-    background-color: $col_trimble_blue !important;
-  }
-
-  dx-button:first-child {
-    border-right: 0 !important;
-    border-top-right-radius:  0 !important;
-    border-bottom-right-radius:  0 !important;
-  }
-
-  dx-button:nth-child(2) {
-    border-left: 0 !important;
-    border-top-left-radius:  0 !important;
-    border-bottom-left-radius:  0 !important;
-  }
-
-  .toggle-btn-active {
-    background-color: $col_trimble_blue;
-    color: $col_white !important;
-  }
-}
-
 //custom card styles, to be applied through the app
 .mep-card {
   width: 100% !important;

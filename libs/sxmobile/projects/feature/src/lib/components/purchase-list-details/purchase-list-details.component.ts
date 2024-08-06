@@ -5,6 +5,7 @@ import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-br
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { Router } from "@angular/router";
 import { PurchaseList } from "../../../../../model/src/lib/models/purchase-list";
+import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -23,7 +24,28 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     itemCount: 15,
     description: 'A collection of office supplies including pens, notepads, and staplers.',
   };
-  cardViewActive = true;
+  toggleConfigs: ToggleConfigItem[] = [
+    {
+      btnId: 'cardViewBtn',
+      stylingMode: 'outlined',
+      class: 'mobile-btn-outlined',
+      type: 'default',
+      height: '48px',
+      width: '48px',
+      imgWhite: '/assets/images/card-view-white.svg',
+      imgBlack: '/assets/images/card-view-black.svg',
+    },
+    {
+      btnId: 'listViewBtn',
+      stylingMode: 'outlined',
+      class: 'mobile-btn-outlined',
+      type: 'default',
+      height: '48px',
+      width: '48px',
+      imgWhite: '/assets/images/list-view-white.svg',
+      imgBlack: '/assets/images/list-view-black.svg',
+    },
+  ];
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
@@ -55,10 +77,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
-  handleToggleClick(toggled: boolean) {
-    if (!toggled) {
-      this.cardViewActive = !this.cardViewActive;
-    }
+  handleToggleChange($event: boolean) {
+    console.log($event);
   }
 
   ngOnDestroy(): void {

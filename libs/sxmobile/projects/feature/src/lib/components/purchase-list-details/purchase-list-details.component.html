@@ -18,30 +18,7 @@
         <img src="/assets/images/chevron-down.svg" />
       </dx-button>
       <div class="toggle-btn-wrapper">
-        <dx-button
-          id="cardViewBtn"
-          stylingMode="outlined"
-          class="mobile-btn-outlined"
-          type="default"
-          height="48px"
-          [ngClass]="{'toggle-btn-active': cardViewActive}"
-          (click)="handleToggleClick(cardViewActive)"
-        >
-          <img src="/assets/images/card-view-white.svg" *ngIf="cardViewActive" />
-          <img src="/assets/images/card-view-black.svg" *ngIf="!cardViewActive" />
-        </dx-button>
-        <dx-button
-          id="listViewBtn"
-          stylingMode="outlined"
-          class="mobile-btn-outlined"
-          type="default"
-          height="48px"
-          [ngClass]="{'toggle-btn-active': !cardViewActive}"
-          (click)="handleToggleClick(!cardViewActive)"
-        >
-          <img src="/assets/images/list-view-white.svg" *ngIf="!cardViewActive" />
-          <img src="/assets/images/list-view-black.svg" *ngIf="cardViewActive" />
-        </dx-button>
+        <mep-toggle-button [toggleConfigs]="toggleConfigs" (toggleChange)="handleToggleChange($event)"></mep-toggle-button>
       </div>
     </div>
   </div>
