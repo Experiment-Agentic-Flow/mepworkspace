@@ -29,7 +29,8 @@ describe('AppShellFacade', () => {
   let localStorageService = <LocalStorageService>(<unknown>{
     localStorageUpdate$: of('test'),
     getStorage: jest.fn().mockReturnValue('testValue'),
-    updateStorage: jest.fn().mockReturnValue('testValue'),
+    updateDispatchLocalStorage: jest.fn().mockReturnValue('testValue'),
+    updateStorage: jest.fn().mockReturnValue('testValue')
   });
   let backendServiceMock = <BackendService>(<unknown>{
     downloadMissingFamilies: jest.fn().mockReturnValue(true),
@@ -156,14 +157,6 @@ describe('AppShellFacade', () => {
     expect(selectSpy).toHaveBeenCalledWith(selectAddFittingMode);
   });
 
-  it('should select systemInfo on selectSystemInfo call', () => {
-    const selectSpy = jest.spyOn(facade.store, 'select');
-
-    facade.selectSystemInfo();
-
-    expect(selectSpy).toHaveBeenCalledWith(selectSystemInfo);
-  });
-
   it('should select toolBeltItems on selectToolBeltItems call', () => {
     const selectSpy = jest.spyOn(facade.store, 'select');
 
@@ -178,14 +171,6 @@ describe('AppShellFacade', () => {
     facade.InitializeToolbeltAccordionGroups();
 
     expect(dispatchSpy).toHaveBeenCalledWith(InitializeToolbeltAccordionGroups());
-  });
-
-  it('should dispatch InitializeSystemInfo on InitializeSystemInfo call', () => {
-    const dispatchSpy = jest.spyOn(facade.store, 'dispatch');
-
-    facade.InitializeSystemInfo();
-
-    expect(dispatchSpy).toHaveBeenCalledWith(InitializeSystemInfo());
   });
 
   it('should dispatch InitializeHangerSpecifications on InitializeHangerSpecifications call', () => {
@@ -226,7 +211,7 @@ describe('AppShellFacade', () => {
   it('should update storage on updateStorage call', () => {
     const key = 'testKey';
     const value = 'testValue';
-    const updateStorageSpy = jest.spyOn(facade.localStorageService, 'updateStorage');
+    const updateStorageSpy = jest.spyOn(facade.localStorageService, 'updateDispatchLocalStorage');
 
     facade.updateLocalStorage(key, value);
 

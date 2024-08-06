@@ -17,13 +17,31 @@ import { from } from 'rxjs';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
-    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private backendService: BackendService
+    private processingService: ProcessingService, private dockableMessagesService: DockableMessagesService, private backendService: BackendService,
+    private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
-  public GetSystemsList(systemsList: SystemInfo[]): void{
-    this.processingService.setSystemsInfo(systemsList);
+  public GetSystemsList(systemsList: SystemInfo[] | any): void {
+    const systemList: SystemInfo[] = (systemsList as SystemInfo[]).map((item) => {
+      const transformedItem = {};
+      Object.keys(item).forEach(key => {
+        const newKey = key.charAt(0).toLowerCase() + key.slice(1);
+        transformedItem[newKey] = item[key];
+      });
+      return {
+        id: transformedItem['id'],
+        name: transformedItem['name'],
+        unitType: transformedItem['unitType'],
+        inVisibility: transformedItem['inVisibility'],
+        systemShape: transformedItem['systemShape'],
+        isHangerEnabled: transformedItem['isHangerEnabled'],
+        isClearance: transformedItem['isClearance'],
+      } as SystemInfo;
+    });
+    this.processingService.setSystemsInfo(systemList);
     from<Promise<void>>(this.backendService.messageHandler.sendRequestAsync('ShowDockable'));
   }
+
 
   public UpdateSelectionChangesStatus(response: boolean): void {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.ELEMENT_SELECTION_STATUS, response);

@@ -1,14 +1,16 @@
-import { Subscription, of } from 'rxjs';
+import { Subscription, of, takeUntil } from 'rxjs';
 import { SelectSystemComponent } from './select-system.component';
 import { ISelectSystemFacade, SELECT_SYSTEM_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-system-facade-interface';
 import { TestBed } from '@angular/core/testing';
 import { GlobalConstants } from '../../constants/global-constants';
 import { ChangeDetectorRef, NgZone } from '@angular/core';
+import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
   let facade = {} as ISelectSystemFacade;
   let cd: ChangeDetectorRef;
+  let processingService: ProcessingService;
   facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
   facade.selectManageMode = jest.fn().mockReturnValue(of(true));
   facade.selectSystemInfo = jest.fn().mockReturnValue(of([{ name: 'System 1' }, { name: 'System 2' }]));
@@ -24,7 +26,10 @@ describe('SelectSystemComponent', () => {
     }).compileComponents();
 
     cd = TestBed.inject(ChangeDetectorRef);
-    component = new SelectSystemComponent(facade, cd);
+    processingService = {
+      systemsInfo$: of([{ id: '1', name: 'System1' }])
+    } as unknown as ProcessingService;
+    component = new SelectSystemComponent(facade, cd, processingService);
     component.placeholder = "System";
     component.showClearButton = true;
     component.disabled = false;
@@ -43,37 +48,24 @@ describe('SelectSystemComponent', () => {
     expect(spy).lastCalledWith(null);
   });
 
+  it('should initialize and set properties correctly', () => {
+    const eventSpy = jest.spyOn(window, 'addEventListener');
+    const serviceSpy = jest.spyOn(processingService.systemsInfo$, 'pipe');
+    const detectChangesSpy = jest.spyOn(cd, 'detectChanges');
 
-  it('should set the selected system to test', () => {
-    facade.getSystemState = jest.fn().mockReturnValue({ selectedSystem: 'test' });
     component.ngOnInit();
-    expect(facade.selectManageMode).toHaveBeenCalled();
-    expect(component.selectedSystem).toBe("test");
-  });
 
-  it('should set default values for component properties', () => {
-    component.ngOnInit();
     expect(facade.selectManageMode).toHaveBeenCalled();
-    expect(component.disabled).toBe(false);
-    expect(component.key).toBe('name');
-    expect(component.showClearButton).toBe(true);
-    expect(component.placeholder).toBe('System');
+    expect(component.isManageMode$).toBeTruthy();
+    expect(component.isManageModeSubscription).toBeTruthy();
     expect(component.width).toBe('323px');
-    expect(component.height).toBe('30px');
-    expect(component.className).toBe('select-system-box');
-  });
-
-  it('should set the width for not manage mode for component properties', () => {
-    facade.selectManageMode = jest.fn().mockReturnValue(of(false));
-    component.ngOnInit();
-    expect(facade.selectManageMode).toHaveBeenCalled();
-    expect(component.disabled).toBe(false);
-    expect(component.key).toBe('name');
-    expect(component.showClearButton).toBe(true);
-    expect(component.placeholder).toBe('System');
-    expect(component.width).toBe('323px');
-    expect(component.height).toBe('30px');
-    expect(component.className).toBe('select-system-box');
+    expect(eventSpy).toHaveBeenCalledWith('storage', expect.any(Function));
+    expect(facade.getSystemState).toHaveBeenCalled();
+    expect(component.selectedSystem).toBe('test');
+    expect(component.systemState).toEqual({ selectedSystem: 'test' });
+    expect(serviceSpy).toHaveBeenCalled();
+    expect(component.systemList).toEqual([{ id: '1', name: 'System1' }]);
+    expect(detectChangesSpy).toHaveBeenCalled();
   });
 
   it('should emit a value when onValueChanged is called', () => {

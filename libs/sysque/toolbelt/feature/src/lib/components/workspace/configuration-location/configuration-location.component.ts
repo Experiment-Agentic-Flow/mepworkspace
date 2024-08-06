@@ -170,11 +170,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   private updateDockState(systemInfo: SystemInfo[]) {
     this.dockedState.selectedSystem = '';
     this.dockedState.systemList = systemInfo;
-    this.dockedState.categoryList = [];
-    this.dockedState.selectedCategory = '';
-    this.dockedState.projectAndPanelName = [];
-    this.dockedState.showAddFittingBtn = false;
-    this.dockedState.projectName = '';
     this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 }

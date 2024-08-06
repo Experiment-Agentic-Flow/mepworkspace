@@ -22,7 +22,7 @@ import {
 } from '@angular/core';
 import { CheckBoxConfig } from '../../../../../../shared/ui/src/lib/models/check-box-config';
 import { GlobalConstants } from '../../constants/global-constants';
-import { BehaviorSubject, Observable, Subject, Subscription, filter, of, take, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, filter, map, of, switchMap, take, takeUntil } from 'rxjs';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
@@ -48,15 +48,15 @@ import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SystemCategories } from '../../models/system-categories';
 import { CategoryScopeComponent } from '../category-scope/category-scope.component';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
-import { ProcessingService } from 'libs/sysque/toolbelt/utils/src/lib/sysque-processing/sysque-processing.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
+import { ProcessingService } from '../../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 
 @Component({
   selector: 'sysque-system-panel-frame',
   templateUrl: './system-panel-frame.component.html',
   styleUrls: ['./system-panel-frame.component.scss'],
 })
-export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit, OnChanges {
+export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() addFittingMode: boolean;
   @Input() categoryList$: Observable<TabDescription[]>;
   @Input() fittingList$: Observable<Item[]>;
@@ -150,22 +150,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
-  public ngOnChanges(changes: SimpleChanges): void {
-    // console.log('I-am-here', changes);
-    // if (changes.systemList$) {
-    //   const currentValue = changes.systemList$.currentValue;
-    //   this.zone.run(() => {
-    //     this.systemInfo$ = currentValue;
-    //     this.stateSystemInfo$ = currentValue;
-    //     currentValue.subscribe(systemList => {
-    //       this.dockedState.systemList = systemList;
-    //       this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    //       this.cd.detectChanges();
-    //     })
-    //   });
-    // }
-  }
-
   public ngOnInit(): void {
     window.addEventListener(GlobalConstants.STORAGE, this.storageEventListener.bind(this));
     this.facade.getConfigurationLocation();
@@ -175,7 +159,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.dockedState.selectedSystem = '';
     this.proccessingService.systemsInfo$.pipe(takeUntil(this.closed$)).subscribe((value) => {
-      console.log('system-panel-frame', value);
       this.systemInfo$ = of(value);
       this.stateSystemInfo$ = of(value);
       this.dockedState.systemList = value;
@@ -237,6 +220,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
     this.updateMenuItems();
     this.retrieveCategories(e.value as string);
+   
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
@@ -418,7 +402,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
 
   private initializeSystemTypeInfo(selectedSystem: any): void {
     this.getIsHangerAndClearanceValue(selectedSystem);
-
     this.initializeSystemType();
   }
 
@@ -470,8 +453,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.stateCategoryList$ = this.facade.selectCategories();
 
     this.categoryList$
-      .pipe(
-        filter((categories) => Object.keys(categories).length > 0),
+    .pipe(
+      filter((categories) => Object.keys(categories).length > 0),
         takeUntil(this.closed$)
       )
       .subscribe((categories) => {
@@ -492,7 +475,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
           this.showClearance = true;
         }
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-      });
+    });
   }
 
   public getUpdatedCircuit(event: any): void {

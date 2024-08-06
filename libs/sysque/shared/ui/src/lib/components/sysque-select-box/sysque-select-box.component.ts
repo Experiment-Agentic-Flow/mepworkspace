@@ -2,8 +2,8 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { DxSelectBoxComponent } from "devextreme-angular";
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { DxSelectBoxComponent } from 'devextreme-angular';
 import { DropDownOptions } from '../../models/sysque-dropdown-vm';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 
@@ -13,7 +13,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
   styleUrls: ['./sysque-select-box.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SysqueSelectBoxComponent implements OnInit{
+export class SysqueSelectBoxComponent {
   @Input() data: SystemInfo[];
   @Input() disabled: boolean;
   @Input() key: string | null;
@@ -27,13 +27,8 @@ export class SysqueSelectBoxComponent implements OnInit{
   @Output() valueChanged: EventEmitter<any> = new EventEmitter<any>();
   @ViewChild('dxSelectBox') dxSelectBox: DxSelectBoxComponent;
 
-  constructor(private cd: ChangeDetectorRef){}
+  constructor() {}
 
-  public ngOnInit(): void {
-    console.log('sysque-select-box', this.data);
-    
-  }
-  
   onValueChanged(event: any): void {
     this.valueChanged.emit(event);
   }

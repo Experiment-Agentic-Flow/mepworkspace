@@ -9,7 +9,10 @@ import { FormsModule } from '@angular/forms';
 import { DxButtonModule, DxPopupModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
-import { ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
+import {
+  ConfigurationLocationApplyReturnCodes,
+  ConfigurationLocationReturnCodes,
+} from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
@@ -20,14 +23,17 @@ describe('ConfigurationLocationComponent', () => {
   let fixture: ComponentFixture<ConfigurationLocationComponent>;
   let sysqueStateService = <SysQueStateService>(<unknown>{
     setElectricalState: jest.fn(),
-      electricalState$: of(new SysqueElectricalState())
+    electricalState$: of(new SysqueElectricalState()),
   });
   const mockConfigurationLocationFacade = {
     folderSelection: jest.fn(),
-    getFolderPath: jest.fn().mockReturnValue((of({
-      path: 'mocked/path',
-      isLinkedProject: true
-    }))),
+    getFolderPath: jest.fn().mockReturnValue(
+      of({
+        path: 'mocked/path',
+        isLinkedProject: true,
+      })
+    ),
+    verifyDirectory: jest.fn(),
     windowResize: jest.fn(),
     closeWindow: jest.fn(),
     updateLocalStorage: jest.fn(),
@@ -35,7 +41,7 @@ describe('ConfigurationLocationComponent', () => {
     revertConfigurationLocation: jest.fn().mockReturnValue(of('test')),
     applyNewConfigurationLocation: jest.fn().mockReturnValue(of('')),
     getNewFolderPath: jest.fn(),
-    setTetheredConfiguration: jest.fn()
+    setTetheredConfiguration: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -45,7 +51,7 @@ describe('ConfigurationLocationComponent', () => {
       providers: [
         { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
         { provide: SysQueStateService, useValue: sysqueStateService },
-      ]
+      ],
     }).compileComponents();
   });
 
@@ -68,7 +74,7 @@ describe('ConfigurationLocationComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
-  it('should call getFolderPath and update folderName and linkProject', done => {
+  it('should call getFolderPath and update folderName and linkProject', (done) => {
     const mockResponse = { path: 'test/path', isLinkedProject: true };
     jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath').mockReturnValue(of(mockResponse));
 
@@ -81,7 +87,7 @@ describe('ConfigurationLocationComponent', () => {
     });
   });
 
-  it('should set initial electrical state and subscribe to electricalState$', done => {
+  it('should set initial electrical state and subscribe to electricalState$', (done) => {
     const mockDockedState = new SysqueElectricalState();
     mockConfigurationLocationFacade.getDockedState.mockReturnValue(mockDockedState);
     sysqueStateService.electricalState$ = of(mockDockedState);
@@ -113,7 +119,9 @@ describe('ConfigurationLocationComponent', () => {
 
   it('should revert the value of the path input element to the default location', () => {
     const folderName = 'test';
-    const spy = jest.spyOn(mockConfigurationLocationFacade, 'revertConfigurationLocation').mockReturnValue(of(folderName));
+    const spy = jest
+      .spyOn(mockConfigurationLocationFacade, 'revertConfigurationLocation')
+      .mockReturnValue(of(folderName));
     component.onRevertClick();
     expect(component.linkProject).toBeFalsy();
     expect(spy).toHaveBeenCalled();
@@ -125,10 +133,7 @@ describe('ConfigurationLocationComponent', () => {
       pipe: () => ({
         subscribe: (callback) => {
           callback(['', ConfigurationLocationReturnCodes.DirectoryNotFound]);
-          expect(component.showAlert).toHaveBeenCalledWith(
-            'Directory does not exist.',
-            AlertType.Warning
-          );
+          expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertType.Warning);
           done();
         },
       }),
@@ -171,12 +176,44 @@ describe('ConfigurationLocationComponent', () => {
     component.onFileSelected();
   });
 
-  it('should call applyNewConfigurationLocation with correct parameters', () => {
-    const spy = jest.spyOn(mockConfigurationLocationFacade, 'applyNewConfigurationLocation').mockReturnValue(of(''));
+  it('should show alert when directory does not exist', () => {
     component.folderName = 'testFolder';
-    component.linkProject = true;
+    jest
+      .spyOn(mockConfigurationLocationFacade, 'verifyDirectory')
+      .mockReturnValue(of(ConfigurationLocationReturnCodes.DirectoryNotFound));
+    jest.spyOn(component, 'showAlert');
+
     component.onApplyClick();
 
-    expect(spy).toHaveBeenCalledWith('testFolder', true);
+    expect(mockConfigurationLocationFacade.verifyDirectory).toHaveBeenCalledWith('testFolder');
+    expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertType.Warning);
+  });
+
+  it('should show alert when directory requires administrative privileges', () => {
+    component.folderName = 'testFolder';
+    jest
+      .spyOn(mockConfigurationLocationFacade, 'verifyDirectory')
+      .mockReturnValue(of(ConfigurationLocationReturnCodes.DirectoryNoPermission));
+    jest.spyOn(component, 'showAlert');
+
+    component.onApplyClick();
+
+    expect(mockConfigurationLocationFacade.verifyDirectory).toHaveBeenCalledWith('testFolder');
+    expect(component.showAlert).toHaveBeenCalledWith('Directory requires administrative privileges', AlertType.Warning);
+  });
+
+  it('should apply new configuration location when directory is verified', () => {
+    component.folderName = 'testFolder';
+    jest
+      .spyOn(mockConfigurationLocationFacade, 'verifyDirectory')
+      .mockReturnValue(of(ConfigurationLocationReturnCodes.Success));
+    jest
+      .spyOn(mockConfigurationLocationFacade, 'applyNewConfigurationLocation')
+      .mockReturnValue(of({ item1: ConfigurationLocationApplyReturnCodes.SuccessLinkedProject, item2: 'newState' }));
+
+    component.onApplyClick();
+
+    expect(mockConfigurationLocationFacade.verifyDirectory).toHaveBeenCalledWith('testFolder');
+    expect(mockConfigurationLocationFacade.applyNewConfigurationLocation).toHaveBeenCalledWith('testFolder', true);
   });
 });
