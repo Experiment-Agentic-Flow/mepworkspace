@@ -9,7 +9,7 @@ export const selectAnnotationSettingsState = createFeatureSelector<AnnotationSet
 
 export const selectAnnotationSettings = createSelector( selectAnnotationSettingsState, (state) => state.annotationSettings);
 
-export const selectDisplayUnits = createSelector( selectAnnotationSettingsState, (state) => state.displayUnits);
+export const selectRevitInformation = createSelector( selectAnnotationSettingsState, (state) => state.revitInformation);
 
 export const selectTagLocationPath = createSelector( selectAnnotationSettingsState, (state) => state.tagLocationPath);
 

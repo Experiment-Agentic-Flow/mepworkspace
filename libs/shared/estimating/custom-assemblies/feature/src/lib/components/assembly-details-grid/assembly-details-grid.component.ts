@@ -166,7 +166,6 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   };
 
   onSelectionChanged(e) {
-    //this.currentSelection = e.selectedRowsData;
     this.selectedRow.next(e.selectedRowsData ? e.selectedRowsData[0] : undefined);
   }
 

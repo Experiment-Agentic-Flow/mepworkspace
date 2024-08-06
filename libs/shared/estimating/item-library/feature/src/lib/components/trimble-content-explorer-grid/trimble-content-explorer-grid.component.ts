@@ -1,37 +1,36 @@
 import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import {
   ISearchResultsPanelComponent,
   PageChangeParams,
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
+import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
+  createExtensionMethods,
   MEPColumnOptions,
   MEPGridComponent,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
-  createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import cloneDeep from 'lodash/cloneDeep';
-import isEqual from 'lodash/isEqual';
-import { BehaviorSubject, filter, first, map, Observable, raceWith } from 'rxjs';
-import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { TrimbleContentExplorerFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
   TrimbleContentProps,
 } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import cloneDeep from 'lodash/cloneDeep';
+import isEqual from 'lodash/isEqual';
+import { BehaviorSubject, filter, first, map, Observable, raceWith, take } from 'rxjs';
+import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -299,7 +298,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       this.trimbleContentExplorerFacade.extendedData$
         .pipe(
           filter((extendedData) => !!extendedData),
-          takeUntilDestroyed(this.destroyRef)
+          take(1)
         )
         .subscribe((extendedData) => {
           const contentListItemsMap = this.createMapOfCustomItems(extendedData);
