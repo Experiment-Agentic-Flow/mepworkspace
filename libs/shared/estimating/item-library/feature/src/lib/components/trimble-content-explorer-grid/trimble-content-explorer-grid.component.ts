@@ -118,6 +118,13 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           this.isPageLoading = false;
         },
         update: (key, values: Partial<TrimbleContentProps>) => {
+          //Check the value for update and stop the update if it is 'null' or 'undefined'
+          //This happens when the value is cleared with the 'clear button' in the grid cell
+          const updatePropertyValue = Object.values(values)[0];
+          if (updatePropertyValue === null || updatePropertyValue === undefined) {
+            return;
+          };
+
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
