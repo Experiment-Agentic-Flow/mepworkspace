@@ -10,7 +10,7 @@ export class SortButtonComponent {
   @Output() isAscending: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Input() checkForScreenSize = true;
 
-  open = false;
+  dropdownOpen = false;
   ascending = 'asc';
   descending = 'desc';
   activeBtn = this.ascending;
@@ -25,7 +25,7 @@ export class SortButtonComponent {
   }
 
   toggleDropdown() {
-    this.open = !this.open;
+    this.dropdownOpen = !this.dropdownOpen;
   }
 
   handleValueChanges() {
