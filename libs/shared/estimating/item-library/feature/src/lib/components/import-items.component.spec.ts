@@ -403,9 +403,6 @@ describe('ImportItemsComponent', () => {
       const timeRemainingElement = fixture.debugElement.query(By.css('.estimated-time'));
 
       expect(timeRemainingElement).toBeNull();
-
-      // const importButton = fixture.debugElement.query(By.css('.buttons-area #import'))
-      //   .nativeElement as HTMLButtonElement;
     });
   });
 
