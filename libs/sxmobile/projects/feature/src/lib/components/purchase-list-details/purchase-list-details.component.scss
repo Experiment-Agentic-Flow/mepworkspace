@@ -34,9 +34,22 @@
 }
 
 .purchase-list-details-body-container {
-  padding: 16px 24px;
+  padding: 16px 19px;
+  @media screen and (max-width: 767px) {
+    padding: 16px 24px;
+  }
 
   .purchase-list-item {
+    width: 235px;
+    height: 368px;
+    display: inline-block;
+    margin: 4px;
+
+    @media screen and (max-width: 767px) {
+      width: 100%;
+      margin: 0;
+    }
+
     .custom-card-body {
       .card-image {
         @media screen and (max-width: 767px) {
