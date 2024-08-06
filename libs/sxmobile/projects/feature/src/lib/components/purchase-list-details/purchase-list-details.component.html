@@ -32,6 +32,9 @@
     <ng-template #bodyTemplate>
       <div class="custom-card-body">
         <img [src]="'/assets/images/placeholders/'+ item.img + '.png'" class="card-image">
+        <div class="card-title">{{ item.title }}</div>
+        <div class="card-manufacturer">{{ item.manufacturer }}</div>
+        <div class="card-catalogCode">{{ item.catalogCode }}</div>
       </div>
     </ng-template>
   </mep-card>
