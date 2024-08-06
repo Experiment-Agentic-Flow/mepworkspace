@@ -15,10 +15,10 @@ describe('Item Library Content Provider', () => {
   const contentListManagementService = MockService(ContentListManagementService);
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
-  let laborHelper: LaborHelperService;
+  let laborHelperService: LaborHelperService;
   beforeEach(() => {
     estimatesApi = MockService(EstimatesApi);
-    laborHelper = MockService(LaborHelperService);
+    laborHelperService = MockService(LaborHelperService);
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       laborUnits: LaborUnits.TrimbleLabor
@@ -33,7 +33,7 @@ describe('Item Library Content Provider', () => {
         { provide: ComponentPropertyMapper, useFactory: () => componentMapper },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
-        { provide: LaborHelperService, useValue: laborHelper },
+        { provide: LaborHelperService, useValue: laborHelperService },
       ],
     });
   });

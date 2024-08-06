@@ -85,14 +85,14 @@ export class ColumnFactory {
 
   constructor(
     private translocoService: TranslocoService,
-    private laborHelper:LaborHelperService, 
+    private laborHelperService:LaborHelperService, 
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
   getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborDataField = this.laborHelper.getLaborDataField(labor);
+    let laborDataField = this.laborHelperService.getLaborDataField(labor);
     let providerColumns = [];
 
     if (laborDataField) {
