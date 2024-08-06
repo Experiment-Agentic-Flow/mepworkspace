@@ -40,7 +40,7 @@ import { featureScopeFactory } from '../transloco.scope';
 })
 export class TypicalItemsGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
-  typicalItems: EstimateLineItem[];
+  typicalItems: EstimateLineItem[] = [];
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
   sourceValues: CatalogTranslated[] = [];
@@ -68,7 +68,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
 
   configureGrid() {
     this.estimateTakeoffApi.selectedItems$.pipe(take(1)).subscribe((items) => {
-      this.typicalItems = items;
+      this.typicalItems = [...items];
 
       this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
 
@@ -192,12 +192,18 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
     this.selectedRows.next(e.selectedRowsData || []);
   }
 
-  deleteSelectedRow() {
-    const dxGridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowsData = dxGridInstance.getSelectedRowKeys();
+  deleteSelectedRows() {
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const selectedRowKeys = gridInstance.getSelectedRowKeys();
+    const dataSource = gridInstance.getDataSource();
+    const store = dataSource.store();
 
-    this.mepGrid.dxGrid.instance.getDataSource().store().remove(selectedRowsData);
-    this.mepGrid.dxGrid.instance.refresh();
+    const removePromises = selectedRowKeys.map((key) => store.remove(key));
+
+    Promise.all(removePromises)
+      .then(() => {
+        dataSource.reload();
+      });
   }
 
   private prepareGridToolBar() {
@@ -219,7 +225,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy {
             )
           ),
         itemClicked: (action: MEPToolbarItem) => {
-          this.deleteSelectedRow();
+          this.deleteSelectedRows();
         },
       },
     ];
