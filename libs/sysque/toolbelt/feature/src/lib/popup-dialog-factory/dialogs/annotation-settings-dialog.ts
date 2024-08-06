@@ -15,7 +15,7 @@ export class AnnotationSettingsDialog implements PopupDialog {
         (sysquePopupConfig.data as AnnotationSettingsInfo).saveButtonName = "Save";
         (sysquePopupConfig.data as AnnotationSettingsInfo).applyToSelectionButtonName = "Apply to Selection";
         sysquePopupConfig.width = 1490;
-        sysquePopupConfig.height = 823;
+        sysquePopupConfig.height = 843;
         sysquePopupConfig.componentTitle = "Annotation Settings";
     }
 }
