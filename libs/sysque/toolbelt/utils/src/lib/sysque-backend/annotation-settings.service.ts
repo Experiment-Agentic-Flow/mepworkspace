@@ -4,7 +4,7 @@
 
 import { Injectable } from '@angular/core';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { Observable, from, of } from 'rxjs';
+import { Observable, from } from 'rxjs';
 import { LocalStorageService } from '../local-storage/local-storage.service';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 import {
@@ -12,7 +12,7 @@ import {
   AnnotationSettings,
   AnnotationSettingsTabType,
   CurrentSelectionResult,
-  DisplayUnit,
+  RevitInformation,
   TagsState
 } from '../../../../feature/src/lib/models/annotation-settings';
 
@@ -23,13 +23,13 @@ export class AnnotationSettingsService {
   constructor(private messageHandler: DotNetRequestMessageService, private localStorageService: LocalStorageService) {}
 
   // Get all the data from the xml file
-  getAnnotationSettings(): Observable<AnnotationSettings> {
+  public getAnnotationSettings(): Observable<AnnotationSettings> {
     return from<Promise<AnnotationSettings>>(
       this.messageHandler.sendRequestAsync(GlobalConstants.GET_ANNOTATION_SETTINGS_INFO_METHOD_NAME)
     );
   }
 
-  saveAnnotationSettings(annotationSettings: AnnotationSettings): Observable<void> {
+  public saveAnnotationSettings(annotationSettings: AnnotationSettings): Observable<void> {
     return from<Promise<void>>(
       this.messageHandler.sendRequestAsync(GlobalConstants.SAVE_ANNOTATION_SETTINGS_INFO_METHOD_NAME, [
         annotationSettings
@@ -37,45 +37,45 @@ export class AnnotationSettingsService {
     );
   }
 
-  getDisplayUnits(): Observable<DisplayUnit> {
-    return from<Promise<DisplayUnit>>(
-      this.messageHandler.sendRequestAsync(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME)
+  public getRevitInformation(): Observable<RevitInformation> {
+    return from<Promise<RevitInformation>>(
+      this.messageHandler.sendRequestAsync(GlobalConstants.GET_REVIT_INFORMATION_METHOD_NAME)
     );
   }
 
-  getTagLocationPath(): Observable<string> {
+  public getTagLocationPath(): Observable<string> {
     return from<Promise<string>>(
       this.messageHandler.sendRequestAsync(GlobalConstants.GET_TAG_LOCATION_PATH_METHOD_NAME)
     );
   }
 
-  isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
+  public isCurrentSelectionValid(): Observable<CurrentSelectionResult> {
     return from<Promise<CurrentSelectionResult>>(
       this.messageHandler.sendRequestAsync(GlobalConstants.IS_CURRENT_SELECTION_VALID_METHOD_NAME)
     );
   }
 
-  applyData(selectedTab: AnnotationSettingsTabType): Observable<void> {
+  public applyData(selectedTab: AnnotationSettingsTabType): Observable<void> {
     return from<Promise<void>>(
       this.messageHandler.sendRequestAsync(GlobalConstants.APPLY_DATA_METHOD_NAME, [selectedTab])
     );
   }
 
-  getCableTrayDataFromXml(): Annotation[] {
+  public getCableTrayDataFromXml(): Annotation[] {
     const dataFromXml = this.localStorageService.getStorage(
       GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME
     ) as AnnotationSettings;
     return dataFromXml.cableTrayAnnotation;
   }
 
-  getConduitSettingsDataFromXml(): Annotation[] {
+  public getConduitSettingsDataFromXml(): Annotation[] {
     const dataFromXml = this.localStorageService.getStorage(
       GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME
     ) as AnnotationSettings;
     return dataFromXml.conduitAnnotation;
   }
 
-  getActivePropertyByTagName(name: string, items: Annotation[]): boolean {
+  public getActivePropertyByTagName(name: string, items: Annotation[]): boolean {
     if (name === '' || items == null) {
       return false;
     }
@@ -109,9 +109,9 @@ export class AnnotationSettingsService {
     }
   }
 
-  getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation {
+  public getTagDataFromXmlByTabNameAndAnnotationName(tabName: string, tagName: string): Annotation {
     if (tabName === '' || tagName === '') {
-      return new Annotation(tagName);
+      return new Annotation(tabName, tagName, '2024');
     }
     const dataFromXml = this.localStorageService.getStorage(
       GlobalConstants.ANNOTATION_SETTINGS_DATA_FROM_XML_NAME
@@ -120,51 +120,53 @@ export class AnnotationSettingsService {
       tabName === GlobalConstants.CONDUIT_SETTINGS_TAB_NAME
         ? dataFromXml.conduitAnnotation
         : dataFromXml.cableTrayAnnotation;
-        
+    const revitVersion = this.localStorageService.getStorage(GlobalConstants.REVIT_VERSION) as string;
+
     switch (tagName) {
       case GlobalConstants.SIZE_ANNOTATION_NAME:
         return (
-          tagDataFromXml.find(x => x.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) ?? new Annotation(tagName)
+          tagDataFromXml.find(x => x.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) ?? 
+          new Annotation(tabName, tagName, revitVersion)
         );
 
       case GlobalConstants.ELEVATION_ANNOTATION_NAME:
         return (
           tagDataFromXml.find(x => x.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) ??
-          new Annotation(tagName)
+          new Annotation(tabName, tagName, revitVersion)
         );
 
       case GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME:
         return (
           tagDataFromXml.find(x => x.annotationName === GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME) ??
-          new Annotation(tagName)
+          new Annotation(tabName, tagName, revitVersion)
         );
 
       case GlobalConstants.SPOOL_ANNOTATION_NAME:
         return (
           tagDataFromXml.find(x => x.annotationName === GlobalConstants.SPOOL_ANNOTATION_NAME) ??
-          new Annotation(tagName)
+          new Annotation(tabName, tagName, revitVersion)
         );
 
       default:
-        return new Annotation(tagName);
+        return new Annotation(tabName, tagName, revitVersion);
     }
   }
 
-  getTagDataFromLocalStorageByTagName(tagName: string): Annotation {
+  public getTagDataFromLocalStorageByTagName(tagName: string): Annotation {
     if (tagName === '') {
-      return new Annotation(tagName);
+      return new Annotation('', tagName, '');
     }
     return this.localStorageService.getStorage(tagName) as Annotation;
   }
 
-  getOccurrencePropertyByName(name: string, data: Annotation): boolean {
+  public getOccurrencePropertyByName(name: string, data: Annotation): boolean {
     if (name === '' || data == null) {
       return false;
     }
     return data?.option === name;
   }
 
-  getPropertiesPropertyByName(name: string, data: Annotation): boolean {
+  public getPropertiesPropertyByName(name: string, data: Annotation): boolean {
     if (name == '' || data == null) {
       return false;
     }
@@ -183,7 +185,7 @@ export class AnnotationSettingsService {
     }
   }
 
-  setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void {
+  public setActiveValueToLocalStorageByTabNameAndTagName(tabName: string, tagName: string, value: string): void {
     if (tabName === '' || tagName === '' || value === '') {
       return;
     }
@@ -234,7 +236,7 @@ export class AnnotationSettingsService {
     }
   }
 
-  setDefaultSelectionToStorageByTabNameAndAnnotationName(
+  public setDefaultSelectionToStorageByTabNameAndAnnotationName(
     currentXmlAnnotation: Annotation,
     tabName: string,
     annotationName: string,
@@ -243,13 +245,12 @@ export class AnnotationSettingsService {
     if (tabName === '' || annotationName === '') {
       return;
     }
-    const defaultSelection: Annotation = currentXmlAnnotation ?? new Annotation(annotationName);
-    //select the active state for the default selection
-    defaultSelection.active = this.getTagsStateFromStorageByTabNameAndAnnotationName(tabName, annotationName);
+    const revitVersion = this.localStorageService.getStorage(GlobalConstants.REVIT_VERSION) as string;
+    const defaultSelection: Annotation = currentXmlAnnotation ?? new Annotation(tabName, annotationName, revitVersion);
     this.localStorageService.updateStorage(selectionName, defaultSelection);
   }
 
-  getTagsStateFromStorageByTabNameAndAnnotationName(tabName: string, annotationName: string): string {
+  public getTagsStateFromStorageByTabNameAndAnnotationName(tabName: string, annotationName: string): string {
     if (tabName === '' || annotationName === '') {
       return '';
     }
@@ -276,7 +277,7 @@ export class AnnotationSettingsService {
     }
   }
 
-  getTagsStateFromStorageByTabName(tabName: string): TagsState {
+  public getTagsStateFromStorageByTabName(tabName: string): TagsState {
     if (tabName === '') {
       return new TagsState();
     }
@@ -285,7 +286,7 @@ export class AnnotationSettingsService {
       : (this.localStorageService.getStorage(GlobalConstants.CONDUIT_SETTINGS_TAGS_STATE) as TagsState);
   }
 
-  getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
+  public getDataToLoadByTabAndAnnonationName(tabName: string, annotationName: string, dataSelectionName: string): Annotation {
     //retrieve data selections from local storage
     const dataSelection = this.getTagDataFromLocalStorageByTagName(dataSelectionName);
 
@@ -304,7 +305,7 @@ export class AnnotationSettingsService {
     return dataFromXml;
   }
 
-  setActiveInStorageBySelection(selectionName: string, value: string): void {
+  public setActiveInStorageBySelection(selectionName: string, value: string): void {
     // Step 1: Fetch the object from local storage
     const annotation = this.localStorageService.getStorage(selectionName) as Annotation;
     // Step 2: Update the desired property if the selection exists
@@ -316,7 +317,7 @@ export class AnnotationSettingsService {
     this.localStorageService.updateStorage(selectionName, annotation);
   }
 
-  setPlacementValueToStorage(dataObjName: string, value: string): void {
+  public setPlacementValueToStorage(dataObjName: string, value: string): void {
     if (dataObjName === '' || value === null) {
       return;
     }
@@ -328,7 +329,7 @@ export class AnnotationSettingsService {
     this.localStorageService.updateStorage(dataObjName, annotation);
   }
 
-  setOffsetValueToStorage(dataObjName: string, label: string, value: number): void {
+  public setOffsetValueToStorage(dataObjName: string, label: string, value: number): void {
     if (dataObjName === '' || label === '' || value == null) {
       return;
     }
@@ -344,7 +345,7 @@ export class AnnotationSettingsService {
     this.localStorageService.updateStorage(dataObjName, annotation);
   }
 
-  setOccurrenceValueToStorage(dataObjName: string, value: string): void {
+  public setOccurrenceValueToStorage(dataObjName: string, value: string): void {
     if (dataObjName === '' || value === null) {
       return;
     }
@@ -372,7 +373,7 @@ export class AnnotationSettingsService {
     this.localStorageService.updateStorage(dataObjName, annotation);
   }
 
-  setPropertiesValueToStorage(dataObjName: string, label: string, value: boolean): void {
+  public setPropertiesValueToStorage(dataObjName: string, label: string, value: boolean): void {
     if (dataObjName === '' || label === '') {
       return;
     }
@@ -394,7 +395,7 @@ export class AnnotationSettingsService {
     this.localStorageService.updateStorage(dataObjName, annotation);
   }
 
-  setIgnoreStraightsValueToStorage(dataObjName: string, value: number): void {
+  public setIgnoreStraightsValueToStorage(dataObjName: string, value: number): void {
     if (dataObjName === '' || value == null) {
       return;
     }
@@ -406,7 +407,7 @@ export class AnnotationSettingsService {
     this.localStorageService.updateStorage(dataObjName, annotation);
   }
 
-  setTagPathValueToStorage(dataObjName: string, value: string): void {
+  public setTagPathValueToStorage(dataObjName: string, value: string): void {
     if (dataObjName === '' || value === null) {
       return;
     }
@@ -418,7 +419,7 @@ export class AnnotationSettingsService {
     this.localStorageService.updateStorage(dataObjName, annotation);
   }
 
-  setFittingTagPathValueToStorage(dataObjName: string, value: string): void {
+  public setFittingTagPathValueToStorage(dataObjName: string, value: string): void {
     if (dataObjName === '' || value === null) {
       return;
     }

@@ -52,7 +52,6 @@ import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
-import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
@@ -384,8 +383,6 @@ export class CanvasManager {
     stickyNoteText: string;
     maxZoomLevel?: number;
   }) {
-    for (let i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
-
     if (options.canvasId === null) {
       console.log('error no canvas id provided');
       return;
@@ -624,21 +621,6 @@ export class CanvasManager {
 
   cancelSplit() {
     this.annotationSplitProcessor.deactivateSplitMode();
-  }
-
-  extractBackground() {
-    const canvasData = ActiveCanvas.canvas.toSVG({
-      viewBox: {
-        x: 0,
-        y: 0,
-        width: ActiveCanvas.canvas.width as number,
-        height: ActiveCanvas.canvas.height as number,
-      },
-    });
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.annotationsExtracted, { canvasData: canvasData });
-
-    ActiveCanvas.canvas.clear();
   }
 
   setDrawingView(drawingId: string, viewport: { a: number; tx: number; ty: number }) {
@@ -1858,7 +1840,6 @@ export class CanvasManager {
   }
 
   cancelRun(isExternal: boolean) {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.closeContextMenuCallBack);
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
@@ -2075,20 +2056,6 @@ export class CanvasManager {
 
   getObjectsByGroupId(groupId: any) {
     return Selector.getObjectGroup(groupId);
-  }
-
-  svgExport() {
-    const objects = ActiveCanvas.canvas.getObjects();
-    Utilities.cloneObjects(objects).then((clones) => {
-      if (!Array.isArray(clones) || clones.length < 1) {
-        return;
-      }
-
-      const group = new fabric.Group(clones);
-      const svg = group.toSVG();
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.svgExportedCallback, { svg });
-    });
   }
 
   getActiveCanvas(): fabric.MepCanvas {
