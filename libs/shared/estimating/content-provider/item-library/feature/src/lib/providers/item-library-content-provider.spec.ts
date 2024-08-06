@@ -8,14 +8,17 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LaborHelper } from '../utils/labor-helper.service';
 
 describe('Item Library Content Provider', () => {
   const componentMapper = MockService(ComponentPropertyMapper);
   const contentListManagementService = MockService(ContentListManagementService);
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
+  let laborHelper: LaborHelper;
   beforeEach(() => {
     estimatesApi = MockService(EstimatesApi);
+    laborHelper = MockService(LaborHelper);
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       laborUnits: LaborUnits.TrimbleLabor
@@ -30,6 +33,7 @@ describe('Item Library Content Provider', () => {
         { provide: ComponentPropertyMapper, useFactory: () => componentMapper },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
+        { provide: LaborHelper, useValue: laborHelper },
       ],
     });
   });
@@ -49,10 +53,7 @@ describe('Item Library Content Provider', () => {
 
     describe('Content Details', () => {
       it('should return the correctly mapped content item', () => {
-
-        const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
-        jest
-          .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
+        jest.spyOn(componentMapper, 'mapLibraryItemToComponent')
           .mockReturnValue({ componentProp: 'value' } as any);
 
         const searchService = TestBed.inject(ContentListManagementService);
@@ -92,11 +93,11 @@ describe('Item Library Content Provider', () => {
             itemId: 'item-id',
             itemType: 'item-type',
             laborHours: 10,
-          laborValues: {
-            labor2Hours: 0,
-            labor3Hours: 0,
-            laborHours: 10,
-          },
+            laborValues: {
+              labor2Hours: 0,
+              labor3Hours: 0,
+              laborHours: 10,
+            },
             manufacturerName: 'manufacturer',
             materialName: 'material',
             measureType: ItemMeasureType.Count,
@@ -217,11 +218,11 @@ describe('Item Library Content Provider', () => {
             itemId: 'item-id',
             itemType: 'item-type',
             laborHours: 0,
-          laborValues: {
-            labor2Hours: 0,
-            labor3Hours: 0,
-            laborHours: 0,
-          },
+            laborValues: {
+              labor2Hours: 0,
+              labor3Hours: 0,
+              laborHours: 0,
+            },
             manufacturerName: 'manufacturer',
             materialName: 'material',
             measureType: ItemMeasureType.Length,
