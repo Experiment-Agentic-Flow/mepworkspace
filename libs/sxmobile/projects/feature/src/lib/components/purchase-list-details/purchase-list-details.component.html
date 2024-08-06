@@ -1,4 +1,4 @@
-<div class="purchase-list-details-container">
+<div class="purchase-list-details-header-container">
   <div class="breadcrumbs-container">
     <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
                     maxItemsShown="2"></mep-breadcrumb>
@@ -18,4 +18,20 @@
       </div>
     </div>
   </div>
+</div>
+<div class="purchase-list-details-body-container">
+  <mep-card
+    [id]="'id'"
+    [showBorders]="false"
+    [navOnClick]="true"
+    class="custom-card purchase-list-item"
+    [isHeaderHidden]="true"
+    *ngFor="let item of purchaseListItems"
+  >
+    <ng-template #bodyTemplate>
+      <div class="custom-card-body">
+        <img [src]="'/assets/images/placeholders/'+ item.img + '.png'" class="card-image">
+      </div>
+    </ng-template>
+  </mep-card>
 </div>
