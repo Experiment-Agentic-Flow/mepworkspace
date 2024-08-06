@@ -1,18 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { hot } from 'jasmine-marbles';
 import { AssembliesContentProviderFactory } from '../services/factories/assemblies-content-provider.factory';
 import { AssembliesStateService } from './assemblies-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssembliesStateService', () => {
-  let licenseFacade: LicenseFacade;
+  let featureFlagsApi: FeatureFlagsApi;
   beforeEach(() => {
-    licenseFacade = MockService(LicenseFacade);
-    licenseFacade.featureFlagData$ = EMPTY;
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.featureFlagData$ = EMPTY;
 
     const customerFacadeStub = {
       get selectedCustomerId$() {
@@ -32,7 +33,7 @@ describe('AssembliesStateService', () => {
         { provide: AssembliesContentProviderFactory, useValue: {} },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: ApplicationSettingsFacade, useFactory: () => applicationSettingsFacadeStub },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });

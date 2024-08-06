@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -7,10 +6,11 @@ import { EMPTY, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
-  let licenseFacade: LicenseFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
 
@@ -23,7 +23,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       }),
     });
 
-    licenseFacade = MockService(LicenseFacade, {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
     });
 
@@ -42,7 +42,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: LicenseFacade, useValue: licenseFacade }
+        { provide: FeatureFlagsApi, useValue: FeatureFlagsApi }
       ],
     });
   });
@@ -75,8 +75,8 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
         environment.features.addersElevation = false;
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
 
         const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
 
