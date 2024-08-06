@@ -10,7 +10,7 @@ import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlags } from '../utils/flags';
-import { LaborHelper } from '../utils/labor-helper.service';
+import { LaborHelperService } from '../utils/labor-helper.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
@@ -25,7 +25,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private componentPropertyMapper: ComponentPropertyMapper,
     private estimateApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private laborHelper:LaborHelper
+    private laborHelper:LaborHelperService
   ) {
     this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;

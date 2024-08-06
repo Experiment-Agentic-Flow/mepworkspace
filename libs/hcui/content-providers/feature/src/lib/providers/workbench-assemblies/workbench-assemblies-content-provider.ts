@@ -16,7 +16,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlags } from '../../utils/flags';
 
@@ -32,7 +32,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private stateService: StateService,
     private toastService: MepToastService,
     private featureFlagsApi: FeatureFlagsApi,
-    private laborHelper:LaborHelper
+    private laborHelper:LaborHelperService
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
