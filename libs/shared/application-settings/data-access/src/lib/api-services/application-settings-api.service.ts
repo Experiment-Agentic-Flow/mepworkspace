@@ -1,6 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import * as ApplicationSettingsActions from '../+state/application-settings/application-settings.actions';
+import { ApplicationSettingsPartialState } from '../+state/application-settings/application-settings.reducer';
+import { Store } from '@ngrx/store';
 
 /**
  * `ApplicationSettingsApiService`
@@ -15,5 +19,11 @@ import { ApplicationSettingsFacade } from '../+state/application-settings/applic
 export class ApplicationSettingsApiService implements ApplicationSettingsApi {
   region = this.applicationSettingsFacade.region;
 
-  constructor(private applicationSettingsFacade: ApplicationSettingsFacade) { }
+  constructor(
+    private applicationSettingsFacade: ApplicationSettingsFacade,
+    private store: Store<ApplicationSettingsPartialState>) { }
+
+  saveApplicationSettings(settings: ApplicationSettings) {
+    this.store.dispatch(ApplicationSettingsActions.saveApplicationSettings({ applicationSettings: settings }));
+  }
 }
