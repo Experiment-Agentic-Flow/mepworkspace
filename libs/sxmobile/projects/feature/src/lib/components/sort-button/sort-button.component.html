@@ -7,18 +7,18 @@
     height="48px"
     [width]="fullButtonSize ? '184px' : '72px'"
     (click)="toggleDropdown()"
-    [ngClass]="{'toggle-dropdown': open}"
+    [ngClass]="{'toggle-dropdown': dropdownOpen}"
   >
-    <img [src]="'/assets/images/sort-'+activeBtn+'-'+ (open ? 'white' : 'black') +'.svg'" />
+    <img [src]="'/assets/images/sort-'+activeBtn+'-'+ (dropdownOpen ? 'white' : 'black') +'.svg'" />
     <span
       *ngIf="fullButtonSize"
       class="mobile-btn-outlined-text"
-      [ngClass]="{'toggle-dropdown-text': open}">
+      [ngClass]="{'toggle-dropdown-text': dropdownOpen}">
       {{ activeBtn === ascending ? ascendingText : descendingText }}
     </span>
-    <img [src]="'/assets/images/chevron-down-'+ (open ? 'white' : 'black') +'.svg'"
+    <img [src]="'/assets/images/chevron-down-'+ (dropdownOpen ? 'white' : 'black') +'.svg'"
          class="chevron-icon"
-         [ngClass]="{'chevron-icon-up': open}" />
+         [ngClass]="{'chevron-icon-up': dropdownOpen}" />
   </dx-button>
   <dx-button
     id="sortBtnDesc"
@@ -28,7 +28,7 @@
     height="48px"
     [width]="fullButtonSize ? '184px' : '72px'"
     (click)="handleValueChanges()"
-    *ngIf="open"
+    *ngIf="dropdownOpen"
   >
     <img [src]="'/assets/images/sort-'+(activeBtn !== ascending ? ascending : descending)+'-black.svg'" />
     <span
