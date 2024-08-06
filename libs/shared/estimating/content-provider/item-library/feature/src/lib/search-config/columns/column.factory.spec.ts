@@ -11,13 +11,13 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
-import { LaborHelper } from '../../utils/labor-helper.service';
+import { LaborHelperService } from '../../utils/labor-helper.service';
 import { MockService } from 'ng-mocks';
 
 describe('ColumnFactory', () => {
-  let laborHelper: LaborHelper;
+  let laborHelper: LaborHelperService;
   beforeEach(() => {
-    laborHelper = MockService(LaborHelper);
+    laborHelper = MockService(LaborHelperService);
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -31,7 +31,7 @@ describe('ColumnFactory', () => {
       ],
       providers: [
         ColumnFactory,
-        { provide: LaborHelper, useValue: laborHelper },
+        { provide: LaborHelperService, useValue: laborHelper },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
       ],
     });

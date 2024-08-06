@@ -3,7 +3,7 @@ import { LaborCustomDataField } from "./labor-custom-data-field";
 import { LaborValues } from '@hcworkspace/shared/content/provider/model';
 import { LaborItemProps } from "./labor-item-props";
 
-export class LaborHelper {
+export class LaborHelperService {
 
   constructor() { }
   getLaborDataField(laborUnits: LaborUnits): string {

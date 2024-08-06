@@ -6,7 +6,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
-import { LaborHelper } from '../../utils/labor-helper.service';
+import { LaborHelperService } from '../../utils/labor-helper.service';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -85,7 +85,7 @@ export class ColumnFactory {
 
   constructor(
     private translocoService: TranslocoService,
-    private laborHelper:LaborHelper, 
+    private laborHelper:LaborHelperService, 
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);

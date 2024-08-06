@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
-import { LaborHelper } from './utils/labor-helper.service';
+import { LaborHelperService } from './utils/labor-helper.service';
 
 @NgModule({
   imports: [CommonModule, TranslocoModule],
@@ -12,7 +12,7 @@ import { LaborHelper } from './utils/labor-helper.service';
       useFactory: featureScopeFactory,
       multi: true,
     },
-    LaborHelper,
+    LaborHelperService,
   ],
 })
 export class SharedEstimatingContentProviderItemLibraryFeatureModule {}

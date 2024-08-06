@@ -16,17 +16,17 @@ import { StateService } from '../../application-services/state.service';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
-  let laborHelper: LaborHelper;
+  let laborHelper: LaborHelperService;
 
   estimatesApi = MockService(EstimatesApi);
-  laborHelper = MockService(LaborHelper);
+  laborHelper = MockService(LaborHelperService);
   estimatesApi.selectedEstimate$ = of({
     id: '1111',
     laborUnits: LaborUnits.TrimbleLabor
@@ -79,7 +79,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
-        { provide: LaborHelper, useValue: laborHelper }
+        { provide: LaborHelperService, useValue: laborHelper }
       ],
     });
   });

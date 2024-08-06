@@ -8,17 +8,17 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { LaborHelper } from '../utils/labor-helper.service';
+import { LaborHelperService } from '../utils/labor-helper.service';
 
 describe('Item Library Content Provider', () => {
   const componentMapper = MockService(ComponentPropertyMapper);
   const contentListManagementService = MockService(ContentListManagementService);
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
-  let laborHelper: LaborHelper;
+  let laborHelper: LaborHelperService;
   beforeEach(() => {
     estimatesApi = MockService(EstimatesApi);
-    laborHelper = MockService(LaborHelper);
+    laborHelper = MockService(LaborHelperService);
     estimatesApi.selectedEstimate$ = of({
       id: '1111',
       laborUnits: LaborUnits.TrimbleLabor
@@ -33,7 +33,7 @@ describe('Item Library Content Provider', () => {
         { provide: ComponentPropertyMapper, useFactory: () => componentMapper },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
-        { provide: LaborHelper, useValue: laborHelper },
+        { provide: LaborHelperService, useValue: laborHelper },
       ],
     });
   });
