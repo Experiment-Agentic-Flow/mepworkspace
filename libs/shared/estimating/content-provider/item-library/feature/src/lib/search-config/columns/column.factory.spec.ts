@@ -15,9 +15,9 @@ import { LaborHelperService } from '../../utils/labor-helper.service';
 import { MockService } from 'ng-mocks';
 
 describe('ColumnFactory', () => {
-  let laborHelper: LaborHelperService;
+  let laborHelperService: LaborHelperService;
   beforeEach(() => {
-    laborHelper = MockService(LaborHelperService);
+    laborHelperService = MockService(LaborHelperService);
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -31,7 +31,7 @@ describe('ColumnFactory', () => {
       ],
       providers: [
         ColumnFactory,
-        { provide: LaborHelperService, useValue: laborHelper },
+        { provide: LaborHelperService, useValue: laborHelperService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
       ],
     });
@@ -94,7 +94,7 @@ describe('ColumnFactory', () => {
         const transloco = TestBed.inject(TranslocoService);
         jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('')).mockReturnValue(of(testCase.dataField));
 
-        jest.spyOn(laborHelper, "getLaborDataField").mockImplementation((laborUnits: LaborUnits) => {
+        jest.spyOn(laborHelperService, "getLaborDataField").mockImplementation((laborUnits: LaborUnits) => {
           return LaborCustomDataField.LaborHours;
         });
 

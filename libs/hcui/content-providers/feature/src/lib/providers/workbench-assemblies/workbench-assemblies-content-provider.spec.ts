@@ -23,10 +23,10 @@ describe('WorkbenchAssembliesContentProvider', () => {
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
-  let laborHelper: LaborHelperService;
+  let laborHelperService: LaborHelperService;
 
   estimatesApi = MockService(EstimatesApi);
-  laborHelper = MockService(LaborHelperService);
+  laborHelperService = MockService(LaborHelperService);
   estimatesApi.selectedEstimate$ = of({
     id: '1111',
     laborUnits: LaborUnits.TrimbleLabor
@@ -79,7 +79,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
-        { provide: LaborHelperService, useValue: laborHelper }
+        { provide: LaborHelperService, useValue: laborHelperService }
       ],
     });
   });
@@ -597,7 +597,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             },
           ],
         };
-        spyOn(laborHelper, 'getCustomItemLaborValueFromLaborValues').and.returnValue(1);
+        spyOn(laborHelperService, 'getCustomItemLaborValueFromLaborValues').and.returnValue(1);
         spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails2));
         laborUnits$.next(LaborUnits.Labor2);
 

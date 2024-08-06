@@ -32,7 +32,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private stateService: StateService,
     private toastService: MepToastService,
     private featureFlagsApi: FeatureFlagsApi,
-    private laborHelper:LaborHelperService
+    private laborHelperService:LaborHelperService
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
@@ -157,7 +157,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
     // The setting of labor is different for custom items because we have support for labor2 and labor3 
     const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
-    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? this.laborHelper.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits) :
+    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? this.laborHelperService.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits) :
       discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 }
