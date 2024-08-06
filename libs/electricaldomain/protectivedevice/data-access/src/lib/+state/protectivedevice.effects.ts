@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { catchError, map, of, switchMap, withLatestFrom } from 'rxjs';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
@@ -24,7 +24,7 @@ export class ProtectivedeviceEffects {
             return ProtectivedeviceActions.getFilteredSuccess({ getFilteredResponse: response });
           }),
           catchError((error) => {
-            console.log(error.error.errors);
+            console.log(error);
             alert(error.message);
             return of(ProtectivedeviceActions.getFilteredFailure({ error }));
           })
@@ -42,7 +42,7 @@ export class ProtectivedeviceEffects {
             return ProtectivedeviceActions.getCombinationOptionsSuccess({ deviceCombinationEntity: response });
           }),
           catchError((error) => {
-            console.log(error.error.errors);
+            console.log(error);
             alert(error.message);
             return of(ProtectivedeviceActions.getCombinationOptionsFailure({ error }));
           })
@@ -63,7 +63,7 @@ export class ProtectivedeviceEffects {
               return ProtectivedeviceActions.updateCombinationOptionsSuccess({ deviceCombinationEntity: response });
             }),
             catchError((error) => {
-              console.log(error.error.errors);
+              console.log(error);
               alert(error.message);
               return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error }));
             })
@@ -77,7 +77,7 @@ export class ProtectivedeviceEffects {
       ofType(ProtectivedeviceActions.changeDevice),
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
-        if (action.projectId === undefined || action.ownerId === undefined || action.locationId === undefined || deviceCombination === undefined) {
+        if (deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
 
@@ -144,7 +144,7 @@ export class ProtectivedeviceEffects {
       ofType(ProtectivedeviceActions.addDevice),
       withLatestFrom(this.facade$.deviceCombination$),
       switchMap(([action, deviceCombination]) => {
-        if (action.projectId === undefined || action.ownerId === undefined || action.locationId === undefined || deviceCombination === undefined) {
+        if (deviceCombination === undefined) {
           return of(ProtectivedeviceActions.updateCombinationOptionsFailure({ error: 'Device combination is undefined' }));
         }
 
@@ -179,7 +179,7 @@ export class ProtectivedeviceEffects {
               { getDeviceResponse: response });
           }),
           catchError((error) => {
-            console.log(error.error.errors);
+            console.log(error);
             alert(error.message);
             return of(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure({ error }));
           })
