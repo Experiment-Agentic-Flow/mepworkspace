@@ -77,7 +77,6 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
   handleStorageEvent(event: StorageEvent) {
     if (event.key === GlobalConstants.SYSTEM_STATE) {
       const data = JSON.parse(event.newValue);
-      console.log(`new system was selected: ${data.selectedSystem}`);
       if (this.selectedSystem !== data.selectedSystem) {
         this.selectedSystem = data.selectedSystem
       }

@@ -5,13 +5,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitSettingsComponent } from './conduit-settings.component';
 import { GlobalConstants } from '../../../../../constants/global-constants';
-import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
 import { Guid } from 'guid-typescript';
 import { Annotation, DisplayUnit } from '../../../../../models/annotation-settings';
 import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
 import { of } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueOptionsLineModule } from '../../../../../../../../../shared/ui/src/lib/components/sysque-options-line';
+import { ConduitSettingsSpoolTagModule } from './tag-options/spool-tag';
+import { ConduitSettingsSizeTagModule } from './tag-options/size-tag';
+import { ConduitSettingsItemNumberTagModule } from './tag-options/item-number-tag';
+import { ConduitSettingsElevationTagModule } from './tag-options/elevation-tag';
 
 describe('ConduitSettingsComponent', () => {
   let component: ConduitSettingsComponent;
@@ -44,8 +49,16 @@ describe('ConduitSettingsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ConduitSettingsComponent],
-      imports: [FormsModule, DxButtonModule],
+      imports: [
+        CommonModule,
+        SysqueOptionsLineModule,
+        ConduitSettingsSpoolTagModule,
+        ConduitSettingsSizeTagModule,
+        ConduitSettingsItemNumberTagModule,
+        ConduitSettingsElevationTagModule,
+      ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConduitSettingsComponent);
