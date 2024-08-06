@@ -130,6 +130,10 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > 767;
   }
 
+  addToQuickList() {
+
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }

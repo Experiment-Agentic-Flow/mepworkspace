@@ -37,5 +37,22 @@
         <div class="card-catalogCode">{{ item.catalogCode }}</div>
       </div>
     </ng-template>
+    <ng-template #footerTemplate>
+      <div class="custom-card-footer">
+        <div class="quick-list-btn-wrapper">
+          <dx-button
+            id="quickList"
+            stylingMode="outlined"
+            class="mobile-btn-outlined quick-list-btn"
+            type="default"
+            height="48px"
+            width="48px"
+            (click)="addToQuickList()"
+          >
+            <img src="/assets/images/quick-list-white.svg" class="chevron-icon" />
+          </dx-button>
+        </div>
+      </div>
+    </ng-template>
   </mep-card>
 </div>

@@ -9,6 +9,10 @@
   position: relative;
   background-color: $col_neutral_white;
 
+  .mobile-btn-outlined {
+    padding: 0 9px 0 10px;
+  }
+
   .toggle-dropdown {
     background-color: $col_trimble_blue;
 
