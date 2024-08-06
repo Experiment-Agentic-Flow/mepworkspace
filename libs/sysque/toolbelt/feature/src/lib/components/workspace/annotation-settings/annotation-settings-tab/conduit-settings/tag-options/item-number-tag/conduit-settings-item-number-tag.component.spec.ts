@@ -4,8 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitSettingsItemNumberTagComponent } from './conduit-settings-item-number-tag.component';
-import { Annotation } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
-import { Guid } from 'guid-typescript';
+import { Annotation } from '../../../../../../../models/annotation-settings';
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
 import { FormsModule } from '@angular/forms';
 import { DxButtonModule } from 'devextreme-angular';
@@ -15,38 +14,9 @@ import { of } from 'rxjs';
 describe('ConduitSettingsItemNumberTagComponent', () => {
   let component: ConduitSettingsItemNumberTagComponent;
   let fixture: ComponentFixture<ConduitSettingsItemNumberTagComponent>;
-  let xmlAnnotation: Annotation = {
-    id: Guid.create().toString(),
-    annotationName: GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
-    annotationID: '1',
-    active: 'true',
-    option: 'test',
-    location: 'test',
-    xOffset: '1',
-    yOffset: '1',
-    tagPath: 'test',
-    showLeader: 'true',
-    horizontal: 'true',
-    showBorder: 'true',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  };
-  let conduitSettingsItemNumberDataSelection: Annotation = {
-    id: Guid.create().toString(),
-    annotationName: GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
-    annotationID: '1',
-    active: 'true',
-    option: 'test',
-    location: 'test',
-    xOffset: '1',
-    yOffset: '1',
-    tagPath: 'test',
-    showLeader: 'true',
-    horizontal: 'true',
-    showBorder: 'true',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  }
+  let xmlAnnotation = new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022');
+  let conduitSettingsItemNumberDataSelection = new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022');
+
   const mockAnnotationSettingsFacade = {
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(conduitSettingsItemNumberDataSelection),
     getOccurrencePropertyByName: jest.fn().mockReturnValue(true),
@@ -91,7 +61,7 @@ describe('ConduitSettingsItemNumberTagComponent', () => {
   });
 
   it('should have a value location placeholder', () => {
-    expect(component.locationPlaceholder).toBe("C:\\ProgramData\\Building Data\\Support");
+    expect(component.locationPlaceholder).toBe("");
   });
 
   it('should have a value properties label', () => {
@@ -123,25 +93,41 @@ describe('ConduitSettingsItemNumberTagComponent', () => {
   });
 
   it('should call loadData', () => {
+    // Arrange
     jest.spyOn(component, 'loadData');
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.loadData).toHaveBeenCalled();
   });
 
   it('should call loadData for no selection', () => {
+    // Arrange
     jest.spyOn(component, 'loadData');
     jest.spyOn(mockAnnotationSettingsFacade, 'getTagDataFromLocalStorageByTagName').mockReturnValue(null);
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.loadData).toHaveBeenCalled();
   });
 
   it('should set placementSelectedValue', () => {
+    // Act
     component.loadData(xmlAnnotation);
+
+    // Assert
     expect(component.placementSelectedValue).toBe(xmlAnnotation.location);
   });
 
   it('should set propertiesItems', () => {
+    // Act
     component.loadData(xmlAnnotation);
+
+    // Assert
     expect(component.propertiesItems).toEqual([
       { label: GlobalConstants.SHOW_LEADER, isChecked: true },
       { label: GlobalConstants.HORIZONTAL_TEXT, isChecked: true },
@@ -150,44 +136,79 @@ describe('ConduitSettingsItemNumberTagComponent', () => {
   });
 
   it('should call setPlacementValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setPlacementValueToStorage');
+
+    // Act
     component.onPlacementValueChanged('test');
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setPlacementValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setPropertiesValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setPropertiesValueToStorage');
+
+    // Act
     component.onPropertiesValueChanged({ label: 'test', isChecked: true });
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setPropertiesValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setTagDataToStorageByTagName', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setTagPathValueToStorage');
+
+    // Act
     component.onLocationValueChanged('test');
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setTagPathValueToStorage).toHaveBeenCalled();
   });
 
   it('should call setFittingTagPathValueToStorage', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'setFittingTagPathValueToStorage');
+
+    // Act
     component.onFittingsLocationValueChanged('test');
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setFittingTagPathValueToStorage).toHaveBeenCalled();
   });
 
   it('should call getTagLocationPath', () => {
+    // Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+
+    // Act
     component.getTagLocationPath();
+
+    // Assert
     expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
   });
 
   it('should call getFittingsTagLocationPath', () => {
+    //  Arrange
     jest.spyOn(mockAnnotationSettingsFacade, 'getTagLocationPath');
+
+    // Act
     component.getFittingsTagLocationPath();
+
+    // Assert
     expect(mockAnnotationSettingsFacade.getTagLocationPath).toHaveBeenCalled();
   });
 
   it('should call ngOnDestroy', () => {
+    // Arrange
     jest.spyOn(component, 'ngOnDestroy');
+
+    // Act
     component.ngOnDestroy();
+
+    // Assert
     expect(component.ngOnDestroy).toHaveBeenCalled();
   });
 });
