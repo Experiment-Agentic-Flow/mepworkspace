@@ -53,7 +53,7 @@ export class AppShellFacade implements IAppShellFacade {
     private acrylicSurfaceService: AcrylicSurfaceService
   ) {
     this.receiveMessageHandler.registerController(
-      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.acrylicSurfaceService, this.backendService)
+      new DockableReceiveController(this.localStorageService, this.worksharingService, this.processingService, this.dockableMessagesService, this.backendService, this.acrylicSurfaceService)
     );
   }
 
