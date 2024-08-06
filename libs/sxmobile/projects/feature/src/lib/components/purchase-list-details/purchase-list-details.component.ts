@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from "@angular/core";
+import { Component, HostListener, OnDestroy, OnInit } from "@angular/core";
 import { Urls } from "@hcworkspace/sxmobile/projects/feature";
 import { Observable, Subject } from "rxjs";
 import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
@@ -46,6 +46,8 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       imgBlack: '/assets/images/list-view-black.svg',
     },
   ];
+  innerWidth: any;
+  toggleVisible = false;
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
@@ -83,6 +85,12 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   handleToggleChange($event: boolean) {
     console.log($event);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.innerWidth = window.innerWidth;
+    this.toggleVisible = this.innerWidth > 767;
   }
 
   ngOnDestroy(): void {

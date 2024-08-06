@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from "@angular/core";
+import { Component, EventEmitter, HostListener, Input, Output } from "@angular/core";
 
 @Component({
   selector: 'mep-sort-button',
@@ -8,6 +8,7 @@ import { Component, EventEmitter, Output } from "@angular/core";
 export class SortButtonComponent {
 
   @Output() isAscending: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Input() checkForScreenSize = true;
 
   open = false;
   ascending = 'asc';
@@ -15,6 +16,13 @@ export class SortButtonComponent {
   activeBtn = this.ascending;
   ascendingText = 'Sort by: A to Z';
   descendingText = 'Sort by: Z to A';
+  innerWidth: any;
+  fullButtonSize = false;
+
+  ngOnInit() {
+    this.innerWidth = window.innerWidth;
+    this.fullButtonSize = this.isFullButtonSize();
+  }
 
   toggleDropdown() {
     this.open = !this.open;
@@ -24,5 +32,15 @@ export class SortButtonComponent {
     this.activeBtn = this.activeBtn === this.ascending ? this.descending : this.ascending;
     this.toggleDropdown();
     this.isAscending.emit(this.activeBtn === this.ascending);
+  }
+
+  @HostListener('window:resize', ['$event'])
+  onResize(event) {
+    this.innerWidth = window.innerWidth;
+    this.fullButtonSize = this.isFullButtonSize();
+  }
+
+  isFullButtonSize() {
+    return this.checkForScreenSize && this.innerWidth > 767;
   }
 }
