@@ -87,9 +87,8 @@ import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } f
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import {
-  MepFeatureApi,
-  MepFeatureAuthApi,
   SharedFeatureFlagsDataAccessModule,
 } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
@@ -157,8 +156,6 @@ import { LayersStateApiService } from './module-services/layers-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 import { LivecountJobsFeatureStateService } from './module-services/livecount-jobs-feature-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { MepFeatureApiService } from './module-services/mep-feature-api.service';
-import { MepFeatureAuthService } from './module-services/mep-feature-auth.service';
 import { MepGridViewsFeatureStateService } from './module-services/mep-grid-views-feature-state.service';
 import { ModelsFeatureStateService } from './module-services/models-feature-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
@@ -172,6 +169,7 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
+import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedEstimatingSymbolPointsFeatureStateService } from './module-services/shared-estimating-symbol-points-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
@@ -306,8 +304,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
-    { provide: MepFeatureApi, useExisting: MepFeatureApiService },
-    { provide: MepFeatureAuthApi, useExisting: MepFeatureAuthService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     {
       provide: SharedGraphicalTakeoffSettingsStateServiceInterface,
@@ -332,6 +328,10 @@ import { TranslocoHttpLoader } from './transloco.loader';
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+    },
+    {
+      provide: SharedGraphicalTakeoffMainFeatureStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffMainFeatureStateService,
     },
     {
       provide: ProjectSharedFeatureStateServiceInterface,

@@ -1,13 +1,14 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { cold } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { menuType } from '../menu/menu-type';
 import { NavigationStateService } from './navigation-state.service';
+import { Router, NavigationEnd, ActivationEnd, RouterEvent, ActivatedRouteSnapshot } from '@angular/router';
 
 describe('NavigationStateService', () => {
   beforeEach(() => {
@@ -91,21 +92,21 @@ describe('NavigationStateService', () => {
 
   [
     {
-      fullLogo: true,
+      tabletView: true,
       expected: '../assets/images/sxmobile-logo-full.svg'
     },
     {
-      fullLogo: false,
+      tabletView: false,
       expected: '../assets/images/sxmobile-logo.svg'
     },
     {
-      fullLogo: undefined,
+      tabletView: undefined,
       expected: '../assets/images/sxmobile-logo.svg'
     }
   ].forEach(next => {
     it('should get the header Icon', () => {
       const subject: NavigationStateService = TestBed.inject(NavigationStateService);
-      subject['fullLogo'] = next.fullLogo;
+      subject['tabletView'] = next.tabletView;
 
       const result = subject.getHeaderIcon();
 
@@ -129,4 +130,69 @@ describe('NavigationStateService', () => {
 
     expect(result).toEqual(expected);
   });
+
+  describe('router events', () => {
+    const eventSubject = new ReplaySubject<RouterEvent | ActivationEnd>(1);
+    const router: Router = {
+      navigate: () => {
+      },
+    } as any;
+    const routerMock = {
+      navigate: router.navigate,
+      events: eventSubject.asObservable(),
+      get url() {
+        return '/projects';
+      }
+    };
+
+    beforeEach(() => {
+      TestBed.configureTestingModule({
+        providers: [
+          {provide: Router, useValue: routerMock}
+        ]
+      });
+    });
+
+    [
+      {
+        expected: false,
+        route: '/projects'
+      },
+      {
+        expected: true,
+        route: '/other-route'
+      },
+    ].forEach(next => {
+      it('should update projectsDropdownVisible on NavigationEnd', fakeAsync(() => {
+        const service = TestBed.inject(NavigationStateService);
+        const router = TestBed.inject(Router);
+        jest.spyOn(router, 'navigate');
+        const mockUrl = next.route;
+        jest.spyOn(router, 'url', "get").mockReturnValue(mockUrl);
+
+        eventSubject.next(new NavigationEnd(1, mockUrl, mockUrl));
+        tick();
+
+        expect(service.projectsDropdownVisible).toBe(next.expected);
+      }));
+    });
+
+    it('should update projectId$ on ActivationEnd with params', fakeAsync(() => {
+      const service = TestBed.inject(NavigationStateService);
+      const router = TestBed.inject(Router);
+      jest.spyOn(router, 'navigate');
+
+      const mockActivatedRouteSnapshot: ActivatedRouteSnapshot = {
+        url: [{path: 'projects'}, {path: '2'}],
+        params: {projectId: '2'},
+      } as any;
+
+      eventSubject.next(new ActivationEnd(mockActivatedRouteSnapshot));
+      tick();
+
+      service.projectId$.subscribe(projectId => {
+        expect(projectId).toBe('2');
+      });
+    }));
+  })
 });

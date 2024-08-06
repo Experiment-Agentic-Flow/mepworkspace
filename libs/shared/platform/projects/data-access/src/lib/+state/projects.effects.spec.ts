@@ -2,11 +2,16 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { AddressRequest, AddressResponse, SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
+import {
+  AddressRequest,
+  AddressResponse,
+  ProjectResponse,
+  SaveProjectConfig,
+} from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, ReplaySubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, EMPTY, ReplaySubject, of, throwError } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 import { ProjectsConfig } from '../config/projectsConfig';
 import { ProfilesService } from '../services/profiles.service';
@@ -14,17 +19,17 @@ import { ProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
 import { ProjectsEffects } from './projects.effects';
 import { ProjectsFacade } from './projects.facade';
-import { cold, hot } from 'jasmine-marbles';
+import { Action } from '@ngrx/store';
 
 describe('ProjectsEffects', () => {
   let service: ProjectsService;
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<Action>;
   let projectsFacade: ProjectsFacade;
   let effects: ProjectsEffects;
   let projectsServiceStub = {};
   let profilesServiceStub = {};
 
-  const projectsConfig: ProjectsConfig = <any>{
+  const projectsConfig = <ProjectsConfig>{
     connectURI: 'https://projects.service',
   };
 
@@ -79,10 +84,10 @@ describe('ProjectsEffects', () => {
         { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: 'USER' },
       ];
-      service.getAllProjects = jasmine
-        .createSpy('getAllProjects')
-        .and.returnValue(of([mockProject1, mockProject2, mockProject3]));
-      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(
+      service.getAllProjects = jest
+        .fn()
+        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
+      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
           { id: 'proj2', role: 'USER' },
@@ -108,10 +113,10 @@ describe('ProjectsEffects', () => {
         { id: 'proj2', name: 'Project 2', license: { accounts: [{ accountId: 'abc43' }] }, currentUserRole: 'USER' },
         { id: 'proj3', name: 'Project 3', license: { accounts: [{ accountId: 'abc42' }] }, currentUserRole: undefined },
       ];
-      service.getAllProjects = jasmine
-        .createSpy('getAllProjects')
-        .and.returnValue(of([mockProject1, mockProject2, mockProject3]));
-      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(
+      service.getAllProjects = jest
+        .fn()
+        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
+      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
           { id: 'proj2', role: 'USER' },
@@ -130,8 +135,8 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getAllProjects on the service ', () => {
-      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError('error'));
-      service.getCurrentUserRoleForAllProjects = jasmine.createSpy('getCurrentUserRoleForAllProjects').and.returnValue(
+      service.getAllProjects = jest.fn().mockReturnValue(throwError('error'));
+      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(
         of([
           { id: 'proj1', role: 'ADMIN' },
           { id: 'proj2', role: 'USER' },
@@ -152,12 +157,10 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getCurrentUserRoleForAllProjects on the service ', () => {
-      service.getAllProjects = jasmine
-        .createSpy('getAllProjects')
-        .and.returnValue(of([mockProject1, mockProject2, mockProject3]));
-      service.getCurrentUserRoleForAllProjects = jasmine
-        .createSpy('getCurrentUserRoleForAllProjects')
-        .and.returnValue(throwError('error'));
+      service.getAllProjects = jest
+        .fn()
+        .mockReturnValue(of([mockProject1, mockProject2, mockProject3] as ProjectResponse[]));
+      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
@@ -172,10 +175,8 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadProjectsError action when error is thrown from both service calls', () => {
-      service.getAllProjects = jasmine.createSpy('getAllProjects').and.returnValue(throwError('error'));
-      service.getCurrentUserRoleForAllProjects = jasmine
-        .createSpy('getCurrentUserRoleForAllProjects')
-        .and.returnValue(throwError('error'));
+      service.getAllProjects = jest.fn().mockReturnValue(throwError('error'));
+      service.getCurrentUserRoleForAllProjects = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
@@ -222,7 +223,7 @@ describe('ProjectsEffects', () => {
           sku: 'TEST_SKU',
         },
       ];
-      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
+      service.getConnectLicenses = jest.fn().mockReturnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -261,7 +262,7 @@ describe('ProjectsEffects', () => {
           ],
         },
       ];
-      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(of(licenses));
+      service.getConnectLicenses = jest.fn().mockReturnValue(of(licenses));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -276,7 +277,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch setCustomersConnectLicenseIdFailure action when error is thrown from service ', () => {
-      service.getConnectLicenses = jasmine.createSpy('getUsersConnectLicenses').and.returnValue(throwError('failed'));
+      service.getConnectLicenses = jest.fn().mockReturnValue(throwError('failed'));
       let result;
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
@@ -292,7 +293,7 @@ describe('ProjectsEffects', () => {
   describe('createProject$', () => {
     it('should call createProject() method and dispatch createProjectSuccess action with the created project when service responds', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
+      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -310,7 +311,7 @@ describe('ProjectsEffects', () => {
 
     it('should call createProject() method and set currentUserRole to ADMIN', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
+      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -328,8 +329,8 @@ describe('ProjectsEffects', () => {
 
     it('should call addUsersToProject on the service if the project has users and dispatch createProjectSuccess action with the created project when service responds', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
-      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of('user created'));
+      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
+      service.addUsersToProject = jest.fn().mockReturnValue(of('user created'));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -351,16 +352,16 @@ describe('ProjectsEffects', () => {
 
     it('should show a toast error for 5 seconds with the user if the user failed to be invited to the project and error to the console but still return project created success', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.createProject = jasmine.createSpy('createProject').and.returnValue(of(projectCreated));
-      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(throwError('error'));
+      service.createProject = jest.fn().mockReturnValue(of(projectCreated));
+      service.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('projects.failedToInvitePeopleToProject')
-        .and.returnValue('Failed to invite people to project: ');
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'projects.failedToInvitePeopleToProject') return 'Failed to invite people to project: ';
+      });
 
       let result;
       effects.createProject$.subscribe((action) => (result = action));
@@ -384,7 +385,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch createProjectError action when error is thrown from service ', () => {
-      service.createProject = jasmine.createSpy('createProject').and.returnValue(throwError('error'));
+      service.createProject = jest.fn().mockReturnValue(throwError('error'));
       let result;
       effects.createProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -404,7 +405,7 @@ describe('ProjectsEffects', () => {
   describe('editProject$', () => {
     it('should call editProject() method and dispatch editProjectSuccess action with the edited project when service responds', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
+      service.editProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -423,7 +424,7 @@ describe('ProjectsEffects', () => {
 
     it('should set the currentUserRole after the service has returned the saved project ', () => {
       const projectCreated = { id: '123456', name: 'Project 1' };
-      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectCreated));
+      service.editProject = jest.fn().mockReturnValue(of(projectCreated));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -444,8 +445,8 @@ describe('ProjectsEffects', () => {
 
     it('should call addUsersToProject on the service if the project has users to add and dispatch editProjectSuccess action with the edited project when service responds', () => {
       const projectEdited = { id: '123456', name: 'Project 1' };
-      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
-      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of({ id: 'asdf' }));
+      service.editProject = jest.fn().mockReturnValue(of(projectEdited));
+      service.addUsersToProject = jest.fn().mockReturnValue(of({ id: 'asdf' }));
       let result;
       effects.editProject$.subscribe((action) => (result = action));
       const saveConfig: SaveProjectConfig = {
@@ -468,16 +469,16 @@ describe('ProjectsEffects', () => {
 
     it('should show a toast error message with failed user info if adding users failed AND return project edited success', () => {
       const projectEdited = { id: '123456', name: 'Project 1' };
-      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
-      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(throwError('error'));
+      service.editProject = jest.fn().mockReturnValue(of(projectEdited));
+      service.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('projects.failedToInvitePeopleToProject')
-        .and.returnValue('Failed to invite people to project: ');
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'projects.failedToInvitePeopleToProject') return 'Failed to invite people to project: ';
+      });
 
       let result;
       effects.editProject$.subscribe((action) => (result = action));
@@ -503,19 +504,18 @@ describe('ProjectsEffects', () => {
 
     it('should show a toast error message with combined error messages with user info if adding users failed AND removing users failed AND return project edited success', () => {
       const projectEdited = { id: '123456', name: 'Project 1' };
-      service.editProject = jasmine.createSpy('editProject').and.returnValue(of(projectEdited));
-      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(throwError('error'));
-      service.removeUserFromProject = jasmine.createSpy('addUsersToProject').and.returnValue(throwError('error'));
+      service.editProject = jest.fn().mockReturnValue(of(projectEdited));
+      service.addUsersToProject = jest.fn().mockReturnValue(throwError('error'));
+      service.removeUserFromProject = jest.fn().mockReturnValue(throwError('error'));
 
       const toastService = TestBed.inject(ToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate')
-        .withArgs('projects.failedToInvitePeopleToProject')
-        .and.returnValue('Failed to invite people to project: ')
-        .withArgs('projects.failedToRemovePeopleFromProject')
-        .and.returnValue('Failed to remove people from project: ');
+      jest.spyOn(translocoService, 'translate').mockImplementation((arg) => {
+        if (arg === 'projects.failedToInvitePeopleToProject') return 'Failed to invite people to project: ';
+        else if (arg === 'projects.failedToRemovePeopleFromProject') return 'Failed to remove people from project: ';
+      });
 
       let result;
       effects.editProject$.subscribe((action) => (result = action));
@@ -544,9 +544,9 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch editProjectError action when error is thrown from service and not make calls to add or remove users', () => {
-      service.editProject = jasmine.createSpy('editProject').and.returnValue(throwError('error'));
-      service.addUsersToProject = jasmine.createSpy('addUsersToProject').and.returnValue(of({ id: 'asdf' }));
-      service.removeUserFromProject = jasmine.createSpy('addUsersToProject').and.returnValue(of(null));
+      service.editProject = jest.fn().mockReturnValue(throwError('error'));
+      service.addUsersToProject = jest.fn().mockReturnValue(of({ id: 'asdf' }));
+      service.removeUserFromProject = jest.fn().mockReturnValue(of(null));
 
       let result;
       effects.editProject$.subscribe((action) => (result = action));
@@ -569,7 +569,7 @@ describe('ProjectsEffects', () => {
 
   describe('deleteProject$', () => {
     it('should call deleteProject() method and dispatch deleteProjectSuccess action with the deleted projects id when service responds', () => {
-      service.deleteProject = jasmine.createSpy('deleteProject').and.returnValue(of(''));
+      service.deleteProject = jest.fn().mockReturnValue(of(''));
       let result;
       effects.deleteProject$.subscribe((action) => (result = action));
 
@@ -582,7 +582,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch deleteProjectError action when error is thrown from service ', () => {
-      service.deleteProject = jasmine.createSpy('deleteProject').and.returnValue(throwError('error'));
+      service.deleteProject = jest.fn().mockReturnValue(throwError('error'));
       let result;
       effects.deleteProject$.subscribe((action) => (result = action));
 
@@ -597,7 +597,7 @@ describe('ProjectsEffects', () => {
 
   describe('loadUsersForProject$', () => {
     it('should call getUsersForProject() method and dispatch loadUsersForProjectSuccess action with the object from service response', () => {
-      service.getUsersForProject = jasmine.createSpy('getUsersForProject').and.returnValue(of(<any>[]));
+      service.getUsersForProject = jest.fn().mockReturnValue(of(<any>[]));
       let result;
       effects.loadUsersForProject$.subscribe((action) => (result = action));
 
@@ -610,7 +610,7 @@ describe('ProjectsEffects', () => {
     });
 
     it('should dispatch loadUsersForProjectFailure action when an error occurs on service side', () => {
-      service.getUsersForProject = jasmine.createSpy('getUsersForProject').and.returnValue(throwError('error'));
+      service.getUsersForProject = jest.fn().mockReturnValue(throwError('error'));
       let result;
       effects.loadUsersForProject$.subscribe((action) => (result = action));
 
@@ -627,7 +627,7 @@ describe('ProjectsEffects', () => {
     it('should get the project and dispatch a getProjectSucess action', () => {
       const mockProject1 = { id: 'proj1', name: 'Project 1', license: { accounts: [{ accountId: 'abc42' }] } };
 
-      service.getProject = jasmine.createSpy('getProject').and.returnValue(of(mockProject1));
+      service.getProject = jest.fn().mockReturnValue(of(mockProject1));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
@@ -642,7 +642,7 @@ describe('ProjectsEffects', () => {
       const service = TestBed.inject(ProjectsService);
       const error = { error: { errorcode: '' } };
 
-      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError(error));
+      service.getProject = jest.fn().mockReturnValue(throwError(error));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
@@ -657,7 +657,7 @@ describe('ProjectsEffects', () => {
       const service = TestBed.inject(ProjectsService);
       const error = { error: { errorcode: 'USER_NOT_IN_PROJECT' } };
 
-      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError(error));
+      service.getProject = jest.fn().mockReturnValue(throwError(error));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
@@ -671,7 +671,7 @@ describe('ProjectsEffects', () => {
       effects = TestBed.inject(ProjectsEffects);
       const service = TestBed.inject(ProjectsService);
       const error = { error: { errorcode: 'PROJECT_DELETED' } };
-      service.getProject = jasmine.createSpy('getProject').and.returnValue(throwError(error));
+      service.getProject = jest.fn().mockReturnValue(throwError(error));
 
       let result;
       effects.getProject$.subscribe((action) => (result = action));
@@ -686,7 +686,7 @@ describe('ProjectsEffects', () => {
     it('should get files and folders for current project', (done) => {
       projectsFacade.selectedProjectId$ = of('selected-project-id');
 
-      service.getFilesAndFolders = jasmine.createSpy('getFilesAndFolders').and.returnValue(
+      service.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
           items: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
@@ -716,7 +716,7 @@ describe('ProjectsEffects', () => {
 
       projectsFacade.selectedProjectId$ = selectedProjectIdSubject;
 
-      service.getFilesAndFolders = jasmine.createSpy('getFilesAndFolders').and.returnValue(
+      service.getFilesAndFolders = jest.fn().mockReturnValue(
         of({
           items: [
             { id: 'folder1-id', nm: 'folder1', tp: 'FOLDER' },
@@ -726,7 +726,7 @@ describe('ProjectsEffects', () => {
       );
 
       effects.getFilesAndFolders$.subscribe(() => {
-        expect(service.getFilesAndFolders).toHaveBeenCalledOnceWith('selected-project-id');
+        expect(service.getFilesAndFolders).toHaveBeenCalledWith('selected-project-id');
         done();
       });
 
@@ -737,9 +737,7 @@ describe('ProjectsEffects', () => {
     it('should dispatch getFilesAndFoldersFailure action when error is thrown', (done) => {
       projectsFacade.selectedProjectId$ = of('selected-project-id');
 
-      service.getFilesAndFolders = jasmine
-        .createSpy('ProjectsService.getFilesAndFolders')
-        .and.returnValue(throwError('error'));
+      service.getFilesAndFolders = jest.fn().mockReturnValue(throwError('error'));
 
       effects.getFilesAndFolders$.subscribe((result) => {
         expect(service.getFilesAndFolders).toHaveBeenCalledTimes(1);
@@ -761,10 +759,10 @@ describe('ProjectsEffects', () => {
         body: {
           addressId: 'address-id',
         } as any,
-      } as HttpResponse<Object>;
+      } as HttpResponse<string>;
 
       const service = TestBed.inject(ProfilesService);
-      service.createAddress = jasmine.createSpy('createAddress').and.returnValue(of(response));
+      service.createAddress = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.createAddress$.subscribe((action) => (result = action));
@@ -793,10 +791,10 @@ describe('ProjectsEffects', () => {
         body: {
           addressId: 'address-id',
         } as any,
-      } as HttpResponse<Object>;
+      } as HttpResponse<string>;
 
       const service = TestBed.inject(ProfilesService);
-      service.createAddress = jasmine.createSpy('createAddress').and.returnValue(of(response));
+      service.createAddress = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.createAddress$.subscribe((action) => (result = action));
@@ -818,7 +816,7 @@ describe('ProjectsEffects', () => {
     });
     it('should dispatch createAddressError action when error is thrown', () => {
       const service = TestBed.inject(ProfilesService);
-      service.createAddress = jasmine.createSpy('createAddress').and.returnValue(throwError('error'));
+      service.createAddress = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.createAddress$.subscribe((action) => (result = action));
@@ -854,7 +852,7 @@ describe('ProjectsEffects', () => {
         },
       } as AddressResponse;
       const service = TestBed.inject(ProfilesService);
-      service.getAddressByUuid = jasmine.createSpy('getAddressByUuid').and.returnValue(of(mockAddress));
+      service.getAddressByUuid = jest.fn().mockReturnValue(of(mockAddress));
 
       let result;
       effects.getAddress$.subscribe((action) => (result = action));
@@ -866,7 +864,7 @@ describe('ProjectsEffects', () => {
 
     it('should dispatch loadAddressError action when error is thrown', () => {
       const service = TestBed.inject(ProfilesService);
-      service.getAddressByUuid = jasmine.createSpy('getAddressByUuid').and.returnValue(throwError('error'));
+      service.getAddressByUuid = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.getAddress$.subscribe((action) => (result = action));
@@ -900,7 +898,7 @@ describe('ProjectsEffects', () => {
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
-      service.updateAddress = jasmine.createSpy('updateAddress').and.returnValue(of(response));
+      service.updateAddress = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.updateAddress$.subscribe((action) => (result = action));
@@ -924,7 +922,7 @@ describe('ProjectsEffects', () => {
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
-      service.updateAddress = jasmine.createSpy('updateAddress').and.returnValue(of(response));
+      service.updateAddress = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.updateAddress$.subscribe((action) => (result = action));
@@ -938,7 +936,7 @@ describe('ProjectsEffects', () => {
 
     it('should dispatch updateAddressError action when error is thrown', () => {
       const service = TestBed.inject(ProfilesService);
-      service.updateAddress = jasmine.createSpy('updateAddress').and.returnValue(throwError('error'));
+      service.updateAddress = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.updateAddress$.subscribe((action) => (result = action));
@@ -981,7 +979,7 @@ describe('ProjectsEffects', () => {
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
-      service.deleteAddress = jasmine.createSpy('deleteAddress').and.returnValue(of(response));
+      service.deleteAddress = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.deleteAddress$.subscribe((action) => (result = action));
@@ -1003,7 +1001,7 @@ describe('ProjectsEffects', () => {
       } as HttpResponse<Object>;
 
       const service = TestBed.inject(ProfilesService);
-      service.deleteAddress = jasmine.createSpy('deleteAddress').and.returnValue(of(response));
+      service.deleteAddress = jest.fn().mockReturnValue(of(response));
 
       let result;
       effects.deleteAddress$.subscribe((action) => (result = action));
@@ -1015,7 +1013,7 @@ describe('ProjectsEffects', () => {
 
     it('should dispatch deleteAddressError action when error is thrown', () => {
       const service = TestBed.inject(ProfilesService);
-      service.deleteAddress = jasmine.createSpy('deleteAddress').and.returnValue(throwError('error'));
+      service.deleteAddress = jest.fn().mockReturnValue(throwError('error'));
 
       let result;
       effects.deleteAddress$.subscribe((action) => (result = action));

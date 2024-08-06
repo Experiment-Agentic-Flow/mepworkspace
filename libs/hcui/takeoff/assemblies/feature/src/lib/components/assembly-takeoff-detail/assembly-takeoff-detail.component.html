@@ -14,9 +14,7 @@
       {{ t('assemblyDescriptionNotUnique') }}
     </div>
 
-    <div *ngIf="featureAssemblyItemsEnhancements">
-      <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute">
-    </div>
+    <input type="hidden" id="allAbsoluteInput" formControlName="allAbsolute">
 
   </div>
 
@@ -26,8 +24,6 @@
       [isMeasureTypeVisible]="false"
       [isCountDisabled]="isCountDisabled$ | async"
       [isLengthDisabled]="isLengthDisabled$ | async"
-      (countChanged)="countChanged($event)"
-      (lengthChanged)="lengthChanged($event)"
       [isFocused]="true"
     ></mep-takeoff-measure>
   </div>

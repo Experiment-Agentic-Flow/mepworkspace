@@ -11,9 +11,9 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  MainGraphicalTakeoffComponent,
   StateService as SharedGraphicalTakeoffFeatureStateService,
   ToolsProvider,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -82,7 +82,7 @@ describe('TakeoffContainerComponent', () => {
     spyOnAllFunctions(stateService);
 
     let guidIndex = 0;
-    spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` } as Guid));
+    spyOn(Guid, 'create').and.callFake(() => ({ toString: () => `new-guid-${++guidIndex}` }) as Guid);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -210,6 +210,7 @@ describe('TakeoffContainerComponent', () => {
             id: 'def43',
             name: 'potter',
           },
+          order: 1,
         };
         quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
           name: QuantityNames.width,

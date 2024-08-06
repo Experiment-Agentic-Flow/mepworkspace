@@ -1,13 +1,13 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { By } from '@angular/platform-browser';
-import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SidePanelComponent } from './side-panel.component';
+import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
+import { SidePanelComponent } from './side-panel.component';
 
 describe(SidePanelComponent.name, () => {
   let component: SidePanelComponent;

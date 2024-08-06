@@ -11,7 +11,7 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
     private Spinners _spinner;
-    private AssemblyBuilderPage _assemblybuilderpage;
+    private AssemblyBuilderPage _assemblyBuilderPage;
 
     private AssemblyLibraryData _assemblyBuilderData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 1);
     private AssemblyLibraryData _assemblyLibraryData = AssemblyLibraryData.LoadFromJsonFile(@"TestData/AssemblyLibrary/AssemblyLibraryData.json", 0);
@@ -21,83 +21,112 @@ namespace MEP.automation.assemblyLibrary.Helpers.AssemblyBuilder
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;
       _spinner = spinner;
-      _assemblybuilderpage = assemblybuilderpage;
+      _assemblyBuilderPage = assemblybuilderpage;
     }
 
     public void AddAssemblyName(string assemblyName)
     {
-      _assemblybuilderpage.InsertAssemblyName(assemblyName);
+      _assemblyBuilderPage.InsertAssemblyName(assemblyName);
     }
 
     public void AddItem(string itemName)
     {
-      _assemblybuilderpage.SearchItem(itemName);
+      _assemblyBuilderPage.SearchItem(itemName);
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblybuilderpage.SelectItemByCatalogNumber(_assemblyBuilderData.catalogNumber);
-      _assemblybuilderpage.ClickAddItem();
+      _assemblyBuilderPage.SelectItemByCatalogNumber(_assemblyBuilderData.catalogNumber);
+      _assemblyBuilderPage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void CancelCreateAssembly()
     {
-      _assemblybuilderpage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
-      _assemblybuilderpage.ClickCloseAssembly();
-      _assemblybuilderpage.ClickLeaveButton();
+      _assemblyBuilderPage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
+      _assemblyBuilderPage.ClickCloseAssembly();
+      _assemblyBuilderPage.ClickLeaveButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
-    public void ChangeQuantity(string newQuantity)
+    public void ChangeBase(int indexOfItemToChange, string newBase)
     {
-      _assemblybuilderpage.ClickQuantityInput();
-      _assemblybuilderpage.ClearQuantityfield();
-      _assemblybuilderpage.InsertNewQty(newQuantity);
+      _assemblyBuilderPage.ClickBase(indexOfItemToChange);
+      _assemblyBuilderPage.ClickBaseDropDown();
+      switch (newBase)
+      {        
+        case "Count":
+          _assemblyBuilderPage.ClickBaseValue(0);
+          break;
+        case "Length":
+          _assemblyBuilderPage.ClickBaseValue(1);
+          break;
+        case "Absolute":
+          _assemblyBuilderPage.ClickBaseValue(2);
+          break;
+        default:
+          _assemblyBuilderPage.ClickBaseValue(0);
+          break;
+      }
+    }
+
+    public void ChangeHowMany(string newHowMany)
+    {
+      _assemblyBuilderPage.ClickHowManyInput();
+      _assemblyBuilderPage.ClearHowManyfield();
+      _assemblyBuilderPage.InsertNewHowMany(newHowMany);
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+
+    public void ChangeHowOften(int index, string newHowOften)
+    {
+      _assemblyBuilderPage.ClickHowOftenInput(index);
+      _assemblyBuilderPage.ClearHowOftenfield();
+      _assemblyBuilderPage.InsertNewHowOften(index, newHowOften);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void CloseAssembly()
     {
-      _assemblybuilderpage.ClickCloseAssembly();
+      _assemblyBuilderPage.ClickCloseAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void CloseAssemblyDialog()
     {
-      _assemblybuilderpage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
-      _assemblybuilderpage.ClickCloseAssembly();
-      _assemblybuilderpage.ClickCloseDialogAssemblyButton();
+      _assemblyBuilderPage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
+      _assemblyBuilderPage.ClickCloseAssembly();
+      _assemblyBuilderPage.ClickCloseDialogAssemblyButton();
     }
 
     public void DeleteItem()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assemblybuilderpage.ClickAssemblyItem();
-      _assemblybuilderpage.ClickDeleteItemButton();
+      _assemblyBuilderPage.ClickAssemblyItem();
+      _assemblyBuilderPage.ClickDeleteItemButton();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
     public void EditAssemblyName(string assemblyNameEdited)
     {
-      _assemblybuilderpage.ClearAssemblyName();
-      _assemblybuilderpage.InsertAssemblyName(assemblyNameEdited);
+      _assemblyBuilderPage.ClearAssemblyName();
+      _assemblyBuilderPage.InsertAssemblyName(assemblyNameEdited);
     }
 
     public void SaveAssembly()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _waitHelper.PowerNap("large");
-      _assemblybuilderpage.ClickSaveAssembly();
+      _assemblyBuilderPage.ClickSaveAssembly();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void StayOnAssembly()
     {
-      _assemblybuilderpage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
-      _assemblybuilderpage.ClickCloseAssembly();
-      _assemblybuilderpage.ClickStayButton();
+      _assemblyBuilderPage.InsertAssemblyName(_assemblyLibraryData.assemblyName);
+      _assemblyBuilderPage.ClickCloseAssembly();
+      _assemblyBuilderPage.ClickStayButton();
     }
   }
 }

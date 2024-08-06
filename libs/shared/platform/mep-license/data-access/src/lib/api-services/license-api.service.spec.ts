@@ -30,8 +30,6 @@ describe('LicenseApiService', () => {
   describe('SharedMepLicenseDataAccessModule', () => {
     it('should provide the LicenseApi when forRoot is called', () => {
       const config: MepLicenseConfig = {
-        licenseURI: 'testURI',
-        licenseURIv4: 'testURIv4',
         features: [],
         maxPooledLicenseRenewalLimit: 1,
         useLicenseV4: LicenseV4Using.On,
@@ -43,15 +41,6 @@ describe('LicenseApiService', () => {
         { provide: MepLicenseConfig, useValue: config },
         { provide: LicenseApi, useExisting: LicenseApiService }
       ]);
-    });
-  });
-
-  describe('getFeatureFlagStatus', () => {
-    it('should provide the feature flag from license facade', () => {
-      const subject = TestBed.inject(LicenseApiService);
-      subject.getFeatureFlagStatus('testFeature').subscribe(response => {
-        expect(response).toBe(true);
-      });
     });
   });
 });

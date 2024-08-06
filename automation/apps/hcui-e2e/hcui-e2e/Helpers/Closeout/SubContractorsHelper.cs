@@ -23,6 +23,7 @@ namespace hcui_e2e.Helpers.Closeout
     {
       _subContractorsPage.ClickSubContractorGroupButton();
       _subContractorsPage.WaitUntilSubContractorGroupContentIsVisible();
+      _waitHelper.PowerNap("large");
       _subContractorsPage.ClickEditSubContractorGroupIcon();
       _subContractorsPage.EnterSubContractorGroupName(subContractorsGroupData.SubContractorGroup);
     }
@@ -63,6 +64,18 @@ namespace hcui_e2e.Helpers.Closeout
       Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
       Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
       _projectHelper.DeleteAllProjects();
+    }
+    public void VerifySubcontractorValues(CloseoutLineItemData calculatedTotalValues)
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(calculatedTotalValues.SubContractorGroup, _subContractorsPage.ReturnSubContractorGroup());
+      Assert.Equal(calculatedTotalValues.SubContractorName, _subContractorsPage.ReturnSubContractorName());
+      Assert.Equal(calculatedTotalValues.Tax, _subContractorsPage.ReturnTax(0));
+      Assert.Equal(calculatedTotalValues.Overhead, _subContractorsPage.ReturnOverhead(0));
+      Assert.Equal(calculatedTotalValues.Markup, _subContractorsPage.ReturnMarkup(0));
+      Assert.Equal(calculatedTotalValues.Lumpsum, _subContractorsPage.ReturnLumpsum(0));
+      Assert.Equal(calculatedTotalValues.TotalLaborHours, _closeoutPage.ReturnTotalLaborHours());
+      Assert.Equal(calculatedTotalValues.ProjectTotal, _closeoutPage.ReturnProjectTotal());
     }
   }
 }

@@ -10,9 +10,10 @@ import { By } from '@angular/platform-browser';
 import { TakeoffDuplicateItemComponent } from '../takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateAssemblyItemComponent } from '../takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffAuditTrailAttachmentsComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { EditAssemblyPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
@@ -32,12 +33,24 @@ describe('TakeoffAuditTrailComponent', () => {
     get estimateWbsTrees$() {
       return of(<any>[]);
     },
-    createTakeoffHubConnection: () => {},
-    disconnectTakeoffHub: () => {},
     get userId$() {
       return EMPTY;
     },
+    get isTypicalsEnabled$(){
+      return of(false);
+    }
   };
+
+  const typicalsApiStub: TypicalsApi = {
+    get isTypicalSuccessfullyCreated$() {
+      return of(false);
+    },
+  };
+
+  const takeoffOrchestratorApiStub = <TakeoffOrchestratorApi> {
+    disconnectTakeoffHub(estimateId, userId) { },
+    createTakeoffHubConnection(estimateId, userId) { },
+  }
 
   const estimateItemServiceStub: EstimateLineItemService = <any>{
     getDataSourceConfiguration() {},
@@ -66,6 +79,8 @@ describe('TakeoffAuditTrailComponent', () => {
       providers: [
         { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
+        { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
+        { provide: TypicalsApi, useFactory: () => typicalsApiStub },
       ],
     }).compileComponents();
   });
@@ -448,12 +463,13 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it('should call createTakeoffHubConnection with the selectedEstimateId and userId when is not a graphical takeoff', () => {
     const stateService: StateService = TestBed.inject(StateService);
+    const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
     spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
 
-    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
+    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -466,9 +482,10 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it(`should not call createTakeoffHubConnection  hasGraphicalTakeoff is true`, () => {
     const stateService: StateService = TestBed.inject(StateService);
+    const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
     spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-    const createTakeoffHubConnectionSpy = spyOn(stateService, 'createTakeoffHubConnection');
+    const createTakeoffHubConnectionSpy = spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
     const component = fixture.componentInstance;
@@ -481,11 +498,12 @@ describe('TakeoffAuditTrailComponent', () => {
   describe('onDestroy', () => {
     it('should call disconnectTakeoffHub with the selectedEstimateId and userId when it is not a graphical takeoff', () => {
       const stateService: StateService = TestBed.inject(StateService);
+      const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of(selectedEstimateId));
       spyOnProperty(stateService, 'userId$').and.returnValue(of(userId));
-      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
+      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -500,9 +518,10 @@ describe('TakeoffAuditTrailComponent', () => {
 
     it(`should not call disconnectTakeoffHub when hasGraphicalTakeoff is true`, () => {
       const stateService: StateService = TestBed.inject(StateService);
+      const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       spyOnProperty(stateService, 'selectedEstimateId$').and.returnValue(of('estimate112'));
       spyOnProperty(stateService, 'userId$').and.returnValue(of('userId1'));
-      const disconnectTakeoffHubSpy = spyOn(stateService, 'disconnectTakeoffHub');
+      const disconnectTakeoffHubSpy = spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -513,5 +532,22 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(disconnectTakeoffHubSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('should refresh audit trail grid when typicalsFeature is ON and typical was successfully created', () => {
+    const stateService: StateService = TestBed.inject(StateService);
+    spyOnProperty(stateService, 'isTypicalsEnabled$').and.returnValue(of(true));
+
+    const typicalsApi: TypicalsApi = TestBed.inject(TypicalsApi);
+    spyOnProperty(typicalsApi, 'isTypicalSuccessfullyCreated$').and.returnValue(of(true));
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    const component = fixture.componentInstance;
+    const refreshGridSpy = spyOn(component, 'refreshAuditTrail');
+    component.alive = true;
+
+    fixture.detectChanges();
+
+    expect(refreshGridSpy).toHaveBeenCalled();
   });
 });

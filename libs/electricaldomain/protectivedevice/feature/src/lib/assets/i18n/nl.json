@@ -15,7 +15,9 @@
         "protection": "Beveiliging",
         "rating" : "Nominale stroom (A)",
         "filters" : "Filters",
-        "clearFilters": "Alle filters wissen"
+        "clearFilters": "Alle filters wissen",
+        "currentSelection": "Huidige selectie",
+        "results": "Resultaten"
     },
     "combination":{
         "title": "Beveiliging toestellen"

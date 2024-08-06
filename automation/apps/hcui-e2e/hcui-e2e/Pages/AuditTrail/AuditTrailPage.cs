@@ -23,6 +23,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
     private By _byEditAssemblyIcon = By.Id("editAssembly");
+    private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
     private By _byFreeSpace = By.ClassName("dx-freespace-row");
     private By _byGreenToastMessage = By.Id("toastSuccess");
@@ -61,6 +62,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickCustomItemsLink() => ActionsHelper.Click(_byCustomItemLink);
 
     public void ClickEditAssemblyIcon() => ActionsHelper.Click(_byEditAssemblyIcon);
+
+    public void ClickEstimateAssembliesLink() => ActionsHelper.Click(_byEstimateAssembliesLink);
 
     public void ClickFavoritesLink() => ActionsHelper.Click(_byFavoritesLink);
 
@@ -145,7 +148,9 @@ namespace hcui_e2e.Pages.AuditTrail
     public string ReturnTextForTotalPrice(int index) => ActionsHelper.ReturnText(_byTotalPrice, index: index);
 
     public string ReturnTextForArea(int index) => ActionsHelper.ReturnText(_byArea, index: index);
+
     public string ReturnTextForPhase(int index) => ActionsHelper.ReturnText(_byPhase, index: index);
+
     public string ReturnTextForSystem(int index) => ActionsHelper.ReturnText(_bySystem, index: index);
 
     public void SelectWbs(string wbs)

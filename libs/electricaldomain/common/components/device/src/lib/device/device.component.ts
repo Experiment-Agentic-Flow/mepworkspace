@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { CircuitProtectionDeviceType, DeviceUseCase, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { loader } from '../transloco.scope';
 
@@ -24,13 +24,15 @@ import { loader } from '../transloco.scope';
     }),
   ]
 })
-export class DeviceComponent {
+export class DeviceComponent implements OnInit {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
   @Input({ required: true }) deviceType!: CircuitProtectionDeviceType;
   @Input({ required: true }) isDeviceMandatory!: boolean;
   @Input({ required: true }) device!: ProtectiveDevice | null;
   @Input({ required: false }) useCase: DeviceUseCase | null | undefined;
   @Input({ required: false }) ocpdHasRcd: boolean | undefined;
+  @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
+  @Input({ required: false }) regulation: Regulation | undefined;
 
   isDeviceAdded: boolean;
 
@@ -46,8 +48,14 @@ export class DeviceComponent {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
+    this.isDeviceAdded = false;
+  }
 
-    this.isDeviceAdded = true;
+  ngOnInit(): void {
+    this.isDeviceAdded = this.device !== null;
+    if(this.regulation === undefined){
+      this.regulation = DefaultRegulation;
+    }
   }
 
   showDevice(): boolean {
@@ -63,7 +71,7 @@ export class DeviceComponent {
       return true;
     }
 
-    if (this.rcdCannotBeSelected()) {
+    if (this.rcdCannotBeSelected() || this.afddCannotBeSelected()) {
       return false;
     }
 
@@ -71,16 +79,21 @@ export class DeviceComponent {
   }
 
   isDisabledOnOff(): boolean {
-    return this.isDeviceMandatory || this.rcdCannotBeSelected();
+    return this.isDeviceMandatory || this.rcdCannotBeSelected() || this.afddCannotBeSelected();
   }
 
   showDeviceDetails(): boolean {
-    return this.isDeviceAdded && !this.rcdCannotBeSelected();
+    return this.isDeviceMandatory || (this.isDeviceAdded && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected());
   }
 
   rcdCannotBeSelected(): boolean {
     return this.deviceType === CircuitProtectionDeviceType.AddOnRcd &&
       this.ocpdHasRcd !== undefined && this.ocpdHasRcd;
+  }
+
+  afddCannotBeSelected(): boolean {
+    return this.deviceType === CircuitProtectionDeviceType.AddOnAfdd &&
+      this.ocpdHasAfdd !== undefined && this.ocpdHasAfdd;
   }
 
   getDeviceName(): string {
@@ -136,6 +149,7 @@ export class DeviceComponent {
   changeDevice(): void {
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
-    this.router.navigate(['/pd/selector']);
+    this.router.navigate(['/pd/selector'], { queryParams: { reg: this.regulation } });
+    this.navigationService.selectedDevice = this.device;
   }
 }

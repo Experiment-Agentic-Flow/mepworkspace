@@ -6,6 +6,9 @@ import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-gri
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
 import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { flags } from '../../../../flags';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -21,18 +24,23 @@ export class ItemLibraryContainerComponent {
   constructor(
     private stateService: StateService,
     private itemLibraryGridColumnDefinition: ItemLibraryGridColumnDefinition,
-    private importItemsFacade: ImportItemsFacade
+    private importItemsFacade: ImportItemsFacade,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.stateService.featureMigrateLegacyItems$.pipe(take(1)).subscribe((featureMigrateLegacyItems) => {
+    
+    forkJoin([
+      this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)),
+      this.stateService.featureMigrateLegacyItems$.pipe(take(1))
+    ]).subscribe(([featureMultiLaborColumns, featureMigrateLegacyItems]) => {
       this.contentListOptions = createContentListOptions({
-        scope: FEATURE_SCOPE_IDENTIFIER,
-        categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
-        isImportEnabled: featureMigrateLegacyItems,
-        listItemOptions: {
-          isCreateItemEnabled: signal(true),
-          isAddItemEnabled: signal(false),
-          columnOptions: this.itemLibraryGridColumnDefinition.getColumns(),
-        },
+      scope: FEATURE_SCOPE_IDENTIFIER,
+      categories: [FEATURE_SCOPE_IDENTIFIER], //HON-26101 - Remove consumer requirement to specify the scope as a category
+      isImportEnabled: featureMigrateLegacyItems,
+      listItemOptions: {
+        isCreateItemEnabled: signal(true),
+        isAddItemEnabled: signal(false),
+        columnOptions: this.itemLibraryGridColumnDefinition.getColumns(featureMultiLaborColumns),
+      },
       });
     });
 

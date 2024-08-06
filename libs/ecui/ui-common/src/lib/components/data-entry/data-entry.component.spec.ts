@@ -1,28 +1,28 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common";
 
-import { DataEntryComponent } from './data-entry.component';
-import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
-import { DataEntryLogic, DataEntryInfo } from './data-entry-logic';
+import { FormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { BsCheckBoxComboBoxComponent } from '../bs-combobox/bs-checkbox-combobox/bs-checkbox-combobox.component';
-import { TextInputComponent } from '../textinput/textinput.component';
 import { AutoCompleteComponent } from '../autoComplete/auto-complete.component';
-import { InputLabelComponent } from '../input-label/input-label.component';
+import { SearchProvider, SuggestionSelection, UnitSearchType } from '../autoComplete/search-providers';
+import { BsCheckBoxComboBoxComponent } from '../bs-combobox/bs-checkbox-combobox/bs-checkbox-combobox.component';
 import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
 import { CustomCheckBoxComponent } from '../custom-checkbox/custom-checkbox.component';
-import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
-import { SearchProvider, UnitSearchType, SuggestionSelection } from '../autoComplete/search-providers';
+import { InputLabelComponent } from '../input-label/input-label.component';
 import { TextInputLogic, TextInputLogicMode } from '../textinput/logic/text-input-logic';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
+import { TextInputComponent } from '../textinput/textinput.component';
+import { DataEntryInfo, DataEntryLogic } from './data-entry-logic';
+import { DataEntryComponent } from './data-entry.component';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
+import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 
 describe(DataEntryComponent.name, () => {
   let component: DataEntryComponent;

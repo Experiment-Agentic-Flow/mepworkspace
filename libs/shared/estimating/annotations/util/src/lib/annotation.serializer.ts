@@ -36,6 +36,7 @@ export class AnnotationSerializer {
     'description',
     'customDescription',
     'sourceName',
+    'order',
   ];
 
   constructor(private annotationObjectInfo: AnnotationObjectInfo) {}
@@ -49,44 +50,44 @@ export class AnnotationSerializer {
     rawShape = JSON.stringify(shape);
 
     return {
-      id: obj.id,
-      userId: obj.userId,
-      userName: obj.userName,
+      adder: obj.adder,
+      area: obj.area,
+      baseFill: obj.baseFill,
+      baseStroke: obj.baseStroke,
+      baseStrokeDashArray: obj.baseStrokeDashArray,
+      baseVertexStroke: obj.baseVertexStroke,
+      circleStyle: obj.circleStyle,
+      counted: obj.counted,
+      detailScale: obj.detailScale,
+      elevation: obj.elevation,
       groupId: obj.groupId,
       groupType: obj.groupType,
-      takeoffId: obj.takeoffId,
-      workspaceId: obj.workspaceId,
-      label: obj.label,
-      locked: obj.locked,
-      ordinal: obj.ordinal,
-      rawShape,
-      type: obj.type,
-      counted: obj.counted,
-      elevation: obj.elevation,
-      adder: obj.adder,
-      totalIsoLength: obj.totalIsoLength,
-      length: obj.length,
-      rawLength: obj.rawLength,
-      detailScale: obj.detailScale,
-      area: obj.area,
-      isIsometric: obj.isIsometric,
       hidden: obj.hidden,
-      baseStroke: obj.baseStroke,
-      baseVertexStroke: obj.baseVertexStroke,
-      baseFill: obj.baseFill,
-      baseStrokeDashArray: obj.baseStrokeDashArray,
-      circleStyle: obj.circleStyle,
-      symbolPointId: obj.symbolPointId,
-      radius: obj.radius,
-      styleId: obj.styleId,
+      id: obj.id,
+      isIsometric: obj.isIsometric,
+      label: obj.label,
       layerId: obj.layerId,
-      multiDrawingLink: obj.multiDrawingLink,
+      length: obj.length,
       linkedView: obj.linkedView,
-      opacity: obj.opacity,
-      pointText: obj.pointText,
+      locked: obj.locked,
+      multiDrawingLink: obj.multiDrawingLink,
       multiPageId: obj.multiPageId,
+      opacity: obj.opacity,
+      ordinal: obj.ordinal,
+      pointText: obj.pointText,
+      radius: obj.radius,
+      rawLength: obj.rawLength,
+      rawShape,
+      sourceName: obj.sourceName,
+      styleId: obj.styleId,
       subJobId: obj.subJobId,
-      sourceName: obj.sourceName
+      symbolPointId: obj.symbolPointId,
+      takeoffId: obj.takeoffId,
+      totalIsoLength: obj.totalIsoLength,
+      type: obj.type,
+      userId: obj.userId,
+      userName: obj.userName,
+      workspaceId: obj.workspaceId,
     };
   }
 
@@ -157,9 +158,11 @@ export class AnnotationSerializer {
   /**
    * @returns annotations from the given group where each annotation contains the common group level properties
    */
-  ungroup<TAnnotation extends Annotation = Annotation>(group: AnnotationGroup<TAnnotation>) {
+  ungroup<TAnnotation extends Annotation = Annotation>(
+    group: AnnotationGroup<TAnnotation>
+  ): UngroupedAnnotation<TAnnotation>[] {
     const result = group.annotations.map((annotation) => {
-      const annotationClone = {
+      const annotationGroupProps: AnnotationGroupProps = {
         customDescription: group.customDescription,
         description: group.description,
         detailScaleMultiplier: group.detailScaleMultiplier,
@@ -167,10 +170,18 @@ export class AnnotationSerializer {
         subJobId: group.subJobId,
         totalIsoLength: group.totalIsoLength,
         workspaceId: group.workspaceId,
-        userName: group.user?.name,
         sourceName: group.sourceName,
+        order: group.order,
+      };
+      const annotationClone = {
+        ...annotationGroupProps,
         ...annotation,
       } as UngroupedAnnotation<TAnnotation>;
+
+      if (group.user) {
+        annotationClone.userName = group.user.name;
+        annotationClone.userId = group.user.id;
+      }
 
       const highlighterPath = (annotation as FreehandHighlighterAnnotation).highlighterPath;
       if (highlighterPath) {

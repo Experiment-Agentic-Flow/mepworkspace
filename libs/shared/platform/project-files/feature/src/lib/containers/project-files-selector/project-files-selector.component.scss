@@ -1,13 +1,14 @@
 @import 'trimbleThemes/theme.scss';
 
 .add-from-file-tab {
+  height: 100%;
   display: flex;
   border: 1px solid $col_neutral_gray_2;
 }
 
 #tree-view-container {
   width: 300px;
-  padding-left: 8px;
+  padding-left: 4px;
 }
 
 #file-list-container {

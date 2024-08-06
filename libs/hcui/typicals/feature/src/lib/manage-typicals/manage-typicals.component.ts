@@ -15,11 +15,12 @@ import { featureScopeFactory } from '../transloco.scope';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { Observable, Subject, of } from 'rxjs';
+import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'manage-typicals',
@@ -33,7 +34,6 @@ import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angul
     DxTooltipModule,
     FormsModule,
     ReactiveFormsModule,
-    SharedLegacyUiModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
     TypicalsWorkBreakdownQuantityComponent,
@@ -55,7 +55,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
 
   @Input() isEditTypicals: boolean;
   @Output() closeManageTypicalsPopUp: EventEmitter<boolean> = new EventEmitter();
-  @Output() typicalsAdded: EventEmitter<any> = new EventEmitter();
+  @Output() typicalsCreated: EventEmitter<any> = new EventEmitter();
   @Output() typicalsEdited: EventEmitter<any> = new EventEmitter();
 
   isOnSubmit = false;
@@ -63,14 +63,28 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   isSpinnerVisible$: Observable<boolean>;
   isDisabledSaveButton = false;
   manageTypicalsForm: FormGroup;
+  estimateId: string;
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private typicalsFacade: TypicalsFacade, private estimatesApi: EstimatesApi) {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
+      this.estimateId = selectedEstimateId;
+    });
+  }
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
     this.manageTypicalsForm = new FormGroup({
-      typicalsName: new FormControl('')
+      typicalsName: new FormControl(''),
     });
+
+    this.typicalsFacade.isTypicalSuccessfullyCreated$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isTypicalCreated) => {
+        if (isTypicalCreated) {
+          this.isSpinnerVisible$ = of(false);
+          this.closePopUp();
+        }
+      });
   }
 
   ngOnChanges(): void {
@@ -83,6 +97,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
+    this.typicalsFacade.resetTypicalCreated();
 
     //remove outlet route
     const outlets = {};
@@ -99,4 +114,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     this.errorKey = null;
   }
 
+  createTypicals() {
+    this.isSpinnerVisible$ = of(true);
+    const typicalsName = this.manageTypicalsForm.get('typicalsName').value;
+    const createTypicalRequest = { estimateId: this.estimateId, name: typicalsName };
+    this.typicalsFacade.createTypical(createTypicalRequest);
+  }
 }

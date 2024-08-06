@@ -16,6 +16,7 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SystemInfo } from '../../../../../../data-access/src/lib/domain/system-info';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-configuration-location',
@@ -47,7 +48,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade, 
-    private sysqueStateService: SysQueStateService
+    private sysqueStateService: SysQueStateService, private acrylicSurfaceService: AcrylicSurfaceService
   ) {}
 
   public ngOnInit(): void {
@@ -79,6 +80,17 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.linkProject = isChecked;
     if (this.linkProject === true) {
       this.configurationLocationFacade.setTetheredConfiguration(this.folderName);
+    }
+  }
+
+  closeWindow() {
+    if(this.shouldShowMessageLinkedProject){
+      this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
+    }
+    const response = this.configurationLocationFacade.closeWindow();
+    if (response) {
+      this.close.emit();
+      this.acrylicSurfaceService.hide();
     }
   }
 
@@ -153,14 +165,6 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.showOrNotShow = true;
     this.warningMessage = messageAlert;
     this.alertType = alertType;
-  }
-
-  private closeWindow() {
-    if(this.shouldShowMessageLinkedProject){
-      this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
-    }
-    this.configurationLocationFacade.closeWindow();
-    this.close.emit();
   }
 
   private updateDockState(systemInfo: SystemInfo[]) {

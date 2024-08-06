@@ -4,11 +4,11 @@
 
 import { Injectable } from '@angular/core';
 import { GlobalConstants, dialogMap } from '../../../../feature/src/lib/constants/global-constants';
-import { Observable, from, of, take } from 'rxjs';
+import { Observable, from, map, of, take } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { FileOrFolder } from '../../../../feature/src/lib/models/fileOrFolder';
 import {
-  convertFileForlderItemsToTreeViewItems,
+  convertFileOrFolderItemsToTreeViewItems,
   convertFileOrFolderItemToTreeView,
   convertTreeViewItemToFileOrFolder,
 } from '../file-folder.utils';
@@ -57,8 +57,8 @@ export class BackendService {
     return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height]));
   }
 
-  public getDisplayUnits(): Observable<DisplayUnit> {
-    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME));
+  public getRevitInformation(): Observable<DisplayUnit> {
+    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_REVIT_INFORMATION_METHOD_NAME));
   }
 
   public changeDialogHeight(height: number): Observable<void> {
@@ -106,19 +106,18 @@ export class BackendService {
   }
 
   public getTreeViewRootDirectory(): Observable<FittingTreeView[]> {
-    const result = from<Promise<FileOrFolder[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetTreeViewRootDirectory));
-    return convertFileForlderItemsToTreeViewItems(result);
+    return from(this.messageHandler.sendRequestAsync(GlobalConstants.GetTreeViewRootDirectory)).pipe(
+      map(filesAndFolders => convertFileOrFolderItemsToTreeViewItems(filesAndFolders as FileOrFolder[]))
+    );
   }
 
   public updateTreeViewNodeOnExpansionChanged(treeViewItem: FittingTreeView): Observable<FittingTreeView> {
-    let response: FileOrFolder = new FileOrFolder;
-    const result = from<Promise<FileOrFolder>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
-      convertTreeViewItemToFileOrFolder(treeViewItem),
-    ]));
-    result.pipe(take(1)).subscribe((value) => {
-      response = value;
-    })
-    return of(convertFileOrFolderItemToTreeView(response));
+    return from(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateNodeOnExpansionChanged, [
+      convertTreeViewItemToFileOrFolder(treeViewItem)
+    ])).pipe(
+      take(1),
+      map(response => convertFileOrFolderItemToTreeView(response as FileOrFolder))
+    );
   }
 
   public checkIfMissingFamilies(): Observable<DownloadFamiliesReturnCodes> {

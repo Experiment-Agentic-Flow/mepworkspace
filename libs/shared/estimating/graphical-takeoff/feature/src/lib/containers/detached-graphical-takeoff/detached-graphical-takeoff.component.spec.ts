@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
+  Annotation,
   AnnotationGroup,
   AnnotationGroupType,
   UngroupedAnnotation,
@@ -56,7 +57,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
-    stateService.allLayers$ = EMPTY;
     stateService.selectedSubJob$ = EMPTY;
     stateService.allActiveDrawings$ = EMPTY;
     stateService.drawingsListFilterText$ = EMPTY;
@@ -264,13 +264,14 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         groupId: 'a1',
         id: 'foo42',
         takeoffId: 'abc123',
+        order: 1,
       } as UngroupedAnnotation;
-      const mockObject2 = { ...mockObject, id: 'foo43' } as UngroupedAnnotation;
+      const mockObject2 = { ...mockObject, id: 'foo43', order: 2 } as UngroupedAnnotation;
       const mockCanvasObjects = [mockObject, mockObject2] as UngroupedAnnotation[];
 
       const mockAnnotationGroups = [
-        { id: '1', annotations: [mockObject], user: { id: 'a1', name: 'asdf' } },
-        { id: '2', annotations: [mockObject2], user: { id: 'b2', name: 'qwerty' } },
+        { id: '1', annotations: [mockObject as Annotation], user: { id: 'a1', name: 'asdf' }, order: 1 },
+        { id: '2', annotations: [mockObject2 as Annotation], user: { id: 'b2', name: 'qwerty', order: 2 } },
       ] as AnnotationGroup[];
 
       (annotationSerializer.ungroup as jasmine.Spy).and.returnValues([mockObject], [mockObject2]);
@@ -344,6 +345,34 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         options.cannotDeleteMultiDrawingLinkCallback();
 
         expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
+      });
+    });
+
+    describe('changeDrawingCallBack', () => {
+      it('should update the selected drawing', () => {
+        createComponent();
+
+        fixture.detectChanges();
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
+          data: 'drawingId',
+        } as CanvasCallback);
+
+        expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawingId');
+      });
+
+      it('should not update the selected drawing if not changeDrawingCallBack', () => {
+        createComponent();
+
+        fixture.detectChanges();
+
+        component.onNotifyUser({
+          name: CANVAS_CALLBACK_NAME.filterAnnotationByTakeoffIds,
+          data: 'drawingId',
+        } as CanvasCallback);
+
+        expect(drawingViewerStore.updateSelectedDrawing).not.toHaveBeenCalledWith('drawingId');
       });
     });
   });
@@ -449,17 +478,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       expect(component.showViewsPanel).toBe(false);
       expect(component.showDrawingsPanel).toBe(true);
       expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
-    });
-  });
-
-  describe('onCancelCurrentTakeoff', () => {
-    it('should cancel the current takeoff', () => {
-      createComponent();
-      spyOn(component.cancelCurrentTakeoff, 'emit');
-
-      component.onCancelCurrentTakeoff('test');
-
-      expect(component.cancelCurrentTakeoff.emit).toHaveBeenCalled();
     });
   });
 

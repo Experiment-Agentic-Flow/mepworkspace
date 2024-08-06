@@ -11,10 +11,12 @@ import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-ty
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { of } from 'rxjs';
 import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
   let fixture: ComponentFixture<ImportScheduleComponent>;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
   const mockImportScheduleFacade = {
     importSchedule: jest.fn(),
     windowResize: jest.fn(),
@@ -22,10 +24,15 @@ describe('ImportScheduleComponent', () => {
   };
 
   beforeEach(async () => {
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
       declarations: [ImportScheduleComponent],
       imports: [DxFileUploaderModule, FormsModule, DxButtonModule],
-      providers: [{ provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade }],
+      providers: [{ provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
+      ],
     }).compileComponents();
   });
 
@@ -90,6 +97,7 @@ describe('ImportScheduleComponent', () => {
     jest.spyOn(component.close, 'emit');
     component.closeWindow();
     expect(component.close.emit).toHaveBeenCalled();
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should call the validateImportButton method', () => {
@@ -111,7 +119,7 @@ describe('ImportScheduleComponent', () => {
     });
     component.scheduleName = 'Test Schedule';
     component.handleStorageEvent(event);
-    expect(component.warningMessage).toEqual('<b>"' + component.scheduleName + '"</b> was imported successfully');
+    expect(component.warningMessage).toEqual('<b>"Test Schedule"</b> was imported successfully');
   });
 
   it('should show the alert Error message when OnImportClick returns ExcelNotFound', () => {

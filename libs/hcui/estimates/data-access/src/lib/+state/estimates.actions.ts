@@ -1,6 +1,19 @@
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
+
+export const startCreateEstimateJob = createAction(
+  '[Estimates] Start Create Estimate Job',
+  props<{ estimateToCreate: {
+    transactionId: string;
+    estimateViewModel: Estimate;
+    generateNewProject: boolean;
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+    templateEstimateId?: string;
+    customerForest: string;
+  } }>()
+);
+
+export const clearEstimateToCreate = createAction('[Estimates] Clear Estimate To Create');
 
 export const deleteAllEstimatesForProject = createAction(
   '[Estimates] Delete All Estimates For Project',
@@ -20,11 +33,6 @@ export const deleteAllEstimatesForProjectFailure = createAction(
 export const loadEstimatesByProjectId = createAction(
   '[Estimates] Load Estimates By ProjectId',
   props<{ projectId: string }>()
-);
-
-export const manageEstimateWithNewProject = createAction(
-  '[Estimates] Manage Estimate With New Project',
-  props<{ pendingEstimate: HcuiEstimateViewModel; pendingEstimateMode: PendingEstimateMode }>()
 );
 
 export const failedProjectCreationFromManageEstimate = createAction(
@@ -50,8 +58,6 @@ export const createEstimateJobFailed = createAction(
   '[Estimates] Create Estimate Job Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
-
-export const copyjobOrchestratorDisconnected = createAction('[Estimates] Copyjob Orchestrator Disconnected');
 
 export const setIsOnManageEstimate = createAction(
   '[Estimates] Set isOnManageEstimate',

@@ -1,4 +1,4 @@
-import { DeviceDataId, DeviceUseCase, Ocpd, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, DeviceUseCase, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data
@@ -38,7 +38,7 @@ export interface GetFilteredRequest {
   useCase: DeviceUseCase | null;
 }
 
-export interface FilterResponseOption<T>{
+export interface FilterResponseOption<T> {
   value: T;
   count: number;
 }
@@ -95,6 +95,9 @@ export interface DeviceData {
 
   // Specifies whether the device has RCD.
   hasRcd: boolean | null;
+
+  // Specifies whether the device has AFDD.
+  hasAfdd: boolean | null;
 }
 
 // The options based on the filtered devices.
@@ -130,30 +133,6 @@ export enum PdSelectorAction {
   ModifyProtectionFilter,
   ModifyCategoryFilter,
   ClearFilters
-}
-
-// Request body that contains the information used for getting the device combination data.
-export interface GetCombinationRequest {
-  // The regulation.
-  regulation: Regulation;
-
-  // The id of the project where the device is present.
-  projectId: string;
-
-  // The id of the owner of the device.
-  ownerId: string;
-
-  // The id of the location where the device is used.
-  locationId: string;
-}
-
-// Response body from the service call used for getting the device combination data.
-export interface GetCombinationResponse {
-  // The OCPD data.
-  ocpd: Ocpd | null;
-
-  // The RCD data.
-  rcd: ProtectiveDevice | null;
 }
 
 // Request body that contains the information used for getting the device data.

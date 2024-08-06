@@ -58,6 +58,11 @@ namespace liveCount_e2e.Helper
 
     #endregion Constructor
 
+    public void AnnotationDescriptionAssertHelper(CommonAnnotationData commonAnnotationData)
+    {
+      Assert.Equal(commonAnnotationData.annotationDescription, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationDescriptionField());
+    }
+
     public void AnnotationTypeAssertHelper(CommonAnnotationData commonAnnotationData)
     {
       Assert.Equal(commonAnnotationData.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
@@ -161,6 +166,12 @@ namespace liveCount_e2e.Helper
       Assert.Equal(dimensionData.strokeWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
     }
 
+    public void FillOutlineAssertHelper(CommonAnnotationData commonAnnotationData)
+    {
+      Assert.Equal(commonAnnotationData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
+      Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
+    }
+
     public void HighlighterAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type)
     {
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
@@ -190,6 +201,24 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(noteData.noteText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteText());
+      Assert.Equal(noteData.fillColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextFillColorValue());
+      Assert.Equal(noteData.fontStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontDropdown());
+      Assert.Equal(noteData.fontSize, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontSizeDropdown());
+      Assert.Equal(noteData.fontWeight, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextNoteFontWeightDropdown());
+      Assert.Equal(noteData.transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
+    }
+
+    public void PointPropertiesAssertHelper(CommonAnnotationData commonAnnotationData)
+    {
+      Assert.Equal(commonAnnotationData.pointStyle, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointStyleField());
+      Assert.Equal(commonAnnotationData.pointSize, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointSizeField());
+    }
+
+    public void PointTextAssertHelper(CommonAnnotationData commonAnnotationData)
+    {
+      Assert.Equal(commonAnnotationData.pointText, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointTextField());
+      Assert.Equal(commonAnnotationData.pointTextColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointTextColorValue());
+      Assert.Equal(commonAnnotationData.pointTextBackgroundColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextPointBackgroundColorValue());
     }
 
     public void PolygonAssertHelper(PolygonData polygonData)
