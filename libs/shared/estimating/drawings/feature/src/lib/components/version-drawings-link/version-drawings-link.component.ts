@@ -3,7 +3,6 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { Subject, takeUntil } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
-import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
   selector: 'mep-version-drawings-link',
@@ -25,8 +24,7 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   inProgressModelVisible = false;
 
   constructor(
-    private drawingsFacade: DrawingsFacade,
-    private dialogService: MepDialogService,) {
+    private drawingsFacade: DrawingsFacade,) {
   }
 
   ngOnInit(): void {
@@ -99,10 +97,6 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     newDrawing.showLinkButton = false;
   }
 
-  copyAnnotationsToNewVersions() {
-    this.showInProgressModal();
-  }
-
   getDrawingByIndex(drawings: Drawing[], index: number): Drawing {
     let drawing: Drawing = null;
     if (drawings.length) {
@@ -117,20 +111,15 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     return drawing;
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
-
-  showInProgressModal() {
+  copyAnnotationsToNewVersions() {
     this.inProgressModelVisible = true;
-   
-  }
-
-  onModalHidden(e){
-
   }
 
   onCancelDrawingVersioning(){
     this.inProgressModelVisible = false;
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
