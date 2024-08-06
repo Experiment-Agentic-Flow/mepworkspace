@@ -77,6 +77,10 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
+  handleSortChange($event: string) {
+    console.log($event);
+  }
+
   handleToggleChange($event: boolean) {
     console.log($event);
   }

@@ -1,0 +1,30 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep .dx-button .dx-button-content {
+  padding: 0 0 0 12px !important;
+  justify-content: left;
+}
+
+.sort-button-wrapper {
+  position: relative;
+
+  .mobile-btn-outlined {
+    background-color: $col_neutral_white;
+  }
+
+  .chevron-icon-up {
+    transform: rotate(180deg);
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  #sortBtnDesc {
+    position: absolute;
+    left: 0;
+    top: 49px;
+  }
+
+}
+
