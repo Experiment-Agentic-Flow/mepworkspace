@@ -11,7 +11,7 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { StateService } from '@hcworkspace/takeoff/estimate/data-access';
 import { Observable } from 'rxjs';
 
@@ -19,15 +19,14 @@ import { Observable } from 'rxjs';
 export class EstimateTakeoffDataAccessStateService extends StateService {
   selectedEstimateId$: Observable<string> = this.estimateFacade.selectedEstimateId$;
   accessToken$: Observable<string> = this.mepAuthenticateFacade.token$;
-  featureAutomaticFittings$: Observable<boolean> = this.licenseFacade.featureAutomaticFittings$;
-  featureAssemblyItemsEnhancements$: Observable<boolean> = this.licenseFacade.featureAssemblyItemsEnhancements$;
+  featureAutomaticFittings$: Observable<boolean> = this.featureFlagsApi.featureAutomaticFittings$;
   isFittingGenerationEnabled$: Observable<boolean> = this.automaticFittingsToggleFacade.isFittingGenerationEnabled$;
   currentAnnotation$: Observable<AnnotationGroup> = this.annotationsFacade.currentAnnotation$;
 
   constructor(
     private estimateFacade: HcuiEstimatesFacade,
     private mepAuthenticateFacade: MepAuthenticateFacade,
-    private licenseFacade: LicenseFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private annotationsFacade: AnnotationsFacade,
     private automaticFittingsToggleFacade: AutomaticFittingsToggleFacade,
     private automaticFittingsFacade: AutomaticFittingsFacade

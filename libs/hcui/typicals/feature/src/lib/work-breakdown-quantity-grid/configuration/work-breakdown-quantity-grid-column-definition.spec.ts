@@ -70,4 +70,30 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
 
     expect(definitions.isAlive).toBeFalsy();
   });
+
+  describe('validateQuantityTagsNumber', () => {
+    it('should return true when the tag quantity is 0 ', () => {
+      const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
+
+      const result = definitions.validateTagsQuantity({ value: 1 });
+
+      expect(result).toBe(true);
+    });
+
+    it('should return true when the tag quantity is a greater number than 0 ', () => {
+      const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
+
+      const result = definitions.validateTagsQuantity({ value: 1 });
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when the tag quantity is a negative number  ', () => {
+      const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
+
+      const result = definitions.validateTagsQuantity({ value: -1 });
+
+      expect(result).toBe(false);
+    });
+  });
 });
