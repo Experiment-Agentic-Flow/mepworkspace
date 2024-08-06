@@ -57,8 +57,8 @@ export class BackendService {
     return from<Promise<void>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnSystemManagerItemClick, [route, width, height]));
   }
 
-  public getDisplayUnits(): Observable<DisplayUnit> {
-    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_DISPLAY_UNITS_METHOD_NAME));
+  public getRevitInformation(): Observable<DisplayUnit> {
+    return from<Promise<DisplayUnit>>(this.messageHandler.sendRequestAsync(GlobalConstants.GET_REVIT_INFORMATION_METHOD_NAME));
   }
 
   public changeDialogHeight(height: number): Observable<void> {
