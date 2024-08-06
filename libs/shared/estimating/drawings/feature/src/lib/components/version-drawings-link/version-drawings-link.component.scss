@@ -48,13 +48,12 @@
 }
 
 #progress-modal-title{
-//styleName: Standard/H4;
-font-size: $font-size-16;
-font-weight: 600;
-line-height: 24px;
-text-align: left;
-gap: 8px;
-height: 24px  ;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  text-align: left;
+  gap: 8px;
+  height: 24px  ;
 
 }
 
@@ -90,19 +89,17 @@ height: 24px  ;
     background-color: none !important;
     opacity: 0 !important;
   }
-
 }
 
 #progress-modal-progress {
   margin-top: 125px;
-  //styleName: Standard/H4;
-font-family: Open Sans;
-font-size: 16px;
-font-weight: 600;
-line-height: 24px;
-text-align: left;
-text-align: center;
-
+  font-family: Open Sans;
+  font-size: $font-size-16;
+  font-weight: $font-weight-semi-bold;
+  line-height: 24px;
+  text-align: left;
+  text-align: center;
+  color: $col_trimble_brand_neutral_gray;
 }
 
 #progress-modal-buttons{
