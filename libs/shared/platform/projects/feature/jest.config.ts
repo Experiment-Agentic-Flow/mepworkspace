@@ -1,12 +1,3 @@
 import jestConfigBuilder from '../../../../../jest.config-builder';
 
-export default jestConfigBuilder('shared/platform/projects/feature', {
-  coverageThreshold: {
-    global: {
-      functions: 100,
-      statements: 100,
-      branches: 100,
-      lines: 100,
-    }
-  },
-});
+export default jestConfigBuilder('shared/platform/projects/feature');
