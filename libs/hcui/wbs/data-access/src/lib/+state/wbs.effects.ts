@@ -15,6 +15,7 @@ import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Injectable()
 export class WbsEffects {
@@ -30,6 +31,7 @@ export class WbsEffects {
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
     private toastService: ToastService,
+    private applicationSettingsApi: ApplicationSettingsApi,
     @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) { }
 
@@ -556,6 +558,15 @@ export class WbsEffects {
     )
   );
 
+  updateWbsForest$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(WbsActions.saveApplicationWbsForest),
+      switchMap((action) => {
+        return of(this.applicationSettingsApi.saveApplicationSettings(action.applicationSettings));
+      })
+    )
+  );
+
   wbsSetupError$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -577,5 +588,9 @@ export class WbsEffects {
       const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagFail');
       this.toastService.error(errorMessage);
     }
+  }
+
+  private handleError(operation, error) {
+    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }
 }
