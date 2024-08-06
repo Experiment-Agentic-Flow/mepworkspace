@@ -55,7 +55,7 @@ export class DeviceComponent implements OnInit {
 
   ngOnInit(): void {
     this.isDeviceAdded = this.device !== null;
-    if(this.regulation === undefined){
+    if (this.regulation === undefined) {
       this.regulation = DefaultRegulation;
     }
   }
