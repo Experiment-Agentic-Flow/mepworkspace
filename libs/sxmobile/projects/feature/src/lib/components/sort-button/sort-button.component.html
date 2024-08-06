@@ -1,0 +1,29 @@
+<div class="sort-button-wrapper">
+  <dx-button
+    [id]="'sortBtn'+activeBtn.toUpperCase()"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    width="184px"
+    (click)="toggleDropdown()"
+  >
+    <img [src]="'/assets/images/sort-'+activeBtn+'.svg'" />
+    <span class="mobile-btn-outlined-text">{{ activeBtn === ascending ? ascendingText : descendingText }}</span>
+    <img src="/assets/images/chevron-down.svg" class="chevron-icon" [ngClass]="{'chevron-icon-up': open}" />
+  </dx-button>
+  <dx-button
+    id="sortBtnDesc"
+    stylingMode="outlined"
+    class="mobile-btn-outlined"
+    type="default"
+    height="48px"
+    width="184px"
+    (click)="handleValueChanges()"
+    [ngClass]="{'hidden':!open}"
+  >
+    <img [src]="'/assets/images/sort-'+(activeBtn !== ascending ? ascending : descending)+'.svg'" />
+    <span class="mobile-btn-outlined-text">{{ activeBtn !== ascending ? ascendingText : descendingText }}</span>
+    <span class="mobile-btn-outlined-text"></span>
+  </dx-button>
+</div>
