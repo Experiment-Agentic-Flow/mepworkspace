@@ -5,13 +5,15 @@
     class="mobile-btn-outlined"
     type="default"
     height="48px"
-    width="184px"
+    [width]="fullButtonSize ? '184px' : '72px'"
     (click)="toggleDropdown()"
     [ngClass]="{'toggle-dropdown': open}"
   >
     <img [src]="'/assets/images/sort-'+activeBtn+'-'+ (open ? 'white' : 'black') +'.svg'" />
-    <span class="mobile-btn-outlined-text"
-          [ngClass]="{'toggle-dropdown-text': open}">
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text"
+      [ngClass]="{'toggle-dropdown-text': open}">
       {{ activeBtn === ascending ? ascendingText : descendingText }}
     </span>
     <img [src]="'/assets/images/chevron-down-'+ (open ? 'white' : 'black') +'.svg'"
@@ -24,12 +26,14 @@
     class="mobile-btn-outlined"
     type="default"
     height="48px"
-    width="184px"
+    [width]="fullButtonSize ? '184px' : '72px'"
     (click)="handleValueChanges()"
     [ngClass]="{'hidden':!open}"
   >
     <img [src]="'/assets/images/sort-'+(activeBtn !== ascending ? ascending : descending)+'-black.svg'" />
-    <span class="mobile-btn-outlined-text">
+    <span
+      *ngIf="fullButtonSize"
+      class="mobile-btn-outlined-text">
       {{ activeBtn !== ascending ? ascendingText : descendingText }}
     </span>
   </dx-button>
