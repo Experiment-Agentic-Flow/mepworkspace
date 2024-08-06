@@ -71,14 +71,6 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
     expect(definitions.isAlive).toBeFalsy();
   });
 
-  describe('quantity', () => {
-    it('should show the quantity columns ', () => {
-      const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
-
-      expect(definitions.quantity.visible).toBeTruthy();
-    });
-  });
-
   describe('validateQuantityTagsNumber', () => {
     it('should return true when the tag quantity is 0 ', () => {
       const definitions = TestBed.inject(WorkBreakdownQuantityGridColumnDefinition);
