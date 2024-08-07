@@ -200,21 +200,6 @@ export class TakeoffItemGridConfig {
     }
   };
 
-  takeoffQuantityCellLookupData = (cell) => {
-    let fieldName = cell.column.name;
-    let isReadOnlyCell = false;
-    let showAnnotation = false;
-
-    if (fieldName !== 'itemDescription' && fieldName !== 'itemType') {
-      [isReadOnlyCell, showAnnotation] = this.getTakeoffQuantityInfo(cell);
-    }
-
-    return {
-      isReadOnly: isReadOnlyCell,
-      showAnnotationIcon: showAnnotation,
-    };
-  };
-
   getTakeoffQuantityInfo(cell) {
     let isReadOnlyCell = false;
     let showAnnotation = false;
