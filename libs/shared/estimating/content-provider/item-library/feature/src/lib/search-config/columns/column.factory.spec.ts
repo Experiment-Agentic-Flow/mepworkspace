@@ -64,7 +64,7 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns(LaborUnits.NECADifficult).subscribe((result) => (columns = result));
+      subject.getColumns(LaborUnits.UKLabour).subscribe((result) => (columns = result));
 
       expect(columns).toEqual(expect.arrayContaining(expectedNoLaborColumns));
     });
