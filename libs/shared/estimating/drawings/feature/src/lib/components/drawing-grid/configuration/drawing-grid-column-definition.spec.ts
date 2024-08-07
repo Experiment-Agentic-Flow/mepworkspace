@@ -6,8 +6,22 @@ import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
+import { StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('DrawingGridColumnDefinition', () => {
+  const defaultStatusItems = [
+    { id: StatusType.None, value: 'drawingsFeature.newDrawingList.drawingStatus.none' },
+    { id: StatusType.InProgress, value: 'drawingsFeature.newDrawingList.drawingStatus.inProgress' },
+    { id: StatusType.Complete, value: 'drawingsFeature.newDrawingList.drawingStatus.complete' },
+  ];
+
+  const allStatusItems = [
+    { id: StatusType.None, value: 'drawingsFeature.newDrawingList.drawingStatus.none' },
+    { id: StatusType.InProgress, value: 'drawingsFeature.newDrawingList.drawingStatus.inProgress' },
+    { id: StatusType.Complete, value: 'drawingsFeature.newDrawingList.drawingStatus.complete' },
+    { id: StatusType.NewVersion, value: 'drawingsFeature.newDrawingList.drawingStatus.newVersion' },
+  ];
+
   beforeEach(() => {
     const scalesServiceStub = {
       scales$: of([]),
@@ -140,13 +154,16 @@ describe('DrawingGridColumnDefinition', () => {
   });
 
   describe('Status Column', () => {
-    it(`should use a statusItems list to fill the lookup box`, () => {
+    it(`should set statusItems list to fill the lookup box with setStatusItems`, () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data' }]);
+      drawingsFacade.allActiveDrawings$ = of(<any>[{ id: 'test', name: 'test-data', status: StatusType.NewVersion }]);
 
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
 
-      expect(definitions.status.lookup.dataSource).toEqual(definitions.statusItems);
+      const result = definitions.setStatusItems(definitions.drawings[0]);
+
+      expect(definitions.status.lookup.dataSource).toBeDefined();
+      expect(definitions.statusItems).toEqual(result);
     });
   });
 
@@ -315,6 +332,28 @@ describe('DrawingGridColumnDefinition', () => {
       definitions.validateUniqueName(eventArg2);
 
       expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('setStatusItems', () => {
+    it('should filter New Version out of statusItems when New Version is not the current status', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data', status: StatusType.None }];
+
+      const result = definitions.setStatusItems(definitions.drawings[0]);
+
+      expect(result).toBeTruthy();
+      expect(result).toEqual(defaultStatusItems);
+    });
+
+    it('should include New Version in statusItems when it is the current drawing status', () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      definitions.drawings = <any>[{ id: 'test', name: 'test-data', status: StatusType.NewVersion }];
+
+      const result = definitions.setStatusItems(definitions.drawings[0]);
+
+      expect(result).toBeTruthy();
+      expect(result).toEqual(allStatusItems);
     });
   });
 
