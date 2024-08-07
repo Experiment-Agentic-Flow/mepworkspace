@@ -22,6 +22,7 @@ import {
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
+  dropDownIconButtonItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
@@ -216,7 +217,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: true,
       },
       {
-        ...defaultCustomButtonToolbarItem,
+        ...dropDownIconButtonItem,
         id: 'typicals',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0)),
         tooltipText$: this.selectedRows
@@ -228,11 +229,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        itemClicked: (action: MEPToolbarItem) => {
-          this.openTypicalsMenu();
-        },
+        showArrowIcon: false,
+        items: [{
+            text: 'room 1',  id: '1'
+          }, {
+            text: 'room 2',  id: '2'
+          }, {
+            text: 'room 3',  id: '3'
+          }, {
+            text: 'room 4',  id: '4'
+          }, {
+            text: 'room 5',  id: '5'
+          }],
         visible: this.isTypicalsEnabled,
-        imageSrc: 'assets/estimation/images/typical.svg',
+        imageSrc: 'assets/estimation/images/typical.svg'
       },
       {
         ...defaultCustomButtonToolbarItem,

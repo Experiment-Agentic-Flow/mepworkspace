@@ -46,4 +46,8 @@ export class ToolbarTemplatesComponent {
   onShowing(e) {
     //Do not remove, added so the tooltip text appears first time its hovered over
   }
+
+  onItemClick(e) {
+    console.log(e)
+  }
 }
