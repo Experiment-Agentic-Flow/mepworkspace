@@ -14,9 +14,7 @@ import {
   initializeProjectListSuccess,
   initializeWireFillListSuccess,
   getProcessFittingStatusSuccess,
-  checkPanelSystemSuccess,
   InitializePanelListSuccess,
-  getDockableCircuitListSuccess,
   updateIsClearanceSuccess,
   updateIsHangerNeededSuccess,
   CheckInvalidShortcutsSuccess,
@@ -180,19 +178,9 @@ export const toolbeltReducer = createReducer(
     processStatus: action.status,
   })),
 
-  on(checkPanelSystemSuccess, (state, action) => ({
-    ...state,
-    isCableTaryType: action.isPanelType,
-  })),
-
   on(InitializePanelListSuccess, (state, action) => ({
     ...state,
     dockablePanelList: action.dockPanelList,
-  })),
-
-  on(getDockableCircuitListSuccess, (state, action) => ({
-    ...state,
-    circuitList: action.circuitList,
   })),
 
   on(updateIsHangerNeededSuccess, (state, action) => ({

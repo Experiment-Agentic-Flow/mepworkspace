@@ -12,19 +12,16 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { ApplyPanelDataState } from './panel-data-reducer';
 import {
   ChangeApplyPanelDialogSize,
-  InitializeCircuitData,
-  InitializePanelData,
   InitializeProjectData,
   ValidatePanelCircuitData,
 } from './panel-data-actions';
 import {
-  selectCircuitList,
-  selectPanelList,
   selectProjectList,
   selectValidElementSelection,
 } from './panel-data-selector';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { ApplyPanelDataReceiveController } from '../../receive-controllers/apply-paneldata-receive-controller';
+import { CircuitList } from '../../models/paneldata-info';
 
 @Injectable({
   providedIn: 'root',
@@ -69,13 +66,11 @@ export class PanelDataFacade implements IPanelDataFacade {
     return this.panelStore.select(selectProjectList);
   }
 
-  getPanelData(projectName: string, initialize: boolean) {
-    this.panelStore.dispatch(InitializePanelData({ projectName: projectName, initialize: initialize }));
-    return this.panelStore.select(selectPanelList());
+  public getPanelData(projectName: string, initialize: boolean): Promise<string[]> {
+    return this.panelDataService.getPanelData(projectName, initialize);
   }
 
-  getCircuitData(projectName: string, panelName: string) {
-    this.panelStore.dispatch(InitializeCircuitData({ projectName: projectName, panelName: panelName }));
-    return this.panelStore.select(selectCircuitList(projectName, panelName));
+  public getCircuitData(projectName: string, panelName: string): Promise<CircuitList[]> {
+    return this.panelDataService.getCircuitData(projectName, panelName);
   }
 }

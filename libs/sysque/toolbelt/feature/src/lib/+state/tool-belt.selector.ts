@@ -34,10 +34,6 @@ export const selectProcessFittStatus = createSelector(selectElectricalToolBeltSt
 
 export const selectDockablePanelList = createSelector(selectElectricalToolBeltState, (state) => state.dockablePanelList);
 
-export const selectSystemType = createSelector(selectElectricalToolBeltState, (state) => state.isCableTaryType);
-
-export const selectDockableCircuitList = createSelector(selectElectricalToolBeltState, (state) => state.circuitList);
-
 export const selectHangerNeeded = createSelector(selectElectricalToolBeltState, (state) => state.isHangerUpdated);
 
 export const selectIsClearance = createSelector(selectElectricalToolBeltState, (state) => state.isClearanceUpdated);
