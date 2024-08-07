@@ -10,6 +10,7 @@ import { ProjectDetailsComponent } from '../project-details/project-details.comp
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { PurchaseList } from '../../../../../model/src/lib/models/purchase-list';
 
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
@@ -17,6 +18,50 @@ describe('PurchaseListsComponent', () => {
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     projectBreadcrumbs$: EMPTY,
   });
+  const mockPresetLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+  ];
+  const mockLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+      description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+    },
+    {
+      id: '3',
+      name: 'Fitness Equipment',
+      updatedAt: '2024-07-25T12:00:00Z',
+      ownerName: 'Carol Lee',
+      itemCount: 5,
+      description: 'Fitness equipment including dumbbells, yoga mats, and a resistance band set.',
+    },
+    {
+      id: '4',
+      name: 'Books',
+      updatedAt: '2024-07-25T13:00:00Z',
+      ownerName: 'David Brown',
+      itemCount: 20,
+      description: 'A selection of books ranging from fiction to non-fiction and educational material.',
+    },
+  ];
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as fromProjects from './projects.reducer';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { projectsQuery } from './projects.selectors';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
@@ -11,6 +11,13 @@ export class SxmobileProjectsFacade {
   projectBreadcrumbs$ = this.store.select(projectsQuery.getProjectBreadcrumbs);
   allUserProjects$ = this.store.select(projectsQuery.getAllProjects);
   allUserProjectsItems$ = this.store.select(projectsQuery.getAllProjectsItems);
+  allPurchaseLists$ = this.store.select(projectsQuery.getPurchaseLists);
+  allPurchaseListItems$ = this.store.select(projectsQuery.getPurchaseListItems);
+  allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
+  allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
+
+  isLoadPresetListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPresetListsSuccess));
+  isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -35,5 +42,21 @@ export class SxmobileProjectsFacade {
 
   refreshProjects() {
     this.store.dispatch(ProjectsActions.refreshProjects());
+  }
+
+  refreshPresetLists() {
+    this.store.dispatch(ProjectsActions.refreshPresetLists());
+  }
+
+  refreshPurchaseLists() {
+    this.store.dispatch(ProjectsActions.refreshPurchaseLists());
+  }
+
+  loadPresetLists(pageNumber: number, pageSize: number): void {
+    this.store.dispatch(ProjectsActions.loadPresetLists({ pageNumber, pageSize }));
+  }
+
+  loadPurchaseLists(pageNumber: number, pageSize: number): void {
+    this.store.dispatch(ProjectsActions.loadPurchaseLists({ pageNumber, pageSize }));
   }
 }
