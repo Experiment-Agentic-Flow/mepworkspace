@@ -55,16 +55,42 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should be default 1 if no discount multiplier in row data', () => {
+    it('should be number', () => {
       const column = getColumnForTest(descriptionField);
-      const rowData = { laborHours: 10 };
-      expect(column.calculateCellValue(rowData)).toBe(1);
+      expect(column.dataType).toEqual('number');
     });
 
-    it('should return discount multiplier in row data', () => {
+    it('should show values with 3 decimals', () => {
       const column = getColumnForTest(descriptionField);
-      const rowData = { discountMultiplier: 10 };
-      expect(column.calculateCellValue(rowData)).toBe(10);
+      expect(column.cellTemplate).toEqual('precisionThreeCell');
+    });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.discountMultiplierGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should have editor options', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: {
+            format: '#0.000',
+            step: 0,
+            showClearButton: true,
+          },
+        })
+      );
     });
   });
 
@@ -85,21 +111,48 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should return netPrice data if it is present in row data', () => {
+    it('should be number', () => {
       const column = getColumnForTest(descriptionField);
-      const rowData = { netPrice: 15 };
-      expect(column.calculateCellValue(rowData)).toBe(15);
-    });
-
-    it('should return unitPrice data if netPrice is not present in row data', () => {
-      const column = getColumnForTest(descriptionField);
-      const rowData = { unitPrice: 25 };
-      expect(column.calculateCellValue(rowData)).toBe(25);
+      expect(column.dataType).toEqual('number');
     });
 
     it('should have set headerCellTemplate to currencyHeaderCell', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.headerCellTemplate).toEqual('currencyHeaderCell');
+    });
+
+    it('should show values with 3 decimals', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.cellTemplate).toEqual('precisionTwoCell');
+    });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              max: 99999.0,
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.netPriceGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should have editor options', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: {
+            format: '#0.00',
+            step: 0,
+            showClearButton: true,
+          },
+        })
+      );
     });
   });
 
@@ -120,18 +173,6 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should be the same value as the data in the Labor column if customLabour does not exist', () => {
-      const column = getColumnForTest(descriptionField);
-      const rowData = { laborHours: 3 };
-      expect(column.calculateCellValue(rowData)).toBe(3);
-    });
-
-    it('should return customLabour if it exists in the row data', () => {
-      const column = getColumnForTest(descriptionField);
-      const rowData = { customLabor: 30 };
-      expect(column.calculateCellValue(rowData)).toBe(30);
-    });
-
     it('should show values with 3 decimals', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.cellTemplate).toEqual('precisionThreeCell');
@@ -140,6 +181,34 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should be number', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.dataType).toEqual('number');
+    });
+
+    it('should have validation rules with translated message', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          validationRules: [
+            {
+              min: 0.0,
+              message: 'itemLibrary.trimbleContentExplorer.gridColumns.laborGreater',
+              type: 'range',
+            },
+          ],
+        })
+      );
+    });
+
+    it('should have editor options', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          editorOptions: {
+            format: '#0.000',
+            step: 0,
+            showClearButton: true,
+          },
+        })
+      );
     });
   });
 
@@ -158,6 +227,11 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
     it('should not be editable', () => {
       const column = getColumnForTest(descriptionField);
       expect(column.allowEditing).toBeFalsy();
+    });
+
+    it('should show values with 3 decimals', () => {
+      const column = getColumnForTest(descriptionField);
+      expect(column.cellTemplate).toEqual('precisionThreeCell');
     });
   });
 });

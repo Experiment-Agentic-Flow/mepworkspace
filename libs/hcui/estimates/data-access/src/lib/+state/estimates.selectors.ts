@@ -14,7 +14,7 @@ const getWbsTreeList = createSelector(
   estimatesQuery.getLoaded,
   (estimate, isLoaded) => {
     const selectedEstimateWbsTreeList = isLoaded && estimate ? (estimate as HcuiEstimate).workBreakdownTreeList : [];
-    
+
     const clonedTreeList = cloneDeep(selectedEstimateWbsTreeList);
     //map the color of the wbs category by wbs tree name
     clonedTreeList.forEach(wbsTree => {
@@ -33,6 +33,8 @@ const getCreateEstimateInformation = createSelector(getEstimatesState, (state) =
 
 const getIsOnManageEstimate = createSelector(getEstimatesState, (state) => state.isOnManageEstimate);
 
+const getEstimateToCreate = createSelector(getEstimatesState, (state) => state.estimateToCreate);
+
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
   getWbsTreeList,
@@ -40,4 +42,5 @@ export const hcuiEstimatesQuery = {
   getPendingEstimateMode,
   getCreateEstimateInformation,
   getIsOnManageEstimate,
+  getEstimateToCreate
 };
