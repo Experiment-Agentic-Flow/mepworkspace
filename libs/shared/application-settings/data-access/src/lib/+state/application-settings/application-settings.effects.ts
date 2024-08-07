@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
@@ -41,11 +41,14 @@ export class ApplicationSettingsEffects {
       ofType(ApplicationSettingsActions.saveApplicationSettings),
       switchMap((action) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
-          map((applicationSettings: ApplicationSettings) => {
+          mergeMap((applicationSettings: ApplicationSettings) => {
             if (action.applicationSettings.isEditMode) {
               this.toastService.success(this.translocoService.translate('region.industriesResetSuccessfully'));
             }
-            return ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings });
+            return [
+              ApplicationActions.saveApplicationSettingsSuccess({ applicationSettings }),
+              ApplicationActions.saveApplicationWbsForestSuccess()
+            ];
           }),
           catchError((error) => {
             if (action.applicationSettings.isEditMode) {
