@@ -8,7 +8,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDropDownBoxComponent, DxDropDownBoxModule, DxTemplateDirective } from 'devextreme-angular';
-import { MockComponent, MockDirective } from 'ng-mocks';
+import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { ManageExtendedWbsComponent } from '../../containers/manage-extended-wbs/manage-extended-wbs.component';
 import { WbsSelectionGridColumnDefinition } from '../configuration/wbs-selection-grid-column-definition';
@@ -53,10 +53,11 @@ describe('WbsExtendedSelectionComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, DxDropDownBoxModule
+        TranslocoLocaleModule,
+        MockModule(DxDropDownBoxModule),
       ],
       declarations: [
         MockComponent(WbsSelectedTagsViewComponent),
@@ -1480,7 +1481,7 @@ describe('WbsExtendedSelectionComponent', () => {
       expect(event.cells[0].cellElement.style.borderLeftColor).toEqual(event.data.color);
     });
   });
-  
+
   it('should update activeWbsNodesExtended list when wbsNodes$ changes', () => {
     const treeId1 = '123';
     const treeId2 = '1234';

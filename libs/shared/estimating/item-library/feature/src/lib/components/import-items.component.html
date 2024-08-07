@@ -103,9 +103,8 @@
       <ng-template #progressInfo>
         <div class="progress-info-area">
           <p class="percent-complete">{{ t('percentComplete', { percent: selectedFile.progressValue }) }}</p>
-          <p>|</p>
-          <p class="estimated-time">
-            {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
+          <p class="estimated-time" *ngIf="!isImportEnabled()">
+            | {{ t('estimatedTimeRemaining', { estimatedTime: selectedFile.estimatedTimeRemaining }) }}
           </p>
         </div>
       </ng-template>
@@ -115,7 +114,7 @@
     <button id="cancel" class="theme-button-outline" (click)="cancelImport()">
       {{ t('cancel') }}
     </button>
-    <button id="import" class="theme-button-primary btn-primary" [disabled]="true">
+    <button id="import" data-test-button="import" class="theme-button-primary btn-primary" [disabled]="!isImportEnabled()">
       {{ t('import') }}
     </button>
   </div>

@@ -112,9 +112,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
       } as GetDeviceRequest;
       this.protectivedeviceFacade.getCurrentlySelectedDevice(getDeviceRequest);
     }
-
-    this.navigationService.deviceRegulation = this.regulation;
-    
   }
 
   ngOnDestroy(): void {
