@@ -1911,10 +1911,28 @@ describe('GraphicalTakeoffComponent', () => {
         results.push(result);
       });
       expect(results[0]).toBe(true);
+      expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
       expect(component.isBottomPanelOpen).toBe(false);
     });
 
-    it('should open and enable bottom panel when LinkedView is no longer progress', () => {
+    it('should open and enable bottom panel and reset temporary linked views when the LinkedView second link has been added', () => {
+      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.started);
+      linkedViewService.linkingProgress$ = linkingProgress$;
+     
+      createComponent();
+      linkingProgress$.next(LinkedViewStep.secondLinkAdded);
+
+      const results = [];
+      component.disableBottomPanel$.subscribe((result) => {
+        results.push(result);
+      });
+
+      expect(results[0]).toBe(false);
+      expect(linkedViewService.resetTemporaryLinkedViews).toHaveBeenCalled();
+      expect(component.isBottomPanelOpen).toBe(true);
+    });
+
+    it('should open and enable bottom panel when the LinkedView status is not started ', () => {
       const linkingProgress$ = new BehaviorSubject(LinkedViewStep.started);
       linkedViewService.linkingProgress$ = linkingProgress$;
 
@@ -1926,6 +1944,7 @@ describe('GraphicalTakeoffComponent', () => {
         results.push(result);
       });
       expect(results[0]).toBe(false);
+      expect(linkedViewService.resetTemporaryLinkedViews).not.toHaveBeenCalled();
       expect(component.isBottomPanelOpen).toBe(true);
     });
   });
