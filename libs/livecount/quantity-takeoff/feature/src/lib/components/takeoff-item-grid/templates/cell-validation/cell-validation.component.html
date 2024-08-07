@@ -7,11 +7,11 @@
     [title]="cell.data[cell.column.name]?.value ?? ''"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': cell.data[cell.column.name]?.isReadOnly,
+      'read-only-cell': cell.data[cell.column.name]?.isReadOnly || cell.data[cell.column.name]?.hasAnnotation,
       'highlight-text': cell.row.isExpanded,
     }"
   >
-    <ng-container *ngIf=" cell.data[cell.column.name]?.hasAnnotation; else unlinkedQuantity">
+    <ng-container *ngIf="cell.data[cell.column.name]?.hasAnnotation; else unlinkedQuantity">
       <div class="row">
         <div
           #takeoffQuantityAnnotationIcon

@@ -55,10 +55,10 @@ describe('CellValidationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+  it('should display the annotation icon when hasAnnotation is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const dataSourceRow = {};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true }};
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -67,11 +67,6 @@ describe('CellValidationComponent', () => {
         cellTemplate: 'cellValidationTemplate',
       },
     ];
-
-    const cellLookupData = { isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
 
     fixture.detectChanges();
     tick(100);
@@ -84,14 +79,11 @@ describe('CellValidationComponent', () => {
     expect(annotationIcon).toBeDefined();
   }));
 
-  it('should not display the annotation icon when showAnnotationIcon is false', fakeAsync(() => {
+  it('should not display the annotation icon when hasAnnotation is false', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: false };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
+    
     const component = fixture.componentInstance;
-    const dataSourceRow = {};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: false }};
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -111,14 +103,11 @@ describe('CellValidationComponent', () => {
     expect(annotationIcon).toBeNull();
   }));
 
-  it('should display tooltip on the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+  it('should display tooltip on the annotation icon when hasAnnotation is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
+    
     const component = fixture.componentInstance;
-    const dataSourceRow = {};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true }};
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
