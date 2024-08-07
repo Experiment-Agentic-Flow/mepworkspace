@@ -375,6 +375,10 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     } 
   }
 
+  onElementUpdated(e: string){
+    (this.mepGrid.dxGrid.dataSource as DataSource).reload();
+  }
+
   private currentGridState(gridState: any) {
     if (this.validGridStateUpdate()) {
       if (this.selectedView?.id === this.defaultView.id && Object.keys(this.selectedView.gridConfig).length === 0) {

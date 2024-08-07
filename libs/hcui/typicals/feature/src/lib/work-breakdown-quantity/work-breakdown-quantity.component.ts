@@ -16,7 +16,7 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
     HcuiSharedLegacyUiModule,
     TranslocoModule,
     WorkBreakdownQuantityGridComponent,
-    NgSelectModule
+    NgSelectModule,
   ],
   providers: [
     {
@@ -29,20 +29,20 @@ import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-g
 })
 export class TypicalsWorkBreakdownQuantityComponent {
   workBreakdownStorageKey = 'typicals-panel';
-  wbsList: { id: string; name: string; }[];
+  wbsList: { id: string; name: string }[];
+  selectedCategoryId: string;
 
-  constructor(
-    public hcuiEstimatesApi: HcuiEstimatesApi,
-    private translocoService: TranslocoService,
-  ) {
+  constructor(public hcuiEstimatesApi: HcuiEstimatesApi, private translocoService: TranslocoService) {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.subscribe((estimateWbsTreeList) => {
+      this.wbsList = estimateWbsTreeList.map((category) => ({
+        id: category.id,
+        name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
+      }));
+      this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
+    });
+  }
 
-    this.hcuiEstimatesApi.estimateWbsTreeList$
-      .subscribe((estimateWbsTreeList) => {
-        this.wbsList = estimateWbsTreeList.map((category) => ({
-          id: category.id,
-          name: this.translocoService.translate('typicals.workBreakdown.treeNames.' + category.name),
-        }));
-        this.wbsList = this.wbsList.sort((a, b) => a.name.localeCompare(b.name));
-      });
+  changeCategory(value: { id: string; name: string; }) {
+    this.selectedCategoryId = value.id;
   }
 }
