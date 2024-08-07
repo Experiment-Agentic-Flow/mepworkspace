@@ -194,7 +194,7 @@ export class TakeoffItemGridConfig {
       case this.takeoffItemGridColumnDefinition.origin.dataField:
         if (cell.value === OriginType.manual) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
-        } else if (cell.value == OriginType.model3D) {
+        } else if (cell.value === OriginType.model3D) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.model3D`);
         } else if (cell.value === this.variesString) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.varies`);
