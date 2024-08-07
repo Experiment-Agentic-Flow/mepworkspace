@@ -32,6 +32,8 @@ describe('Projects Selectors', () => {
       projects: {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
+        purchaseLists: { items: mockProjects } as Paginated<ProcurementProject>,
+        presetLists: { items: mockProjects } as Paginated<ProcurementProject>,
       },
     };
   });
@@ -41,6 +43,8 @@ describe('Projects Selectors', () => {
       const mockProjectsState: SxmobileProjectsState = {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
+        purchaseLists: { items: mockProjects } as Paginated<ProcurementProject>,
+        presetLists: { items: mockProjects } as Paginated<ProcurementProject>,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
