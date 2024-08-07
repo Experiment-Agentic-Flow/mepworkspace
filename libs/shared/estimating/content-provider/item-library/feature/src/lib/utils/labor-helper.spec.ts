@@ -16,11 +16,29 @@ describe('LaborHelper', () => {
       const result = LaborHelper.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.Labor2Hours);
     });
-
+    
     it('should return LaborHours when laborUnits is LaborUnits.TrimbleLabor', () => {
       const laborUnits = LaborUnits.TrimbleLabor;
       const result = LaborHelper.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.LaborHours);
+    });
+
+    it('should return NECANormal when laborUnits is LaborUnits.NECANormal', () => {
+      const laborUnits = LaborUnits.NECANormal;
+      const result = LaborHelper.getLaborDataField(laborUnits);
+      expect(result).toBe(LaborCustomDataField.NECANormal);
+    });
+
+    it('should return NECADifficult when laborUnits is LaborUnits.NECADifficult', () => {
+      const laborUnits = LaborUnits.NECADifficult;
+      const result = LaborHelper.getLaborDataField(laborUnits);
+      expect(result).toBe(LaborCustomDataField.NECADifficult);
+    });
+
+    it('should return NECAVeryDifficult when laborUnits is LaborUnits.NECAVeryDifficult', () => {
+      const laborUnits = LaborUnits.NECAVeryDifficult;
+      const result = LaborHelper.getLaborDataField(laborUnits);
+      expect(result).toBe(LaborCustomDataField.NECAVeryDifficult);
     });
 
     it('should return undefined when laborUnits is not recognized', () => {
@@ -37,6 +55,9 @@ describe('LaborHelper', () => {
         [LaborCustomDataField.Labor3Hours]: 6,
         [LaborCustomDataField.Labor2Hours]: 4,
         [LaborCustomDataField.LaborHours]: 2,
+        [LaborCustomDataField.NECANormal]: 3,
+        [LaborCustomDataField.NECADifficult]: 4,
+        [LaborCustomDataField.NECAVeryDifficult]: 5,
       };
       const laborUnits = LaborUnits.TrimbleLabor;
       const result = LaborHelper.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
