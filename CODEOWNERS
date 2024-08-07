@@ -2,7 +2,7 @@ CODEOWNERS.destination_branch_pattern develop
 
 @@@OwnersGroup            adela_duna@trimble.com mariamagdalena_marin@trimble.com roxana_ailoaie@trimble.com matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com stuart_darby@trimble.com william_peck@trimble.com marian_stefan@trimble.com cosmin_rotariu@trimble.com sergiu_solomon@trimble.com
 @@@EstimationMepGroup     matthew_dexter@trimble.com radu_andrei@trimble.com satbir_bains@trimble.com william_peck@trimble.com marian_stefan@trimble.com raluca_lapusneanu@trimble.com
-@@@EstimationQAGroup      ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com rich_olson@trimble.com shwetha_devarajan@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com loredana_iosub@trimble.com nanina_marinescu@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com kathi_oke@trimble.com poovinraj_rajan@trimble.com venkateshkumar_selvarajan@trimble.com
+@@@EstimationQAGroup      ajitkartik_mohanraja@trimble.com hemalatha_rengaramanujam@trimble.com dave_johnson@trimble.com rich_olson@trimble.com shwetha_devarajan@trimble.com himanshu_singhal@trimble.com janine_roberts@trimble.com loredana_iosub@trimble.com nanina_marinescu@trimble.com ryan_kamp@trimble.com daniel_boariu@trimble.com kathi_oke@trimble.com venkateshkumar_selvarajan@trimble.com
 @@@Pulsar                 radumihai_marculescu@trimble.com ferenc_sipos@trimble.com
 @@@Beethoven              marian_stefan@trimble.com alin_popescu@trimble.com monika_tutunea@trimble.com raluca_lapusneanu@trimble.com luminita_bobu@trimble.com dragosmihai_stancioi@trimble.com catalinmihai_ezaru@trimble.com
 @@@PinkPanther            alexandru_basangeac@trimble.com andrei_coconasu@trimble.com constantin_dede@trimble.com victor_vladu@trimble.com viorel_samoila@trimble.com
@@ -16,7 +16,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
 @@@A-Team                 stan_kislyuk@trimble.com max_vasserman@trimble.com thanh_pham@trimble.com
 @@@Blaze                  alexandra_teleanu@trimble.com andrew_rutter@trimble.com andrii_ovchar@trimble.com dana_scanteie@trimble.com dennis_ciorciari@trimble.com kathi_oke@trimble.com marius_golea@trimble.com michael_wermert@trimble.com patrick_treese@trimble.com stefania_bariz@trimble.com taras_lukhymenko@trimble.com tunde_czoguly@trimble.com vlad_dancu@trimble.com
-@@@BlackPanthers		   thyagarajan_nithyanandam@trimble.com gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com
+@@@BlackPanthers		  cosmin_rotariu@trimble.com gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com poovinraj_rajan@trimble.com abarajithan_s@trimble.com
 @@@SysQue                  bianca_brinzoi@trimble.com emanuela_fenechiu@trimble.com hicham_hassani@trimble.com cristina_suliman@trimble.com mallikarjuna_dronadula@trimble.com vivek_srivastava@trimble.com teodora_anton@trimble.com gabriel_buleandra@trimble.com
 @@@SoftServe              taras_lukhymenko@trimble.com andrii_ovchar@trimble.com
 
