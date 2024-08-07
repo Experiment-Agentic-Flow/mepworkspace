@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LengthCountAssemblyComponent, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
+import { LengthCountAssemblyComponent, LengthCountAssemblyDetail, AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -14,19 +14,30 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../flags';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssemblyLibrarySearchService {
+  private featureFlagMultipleLaborColumns = false;
+
   constructor(
     @Inject(LIST_MANAGER_BASE_URI) private listManagementBaseURI,
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagementService,
-  ) { }
+    private featureFlagsApi: FeatureFlagsApi,
+
+  ) {
+
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
+      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+    })
+  }
 
   getAssembliesByKeywordSearch(
     pageNumber: number,
@@ -176,7 +187,7 @@ export class AssemblyLibrarySearchService {
         disoveryItems.find((x) => x.componentId === component.sourceId),
         component
       );
-      
+
       //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
       lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
@@ -228,13 +239,13 @@ export class AssemblyLibrarySearchService {
       labor:
         <any>{
           value: contentListItem.itemProps.laborHours,
-          uomQuantity: contentListItem.itemProps.laborQuantity,    
-          laborValues:
-          {
-            laborHours: contentListItem.itemProps.laborHours,
-            labor2Hours: contentListItem.itemProps.labor2Hours,
-            labor3Hours: contentListItem.itemProps.labor3Hours,
-          }
+          uomQuantity: contentListItem.itemProps.laborQuantity,
+          laborValues: this.featureFlagMultipleLaborColumns ?
+            {
+              laborHours: contentListItem.itemProps.laborHours,
+              labor2Hours: contentListItem.itemProps.labor2Hours,
+              labor3Hours: contentListItem.itemProps.labor3Hours,
+            } : undefined
         },
         catalog: Catalog.ItemLibrary,
     } as LengthCountAssemblyComponent;

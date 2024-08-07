@@ -175,8 +175,9 @@ describe('Item Library Content Provider', () => {
           });
         }));
 
+        [true, false].forEach((featureFlagMultipleLabor) =>{
       it('should set default values if the values are undefined or null for the mapped item', () => {
-
+        featureFlagApi.getFeatureFlagStatus = () => of(featureFlagMultipleLabor);
         const componentPropsMapper = TestBed.inject(ComponentPropertyMapper);
         jest
           .spyOn(componentPropsMapper, 'mapLibraryItemToComponent')
@@ -236,6 +237,7 @@ describe('Item Library Content Provider', () => {
           });
         });
       });
+    })
     });
   });
 });
