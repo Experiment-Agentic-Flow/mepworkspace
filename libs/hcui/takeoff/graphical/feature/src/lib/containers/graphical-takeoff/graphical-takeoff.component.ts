@@ -680,10 +680,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private closeAndOpenBottomPanelDuringLinkedView() {
     this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((linkingProgress) => {
-      if (linkingProgress !== LinkedViewStep.notStarted) {
-        this.closeAndDisableBottomPanel();
-      } else {
-        this.openAndEnableBottomPanel();
+      switch (linkingProgress) {
+        case LinkedViewStep.notStarted:
+          this.openAndEnableBottomPanel();
+          break;
+        case LinkedViewStep.started:
+          this.closeAndDisableBottomPanel();
+          break;
+        case LinkedViewStep.secondLinkAdded:
+          this.openAndEnableBottomPanel();
+          this.linkedViewService.resetTemporaryLinkedViews();
+          break;
       }
     });
   }
