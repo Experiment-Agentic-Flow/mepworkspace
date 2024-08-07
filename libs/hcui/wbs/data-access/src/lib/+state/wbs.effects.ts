@@ -578,8 +578,4 @@ export class WbsEffects {
       this.toastService.error(errorMessage);
     }
   }
-
-  private handleError(operation, error) {
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-  }
 }
