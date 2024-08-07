@@ -1,8 +1,6 @@
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { createAction, props } from '@ngrx/store';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
-import { PresetList } from '../../../../model/src/lib/models/preset-list';
-import { PurchaseList } from '../../../../model/src/lib/models/purchase-list';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 export const setProjectsBreadcrumbs = createAction(
   '[Projects] Set Projects BreadCrumbs',
