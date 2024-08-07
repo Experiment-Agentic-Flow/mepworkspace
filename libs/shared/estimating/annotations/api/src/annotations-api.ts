@@ -1,5 +1,5 @@
+import { AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * `AnnotationsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -21,4 +21,6 @@ export abstract class AnnotationsApi {
   currentAdderOrElevationValue$: Observable<number>;
 
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
+
+  abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
 }

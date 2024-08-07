@@ -1,3 +1,9 @@
+::ng-deep .manage-typicals-dialog {
+  .dx-popup-normal{
+    padding: 0;
+  }
+}
+
 
 #manageTypicalsForm {
   .typicals-name.form-group {

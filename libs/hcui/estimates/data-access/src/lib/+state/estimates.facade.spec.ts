@@ -6,7 +6,7 @@ import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/esti
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as HcuiEstimateActions from './estimates.actions';
-import { HcuiEstimatesFacade } from './estimates.facade';
+import { HcuiEstimatesFacade, ngrxSignalr } from './estimates.facade';
 import { EstimatesPartialState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
@@ -135,11 +135,11 @@ describe('HcuiEstimatesFacade', () => {
   describe('estimateToCreate$', () => {
     it('should provide the estimate to create from state', () => {
       const estimateToCreate = {
-        transactionId: "transactionId",
+        transactionId: 'transactionId',
         estimateViewModel: {} as EstimateViewModel,
         generateNewProject: undefined,
         projectInfo: {},
-        templateEstimateId: "estimateId",
+        templateEstimateId: 'estimateId',
       };
       store.overrideSelector(hcuiEstimatesQuery.getEstimateToCreate, estimateToCreate);
 
@@ -152,8 +152,66 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-
   describe('methods', () => {
+    [
+      {
+        isNewProject: false,
+        userId: 'userId112',
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+      },
+      { isNewProject: false, userId: 'userId112', projectInfo: undefined, customerForestId: null },
+      {
+        isNewProject: true,
+        userId: 'userId112',
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        customerForestId: 'customerForest1',
+      },
+      {
+        isNewProject: false,
+        userId: undefined,
+        projectInfo: { projectId: '11', projectName: undefined, trimbleConnectLicenseId: undefined },
+        customerForestId: 'customerForest1',
+      },
+      { isNewProject: false, userId: undefined, projectInfo: undefined, customerForestId: undefined },
+      {
+        isNewProject: true,
+        userId: undefined,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        customerForestId: 'customerForest1',
+      },
+    ].forEach((data) => {
+      it('createEstimateJob() should dispatch a createEstimateJob() action with the estimate id, isNewProject, userId, projectInfo and customerForestId', () => {
+        const storeMock = TestBed.inject(Store) as MockStore<EstimatesPartialState>;
+        storeMock.dispatch = jasmine.createSpy('dispatch');
+        const subject = TestBed.inject(HcuiEstimatesFacade);
+        const templateEstimateId = '112';
+        const estimate: Estimate = <any>{
+          id: 'estimateId',
+          name: 'estimateName',
+        };
+
+        subject.createEstimateJob(
+          estimate,
+          data.isNewProject,
+          data.userId,
+          data.projectInfo,
+          templateEstimateId,
+          data.customerForestId
+        );
+
+        expect(storeMock.dispatch).toHaveBeenCalledWith(
+          HcuiEstimateActions.createEstimateJob({
+            templateEstimateId: templateEstimateId,
+            estimate: estimate,
+            isNewProject: data.isNewProject,
+            userId: data.userId,
+            projectInfo: data.projectInfo,
+            customerForestId: data.customerForestId,
+          })
+        );
+      });
+    });
+
     [
       {
         isNewProject: false,
@@ -211,10 +269,40 @@ describe('HcuiEstimatesFacade', () => {
       });
     });
 
+    it('createEstimateHubConnection() should dispatch a createSignalRHub() action', () => {
+      const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
+      spyOn(ngrxSignalr, 'createSignalRHub').and.callThrough();
+      store.dispatch = jasmine.createSpy('dispatch');
+
+      const userId = 'userId112';
+      hcuiEstimatesFacade.createEstimateHubConnection(userId);
+
+      const expectedHubConnection = {
+        hubName: copyJobOrchestratorConfig.hubName,
+        url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
+        automaticReconnect: true,
+      };
+      expect(store.dispatch).toHaveBeenCalledWith(ngrxSignalr.createSignalRHub(expectedHubConnection));
+    });
+
+    it('disconnectCreateEstimateHub() should dispatch a stopSignalRHub() action and call off for events', () => {
+      const copyJobOrchestratorConfig = TestBed.inject(COPYJOB_SAGA_HUB_HOST_URI_BASE);
+      spyOn(ngrxSignalr, 'stopSignalRHub').and.callThrough();
+      store.dispatch = jasmine.createSpy('dispatch');
+
+      const userId = 'userId112';
+      hcuiEstimatesFacade.disconnectCreateEstimateHub(userId);
+
+      const expectedHubConnection = {
+        hubName: copyJobOrchestratorConfig.hubName,
+        url: `${copyJobOrchestratorConfig.url}?userId=${userId}`,
+      };
+      expect(store.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+    });
 
     [true, false].forEach((value) =>
       it('setIsOnManageEstimate() should dispatch a setIsOnManageEstimate action', () => {
-        const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => { });
+        const dispatchSpy = spyOn(store, 'dispatch').and.callFake(() => {});
 
         hcuiEstimatesFacade.setIsOnManageEstimate(value);
 
@@ -223,24 +311,24 @@ describe('HcuiEstimatesFacade', () => {
         );
       })
     );
+  });
 
-    it('startCreateEstimateJob() should dispatch a startCreateEstimateJob action', () => {
-      const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
+  it('startCreateEstimateJob() should dispatch a startCreateEstimateJob action', () => {
+    const dispatchSpy = spyOn(store, 'dispatch').and.callThrough();
 
-      const estimateToCreate = {
-        transactionId: "1",
-        estimateViewModel: {} as Estimate,
-        generateNewProject: false,
-        projectInfo: undefined,
-        templateEstimateId: "estimateId",
-        customerForest: "customerForest"
-      }
+    const estimateToCreate = {
+      transactionId: '1',
+      estimateViewModel: {} as Estimate,
+      generateNewProject: false,
+      projectInfo: undefined,
+      templateEstimateId: 'estimateId',
+      customerForest: 'customerForest',
+    };
 
-      hcuiEstimatesFacade.startCreateEstimateJob(estimateToCreate);
+    hcuiEstimatesFacade.startCreateEstimateJob(estimateToCreate);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate: estimateToCreate })
-      );
-    });
+    expect(dispatchSpy).toHaveBeenCalledWith(
+      HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate: estimateToCreate })
+    );
   });
 });

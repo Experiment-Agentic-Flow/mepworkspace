@@ -14,7 +14,7 @@ const getWbsTreeList = createSelector(
   estimatesQuery.getLoaded,
   (estimate, isLoaded) => {
     const selectedEstimateWbsTreeList = isLoaded && estimate ? (estimate as HcuiEstimate).workBreakdownTreeList : [];
-    
+
     const clonedTreeList = cloneDeep(selectedEstimateWbsTreeList);
     //map the color of the wbs category by wbs tree name
     clonedTreeList.forEach(wbsTree => {

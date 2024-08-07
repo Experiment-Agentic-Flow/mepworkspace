@@ -12,7 +12,7 @@ import { SysqueSizeRangeItemsVM, SysqueSizeRangeVM } from "../../../../../../../
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem } from "../../../models/family-information-model";
 import { GlobalConstants } from "../../../constants/global-constants";
 import { IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM } from "../add-family-information-types";
-
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 @Component({
   selector: 'sysque-kick-hand-and-machine-bend-family-information',
@@ -42,7 +42,8 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   private alertHeight = 815;
   private withoutAlertHeight = 765;
 
-  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade) { }
+  constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
+              private acrylicSurfaceService: AcrylicSurfaceService) { }
 
   public ngOnInit(): void {
     this.addFamilyInformationFacade.registerControllers();
@@ -230,6 +231,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
 
   public doneClick(): void {
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
+    this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {

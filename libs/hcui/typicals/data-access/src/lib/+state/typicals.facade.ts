@@ -12,8 +12,8 @@ export class TypicalsFacade {
 
   constructor(private store: Store<TypicalsPartialState>) {}
 
-  createTypical(request: boolean) {
-    this.store.dispatch(TypicalsActions.createTypical({ request }));
+  createTypical(typicalData: { estimateId: string; name: string }) {
+    this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
   }
 
   resetTypicalCreated() {

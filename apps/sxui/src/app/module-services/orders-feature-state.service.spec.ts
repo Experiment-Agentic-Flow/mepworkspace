@@ -5,7 +5,7 @@ import { MockService } from 'ng-mocks';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { hot } from 'jasmine-marbles/es6';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
@@ -14,6 +14,7 @@ import {
   SxuiProjectsFacade,
 } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('Service: OrdersFeatureStateService', () => {
   beforeEach(() => {
@@ -30,7 +31,7 @@ describe('Service: OrdersFeatureStateService', () => {
       sessionToken$: EMPTY,
     });
 
-    const licenseFacadeStub = <any>{
+    const featureFlagsApiStub = <any>{
       featureFlagData$: of({ SX_DEV_SendERP: true }),
     };
 
@@ -57,7 +58,7 @@ describe('Service: OrdersFeatureStateService', () => {
         { provide: ProjectsFacade, useFactory: () => projectsFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
-        { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
         { provide: DistributorManagementFacade, useFactory: () => distributorManagementFacadeStub },
         { provide: SxuiProjectsFacade, useFactory: () => sxuiProjectsFacade },
         { provide: ContentProcurementSignalrReceiverService, useFactory: () => signalRStub },
@@ -122,8 +123,8 @@ describe('Service: OrdersFeatureStateService', () => {
   describe('isSendToERPEnabled$', () => {
     it('should provide true when SX_DEV_SendERP is true', () => {
       const ordersFeatureStateService = TestBed.inject(OrdersFeatureStateService);
-      const licenseFacadeStub = TestBed.inject(LicenseFacade);
-      licenseFacadeStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
+      const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApiStub.featureFlagData$ = of(<any>{ SX_DEV_SendERP: true });
       ordersFeatureStateService.isSendToERPEnabled$.subscribe((data) => {
         expect(data).toBeTruthy();
       });
@@ -133,8 +134,8 @@ describe('Service: OrdersFeatureStateService', () => {
   describe('isDigitalOrdersEnabled$', () => {
     [true, false].forEach((value) => {
       it(`should provide value (${value}) base on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { SX_DEV_Digital_Orders: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { SX_DEV_Digital_Orders: value } });
 
         const subject = TestBed.inject(OrdersFeatureStateService);
         expect(subject.isDigitalOrdersEnabled$).toBeObservable(hot('a', { a: value }));
