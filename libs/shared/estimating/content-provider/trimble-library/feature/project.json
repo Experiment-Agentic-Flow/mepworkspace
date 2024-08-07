@@ -4,7 +4,6 @@
   "sourceRoot": "libs/shared/estimating/content-provider/trimble-library/feature/src",
   "projectType": "library",
   "prefix": "mep",
-  "tags": ["scope:estimating", "type:feature"],
   "generators": {
     "@schematics/angular:component": {
       "style": "scss"
@@ -28,5 +27,6 @@
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-trimble-library-feature"]
     }
-  }
+  },
+  "tags": ["scope:estimating", "type:feature"]
 }
