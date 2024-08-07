@@ -48,14 +48,14 @@ export class ItemLibraryContentProvider implements ContentProvider {
           manufacturerName: itemLibraryItem.itemProps.manufacturer,
           catalogNumber: itemLibraryItem.itemProps.catalogNumber,
           laborHours: labourHoursValue,
-          laborValues: {
+          laborValues: this.featureFlagMultipleLaborColumns ? {
             labor2Hours: itemLibraryItem.itemProps.labor2Hours || 0,
             labor3Hours: itemLibraryItem.itemProps.labor3Hours|| 0,
             laborHours: itemLibraryItem.itemProps.laborHours || 0,
             NECANormal: itemLibraryItem.itemProps.necaNormal || 0,
             NECADifficult: itemLibraryItem.itemProps.necaDifficult || 0,
-            NECAVeryDifficult: itemLibraryItem.itemProps.necaVeryDifficult || 0,
-          },
+            NECAVeryDifficult: itemLibraryItem.itemProps.necaVeryDifficult || 0
+          } : undefined,
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
           itemType: itemLibraryItem.itemProps.itemType,
           materialName: itemLibraryItem.itemProps.material,
