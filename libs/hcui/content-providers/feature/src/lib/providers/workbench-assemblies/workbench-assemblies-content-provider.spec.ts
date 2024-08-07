@@ -16,14 +16,17 @@ import { StateService } from '../../application-services/state.service';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
+  let laborHelperService: LaborHelperService;
+
   estimatesApi = MockService(EstimatesApi);
+  laborHelperService = MockService(LaborHelperService);
   estimatesApi.selectedEstimate$ = of({
     id: '1111',
     laborUnits: LaborUnits.TrimbleLabor
@@ -76,6 +79,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
+        { provide: LaborHelperService, useValue: laborHelperService }
       ],
     });
   });
@@ -593,7 +597,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             },
           ],
         };
-        spyOn(LaborHelper, 'getCustomItemLaborValueFromLaborValues').and.returnValue(1);
+        spyOn(laborHelperService, 'getCustomItemLaborValueFromLaborValues').and.returnValue(1);
         spyOn(assemblyLibrarySearchService, 'getAssemblyDetails').withArgs('42336').and.returnValue(of(assemblyDetails2));
         laborUnits$.next(LaborUnits.Labor2);
 
