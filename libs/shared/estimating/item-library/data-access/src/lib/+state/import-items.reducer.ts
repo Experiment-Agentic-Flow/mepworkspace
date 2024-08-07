@@ -154,6 +154,14 @@ const reducer = createReducer(
       progressValue: state.selectedFile.progressValue + 5,
       importStatus: ImportItemsStatus.dataMigrationInProgress,
     },
+  })),
+  on(ImportItemsActions.awaitingConfirmation, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      progressValue: 100,
+      importStatus: ImportItemsStatus.awaitingConfirmation,
+    },
   }))
 );
 

@@ -157,8 +157,3 @@
   gap: $spacing-02;
   margin-top: 32px;
 }
-
-:host ::ng-deep .import-items-container .uploading-file-area .progress-bar-area .dx-progressbar-range {
-  background-color: $col_trimble_brand_blue;
-  border-color: $col_trimble_brand_blue;
-}

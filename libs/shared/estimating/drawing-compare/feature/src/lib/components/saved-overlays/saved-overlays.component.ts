@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { take } from 'rxjs';
 
