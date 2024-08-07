@@ -9,6 +9,7 @@ import {
   AnnotationSettingsTabType,
   CurrentSelectionResult,
   DisplayUnit,
+  RevitInformation,
   TagsState,
 } from 'libs/sysque/toolbelt/feature/src/lib/models/annotation-settings';
 import { Observable } from 'rxjs';
@@ -16,8 +17,9 @@ import { Observable } from 'rxjs';
 export interface IAnnotationSettingsFacade {  
   getAnnotationSettings(): Observable<AnnotationSettings>;
   saveAnnotationSettings(annotationSettings: AnnotationSettings): void;
-  getDisplayUnits(): void;
-  getDisplayUnitsFromStore(): Observable<DisplayUnit>;
+  getRevitInformation(): void;
+  getRevitInformationFromStore(): Observable<RevitInformation>
+  getRevitVersionFromLocalStorage(): string;
   getTagLocationPath(): Observable<string>;
   isCurrentSelectionValid(): Observable<CurrentSelectionResult>;
   getCurrentSelectionResult(): Observable<CurrentSelectionResult>;

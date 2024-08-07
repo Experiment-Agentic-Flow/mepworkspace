@@ -69,9 +69,9 @@ export class SystemManagerFacade implements ISystemManagerFacade {
     return this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
   }
 
-  public saveReorderedSystems(systems: SystemInfo[]): Observable<SystemOptionsReturnCodes> {
+  public saveSystemsChanges(systems: SystemInfo[]): Observable<SystemOptionsReturnCodes> {
     return from<Promise<SystemOptionsReturnCodes>>(
-      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveReorderedSystems, [systems])
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.SaveSystemsChanges, [systems])
     );
   }
 }

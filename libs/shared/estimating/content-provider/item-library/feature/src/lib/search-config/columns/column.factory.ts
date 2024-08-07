@@ -6,6 +6,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
+import { LaborHelper } from '../../utils/labor-helper';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -52,21 +53,21 @@ export class ColumnFactory {
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.laborHours,
+      dataField: `itemProps.${LaborCustomDataField.LaborHours}`,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.labor2Hours,
+      dataField: `itemProps.${LaborCustomDataField.Labor2Hours}`,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
       visible: false,
     }),
     createColumnOptions({
-      dataField: LaborCustomDataField.labor3Hours,
+      dataField: `itemProps.${LaborCustomDataField.Labor3Hours}`,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
@@ -90,20 +91,19 @@ export class ColumnFactory {
   }
 
   getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborDataField = this.selectLaborDataField(labor);
+    let laborDataField = LaborHelper.getLaborDataField(labor);
     let providerColumns = [];
 
     if (laborDataField) {
       providerColumns = ColumnFactory.columns.map(column => {
-
-        if (column.dataField === laborDataField) {
+        if (column.dataField === `itemProps.${laborDataField}`) {
           return { ...column, visible: true };
         }
         return column;
       });
     } else {
       providerColumns = ColumnFactory.columns.map(column => {
-        if (column.dataField === LaborCustomDataField.laborHours) {
+        if (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}`) {
           return { ...column, visible: true, dataField: '' };
         }
         return column;
@@ -120,16 +120,4 @@ export class ColumnFactory {
     return forkJoin(translatedColumns);
   }
 
-  private selectLaborDataField(labor: LaborUnits): string {
-    switch (labor) {
-      case LaborUnits.Labor3:
-        return LaborCustomDataField.labor3Hours;
-      case LaborUnits.Labor2:
-        return LaborCustomDataField.labor2Hours;
-      case LaborUnits.TrimbleLabor:
-        return LaborCustomDataField.laborHours;
-      default:
-        return undefined;
-    }
-  }
 }

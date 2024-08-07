@@ -3,21 +3,21 @@
  */
 
 import { createReducer, on } from "@ngrx/store";
-import { AnnotationSettings, CurrentSelectionResult, DisplayUnit } from "../../models/annotation-settings";
-import { GetAnnotationSettingsFromXMLFileSuccess, GetDisplayUnitsSuccess, GetTagLocationPathSuccess, IsCurrentSelectionValidSuccess } from "./annotation-settings-actions";
+import { AnnotationSettings, CurrentSelectionResult, DisplayUnit, RevitInformation } from "../../models/annotation-settings";
+import { GetAnnotationSettingsFromXMLFileSuccess, GetRevitInformationSuccess, GetTagLocationPathSuccess, IsCurrentSelectionValidSuccess } from "./annotation-settings-actions";
 
 export const AnnotationSettingsKey = "AnnotationSettings";
 
 export interface AnnotationSettingsState {
     annotationSettings?: AnnotationSettings;
-    displayUnits?: DisplayUnit;
+    revitInformation?: RevitInformation;
     tagLocationPath?: string;
     currentSelectionResult?: CurrentSelectionResult;
 }
 
 export const initialAnnotationSettingsState = {
-    annotationSettings: new AnnotationSettings(),
-    displayUnits: DisplayUnit.Metric,
+    annotationSettings: null,
+    revitInformation: new RevitInformation(),
     tagLocationPath: '',
     currentSelectionResult: new CurrentSelectionResult()
 };
@@ -29,9 +29,9 @@ export const AnnotationSettingsReducer = createReducer(
         annotationSettings: action.response,
     })),
 
-    on(GetDisplayUnitsSuccess, (state, action) => ({
+    on(GetRevitInformationSuccess, (state, action) => ({
         ...state,
-        displayUnits: action.response,
+        revitInformation: action.response,
     })),
      
     on(GetTagLocationPathSuccess, (state, action) => ({

@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.models';
-import { CircuitProtectionDeviceType, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceDataId, DeviceUseCase, NavigationServiceAction, ProtectiveDevice } from '../common.models';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +14,7 @@ export class ProtectivedeviceSelectorNavigationService {
   rating: number;
 
   action: NavigationServiceAction;
-  selectionDetailsRetrieved: boolean;
+  updateCombinationOptionsIsSuccessful: boolean;
 
   deviceUseCase: DeviceUseCase | null;
 
@@ -28,7 +27,7 @@ export class ProtectivedeviceSelectorNavigationService {
     this.rating = -1;
 
     this.action = NavigationServiceAction.NoAction;
-    this.selectionDetailsRetrieved = false;
+    this.updateCombinationOptionsIsSuccessful = false;
 
     this.deviceUseCase = null;
   }
@@ -43,11 +42,11 @@ export class ProtectivedeviceSelectorNavigationService {
       return false;
     }
 
-    if (this.action === NavigationServiceAction.Select) {
-      if (this.selectionDetailsRetrieved) {
+    if (this.action === NavigationServiceAction.Select || this.action === NavigationServiceAction.Add) {
+      if (this.updateCombinationOptionsIsSuccessful) {
         this.action = NavigationServiceAction.Cancel;
       }
-      return this.selectionDetailsRetrieved;
+      return this.updateCombinationOptionsIsSuccessful;
     }
     return true;
   }

@@ -15,6 +15,7 @@ import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/w
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {

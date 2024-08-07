@@ -66,6 +66,21 @@ describe('TrimbleContentExplorer Reducer', () => {
     });
   });
 
+  describe('getExtendedDataFailure', () => {
+    it('should set extendedData to empty array on failure', () => {
+      const state = Object.freeze({ ...initialState, extendedData: undefined });
+
+      const newState = trimbleContentExplorerReducer(
+        state,
+        TrimbleContentExplorerActions.getExtendedDataFailure({ error: "Failure" })
+      );
+      expect(newState).toEqual({
+        ...state,
+        extendedData: [],
+      });
+    });
+  });
+
   describe('createExtendedDataItemSuccess', () => {
     it('should set extendedData to the created extended data item', () => {
       const state = Object.freeze({ ...initialState, extendedData: [] });
@@ -89,24 +104,24 @@ describe('TrimbleContentExplorer Reducer', () => {
   describe('updateExtendedDataItemSuccess', () => {
     [
       {
-        item: { customLabor: 1, discountMultiplier: undefined, netPrice: undefined },
-        expected: { customLabor: 1, discountMultiplier: 8, netPrice: 8 },
+        item: { customLabor: 1, discountMultiplier: undefined, netPrice: undefined, customLaborManuallyChanged: true },
+        expected: { customLabor: 1, discountMultiplier: 8, netPrice: 8, customLaborManuallyChanged: true },
       },
       {
-        item: { customLabor: undefined, discountMultiplier: 5, netPrice: undefined },
-        expected: { customLabor: 8, discountMultiplier: 5, netPrice: 8 },
+        item: { customLabor: undefined, discountMultiplier: 5, netPrice: undefined, customLaborManuallyChanged: false  },
+        expected: { customLabor: 8, discountMultiplier: 5, netPrice: 8, customLaborManuallyChanged: undefined  },
       },
       {
-        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: 6 },
-        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 6 },
+        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: 6,  customLaborManuallyChanged: undefined },
+        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 6,  customLaborManuallyChanged: undefined },
       },
       {
-        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: undefined },
-        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 8 },
+        item: { customLabor: undefined, discountMultiplier: undefined, netPrice: undefined,  customLaborManuallyChanged: undefined },
+        expected: { customLabor: 8, discountMultiplier: 8, netPrice: 8,  customLaborManuallyChanged: undefined },
       },
       {
-        item: { customLabor: 1, discountMultiplier: 2, netPrice: 3 },
-        expected: { customLabor: 1, discountMultiplier: 2, netPrice: 3 },
+        item: { customLabor: 1, discountMultiplier: 2, netPrice: 3,  customLaborManuallyChanged: true },
+        expected: { customLabor: 1, discountMultiplier: 2, netPrice: 3, customLaborManuallyChanged :true },
       },
     ].forEach((testCase) => {
       it(`should set updated value for each of the itemProps only if they are defined when updating found extended data item`, () => {
@@ -125,6 +140,7 @@ describe('TrimbleContentExplorer Reducer', () => {
               netPrice: testCase.expected.netPrice,
               customLabor: testCase.expected.customLabor,
               discountMultiplier: testCase.expected.discountMultiplier,
+              customLaborManuallyChanged: testCase.expected.customLaborManuallyChanged
             },
           },
         ] as TrimbleContentListItem[];
@@ -136,6 +152,7 @@ describe('TrimbleContentExplorer Reducer', () => {
               netPrice: testCase.item.netPrice,
               customLabor: testCase.item.customLabor,
               discountMultiplier: testCase.item.discountMultiplier,
+              customLaborManuallyChanged: testCase.item.customLaborManuallyChanged
             },
           })
         );

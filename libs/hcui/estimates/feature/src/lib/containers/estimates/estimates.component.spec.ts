@@ -10,11 +10,13 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { Store, StoreModule } from 'node_modules/@ngrx/store';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { MockService } from 'ng-mocks';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 class MockRouter {
   public navigate() {}
@@ -30,6 +32,7 @@ describe('EstimatesComponent', () => {
   let activatedRouteStub: Partial<ActivatedRoute>;
   let stateServiceStub: Partial<StateService>;
   let projectsApiStub: Partial<ProjectsApi>;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     estimateFacadeStub = <HcuiEstimatesFacade>{
@@ -43,8 +46,13 @@ describe('EstimatesComponent', () => {
         return of({});
       },
       clearSelectedEstimate() {},
-      selectEstimate(id: string) {}
+      selectEstimate(id: string) {},
+      disconnectCreateEstimateHub(userId: string) {},
+      createEstimateHubConnection(userId: string) {},
     };
+
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.getFeatureFlagStatus = () => of(false);
 
     activatedRouteStub = <ActivatedRoute>{
       get paramMap() {
@@ -68,6 +76,9 @@ describe('EstimatesComponent', () => {
         return of({});
       },
       get allUserProjects$() {
+        return of({});
+      },
+      get userId$() {
         return of({});
       },
       setProjectId(projectId) {},
@@ -97,6 +108,7 @@ describe('EstimatesComponent', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: Router, useClass: MockRouter },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
       ],
     }).compileComponents();
@@ -277,6 +289,31 @@ describe('EstimatesComponent', () => {
       expect(projectsApiStub.setProjectWithoutAccess).toHaveBeenCalledWith('test');
     });
 
+    it('should call createEstimateHubConnection and set userId with stateService.userId$  when TruEst_DEV_CreateEstimateIssue is false', () => {
+      const userId = 'UserId';
+      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
+
+      const createEstimateHubConnectionSpy = spyOn(estimateFacadeStub, 'createEstimateHubConnection');
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(subject.userId).toEqual(userId);
+      expect(createEstimateHubConnectionSpy).toHaveBeenCalledOnceWith(userId);
+    });
+
+    it('should not call createEstimateHubConnection when TruEst_DEV_CreateEstimateIssue is true ', () => {
+      const createEstimateHubConnectionSpy = spyOn(estimateFacadeStub, 'createEstimateHubConnection');
+
+      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      fixture.detectChanges();
+
+      expect(createEstimateHubConnectionSpy).toHaveBeenCalledTimes(0);
+    });
+
     [true, false].forEach((isOnManageEstimate) => {
       it('should set isOnManageEstimate based on value from estimatesFacade', () => {
         spyOnProperty(estimateFacadeStub, 'isOnManageEstimate$').and.returnValue(of(isOnManageEstimate));
@@ -287,6 +324,35 @@ describe('EstimatesComponent', () => {
 
         expect(component.isOnManageEstimate).toEqual(isOnManageEstimate);
       });
+    });
+
+    it('should call disconnectCreateEstimateHub with the userId when TruEst_DEV_CreateEstimateIssue is false', () => {
+      const userId = 'userId1';
+      spyOnProperty(stateServiceStub, 'userId$').and.returnValue(of(userId));
+
+      const disconnectCreateEstimateHubSpy = spyOn(estimateFacadeStub, 'disconnectCreateEstimateHub');
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      subject.ngOnDestroy();
+
+      expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledOnceWith(userId);
+    });
+
+    it('should not call disconnectCreateEstimateHub when TruEst_DEV_CreateEstimateIssue is true', () => {
+      const disconnectCreateEstimateHubSpy = spyOn(estimateFacadeStub, 'disconnectCreateEstimateHub');
+
+      featureFlagsApi.getFeatureFlagStatus = () => of(true);
+
+      const fixture = TestBed.createComponent(EstimatesComponent);
+      const subject = fixture.componentInstance;
+      fixture.detectChanges();
+
+      subject.ngOnDestroy();
+
+      expect(disconnectCreateEstimateHubSpy).toHaveBeenCalledTimes(0);
     });
   });
 

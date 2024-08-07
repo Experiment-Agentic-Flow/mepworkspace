@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
-import { DeviceCombinationEntity } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.models';
-import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
 import { loader } from '../transloco.scope';
 
@@ -24,6 +23,7 @@ import { loader } from '../transloco.scope';
 })
 export class ProtectionComponent {
   @Input({ required: true }) deviceCombinationEntity!: DeviceCombinationEntity;
+  @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
   readonly lvOcpdUseCase: DeviceUseCase = {
@@ -40,4 +40,8 @@ export class ProtectionComponent {
     voltageLevel: VoltageLevel.LowVoltage,
     deviceType: DeviceType.Afdd
   };
+
+  onAddDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.addDevice.emit(deviceType);
+  }
 }

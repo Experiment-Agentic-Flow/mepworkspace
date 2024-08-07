@@ -2,6 +2,9 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Guid } from 'guid-typescript';
 import { AddModelDetails, PropertyInfo, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { filter, take } from 'rxjs';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 @Component({
   selector: 'mep-add-models',
@@ -16,6 +19,7 @@ export class AddModelsComponent {
   isSelectPropertiesModalVisible: boolean = false;
   isMapQuantitiesModalVisible: boolean = false;
   isSelectToiBuilderPropertiesModalVisible: boolean = false;
+  isMetricJob: boolean = false;
   selectedModelDetails: {
     allFilesPromises: Promise<{
       blob: Blob;
@@ -30,7 +34,19 @@ export class AddModelsComponent {
   selectedProperties: PropertyInfo[] = [];
   selectedToiBuilderProperties: string[] = [];
   mappedQuantities: QuantityMappingDetail[] = [];
-  constructor(private modelsFacade: ModelsFacade) { }
+  constructor(
+    private modelsFacade: ModelsFacade,
+    private estimatesApi: EstimatesApi
+  ) {
+    this.estimatesApi.selectedEstimate$
+      .pipe(
+        filter((selectedEstimate) => !!selectedEstimate),
+        take(1)
+      )
+      .subscribe((selectedEstimate) => {
+        this.isMetricJob = selectedEstimate.measurementSystem === MeasurementSystem.MetricScale;
+      });
+  }
 
   toggleAddModelModal() {
     this.isSelectModelModalVisible = !this.isSelectModelModalVisible;
@@ -116,6 +132,7 @@ export class AddModelsComponent {
                 itemTypes: this.selectedItemTypes,
                 modelProperties: this.selectedProperties.map((property) => property.id),
                 quantityMappings: this.mappedQuantities,
+                isMetricJob: this.isMetricJob,
               };
               this.modelsFacade.addModel(model);
             };

@@ -30,6 +30,43 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     super(store);
   }
 
+  createEstimateJob(
+    estimate: Estimate,
+    isNewProject: boolean,
+    userId?: string,
+    projectInfo?: { projectId?: string; projectName: string; trimbleConnectLicenseId: string },
+    templateEstimateId?: string,
+    customerForestId?: string
+  ) {
+    this.store.dispatch(
+      HcuiEstimateActions.createEstimateJob({
+        estimate: estimate,
+        isNewProject: isNewProject,
+        projectInfo: projectInfo,
+        userId: userId,
+        templateEstimateId: templateEstimateId,
+        customerForestId: customerForestId
+      })
+    );
+  }
+
+  createEstimateHubConnection(userId: string) {
+    const hub = {
+      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
+      hubName: this.copyJobSagaHub.hubName,
+      automaticReconnect: true,
+    };
+    this.store.dispatch(ngrxSignalr.createSignalRHub(hub));
+  }
+
+  disconnectCreateEstimateHub(userId: string) {
+    const hub = {
+      url: `${this.copyJobSagaHub.url}?userId=${userId}`,
+      hubName: this.copyJobSagaHub.hubName,
+    };
+    this.store.dispatch(ngrxSignalr.stopSignalRHub(hub));
+  }
+
   setIsOnManageEstimate(isOnManageEstimate: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
