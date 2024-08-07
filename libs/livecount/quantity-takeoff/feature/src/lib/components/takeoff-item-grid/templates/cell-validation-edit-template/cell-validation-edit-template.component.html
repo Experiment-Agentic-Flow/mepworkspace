@@ -6,10 +6,10 @@
     [attr.data-test-field]="cell.column.dataField"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': extensionMethods.takeoffQuantityCellLookupData(cell)?.isReadOnly
+      'read-only-cell': cell.data[cell.column.name]?.isReadOnly
     }"
   >
-    <ng-container *ngIf="extensionMethods.takeoffQuantityCellLookupData(cell)?.isReadOnly; else unlinkedQuantity">
+    <ng-container *ngIf="cell.data[cell.column.name]?.isReadOnly; else unlinkedQuantity">
       <div disabled="true" class="row">
         <div
           #takeoffQuantityAnnotationIcon
@@ -17,7 +17,7 @@
           class="col-auto link-icon-container"
           placement="top"
           container="body"
-          *ngIf="showAnnotation(cell)"
+          *ngIf="cell.data[cell.column.name]?.hasAnnotation"
         >
           <dx-tooltip
             id="takeoffQuantityAnnotationIconTooltip"
