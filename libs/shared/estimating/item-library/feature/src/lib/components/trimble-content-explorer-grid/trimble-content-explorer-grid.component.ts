@@ -121,7 +121,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           //Check the value for update and stop the update if it is 'null' or 'undefined'
           //This happens when the value is cleared with the 'clear button' in the grid cell
           const updatePropertyValue = Object.values(values)[0];
-          if (updatePropertyValue === null || updatePropertyValue === undefined) {
+          if (updatePropertyValue == null) {
             return;
           };
 
