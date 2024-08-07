@@ -6,6 +6,8 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
+import { validateDevExtremeLicense } from 'devextreme-license-validator';
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
