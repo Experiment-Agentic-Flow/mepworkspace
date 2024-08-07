@@ -564,8 +564,7 @@ export class WbsEffects {
       switchMap((action) => {
         return of(this.applicationSettingsApi.saveApplicationSettings(action.applicationSettings));
       })
-    )
-  );
+    ));
 
   wbsSetupError$ = createEffect(
     () =>
@@ -588,9 +587,5 @@ export class WbsEffects {
       const errorMessage = this.translocoService.translate('workBreakdownStructure.workBreakdownData.addTagFail');
       this.toastService.error(errorMessage);
     }
-  }
-
-  private handleError(operation, error) {
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
   }
 }
