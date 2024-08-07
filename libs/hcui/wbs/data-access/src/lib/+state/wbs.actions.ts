@@ -1,10 +1,11 @@
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
+import { WbsFilter } from '../models/wbsFilter';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -120,11 +121,6 @@ export const categorySelected = createAction(
   props<{ category: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry } }>()
 );
 
-export const saveApplicationWbsForest = createAction(
-  '[Wbs] Update Wbs Forest',
-  props<{ applicationSettings: ApplicationSettings }>()
-);
-
 const wbsActions = union({
   bulkUpdateNodes,
   bulkUpdateNodesSuccess,
@@ -154,8 +150,7 @@ const wbsActions = union({
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
   setSelectedNodesExtended,
-  categorySelected,
-  saveApplicationWbsForest
+  categorySelected
 });
 
 export type WbsActionsUnion = typeof wbsActions;

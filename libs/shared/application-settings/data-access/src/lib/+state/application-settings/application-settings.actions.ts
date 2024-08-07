@@ -28,10 +28,6 @@ export const saveApplicationSettingsSuccess = createAction(
   props<{ applicationSettings: ApplicationSettings }>()
 );
 
-export const saveApplicationWbsForestSuccess = createAction(
-  '[ApplicationSettings] Save Application Wbs Settings'
-);
-
 export const applicationSettingsFailure = createAction(
   '[ApplicationSettings] Application Settings Failure',
   props<{ error: any }>()
