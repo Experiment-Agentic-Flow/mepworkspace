@@ -9,14 +9,24 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { ProjectDetailsComponent } from '../project-details/project-details.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { PurchaseList } from '../../../../../model/src/lib/models/purchase-list';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
   let fixture: ComponentFixture<PurchaseListsComponent>;
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     projectBreadcrumbs$: EMPTY,
+    allPurchaseLists$: EMPTY,
+    allPurchaseListItems$: EMPTY,
+    allPresetLists$: EMPTY,
+    allPresetListItems$: EMPTY,
   });
   const mockPresetLists: PurchaseList[] = [
     {
@@ -73,6 +83,7 @@ describe('PurchaseListsComponent', () => {
             defaultLang: 'en',
           },
         }),
+        MepSpinnerDirectiveStub,
       ],
       declarations: [
         PurchaseListsComponent,
