@@ -11,9 +11,13 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
+import { LaborHelperService } from '../../utils/labor-helper.service';
+import { MockService } from 'ng-mocks';
 
 describe('ColumnFactory', () => {
+  let laborHelperService: LaborHelperService;
   beforeEach(() => {
+    laborHelperService = MockService(LaborHelperService);
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -27,6 +31,7 @@ describe('ColumnFactory', () => {
       ],
       providers: [
         ColumnFactory,
+        { provide: LaborHelperService, useValue: laborHelperService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
       ],
     });
@@ -36,24 +41,25 @@ describe('ColumnFactory', () => {
     const expectedLabor1Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
     const expectedLabor2Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor2Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
     const expectedLabor3Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor3Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
-    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, dataField: '' } : { ...column, caption: '' }));
+    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, dataField: '', visible: true } : { ...column, caption: '' }));
 
-    [{ laborUnit: LaborUnits.TrimbleLabor, expectedColumn: expectedLabor1Columns },
-    { laborUnit: LaborUnits.Labor2, expectedColumn: expectedLabor2Columns },
-    { laborUnit: LaborUnits.Labor3, expectedColumn: expectedLabor3Columns }]
+    [{ laborUnit: LaborUnits.TrimbleLabor, laborDataField: LaborCustomDataField.LaborHours, expectedColumn: expectedLabor1Columns },
+    { laborUnit: LaborUnits.Labor2, laborDataField: LaborCustomDataField.Labor2Hours, expectedColumn: expectedLabor2Columns },
+    { laborUnit: LaborUnits.Labor3, laborDataField: LaborCustomDataField.Labor3Hours, expectedColumn: expectedLabor3Columns }]
       .forEach((testCase) => {
         it(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
           const transloco = TestBed.inject(TranslocoService);
 
           jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
-
+          jest.spyOn(laborHelperService, "getLaborDataField").mockImplementation((laborUnits: LaborUnits) => {
+            return testCase.laborDataField;
+          });
           const subject = TestBed.inject(ColumnFactory);
           let columns: MEPColumnOptions[];
           subject.getColumns(testCase.laborUnit).subscribe((result) => {
             columns = result;
-
-            expect(columns).toEqual(expect.arrayContaining(testCase.expectedColumn));
           });
+          expect(columns).toEqual(expect.arrayContaining(testCase.expectedColumn));
         });
       });
 
@@ -88,6 +94,10 @@ describe('ColumnFactory', () => {
       it(`should provide translated column heading for column: ${testCase.dataField}`, () => {
         const transloco = TestBed.inject(TranslocoService);
         jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('')).mockReturnValue(of(testCase.dataField));
+
+        jest.spyOn(laborHelperService, "getLaborDataField").mockImplementation((laborUnits: LaborUnits) => {
+          return LaborCustomDataField.LaborHours;
+        });
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
