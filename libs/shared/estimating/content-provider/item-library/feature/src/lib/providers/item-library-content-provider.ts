@@ -36,7 +36,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
     return this.contentListManagementService.getItem(itemId).pipe(
       withLatestFrom(this.estimateApi.selectedEstimate$),
       map(([itemLibraryItem, selectedEstimate]) => {
-        
         // when featureFlagMultipleLaborColumns is true we should use labor unit from selected estimate, otherwise if it is false we should use the default one 
         const labourHoursValue = this.laborHelperService.getCustomItemLaborValueFromItemProps(itemLibraryItem.itemProps, selectedEstimate.laborUnits, !this.featureFlagMultipleLaborColumns);
         const item = {
@@ -52,7 +51,10 @@ export class ItemLibraryContentProvider implements ContentProvider {
           laborValues: {
             labor2Hours: itemLibraryItem.itemProps.labor2Hours || 0,
             labor3Hours: itemLibraryItem.itemProps.labor3Hours|| 0,
-            laborHours: itemLibraryItem.itemProps.laborHours|| 0
+            laborHours: itemLibraryItem.itemProps.laborHours || 0,
+            NECANormal: itemLibraryItem.itemProps.necaNormal || 0,
+            NECADifficult: itemLibraryItem.itemProps.necaDifficult || 0,
+            NECAVeryDifficult: itemLibraryItem.itemProps.necaVeryDifficult || 0,
           },
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
           itemType: itemLibraryItem.itemProps.itemType,
@@ -61,6 +63,9 @@ export class ItemLibraryContentProvider implements ContentProvider {
 
           itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem, labourHoursValue) || {},
         };
+
+        console.log('ItemLibraryContentProvider: getContentDetails', item);
+
         return item;
       })
     );

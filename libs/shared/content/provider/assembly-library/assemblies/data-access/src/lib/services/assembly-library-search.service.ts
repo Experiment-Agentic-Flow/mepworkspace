@@ -196,7 +196,6 @@ export class AssemblyLibrarySearchService {
         contentListItems.find((x) => x.id === component.sourceId),
         component
       );
-
       //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
       lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
@@ -234,6 +233,9 @@ export class AssemblyLibrarySearchService {
             laborHours: contentListItem.itemProps.laborHours,
             labor2Hours: contentListItem.itemProps.labor2Hours,
             labor3Hours: contentListItem.itemProps.labor3Hours,
+            NECANormal: contentListItem.itemProps.necaNormal,
+            NECADifficult: contentListItem.itemProps.necaDifficult,
+            NECAVeryDifficult: contentListItem.itemProps.necaVeryDifficult,
           }
         },
         catalog: Catalog.ItemLibrary,
