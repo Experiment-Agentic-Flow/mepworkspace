@@ -8,6 +8,7 @@ export interface TrimbleContentListItem extends ContentListItem {
 export interface TrimbleContentProps {
   netPrice: number;
   customLabor: number;
+  customLaborManuallyChanged: boolean;
   discountMultiplier: number;
 }
 

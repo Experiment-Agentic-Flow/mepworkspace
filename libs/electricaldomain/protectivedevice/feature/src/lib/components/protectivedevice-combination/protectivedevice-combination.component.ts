@@ -3,8 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { DeviceCombinationEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
@@ -48,7 +48,7 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     setupTransloco(translocoService, lang);
 
-    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$
+    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
   }
 
   ngOnInit(): void {
@@ -57,5 +57,9 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
     return this.navigationService.showPdc(deviceCombinationEntity);
+  }
+
+  onAddDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.addDevice(this.projectId, this.ownerId, this.locationId, deviceType);
   }
 }

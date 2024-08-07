@@ -3,7 +3,6 @@ import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estima
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedLayerStateService } from './shared-layer-state.service';
@@ -11,7 +10,6 @@ import { SharedLayerStateService } from './shared-layer-state.service';
 describe('SharedLayerStateService', () => {
   let annotationsFacade: AnnotationsFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let licenseFacade: LicenseFacade;
   let stylesFacade: StylesFacade;
   let estimatesFacade: EstimatesFacade;
 
@@ -55,10 +53,6 @@ describe('SharedLayerStateService', () => {
       selectedEstimate$: EMPTY,
     });
 
-    licenseFacade = MockService(LicenseFacade, {
-      featureFlagData$: EMPTY,
-    });
-
     mepAuthenticateFacade = MockService(MepAuthenticateFacade, {
       userId$: EMPTY,
     });
@@ -73,7 +67,6 @@ describe('SharedLayerStateService', () => {
         SharedLayerStateService,
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
         { provide: EstimatesFacade, useValue: estimatesFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacade },
         { provide: StylesFacade, useFactory: () => stylesFacade },
       ],

@@ -24,7 +24,7 @@ describe('AutomaticFittingsFacade', () => {
     const storeMock = TestBed.inject(Store);
     const lineSegments = <LengthTakeoffLineAnnotation[]>[{ id: '11' }, { id: '12' }];
 
-    spyOn(storeMock, 'select').and.callFake((selector) => {
+    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === AutomaticFittingsSelectors.getLineSegments) {
         return of(lineSegments);
       }
@@ -43,7 +43,7 @@ describe('AutomaticFittingsFacade', () => {
     const storeMock = TestBed.inject(Store);
     const fittingsSolutions = <EstimateLineItem[]>[{ id: '1', itemDescription:'desc1' }, { id: '2',  itemDescription:'desc2' }];
 
-    spyOn(storeMock, 'select').and.callFake((selector) => {
+    jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
       if (selector === AutomaticFittingsSelectors.getFittingsSolutions) {
         return of(fittingsSolutions);
       }
@@ -60,7 +60,7 @@ describe('AutomaticFittingsFacade', () => {
 
   it('addConnector() should dispatch a addConnector() action to set the connectors, lineSegments and groupInformation in state', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     const payload = {
@@ -75,7 +75,7 @@ describe('AutomaticFittingsFacade', () => {
 
   it('removeLastConnector() should dispatch a removeLastConnector() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     subject.removeLastConnector();
@@ -85,7 +85,7 @@ describe('AutomaticFittingsFacade', () => {
 
   it('clearSolutionsFromState() should dispatch a clearSolutions() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     subject.clearSolutionsFromState();

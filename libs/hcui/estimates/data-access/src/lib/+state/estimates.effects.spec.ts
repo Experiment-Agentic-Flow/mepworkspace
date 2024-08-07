@@ -11,24 +11,22 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import {
-  ISignalRHub,
-  signalrConnected,
-  signalrError,
-  signalrHubUnstarted,
-  signalrReconnected,
-} from 'ngrx-signalr-core';
+import { ISignalRHub, signalrConnected, signalrError, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { EMPTY, of, throwError } from 'rxjs';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
   let projectsFacade: ProjectsFacade;
+  let projectsApi: ProjectsApi;
   let estimatesFacade: HcuiEstimatesFacade;
   let authenticateApi: AuthenticateApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const copyJobOrchestratorConfigStub = {
     hubName: 'createEstimateHub',
@@ -52,8 +50,8 @@ describe('HcuiEstimatesEffects', () => {
       langChanges$: of(),
     };
 
-    projectsFacade = MockService(ProjectsFacade, {
-      allUserProjects$: of(),
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      featureDevCreateEstimateIssue$: of(false)
     });
 
     estimatesFacade = MockService(HcuiEstimatesFacade, {
@@ -63,6 +61,14 @@ describe('HcuiEstimatesEffects', () => {
     authenticateApi = MockService(AuthenticateApi, {
       userId$: EMPTY,
     });
+
+    projectsFacade = MockService(ProjectsFacade, {
+      allUserProjects$: of(),
+    });
+
+    projectsApi = MockService(ProjectsApi);
+
+    estimatesFacade = MockService(HcuiEstimatesFacade, {});
 
     TestBed.configureTestingModule({
       imports: [
@@ -82,8 +88,10 @@ describe('HcuiEstimatesEffects', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: ProjectsFacade, useFactory: () => projectsFacade },
+        { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
         { provide: AuthenticateApi, useFactory: () => authenticateApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
 
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
         provideMockActions(() => actions$),
@@ -143,61 +151,64 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('createEstimateJob$', () => {
-      [
-        {
-          isNewProject: false,
-          projectInfo: { projectId: '11' },
-          userId: '123',
-          customerForestId: null,
-        },
-        {
-          isNewProject: true,
-          projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
-          userId: '124',
-          customerForestId: 'forest1',
-        },
-      ].forEach((data) => {
-        it('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successful', () => {
-          const serviceStub = TestBed.inject(EstimateDataService);
-          const estimateId = '112';
-          const transactionId = 'transactionId';
-          const estimate: Estimate = {
-            id: 'estimateId',
-            name: 'estimateName',
-          } as any;
-          estimatesFacade.estimateToCreate$ = of({
-            transactionId: transactionId,
-            estimateViewModel: estimate,
-            generateNewProject: data.isNewProject,
-            projectInfo: data.projectInfo,
-            templateEstimateId: estimateId,
-            customerForest: data.customerForestId
-          });
-          authenticateApi.userId$ = of(data.userId);
-
-          const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of({}));
-
-          actions$ = hot('-a', {
-            a: signalrConnected({
-              hubName: 'createEstimateHub',
-              url: `${copyJobOrchestratorConfigStub.url}?userId=${data.userId}&transactionId=${transactionId}`,
-            } as any),
-          });
-          const subject = TestBed.inject(HcuiEstimatesEffects);
-
-          expect(subject.createEstimateJob$).toBeObservable(cold(''));
-          expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
-          expect(serviceSpy).toHaveBeenCalledOnceWith(
-            transactionId,
-            estimate,
-            data.isNewProject,
-            data.projectInfo,
-            estimateId,
-            data.customerForestId
-          );
-          localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
+  describe('createEstimateNewSignalrFlow$', () => {
+    [
+      {
+        isNewProject: false,
+        projectInfo: { projectId: '11' },
+        userId: '123',
+        customerForestId: null,
+      },
+      {
+        isNewProject: true,
+        projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' },
+        userId: '124',
+        customerForestId: 'forest1',
+      },
+    ].forEach((data) => {
+      it('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successful', () => {
+        const serviceStub = TestBed.inject(EstimateDataService);
+        const estimateId = '112';
+        const transactionId = 'transactionId';
+        const estimate: Estimate = {
+          id: 'estimateId',
+          name: 'estimateName',
+        } as any;
+        estimatesFacade.estimateToCreate$ = of({
+          transactionId: transactionId,
+          estimateViewModel: estimate,
+          generateNewProject: data.isNewProject,
+          projectInfo: data.projectInfo,
+          templateEstimateId: estimateId,
+          customerForest: data.customerForestId
         });
+        featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
+        authenticateApi.userId$ = of(data.userId);
+
+        featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
+
+        const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of({}));
+
+        actions$ = hot('a', {
+          a: signalrConnected({
+            hubName: 'createEstimateHub',
+            url: `${copyJobOrchestratorConfigStub.url}?userId=${data.userId}&transactionId=${transactionId}`,
+          } as any),
+        });
+
+        const subject = TestBed.inject(HcuiEstimatesEffects);
+
+        expect(subject.createEstimateNewSignalrFlow$).toBeObservable(cold(''));
+        expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
+        expect(serviceSpy).toHaveBeenCalledOnceWith(
+          estimate,
+          data.isNewProject,
+          data.projectInfo,
+          estimateId,
+          data.customerForestId,
+          transactionId,
+        );
+        localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
       });
 
       it('should call estimate data service with no projectInfo and return EMPTY if the create is successfully', () => {
@@ -219,6 +230,7 @@ describe('HcuiEstimatesEffects', () => {
           customerForest: costumerForest
         });
         authenticateApi.userId$ = of(userId);
+        featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
 
         const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of(<any>{}));
 
@@ -231,14 +243,14 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateJob$).toBeObservable(cold(''));
+        expect(subject.createEstimateNewSignalrFlow$).toBeObservable(cold(''));
         expect(serviceSpy).toHaveBeenCalledOnceWith(
-          transactionId,
           estimate,
           false,
           undefined,
           estimateId,
-          costumerForest
+          costumerForest,
+          transactionId,
         );
       });
 
@@ -263,6 +275,7 @@ describe('HcuiEstimatesEffects', () => {
           costumerForest: costumerForestId
         });
         authenticateApi.userId$ = of(userId);
+        featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
 
         actions$ = hot('a|', {
           a: signalrConnected({
@@ -273,7 +286,7 @@ describe('HcuiEstimatesEffects', () => {
 
         const subject = TestBed.inject(HcuiEstimatesEffects);
 
-        expect(subject.createEstimateJob$).toBeObservable(
+        expect(subject.createEstimateNewSignalrFlow$).toBeObservable(
           hot('a|', {
             a: HcuiEstimateActions.createEstimateJobFailed({
               createEstimateInformation: { success: false, errorMessage: errorMessage.message },
@@ -281,6 +294,108 @@ describe('HcuiEstimatesEffects', () => {
           })
         );
         expect(serviceSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+
+  describe('createEstimateJob$', () => {
+    [
+      {
+        isNewProject: false,
+        projectInfo: { projectId: '11' },
+        userId: '123',
+        customerForestId: null
+      },
+      { isNewProject: true, projectInfo: { projectName: 'name1', trimbleConnectLicenseId: '1license' }, userId: '123', customerForestId: 'customerForest1' },
+    ].forEach((data) => {
+      it('should call estimate data service and return EMPTY and set lastCreatedEstimateId on local storage if the create is successfully', () => {
+        const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+        const subject = TestBed.inject(HcuiEstimatesEffects);
+        const estimateId = '112';
+        const estimate: Estimate = <any>{
+          id: 'estimateId',
+          name: 'estimateName',
+        };
+        const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of(<any>{}));
+        actions$ = hot('a', {
+          a: HcuiEstimateActions.createEstimateJob({
+            estimate: estimate,
+            isNewProject: data.isNewProject,
+            projectInfo: data.projectInfo,
+            userId: data.userId,
+            templateEstimateId: estimateId,
+            customerForestId: data.customerForestId
+          }),
+        });
+
+        expect(subject.createEstimateJob$).toBeObservable(cold(''));
+        expect(localStorage.getItem('lastCreatedEstimateId-' + data.userId)).toEqual(estimateId);
+        expect(serviceSpy).toHaveBeenCalledOnceWith(estimate, data.isNewProject, data.projectInfo, estimateId, data.customerForestId);
+        localStorage.removeItem('lastCreatedEstimateId-' + data.userId);
+      });
+    });
+
+    it('should call estimate data service with no projectInfo and return EMPTY if the create is successfully', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const estimateId = '112';
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
+      const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(of(<any>{}));
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.createEstimateJob({
+          estimate: estimate,
+          isNewProject: false,
+          templateEstimateId: estimateId
+        }),
+      });
+
+      expect(subject.createEstimateJob$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledOnceWith(estimate, false, undefined, estimateId, undefined);
+    });
+
+    it('should call estimate data service and return createEstimateFailed in case of an error', () => {
+      const serviceStub = TestBed.inject(EstimateDataService) as EstimateDataService;
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+      const errorMessage = <any>{ message: 'Server error' };
+      const serviceSpy = spyOn(serviceStub, 'createEstimateJob').and.returnValue(throwError(errorMessage));
+      const estimate: Estimate = <any>{
+        id: 'estimateId',
+        name: 'estimateName',
+      };
+
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.createEstimateJob({
+          estimate: estimate,
+          isNewProject: false,
+          templateEstimateId: '112'
+        }),
+      });
+
+      expect(subject.createEstimateJob$).toBeObservable(
+        hot('a', {
+          a: HcuiEstimateActions.createEstimateJobFailed({
+            createEstimateInformation: { success: false, errorMessage: errorMessage },
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should filter the hub', () => {
+      spyOn(ngrxSignalr, 'switchMapHubToAction').and.callThrough();
+      spyOn(ngrxSignalr, 'startSignalRHub').and.callThrough();
+
+      actions$ = hot('a|', {
+        a: signalrHubUnstarted({ hubName: 'createEstimateHub', url: 'http://copyJobOrchestrator.service' }),
+      });
+
+      const hcuiEstimatesEffect = TestBed.inject(HcuiEstimatesEffects);
+      let result = [];
+      hcuiEstimatesEffect.listenToCreateEstimateJobEvents$.subscribe((e) => result.push(e));
+      expect(result[0]).toBeUndefined();
     });
   });
 
@@ -392,7 +507,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('createEstimateDone$', () => {
-    it('should stop the signalr hub and clear the estimateToCreate on createEstimateJobSuccess', () => {
+    it('should stop the signalr hub and clear the estimateToCreate on createEstimateJobSuccess when featureDevCreateEstimateIssue is true', () => {
       const estimate = <Estimate>{
         id: 'estimate-1',
       };
@@ -408,6 +523,7 @@ describe('HcuiEstimatesEffects', () => {
         customerForest: 'customerForest'
       });
       authenticateApi.userId$ = of(userId);
+      featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
 
       spyOn(ngrxSignalr, 'stopSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
@@ -438,7 +554,7 @@ describe('HcuiEstimatesEffects', () => {
       );
     });
 
-    it('should stop the signalr hub and clear the estimateToCreate on createEstimateJobFailed and show toaster', () => {
+    it('should show a toaster on createEstimateJobFailed and show toaster when featureDevCreateEstimateIssue is false', () => {
       const errorMessage = <any>{ message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -456,6 +572,45 @@ describe('HcuiEstimatesEffects', () => {
         customerForest: 'customerForest'
       });
       authenticateApi.userId$ = of(userId);
+      featureFlagsApi.featureDevCreateEstimateIssue$ = of(false);
+
+
+      actions$ = hot('a', {
+        a: HcuiEstimateActions.createEstimateJobFailed({
+          createEstimateInformation: { success: false, errorMessage: errorMessage.message },
+        }),
+      });
+
+      const subject = TestBed.inject(HcuiEstimatesEffects)
+
+      expect(subject.createEstimateJobDone$).toBeObservable(
+        cold('-', {
+          a: EMPTY,
+        })
+      );
+
+      expect(toastService.error).toHaveBeenCalledOnceWith('Create estimate failed');
+    });
+
+    it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateJobFailed and show toaster when featureDevCreateEstimateIssue is true', () => {
+      const errorMessage = <any>{ message: 'Create estimate failed' };
+      const userId = 'userId';
+      const transactionId = 'transactionId';
+      const toastService = TestBed.inject(ToastService);
+      spyOn(toastService, 'error');
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.returnValue(errorMessage.message);
+
+      estimatesFacade.estimateToCreate$ = of({
+        transactionId: transactionId,
+        estimateViewModel: {} as EstimateViewModel,
+        generateNewProject: undefined,
+        projectInfo: {},
+        templateEstimateId: 'estimateId',
+        customerForest: 'customerForest'
+      });
+      authenticateApi.userId$ = of(userId);
+      featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
 
       spyOn(ngrxSignalr, 'stopSignalRHub').and.callFake(((_hub: ISignalRHub) => {
         return {
@@ -493,6 +648,7 @@ describe('HcuiEstimatesEffects', () => {
       const errorMessage = <any>{ message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
+      featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
 
       actions$ = hot('a', {
         a: signalrError({

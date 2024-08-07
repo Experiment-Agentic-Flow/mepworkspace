@@ -1,18 +1,17 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import {
-  defaultSecondaryButtonToolbarItem,
-  MEPToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { defaultSecondaryButtonToolbarItem, MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -28,13 +27,17 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
   user: string;
+  userId: string;
+  isNewSignalrFlow = false;
 
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: ProjectsFacade,
     private stateService: StateService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private featureFlagsApi: FeatureFlagsApi,
+    private destroyRef: DestroyRef
   ) {
     this.setHcuiToolbarItems();
   }
@@ -67,6 +70,17 @@ export class ProjectsComponent implements OnInit, OnDestroy {
 
     this.stateService.clearSelectedEstimate();
     this.user = this.route.snapshot.data['user'];
+
+    combineLatest([this.featureFlagsApi.featureDevCreateEstimateIssue$, this.stateService.userId$])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(([isNewSignalrFlow, userId]) => {
+        this.userId = userId;
+        this.isNewSignalrFlow = isNewSignalrFlow;
+
+        if (!this.isNewSignalrFlow) {
+          this.stateService.createEstimateHubConnection(userId);
+        }
+      });
   }
 
   onCloseManageProjectPopup() {
@@ -103,6 +117,10 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
+    if (!this.isNewSignalrFlow) {
+      this.stateService.disconnectCreateEstimateHub(this.userId);
+    }
+
     this.unsubscribe.next();
   }
 }

@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 
-import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ApplicationSettingsStateService } from './application-settings-state.service';
 import { hot } from "jasmine-marbles";
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ApplicationSettingsStateService', () => {
   const customerFacadeStub = <any>{
     customer$: of(),
   };
 
-  const licenseFacade = <any>{
+  const featureFlagsApi = <any>{
     featureFlagData$: of(),
   };
 
@@ -18,7 +19,7 @@ describe('ApplicationSettingsStateService', () => {
     TestBed.configureTestingModule({
       providers: [
         ApplicationSettingsStateService,
-        { provide: LicenseFacade, useFactory: () => licenseFacade },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
       ],
     });
@@ -32,8 +33,8 @@ describe('ApplicationSettingsStateService', () => {
   describe('hvacIndustryEnabled$', () => {
     [true, false].forEach((value) =>
       it(`should provide value (${value}) based on feature flag`, () => {
-        const licenseFacadeStub = TestBed.inject(LicenseFacade) as LicenseFacade;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_HVAC: value } });
         const subject = TestBed.inject(ApplicationSettingsStateService);
 
         expect(subject.hvacIndustryEnabled$).toBeObservable(hot('a', { a: value }));
