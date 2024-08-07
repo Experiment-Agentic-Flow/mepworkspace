@@ -81,7 +81,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
     private destroyRef: DestroyRef,
     private regionService: RegionService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.gridOptions = cloneDeep(this.config.gridOptions);
@@ -121,7 +121,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
-          this.setManuallyChanged(foundItem, values);
+          this.updateExtendendedDataItem(foundItem, values);
 
           if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
@@ -305,8 +305,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-
-            return {
+            let result = {
               ...item,
               discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
               netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
@@ -315,9 +314,12 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
                 (item.laborHours != null ? Number(item.laborHours) : item.laborHours), //laborHours is string in topaz
               extendedDataId: foundExtendedAttributesItem?.id,
               customLaborManuallyChanged: foundExtendedAttributesItem?.itemProps.customLaborManuallyChanged ?? false,
+              netPriceManuallyChanged: foundExtendedAttributesItem?.itemProps.netPriceManuallyChanged ?? false,
+              discountMultiplierManuallyChanged: foundExtendedAttributesItem?.itemProps.discountMultiplierManuallyChanged ?? false,
             };
-          });
+            return result;
 
+          });
           return resolve(data);
         });
     });
@@ -348,11 +350,38 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return Number(num1) === Number(num2);
   }
 
-  private setManuallyChanged(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
+  private updateExtendendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
     const item = { ...foundItem, ...values };
-    const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
-    values.customLaborManuallyChanged = !laborIsEqual;
-    foundItem.customLaborManuallyChanged = !laborIsEqual;
+
+    let hasNetPrice = values.netPrice || values.netPrice === 0 ? true : false;
+    let hasDiscountMultiplier = values.discountMultiplier || values.discountMultiplier === 0 ? true : false;
+    let hasCustomLabor = values.customLabor || values.customLabor === 0 ? true : false;
+
+    if (hasNetPrice) {
+      item.discountMultiplier = item.unitPrice ? item.netPrice / item.unitPrice :  item.discountMultiplier;
+      values.discountMultiplier = item.discountMultiplier;
+      values.discountMultiplierManuallyChanged = false;
+
+      const netPriceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
+      values.netPriceManuallyChanged = !netPriceIsEqual;
+      foundItem.netPriceManuallyChanged = !netPriceIsEqual;
+    }
+
+    if (hasDiscountMultiplier) {
+      item.netPrice =  item.unitPrice ? item.unitPrice * values.discountMultiplier : item.netPrice;
+      values.netPrice = item.netPrice;
+      values.netPriceManuallyChanged = false;
+
+      const discountIsEqual = item.discountMultiplier === 1;
+      values.discountMultiplierManuallyChanged = !discountIsEqual;
+      foundItem.discountMultiplierManuallyChanged = !discountIsEqual;
+    }
+
+    if (hasCustomLabor) {
+      const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
+      values.customLaborManuallyChanged = !laborIsEqual;
+      foundItem.customLaborManuallyChanged = !laborIsEqual;
+    }
   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
@@ -360,7 +389,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
-        complete: () => {},
+        complete: () => { },
       };
       const failureWithError$ = failure$.pipe(
         map(() => {
