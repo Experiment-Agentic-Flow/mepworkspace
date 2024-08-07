@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
+  updateApplicationForWbs,
+  updateApplicationForWbsSuccess,
 } from '@hcworkspace/hcui/application-settings/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
@@ -17,9 +17,7 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { loadCompanyStyles } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { FEA_MEP_CRAFTTABLE } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { loadScales } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
-import * as SymbolPointsActions from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { RegionsIndustriesHelper } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -36,7 +34,6 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import cloneDeep from 'lodash/cloneDeep';
 import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
-import { environment } from '../../../environments/environment';
 import * as OrchestrationActions from '../orchestration.actions';
 import { OrchestrationFacade } from '../orchestration.facade';
 
@@ -294,7 +291,7 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.wbsTreeResponse.forestId,
         };
-        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
+        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
@@ -308,14 +305,14 @@ export class LoginOrchestrationEffects {
         applicationSettingsToUpdate.estimationSettings = {
           wbsForestId: action.forestId,
         };
-        return saveApplicationWbsForest({ applicationSettings: applicationSettingsToUpdate });
+        return updateApplicationForWbs({ applicationSettings: applicationSettingsToUpdate });
       })
     )
   );
 
   saveCompanyWbsForestSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(saveApplicationWbsForestSuccess),
+      ofType(updateApplicationForWbsSuccess),
       map(() => WbsActions.checkAdditionalTreesForForest())
     )
   );
