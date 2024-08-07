@@ -26,7 +26,6 @@ import { KEY_BINDING_ACTION } from '@hcworkspace/shared/estimating/graphical-tak
 import { NextTakeoff, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CompareDrawingsComponent,
   DrawingCanvasSnackbarService,
   LinkedViewService,
   ToolsProvider,
@@ -252,7 +251,6 @@ describe('GraphicalTakeoffComponent', () => {
         GraphicalTakeoffComponent,
         MockComponent(TakeoffContainerComponent),
         MockComponent(MainGraphicalTakeoffComponent),
-        MockComponent(CompareDrawingsComponent),
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
         MockDirective(SpinnerDirective),
