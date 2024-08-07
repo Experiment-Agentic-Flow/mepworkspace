@@ -80,6 +80,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       catalogCode: 'Catalog Code: THW-300-GRN-37S...',
     },
   ];
+  cardView = true;
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
@@ -117,7 +118,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   handleToggleChange($event: boolean) {
-    console.log($event);
+    this.cardView = $event;
   }
 
   @HostListener('window:resize', ['$event'])

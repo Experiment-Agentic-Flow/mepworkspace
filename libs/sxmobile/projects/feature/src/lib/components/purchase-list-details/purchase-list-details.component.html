@@ -28,16 +28,21 @@
     class="custom-card purchase-list-item"
     [isHeaderHidden]="true"
     *ngFor="let item of purchaseListItems"
+    [ngClass]="{'purchase-list-item-card-view':cardView, 'purchase-list-item-list-view':!cardView}"
   >
     <ng-template #bodyTemplate>
       <div class="custom-card-body">
-        <img [src]="'/assets/images/placeholders/'+ item.img + '.png'" class="card-image">
-        <div class="card-title">{{ item.title }}</div>
-        <div class="card-manufacturer">{{ item.manufacturer }}</div>
-        <div class="card-catalogCode">{{ item.catalogCode }}</div>
+        <div class="card-image-wrapper">
+          <img [src]="'/assets/images/placeholders/'+ item.img + '.png'" class="card-image">
+        </div>
+        <div class="card-text-wrapper">
+          <div class="card-title">{{ item.title }}</div>
+          <div class="card-manufacturer">{{ item.manufacturer }}</div>
+          <div class="card-catalogCode">{{ item.catalogCode }}</div>
+        </div>
       </div>
     </ng-template>
-    <ng-template #footerTemplate>
+    <ng-template #footerTemplate *ngIf="cardView">
       <div class="custom-card-footer">
         <div class="quick-list-btn-wrapper">
           <dx-button
