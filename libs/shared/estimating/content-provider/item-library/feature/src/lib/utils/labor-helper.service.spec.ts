@@ -1,25 +1,34 @@
 import { LaborUnits } from "@hcworkspace/shared/estimating/estimates/model";
 import { LaborCustomDataField } from "./labor-custom-data-field";
 import { LaborValues } from '@hcworkspace/shared/content/provider/model';
-import { LaborHelper } from "./labor-helper";
+import { LaborHelperService } from "./labor-helper.service";
+import { TestBed } from "@angular/core/testing";
 
-describe('LaborHelper', () => {
+describe('LaborHelperService', () => {
+  let laborHelperService:LaborHelperService; 
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [LaborHelperService],
+    });
+    laborHelperService = TestBed.inject(LaborHelperService);
+  });
   describe('getLaborDataField', () => {
+   
     it('should return Labor3Hours when laborUnits is LaborUnits.Labor3', () => {
       const laborUnits = LaborUnits.Labor3;
-      const result = LaborHelper.getLaborDataField(laborUnits);
+      const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.Labor3Hours);
     });
 
     it('should return Labor2Hours when laborUnits is LaborUnits.Labor2', () => {
-      const laborUnits = LaborUnits.Labor2;
-      const result = LaborHelper.getLaborDataField(laborUnits);
+      const laborUnits = LaborUnits.Labor2;   
+      const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.Labor2Hours);
     });
     
     it('should return LaborHours when laborUnits is LaborUnits.TrimbleLabor', () => {
       const laborUnits = LaborUnits.TrimbleLabor;
-      const result = LaborHelper.getLaborDataField(laborUnits);
+      const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.LaborHours);
     });
 
@@ -43,7 +52,7 @@ describe('LaborHelper', () => {
 
     it('should return undefined when laborUnits is not recognized', () => {
       const laborUnits = 'InvalidLaborUnit' as LaborUnits;
-      const result = LaborHelper.getLaborDataField(laborUnits);
+      const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBeUndefined();
     });
   });
@@ -60,7 +69,7 @@ describe('LaborHelper', () => {
         [LaborCustomDataField.NECAVeryDifficult]: 5,
       };
       const laborUnits = LaborUnits.TrimbleLabor;
-      const result = LaborHelper.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
+      const result = laborHelperService.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
       expect(result).toBe(laborValues[LaborCustomDataField.LaborHours]);
     });
 
@@ -68,7 +77,9 @@ describe('LaborHelper', () => {
       const defaultLaborHours = 8;
       const laborValues: LaborValues = { [LaborCustomDataField.Labor2Hours]: 6 };
       const laborUnits = LaborUnits.Labor3;
-      const result = LaborHelper.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
+      
+      const subject = TestBed.inject(LaborHelperService);
+      const result = subject.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
       expect(result).toBe(0);
     });
 
@@ -76,7 +87,7 @@ describe('LaborHelper', () => {
       const defaultLaborHours = 8;
       const laborValues: LaborValues = {};
       const laborUnits = LaborUnits.Labor3;
-      const result = LaborHelper.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
+      const result = laborHelperService.getCustomItemLaborValueFromLaborValues(defaultLaborHours, laborValues, laborUnits);
       expect(result).toBe(defaultLaborHours);
     });
   });
@@ -88,7 +99,7 @@ describe('getCustomItemLaborValueFromItemProps', () => {
       };
       const laborUnits = LaborUnits.Labor2;
       const defaultTrimbleLabor = true;
-      const result = LaborHelper.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
+      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
       expect(result).toBe(itemProps[LaborCustomDataField.LaborHours]);
     });
 
@@ -96,7 +107,7 @@ describe('getCustomItemLaborValueFromItemProps', () => {
       const itemProps = {};
       const laborUnits = LaborUnits.Labor2;
       const defaultTrimbleLabor = true;
-      const result = LaborHelper.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
+      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
       expect(result).toBe(0);
     });
 
@@ -109,7 +120,7 @@ describe('getCustomItemLaborValueFromItemProps', () => {
       };
       const laborUnits = LaborUnits.Labor3;
       const defaultTrimbleLabor = false;
-      const result = LaborHelper.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
+      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
       expect(result).toBe(itemProps[LaborCustomDataField.Labor3Hours]);
     });
 
@@ -117,7 +128,7 @@ describe('getCustomItemLaborValueFromItemProps', () => {
       const itemProps = {};
       const laborUnits = LaborUnits.TrimbleLabor;
       const defaultTrimbleLabor = false;
-      const result = LaborHelper.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
+      const result = laborHelperService.getCustomItemLaborValueFromItemProps(itemProps, laborUnits, defaultTrimbleLabor);
       expect(result).toBe(0);
     });
   });

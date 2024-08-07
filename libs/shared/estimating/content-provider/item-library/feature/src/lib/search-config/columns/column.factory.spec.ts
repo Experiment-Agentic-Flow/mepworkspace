@@ -11,9 +11,13 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
+import { LaborHelperService } from '../../utils/labor-helper.service';
+import { MockService } from 'ng-mocks';
 
 describe('ColumnFactory', () => {
+  let laborHelperService: LaborHelperService;
   beforeEach(() => {
+    laborHelperService = MockService(LaborHelperService);
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -27,6 +31,7 @@ describe('ColumnFactory', () => {
       ],
       providers: [
         ColumnFactory,
+        { provide: LaborHelperService, useValue: laborHelperService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
       ],
     });
@@ -88,6 +93,10 @@ describe('ColumnFactory', () => {
       it(`should provide translated column heading for column: ${testCase.dataField}`, () => {
         const transloco = TestBed.inject(TranslocoService);
         jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('')).mockReturnValue(of(testCase.dataField));
+
+        jest.spyOn(laborHelperService, "getLaborDataField").mockImplementation((laborUnits: LaborUnits) => {
+          return LaborCustomDataField.LaborHours;
+        });
 
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];

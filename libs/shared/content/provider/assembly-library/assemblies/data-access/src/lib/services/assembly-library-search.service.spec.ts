@@ -725,7 +725,9 @@ describe('AssemblyLibrarySearchService', () => {
             laborQuantity: 0,
             measureType: 'Count',
             unitPrice: 1,
-            laborHours: 1
+            laborHours: 1,
+            labor2Hours: 2,
+            labor3Hours: 3
           },
           listId: '1',
           source: AssemblyItemSourceType.ContentListManager,
@@ -806,7 +808,7 @@ describe('AssemblyLibrarySearchService', () => {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             pricing: { list: 1, uomQuantity: 0 },
-            labor: { value: 1, uomQuantity: 0, laborValues: undefined }
+            labor: { value: 1, uomQuantity: 0, laborValues: { laborHours: 1, labor2Hours: 2, labor3Hours: 3 } }
           },
         ],
       });
@@ -926,6 +928,8 @@ describe('AssemblyLibrarySearchService', () => {
             measureType: 'Count',
             unitPrice: 1,
             laborHours: 1,
+            labor2Hours: 2,
+            labor3Hours: 3,
             itemType: "Pipe",
             catalogNumber: "123",
             manufacturer: "testM"
@@ -978,7 +982,7 @@ describe('AssemblyLibrarySearchService', () => {
             measureType: 'Count',
             material: undefined,
             pricing: { list: 1, uomQuantity: 0 },
-            labor: { value: 1, uomQuantity: 0, laborValues: undefined }
+            labor: { value: 1, uomQuantity: 0, laborValues: { laborHours: 1, labor2Hours: 2, labor3Hours: 3 } }
           },
         ],
       });
