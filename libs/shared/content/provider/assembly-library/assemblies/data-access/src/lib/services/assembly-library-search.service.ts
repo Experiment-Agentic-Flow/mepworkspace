@@ -83,7 +83,6 @@ export class AssemblyLibrarySearchService {
           };
           return emptyResponse;
         }
-        const index = (pageNumber - 1) * pageSize;
         const searchResponse: AssemblyLibrarySearchResponse = {
           totalItems: assembly.totalItems,
           items: assembly.items.map((item) => this.mapItemToAssembly(item)),
@@ -229,8 +228,13 @@ export class AssemblyLibrarySearchService {
       labor:
         <any>{
           value: contentListItem.itemProps.laborHours,
-          uomQuantity: contentListItem.itemProps.laborQuantity,
-          laborValues: contentListItem.itemProps.laborValues,
+          uomQuantity: contentListItem.itemProps.laborQuantity,    
+          laborValues:
+          {
+            laborHours: contentListItem.itemProps.laborHours,
+            labor2Hours: contentListItem.itemProps.labor2Hours,
+            labor3Hours: contentListItem.itemProps.labor3Hours,
+          }
         },
         catalog: Catalog.ItemLibrary,
     } as LengthCountAssemblyComponent;

@@ -10,7 +10,7 @@ import { ComponentPropertyMapper } from '../utils/component-property-mapper';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlags } from '../utils/flags';
-import { LaborHelper } from '../utils/labor-helper';
+import { LaborHelperService } from '../utils/labor-helper.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
@@ -25,6 +25,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private componentPropertyMapper: ComponentPropertyMapper,
     private estimateApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
+    private laborHelperService:LaborHelperService
   ) {
     this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
@@ -37,7 +38,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
       map(([itemLibraryItem, selectedEstimate]) => {
         
         // when featureFlagMultipleLaborColumns is true we should use labor unit from selected estimate, otherwise if it is false we should use the default one 
-        const labourHoursValue = LaborHelper.getCustomItemLaborValueFromItemProps(itemLibraryItem.itemProps, selectedEstimate.laborUnits, !this.featureFlagMultipleLaborColumns);
+        const labourHoursValue = this.laborHelperService.getCustomItemLaborValueFromItemProps(itemLibraryItem.itemProps, selectedEstimate.laborUnits, !this.featureFlagMultipleLaborColumns);
         const item = {
           itemDescription: itemLibraryItem.description,
           size: itemLibraryItem.itemProps.size,
@@ -48,6 +49,11 @@ export class ItemLibraryContentProvider implements ContentProvider {
           manufacturerName: itemLibraryItem.itemProps.manufacturer,
           catalogNumber: itemLibraryItem.itemProps.catalogNumber,
           laborHours: labourHoursValue,
+          laborValues: {
+            labor2Hours: itemLibraryItem.itemProps.labor2Hours || 0,
+            labor3Hours: itemLibraryItem.itemProps.labor3Hours|| 0,
+            laborHours: itemLibraryItem.itemProps.laborHours|| 0
+          },
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
           itemType: itemLibraryItem.itemProps.itemType,
           materialName: itemLibraryItem.itemProps.material,
