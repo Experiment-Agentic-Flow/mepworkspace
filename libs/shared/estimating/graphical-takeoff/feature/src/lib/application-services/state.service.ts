@@ -15,7 +15,6 @@ export abstract class StateService {
   abstract canBranchLengthTakeoff$: Observable<boolean>;
   abstract canvasSettings$: Observable<CanvasSettings>;
   abstract currentActiveDrawings$: Observable<Drawing[]>;
-  abstract drawingOverlays$: Observable<DrawingOverlay[]>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableAreaTool$: Observable<boolean>;
@@ -24,7 +23,6 @@ export abstract class StateService {
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
-  abstract isDrawingsLoaded$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
   abstract selectedDrawing$: Observable<Drawing>;
@@ -34,15 +32,11 @@ export abstract class StateService {
   abstract showPointText$: Observable<string>;
   abstract showSegmentLength$: Observable<boolean>;
   abstract showVerticalLength$: Observable<string>;
-  abstract featureDrawingVersioningSagaEnabled$: Observable<boolean>;
 
   abstract deleteDrawingOverlay(drawingOverlayId: string);
   abstract getDrawingOverlays(estimateId: string);
   abstract linkAnnotationGroup(groupId: string, takeoffId: string): void;
-  abstract replaceDrawingOverlay(overlay: DrawingOverlay);
   abstract updateDrawingOverlay(overlay: DrawingOverlay);
-  abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean);
-  abstract selectDrawing(drawingId: any): any;
   abstract selectNextDrawing(): void;
   abstract selectNextSelectedDrawing(): void;
   abstract selectPreviousDrawing(): void;
@@ -50,6 +44,4 @@ export abstract class StateService {
   abstract setActiveLayer(layerId: string): void;
   abstract setActiveStyle(styleId: string): void;
   abstract setDrawingsListFilterText(filteredText: string);
-  abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
-  abstract orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix);
 }
