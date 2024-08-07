@@ -55,7 +55,7 @@ describe('SystemPanelFrameComponent', () => {
   facade.selectWireFillList = jest.fn().mockReturnValue(of([]));
   facade.getCircuitList = jest.fn().mockReturnValue(of([]));
   facade.selectCircuitList = jest.fn().mockReturnValue(of([]));
-  facade.selectPanelType = jest.fn().mockReturnValue(of(''));
+  facade.getPanelType = jest.fn().mockReturnValue(of(''));
   facade.getProjectList = jest.fn().mockReturnValue(of([]));
   facade.selectProjectList = jest.fn().mockReturnValue(of([]));
   facade.notifyGetDockablePanelListAction = jest.fn();
@@ -311,7 +311,7 @@ describe('SystemPanelFrameComponent', () => {
 
     component.initializeSystemType();
 
-    expect(facade.selectPanelType).toHaveBeenCalled();
+    expect(facade.getPanelType).toHaveBeenCalled();
     expect(facade.notifyGetDockablePanelListAction).toHaveBeenCalled();
     expect(facade.selectDockablePanelList).toHaveBeenCalled();
     expect(component.isPanelSystem).toBe(panelType.value);

@@ -225,9 +225,9 @@ export class ApplyPanelDataComponent implements OnInit {
     this.selectBox.instance.option('isDirty', true);
   }
 
-  getPanelData(initialize: boolean): void {
-    this.panel = '';
-    this.fetchPanelData(this.project, initialize);
+  private async getPanelData(initialize: boolean): Promise<void> {
+    this.panel = '';    
+    this.panelList = (await this.panelDataFacade.getPanelData(this.project, initialize)) as string[];
 
     if (this.isPanelNameValid() && initialize) {
       this.setActivePanel();
@@ -237,13 +237,6 @@ export class ApplyPanelDataComponent implements OnInit {
       this.panelList.splice(0, 1);
       this.circuitList = [];
     }
-  }
-
-  private fetchPanelData(project: string, initialize: boolean) {
-    this.panel$ = this.panelDataFacade.getPanelData(project, initialize);
-    this.panelSubscription = this.panel$.subscribe((response) => {
-      this.panelList = response;
-    });
   }
 
   private isPanelNameValid(): boolean {
@@ -261,23 +254,16 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
   }
 
-  getCircuitData(): void {
+  private async getCircuitData(): Promise<void> {
     this.isWarning = false;
     if (this.isProjectAndPanelValid()) {
-      this.fetchCircuitData();
+      this.circuitList = (await this.panelDataFacade.getCircuitData(this.project, this.panel)) as CircuitList[];
       this.updateCircuitCheckAndButtonStatus();
     }
   }
 
   private isProjectAndPanelValid(): boolean {
     return this.project !== '' && this.panel !== '';
-  }
-
-  async fetchCircuitData() {
-    this.circuit$ = this.panelDataFacade.getCircuitData(this.project, this.panel);
-    this.circuitSubscription = this.circuit$.subscribe((response) => {
-      this.circuitList = response;
-    });
   }
 
   updateCircuitCheckAndButtonStatus() {

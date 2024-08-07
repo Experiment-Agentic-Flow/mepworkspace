@@ -28,12 +28,8 @@ import {
   initializeWireFillListSuccess,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
-  checkPanelSystem,
-  checkPanelSystemSuccess,
   InitializePanelList,
   InitializePanelListSuccess,
-  getDockableCircuitListSuccess,
-  getDockableCircuitList,
   updateIsClearance,
   updateIsClearanceSuccess,
   updateIsHangerNeeded,
@@ -212,17 +208,6 @@ export class ToolbeltEffects {
     );
   });
 
-  GetSystemTypeAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(checkPanelSystem),
-      concatMap((action) =>
-        this.dataInitializerService
-          .CheckPanelSystem(action.systemName)
-          .pipe(map((data: BooleanObject) => checkPanelSystemSuccess({ isPanelType: data || { value: false } })))
-      )
-    );
-  });
-
   GetPanelListAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(InitializePanelList),
@@ -230,17 +215,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .getDockPanelList()
           .pipe(map((data) => data && InitializePanelListSuccess({ dockPanelList: data })))
-      )
-    );
-  });
-
-  GetCircuitListAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(getDockableCircuitList),
-      concatMap((action) =>
-        this.dataInitializerService
-          .getCircuitList(action.projectName, action.panelName)
-          .pipe(map((data) => data && getDockableCircuitListSuccess({ circuitList: data })))
       )
     );
   });

@@ -27,9 +27,8 @@ export interface ISystemPanelFrameFacade {
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   selectDockablePanelList(): Observable<PanelDetails[]>;
   notifyGetDockablePanelListAction(): void;
-  selectPanelType(systemName: string): Observable<BooleanObject>
-  getCircuitList(projectName: string, panelName: string): void;
-  selectCircuitList(): Observable<string[]>;
+  getPanelType(systemName: string): Promise<boolean>;
+  getCircuitList(projectName: string, panelName: string): Promise<string[]>;
   getLocalStorage(key: string): any;
   updateHangerNeeded(systemName: string, isChecked: boolean): void;
   selectHangerNeeded(): Observable<BooleanObject>;

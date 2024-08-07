@@ -334,7 +334,7 @@ describe('SystemPanelFrameFacade', () => {
     const systemName = 'testSystem';
     store.select = jest.fn().mockReturnValue(of(panelType));
 
-    facade.selectPanelType(systemName).subscribe((result) => {
+    facade.getPanelType(systemName).subscribe((result) => {
       expect(store.select).toHaveBeenCalledWith(selectSystemType);
       expect(result).toEqual(panelType);
       done();

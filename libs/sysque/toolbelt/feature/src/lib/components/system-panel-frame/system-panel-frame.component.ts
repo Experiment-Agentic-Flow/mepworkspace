@@ -415,13 +415,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     ).isClearance;
   }
 
-  public initializeSystemType(): void {
-    this.facade
-      .selectPanelType(this.dockedState.selectedSystem)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((data) => {
-        this.isPanelSystem = data.value;
-      });
+  public async initializeSystemType(): Promise<void> {
+    this.isPanelSystem = (await this.facade.getPanelType(this.dockedState.selectedSystem)) as boolean;
     if (this.isPanelSystem) {
       this.facade.notifyGetDockablePanelListAction();
       this.panelList$ = this.facade.selectDockablePanelList();
@@ -496,17 +491,18 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
     this.cd.detectChanges();
   }
 
-  public onPanelValueChanged(event: any): void {
+  public async onPanelValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.checkBoxConfigs = [];
     this.checkedCircuit = [];
     this.circuitList$ = of([]);
     this.disableApplyBtn = true;
-    this.facade.getCircuitList(event.PanelName, event.ProjectName);
-    this.circuitList$ = this.facade.selectCircuitList();
-    this.circuitList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-      this.circuitList = data;
-    });
+    this.circuitList = (await this.facade.getCircuitList(event.PanelName, event.ProjectName)) as string[];
+    //this.facade.getCircuitList(event.PanelName, event.ProjectName);
+    //this.circuitList$ = this.facade.selectCircuitList();
+    // this.circuitList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
+    //   this.circuitList = data;
+    // });
 
     this.circuitList.forEach((element) => {
       this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));
