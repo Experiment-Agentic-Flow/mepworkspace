@@ -34,19 +34,19 @@ describe('LaborHelperService', () => {
 
     it('should return NECANormal when laborUnits is LaborUnits.NECANormal', () => {
       const laborUnits = LaborUnits.NECANormal;
-      const result = LaborHelper.getLaborDataField(laborUnits);
+      const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.NECANormal);
     });
 
     it('should return NECADifficult when laborUnits is LaborUnits.NECADifficult', () => {
       const laborUnits = LaborUnits.NECADifficult;
-      const result = LaborHelper.getLaborDataField(laborUnits);
+      const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.NECADifficult);
     });
 
     it('should return NECAVeryDifficult when laborUnits is LaborUnits.NECAVeryDifficult', () => {
       const laborUnits = LaborUnits.NECAVeryDifficult;
-      const result = LaborHelper.getLaborDataField(laborUnits);
+      const result = laborHelperService.getLaborDataField(laborUnits);
       expect(result).toBe(LaborCustomDataField.NECAVeryDifficult);
     });
 
