@@ -1,4 +1,4 @@
-import { DeviceDataId, DeviceUseCase, ProtectiveDevice, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { DeviceDataId, DeviceUseCase, Regulation } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 
 /**
  * Interface for the 'Protectivedevice' data

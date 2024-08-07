@@ -14,6 +14,8 @@ export const fileExtractionFailed = createAction('[ImportItems] File Extraction 
 
 export const dataMigrationInProgress = createAction('[ImportItems] Data Migration In Progress');
 
+export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
+
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
 
 export const fileUploadCancelled = createAction('[ImportItems] File Upload Cancelled');
