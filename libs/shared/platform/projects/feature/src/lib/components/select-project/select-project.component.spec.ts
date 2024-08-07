@@ -63,7 +63,7 @@ describe('SelectProjectOptionComponent', () => {
   describe('onSelectionChanged', () => {
     it('should emit a selectionChanged event if the selection was changed', () => {
       const event = { id: 'id', name: 'Project' };
-      const spy = spyOn(component.selectionChanged, 'emit');
+      const spy = jest.spyOn(component.selectionChanged, 'emit');
 
       component.onSelectionChanged(event);
 
@@ -73,7 +73,7 @@ describe('SelectProjectOptionComponent', () => {
 
   describe('onCreateNewProjectOptionClicked', () => {
     it('should emit a newProjectOptionClicked event if the create new project button was clicked', () => {
-      const spy = spyOn(component.newProjectOptionClicked, 'emit');
+      const spy = jest.spyOn(component.newProjectOptionClicked, 'emit');
 
       component.onCreateNewProjectOptionClicked();
 
@@ -81,7 +81,7 @@ describe('SelectProjectOptionComponent', () => {
     });
 
     it('should close the dropdown when create new project button was clicked', () => {
-      spyOn(component.projectSelector, 'close');
+      jest.spyOn(component.projectSelector, 'close');
 
       component.onCreateNewProjectOptionClicked();
 

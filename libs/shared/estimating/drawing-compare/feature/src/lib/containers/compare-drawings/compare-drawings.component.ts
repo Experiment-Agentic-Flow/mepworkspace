@@ -14,10 +14,12 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, skip, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
-import { ToolsProvider } from '../../services/tools.provider';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { ToolsProvider } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { DrawingCompareSnackbarService } from '../../services/drawing-compare-snackbar-service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-compare-drawings',
@@ -57,25 +59,25 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     private annotationsFacade: AnnotationsFacade,
     private annotationsConfig: AnnotationsConfig,
     private toolsProvider: ToolsProvider,
-    private stateService: StateService,
     private translocoService: TranslocoService,
     public snackbarService: DrawingCompareSnackbarService,
     private dialogService: MepDialogService,
-    private drawingsApi: DrawingsApi
+    private drawingsApi: DrawingsApi,
+    private estimatesApi: EstimatesApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.annotationsFacade.resetDrawingCompareMatrix();
     this.drawingCompareMode = DrawingCompareMode.auto;
 
     this.undoToolAsArray.push(this.toolsProvider.undo);
 
-    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId: string) => {
       this.estimateId = selectedEstimateId;
       this.drawingsApi.createVersionDrawingHubConnection(this.estimateId);
     });
 
-    this.stateService.featureDrawingVersioningSagaEnabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(value =>
-      this.featureDrawingVersioningSagaEnabled = value
-    );
+    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_DrawingVersioningSaga).pipe(take(1))
+    .subscribe(featureFlag => this.featureDrawingVersioningSagaEnabled = featureFlag);
   }
 
   ngOnInit(): void {
@@ -179,7 +181,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const { originalDrawing, revisedDrawing } = this.drawingCompareConfig;
     if (originalDrawing.id && revisedDrawing.id && originalDrawing.name && this.currentMatrix) {
       if (this.featureDrawingVersioningSagaEnabled) {
-        this.stateService.orchestrateCopyAnnotations(
+        this.drawingsApi.orchestrateCopyAnnotations(
           originalDrawing.id,
           revisedDrawing.id,
           this.currentMatrix
@@ -198,13 +200,13 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
   private copyAnnotations(originalDrawing, revisedDrawing) {
     this.toggleSpinner.emit(true);
-    this.stateService.createDrawingVersion(originalDrawing.id, revisedDrawing.id, this.currentMatrix);
+    this.drawingsApi.createDrawingVersion(originalDrawing.id, revisedDrawing.id, this.currentMatrix);
     this.annotationsFacade.cloneAndUnlinkAnnotations(originalDrawing.id, revisedDrawing.id);
 
     combineLatest([
       this.annotationsFacade.isCloneAndUnlinkAnnotationsComplete$,
       this.annotationsFacade.isCloneAndUnlinkAnnotationsError$,
-      this.stateService.isDrawingsLoaded$,
+      this.drawingsApi.isDrawingsLoaded$,
     ])
       .pipe(
         filter(
@@ -214,13 +216,13 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         take(1)
       )
       .subscribe(([cloneUnlinkDone, cloneAndUnlinkAnnotationsFailed, drawingsLoaded]) => {
-        this.stateService.selectDrawing(originalDrawing.id);
+        this.drawingsApi.selectDrawing(originalDrawing.id);
         this.deactivateDrawingCompareMode(cloneUnlinkDone);
       });
   }
 
   private saveOverlayAndCopyAnnotations(newOverlay, originalDrawing, revisedDrawing) {
-    this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
+    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
         return overlay.initialDrawingId === revisedDrawing.id || overlay.revisedDrawingId === revisedDrawing.id;
       });
@@ -243,12 +245,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
         });
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
-            this.stateService.saveDrawingOverlay(newOverlay, true);
+            this.drawingsApi.saveDrawingOverlay(newOverlay, true);
             this.copyAnnotations(originalDrawing, revisedDrawing);
           }
         });
       } else {
-        this.stateService.saveDrawingOverlay(newOverlay, true);
+        this.drawingsApi.saveDrawingOverlay(newOverlay, true);
         this.copyAnnotations(originalDrawing, revisedDrawing);
       }
     });
@@ -306,12 +308,12 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       input: this.drawingCompareConfig.originalDrawing.name + ' ' + this.versus + ' ' + this.drawingCompareConfig.revisedDrawing.name,
-      existingOverlays$: this.stateService.drawingOverlays$,
+      existingOverlays$: this.drawingsApi.drawingOverlays$,
     };
   }
 
   onRealignDrawingOverlay() {
-    this.stateService.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
+    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe(async (drawingOverlays) => {
       const existingOverlay = drawingOverlays.find((overlay) => {
         return (
           overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
@@ -348,7 +350,7 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
     const name = data.input;
     const newOverlay = this.getOverlay(name);
 
-    this.stateService.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
+    this.drawingsApi.drawingOverlays$.pipe(take(1)).subscribe((drawingOverlays) => {
       const overlayExists = drawingOverlays.some((overlay) => {
         return (
           overlay.initialDrawingId === this.drawingCompareConfig.originalDrawing.id &&
@@ -371,11 +373,11 @@ export class CompareDrawingsComponent implements OnInit, OnDestroy {
 
         confirmDialog.afterClosed$.subscribe((confirmed) => {
           if (confirmed) {
-            this.stateService.replaceDrawingOverlay(newOverlay);
+            this.drawingsApi.replaceDrawingOverlay(newOverlay);
           }
         });
       } else {
-        this.stateService.saveDrawingOverlay(newOverlay, false);
+        this.drawingsApi.saveDrawingOverlay(newOverlay, false);
         this.modal.instance.hide();
       }
     });
