@@ -17,8 +17,12 @@ import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssemblyLibrarySearchService', () => {
+  let featureFlagApi: FeatureFlagsApi;
+  featureFlagApi = MockService(FeatureFlagsApi);
+  featureFlagApi.getFeatureFlagStatus = () => of(false);
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -28,6 +32,7 @@ describe('AssemblyLibrarySearchService', () => {
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
+        { provide: FeatureFlagsApi, useValue: featureFlagApi },
       ],
     });
   });
@@ -679,6 +684,7 @@ describe('AssemblyLibrarySearchService', () => {
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output`, () => {
       const topazSearchService = TestBed.inject(DiscoverySearchService);
+      featureFlagApi.getFeatureFlagStatus = () => of(false);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
         of([
           {
@@ -725,7 +731,9 @@ describe('AssemblyLibrarySearchService', () => {
             laborQuantity: 0,
             measureType: 'Count',
             unitPrice: 1,
-            laborHours: 1
+            laborHours: 1,
+            labor2Hours: 2,
+            labor3Hours: 3
           },
           listId: '1',
           source: AssemblyItemSourceType.ContentListManager,
@@ -813,7 +821,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
-    and map this to the expected output and no contentList items`, () => {
+    and map this to the expected output and no contentList items`, () => { 
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
         of([
@@ -908,6 +916,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and no topaz items`, () => {
+      featureFlagApi.getFeatureFlagStatus = () => of(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
         of(undefined)
@@ -926,6 +935,8 @@ describe('AssemblyLibrarySearchService', () => {
             measureType: 'Count',
             unitPrice: 1,
             laborHours: 1,
+            labor2Hours: 2,
+            labor3Hours: 3,
             itemType: "Pipe",
             catalogNumber: "123",
             manufacturer: "testM"
@@ -978,7 +989,7 @@ describe('AssemblyLibrarySearchService', () => {
             measureType: 'Count',
             material: undefined,
             pricing: { list: 1, uomQuantity: 0 },
-            labor: { value: 1, uomQuantity: 0, laborValues: undefined }
+            labor: { value: 1, uomQuantity: 0, laborValues: { laborHours: 1, labor2Hours: 2, labor3Hours: 3 } }
           },
         ],
       });
@@ -986,6 +997,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and requestedcount is equal with missing count `, () => {
+      featureFlagApi.getFeatureFlagStatus = () => of(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
         of([
