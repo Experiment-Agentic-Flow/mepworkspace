@@ -77,7 +77,7 @@ export class ContentProviderFactory {
       })
     );
 
-    this.libraryTakeoffProviders$ = combineLatest([            
+    this.libraryTakeoffProviders$ = combineLatest([
       this.featureFlagsApi.isUkLicenseFlag$,
       this.featureFlagsApi.featureTopazUserPricing$,
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
@@ -143,6 +143,7 @@ export class ContentProviderFactory {
   private getTrimbleContentExplorerContentProviders(): ContentProvider[] {
     const contentProviders: ContentProvider[] = [];
     contentProviders.push(this.trimbleContentExplorerContentProvider);
+    contentProviders.push(this.itemLibraryProvider);
     return contentProviders;
   }
 

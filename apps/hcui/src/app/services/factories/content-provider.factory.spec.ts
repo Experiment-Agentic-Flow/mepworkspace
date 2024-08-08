@@ -20,6 +20,7 @@ import {
   RecommendedItemsContentProvider,
   AssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
+  TrimbleExplorerContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -67,6 +68,7 @@ describe('ContentProviderFactory ', () => {
     const favoritesContentProvider = {};
     const assemblyFavoritesContentProvider = {};
     const recommendedItemsContentProvider = {};
+    const trimbleExplorerContentProvider = {}
 
     TestBed.configureTestingModule({
       providers: [
@@ -87,6 +89,7 @@ describe('ContentProviderFactory ', () => {
         { provide: AssembliesUKElectricalContentProvider, useFactory: () => assembliesUkElectricalContentProvider },
         { provide: AssembliesUKMechanicalContentProvider, useFactory: () => assembliesUkMechanicalContentProvider },
         { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
+        { provide: TrimbleExplorerContentProvider, useFactory: () => trimbleExplorerContentProvider },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
@@ -223,6 +226,7 @@ describe('ContentProviderFactory ', () => {
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.isUkLicenseFlag$ = of(false);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -239,6 +243,7 @@ describe('ContentProviderFactory ', () => {
       const estimateFacade = TestBed.inject(EstimatesFacade);
       estimateFacade.selectedEstimate$ = of(<any>{ industry: DiscriminatorIndustry.Electrical });
       featureFlagsApi.isUkLicenseFlag$ = of(true);
+      featureFlagsApi.featureTopazUserPricing$ = of(false);
 
       const subject = TestBed.inject(ContentProviderFactory);
 
@@ -246,6 +251,20 @@ describe('ContentProviderFactory ', () => {
       subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
 
       expect(providers).toEqual([discoveryProvider, itemLibraryContentProvider]);
+    });
+
+    fit('should return TrimbleContentExplorerContentProvider and Item Library Provider when have FF featureTopazUserPricing', () => {
+      const trimbleContentExplorerContentProvider = TestBed.inject(TrimbleExplorerContentProvider);
+      const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.featureTopazUserPricing$ = of(true);
+
+      const subject = TestBed.inject(ContentProviderFactory);
+
+      let providers;
+      subject.libraryTakeoffProviders$.subscribe((configs) => (providers = configs));
+
+      expect(providers).toEqual([trimbleContentExplorerContentProvider, itemLibraryContentProvider]);
     });
   });
 
