@@ -25,7 +25,7 @@ namespace MEP.automation.drawingCompare.Pages
     private By _byManualAlignmentNextButton = By.Id("nextButton");
     private By _byModalCompareDrawingButton = By.Id("compareDrawingButton");
     private By _byOverlayDrawingName = By.CssSelector("[class=\"drawing-names\"]");
-    private By _bySavedOverlayName = By.CssSelector("[class=\"saved-overlay\"]");
+    private By _bySavedOverlayName = By.CssSelector(".saved-overlay > div:nth-of-type(1)");
     private By _bySavedOverlayWarningText = By.CssSelector("[class=\"canvas-alert-text\"]");
     private By _byViewSavedOverlayButton = By.CssSelector("[class=\"dx-switch-handle\"]");
 

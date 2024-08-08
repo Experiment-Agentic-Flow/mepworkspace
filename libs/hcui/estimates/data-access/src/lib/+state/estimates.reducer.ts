@@ -17,6 +17,14 @@ export interface HcuiEstimatesState extends EstimatesState {
   pendingEstimateMode?: PendingEstimateMode;
   createEstimateInformation?: { success: boolean; estimate?: Estimate; errorMessage?: string };
   isOnManageEstimate?: boolean;
+  estimateToCreate?: {
+    transactionId: string;
+    estimateViewModel: Estimate;
+    generateNewProject: boolean;
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+    templateEstimateId?: string;
+    customerForest?: string;
+  };
 }
 
 export interface EstimatesPartialState {
@@ -30,6 +38,7 @@ export const hcuiInitialState: HcuiEstimatesState = {
   pendingEstimateMode: PendingEstimateMode.None,
   createEstimateInformation: null,
   isOnManageEstimate: false,
+  estimateToCreate: null,
 };
 
 const estimatesReducer = createReducer(
@@ -46,12 +55,6 @@ const estimatesReducer = createReducer(
   on(HcuiEstimateActions.deleteAllEstimatesForProjectFailure, (state) => ({
     ...state,
     estimatesForProjectStatus: DeleteEstimateForProjectStatus.DeleteAllEstimatesForProjectFailed,
-  })),
-  on(HcuiEstimateActions.manageEstimateWithNewProject, (state, action) => ({
-    ...state,
-    isSpinnerVisible: true,
-    pendingEstimate: action.pendingEstimate,
-    pendingEstimateMode: action.pendingEstimateMode,
   })),
   on(HcuiEstimateActions.failedProjectCreationFromManageEstimate, (state, action) => ({
     ...state,
@@ -72,6 +75,16 @@ const estimatesReducer = createReducer(
     selectedPhysicalDrawingId: null,
     isSpinnerVisible: false,
     isActionResultSuccessfull: true,
+  })),
+  on(HcuiEstimateActions.startCreateEstimateJob, (state, action) => ({
+    ...state,
+    estimateToCreate: action.estimateToCreate,
+    createEstimateInformation: undefined,
+    isSpinnerVisible: true,
+  })),
+  on(HcuiEstimateActions.clearEstimateToCreate, (state) => ({
+    ...state,
+    estimateToCreate: null,
   })),
   on(HcuiEstimateActions.createEstimateJobFailed, (state, action) => ({
     ...state,

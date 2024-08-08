@@ -11,7 +11,6 @@ import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { UnitType } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitTypes } from '../../../assets/default-data/unit-definitions';
 
 describe('TakeoffItemGridConfig', () => {
@@ -282,7 +281,48 @@ describe('TakeoffItemGridConfig', () => {
 
       gridConfigFactory.jobModelProperties = ['Family Name, other'];
       const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual("Varies");
+      expect(result).toEqual('Varies');
+    });
+
+    let cellDataOrigin = {
+      column: {
+        dataField: 'origin',
+        name: 'origin',
+      },
+      value: '',
+    };
+    it('should return the translated value for the origin column value Manual', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      cellDataOrigin.value = 'Manual';
+      transloco.translate = <T>() => {
+        return <any>'Manual';
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
+
+      expect(result).toEqual('Manual');
+    });
+
+    it('should return the translated value for the origin column value 3D Model', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      cellDataOrigin.value = '3D Model';
+      transloco.translate = <T>() => {
+        return <any>'3D Model';
+      };
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
+
+      expect(result).toEqual('3D Model');
+    });
+
+    it('should return the translated value for the origin column value Varies', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      cellDataOrigin.value = 'Varies';
+      transloco.translate = <T>() => {
+        return <any>'Varies';
+      };
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
+
+      expect(result).toEqual('Varies');
     });
   });
 

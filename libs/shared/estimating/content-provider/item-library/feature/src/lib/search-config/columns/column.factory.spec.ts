@@ -9,9 +9,15 @@ import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
+import { LaborHelperService } from '../../utils/labor-helper.service';
+import { MockService } from 'ng-mocks';
 
 describe('ColumnFactory', () => {
+  let laborHelperService: LaborHelperService;
   beforeEach(() => {
+    laborHelperService = MockService(LaborHelperService);
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [
@@ -19,36 +25,60 @@ describe('ColumnFactory', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
       ],
       providers: [
         ColumnFactory,
+        { provide: LaborHelperService, useValue: laborHelperService },
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
       ],
     });
   });
 
   describe('Columns Configuration', () => {
-    const expectedColumns = ColumnFactory.columns.map((column) => ({ ...column, caption: '' }));
+    const expectedLabor1Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor2Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor2Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedLabor3Columns = ColumnFactory.columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.Labor3Hours}` ? { ...column, caption: '', visible: true } : { ...column, caption: '' }));
+    const expectedNoLaborColumns = expectedLabor1Columns.map((column) => (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}` ? { ...column, dataField: '', visible: true } : { ...column, caption: '' }));
 
-    it(`should provide the correct column definition`, () => {
+    [{ laborUnit: LaborUnits.TrimbleLabor, laborDataField: LaborCustomDataField.LaborHours, expectedColumn: expectedLabor1Columns },
+    { laborUnit: LaborUnits.Labor2, laborDataField: LaborCustomDataField.Labor2Hours, expectedColumn: expectedLabor2Columns },
+    { laborUnit: LaborUnits.Labor3, laborDataField: LaborCustomDataField.Labor3Hours, expectedColumn: expectedLabor3Columns }]
+      .forEach((testCase) => {
+        it(`should provide the correct column definition  - ${testCase.laborUnit}`, () => {
+          const transloco = TestBed.inject(TranslocoService);
+
+          jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+          jest.spyOn(laborHelperService, "getLaborDataField").mockImplementation((laborUnits: LaborUnits) => {
+            return testCase.laborDataField;
+          });
+          const subject = TestBed.inject(ColumnFactory);
+          let columns: MEPColumnOptions[];
+          subject.getColumns(testCase.laborUnit).subscribe((result) => {
+            columns = result;
+          });
+          expect(columns).toEqual(expect.arrayContaining(testCase.expectedColumn));
+        });
+      });
+
+    it(`should provide the correct column definition when labor is not found in supported labor columns `, () => {
       const transloco = TestBed.inject(TranslocoService);
 
       jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns().subscribe((result) => (columns = result));
+      subject.getColumns(LaborUnits.NECADifficult).subscribe((result) => (columns = result));
 
-      expect(columns).toEqual(expect.arrayContaining(expectedColumns));
+      expect(columns).toEqual(expect.arrayContaining(expectedNoLaborColumns));
     });
 
     it('should contain currency for price column', () => {
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      subject.getColumns().subscribe((result) => (columns = result));
+      subject.getColumns(LaborUnits.TrimbleLabor).subscribe((result) => (columns = result));
 
       const columnConfiguration = columns.find((c) => c.caption === 'columns.price');
       expect(columnConfiguration.headerCellTemplate).toEqual('currencyHeaderCell');
@@ -65,9 +95,13 @@ describe('ColumnFactory', () => {
         const transloco = TestBed.inject(TranslocoService);
         jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of('')).mockReturnValue(of(testCase.dataField));
 
+        jest.spyOn(laborHelperService, "getLaborDataField").mockImplementation((laborUnits: LaborUnits) => {
+          return LaborCustomDataField.LaborHours;
+        });
+
         const subject = TestBed.inject(ColumnFactory);
         let columns: MEPColumnOptions[];
-        subject.getColumns().subscribe((result) => (columns = result));
+        subject.getColumns(LaborUnits.TrimbleLabor).subscribe((result) => (columns = result));
 
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;
         expect(actualHeading).toEqual(testCase.expectedHeading);
@@ -81,7 +115,7 @@ describe('ColumnFactory', () => {
     jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns().subscribe();
+    subject.getColumns(LaborUnits.TrimbleLabor).subscribe();
 
     expect(translateSubject.observers.length).toBe(0);
   });
@@ -95,7 +129,7 @@ describe('ColumnFactory', () => {
     const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ColumnFactory);
-    subject.getColumns().subscribe();
+    subject.getColumns(LaborUnits.TrimbleLabor).subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });

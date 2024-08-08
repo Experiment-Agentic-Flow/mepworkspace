@@ -17,74 +17,14 @@ describe('ConduitSettingsComponent', () => {
   let component: ConduitSettingsComponent;
   let fixture: ComponentFixture<ConduitSettingsComponent>;
   const itemsFromXml: Annotation[] = [
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10',
-    },
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.SPOOL_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10',
-    },
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.SIZE_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10',
-    },
-    {
-      id: Guid.create().toString(),
-      annotationName: GlobalConstants.ELEVATION_ANNOTATION_NAME,
-      annotationID: '1',
-      active: 'true',
-      option: 'test',
-      location: 'test',
-      xOffset: '1',
-      yOffset: '1',
-      tagPath: 'test',
-      showLeader: 'true',
-      horizontal: 'true',
-      showBorder: 'true',
-      fittingTagPath: 'test',
-      ignoreLength: '10',
-    },
+   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022'),
+   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
+   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022'),
+   new Annotation(GlobalConstants.CONDUIT_SETTINGS_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
   ];
 
   const mockAnnotationSettingsFacade = {
-    getDisplayUnitsFromStore: jest.fn().mockReturnValue(of(DisplayUnit.Metric)),
+    getRevitInformationFromStore: jest.fn().mockReturnValue(of(DisplayUnit.Metric)),
     getConduitSettingsDataFromXml: jest.fn().mockReturnValue(itemsFromXml),
     getTagDataFromLocalStorageByTagName: jest.fn().mockReturnValue(itemsFromXml[0]),
     getTagDataFromXmlByTabNameAndAnnotationName: jest.fn().mockReturnValue(itemsFromXml[0]),
@@ -117,147 +57,178 @@ describe('ConduitSettingsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  // TODO Fix tests
-
-  // it('should get tag data from local storage', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getTagDataFromLocalStorageByTagName).toHaveBeenCalled();
-  // });
-
-  // it('should get tag data from xml', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getTagDataFromXmlByTabNameAndAnnotationName).toHaveBeenCalled();
-  // });
-
-  // it('should get occurrence property by name', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getOccurrencePropertyByName).toHaveBeenCalled();
-  // });
-
-  // it('should get properties property by name', () => {
-  //   component.ngOnInit();
-  //   expect(mockAnnotationSettingsFacade.getPropertiesPropertyByName).toHaveBeenCalled();
-  // });
-
   it('should load data for each tag', () => {
     component.ngOnInit();
     expect(mockAnnotationSettingsFacade.getActivePropertyByTagName).toHaveBeenCalled();
   });
 
   it('should call loadData for no selection', () => {
+    // Arrange
     jest.spyOn(component, 'loadData');
     jest.spyOn(mockAnnotationSettingsFacade, 'getTagDataFromLocalStorageByTagName').mockReturnValue(null);
-    component.ngOnInit();
     jest
       .spyOn(mockAnnotationSettingsFacade, 'getTagDataFromXmlByTabNameAndAnnotationName')
       .mockReturnValueOnce(itemsFromXml[2])
       .mockReturnValueOnce(itemsFromXml[3])
       .mockReturnValueOnce(itemsFromXml[1])
       .mockReturnValueOnce(itemsFromXml[0]);
+
+    // Act
     component.ngOnInit();
+
+    // Assert
     expect(component.loadData).toHaveBeenCalled();
   });
 
   it('should load data', () => {
+    // Act
     component.loadData(itemsFromXml);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.getActivePropertyByTagName).toHaveBeenCalled();
   });
 
   it('should load data for each tag', () => {
+    // Act
     component.loadData(itemsFromXml);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.getActivePropertyByTagName).toHaveBeenCalled();
   });
 
   it('should get active properties for each tag based on tag name', () => {
+    // Act
     component.loadData(itemsFromXml);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.getActivePropertyByTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.SIZE_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: true,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.ELEVATION_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: true,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.ITEM_NUMBER_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: true,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.SPOOL_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: true,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.SIZE_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: false,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.ELEVATION_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: false,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.ITEM_NUMBER_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: false,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 
   it('should set active state for the selected tag in the local storage', () => {
+    // Arrange
     const item = {
       title: GlobalConstants.SPOOL_TAG_NAME,
       content: ConduitSettingsComponent,
       expanded: true,
       enabled: false,
     } as SysqueOptionLineVM;
+
+    // Act
     component.onSwitchClicked(item);
+
+    // Assert
     expect(mockAnnotationSettingsFacade.setActiveValueToLocalStorageByTabNameAndTagName).toHaveBeenCalled();
   });
 });

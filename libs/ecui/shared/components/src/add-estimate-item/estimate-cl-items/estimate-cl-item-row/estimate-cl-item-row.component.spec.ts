@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -56,4 +56,3 @@ describe('EstimateClItemRowComponent', () => {
     expect(component.iconNames.length).toBe(0);
   })
 });
-

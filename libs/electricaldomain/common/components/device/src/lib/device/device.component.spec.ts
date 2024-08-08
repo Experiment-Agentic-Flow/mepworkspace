@@ -4,7 +4,6 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { DeviceComponent } from './device.component';
-import { afdd } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
@@ -25,11 +24,22 @@ describe('DeviceComponent', () => {
     fixture = TestBed.createComponent(DeviceComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should ngOnInit', () => {
+    component.device = null;
+    component.ngOnInit();
+    expect(component.isDeviceAdded).toBe(false);
+
+    component.device = {} as ProtectiveDevice;
+    component.ngOnInit();
+    expect(component.isDeviceAdded).toBe(true);
   });
 
   it('should showDevice', () => {
@@ -48,13 +58,23 @@ describe('DeviceComponent', () => {
   });
 
   it('should switchClickOnOff', () => {
-    component.isDeviceAdded = false;
-
-    component.switchClickOnOff(true);
-    expect(component.isDeviceAdded).toBe(true);
+    component.isDeviceAdded = true;
+    component.device = {} as ProtectiveDevice;
+    component.deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    const addDevice = jest.spyOn(component.addDevice, 'emit');
 
     component.switchClickOnOff(false);
     expect(component.isDeviceAdded).toBe(false);
+    expect(addDevice).not.toHaveBeenCalled();
+
+    component.switchClickOnOff(true);
+    expect(component.isDeviceAdded).toBe(true);
+    expect(addDevice).not.toHaveBeenCalled();
+
+    component.device = null;
+    component.switchClickOnOff(true);
+    expect(component.isDeviceAdded).toBe(true);
+    expect(addDevice).toHaveBeenCalledWith(CircuitProtectionDeviceType.AddOnRcd);
   });
 
   it('should isCheckedOnOff', () => {
@@ -78,7 +98,7 @@ describe('DeviceComponent', () => {
     component.isDeviceAdded = true;
     isCheckedOnOff = component.isCheckedOnOff();
     expect(isCheckedOnOff).toBe(false);
-    
+
     component.isDeviceMandatory = true;
     component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;
     component.ocpdHasAfdd = true;
@@ -130,11 +150,16 @@ describe('DeviceComponent', () => {
   });
 
   it('should showDeviceDetails', () => {
+    component.isDeviceMandatory = true;
     component.isDeviceAdded = false;
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasRcd = true;
     component.ocpdHasAfdd = true;
     let showDeviceDetails = component.showDeviceDetails();
+    expect(showDeviceDetails).toBe(true);
+
+    component.isDeviceMandatory = false;
+    showDeviceDetails = component.showDeviceDetails();
     expect(showDeviceDetails).toBe(false);
 
     component.isDeviceAdded = true;
@@ -179,7 +204,7 @@ describe('DeviceComponent', () => {
   it('should afddCannotBeSelected', () => {
     component.deviceType = CircuitProtectionDeviceType.Ocpd;
     component.ocpdHasAfdd = false;
-    let afddCannotBeSelected  = component.afddCannotBeSelected();
+    let afddCannotBeSelected = component.afddCannotBeSelected();
     expect(afddCannotBeSelected).toBe(false);
 
     component.deviceType = CircuitProtectionDeviceType.AddOnAfdd;

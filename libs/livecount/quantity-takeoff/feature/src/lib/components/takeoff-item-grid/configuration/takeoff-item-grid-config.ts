@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
-  createColumnOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -192,6 +191,14 @@ export class TakeoffItemGridConfig {
       case this.takeoffItemGridColumnDefinition.documentName.dataField:
         const documentNames: { id: string; name: string }[] = this.stateService.getAllDocumentNames();
         return documentNames.find((details) => details.id === cell.data.jobModelId)?.name;
+      case this.takeoffItemGridColumnDefinition.origin.dataField:
+        if (cell.value === OriginType.manual) {
+          return this.translocoService.translate(`quantityTakeoffFeature.origin.manual`);
+        } else if (cell.value === OriginType.model3D) {
+          return this.translocoService.translate(`quantityTakeoffFeature.origin.model3D`);
+        } else if (cell.value === this.variesString) {
+          return this.translocoService.translate(`quantityTakeoffFeature.origin.varies`);
+        }
       case this.jobModelProperties.filter((property) => property === cell.column.dataField)[0]:
         if (cell.value === this.variesString) {
           return this.translocoService.translate(`quantityTakeoffFeature.varies`);

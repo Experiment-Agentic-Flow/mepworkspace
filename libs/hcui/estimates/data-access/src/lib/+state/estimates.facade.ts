@@ -1,5 +1,4 @@
 import { Inject, Injectable } from '@angular/core';
-import { HcuiEstimateViewModel, PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
@@ -22,16 +21,13 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   createEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getCreateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
+  estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
 
   constructor(
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     protected store: Store<fromEstimates.EstimatesPartialState>
   ) {
     super(store);
-  }
-
-  manageEstimateWithNewProject(pendingEstimate: HcuiEstimateViewModel, pendingEstimateMode: PendingEstimateMode) {
-    this.store.dispatch(HcuiEstimateActions.manageEstimateWithNewProject({ pendingEstimate, pendingEstimateMode }));
   }
 
   createEstimateJob(
@@ -73,5 +69,16 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   setIsOnManageEstimate(isOnManageEstimate: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
+  }
+
+  startCreateEstimateJob(estimateToCreate: {
+    transactionId: string;
+    estimateViewModel: Estimate,
+    generateNewProject: boolean,
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
+    templateEstimateId?: string,
+    customerForest: string,
+  }) {
+    this.store.dispatch(HcuiEstimateActions.startCreateEstimateJob({ estimateToCreate }));
   }
 }

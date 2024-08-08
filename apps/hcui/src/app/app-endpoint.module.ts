@@ -56,7 +56,7 @@ import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-lice
     // { provide: ANNOTATION_STYLES_HOST_URI_OVERRIDE, useValue: 'https://localhost:36713' },
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: CONVERSION_HOST_URI_OVERRIDE, useValue: 'http://localhost:47162' },
-   //{ provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
+    // { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
     // { provide: MEASUREMENT_REPORT_HOST_URI_OVERRIDE, useValue: 'https://localhost:50020' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
@@ -88,4 +88,4 @@ import { LICENSE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-lice
     // { provide: LICENSE_HOST_URI_OVERRIDE, useValue: 'http://localhost:5000' },
   ],
 })
-export class AppEndpointModule {}
+export class AppEndpointModule { }

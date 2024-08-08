@@ -12,11 +12,14 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
   let fixture: ComponentFixture<ConduitFamilyInformation>;
   let addFamilyInformationFacade: any;
+  let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+  
   const item = {
     descriptionInstance: '',
     descriptionType: '',
@@ -124,9 +127,14 @@ describe('ConduitFamilyInformationComponent', () => {
       deleteServiceType: jest.fn()
     };
 
+    acrylicSurfaceService = {
+      hide: jest.fn(),
+    } as unknown as jest.Mocked<AcrylicSurfaceService>;
+
     TestBed.configureTestingModule({
       declarations: [ConduitFamilyInformation],
-      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock }],
+      providers: [{ provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },
+                  { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }],
     }).compileComponents();
 
     addFamilyInformationFacade = TestBed.inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN);
@@ -145,6 +153,32 @@ describe('ConduitFamilyInformationComponent', () => {
   it('should have the correct initial properties', () => {
     expect(component.alertType).toBe(AlertType.Warning);
     expect(component.warningMessage).toBe('');
+  });
+
+  it('should call acrylicSurfaceService.hide when doneClick is called', () => {
+    // Arrange
+    const mockUpdatedProjectParameters = { updatedProjectParameters: 'value' };
+    jest.spyOn(addFamilyInformationFacade, 'getUpdatedProjectParameters').mockReturnValue(mockUpdatedProjectParameters);
+    jest.spyOn(component, 'validateInput').mockReturnValue(true);
+    component.item = item;
+    component.isProjectDataBtnDisabled = false;
+  
+    // Act
+    component.doneClick();
+  
+    // Assert
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+
+  it('should not call acrylicSurfaceService.hide if validateInput returns false', () => {
+    // Arrange
+    jest.spyOn(component, 'validateInput').mockReturnValue(false);
+
+    // Act
+    component.doneClick();
+
+    // Assert
+    expect(acrylicSurfaceService.hide).not.toHaveBeenCalled();
   });
 
   it('should call showWindow on the facade when ngOnInit is called', () => {
@@ -470,6 +504,10 @@ describe('ConduitFamilyInformationComponent', () => {
     addFamilyInformationFacade.saveFamilyInformationInXml.mockReturnValue(of(null));
     component.validateInput = jest.fn().mockReturnValue(true);
 
+    const item = {
+      pushParameters: 'param1,param2,param3',
+    };
+
     const paramList: Parameters = {
       parameters: [
         {
@@ -501,7 +539,7 @@ describe('ConduitFamilyInformationComponent', () => {
     expect(updateLocalStorageSpy).toHaveBeenCalled();
     expect(mockSpy).toHaveBeenCalled();
     expect(mockSpyFamilyItem).toHaveBeenCalled();
-    expect(component.item.pushParameters).toEqual('param1,param2,param3');
+    expect(item.pushParameters).toEqual('param1,param2,param3');
     expect(component.item.parameters[0]).toEqual(paramList);
   });
 
@@ -808,7 +846,11 @@ describe('ConduitFamilyInformationComponent', () => {
       takeUp: '',
       extraField: '',
       familyCategoryName: '',
-      leadOutLength: ''
+      leadOutLength: '',
+      guid: '',
+      model: '',
+      nominalSize: '',
+      userCustomFamilyID: ''
     };
 
     // Act

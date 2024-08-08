@@ -116,7 +116,8 @@
     },
     "origin": {
       "manual": "Manuel",
-      "model3D": "modèle 3D"
+      "model3D": "modèle 3D",
+      "varies": "Varie"
     },
     "columnOptions": "Options de colonne",
     "downloadTakeoffData": {

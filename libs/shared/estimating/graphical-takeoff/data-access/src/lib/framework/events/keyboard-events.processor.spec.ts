@@ -133,8 +133,7 @@ describe('KeyboardEventsProcessor', () => {
       DisconnectUtils.isDisconnectIsActive = true;
       UncountUtils.isUncountedIsActive = true;
 
-      const e = new KeyboardEvent('test');
-      subject.turnOffKeyboardOverrides(e);
+      subject.turnOffKeyboardOverrides();
 
       expect(PolarUtils.override).toBe(false);
       expect(DisconnectUtils.isDisconnectIsActive).toBe(false);

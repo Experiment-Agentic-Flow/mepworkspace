@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from "@angular/core/testing"
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ComboTitleComponent } from "./combo-title.component";
 
 describe(ComboTitleComponent.name, () => {

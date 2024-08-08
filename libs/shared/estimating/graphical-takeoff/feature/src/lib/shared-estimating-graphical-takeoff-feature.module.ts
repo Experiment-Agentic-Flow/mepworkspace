@@ -11,7 +11,6 @@ import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/a
 import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
 import { SharedAutocountFeatureModule } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedEstimatingAutomateTakeoffFeatureModule } from '@hcworkspace/shared/estimating/automate-takeoff/feature';
-import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { SharedViewsFeatureModule } from '@hcworkspace/shared/estimating/drawing-views/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
@@ -49,10 +48,10 @@ import { DrawingsListPanelComponent } from './components/drawings-list-panel/dra
 import { FiltersAndViewsPanelComponent } from './components/filters-and-views-panel/filters-and-views-panel.component';
 import { HoverPanelComponent } from './components/hover-panel/hover-panel.component';
 import { MainGraphicalTakeoffToolbarComponent } from './components/main-graphical-takeoff-toolbar/main-graphical-takeoff-toolbar.component';
-import { CompareDrawingsComponent } from './containers/compare-drawings/compare-drawings.component';
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { DetachedGraphicalTakeoffStore } from './containers/detached-graphical-takeoff/store/detached-graphical-takeoff.component.store';
 import { featureScopeFactory } from './transloco.scope';
+import { DrawingsListPanelItemComponent } from './components/drawings-list-panel-item/drawings-list-panel-item.component';
 
 @NgModule({
   imports: [
@@ -68,7 +67,6 @@ import { featureScopeFactory } from './transloco.scope';
     DxContextMenuModule,
     DxTooltipModule,
     NgSelectModule,
-    SharedEstimatingDrawingCompareFeatureModule,
     SharedAnnotationsFeatureModule,
     SharedAutocountFeatureModule,
     SharedEstimatingAutomateTakeoffFeatureModule,
@@ -109,17 +107,16 @@ import { featureScopeFactory } from './transloco.scope';
     CanvasLayoutComponent,
     CanvasNavigationToolbarComponent,
     CanvasToolbarComponent,
-    CompareDrawingsComponent,
     DetachedGraphicalTakeoffComponent,
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingsListPanelComponent,
     FiltersAndViewsPanelComponent,
     HoverPanelComponent,
     MainGraphicalTakeoffToolbarComponent,
+    DrawingsListPanelItemComponent
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
-    CompareDrawingsComponent,
     CanvasLayoutComponent,
     DrawingsListPanelComponent,
     CanvasComponent,
@@ -127,6 +124,7 @@ import { featureScopeFactory } from './transloco.scope';
     HoverPanelComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
+    CanvasToolbarComponent,
   ],
   providers: [
     DetachedGraphicalTakeoffStore,
