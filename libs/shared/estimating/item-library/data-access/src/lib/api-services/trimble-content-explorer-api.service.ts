@@ -12,8 +12,11 @@ import * as TrimbleContentExplorerActions from '../+state/trimble-content-explor
 export class TrimbleContentExplorerApiService implements TrimbleContentExplorerApi {
   constructor(private store: Store) {
     this.extendedData$ = store.select(trimbleContentExplorerQuery.getExtendedData);
+    this.listId$ = store.select(trimbleContentExplorerQuery.getListId);
   }
   extendedData$: Observable<TrimbleContentListItem[]>;
+  listId$: Observable<string>;
+  
   getExtendedData(topazIds: string[]): void {
     this.store.dispatch(TrimbleContentExplorerActions.getExtendedData({ topazIds }));
   }

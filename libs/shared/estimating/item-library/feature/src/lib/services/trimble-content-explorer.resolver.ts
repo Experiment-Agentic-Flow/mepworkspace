@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { combineLatest, map, merge, of, switchMap, take, throwError } from 'rxjs';
+import { combineLatest, map, merge, of, switchMap, take, tap } from 'rxjs';
 import {
   TrimbleContentExplorerActions,
   TrimbleContentExplorerFacade,
@@ -32,7 +32,10 @@ export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
 
         const error$ = actions$.pipe(
           ofType(TrimbleContentExplorerActions.loadListFailure, TrimbleContentExplorerActions.createListFailure),
-          switchMap((error) => throwError(() => error))
+          tap((error) => {
+            console.error('Error:', error); // Log the error
+          }),
+          map(() => true)
         );
 
         return merge(success$, error$).pipe(take(1));
