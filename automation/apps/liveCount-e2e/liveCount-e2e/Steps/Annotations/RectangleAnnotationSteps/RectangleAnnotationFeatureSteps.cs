@@ -56,9 +56,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     #region Default Drawing Data
 
     private static List<DefaultDrawingScales> scales = JsonConvert.DeserializeObject<List<DefaultDrawingScales>>(File.ReadAllText(@"TestData/DefaultDrawingScales/DefaultDrawingScales.json"));
-    private DrawingData _drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"))[0];
     private DefaultDrawingScales _imperialScales = scales[2];
-    private DefaultDrawingScales _metricScales = scales[3];
 
     #endregion Default Drawing Data
 
@@ -223,7 +221,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator copy and pastes the rectangle on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesTheRectangleOnADifferentDrawing()
     {
-      PointCoords[] selectPolygonCoords = { new(540, 515) };
+      PointCoords[] selectRectCoords = { new(540, 515) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
@@ -233,7 +231,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.RectangleAssertHelper(_resizedRectangleMetric);
@@ -242,11 +240,11 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator draws a rectangle annotation on custom layer with custom style")]
     public void WhenTheEstimatorDrawsARectangleAnnotationOnCustomLayerWithCustomStyle()
     {
-      PointCoords[] selectPolygonCoords = { new(125, 125) };
+      PointCoords[] selectRectCoords = { new(125, 125) };
 
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _rectangleHelper.DrawRectangleOnLayerStyle("custom");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
       _assertHelper.RectangleAssertHelper(_areaPerimeterMetric);
@@ -258,6 +256,7 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
       RectangleCoords moveStartEndCoords = new(207, 206, 300, 300);
       PointCoords[] deSelectRectCoords = { new(500, 500) };
       PointCoords[] selectRectCoords = { new(150, 150) };
+
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectRectCoords);
@@ -271,6 +270,14 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
 
     #region Scenario: Update Rectangle Annotation Layer, Move and Delete Annotation
 
+    /// <summary>
+    /// This scenario test the following functionality:
+    /// 1. Draw a rectangle annotation on custom layer and style > validate the annotation properties side panel
+    /// 2. Update Layer > validate the annotation properties side panel
+    /// 3. Move the rectangle annotation to a new location > validate the annotation properties side panel
+    /// 4. Delete the rectangle annotaiton > validate toaster message
+    /// </summary>
+    ///
     [Then(@"the estimator deletes the rectangle annotation")]
     public void ThenTheEstimatorDeletesTheRectangleAnnotation()
     {
@@ -285,25 +292,17 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void ThenTheEstimatorMovesTheRectangleToANewLocation()
     {
       RectangleCoords moveStartEndCoords = new(125, 125, 300, 300);
-      PointCoords[] deSelectPolyCoords = { new(500, 500) };
-      PointCoords[] selectPolyCoords = { new(300, 300) };
+      PointCoords[] deSelectRectCoords = { new(500, 500) };
+      PointCoords[] selectRectCoords = { new(300, 300) };
 
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectRectCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _assertHelper.RectangleAssertHelper(_areaPerimeterMetric);
     }
 
-    /// <summary>
-    /// This scenario test the following functionality:
-    /// 1. Draw a polygon annotation on custom layer and style > validate the annotation properties side panel
-    /// 2. Update Layer > validate the annotation properties side panel
-    /// 3. Move the polygon annotation to a new location > validate the annotation properties side panel
-    /// 4. Delete the polygon annotaiton > validate toaster message
-    /// </summary>
-    ///
     [When(@"the estimator updates the rectangle layer")]
     public void WhenTheEstimatorUpdatesTheRectangleLayer()
     {
@@ -326,11 +325,11 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"estimator calibrates the drawings scale for rectangle")]
     public void ThenEstimatorCalibratesTheDrawingsScaleForRectangle()
     {
-      PointCoords[] selectPolygonCoords = { new(125, 125) };
+      PointCoords[] selectRectCoords = { new(125, 125) };
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _waitHelper.PowerNap("medium");
       _assertHelper.RectangleAssertHelper(_areaPerimeterCalibratedScale);
     }
@@ -338,13 +337,13 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [Then(@"the estimator updates the drawing page scale for rectangle")]
     public void ThenTheEstimatorUpdatesTheDrawingPageScaleForRectangle()
     {
-      PointCoords[] selectPolygonCoords = { new(125, 125) };
+      PointCoords[] selectRectCoords = { new(125, 125) };
 
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
       _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.RectangleAssertHelper(_updatedDrawingPageScale);
     }
@@ -352,10 +351,10 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     [When(@"the estimator updates the canvas drawing scale for rectangle")]
     public void WhenTheEstimatorUpdatesTheCanvasDrawingScaleForRectangle()
     {
-      PointCoords[] selectPolygonCoords = { new(125, 125) };
+      PointCoords[] selectRectCoords = { new(125, 125) };
 
       _canvasSetupHelper.SetScale(_imperialScales.threeSixteenthToOne, "canvas");
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _assertHelper.RectangleAssertHelper(_areaPerimeterScaleUpdateCanvas);
     }
 
