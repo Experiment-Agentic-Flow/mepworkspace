@@ -127,16 +127,6 @@ export const initializeProjectListSuccess = createAction(
   props<{ projectList: string[] }>()
 );
 
-export const initializeWireFillList = createAction(
-  ToolbeltActionsNames.InitializeWireFill(),
-  props<{ projectName: string, categoryName:string}>()
-);
-
-export const initializeWireFillListSuccess = createAction(
-  ToolbeltActionsNames.InitializeWireFillSuccess(),
-  props<{ wireFillList: string[] }>()
-);
-
 export const getProcessFittingStatus = createAction(ToolbeltActionsNames.getProcessFittingStatus());
 
 export const getProcessFittingStatusSuccess = createAction(

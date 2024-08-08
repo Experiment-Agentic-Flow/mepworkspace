@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
 import { DxPopupModule, DxScrollViewModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { of } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { GlobalConstants } from '../../../constants/global-constants';

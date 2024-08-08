@@ -3,7 +3,7 @@
  */
 
 import { Injectable } from '@angular/core';
-import { IPanelDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+import { IPanelDataFacade } from '../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { SelectedPanelDataItem } from '../../models/selected-panel-data-item';

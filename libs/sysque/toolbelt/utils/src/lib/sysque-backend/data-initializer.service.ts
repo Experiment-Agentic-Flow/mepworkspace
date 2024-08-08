@@ -67,8 +67,8 @@ export class DataInitializerService {
     return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProjectList));
   }
 
-  InitializeWireList(projectName: string, categoryName: string): Observable<string[]> {
-    return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetWireSpecList, [projectName, categoryName]));
+  public InitializeWireList(projectName: string, categoryName: string): Promise<string[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetWireSpecList, [projectName, categoryName]);
   }
 
   getProcessStatus(): Observable<BooleanObject> {

@@ -12,7 +12,6 @@ import {
   setAddFittingModeAction,
   setManageModeAction,
   initializeProjectListSuccess,
-  initializeWireFillListSuccess,
   getProcessFittingStatusSuccess,
   InitializePanelListSuccess,
   updateIsClearanceSuccess,
@@ -166,11 +165,6 @@ export const toolbeltReducer = createReducer(
   on(initializeProjectListSuccess, (state, action) => ({
     ...state,
     projectList: action.projectList,
-  })),
-
-  on(initializeWireFillListSuccess, (state, action) => ({
-    ...state,
-    wireFillList: action.wireFillList,
   })),
 
   on(getProcessFittingStatusSuccess, (state, action) => ({

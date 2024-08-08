@@ -24,8 +24,6 @@ import {
   InitializeRootPathSuccess,
   initializeProjectListSuccess,
   initializeProjectList,
-  initializeWireFillList,
-  initializeWireFillListSuccess,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
   InitializePanelList,
@@ -182,17 +180,6 @@ export class ToolbeltEffects {
         this.dataInitializerService
           .InitializeProjectList()
           .pipe(map((data) => data && initializeProjectListSuccess({ projectList: data })))
-      )
-    );
-  });
-
-  WireFillListAction$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(initializeWireFillList),
-      concatMap((action) =>
-        this.dataInitializerService
-          .InitializeWireList(action.projectName, action.categoryName)
-          .pipe(map((data) => data && initializeWireFillListSuccess({ wireFillList: data })))
       )
     );
   });

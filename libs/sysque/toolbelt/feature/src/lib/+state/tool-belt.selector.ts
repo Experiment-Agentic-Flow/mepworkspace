@@ -28,8 +28,6 @@ export const selectRootPath = createSelector(selectElectricalToolBeltState, (sta
 
 export const selectDockableProjectList = createSelector(selectElectricalToolBeltState, (state) => state.projectList);
 
-export const selectDockableWireSpecList = createSelector(selectElectricalToolBeltState, (state) => state.wireFillList);
-
 export const selectProcessFittStatus = createSelector(selectElectricalToolBeltState, (state) => state.processStatus);
 
 export const selectDockablePanelList = createSelector(selectElectricalToolBeltState, (state) => state.dockablePanelList);
