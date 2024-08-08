@@ -11,7 +11,8 @@
             <div class="common-item-content-area">
                 <div class="common-content-area" *ngIf="deviceCombinationEntity$ | async as deviceCombinationEntity">
                     <div *ngIf="showPdc(deviceCombinationEntity)">
-                        <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity>
+                        <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity
+                            (addDevice)="onAddDevice($event)">
                         </mep-electricaldomain-protection>
                     </div>
                 </div>
