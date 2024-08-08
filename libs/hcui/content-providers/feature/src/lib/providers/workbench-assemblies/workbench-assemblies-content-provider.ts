@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { catchError, map, take } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { AssemblyType, CalculationBaseType, ContentItem, ContentProvider, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -16,7 +16,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import { LaborHelper } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
+import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FeatureFlags } from '../../utils/flags';
 
@@ -32,6 +32,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     private stateService: StateService,
     private toastService: MepToastService,
     private featureFlagsApi: FeatureFlagsApi,
+    private laborHelperService:LaborHelperService
   ) {
     this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
@@ -156,7 +157,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
 
     // The setting of labor is different for custom items because we have support for labor2 and labor3 
     const isCustomLibrary = component.source === AssemblyItemSourceType.ContentListManager;
-    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? LaborHelper.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits) :
+    return this.featureFlagMultipleLaborColumns && isCustomLibrary ? this.laborHelperService.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits) :
       discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
   }
 }
