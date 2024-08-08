@@ -16,4 +16,4 @@ export * from './lib/providers/topaz/assemblies-content-provider';
 export * from './lib/application-services/state.service';
 export * from './lib/providers/my-content/recommended-items-content-provider';
 export * from './lib/providers/workbench-assemblies/workbench-assemblies-content-provider';
-export * from './lib/providers/topaz/trimble-explorer-content-provider';
+export * from './lib/providers/topaz/trimble-library-content-provider';

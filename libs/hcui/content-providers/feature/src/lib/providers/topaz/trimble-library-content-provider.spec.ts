@@ -17,9 +17,9 @@ import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TrimbleExplorerContentProvider } from './trimble-explorer-content-provider';
+import { TrimbleLibraryContentProvider } from './trimble-library-content-provider';
 
-describe('TrimbleExplorerContentProvider', () => {
+describe('TrimbleLibraryContentProvider', () => {
   let discoverySearchService;
   let componentPropertyMapper;
   let estimateApi;
@@ -45,7 +45,7 @@ describe('TrimbleExplorerContentProvider', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        TrimbleExplorerContentProvider,
+        TrimbleLibraryContentProvider,
         { provide: DiscoverySearchService, useValue: discoverySearchService },
         { provide: ComponentPropertyMapper, useValue: componentPropertyMapper },
         { provide: EstimatesApi, useValue: estimateApi },
@@ -54,7 +54,7 @@ describe('TrimbleExplorerContentProvider', () => {
   });
 
   it('should create', () => {
-    const subject = TestBed.inject(TrimbleExplorerContentProvider);
+    const subject = TestBed.inject(TrimbleLibraryContentProvider);
 
     expect(subject).toBeDefined();
   });

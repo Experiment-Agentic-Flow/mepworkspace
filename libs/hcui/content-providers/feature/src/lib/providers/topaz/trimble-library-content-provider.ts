@@ -14,7 +14,7 @@ import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 
 @Injectable({ providedIn: 'root' })
-export class TrimbleExplorerContentProvider implements ContentProvider {
+export class TrimbleLibraryContentProvider implements ContentProvider {
   providerKey = TOPAZ_COMPONENT_PROVIDER_KEY;
   providerName = 'Trade Service';
   laborUnits = LaborUnits.TrimbleLabor;
