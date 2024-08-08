@@ -5,15 +5,13 @@ import * as ProjectsActions from './projects.actions';
 import { catchError, concatMap, map } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { SxmobileProjectsService } from '../services/projects.service';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
-import { PresetList } from '../../../../model/src/lib/models/preset-list';
-import { PurchaseList } from '../../../../model/src/lib/models/purchase-list';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 const mockProjectsResponse = {
   items: [],
-  itemCount: 1,
+  itemCount: 0,
   totalPages: 1,
-  totalItems: 1,
+  totalItems: 0,
   pageNumber: 1,
   pageSize: 100,
 } as Paginated<ProcurementProject>;
