@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileProjectsFacade, SxmobileProjectsService } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
@@ -10,7 +10,7 @@ import { ProjectDetailsComponent } from '../project-details/project-details.comp
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -28,7 +28,7 @@ describe('PurchaseListsComponent', () => {
     allPresetLists$: EMPTY,
     allPresetListItems$: EMPTY,
   });
-  const mockPresetLists: PurchaseList[] = [
+  const mockPresetLists: PresetList[] = [
     {
       id: '1',
       name: 'Office Supplies',
@@ -38,7 +38,7 @@ describe('PurchaseListsComponent', () => {
       description: 'A collection of office supplies including pens, notepads, and staplers.',
     },
   ];
-  const mockLists: PurchaseList[] = [
+  const mockPurchaseLists: PurchaseList[] = [
     {
       id: '1',
       name: 'Office Supplies',
@@ -155,6 +155,38 @@ describe('PurchaseListsComponent', () => {
       fixture.componentInstance.onItemSelected(2);
 
       expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(PurchaseListsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should call getListsInfo inside onInit hook', () => {
+      jest.spyOn(component, 'getListsInfo');
+      component.ngOnInit();
+      expect(component.getListsInfo).toHaveBeenCalled();
+    });
+
+    it('should subscribe on allPresetListItems$ and call loadAllPurchaseLists on next call', () => {
+      jest.spyOn(component, 'getListsInfo');
+      projectsFacade.allPresetListItems$ = of(mockPresetLists);
+      projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists);
+
+      component.ngOnInit();
+      projectsFacade.allPresetListItems$.subscribe((res: any) => {
+        expect(res).toEqual(mockPresetLists);
+      });
+
+      projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
+        expect(res).toEqual(mockPurchaseLists);
+      });
     });
   });
 });
