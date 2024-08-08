@@ -1,6 +1,5 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffDetail } from '@hcworkspace/hcui/takeoff/core/model';
-import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props } from '@ngrx/store';
 
 // The actions define within this file are core to the takeoff feature and are to be consumed by the various takeoff libraries built around it
