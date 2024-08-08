@@ -16,8 +16,7 @@ export class SxmobileProjectsFacade {
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
 
-  isLoadPresetListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPresetListsSuccess));
-  isLoadPurchaseListsSuccess$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsSuccess));
+  isLoadPurchaseListsFailure$ = this.actions$.pipe(ofType(ProjectsActions.loadPurchaseListsFailure));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade, SxmobileProjectsService } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
@@ -11,6 +11,7 @@ import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-i
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -27,6 +28,7 @@ describe('PurchaseListsComponent', () => {
     allPurchaseListItems$: EMPTY,
     allPresetLists$: EMPTY,
     allPresetListItems$: EMPTY,
+    isLoadPurchaseListsFailure$: EMPTY,
   });
   const mockPresetLists: PresetList[] = [
     {
@@ -174,7 +176,7 @@ describe('PurchaseListsComponent', () => {
       expect(component.getListsInfo).toHaveBeenCalled();
     });
 
-    it('should subscribe on allPresetListItems$ and call loadAllPurchaseLists on next call', () => {
+    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
       jest.spyOn(component, 'getListsInfo');
       projectsFacade.allPresetListItems$ = of(mockPresetLists);
       projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists);
@@ -186,6 +188,19 @@ describe('PurchaseListsComponent', () => {
 
       projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
         expect(res).toEqual(mockPurchaseLists);
+      });
+    });
+
+    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
+      jest.spyOn(component, 'getListsInfo');
+      projectsFacade.isLoadPurchaseListsFailure$ = of(
+        SxmobileProjectsActions.loadPurchaseListsFailure({ errorMessage: '' })
+      );
+
+      component.ngOnInit();
+
+      projectsFacade.isLoadPurchaseListsFailure$.subscribe((res: any) => {
+        expect(res).toEqual({ errorMessage: '' });
       });
     });
   });
