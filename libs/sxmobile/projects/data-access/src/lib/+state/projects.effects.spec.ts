@@ -181,9 +181,9 @@ describe('ProjectsEffects', () => {
 
       const mockPresetListsResponse = {
         items: [],
-        itemCount: 1,
+        itemCount: 0,
         totalPages: 1,
-        totalItems: 1,
+        totalItems: 0,
         pageNumber: 1,
         pageSize: 100,
       } as Paginated<PresetList>;
