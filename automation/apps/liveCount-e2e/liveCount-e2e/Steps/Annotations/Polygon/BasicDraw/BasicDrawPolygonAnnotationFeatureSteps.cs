@@ -145,8 +145,8 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     /// This scenario test the following functionality:
     /// 1. Draw a polygon annotation on default layer and style > validate the annotation properties side panel
     /// 2. Update individual style polygon properties > validate the annotation properties side panel
-    /// 3. Copy and paste the note annotation on same drawing > validate the note annotation
-    /// 4. Lock the note annotation via the context menu > validate the context menu
+    /// 3. Copy and paste the polygon annotation on same drawing > validate the note annotation
+    /// 4. Lock the polygon annotation via the context menu > validate the context menu
     /// </summary>
 
     [Then(@"the estimator copy and pastes the polygon on the same drawing")]
@@ -243,13 +243,13 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     {
       RectangleCoords moveStartEndCoords = new(200, 250, 300, 300);
       PointCoords[] deSelectPolyCoords = { new(500, 500) };
-      PointCoords[] selectNoteCoords = { new(150, 150) };
+      PointCoords[] selectPolyCoords = { new(150, 150) };
 
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolyCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
       _assertHelper.PolygonAssertHelper(_resizedPolygonMetric);
     }
 
@@ -279,13 +279,13 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     {
       RectangleCoords moveStartEndCoords = new(150, 150, 300, 300);
       PointCoords[] deSelectPolyCoords = { new(500, 500) };
-      PointCoords[] selectNoteCoords = { new(300, 300) };
+      PointCoords[] selectPolyCoords = { new(300, 300) };
 
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolyCoords);
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectNoteCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolyCoords);
       _assertHelper.PolygonAssertHelper(_areaPerimeterMetric);
     }
 
