@@ -104,6 +104,8 @@ export class ImportItemsEffects {
                 return ImportItemsActions.fileExtractionFailed();
               case ImportItemsStatus.dataMigrationInProgress:
                 return ImportItemsActions.dataMigrationInProgress();
+                case ImportItemsStatus.awaitingConfirmation:
+                  return ImportItemsActions.awaitingConfirmation();
               default:
                 return { type: 'NO_ACTION' };
             }
