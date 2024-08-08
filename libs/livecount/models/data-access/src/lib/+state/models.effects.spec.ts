@@ -46,7 +46,8 @@ describe(ModelsEffects.name, () => {
     itemTypes: ['other', 'beam', 'column'],
     modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
     groupProperties: ['Class,Tekla Common'],
-    quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}]
+    quantityMappings: [{quantityName: MappingQuantities.width, mappingFields: ["Frame Width,Construction"]}],
+    isMetricJob:true
   };
   beforeEach(() => {
     service = MockService(ModelsService);

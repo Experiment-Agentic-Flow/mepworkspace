@@ -40,6 +40,8 @@ export abstract class DrawingsApi {
 
   isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
+  isDrawingsLoaded$: Observable<boolean>;
+
   /**
    * Set the rename drawing context to show/hide manual/auto rename options.
    */
@@ -88,6 +90,14 @@ export abstract class DrawingsApi {
 
   abstract saveCalibratedDrawingScale(calibratedScale: Scale): void;
 
+  abstract orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix): void;
+
+  abstract createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix): void;
+
+  abstract saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean): void;
+
+  abstract replaceDrawingOverlay(overlay: DrawingOverlay): void;
+  
   abstract editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType);
   /**
    * Create a hub connection for versioning a drawing
