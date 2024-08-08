@@ -218,8 +218,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
-    if (item.itemName !== GlobalConstants.SYSQUE_GAUGE_DIALOG && 
-        item.itemName !== GlobalConstants.AddDataParameters &&
+    if (item.itemName !== GlobalConstants.AddDataParameters &&
         item.itemName !== 'Code Checking') {
       this.acrylicSurfaceService.show();
     }

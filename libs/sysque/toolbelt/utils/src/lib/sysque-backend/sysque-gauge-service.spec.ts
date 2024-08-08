@@ -14,7 +14,7 @@ describe('SysQueGaugeService', () => {
   beforeEach(() => {
     service = new SysQueGaugeService(messageHandler);
     TestBed.configureTestingModule({});
-
+    messageHandler = TestBed.inject(DotNetRequestMessageService);
     service = TestBed.inject(SysQueGaugeService);
   });
 
@@ -23,31 +23,31 @@ describe('SysQueGaugeService', () => {
   });
 
   it('should close the window', () => {
-    jest.spyOn(service.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(messageHandler, 'sendRequestAsync');
     service.closeWindow();
-    expect(service.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.OnCloseWindow);
   });
 
   it('should rotate the SysQue connect', () => {
     const angle = '90';
-    jest.spyOn(service.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(messageHandler, 'sendRequestAsync');
     service.rotateSysQueConnect(angle);
-    expect(service.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.RotateSysQueConnect, [angle]);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.RotateSysQueConnect, [angle]);
   });
 
   it('should initialize the SysQue gauge', () => {
-    jest.spyOn(service.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(messageHandler, 'sendRequestAsync');
     service.initializeSysQueGauge();
-    expect(service.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.InitializeSysQueGauge);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.InitializeSysQueGauge);
   });
 
   it('should retrieve the SysQue Connect fitting variables', async () => {
     const fittingVariables = ['variable1', 'variable2'];
-    jest.spyOn(service.messageHandler, 'sendRequestAsync').mockResolvedValue(fittingVariables);
+    const spy = jest.spyOn(messageHandler, 'sendRequestAsync').mockResolvedValue(fittingVariables);
   
     const result = await service.getSysQueConnectFittingVariables();
   
-    expect(service.messageHandler.sendRequestAsync).toHaveBeenCalledWith(GlobalConstants.GetSysQueConnectFittingVariables);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.GetSysQueConnectFittingVariables);
     expect(result).toEqual(fittingVariables);
   });
 });

@@ -60,7 +60,7 @@ export class AppShellFacade implements IAppShellFacade {
     );
   }
 
-  public getExistingFittings(): Item[] {
+  public getExistingFittings(): Item[] | undefined {
    const result= this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE) as SysqueElectricalState;
    return result?.fittingList ;
   }

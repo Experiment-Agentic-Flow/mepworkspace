@@ -11,6 +11,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { sysqueFamilyPartTypeList } from '../../../../../../data-access/src/lib/domain/data/sysque-family-part-type-list';
+import { catchError } from 'rxjs';
 
 @Component({
   selector: 'sysque-gauge-component',
@@ -116,6 +117,10 @@ export class SysqueGaugeComponent implements OnInit {
     this.sysqueGaugeFacade.updateSystemState(this.state);
     this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
     this.sysqueGaugeFacade.closeWindow();
+    catchError(error => {
+      console.error('Some error occurred while applying gauge value:', error);
+      return [];
+    });
   }
 
   /**
@@ -234,7 +239,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param sizeList - The list of sizes to check against.
    * @returns A boolean indicating if the size range is valid.
    */
-  private verifySizeRange(displayUnit: string, item: Item, diameter: any, sizeList: string[]): boolean {
+  private verifySizeRange(displayUnit: string, item: Item, diameter: number, sizeList: string[]): boolean {
     return sizeList.some(
       (size) =>
         !size.includes('*') &&
@@ -253,7 +258,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param sizeList - The list of sizes.
    * @returns A boolean indicating whether the item has a matching conduit size.
    */
-  private hasMatchingConduitSize(item: Item, displayUnit: any, diameter: any, sizeList: any): boolean {
+  private hasMatchingConduitSize(item: Item, displayUnit: string, diameter: number, sizeList: string[]): boolean {
     return !sizeList.some(
       (size) =>
         !size.includes('*') &&
@@ -270,7 +275,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param diameter - The diameter of the item.
    * @param sizeList - The list of sizes for the item.
    */
-  private enableDisableConduitForAddDefaultItem(item: Item, displayUnit: any, diameter: any, sizeList: any): void {
+  private enableDisableConduitForAddDefaultItem(item: Item, displayUnit: string, diameter: number, sizeList: string[]): void {
     if (this.state.selectedCategory === GlobalConstants.Conduit) {
       if (item.sizeRange !== null && item.sizeRange !== '') {
         this.checkAndEnableItemWithMatchingSize(item, displayUnit, diameter, sizeList);
@@ -289,7 +294,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param diameter - The diameter.
    * @param sizeList - The list of sizes.
    */
-  private checkAndEnableItemWithMatchingSize(item: Item, displayUnit: any, diameter: any, sizeList: any): void {
+  private checkAndEnableItemWithMatchingSize(item: Item, displayUnit: string, diameter: number, sizeList: string[]): void {
     const hasMatchSize = this.hasMatchingConduitSize(item, displayUnit, diameter, sizeList);
     if (hasMatchSize) {
       this.enableItemWithMatchingSize(displayUnit, item, diameter, sizeList);
@@ -305,7 +310,7 @@ export class SysqueGaugeComponent implements OnInit {
    * @param diameter - The diameter value.
    * @param sizeList - The list of sizes.
    */
-  private enableItemWithMatchingSize(displayUnit: any, item: Item, diameter: any, sizeList: any): void {
+  private enableItemWithMatchingSize(displayUnit: string, item: Item, diameter: number, sizeList: string[]): void {
     if (this.verifySizeRange(displayUnit, item, diameter, sizeList)) {
       item.isDisabled = false;
     } else {

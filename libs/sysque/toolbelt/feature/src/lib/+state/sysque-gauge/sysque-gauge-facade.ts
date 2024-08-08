@@ -18,15 +18,15 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
  */
 export class SysQueGaugeFacade implements ISysQueGaugeFacade {
   constructor(
-    public gaugeService: SysQueGaugeService,
-    public localStorageService: LocalStorageService
+    private gaugeService: SysQueGaugeService,
+    private localStorageService: LocalStorageService
   ) {}
 
   /**
    * Retrieves the existing dockable state from the local storage.
    * @returns The existing dockable state.
    */
-  getExistingDockableState(): SysqueElectricalState {
+  public getExistingDockableState(): SysqueElectricalState {
    return this.localStorageService.getStorage(GlobalConstants.EXISTING_DOCK_STATE);
   }
 

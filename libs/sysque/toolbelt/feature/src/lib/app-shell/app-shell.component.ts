@@ -473,19 +473,19 @@ export class AppShellComponent implements OnInit, OnDestroy {
       const response: SysQueGaugeReturnCodes = JSON.parse(event.newValue);
       if (response === SysQueGaugeReturnCodes.ResetAll) {
         var existingFittings = this.facade.getExistingFittings();
-        if(existingFittings !=null && existingFittings.length != 0){
-        var dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
-        this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
-        dockState.fittingList = [];
-        for (var i = 0; i < existingFittings.length; i++) {
-          dockState.fittingList.push(existingFittings[i]);
-        }
+        if (existingFittings !== null && existingFittings.length !== 0) {
+          var dockState = this.facade.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
+          this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
+          dockState.fittingList = [];
+          for (var i = 0; i < existingFittings.length; i++) {
+            dockState.fittingList.push(existingFittings[i]);
+          }
 
-        this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockState);
-        this.facade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, null);
-        this.cd.detectChanges();
+          this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, dockState);
+          this.facade.updateLocalStorage(GlobalConstants.EXISTING_DOCK_STATE, null);
+          this.cd.detectChanges();
+        }
       }
-    }
       if (response === SysQueGaugeReturnCodes.Reset) {
         this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, false);
       }
