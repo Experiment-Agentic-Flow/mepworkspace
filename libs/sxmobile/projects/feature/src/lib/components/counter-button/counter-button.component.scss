@@ -4,6 +4,14 @@
   .disabled-decrement {
     opacity: 0.5;
   }
+
+  .item-counter {
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 21px;
+    letter-spacing: 0.021px;
+  }
 }
 
 :host ::ng-deep .dx-button .dx-button-content {
