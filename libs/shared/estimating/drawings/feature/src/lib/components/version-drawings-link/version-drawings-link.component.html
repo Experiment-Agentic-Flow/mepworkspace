@@ -49,34 +49,11 @@
   </div>
 
 
-  <dx-popup
-    [width]="600"
-    [height]="280"
-    [showTitle]="false"
-    [dragEnabled]="false"
-    [shading]="true"
-    [hideOnOutsideClick]="false"
-    [showCloseButton]="true"
-    [visible]="inProgressModelVisible"    
-  >
-    <div *dxTemplate="let data of 'content'">
-      <div id="progress-modal">
-        <div id="progress-section">
-          <div id="progress-modal-title">{{ t('batchDrawingVersioning.drawingVersioning') }}</div>
-          <div id="progress-modal-progress">
-            <div [mepSpinner]="true" mepSpinnerSize="medium" mepSpinnerPosition="top"></div>
-            <div >Processing versioning - 4 of 10 completed...</div>
-          </div>
-        </div>
-        <div id="progress-modal-buttons">
-          <button id="version-drawings-cancel" class="theme-button-outline" (click)="onCancelDrawingVersioning()">
-            {{ t('batchDrawingVersioning.cancel') }}
-          </button>
-        </div>
-      </div>
-
-    </div>
-  </dx-popup>
+  <mep-version-drawings-progress-dialog 
+    [isVisible]="inProgressModelVisible"
+    (cancelClicked)="onCancelDrawingVersioning()"
+    >
+  </mep-version-drawings-progress-dialog>
 </div>
 
 
