@@ -13,7 +13,7 @@ import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
-  showSpinner: boolean = true;
+  showSpinner: boolean;
   presetLists: PresetList[] = [];
   purchaseLists: PurchaseList[] = [];
 
@@ -40,9 +40,12 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
 
     this.getListsInfo();
+    this.listsErrorsHandler();
   }
 
   getListsInfo(): void {
+    this.showSpinner = true;
+
     this.projectsFacade.allPresetListItems$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((presetLists: PresetList[]) => {
@@ -61,6 +64,13 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
           this.showSpinner = false;
         }
       });
+  }
+
+  listsErrorsHandler(): void {
+    this.projectsFacade.isLoadPurchaseListsFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.purchaseLists = [];
+      this.showSpinner = false;
+    });
   }
 
   onItemSelected($event: any) {
