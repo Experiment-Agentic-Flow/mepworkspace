@@ -191,7 +191,7 @@ describe('PurchaseListsComponent', () => {
       });
     });
 
-    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
+    it('should subscribe on isLoadPurchaseListsFailure$ and return error message', () => {
       jest.spyOn(component, 'getListsInfo');
       projectsFacade.isLoadPurchaseListsFailure$ = of(
         SxmobileProjectsActions.loadPurchaseListsFailure({ errorMessage: '' })
