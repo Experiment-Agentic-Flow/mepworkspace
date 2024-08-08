@@ -25,6 +25,7 @@ import { ProjectsResolverService } from './services/projects-resolver.service';
 import { PurchaseListDetailsComponent } from "./components/purchase-list-details/purchase-list-details.component";
 import { ToggleButtonComponent } from "./components/toggle-button/toggle-button.component";
 import { SortButtonComponent } from "./components/sort-button/sort-button.component";
+import { CounterButtonComponent } from "./components/counter-button/counter-button.component";
 
 export const projectRoutes: Route[] = [
   {
@@ -74,12 +75,14 @@ export const projectRoutes: Route[] = [
     PurchaseListDetailsComponent,
     ToggleButtonComponent,
     SortButtonComponent,
+    CounterButtonComponent,
   ],
   exports: [
     ProjectsComponent,
     PurchaseListsComponent,
     ToggleButtonComponent,
     SortButtonComponent,
+    CounterButtonComponent,
   ],
   providers: [
     {

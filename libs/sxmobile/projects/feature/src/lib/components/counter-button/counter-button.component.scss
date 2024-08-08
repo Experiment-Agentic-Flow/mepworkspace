@@ -1,0 +1,17 @@
+@import 'trimbleThemes/theme.scss';
+
+.mobile-btn-outlined {
+  .disabled-decrement {
+    opacity: 0.5;
+  }
+}
+
+:host ::ng-deep .dx-button .dx-button-content {
+  justify-content: space-between !important;
+  padding: 8px 12px !important;
+}
+
+
+:host ::ng-deep .dx-state-active {
+  background-color: transparent !important;
+}
