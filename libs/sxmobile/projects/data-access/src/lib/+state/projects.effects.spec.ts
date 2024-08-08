@@ -125,9 +125,9 @@ describe('ProjectsEffects', () => {
 
       const mockProjectsResponse = {
         items: [],
-        itemCount: 1,
+        itemCount: 0,
         totalPages: 1,
-        totalItems: 1,
+        totalItems: 0,
         pageNumber: 1,
         pageSize: 100,
       } as Paginated<ProcurementProject>;
