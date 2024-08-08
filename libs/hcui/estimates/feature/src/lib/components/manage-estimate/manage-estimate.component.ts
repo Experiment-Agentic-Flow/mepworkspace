@@ -22,8 +22,8 @@ import cloneDeep from 'lodash/cloneDeep';
 import { Observable, combineLatest } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { FeatureFlags } from '../../flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Guid } from 'guid-typescript';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -46,6 +46,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   isFeatureMCAALabour$: Observable<boolean>;
   featureFlags: FeatureToggleData;
   featureFlagMultipleLaborColumns = false;
+  featureDevCreateEstimateIssue = false;
 
   MeasurementSystemKeys: string[] = Object.keys(MeasurementSystem);
   estimateForm: FormGroup;
@@ -59,7 +60,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   region: Region;
   currentLaborUnit: LaborUnits;
   currentMeasuringUnit: string;
-  isMechanicalNA: boolean;
   isOnSubmit = false;
   referenceWbsTreeListForRegion: WbsReferenceData[] = [];
   isSpinnerVisible$: Observable<boolean>;
@@ -84,7 +84,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private estimateStateService: StateService,
     private estimateFacade: HcuiEstimatesFacade,
-    private licenseApi: LicenseApi
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.isAlive = true;
     this.estimateStateService.isUkLicense$.pipe(take(1)).subscribe((isUkLicense) => (this.isUkLicense = isUkLicense));
@@ -105,11 +105,15 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       this.featureFlags = featureFlagData;
     });
 
-    this.licenseApi
-      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(take(1)).subscribe(featureFlagMultipleLabor => {
+      this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+    })
+
+    this.featureFlagsApi
+      .getFeatureFlagStatus(FeatureFlags.TruEst_DEV_CreateEstimateIssue)
       .pipe(takeUntilDestroyed())
-      .subscribe((featureFlagMultipleLabor) => {
-        this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
+      .subscribe((featureDevCreateEstimateIssue) => {
+        this.featureDevCreateEstimateIssue = featureDevCreateEstimateIssue;
       });
 
     combineLatest([this.isFeatureMCAALabour$, this.mcaaAuthDetails$])
@@ -150,7 +154,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
 
       this.setAvailableIndustries();
       this.loadPreviousIndustry();
-      this.setIsMechanicalNA(this.currentIndustry?.type);
     });
 
     this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.isAlive)).subscribe((projects) => {
@@ -251,7 +254,10 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
       if (!this.currentMeasuringUnit && this.region === Discriminator.US) {
         this.currentMeasuringUnit = this.getEnumKeyAsString(MeasurementSystem.UsScale);
       }
-      this.currentLaborUnit = this.isMechanicalNA ? LaborUnits.MCAALabor : LaborUnits.TrimbleLabor;
+      this.currentLaborUnit =
+        this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense
+          ? LaborUnits.MCAALabor
+          : LaborUnits.TrimbleLabor;
     }
 
     this.currentStatus = this.statuses.filter(
@@ -435,16 +441,27 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         projectInfo.trimbleConnectLicenseId = this.trimbleConnectLicenseId;
       }
 
-      var transactionId = Guid.create().toString();
+      if (this.featureDevCreateEstimateIssue) {
+        var transactionId = Guid.create().toString();
 
-      this.estimateFacade.createEstimateJob(
-        this.estimateViewModel,
-        generateNewProject,
-        this.userId,
-        projectInfo,
-        this.selectedTemplateEstimateInfo?.id,
-        this.customerForest
-      );
+        this.estimateFacade.startCreateEstimateJob({
+          transactionId: transactionId,
+          estimateViewModel: { ...this.estimateViewModel },
+          generateNewProject: generateNewProject,
+          projectInfo: projectInfo,
+          templateEstimateId: this.selectedTemplateEstimateInfo?.id,
+          customerForest: this.customerForest
+        });
+      } else {
+        this.estimateFacade.createEstimateJob(
+          this.estimateViewModel,
+          generateNewProject,
+          this.userId,
+          projectInfo,
+          this.selectedTemplateEstimateInfo?.id,
+          this.customerForest
+        );
+      }
 
       this.storeSelectedIndustry();
     } else {
@@ -484,8 +501,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
         case LaborUnits.Labor3:
           return this.featureFlagMultipleLaborColumns;
         case LaborUnits.MCAALabor:
-          return isCreate ? this.isMechanicalNA && !this.isUkLicense
-            : industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
+          return this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
         case LaborUnits.NECANormal:
         case LaborUnits.NECADifficult:
         case LaborUnits.NECAVeryDifficult:
@@ -534,9 +550,7 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
   }
 
   onIndustryChanged(e: { type: DiscriminatorIndustry }) {
-    this.setIsMechanicalNA(e.type);
-
-    if (this.isMechanicalNA) {
+    if (this.currentIndustry.type === DiscriminatorIndustry.Mechanical && !this.isUkLicense) {
       this.currentLaborUnit = LaborUnits.MCAALabor;
     }
     this.setAllowedLaborUnits(e.type, true);
@@ -544,10 +558,6 @@ export class ManageEstimateComponent implements OnInit, OnDestroy {
     if (!this.allowedLaborUnits.includes(this.currentLaborUnit)) {
       this.currentLaborUnit = this.allowedLaborUnits[0];
     }
-  }
-
-  setIsMechanicalNA(industry: DiscriminatorIndustry) {
-    this.isMechanicalNA = industry === DiscriminatorIndustry.Mechanical && !this.isUkLicense;
   }
 
   onEstimateSelectionChanged(event) {

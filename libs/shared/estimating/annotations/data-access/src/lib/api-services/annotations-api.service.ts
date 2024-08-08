@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 
 /**
@@ -26,5 +27,9 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   updateFilterTakeoffIds(takeoffIds: string[]) {
     this.annotationsFacade.updateFilterTakeoffIds(takeoffIds);
+  }
+
+  setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {
+    this.annotationsFacade.setOrderAndSaveAnnotationGroups(groupIds, orderDirection);
   }
 }

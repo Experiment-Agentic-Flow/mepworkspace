@@ -1,8 +1,11 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import {
+  ActionType,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
+  CrudOperation,
   TakeOffIdsByDrawingIdAndMultiPageId,
   TakeoffAnnotation,
   UnlinkTakeoffId,
@@ -701,6 +704,81 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             return of(AnnotationActions.deleteAnnotationGroupsByItemIdsError());
           })
         );
+      })
+    )
+  );
+
+  setOrderAndSaveAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.setOrderAndSaveAnnotationGroups),
+      withLatestFrom(
+        this.annotationsFacade.annotationGroups$,
+        this.annotationsFacade.maxOrder$,
+        this.annotationsFacade.minOrder$
+      ),
+      concatMap(([action, annotationGroups, maxOrder, minOrder]) => {
+        const annotationGroupsClone = [...annotationGroups];
+        const annotationGroupsToChange = action.groupIds
+          .map((gId) => annotationGroupsClone.find((g) => g.id === gId))
+          .filter((g) => g);
+
+        if (annotationGroupsToChange.length === 0) {
+          return EMPTY;
+        }
+
+        const updatedAnnotationGroupIds: Set<string> = new Set<string>();
+
+        annotationGroupsToChange.forEach((annotationGroup, index) => {
+          switch (action.orderDirection) {
+            case 'front':
+              annotationGroup.order = maxOrder + index + 1;
+              break;
+            case 'back':
+              annotationGroup.order = minOrder - index - 1;
+              break;
+            case 'backward': {
+              const groupIndex = annotationGroupsClone
+                .sort((a, b) => a.order - b.order)
+                .findIndex((g) => g.id === annotationGroup.id);
+              if (groupIndex > 0) {
+                const previousGroup = annotationGroupsClone[groupIndex - 1];
+                const currentGroupOrder = annotationGroup.order;
+                annotationGroup.order = previousGroup.order;
+                previousGroup.order = currentGroupOrder;
+
+                updatedAnnotationGroupIds.add(previousGroup.id);
+              }
+              break;
+            }
+            case 'forward': {
+              const groupIndex = annotationGroupsClone
+                .sort((a, b) => a.order - b.order)
+                .findIndex((g) => g.id === annotationGroup.id);
+
+              if (groupIndex < annotationGroupsClone.length - 1) {
+                const nextGroup = annotationGroupsClone[groupIndex + 1];
+                const currentGroupOrder = annotationGroup.order;
+                annotationGroup.order = nextGroup.order;
+                nextGroup.order = currentGroupOrder;
+
+                updatedAnnotationGroupIds.add(nextGroup.id);
+              }
+              break;
+            }
+          }
+
+          updatedAnnotationGroupIds.add(annotationGroup.id);
+        });
+
+        const saveAnnotationGroups: AnnotationGroupSaveObject[] = annotationGroupsClone
+          .filter((g) => updatedAnnotationGroupIds.has(g.id))
+          .map((group) => ({
+            annotationGroup: group,
+            crudOperation: CrudOperation.save,
+            actionType: ActionType.setOrder,
+          }));
+
+        return of(AnnotationActions.saveAnnotationGroups(saveAnnotationGroups));
       })
     )
   );

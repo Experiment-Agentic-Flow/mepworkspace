@@ -338,20 +338,11 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _graphicalTakeoffAutoCountPage.ClickCreateSearchButtonModalAutoCount();
     }
 
-    private void CreatePrimaryAutoCount(
-      string searchNameAutoCount,
-      int confidenceSliderValue,
-      string rotationOption,
-      int intervalSliderValue = 0
-      )
+    private void CreatePrimaryAutoCount(string searchNameAutoCount, int confidenceSliderValue, string rotationOption, int intervalSliderValue = 0)
     {
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
-      RunPrimaryAutoCountSearch(
-       searchNameAutoCount,
-       confidenceSliderValue,
-       rotationOption,
-       intervalSliderValue
-       );
+      WakeUpPatternService();
+      RunPrimaryAutoCountSearch(searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
     }
 
     private void CreateWorkspaceForAutoCountSearch(string annotationType)
@@ -409,15 +400,27 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     {
       RectangleCoords xyRecCoords = new(510, 459, 558, 543);
 
-      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters
-        (
-        xyRecCoords,
-        searchNameAutoCount,
-        confidenceSliderValue,
-        rotationOption,
-        intervalSliderValue
-        );
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, searchNameAutoCount, confidenceSliderValue, rotationOption, intervalSliderValue);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedPrimarySearchResults();
+    }
+
+    private void WakeUpPatternService()
+    {
+      /// <summary>
+      /// The purpose of this is to perform a primary search to wake up the pattern service.
+      /// The PowerNaps are to ensure the search has adequate time to start but not enough to complete.
+      /// The in progress primary search is deleted.
+      /// Once deleted the rest of the test can continue.
+      /// </summary>
+
+      RectangleCoords xyRecCoords = new(510, 459, 558, 543);
+
+      _graphicalTakeoffAutoCountHelper.CreateNewPrimaryAutoCountSearchAreaWithParameters(xyRecCoords, _ninetyRotation70Confidence.primaryAutoCountSearchName, sliderConfidence.seventyPercent, rotationOption.ninetyDegreeRotation);
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickDeleteAutoCountButton();
     }
   }
 }
