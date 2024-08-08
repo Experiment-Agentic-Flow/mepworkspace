@@ -27,7 +27,7 @@
     [navOnClick]="true"
     class="custom-card purchase-list-item"
     [isHeaderHidden]="true"
-    *ngFor="let item of purchaseListItems"
+    *ngFor="let item of purchaseListItems; let i = index"
     [ngClass]="{'purchase-list-item-card-view':cardView, 'purchase-list-item-list-view':!cardView}"
   >
     <ng-template #bodyTemplate>
@@ -39,6 +39,34 @@
           <div class="card-title">{{ item.title }}</div>
           <div class="card-manufacturer">{{ item.manufacturer }}</div>
           <div class="card-catalogCode">{{ item.catalogCode }}</div>
+        </div>
+        <div class="quick-list-btn-wrapper" *ngIf="!cardView">
+          <dx-button
+            id="quickList"
+            stylingMode="outlined"
+            class="mobile-btn-outlined quick-list-btn"
+            type="default"
+            height="48px"
+            width="48px"
+            *ngIf="!item.addedToQuickList"
+            (click)="addToQuickList(item, i)"
+          >
+            <img src="/assets/images/quick-list-white.svg" class="chevron-icon" />
+          </dx-button>
+          <ng-container *ngIf="item.addedToQuickList">
+            <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
+            <dx-button
+              id="binBtn"
+              stylingMode="outlined"
+              class="mobile-btn-outlined quick-list-btn"
+              type="default"
+              height="48px"
+              width="48px"
+              (click)="removeFromQuickList(item, i)"
+            >
+              <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+            </dx-button>
+          </ng-container>
         </div>
       </div>
     </ng-template>
@@ -52,10 +80,25 @@
             type="default"
             height="48px"
             width="48px"
-            (click)="addToQuickList()"
+            *ngIf="!item.addedToQuickList"
+            (click)="addToQuickList(item, i)"
           >
             <img src="/assets/images/quick-list-white.svg" class="chevron-icon" />
           </dx-button>
+          <ng-container *ngIf="item.addedToQuickList">
+            <mep-counter-button [(counter)]="item.amount"></mep-counter-button>
+            <dx-button
+              id="binBtn"
+              stylingMode="outlined"
+              class="mobile-btn-outlined quick-list-btn"
+              type="default"
+              height="48px"
+              width="48px"
+              (click)="removeFromQuickList(item, i)"
+            >
+              <img src="/assets/images/bin-white.svg" class="chevron-icon" />
+            </dx-button>
+          </ng-container>
         </div>
       </div>
     </ng-template>

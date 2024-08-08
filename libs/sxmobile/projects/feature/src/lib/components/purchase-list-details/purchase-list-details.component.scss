@@ -47,6 +47,10 @@
       display: inline-block;
       margin: 4px;
 
+      ::ng-deep .mep-card {
+        height: 368px !important;
+      }
+
       @media screen and (max-width: 767px) {
         width: 100%;
         margin: 4px 0;
@@ -86,14 +90,6 @@
       .custom-card-footer {
         padding: 10px 16px;
         height: 70px;
-
-        .quick-list-btn-wrapper {
-          float: right;
-
-          .quick-list-btn {
-            background-color: $col_trimble_blue;
-          }
-        }
       }
     }
 
@@ -139,6 +135,24 @@
             color: $col_neutral_gray_6;
           }
         }
+
+        .quick-list-btn-wrapper {
+          align-self: center;
+          margin-left: auto;
+          margin-right: 8px;
+        }
+      }
+    }
+
+    .quick-list-btn-wrapper {
+      float: right;
+
+      .quick-list-btn {
+        background-color: $col_trimble_blue;
+      }
+
+      mep-counter-button {
+        margin-right: 8px;
       }
     }
   }

@@ -54,30 +54,40 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
       manufacturer: 'Manufacturer: Cooper Building...',
       catalogCode: 'Catalog Code: THW-300-YEL-37S...',
+      addedToQuickList: false,
+      amount: 0
     },
     {
       img: 'brown',
       title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
       manufacturer: 'Manufacturer: Cooper Building...',
       catalogCode: 'Catalog Code: THW-300-BRN-37S...',
+      addedToQuickList: false,
+      amount: 0
     },
     {
       img: 'silver',
       title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
       manufacturer: 'Manufacturer: Cooper Building...',
       catalogCode: 'Catalog Code: THW-300-GRY-37S...',
+      addedToQuickList: false,
+      amount: 0
     },
     {
       img: 'red',
       title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
       manufacturer: 'Manufacturer: Cooper Building...',
       catalogCode: 'Catalog Code: THW-300-RED-37S...',
+      addedToQuickList: false,
+      amount: 0
     },
     {
       img: 'green',
       title: 'Copper Building Wire Thw -300-yel-37str cu-500r',
       manufacturer: 'Manufacturer: Cooper Building...',
       catalogCode: 'Catalog Code: THW-300-GRN-37S...',
+      addedToQuickList: false,
+      amount: 0
     },
   ];
   cardView = true;
@@ -131,8 +141,14 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     return this.innerWidth > 767;
   }
 
-  addToQuickList() {
+  addToQuickList(item, i) {
+    this.purchaseListItems[i].addedToQuickList = true;
+    this.purchaseListItems[i].amount = 1;
+  }
 
+  removeFromQuickList(item, i) {
+    this.purchaseListItems[i].addedToQuickList = false;
+    this.purchaseListItems[i].amount = 0;
   }
 
   ngOnDestroy(): void {
