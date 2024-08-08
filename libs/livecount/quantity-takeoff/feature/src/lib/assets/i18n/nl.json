@@ -113,7 +113,8 @@
   },
   "origin": {
     "manual": "Handmatig",
-    "model3D": "3D model"
+    "model3D": "3D model",
+    "varies": "Varieert"
   },
   "columnOptions": "Kolomopties",
   "downloadTakeoffData": {
