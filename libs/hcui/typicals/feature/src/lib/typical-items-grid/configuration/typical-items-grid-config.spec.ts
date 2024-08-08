@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EMPTY, of } from 'rxjs';
 import { TypicalItemsGridConfig } from './typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './typical-items-grid-column-definition';

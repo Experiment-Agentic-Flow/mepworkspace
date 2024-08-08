@@ -7,6 +7,7 @@ import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
@@ -23,7 +24,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       }),
     });
 
-    featureFlagsApi = MockService(FeatureFlagsApi, {
+    featureFlagsApi = MockService(FeatureFlagsApiService, {
       featureFlagData$: EMPTY,
     });
 

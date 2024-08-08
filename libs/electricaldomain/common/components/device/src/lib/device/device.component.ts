@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
@@ -34,6 +34,8 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
   @Input({ required: false }) regulation: Regulation | undefined;
 
+  @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
+
   isDeviceAdded: boolean;
 
   projectId: string;
@@ -53,7 +55,7 @@ export class DeviceComponent implements OnInit {
 
   ngOnInit(): void {
     this.isDeviceAdded = this.device !== null;
-    if(this.regulation === undefined){
+    if (this.regulation === undefined) {
       this.regulation = DefaultRegulation;
     }
   }
@@ -64,6 +66,10 @@ export class DeviceComponent implements OnInit {
 
   switchClickOnOff(onOff: boolean): void {
     this.isDeviceAdded = onOff;
+
+    if (this.device === null && onOff) {
+      this.addDevice.emit(this.deviceType);
+    }
   }
 
   isCheckedOnOff(): boolean {
