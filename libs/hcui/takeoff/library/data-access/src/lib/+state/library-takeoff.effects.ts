@@ -92,9 +92,12 @@ export class LibraryTakeoffEffects {
   pricingDetails$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.contentDetailsLoaded),
-      map((action) =>
-        CoreTakeoffAction.pricingLoaded({
-          price: action.content.discountMultiplier !== 1 ? action.content.netPrice : action.content.unitPrice,
+      map((action) =>        
+        CoreTakeoffAction.pricingLoaded({          
+          price:
+            !action.content.discountMultiplier || action.content.discountMultiplier === 1
+              ? action.content.unitPrice
+              : action.content.netPrice,
           priceQuantity: action.content.priceQuantity,
         })
       )
