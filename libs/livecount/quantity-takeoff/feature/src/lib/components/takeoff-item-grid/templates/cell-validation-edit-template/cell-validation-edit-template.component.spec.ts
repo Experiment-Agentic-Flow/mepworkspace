@@ -129,6 +129,7 @@ describe('CellValidationEditTemplateComponent', () => {
     ) as HTMLDivElement;
 
     expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
+    expect(cellTemplate.innerHTML).toContain('disabled');
   }));
 
   it('onDataChange() should  call setValue()', () => {

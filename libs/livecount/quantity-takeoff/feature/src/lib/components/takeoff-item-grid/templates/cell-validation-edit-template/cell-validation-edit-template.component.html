@@ -9,7 +9,7 @@
       'read-only-cell': cell.data[cell.column.name]?.isReadOnly || cell.data[cell.column.name]?.hasAnnotation,
     }"
   >
-    <ng-container *ngIf="cell.data[cell.column.name]?.hasAnnotation; else unlinkedQuantity">
+    <ng-container *ngIf="cell.data[cell.column.name]?.isReadOnly || cell.data[cell.column.name]?.hasAnnotation; else unlinkedQuantity">
       <div disabled="true" class="row">
         <div
           #takeoffQuantityAnnotationIcon
