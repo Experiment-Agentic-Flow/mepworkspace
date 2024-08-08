@@ -51,7 +51,7 @@ export class TrimbleExplorerContentProvider implements ContentProvider {
         .subscribe((extendedData) => {
           const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(itemDetails, laborUnits);
           const useCompanyDefinedValues = this.useCompanyDefinedValues(extendedData);
-          const unitPrice = useCompanyDefinedValues ? extendedData[0].itemProps.netPrice : discoveryItem.unitPrice;
+          const netPrice = useCompanyDefinedValues ? extendedData[0].itemProps.netPrice : discoveryItem.unitPrice;
           const discountMultiplier = useCompanyDefinedValues ? extendedData[0].itemProps.discountMultiplier : 1;
           const priceOrigin = useCompanyDefinedValues ? PriceOrigin.CompanyDefined : null;
           const item: ContentItem = {
@@ -59,7 +59,8 @@ export class TrimbleExplorerContentProvider implements ContentProvider {
             size: discoveryItem.size,
             measureType: discoveryItem.measureType === 'Length' ? ItemMeasureType.Length : ItemMeasureType.Count,
             laborHours: discoveryItem.laborHours,
-            unitPrice,
+            unitPrice: discoveryItem.unitPrice,
+            netPrice,
             itemId,
             manufacturerName: discoveryItem.manufacturerName,
             catalogNumber: discoveryItem.catalogNumber,

@@ -25,6 +25,7 @@ export interface ContentItem<T = any> {
   availableSizes?: ContentItemSize[];
   unitPrice: number;
   priceOrigin?: PriceOrigin;
+  netPrice?: number;
   discountMultiplier?: number;
   quantity?: number;
   totalQuantity?: number;
