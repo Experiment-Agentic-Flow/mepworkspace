@@ -104,8 +104,14 @@ export class ImportItemsEffects {
                 return ImportItemsActions.fileExtractionFailed();
               case ImportItemsStatus.dataMigrationInProgress:
                 return ImportItemsActions.dataMigrationInProgress();
-                case ImportItemsStatus.awaitingConfirmation:
-                  return ImportItemsActions.awaitingConfirmation();
+              case ImportItemsStatus.awaitingConfirmation:
+                return ImportItemsActions.awaitingConfirmation();
+              case ImportItemsStatus.finalizingMigration:
+                return ImportItemsActions.finalizingMigration();
+                case ImportItemsStatus.finalizingMigrationFailed:
+                  return ImportItemsActions.finalizingMigrationFailed();
+              case ImportItemsStatus.migrationFinalized:
+                return ImportItemsActions.migrationFinalized();
               default:
                 return { type: 'NO_ACTION' };
             }
@@ -141,6 +147,25 @@ export class ImportItemsEffects {
           }),
           catchError(() => {
             return of(ImportItemsActions.startImportFailed());
+          })
+        );
+      })
+    )
+  );
+
+  confirmImport$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ImportItemsActions.confirmImport),
+      withLatestFrom(this.store.select(ImportItemsSelectors.getSelectedFile)),
+      switchMap(([_, selectedFile]) => {
+        const timeoutInMillis = 60000;
+        return this.importItemsService.confirmImport(selectedFile.id).pipe(
+          timeout(timeoutInMillis),
+          map(() => {
+            return ImportItemsActions.confirmImportSuccess();
+          }),
+          catchError(() => {
+            return of(ImportItemsActions.confirmImportFailed());
           })
         );
       })
@@ -223,9 +248,9 @@ export class ImportItemsEffects {
         });
     });
 
-    // Azure client will notify a progress change before the actual failure
+    // Azure client will notify a progress change when a failure occurs
     // This progress change misleadingly shows loaded bytes to be equal to total bytes
-    // Added debouce as we're only interested in the failure i.e. the most recent emission of the two
+    // Added debouce as we're only interested in the failure itself i.e. the most recent emission of the two
     return upload$.pipe(debounceTime(100));
   }
 }

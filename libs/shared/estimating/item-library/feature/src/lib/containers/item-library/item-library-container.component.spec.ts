@@ -8,13 +8,13 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
-import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
-import { StateService } from '../application-services/state.service';
-import { ItemLibraryToolbarComponent } from '../components/item-library-toolbar/item-library-toolbar.component';
-import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
-import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
+import { StateService } from '../../application-services/state.service';
+import { ItemLibraryToolbarComponent } from '../../components/item-library-toolbar/item-library-toolbar.component';
+import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
+import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
-import { TrimbleContentExplorerContainerComponent } from './trimble-content-explorer-container/trimble-content-explorer-container.component';
+import { TrimbleContentExplorerContainerComponent } from '.././trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('ItemLibraryContainerComponent', () => {
