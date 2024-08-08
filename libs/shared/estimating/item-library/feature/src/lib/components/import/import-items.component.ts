@@ -1,4 +1,4 @@
-import { Component, computed, EventEmitter, Input, Output, Signal } from '@angular/core';
+import { Component, computed, EventEmitter, Input, Output, signal, Signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ImportItemsFacade,
@@ -21,6 +21,7 @@ export class ImportItemsComponent {
   isFileProcessing: Signal<boolean>;
   importStatusMessageKey: Signal<string>;
   isImportEnabled: Signal<boolean>;
+  showBusy: Signal<boolean>;
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.isFileProcessing = toSignal(
@@ -36,8 +37,11 @@ export class ImportItemsComponent {
     );
 
     this.isImportEnabled = toSignal(
-      this.importItemFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.awaitingConfirmation))
+      this.importItemFacade.importStatus$.pipe(map((status) => status >= ImportItemsStatus.awaitingConfirmation))
     );
+
+    this.showBusy = toSignal(
+      this.importItemFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.finalizingMigration)))
   }
 
   uploadFile(event) {
@@ -60,5 +64,9 @@ export class ImportItemsComponent {
 
   retryImport() {
     this.importItemFacade.retryImport();
+  }
+
+  onImportButtonClicked() {
+    this.importItemFacade.confirmImport();
   }
 }

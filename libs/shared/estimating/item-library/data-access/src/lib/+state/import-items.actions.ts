@@ -16,6 +16,12 @@ export const dataMigrationInProgress = createAction('[ImportItems] Data Migratio
 
 export const awaitingConfirmation = createAction('[ImportItems] Awaiting Confirmation');
 
+export const finalizingMigration = createAction('[ImportItems] Finalizing Migration');
+
+export const finalizingMigrationFailed = createAction('[ImportItems] Finalizing Migration Failed');
+
+export const migrationFinalized = createAction('[ImportItems] Migration Finalized');
+
 export const fileImportCancelled = createAction('[ImportItems] File Import Cancelled');
 
 export const fileUploadCancelled = createAction('[ImportItems] File Upload Cancelled');
@@ -39,3 +45,9 @@ export const importSignalRHubConnected = createAction('[ImportItems] Import Sign
 export const retryImport = createAction('[ImportItems] Retry Import');
 
 export const importHubConnectionLost = createAction('[ImportItems] Import SignalR Hub Connection Lost');
+
+export const confirmImport = createAction('[ImportItems] Confirm Import');
+
+export const confirmImportSuccess = createAction('[ImportItems] Confirm Import Success');
+
+export const confirmImportFailed = createAction('[ImportItems] Confirm Import Failed');

@@ -162,6 +162,27 @@ const reducer = createReducer(
       progressValue: 100,
       importStatus: ImportItemsStatus.awaitingConfirmation,
     },
+  })),
+  on(ImportItemsActions.confirmImport, ImportItemsActions.finalizingMigration, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.finalizingMigration,
+    },
+  })),
+  on(ImportItemsActions.finalizingMigrationFailed, ImportItemsActions.confirmImportFailed, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.finalizingMigrationFailed,
+    },
+  })),
+  on(ImportItemsActions.migrationFinalized, (state) => ({
+    ...state,
+    selectedFile: {
+      ...state.selectedFile,
+      importStatus: ImportItemsStatus.migrationFinalized,
+    },
   }))
 );
 

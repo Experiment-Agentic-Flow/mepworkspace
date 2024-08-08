@@ -8,4 +8,7 @@ export enum ImportItemsStatus {
     dataMigrationInProgress = 6,
     dataMigrationFailed = 7,
     awaitingConfirmation = 8,
+    finalizingMigration = 9,
+    finalizingMigrationFailed = 10,
+    migrationFinalized = 11
 }

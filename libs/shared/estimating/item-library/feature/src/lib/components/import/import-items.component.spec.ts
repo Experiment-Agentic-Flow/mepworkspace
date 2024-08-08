@@ -471,7 +471,8 @@ describe('ImportItemsComponent', () => {
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
           .nativeElement as HTMLDivElement;
 
-        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorUploading');
+          // using contains to better handle formatting changes which introduce whitespace
+        expect(errorTextDiv.innerHTML).toContain('itemLibrary.importItems.errorUploading');
       });
 
       it('should show an processing error message when an error occurs during processing', () => {
@@ -483,7 +484,7 @@ describe('ImportItemsComponent', () => {
         const errorTextDiv = fixture.debugElement.query(By.css(`[data-test-text='errorText']`))
           .nativeElement as HTMLDivElement;
 
-        expect(errorTextDiv.innerHTML).toEqual('itemLibrary.importItems.errorProcessing');
+        expect(errorTextDiv.innerHTML).toContain('itemLibrary.importItems.errorProcessing'); 
       });
 
       it('should NOT show an error icon and message when there is no error', () => {
@@ -561,6 +562,9 @@ describe('ImportItemsComponent', () => {
   });
 
   describe('Import Button', () => {
+    const queryImportButton = () =>
+      fixture.debugElement.query(By.css(`[data-test-button='import']`)).nativeElement as HTMLButtonElement
+
     [
       { status: ImportItemsStatus.awaitingFileUpload, isDisabled: true },
       { status: ImportItemsStatus.fileExtractionInProgress, isDisabled: true },
@@ -578,10 +582,24 @@ describe('ImportItemsComponent', () => {
         importItemsFacade.importStatus$ = of(testCase.status);
         initComponent();
 
-        const importButton = fixture.debugElement.query(By.css(`[data-test-button='import']`)).nativeElement as HTMLButtonElement;
+        const importButton = queryImportButton();
 
         expect(importButton.disabled).toEqual(testCase.isDisabled);
       });
+    });
+
+    it('should confirm the import when the import button is clicked', () => {
+      const importItemsFacade = TestBed.inject(ImportItemsFacade);
+        importItemsFacade.selectedFile$ = of({ file: {} } as any);
+        importItemsFacade.importStatus$ = of(ImportItemsStatus.awaitingConfirmation);
+        jest.spyOn(importItemsFacade, 'confirmImport');
+
+        initComponent();
+
+        const importButton = queryImportButton();
+        importButton.click();
+
+        expect(importItemsFacade.confirmImport).toHaveBeenCalled();
     });
   });
 });

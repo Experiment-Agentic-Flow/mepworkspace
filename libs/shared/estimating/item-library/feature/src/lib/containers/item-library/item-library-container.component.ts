@@ -1,13 +1,13 @@
 import { Component, signal } from '@angular/core';
-import { StateService } from '../application-services/state.service';
+import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
-import { ItemLibraryGridColumnDefinition } from '../grid-config/item-library-grid-column-definition';
-import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
-import { ItemLibraryToolbarOptions } from '../models/item-library-toolbar-options';
+import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
+import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
+import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { ImportItemsFacade } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { flags } from '../../../../flags';
+import { flags } from '../../../../../flags';
 import { forkJoin } from 'rxjs';
 
 @Component({

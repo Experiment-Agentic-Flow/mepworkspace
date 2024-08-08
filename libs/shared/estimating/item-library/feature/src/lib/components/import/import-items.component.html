@@ -1,4 +1,5 @@
-<div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'">
+<div class="import-items-container" *transloco="let t; read: 'itemLibrary.importItems'" 
+  [mepSpinner]="showBusy()" mepSpinnerSize="medium">
   <div class="description-area" *ngIf="!selectedFile">
     {{ t('description') }}
   </div>
@@ -97,7 +98,9 @@
             src="/assets/estimation/images/info-outlined.svg"
           ></svg-icon>
         </div>
-        <div class="error-text" data-test-text="errorText">{{ isFileProcessing() ? t('errorProcessing') : t('errorUploading') }}</div>
+        <div class="error-text" data-test-text="errorText">
+          {{ isFileProcessing() ? t('errorProcessing') : t('errorUploading') }}
+        </div>
       </div>
 
       <ng-template #progressInfo>
@@ -114,7 +117,13 @@
     <button id="cancel" class="theme-button-outline" (click)="cancelImport()">
       {{ t('cancel') }}
     </button>
-    <button id="import" data-test-button="import" class="theme-button-primary btn-primary" [disabled]="!isImportEnabled()">
+    <button
+      id="import"
+      data-test-button="import"
+      class="theme-button-primary btn-primary"
+      [disabled]="!isImportEnabled()"
+      (click)="onImportButtonClicked()"
+    >
       {{ t('import') }}
     </button>
   </div>
