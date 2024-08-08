@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPColumnOptions, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
 
@@ -15,7 +15,14 @@ export class TrimbleContentExplorerGridColumnDefinition {
     alignment: 'right',
     cellTemplate: 'precisionThreeCell',
     allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
     dataType: 'number',
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.discountMultiplierGreater`),
+      }),
+    ],
   });
 
   netPrice = createColumnOptions({
@@ -25,7 +32,15 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     headerCellTemplate: 'currencyHeaderCell',
     allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     dataType: 'number',
+    validationRules: [
+      createRangeRule({
+        max: 99999.0,
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.netPriceGreater`),
+      }),
+    ],
   });
 
   customLabor = createColumnOptions({
@@ -34,7 +49,14 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     alignment: 'right',
     allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
     dataType: 'number',
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.laborGreater`),
+      }),
+    ],
   });
 
   laborUnit = createColumnOptions({
