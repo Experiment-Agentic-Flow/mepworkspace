@@ -6,7 +6,7 @@ import { Component, EventEmitter, Inject, OnInit, Output, ViewChild } from '@ang
 import {
   IPanelDataFacade,
   PANEL_DATA_FACADE_TOKEN
-} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade';
+} from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { Observable, Subscription } from 'rxjs';
 import { PanelCircuitDataReturnCodes } from '../../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../../models/paneldata-info';

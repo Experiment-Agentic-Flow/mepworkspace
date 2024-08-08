@@ -36,8 +36,7 @@ export interface ISystemPanelFrameFacade {
   selectClearance(): Observable<BooleanObject>;
   getProjectList(): void;
   selectProjectList(): Observable<string[]>;
-  getWireFillList(projectName: string, categoryName: string): void;
-  selectWireFillList(): Observable<string[]>;
+  getWireFillList(projectName: string, categoryName: string): Promise<string[]>;
   updateSystemList(): void;
   getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   downloadUnreferencedFamilies(systemName: string): Observable<boolean>;

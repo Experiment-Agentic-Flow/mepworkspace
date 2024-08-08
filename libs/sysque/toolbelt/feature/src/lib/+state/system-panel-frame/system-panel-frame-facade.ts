@@ -13,7 +13,6 @@ import {
   selectDockableProjectList,
   selectHangerNeeded,
   selectIsClearance,
-  selectDockableWireSpecList,
 } from '../tool-belt.selector';
 import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
@@ -23,7 +22,6 @@ import {
   getCategoryListAction,
   getFittingsListAction,
   initializeProjectList,
-  initializeWireFillList,
   sendPopupRoutingAction,
   updateIsClearance,
   updateIsHangerNeeded,
@@ -55,16 +53,12 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     private dataInitializerService: DataInitializerService,
   ) {}
 
-  public getWireFillList(projectName: string, categoryName: string): void {
-    this.store.dispatch(initializeWireFillList({ projectName, categoryName }));
+  public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
+    return this.dataInitializerService.InitializeWireList(projectName, categoryName);
   }
 
   public getConfigurationLocation(): void {
     this.store.dispatch(GetConfigurationLocation());
-  }
-
-  public selectWireFillList(): Observable<string[]> {
-    return this.store.select(selectDockableWireSpecList);
   }
 
   public selectProjectList(): Observable<string[]> {
@@ -88,11 +82,11 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public getPanelType(systemName: string): Promise<boolean> {
-    return this.dataInitializerService.CheckPanelSystem(systemName)
+    return this.dataInitializerService.CheckPanelSystem(systemName);
   }
 
   public getCircuitList(projectName: string, panelName: string): Promise<string[]> {
-    return this.dataInitializerService.getCircuitList(projectName, panelName)
+    return this.dataInitializerService.getCircuitList(projectName, panelName);
   }
 
   public updateHangerNeeded(systemName: string, isChecked: boolean): void {
