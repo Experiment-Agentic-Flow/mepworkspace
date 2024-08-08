@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationFilterState } from '@hcworkspace/shared/estimating/annotations/model';
-import * as cloneDeep from 'lodash/cloneDeep';
+import { cloneDeep } from 'lodash/cloneDeep';
 import { Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 
