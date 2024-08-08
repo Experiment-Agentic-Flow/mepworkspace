@@ -3,10 +3,10 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
-import { Ocpd, ProtectiveDevice } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-supply-protection',
@@ -20,11 +20,7 @@ export class SupplyProtectionComponent implements OnInit {
   supplyId: string;
   locationId: string;
 
-  protections$: Observable<{
-    ocpd: Ocpd | null | undefined;
-    rcd: ProtectiveDevice | null | undefined;
-    afdd: ProtectiveDevice | null | undefined;
-  }>;
+  deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
@@ -34,18 +30,18 @@ export class SupplyProtectionComponent implements OnInit {
 
     navigationService.deviceCallerPath = `/supply/${this.projectId}/${this.supplyId}/protection`;
 
-    this.protections$ = combineLatest({
-      ocpd: protectivedeviceFacade.ocpd$,
-      rcd: protectivedeviceFacade.rcd$,
-      afdd: protectivedeviceFacade.afdd$
-    });
+    this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
   }
 
   ngOnInit(): void {
     this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.supplyId, this.locationId);
   }
 
-  showPdc(ocpd: Ocpd | null | undefined, rcd: ProtectiveDevice | undefined, afdd: ProtectiveDevice | undefined): boolean {
-    return this.navigationService.showPdc(ocpd, rcd, afdd);
+  showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
+    return this.navigationService.showPdc(deviceCombinationEntity);
+  }
+
+  onAddDevice(deviceType: CircuitProtectionDeviceType): void {
+    this.protectivedeviceFacade.addDevice(this.projectId, this.supplyId, this.locationId, deviceType);
   }
 }

@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPColumnOptions, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
 
 @Injectable()
 export class TrimbleContentExplorerGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) {}
 
   discountMultiplier = createColumnOptions({
     caption: this.translocoService.translate(
@@ -15,8 +15,14 @@ export class TrimbleContentExplorerGridColumnDefinition {
     alignment: 'right',
     cellTemplate: 'precisionThreeCell',
     allowEditing: true,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
     dataType: 'number',
-    calculateCellValue: (rowData) => this.calculateDiscountMultiplier(rowData),
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.discountMultiplierGreater`),
+      }),
+    ],
   });
 
   netPrice = createColumnOptions({
@@ -26,8 +32,15 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionTwoCell',
     headerCellTemplate: 'currencyHeaderCell',
     allowEditing: true,
+    editorOptions: { format: '#0.00', step: 0, showClearButton: true },
     dataType: 'number',
-    calculateCellValue: (rowData) => this.calculateNetPrice(rowData),
+    validationRules: [
+      createRangeRule({
+        max: 99999.0,
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.netPriceGreater`),
+      }),
+    ],
   });
 
   customLabor = createColumnOptions({
@@ -36,7 +49,14 @@ export class TrimbleContentExplorerGridColumnDefinition {
     cellTemplate: 'precisionThreeCell',
     alignment: 'right',
     allowEditing: true,
-    calculateCellValue: (rowData) => rowData.customLabor ? rowData.customLabor : rowData.laborHours,
+    editorOptions: { format: '#0.000', step: 0, showClearButton: true },
+    dataType: 'number',
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.laborGreater`),
+      }),
+    ],
   });
 
   laborUnit = createColumnOptions({
@@ -50,13 +70,5 @@ export class TrimbleContentExplorerGridColumnDefinition {
     const columns = [this.discountMultiplier, this.netPrice, this.customLabor, this.laborUnit];
 
     return columns;
-  }
-
-  private calculateNetPrice(rowData): number {
-    return rowData.netPrice ? rowData.netPrice : rowData.unitPrice;
-  }
-
-  private calculateDiscountMultiplier(rowData): number {
-    return rowData.discountMultiplier ? rowData.discountMultiplier : 1;
   }
 }

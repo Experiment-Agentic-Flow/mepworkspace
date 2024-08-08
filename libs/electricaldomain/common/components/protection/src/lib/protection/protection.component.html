@@ -1,15 +1,20 @@
 <ng-container *transloco="let t">
     <mep-electricaldomain-device header="{{t('common.protection.overcurrentProtectiveDevice')}}"
-        [deviceType]=CircuitProtectionDeviceType.Ocpd [isDeviceMandatory]=ocpd.isMandatory
-        [device]=ocpd.protectiveDevice [useCase]="lvOcpdUseCase">
+        [deviceType]=CircuitProtectionDeviceType.Ocpd
+        [isDeviceMandatory]=deviceCombinationEntity.options.ocpd.isMandatory
+        [device]=deviceCombinationEntity.currentState.ocpd [useCase]="lvOcpdUseCase"
+        [regulation]="deviceCombinationEntity.options.regulation" (addDevice)="onAddDevice($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.residualCurrentDevice')}}"
         [deviceType]=CircuitProtectionDeviceType.AddOnRcd [isDeviceMandatory]=false
-        [device]=rcd [useCase]="lvRcdUseCase" [ocpdHasRcd]=ocpd.hasRcd>
+        [device]=deviceCombinationEntity.currentState.rcd [useCase]="lvRcdUseCase"
+        [ocpdHasRcd]=deviceCombinationEntity.options.ocpd.hasRcd
+        [regulation]="deviceCombinationEntity.options.regulation" (addDevice)="onAddDevice($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.arcFaultDetectionDevice')}}"
         [deviceType]=CircuitProtectionDeviceType.AddOnAfdd [isDeviceMandatory]=false
-        [device]=afdd [useCase]="lvAfddUseCase" [ocpdHasAfdd]=ocpd.hasAfdd>
+        [device]=deviceCombinationEntity.currentState.afdd [useCase]="lvAfddUseCase"
+        [ocpdHasAfdd]=deviceCombinationEntity.options.ocpd.hasAfdd
+        [regulation]="deviceCombinationEntity.options.regulation" (addDevice)="onAddDevice($event)">
     </mep-electricaldomain-device>
-    
 </ng-container>

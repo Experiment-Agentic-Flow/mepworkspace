@@ -2,10 +2,11 @@ import { Injectable } from '@angular/core';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Drawing, DrawingOverlay, RenameDrawingContext, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, RenameDrawingContext, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
+import { VersionDrawingsFacade } from '../+state/version-drawings.facade';
 
 /**
  * `DrawingsApiService`
@@ -26,9 +27,11 @@ export class DrawingsApiService implements DrawingsApi {
   readonly renameContext$ = this.drawingsFacade.renameContext$;
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
+  readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
+    private versionDrawingFacade: VersionDrawingsFacade,
     private estimatesApi: EstimatesApi,
     private drawingsService: DrawingsService
   ) {}
@@ -85,5 +88,33 @@ export class DrawingsApiService implements DrawingsApi {
 
   saveCalibratedDrawingScale(calibratedScale: Scale) {
     this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  }
+
+  orchestrateCopyAnnotations(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix) {
+    this.drawingsFacade.orchestrateCopyAnnotations(originalDrawingId, revisedDrawingId, matrix);
+  }
+
+  createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
+    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
+  }
+
+  saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean){
+    this.drawingsFacade.saveDrawingOverlay(overlay, onCopyAnnotations);
+  }
+
+  replaceDrawingOverlay(overlay: DrawingOverlay){
+    this.drawingsFacade.replaceDrawingOverlay(overlay);
+  }
+  
+  editDrawingStatus(drawingId: string, newStatus: StatusType, oldStatus: StatusType) {
+    this.drawingsFacade.editDrawingStatus(drawingId, newStatus, oldStatus);
+  }
+
+  createVersionDrawingHubConnection(estimateId: string) {
+    this.versionDrawingFacade.createVersionDrawingHubConnection(estimateId);
+  }
+
+  disconnectVersionDrawingHub(estimateId: string) {
+    this.versionDrawingFacade.disconnectVersionDrawingHub(estimateId);
   }
 }

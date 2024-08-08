@@ -14,11 +14,11 @@ import {
   ImageName,
   LATEST_ANNOTATION_VERSION,
   LinkedView,
+  OrderDirection,
   SCALE_TO_BE_CALIBRATED_ID,
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   Count,
   MatchExtended,
@@ -52,7 +52,6 @@ import sortBy from 'lodash/sortBy';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import ActiveCanvas from './+state/active-canvas';
-import { ActiveKeys } from './+state/active-keys';
 import ActiveMode, { CanvasMode } from './+state/active-mode';
 import ActiveRun from './+state/active-run';
 import ActiveTool from './+state/active-tool';
@@ -70,7 +69,7 @@ import CallbackInvoker from './core/callback-invoker';
 import { SaveWorkspaceCallbackData } from './core/callback.data';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
-import DataSerializer, { AnnotationGroupSaveData } from './core/data-serializer';
+import DataSerializer, { AnnotationGroupSaveData, CanvasDataSaveOptions } from './core/data-serializer';
 import Decoration from './core/decoration';
 import { DrawingCompareProcessor } from './core/drawing-compare.processor';
 import { LocalizationUtilities } from './core/localization-utilities';
@@ -154,7 +153,6 @@ export class CanvasManager {
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationSplitProcessor: AnnotationSplitProcessor,
     private annotationToolsHandler: AnnotationToolsHandler,
-    private autocountFacade: AutocountFacade,
     private calculate: Calculate,
     private canvasBackgroundManager: CanvasBackgroundManager,
     private canvasStyleMapper: CanvasStyleMapper,
@@ -175,7 +173,7 @@ export class CanvasManager {
     private translocoService: TranslocoService,
     private utilities: Utilities,
     private workspaceUtil: WorkspaceUtil,
-    private requestUtils: RequestUtils,
+    private requestUtils: RequestUtils
   ) {
     fabricExtensionsService.initialize();
 
@@ -385,8 +383,6 @@ export class CanvasManager {
     stickyNoteText: string;
     maxZoomLevel?: number;
   }) {
-    for (let i = 0; i < 256; i++) ActiveKeys.keys.pressedKeys[i] = 0;
-
     if (options.canvasId === null) {
       console.log('error no canvas id provided');
       return;
@@ -625,21 +621,6 @@ export class CanvasManager {
 
   cancelSplit() {
     this.annotationSplitProcessor.deactivateSplitMode();
-  }
-
-  extractBackground() {
-    const canvasData = ActiveCanvas.canvas.toSVG({
-      viewBox: {
-        x: 0,
-        y: 0,
-        width: ActiveCanvas.canvas.width as number,
-        height: ActiveCanvas.canvas.height as number,
-      },
-    });
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.annotationsExtracted, { canvasData: canvasData });
-
-    ActiveCanvas.canvas.clear();
   }
 
   setDrawingView(drawingId: string, viewport: { a: number; tx: number; ty: number }) {
@@ -1569,15 +1550,11 @@ export class CanvasManager {
     this.bindObjectDecorations();
   }
 
-  private changeReviewAnnotationZOrder(objects: any) {
-    for (const obj in objects) {
-      if (objects.hasOwnProperty(obj)) {
-        ActiveCanvas.canvas.bringToFront(objects[obj]);
-      }
-    }
+  private changeReviewAnnotationZOrder(objects: any[]) {
+    objects.forEach((obj) => ActiveCanvas.canvas.bringToFront(obj));
   }
 
-  changeAnnotationZOrder(object, direction: 'forward' | 'backward' | 'front' | 'back') {
+  changeAnnotationZOrder(object, direction: OrderDirection) {
     let changeOrderFuncName;
     switch (direction) {
       case 'forward':
@@ -1863,7 +1840,6 @@ export class CanvasManager {
   }
 
   cancelRun(isExternal: boolean) {
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.closeContextMenuCallBack);
     ActiveCanvas.canvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
     ActiveCanvas.foregroundCanvas?.fire(Constants.EVENTS.cancelRun, { isExternal });
   }
@@ -1978,7 +1954,9 @@ export class CanvasManager {
 
     ActiveCanvas.canvas.requestRenderAll();
 
-    if (resultsToSave.length > 0) this.saveObjects(resultsToSave, options);
+    if (resultsToSave.length > 0) {
+      this.saveObjects(resultsToSave, { isNew: true });
+    }
 
     resultsToSave.length = 0;
   }
@@ -2080,20 +2058,6 @@ export class CanvasManager {
     return Selector.getObjectGroup(groupId);
   }
 
-  svgExport() {
-    const objects = ActiveCanvas.canvas.getObjects();
-    Utilities.cloneObjects(objects).then((clones) => {
-      if (!Array.isArray(clones) || clones.length < 1) {
-        return;
-      }
-
-      const group = new fabric.Group(clones);
-      const svg = group.toSVG();
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.svgExportedCallback, { svg });
-    });
-  }
-
   getActiveCanvas(): fabric.MepCanvas {
     return ActiveCanvas.canvas;
   }
@@ -2102,7 +2066,7 @@ export class CanvasManager {
     return Config.DRAWINGSCALE;
   }
 
-  saveObjects(objectsToSave: any[], options: any) {
+  saveObjects(objectsToSave: any[], options: CanvasDataSaveOptions) {
     this.dataSerializer.saveObjects(objectsToSave, options);
   }
 

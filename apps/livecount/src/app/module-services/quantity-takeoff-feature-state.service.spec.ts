@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { QuantityTakeoffFeatureStateService } from './quantity-takeoff-feature-state.service';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { MockService } from 'ng-mocks';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EMPTY, of } from 'rxjs';
-import { CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ColumnOptions, Model3D, StatusType } from '@hcworkspace/livecount/models/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { ColumnOptions, Model3D, StatusType } from '@hcworkspace/livecount/models/model';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { QuantityTakeoffFeatureStateService } from './quantity-takeoff-feature-state.service';
 
 describe('QuantityTakeoffFeatureStateService', () => {
   let annotationsFacadeStub: AnnotationsFacade;
@@ -126,19 +126,19 @@ describe('QuantityTakeoffFeatureStateService', () => {
   });
 
   it('should save annotation groups for quantity takeoff item', () => {
-    const annotationGroups = [
+    const annotationGroups: AnnotationGroupSaveObject[] = [
       {
         annotationGroup: {
           id: 'id1',
           drawingId: 'drawingId',
           estimateId: 'estimateId',
           estimateLineItemId: null,
-          measureType: null,
           annotations: [<any>{ id: 'test' }],
           user: {
             id: 'def43',
             name: 'potter',
           },
+          order: 1,
         },
         crudOperation: CrudOperation.save,
         actionType: null,
@@ -149,12 +149,12 @@ describe('QuantityTakeoffFeatureStateService', () => {
           drawingId: 'drawingId',
           estimateId: 'estimateId',
           estimateLineItemId: null,
-          measureType: null,
           annotations: [<any>{ id: 'test' }],
           user: {
             id: 'def43',
             name: 'potter',
           },
+          order: 2,
         },
         crudOperation: CrudOperation.save,
         actionType: null,
@@ -336,7 +336,7 @@ describe('QuantityTakeoffFeatureStateService', () => {
       modelProperties: [],
       customerId: 'CustomerId',
       projectId: 'ProjectId',
-      versionId: '1'
+      versionId: '1',
     };
     it('should set activeDrawing$ with the selectedDrawing$ from DrawingsFacade', () => {
       drawingsFacadeStub.selectedDrawing$ = of(drawing);

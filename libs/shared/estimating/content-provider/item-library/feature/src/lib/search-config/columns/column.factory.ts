@@ -4,6 +4,9 @@ import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
+import { LaborHelperService } from '../../utils/labor-helper.service';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -50,10 +53,25 @@ export class ColumnFactory {
       alignment: 'right',
     }),
     createColumnOptions({
-      dataField: 'itemProps.laborHours',
+      dataField: `itemProps.${LaborCustomDataField.LaborHours}`,
       caption: 'labor',
       alignment: 'right',
       cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: `itemProps.${LaborCustomDataField.Labor2Hours}`,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: `itemProps.${LaborCustomDataField.Labor3Hours}`,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
     }),
     createColumnOptions({
       dataField: 'itemProps.priceQuantity',
@@ -67,13 +85,31 @@ export class ColumnFactory {
 
   constructor(
     private translocoService: TranslocoService,
+    private laborHelperService:LaborHelperService, 
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
-  getColumns(): Observable<Array<MEPColumnOptions>> {
-    const providerColumns = ColumnFactory.columns;
+  getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
+    let laborDataField = this.laborHelperService.getLaborDataField(labor);
+    let providerColumns = [];
+
+    if (laborDataField) {
+      providerColumns = ColumnFactory.columns.map(column => {
+        if (column.dataField === `itemProps.${laborDataField}`) {
+          return { ...column, visible: true };
+        }
+        return column;
+      });
+    } else {
+      providerColumns = ColumnFactory.columns.map(column => {
+        if (column.dataField === `itemProps.${LaborCustomDataField.LaborHours}`) {
+          return { ...column, visible: true, dataField: '' };
+        }
+        return column;
+      });
+    }
 
     const translatedColumns = providerColumns.map((column) => {
       return this.translocoService.selectTranslate(`columns.${column.caption}`, {}, this.translationScope).pipe(
@@ -84,4 +120,5 @@ export class ColumnFactory {
 
     return forkJoin(translatedColumns);
   }
+
 }

@@ -3,7 +3,6 @@ import { Menu, MenuOptions } from '@hcworkspace/shared/application/navigation/mo
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -16,6 +15,7 @@ import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/w
 import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('MenuEstimatesConfig', () => {
   const menuDefinitionStub = {
@@ -98,12 +98,6 @@ describe('MenuEstimatesConfig', () => {
     allActiveDrawings$: of(<any>[]),
   };
 
-  const licenseFacadeStub = {
-    featureProjectAttachments$: of(false),
-    featureDistributorManagement$: of(false),
-    featureEstimateLevelWBS$: of(false),
-  };
-
   const projectsFacadeStub = {
     selectedProjectId$: of(undefined),
   };
@@ -152,7 +146,6 @@ describe('MenuEstimatesConfig', () => {
           provide: MyContentMenuService,
           useFactory: () => MockService(MyContentMenuService, myContentMenuServiceStub),
         },
-        { provide: LicenseFacade, useFactory: () => MockService(LicenseFacade, licenseFacadeStub) },
         { provide: EstimatesFacade, useFactory: () => MockService(EstimatesFacade, estimateFacadeStub) },
         { provide: DrawingsFacade, useFactory: () => MockService(DrawingsFacade, drawingFacadeStub) },
         { provide: ProjectsFacade, useFactory: () => MockService(ProjectsFacade, projectsFacadeStub) },
@@ -184,14 +177,15 @@ describe('MenuEstimatesConfig', () => {
         emissions.push(opt);
       });
 
-      expect(emissions[0].menuTop.length).toEqual(10);
+      expect(emissions[0].menuTop.length).toEqual(11);
       expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
       expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
       expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
       expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
       expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
       expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-      expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+      expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
     })
   );
 
@@ -209,14 +203,15 @@ describe('MenuEstimatesConfig', () => {
         emissions.push(opt);
       });
 
-      expect(emissions[0].menuTop.length).toEqual(10);
+      expect(emissions[0].menuTop.length).toEqual(11);
       expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
       expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
       expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
       expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
       expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
       expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-      expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+      expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+      expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
     })
   );
 
@@ -254,7 +249,7 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop.length).toEqual(11);
 
     let menuEstimateCloseout: Menu = undefined;
     emissions[0].menuTop.forEach((m: Menu) => {
@@ -288,17 +283,18 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop.length).toEqual(11);
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[7].id).toEqual('menuGraphicalTakeoff');
-    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuGraphicalTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 
   it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing', () => {
@@ -315,17 +311,18 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop.length).toEqual(11);
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 
   it('should include the EstimateTakeoff link when estimate version is 2 and no digital drawing', () => {
@@ -342,17 +339,18 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop.length).toEqual(11);
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 
   it('should include the attachments link', () => {
@@ -373,10 +371,11 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 
   it('should include projects link', () => {
@@ -391,17 +390,18 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop.length).toEqual(11);
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 
   it('should append the projectId to the estimates link', () => {
@@ -417,17 +417,18 @@ describe('MenuEstimatesConfig', () => {
       emissions.push(v);
     });
 
-    expect(emissions[0].menuTop.length).toEqual(10);
+    expect(emissions[0].menuTop.length).toEqual(11);
     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].link).toEqual('/1/estimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 
   it(`should not include estimates link and include the attachments link for estimate without projectId`, () => {
@@ -449,10 +450,11 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
     expect(emissions[0].menuTop[3].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[4].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[5].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[7].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[8].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[5].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
   });
 
   it(`should include estimates link for estimate with projectId`, () => {
@@ -475,14 +477,15 @@ describe('MenuEstimatesConfig', () => {
     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-    expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-    expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
-    expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-    expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
+    expect(emissions[0].menuTop[6].id).toEqual('menuEstimateWBS');
+    expect(emissions[0].menuTop[7].id).toEqual('menuDrawings');
+    expect(emissions[0].menuTop[8].id).toEqual('menuEstimateTakeoff');
+    expect(emissions[0].menuTop[9].id).toEqual('menuSummary');
+    expect(emissions[0].menuTop[10].id).toEqual('menuCloseout');
   });
 
   [true, false].forEach((hvacEnabled) =>
-    it(`should include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag true and estimate not contain company wbs`, () => {
+    it(`should include estimateWbs link for estimate when estimate not contain company wbs`, () => {
       const region = 'UK';
       const companyCategories = [
         <WbsTreeResponse>{
@@ -535,9 +538,6 @@ describe('MenuEstimatesConfig', () => {
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('1');
 
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(true);
-
       const subject = TestBed.inject(MenuEstimatesConfig);
 
       const emissions = [];
@@ -560,52 +560,8 @@ describe('MenuEstimatesConfig', () => {
     })
   );
 
-  it(`should not include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag false`, () => {
-     const region = 'UK';
-
-     const companySettings: CompanySettings = <any>{
-       region: region,
-       selectedIndustries: null,
-     };
-
-     const wbsStateService = TestBed.inject(WbsStateService);
-     spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-     spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(false));
-
-     const estimatesFacade = TestBed.inject(EstimatesFacade);
-     estimatesFacade.selectedEstimate$ = of({
-       physicalDrawings: [],
-       version: 2,
-     } as HcuiEstimate);
-
-     const projectsFacade = TestBed.inject(ProjectsFacade);
-     projectsFacade.selectedProjectId$ = of('1');
-
-     const licenseFacade = TestBed.inject(LicenseFacade);
-     licenseFacade.featureEstimateLevelWBS$ = of(false);
-
-     const subject = TestBed.inject(MenuEstimatesConfig);
-
-     const emissions = [];
-     subject.menuOptions$.subscribe((v) => {
-       emissions.push(v);
-     });
-
-     expect(emissions[0].menuTop.length).toEqual(10);
-     expect(emissions[0].menuTop[0].id).toEqual('menuAllEstimates');
-     expect(emissions[0].menuTop[1].id).toEqual('menuProjects');
-     expect(emissions[0].menuTop[2].isSeparator).toBeTruthy();
-     expect(emissions[0].menuTop[3].id).toEqual('menuEstimates');
-     expect(emissions[0].menuTop[4].id).toEqual('menuDocumentManager');
-     expect(emissions[0].menuTop[5].isSeparator).toBeTruthy();
-     expect(emissions[0].menuTop[6].id).toEqual('menuDrawings');
-     expect(emissions[0].menuTop[7].id).toEqual('menuEstimateTakeoff');
-     expect(emissions[0].menuTop[8].id).toEqual('menuSummary');
-     expect(emissions[0].menuTop[9].id).toEqual('menuCloseout');
-   });
-
   [true, false].forEach((hvacEnabled) =>
-    it(`should not include estimateWbs link for estimate when "featureEstimateLevelWBS$" feature flag true and estimate contain company wbs`, () => {
+    it(`should not include estimateWbs link for estimate when estimate contain company wbs`, () => {
       const region = 'UK';
       const companyCategories = [
         <WbsTreeResponse>{
@@ -664,9 +620,6 @@ describe('MenuEstimatesConfig', () => {
 
       const projectsFacade = TestBed.inject(ProjectsFacade);
       projectsFacade.selectedProjectId$ = of('1');
-
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.featureEstimateLevelWBS$ = of(true);
 
       const subject = TestBed.inject(MenuEstimatesConfig);
 

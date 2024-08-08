@@ -17,6 +17,11 @@
       "WorkBreakdown3": "Phase",
       "WorkBreakdown4": "Zone"
     },
+    "grid": {
+      "name": "Nom",
+      "quantity": "Quantité",
+      "tagsQuantity": "La quantité doit être un nombre supérieur ou égal à 0"
+    },
     "createTypicalSucces": "Le typique a été enregistré avec succès"
   },
   "typicalItems": {
@@ -58,6 +63,24 @@
       "drawing": "Dessin",
       "noDrawing": "Aucun dessin",
       "origin": "Origine"
-    }
+    },
+    "source": {
+        "ItemLibrary": "Bibliothèque d'articles",
+        "Assemblies": "Assemblages Trimble",
+        "BuildingData": "Trade Service",
+        "Custom": "Personnaliser",
+        "EstimateItems": "Articles d'estimation",
+        "Luckins": "Luckins",
+        "LuckinsIGH": "IGH",
+        "TopazComponent": "Trade Service",
+        "TopazNaElectrical": "Trade Service",
+        "CustomAssembly": "Assemblage personnalisé",
+        "AssemblyLibrary": "Bibliothèque des assemblages",
+        "UPCCODE": "Prix ​​du fournisseur",
+        "EstimateAssembly": "Assemblages d'estimation",
+        "CustomLibrary": "Bibliothèque personnalisée"
+      },
+    "deleteButtonTooltip": "Supprimer",
+    "disabledDeleteButtonTooltip": "Pour supprimer une ou plusieurs articles, sélectionnez une ou plusieurs lignes"
   }
 }

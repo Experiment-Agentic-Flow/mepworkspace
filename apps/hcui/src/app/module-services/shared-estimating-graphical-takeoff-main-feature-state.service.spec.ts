@@ -1,26 +1,18 @@
 import { TestBed } from '@angular/core/testing';
-import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-
     sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
       userSettings$: of({
         canvasSettings: {
@@ -28,6 +20,10 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           canvasHeight: 100,
         },
       }),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      featureFlagData$: EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -45,6 +41,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi }
       ],
     });
   });
@@ -53,7 +50,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     expect(service).toBeTruthy();
   });
-  
+
   it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     service.canDeleteLinkedAnnotations();
@@ -72,5 +69,18 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       canvasHeight: 100,
     });
   });
-});
 
+  describe('enableAddersElevation$', () => {
+    [true, false].forEach((value) =>
+      it(`should provide value (${value}) based on feature flag`, () => {
+        environment.features.addersElevation = false;
+        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
+        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+
+        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
+
+        expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
+      })
+    );
+  });
+});

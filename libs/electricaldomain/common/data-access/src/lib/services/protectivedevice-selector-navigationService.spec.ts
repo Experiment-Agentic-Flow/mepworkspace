@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { NavigationServiceAction, Ocpd, ProtectiveDevice } from '../common.models';
+import { DeviceCombination, DeviceCombinationOptions, NavigationServiceAction, OcpdOptions, ProtectiveDevice } from '../common.models';
 import { ProtectivedeviceSelectorNavigationService } from './protectivedevice-selector-navigationService';
 
 describe('ProtectivedeviceSelectorNavigationService', () => {
@@ -15,40 +15,42 @@ describe('ProtectivedeviceSelectorNavigationService', () => {
   });
 
   it('should showPdc', () => {
-    let showPdc = service.showPdc(undefined, undefined, undefined);
+    let showPdc = service.showPdc(undefined);
     expect(showPdc).toBe(false);
 
-    showPdc = service.showPdc(null, undefined, undefined);
+    let deviceCombinationEntity = {
+      currentState: {
+        ocpd: {} as ProtectiveDevice,
+        rcd: {} as ProtectiveDevice,
+        afdd: {} as ProtectiveDevice
+      } as DeviceCombination,
+      options: {
+        ocpd: null
+      } as DeviceCombinationOptions
+    };
+    showPdc = service.showPdc(deviceCombinationEntity);
     expect(showPdc).toBe(false);
 
-    let ocpd = {} as Ocpd;
-    // ocpd.isMandatory is undefined;
-    showPdc = service.showPdc(ocpd, undefined, undefined);
-    expect(showPdc).toBe(false);
-
-    ocpd.isMandatory = true;
-    // ocpd.protectiveDevice is undefined;
-    showPdc = service.showPdc(ocpd, undefined, undefined);
-    expect(showPdc).toBe(false);
-
-    ocpd.protectiveDevice = {} as ProtectiveDevice;
-    showPdc = service.showPdc(ocpd, undefined, undefined);
-    expect(showPdc).toBe(false);
-
-    let rcd = {} as ProtectiveDevice;
-    let afdd = {} as ProtectiveDevice;
+    deviceCombinationEntity.options = {
+      ocpd: {} as OcpdOptions
+    } as DeviceCombinationOptions;
     service.action = NavigationServiceAction.Cancel;
-    showPdc = service.showPdc(ocpd, rcd, afdd);
+    showPdc = service.showPdc(deviceCombinationEntity)
     expect(showPdc).toBe(true);
 
     service.action = NavigationServiceAction.Select;
-    service.selectionDetailsRetrieved = false;
-    showPdc = service.showPdc(ocpd, rcd, afdd);
+    service.updateCombinationOptionsIsSuccessful = false;
+    showPdc = service.showPdc(deviceCombinationEntity);
     expect(service.action).toBe(NavigationServiceAction.Select);
     expect(showPdc).toBe(false);
 
-    service.selectionDetailsRetrieved = true;
-    showPdc = service.showPdc(ocpd, rcd, afdd);
+    service.action = NavigationServiceAction.Add;
+    showPdc = service.showPdc(deviceCombinationEntity);
+    expect(service.action).toBe(NavigationServiceAction.Add);
+    expect(showPdc).toBe(false);
+
+    service.updateCombinationOptionsIsSuccessful = true;
+    showPdc = service.showPdc(deviceCombinationEntity);
     expect(service.action).toBe(NavigationServiceAction.Cancel);
     expect(showPdc).toBe(true);
   });
