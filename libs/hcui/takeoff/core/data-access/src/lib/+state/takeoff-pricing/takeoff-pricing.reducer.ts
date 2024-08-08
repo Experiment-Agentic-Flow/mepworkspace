@@ -10,8 +10,6 @@ export const initialPricingState: TakeoffPricingState = {
   price: 0,
   priceQuantity: 1,
   priceTotal: 0,
-  priceOrigin: null,
-  discountMultiplier: 1,
 };
 
 export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
@@ -36,8 +34,9 @@ export const takeoffPricingReducer = createReducer<TakeoffPricingState>(
       price: action.price || 0,
       priceQuantity: action.priceQuantity || 1,
       priceTotal: 0,
-      priceOrigin: action.priceOrigin,
-      discountMultiplier: action.discountMultiplier || 1,
+      // priceOrigin: action.priceOrigin,
+      // discountMultiplier: action.discountMultiplier || 1,
+      // netPrice: action.netPrice || action.price || 0,
     };
   }),
   on(CoreTakeoffAction.contentLoading, (state, action) => ({
