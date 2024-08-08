@@ -42,7 +42,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: FeatureFlagsApi, useValue: FeatureFlagsApi }
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi }
       ],
     });
   });
