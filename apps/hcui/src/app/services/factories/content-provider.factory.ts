@@ -14,7 +14,7 @@ import {
   DiscoveryUKMechanicalContentProvider,
   FavoritesContentProvider,
   RecommendedItemsContentProvider,
-  TrimbleExplorerContentProvider,
+  TrimbleLibraryContentProvider,
   WorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -64,7 +64,7 @@ export class ContentProviderFactory {
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
     private assembliesContentProvider: AssembliesContentProvider,
     private workbenchAssembliesContentProvider: WorkbenchAssembliesContentProvider,
-    private trimbleContentExplorerContentProvider: TrimbleExplorerContentProvider,
+    private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.favoritesContentProviders$ = of([this.favoritesContentProvider]);
@@ -88,7 +88,7 @@ export class ContentProviderFactory {
         if (!featureTopazUserPricing) {
           return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
         } else {
-          return this.getTrimbleContentExplorerContentProviders();
+          return this.getTrimbleLibraryContentProviders();
         }
       })
     );
@@ -140,9 +140,9 @@ export class ContentProviderFactory {
     );
   }
 
-  private getTrimbleContentExplorerContentProviders(): ContentProvider[] {
+  private getTrimbleLibraryContentProviders(): ContentProvider[] {
     const contentProviders: ContentProvider[] = [];
-    contentProviders.push(this.trimbleContentExplorerContentProvider);
+    contentProviders.push(this.trimbleLibraryContentProvider);
     contentProviders.push(this.itemLibraryProvider);
     return contentProviders;
   }

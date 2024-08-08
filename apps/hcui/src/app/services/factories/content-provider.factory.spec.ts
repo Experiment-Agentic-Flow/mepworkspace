@@ -20,7 +20,7 @@ import {
   RecommendedItemsContentProvider,
   AssembliesContentProvider,
   WorkbenchAssembliesContentProvider,
-  TrimbleExplorerContentProvider,
+  TrimbleLibraryContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ItemManagerFacade } from '@hcworkspace/hcui/item-manager/data-access';
@@ -89,7 +89,7 @@ describe('ContentProviderFactory ', () => {
         { provide: AssembliesUKElectricalContentProvider, useFactory: () => assembliesUkElectricalContentProvider },
         { provide: AssembliesUKMechanicalContentProvider, useFactory: () => assembliesUkMechanicalContentProvider },
         { provide: WorkbenchAssembliesContentProvider, useFactory: () => workbenchAssembliesContentProvider },
-        { provide: TrimbleExplorerContentProvider, useFactory: () => trimbleExplorerContentProvider },
+        { provide: TrimbleLibraryContentProvider, useFactory: () => trimbleExplorerContentProvider },
         { provide: DiscoveryHvacRectangularProvider, useFactory: () => hvacRectangularProvider },
         { provide: DiscoveryHvacRoundProvider, useFactory: () => hvacRoundProvider },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
@@ -253,8 +253,8 @@ describe('ContentProviderFactory ', () => {
       expect(providers).toEqual([discoveryProvider, itemLibraryContentProvider]);
     });
 
-    fit('should return TrimbleContentExplorerContentProvider and Item Library Provider when have FF featureTopazUserPricing', () => {
-      const trimbleContentExplorerContentProvider = TestBed.inject(TrimbleExplorerContentProvider);
+    fit('should return TrimbleLibraryContentProvider and Item Library Provider when have FF featureTopazUserPricing', () => {
+      const trimbleContentExplorerContentProvider = TestBed.inject(TrimbleLibraryContentProvider);
       const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       featureFlagsApi.featureTopazUserPricing$ = of(true);
