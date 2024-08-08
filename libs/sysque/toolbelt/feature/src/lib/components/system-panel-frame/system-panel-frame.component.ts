@@ -475,17 +475,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
         } else {
           this.showClearance = true;
         }
-        if( this.selectedCategory == GlobalConstants.FieldFabConduit)
-        {
-          this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, false);
-        }
-        else
-        {
-          this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, true);
-        }
+        this.toggleDirectTakeoffLocalStorage();
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
       });
-  }
+    } 
 
   public getUpdatedCircuit(event: any): void {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
@@ -651,6 +644,16 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy {
   }
 
   //#region Systems operations
+
+  private toggleDirectTakeoffLocalStorage() {
+    if (this.selectedCategory == GlobalConstants.FieldFabConduit) {
+      this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, false);
+    }
+
+    else {
+      this.facade.updateLocalStorage(GlobalConstants.IS_DIRECT_TAKEOFF_ENABLED, true);
+    }
+  }
 
   /**
    * Handle the events for Create System

@@ -19,7 +19,7 @@ export class SysQueGaugeService {
    * Creates an instance of SysQueGaugeService.
    * @param messageHandler The message handler service for sending requests.
    */
-  constructor(public messageHandler: DotNetRequestMessageService) {}
+  constructor(private messageHandler: DotNetRequestMessageService) {}
 
   /**
    * Closes the window.
