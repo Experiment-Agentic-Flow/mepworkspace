@@ -777,7 +777,7 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
     });
 
     dialogOptions.message = !!this.selectedRow.parentId ? this.translocoService.translate(
-      featureScopeName + '.deleteTakeoffElement.deleteTakeoffMessage'
+      featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage'
     ) : this.translocoService.translate(
       featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'
     );

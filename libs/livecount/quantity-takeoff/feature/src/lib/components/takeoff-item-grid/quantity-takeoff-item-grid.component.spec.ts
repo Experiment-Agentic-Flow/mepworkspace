@@ -679,7 +679,7 @@ describe('TakeoffItemGridComponent', () => {
     });
     it('should delete the takeoff element when it is selected', () => {
       row1['parentId'] = 'parentId';
-      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoffElement.deleteTakeoffMessage';
+      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
       createComponent();
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
       const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
