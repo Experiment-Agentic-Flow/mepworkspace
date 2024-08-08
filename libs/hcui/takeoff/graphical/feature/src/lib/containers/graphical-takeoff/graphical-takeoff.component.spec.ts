@@ -1951,50 +1951,26 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('closeAndOpenBottomPanelDuringLinkedView()', () => {
-    it('should close and disable bottom panel when LinkedView is in progress', () => {
-      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
-      linkedViewService.linkingProgress$ = linkingProgress$;
+    [
+      { linkedViewStep: LinkedViewStep.started, expectedResults: [true, false] },
+      { linkedViewStep: LinkedViewStep.firstLinkAdded, expectedResults: [true, false] },
+      { linkedViewStep: LinkedViewStep.secondLinkAdded, expectedResults: [false, true] },
+      { linkedViewStep: LinkedViewStep.notStarted, expectedResults: [false , true] },
+    ].forEach((testCase) => {
+      it(`should ${testCase.expectedResults[0] ? "close and disable": "open and enable" } the bottom panel when the LinkedView is ${testCase.linkedViewStep}`, () => {
+        const linkingProgress$ = new BehaviorSubject(LinkedViewStep.notStarted);
+        linkedViewService.linkingProgress$ = linkingProgress$;
 
-      createComponent();
-      linkingProgress$.next(LinkedViewStep.started);
+        createComponent();
+        linkingProgress$.next(testCase.linkedViewStep);
 
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
+        const results = [];
+        component.disableBottomPanel$.subscribe((result) => {
+          results.push(result);
+        });
+        expect(results[0]).toBe(testCase.expectedResults[0]);
+        expect(component.isBottomPanelOpen).toBe(testCase.expectedResults[1]);
       });
-      expect(results[0]).toBe(true);
-      expect(component.isBottomPanelOpen).toBe(false);
-    });
-
-    it('should open and enable bottom panel when the LinkedView second link has been added', () => {
-      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.started);
-      linkedViewService.linkingProgress$ = linkingProgress$;
-     
-      createComponent();
-      linkingProgress$.next(LinkedViewStep.secondLinkAdded);
-
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
-      });
-
-      expect(results[0]).toBe(false);
-      expect(component.isBottomPanelOpen).toBe(true);
-    });
-
-    it('should open and enable bottom panel when the LinkedView status is not started ', () => {
-      const linkingProgress$ = new BehaviorSubject(LinkedViewStep.started);
-      linkedViewService.linkingProgress$ = linkingProgress$;
-
-      createComponent();
-      linkingProgress$.next(LinkedViewStep.notStarted);
-
-      const results = [];
-      component.disableBottomPanel$.subscribe((result) => {
-        results.push(result);
-      });
-      expect(results[0]).toBe(false);
-      expect(component.isBottomPanelOpen).toBe(true);
     });
   });
 
