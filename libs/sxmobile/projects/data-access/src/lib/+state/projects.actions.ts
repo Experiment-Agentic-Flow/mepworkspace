@@ -61,6 +61,6 @@ export const loadPurchaseListsFailure = createAction(
 );
 
 export const setSelectedProject = createAction(
-  '[Projects] Set selected project',
+  '[Projects] Set Selected Project',
   props<{ project: ProcurementProject }>()
 );
