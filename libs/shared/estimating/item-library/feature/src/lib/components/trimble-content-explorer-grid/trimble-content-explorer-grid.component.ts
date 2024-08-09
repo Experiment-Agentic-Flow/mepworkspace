@@ -118,6 +118,13 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           this.isPageLoading = false;
         },
         update: (key, values: Partial<TrimbleContentProps>) => {
+          //Check the value for update and stop the update if it is 'null' or 'undefined'
+          //This happens when the value is cleared with the 'clear button' in the grid cell
+          const updatePropertyValue = Object.values(values)[0];
+          if (updatePropertyValue == null) {
+            return;
+          };
+
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
@@ -305,7 +312,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-            let result = {
+            const result = {
               ...item,
               discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
               netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
@@ -353,9 +360,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private updateExtendendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
     const item = { ...foundItem, ...values };
 
-    let hasNetPrice = values.netPrice || values.netPrice === 0 ? true : false;
-    let hasDiscountMultiplier = values.discountMultiplier || values.discountMultiplier === 0 ? true : false;
-    let hasCustomLabor = values.customLabor || values.customLabor === 0 ? true : false;
+    const hasNetPrice = values.netPrice || values.netPrice === 0 ? true : false;
+    const hasDiscountMultiplier = values.discountMultiplier || values.discountMultiplier === 0 ? true : false;
+    const hasCustomLabor = values.customLabor || values.customLabor === 0 ? true : false;
 
     if (hasNetPrice) {
       item.discountMultiplier = item.unitPrice ? item.netPrice / item.unitPrice :  item.discountMultiplier;
