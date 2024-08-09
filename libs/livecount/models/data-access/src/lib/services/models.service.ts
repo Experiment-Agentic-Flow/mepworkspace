@@ -76,6 +76,7 @@ export class ModelsService {
       quantityMappings: model3D.quantityMappings,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
+      isMetricJob: model3D.isMetricJob,
     };
     return model3DInput;
   }

@@ -4,11 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
-import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction, ProjectSettingsRegulation } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import { ProtectivedeviceDataAccessConfig } from '../config/protectivedevice.config';
+import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { ProtectivedeviceEffects } from './protectivedevice.effects';
 import { ProtectivedeviceFacade } from './protectivedevice.facade';
+import { GetFilteredRequest } from './protectivedevice.models';
 import {
   PROTECTIVEDEVICE_FEATURE_KEY,
   ProtectivedeviceState, protectivedeviceReducer
@@ -22,10 +24,6 @@ describe('ProtectivedeviceFacade', () => {
   let facade: ProtectivedeviceFacade;
   let store: Store<TestSchema>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
-  // const createProtectivedeviceEntity = (id: string, name = ''): ProtectivedeviceEntity => ({
-  //   id,
-  //   name: name || `name-${id}`,
-  // });
 
   describe('used in NgModule', () => {
     beforeEach(() => {
@@ -59,42 +57,118 @@ describe('ProtectivedeviceFacade', () => {
       expect(isLoaded).toBe(false);
     });
 
+    it('should getFiltered', () => {
+      const getFilteredRequest = {} as GetFilteredRequest;
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getFiltered(getFilteredRequest);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
+    });
+
+    it('should getCombinationOptions', () => {
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+      const locationId = 'locationId';
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.getCombinationOptions(projectId, ownerId, locationId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.getCombinationOptions(
+        { projectId, ownerId, locationId }));
+    });
+
+    it('should changeDevice', () => {
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+      const locationId = 'locationId';
+      const deviceDataId = {} as DeviceDataId;
+      const deviceType = CircuitProtectionDeviceType.Ocpd;
+      const isAutoRating = false;
+      const rating = 15;
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.changeDevice(projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.changeDevice(
+        { projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
+    });
+
+    it('should addDevice', () => {
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+      const locationId = 'locationId';
+      const deviceType = CircuitProtectionDeviceType.Ocpd;
+
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      facade.addDevice(projectId, ownerId, locationId, deviceType);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProtectivedeviceActions.addDevice(
+        { projectId, ownerId, locationId, deviceType }));
+      expect(navigationService.action).toBe(NavigationServiceAction.Add);
+    });
+
     it('should handleNavigationAction: case NavigationServiceAction.Cancel', () => {
       navigationService.action = NavigationServiceAction.Cancel;
 
-      const getDeviceSpy = jest.spyOn(facade, 'getDevice');
+      const changeDeviceSpy = jest.spyOn(facade, 'changeDevice');
       const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
 
       facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
 
-      expect(getDeviceSpy).not.toHaveBeenCalled();
+      expect(changeDeviceSpy).not.toHaveBeenCalled();
       expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
 
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
 
+    it('should handleNavigationAction: case NavigationServiceAction.Add', () => {
+      navigationService.action = NavigationServiceAction.Add;
+
+      const changeDeviceSpy = jest.spyOn(facade, 'changeDevice');
+      const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
+
+      facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
+
+      expect(changeDeviceSpy).not.toHaveBeenCalled();
+      expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
+
+      expect(navigationService.action).toBe(NavigationServiceAction.Add);
+    });
+
     it('should handleNavigationAction: case NavigationServiceAction.Select', () => {
       navigationService.action = NavigationServiceAction.Select;
 
-      let deviceDataId = {} as DeviceDataId;
-      let deviceType = CircuitProtectionDeviceType.Ocpd;
-      let isAutoRating = false;
-      let rating = 15;
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+      const locationId = 'locationId';
+      const deviceDataId = {} as DeviceDataId;
+      const deviceType = CircuitProtectionDeviceType.Ocpd;
+      const isAutoRating = false;
+      const rating = 15;
 
       navigationService.deviceDataId = deviceDataId;
       navigationService.deviceType = deviceType;
       navigationService.isAutoRating = isAutoRating;
       navigationService.rating = rating;
 
-      const getDeviceSpy = jest.spyOn(facade, 'getDevice');
+      const changeDeviceSpy = jest.spyOn(facade, 'changeDevice');
       const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
 
-      facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
+      facade.handleNavigationAction(projectId, ownerId, locationId);
 
-      expect(getDeviceSpy).toHaveBeenCalledWith({
-        regulation: ProjectSettingsRegulation,
-        id: deviceDataId
-      }, deviceType, isAutoRating, rating);
+      expect(changeDeviceSpy).toHaveBeenCalledWith(
+        projectId,
+        ownerId,
+        locationId,
+        deviceDataId,
+        deviceType,
+        isAutoRating,
+        rating
+      );
 
       expect(getCombinationOptionsSpy).not.toHaveBeenCalled();
 
@@ -104,14 +178,18 @@ describe('ProtectivedeviceFacade', () => {
     it('should handleNavigationAction: case default', () => {
       navigationService.action = NavigationServiceAction.NoAction;
 
-      const getDeviceSpy = jest.spyOn(facade, 'getDevice');
+      const projectId = 'projectId';
+      const ownerId = 'ownerId';
+      const locationId = 'locationId';
+
+      const changeDeviceSpy = jest.spyOn(facade, 'changeDevice');
       const getCombinationOptionsSpy = jest.spyOn(facade, 'getCombinationOptions');
 
-      facade.handleNavigationAction('projectId', 'ownerId', 'locationId');
+      facade.handleNavigationAction(projectId, ownerId, locationId);
 
-      expect(getDeviceSpy).not.toHaveBeenCalled();
+      expect(changeDeviceSpy).not.toHaveBeenCalled();
 
-      expect(getCombinationOptionsSpy).toHaveBeenCalledWith('projectId', 'ownerId', 'locationId');
+      expect(getCombinationOptionsSpy).toHaveBeenCalledWith(projectId, ownerId, locationId);
 
       expect(navigationService.action).toBe(NavigationServiceAction.Cancel);
     });
