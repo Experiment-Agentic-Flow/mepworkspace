@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 
 @Component({
@@ -13,6 +13,8 @@ import { DxListModule } from 'devextreme-angular';
   styleUrl: './typical-dropdown.component.scss'
 })
 export class TypicalDropdownComponent {
+
+  @Output() isCreateNewTypical = new EventEmitter<boolean>();
 
   existingTypicalItems = [{
     text: 'room 1',  id: '1'
@@ -35,4 +37,8 @@ export class TypicalDropdownComponent {
   }, {
     text: 'room 10',  id: '10'
   }];
+
+  openTypicalsMenu() {
+    this.isCreateNewTypical.emit(true);
+  }
 }
