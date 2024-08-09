@@ -24,8 +24,8 @@ export class ComponentSearchConfigFactory {
     private translocoService: TranslocoService,
     private adapterFactory: DiscoverySearchAdapterFactory,
     public columnFactory: ColumnFactory,
-    public resultFilterFactory: ResultFilterFactory,
-    public sourceFilterFactory: SourceFilterFactory,
+    private resultFilterFactory: ResultFilterFactory,
+    private sourceFilterFactory: SourceFilterFactory,
     private regionService: RegionService
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);

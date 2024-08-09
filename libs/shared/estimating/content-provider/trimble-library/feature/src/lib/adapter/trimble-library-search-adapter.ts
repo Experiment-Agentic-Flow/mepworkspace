@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { discoveryItemMapper } from 'libs/shared/content/provider/topaz/discovery/util/src/lib/discovery-item.mapper';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { filter, map, Observable, switchMap, take } from 'rxjs';
 
