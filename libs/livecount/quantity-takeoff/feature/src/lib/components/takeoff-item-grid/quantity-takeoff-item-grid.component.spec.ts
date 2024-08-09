@@ -624,6 +624,24 @@ describe('TakeoffItemGridComponent', () => {
     }));
   });
   describe('deleteSelectedRow', () => {
+    let row1 = {
+      id: '123456',
+      itemDescription: 'desc',
+      itemType: QuantityTakeoffItemType.window,
+      estimateId: 'estId',
+      origin: OriginType.manual,
+      properties:[]
+    };
+    let deleteTakeoffItemDialog = {
+      isCloseDisabled: false,
+      dialogHeight: 'auto',
+      dialogMinHeight: '120px',
+      dialogWidth: '316px',
+      title: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffHeader',
+      primaryButtonText: 'quantityTakeoffFeature.deleteTakeoff.delete',
+      secondaryButtonText: 'quantityTakeoffFeature.cancel',
+      useInnerHTML: true,
+    };
     it('should call deleteLineItem if row has been selected', () => {
       createComponent();
       component.mepGrid.dxGrid = <any>{
@@ -636,15 +654,8 @@ describe('TakeoffItemGridComponent', () => {
         currentDeselectedRowKeys: [],
         selectedRowsData: [{ id: '123456' }],
       });
-      let row1 = {
-        id: '123456',
-        itemDescription: 'desc',
-        itemType: QuantityTakeoffItemType.window,
-        estimateId: 'estId',
-        origin: OriginType.manual,
-        parentId: null,
-        properties: [],
-      };
+      row1['parentId'] = null;
+      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage';
       component.selectedRow = row1;
       dataSource = new DataSource({
         store: new ArrayStore({
@@ -656,38 +667,29 @@ describe('TakeoffItemGridComponent', () => {
       component.takeoffItems = dataSource;
       component.gridOptions.columns = [];
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-      spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
-      takeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1', 'item2']);
-      const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
+      const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
+      const deleteTakeoffItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       fixture.detectChanges();
       const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
       item.itemClicked(undefined);
       fixture.detectChanges();
 
-      expect(mepDialogService.customDialog).toHaveBeenCalled();
-      expect(deleteLineItemSpy).toHaveBeenCalledWith(row1);
+      expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
+      expect(deleteTakeoffItemSpy).toHaveBeenCalledWith(row1);
     });
     it('should delete the takeoff element when it is selected', () => {
-      let row1 = {
-        id: '123456',
-        itemDescription: 'desc',
-        itemType: QuantityTakeoffItemType.window,
-        estimateId: 'estId',
-        origin: OriginType.manual,
-        parentId: 'parentId',
-        properties: [],
-      };
+      row1['parentId'] = 'parentId';
+      deleteTakeoffItemDialog["message"] = 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage';
       createComponent();
       const takeoffManagerFacade: QuantityTakeoffManagerFacade = TestBed.inject(QuantityTakeoffManagerFacade);
-      takeoffManagerFacade.isTakeoffItemDeleted$ = of(['item1', 'item2']);
-      const deleteLineItemSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
+      const deleteTakeoffElementSpy = spyOn(takeoffManagerFacade, 'deleteQuantityTakeoffItem');
       const dialogServiceSpy = spyOn(mepDialogService, 'customDialog').and.returnValue({ afterClosed$: of(true) });
       component.selectedRow = row1;
 
       component.deleteTakeoffItem();
 
-      expect(deleteLineItemSpy).toHaveBeenCalledWith(component.selectedRow);
-      expect(dialogServiceSpy).toHaveBeenCalledTimes(0);
+      expect(deleteTakeoffElementSpy).toHaveBeenCalledWith(component.selectedRow);
+      expect(dialogServiceSpy).toHaveBeenCalledWith(deleteTakeoffItemDialog);
     });
   });
 

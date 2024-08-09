@@ -100,7 +100,8 @@
       "deleteFailed":"Erreur lors de la suppression",
       "deleteTakeoffHeader": "Supprimer définitivement l'article?",
       "deleteTakeoffMessage": "Cette action supprimera l'élément de relevé ainsi que les éléments de relevé associés et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
-      "delete": "Oui, supprimer"
+      "delete": "Oui, supprimer",
+      "deleteTakeoffElementMessage":"Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
     },
     "takeoffManager":{
       "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
