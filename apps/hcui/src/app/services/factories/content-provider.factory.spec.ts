@@ -257,20 +257,19 @@ describe('ContentProviderFactory ', () => {
     });
 
     it('should return TrimbleLibraryContentProvider and Item Library Provider when have FF featureTopazUserPricing', (done) => {
-      // const trimbleContentExplorerContentProvider = TestBed.inject(TrimbleLibraryContentProvider);
-      // const itemLibraryContentProvider = TestBed.inject(ItemLibraryContentProvider);
+      const estimateFacade = TestBed.inject(EstimatesFacade);
+      estimateFacade.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicenseFlag$ = of(false);
       featureFlagsApi.featureTopazUserPricing$ = of(true);
 
       const subject = TestBed.inject(ContentProviderFactory);
-
-      let providers;
-      subject.libraryTakeoffProviders$.subscribe((configs) => {
-        providers = configs;
+     
+      subject.libraryTakeoffProviders$.subscribe((configs) => {        
+        expect(configs).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
         done();
       });
 
-      expect(providers).toEqual([trimbleLibraryContentProvider, mockItemLibraryContentProvider]);
     });
   });
 
