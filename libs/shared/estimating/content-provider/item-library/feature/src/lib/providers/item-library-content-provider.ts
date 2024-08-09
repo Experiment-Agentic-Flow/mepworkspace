@@ -63,7 +63,6 @@ export class ItemLibraryContentProvider implements ContentProvider {
 
           itemProps: this.componentPropertyMapper.mapLibraryItemToComponent(itemLibraryItem, labourHoursValue) || {},
         };
-        
         return item;
       })
     );
