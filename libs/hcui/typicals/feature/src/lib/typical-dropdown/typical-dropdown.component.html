@@ -5,7 +5,7 @@
   <dx-list #list [dataSource]="existingTypicalItems" height="150"></dx-list>
 </div>
 <div id="dropDownFooter">
-  <button id="createTypical" class="theme-button-ghost" type="button">
+  <button id="createTypical" class="theme-button-ghost" type="button" (click)="openTypicalsMenu()">
     <span>{{ 'Create New Typical' }}</span>
   </button>
 </div>
