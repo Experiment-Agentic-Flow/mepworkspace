@@ -824,7 +824,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
-    and map this to the expected output and no contentList items`, () => { 
+    and map this to the expected output and no contentList items`, () => {
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
         of([
@@ -999,9 +999,9 @@ describe('AssemblyLibrarySearchService', () => {
                 laborHours: 1,
                 labor2Hours: 2,
                 labor3Hours: 3,
-                NECANormal: 4,
-                NECADifficult: 5,
-                NECAVeryDifficult: 6,
+                necaNormal: 4,
+                necaDifficult: 5,
+                necaVeryDifficult: 6,
               },
             },
           },

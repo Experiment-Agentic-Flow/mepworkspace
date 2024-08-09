@@ -244,12 +244,12 @@ export class AssemblyLibrarySearchService {
               laborHours: contentListItem.itemProps.laborHours,
               labor2Hours: contentListItem.itemProps.labor2Hours,
               labor3Hours: contentListItem.itemProps.labor3Hours,
-              NECANormal: contentListItem.itemProps.necaNormal,
-              NECADifficult: contentListItem.itemProps.necaDifficult,
-              NECAVeryDifficult: contentListItem.itemProps.necaVeryDifficult,
+              necaNormal: contentListItem.itemProps.necaNormal,
+              necaDifficult: contentListItem.itemProps.necaDifficult,
+              necaVeryDifficult: contentListItem.itemProps.necaVeryDifficult,
             } : undefined
         },
-        catalog: Catalog.ItemLibrary,
+      catalog: Catalog.ItemLibrary,
     } as LengthCountAssemblyComponent;
   }
 
