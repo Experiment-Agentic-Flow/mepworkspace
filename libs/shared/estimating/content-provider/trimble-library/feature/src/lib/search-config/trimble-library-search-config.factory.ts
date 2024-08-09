@@ -4,10 +4,10 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
   TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TrimbleLibrarySearchAdapterFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { forkJoin } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { TrimbleLibrarySearchAdapterFactory } from '../adapter/trimble-library-search-adapter.factory';
 import { TrimbleLibrarySearchConfig } from './trimble-library-search-config';
 
 @Injectable({ providedIn: 'root' })
