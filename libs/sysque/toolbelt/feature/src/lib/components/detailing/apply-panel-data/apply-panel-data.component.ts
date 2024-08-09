@@ -225,7 +225,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.selectBox.instance.option('isDirty', true);
   }
 
-  private async getPanelData(initialize: boolean): Promise<void> {
+  public async getPanelData(initialize: boolean): Promise<void> {
     this.panel = '';    
     this.panelList = (await this.panelDataFacade.getPanelData(this.project, initialize)) as string[];
 
@@ -254,7 +254,7 @@ export class ApplyPanelDataComponent implements OnInit {
     this.panelIndex = this.panelList.findIndex((panel) => panel === this.panel);
   }
 
-  private async getCircuitData(): Promise<void> {
+  public async getCircuitData(): Promise<void> {
     this.isWarning = false;
     if (this.isProjectAndPanelValid()) {
       this.circuitList = (await this.panelDataFacade.getCircuitData(this.project, this.panel)) as CircuitList[];
