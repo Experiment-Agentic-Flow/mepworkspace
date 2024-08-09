@@ -50,8 +50,8 @@ describe('ProjectsResolverService', () => {
 
   it('should get the users license then call setCustomersConnectLicenseId and loadCustomerProjects on the projects facade', () => {
     const projectsFacade = TestBed.inject(ProjectsFacade);
-    const setCustomersSpy = spyOn(projectsFacade, 'setCustomersConnectLicenseId');
-    const loadCustomerSpy = spyOn(projectsFacade, 'loadCustomerProjects');
+    const setCustomersSpy = jest.spyOn(projectsFacade, 'setCustomersConnectLicenseId');
+    const loadCustomerSpy = jest.spyOn(projectsFacade, 'loadCustomerProjects');
 
     const emits = [];
     const service = TestBed.inject(ProjectsResolverService);

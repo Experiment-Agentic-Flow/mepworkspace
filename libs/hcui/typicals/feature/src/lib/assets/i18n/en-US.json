@@ -19,7 +19,8 @@
     },
     "grid": {
       "name": "Name",
-      "quantity": "Quantity"
+      "quantity": "Quantity",
+      "tagsQuantity": "Quantity must be a number greater than or equal to 0"
     },
     "createTypicalSucces": "Typical successfully saved"
   },
@@ -64,20 +65,22 @@
       "origin": "Origin"
     },
     "source": {
-    "ItemLibrary": "Item Library",
-    "Assemblies": "Trimble Assemblies",
-    "BuildingData": "Trade Service",
-    "Custom": "Custom",
-    "EstimateItems": "Estimate Items",
-    "Luckins": "Luckins",
-    "LuckinsIGH": "IGH",
-    "TopazComponent": "Trade Service",
-    "TopazNaElectrical": "Trade Service",
-    "CustomAssembly": "Custom Assembly",
-    "AssemblyLibrary": "Assembly Library",
-    "UPCCODE": "Supplier Priced",
-    "EstimateAssembly": "Estimate Assemblies",
-    "CustomLibrary": "Custom Library"
-  }
+      "ItemLibrary": "Item Library",
+      "Assemblies": "Trimble Assemblies",
+      "BuildingData": "Trade Service",
+      "Custom": "Custom",
+      "EstimateItems": "Estimate Items",
+      "Luckins": "Luckins",
+      "LuckinsIGH": "IGH",
+      "TopazComponent": "Trade Service",
+      "TopazNaElectrical": "Trade Service",
+      "CustomAssembly": "Custom Assembly",
+      "AssemblyLibrary": "Assembly Library",
+      "UPCCODE": "Supplier Priced",
+      "EstimateAssembly": "Estimate Assemblies",
+      "CustomLibrary": "Custom Library"
+    },
+    "deleteButtonTooltip": "Delete",
+    "disabledDeleteButtonTooltip": "To delete item(s), select one or more rows"
   }
 }
