@@ -33,5 +33,4 @@ export class DistributionBoardService {
         console.log(url);
         return this.httpClient.post<ApplyResponse>(url, proposedState);
     }
-
 }
