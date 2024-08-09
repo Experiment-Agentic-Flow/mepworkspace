@@ -52,7 +52,7 @@ describe('WbsFacade', () => {
     const industry = DiscriminatorIndustry.Electrical;
     const tier = Tier.Base;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getWbsReferenceDataTree) {
         return of(<any>{ treeName: treeName, region: region, industry: industry, tier: tier });
       }
@@ -78,7 +78,7 @@ describe('WbsFacade', () => {
     const region = 'UK';
     const tier = Tier.Base;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getWbsByRegionTier) {
         return of([<any>{ treeName: treeName, region: region, tier: tier }]);
       }
@@ -99,7 +99,7 @@ describe('WbsFacade', () => {
       tier: Tier.Base,
     };
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getWbsByIndustryRegionTier) {
         return of([wbsTreeFilter]);
       }
@@ -132,7 +132,7 @@ describe('WbsFacade', () => {
   it('wbsNodes$ should return the nodes provided by selector from store', () => {
     const expectedNodes = [<any>{ treeName: 'treeName' }];
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getFilteredActiveNodes) {
         return of(expectedNodes);
       }
@@ -148,7 +148,7 @@ describe('WbsFacade', () => {
   it('lastCreatedNode$ should return the node provided by selector from store', () => {
     const expectedNode = <any>{ treeName: 'treeName' };
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getLastCreatedNode) {
         return of(expectedNode);
       }
@@ -164,7 +164,7 @@ describe('WbsFacade', () => {
   it('customerForestId$ should return the forestId of the forest provided by selector from store', () => {
     const expectedForesId = 'forestId';
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getForestId) {
         return of(expectedForesId);
       }
@@ -180,7 +180,7 @@ describe('WbsFacade', () => {
   it('nodesLoaded$ should return if the nodes are loaded based on selector from store', () => {
     const expected = true;
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getNodesLoaded) {
         return of(expected);
       }
@@ -196,7 +196,7 @@ describe('WbsFacade', () => {
   it('additionalTreesToCreate$ should return the additional trees to create from state', () => {
     const expected = ['testTree1'];
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getAdditionalTreesToCreate) {
         return of(expected);
       }
@@ -214,7 +214,7 @@ describe('WbsFacade', () => {
       <any>{ treeId: 'treeId', treeName: 'treeName', region: 'UK', industry: DiscriminatorIndustry.Mechanical },
     ];
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getAllWbsReferenceData) {
         return of(expectedWbsReferenceData);
       }
@@ -239,10 +239,10 @@ describe('WbsFacade', () => {
   });
 
   it('should return the update status of the manage wbs slider', () => {
-    const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select').and.callFake((selector) => {
+    const expected = true;
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getIsWbsUpdateInProgress) {
-        return of(true);
+        return of(expected);
       }
 
       return EMPTY;
@@ -284,7 +284,7 @@ describe('WbsFacade', () => {
       },
     ];
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getDefaultNodeCopies) {
         return of(expected);
       }
@@ -441,7 +441,7 @@ describe('WbsFacade', () => {
         <any>{ id: '112', name: 'n12' },
       ];
 
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === wbsQuery.getAllWbsReferenceData) {
           return of(expectedWbsReferenceTrees);
         }
@@ -502,7 +502,7 @@ describe('WbsFacade', () => {
         <any>{ id: '112', name: 'n12' },
       ];
 
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === wbsQuery.getAllWbsReferenceData) {
           return of(expectedWbsReferenceTrees);
         }
@@ -526,7 +526,7 @@ describe('WbsFacade', () => {
     const treeName = 'Wbs test tree';
     const region = 'UK';
 
-    spyOn(store, 'select').and.callFake((selector) => {
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getWbsByRegion) {
         return of([<any>{ treeName: treeName, region: region }]);
       }
