@@ -33,6 +33,8 @@ import {
   DxButtonModule,
   DxCheckBoxModule,
   DxDataGridModule,
+  DxDropDownButtonModule,
+  DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxTooltipModule,
@@ -102,6 +104,8 @@ import { featureScopeFactory } from './transloco.scope';
     HcuiTakeoffLibraryFeatureModule,
     DxPopupModule,
     HcuiTakeoffRecommendedFeatureModule,
+    DxListModule,
+    DxDropDownButtonModule
   ],
   declarations: [
     EstimateTakeoffComponent,

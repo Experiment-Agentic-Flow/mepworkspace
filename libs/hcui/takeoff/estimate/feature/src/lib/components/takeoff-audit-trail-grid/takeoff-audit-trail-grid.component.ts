@@ -81,6 +81,18 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
 
+  existingTypicalItems = [{
+    text: 'room 1',  id: '1'
+  }, {
+    text: 'room 2',  id: '2'
+  }, {
+    text: 'room 3',  id: '3'
+  }, {
+    text: 'room 4',  id: '4'
+  }, {
+    text: 'room 5',  id: '5'
+  }];
+
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;
@@ -93,6 +105,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
+  @ViewChild('dropdownTemplate', { static: true }) dropdownTemplate: TemplateRef<any>;
 
   constructor(
     private stateService: StateService,
@@ -229,20 +242,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
+        dropdownTemplateRef: this.dropdownTemplate,
         showArrowIcon: false,
-        items: [{
-            text: 'room 1',  id: '1'
-          }, {
-            text: 'room 2',  id: '2'
-          }, {
-            text: 'room 3',  id: '3'
-          }, {
-            text: 'room 4',  id: '4'
-          }, {
-            text: 'room 5',  id: '5'
-          }],
         visible: this.isTypicalsEnabled,
-        imageSrc: 'assets/estimation/images/typical.svg'
+        imageSrc: 'assets/estimation/images/typical.svg',
       },
       {
         ...defaultCustomButtonToolbarItem,
