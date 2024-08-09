@@ -5,9 +5,9 @@ import { SxmobileProjectsEffects } from './projects.effects';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { SxmobileProjectsService } from '../services/projects.service';
 import * as ProjectsActions from './projects.actions';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
-import { HttpEventType, HttpResponse } from "@angular/common/http";
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 describe('ProjectsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -33,12 +33,48 @@ describe('ProjectsEffects', () => {
     },
   ];
 
+  const mockPresetLists: PresetList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+  ];
+
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+      description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+    },
+  ];
+
   beforeEach(() => {
     const sxmobileProjectsFacadeStub = {};
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SxmobileProjectsService = <any>{
       getProjects() {
+        return of([]);
+      },
+      getPurchaseLists() {
+        return of([]);
+      },
+      getPresetLists() {
         return of([]);
       },
     };
@@ -65,7 +101,9 @@ describe('ProjectsEffects', () => {
 
   describe('loadProjects$', () => {
     it('should fetch all projects for the user and dispatch loadProjectsSuccess', () => {
-      jest.spyOn(service, 'getProjects').mockReturnValue(of({body: { items: mockProjects }} as HttpResponse<Paginated<ProcurementProject>>));
+      jest
+        .spyOn(service, 'getProjects')
+        .mockReturnValue(of({ body: { items: mockProjects } } as HttpResponse<Paginated<ProcurementProject>>));
       let result;
       effects.loadProjects$.subscribe((action) => (result = action));
 
@@ -77,22 +115,21 @@ describe('ProjectsEffects', () => {
       );
     });
 
-
     it('should return 204(NoContent) response and dispatch loadProjectsSuccess action', () => {
       const response = {
         status: 204,
         statusText: 'NoContent',
         ok: false,
-        type: HttpEventType.Response
+        type: HttpEventType.Response,
       };
 
       const mockProjectsResponse = {
         items: [],
-        itemCount: 1,
+        itemCount: 0,
         totalPages: 1,
-        totalItems: 1,
+        totalItems: 0,
         pageNumber: 1,
-        pageSize: 100
+        pageSize: 100,
       } as Paginated<ProcurementProject>;
 
       jest.spyOn(service, 'getProjects').mockReturnValue(of(response as HttpResponse<Paginated<ProcurementProject>>));
@@ -103,7 +140,7 @@ describe('ProjectsEffects', () => {
       actions$.next(ProjectsActions.loadProjects({ pageNumber: 1, pageSize: 1 }));
 
       expect(service.getProjects).toHaveBeenCalledTimes(1);
-      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({projects: mockProjectsResponse}));
+      expect(result).toEqual(ProjectsActions.loadProjectsSuccess({ projects: mockProjectsResponse }));
     });
 
     it('should dispatch loadProjectsError action when error is thrown from getProjects on the service ', () => {
@@ -115,6 +152,120 @@ describe('ProjectsEffects', () => {
 
       expect(service.getProjects).toHaveBeenCalledTimes(1);
       expect(result).toEqual(ProjectsActions.loadProjectsFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadPresetLists$', () => {
+    it('should fetch all preset lists for the user and dispatch loadPresetListsSuccess', () => {
+      jest
+        .spyOn(service, 'getPresetLists')
+        .mockReturnValue(of({ body: { items: mockPresetLists } } as HttpResponse<Paginated<PresetList>>));
+      let result;
+      effects.loadPresetLists$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadPresetLists({ pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getPresetLists).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        ProjectsActions.loadPresetListsSuccess({ presetLists: { items: mockPresetLists } as Paginated<PresetList> })
+      );
+    });
+
+    it('should return 204(NoContent) response and dispatch loadPresetListsSuccess action', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response,
+      };
+
+      const mockPresetListsResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 1,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 100,
+      } as Paginated<PresetList>;
+
+      jest.spyOn(service, 'getPresetLists').mockReturnValue(of(response as HttpResponse<Paginated<PresetList>>));
+
+      let result;
+      effects.loadPresetLists$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadPresetLists({ pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getPresetLists).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadPresetListsSuccess({ presetLists: mockPresetListsResponse }));
+    });
+
+    it('should dispatch loadPresetListsFailure action when error is thrown from getPresetLists on the service ', () => {
+      jest.spyOn(service, 'getPresetLists').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadPresetLists$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadPresetLists({ pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getPresetLists).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadPresetListsFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadPurchaseLists$', () => {
+    it('should fetch all purchase lists for the user and dispatch loadPurchaseListsSuccess', () => {
+      jest
+        .spyOn(service, 'getPurchaseLists')
+        .mockReturnValue(of({ body: { items: mockPurchaseLists } } as HttpResponse<Paginated<PurchaseList>>));
+      let result;
+      effects.loadPurchaseLists$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadPurchaseLists({ pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getPurchaseLists).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(
+        ProjectsActions.loadPurchaseListsSuccess({
+          purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        })
+      );
+    });
+
+    it('should return 204(NoContent) response and dispatch loadPurchaseListsSuccess action', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response,
+      };
+
+      const mockPurchaseListsResponse = {
+        items: [],
+        itemCount: 0,
+        totalPages: 1,
+        totalItems: 0,
+        pageNumber: 1,
+        pageSize: 100,
+      } as Paginated<PurchaseList>;
+
+      jest.spyOn(service, 'getPurchaseLists').mockReturnValue(of(response as HttpResponse<Paginated<PurchaseList>>));
+
+      let result;
+      effects.loadPurchaseLists$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadPurchaseLists({ pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getPurchaseLists).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadPurchaseListsSuccess({ purchaseLists: mockPurchaseListsResponse }));
+    });
+
+    it('should dispatch loadPurchaseListsFailure action when error is thrown from getPurchaseLists on the service ', () => {
+      jest.spyOn(service, 'getPurchaseLists').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadPurchaseLists$.subscribe((action) => (result = action));
+
+      actions$.next(ProjectsActions.loadPurchaseLists({ pageNumber: 1, pageSize: 1 }));
+
+      expect(service.getPurchaseLists).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(ProjectsActions.loadPurchaseListsFailure({ errorMessage: 'error' }));
     });
   });
 });
