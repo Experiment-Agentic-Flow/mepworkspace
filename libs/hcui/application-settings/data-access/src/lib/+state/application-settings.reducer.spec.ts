@@ -13,14 +13,14 @@ describe('ApplicationSettings Reducer', () => {
       expect(result).toBe(hcuiInitialState);
     });
 
-    it('should set the applicationSettings and set isApplicationSettingsPending to false on saveApplicationWbsForestSuccess', () => {
+    it('should set the applicationSettings and set isApplicationSettingsPending to false on updateApplicationForWbsSuccess', () => {
       const uSSettings: USSettings = {};
       const settings: ApplicationSettings = <any>{
         region: 'UK',
         regionSettings: uSSettings,
         tenant: '123',
       };
-      const action = ApplicationSettingsActions.saveApplicationWbsForestSuccess({ applicationSettings: settings });
+      const action = ApplicationSettingsActions.updateApplicationForWbsSuccess({ applicationSettings: settings });
       const initialState = <any>{
         applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: true,
@@ -35,14 +35,14 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.isApplicationSettingsPending).toEqual(false);
     });
 
-    it('should set isApplicationSettingsPending to true and loaded to false on saveApplicationWbsForest', () => {
+    it('should set isApplicationSettingsPending to true and loaded to false on updateApplicationForWbs', () => {
       const uSSettings: USSettings = {};
       const settings: ApplicationSettings = <any>{
         region: 'UK',
         regionSettings: uSSettings,
         tenant: '123',
       };
-      const action = ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings });
+      const action = ApplicationSettingsActions.updateApplicationForWbs({ applicationSettings: settings });
       const state = <any>{
         applicationSettings: <any>{ region: null },
         isApplicationSettingsPending: false,
@@ -57,8 +57,8 @@ describe('ApplicationSettings Reducer', () => {
       expect(result.error).toBeNull();
     });
 
-    it('should set isApplicationSettingsPending to false and set the error text on saveApplicationWbsForestFailure', () => {
-      const action = ApplicationSettingsActions.saveApplicationWbsForestFailure(<any>{ error: 'test error' });
+    it('should set isApplicationSettingsPending to false and set the error text on updateApplicationForWbsFailure', () => {
+      const action = ApplicationSettingsActions.updateApplicationForWbsFailure(<any>{ error: 'test error' });
       const state = <any>{
         isApplicationSettingsPending: true,
       };
