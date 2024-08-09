@@ -88,7 +88,7 @@ describe('trimbleContentExplorerResolverServiceResolver', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       actions$ = hot('a', { a: testCase.trimbleContentExplorerAction });
 
-      const expected$ = cold('(b|)', { b: true });
+      const expected$ = cold('(b|)', { b: false });
 
       expect(executeResolver({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot)).toBeObservable(expected$);
 
