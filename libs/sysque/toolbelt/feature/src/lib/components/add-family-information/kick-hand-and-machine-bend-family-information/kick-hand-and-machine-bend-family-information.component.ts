@@ -325,5 +325,6 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
       item.fittingType = data.FittingType;
     }
     item.familyCategoryName = data.FamilyCategoryName;
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.FAMILY_INFORMATION_ITEM, item);
   }
 }
