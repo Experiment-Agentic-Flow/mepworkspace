@@ -35,7 +35,7 @@ export const TrimbleContentExplorerResolver: ResolveFn<boolean> = () => {
           tap((error) => {
             console.error('Error:', error); // Log the error
           }),
-          map(() => true)
+          map(() => false)
         );
 
         return merge(success$, error$).pipe(take(1));
