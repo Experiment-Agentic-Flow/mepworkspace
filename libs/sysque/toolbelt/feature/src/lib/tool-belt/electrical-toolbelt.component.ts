@@ -216,14 +216,8 @@ export class ElectricalToolbeltComponent implements OnInit {
   isItemDisabled(item: MenuItem) {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (
-      [
-        'Convert System',
-        'Place Coupling',
-        'Apply Equipment Details',
-        'Apply System Data',
-        'Apply Nominal Size',
-      ].includes(item.itemName)
+    if (['Convert System','Place Coupling','Apply Equipment Details','Apply System Data','Apply Nominal Size',
+      'Reporting'].includes(item.itemName)
     ) {
       let shouldBeDisabled = true;
 

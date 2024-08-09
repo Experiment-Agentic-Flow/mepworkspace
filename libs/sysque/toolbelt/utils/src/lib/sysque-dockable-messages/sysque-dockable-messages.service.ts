@@ -15,9 +15,7 @@ export class DockableMessagesService {
   private specificationMissingSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private selectionMismatchEquipmentSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
   private familyNotExistsSubject: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
-  private codeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<
-    [boolean, number[]]
-  >([false, [0, 0]]);
+  private codeCheckingExceedingMaximumAngleSubject: BehaviorSubject<[boolean, number[]]> = new BehaviorSubject<[boolean, number[]]>([false, [0, 0]]);
   private processingApplySystemDataSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private updatingNominalSizeStatusSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);
   private updatingExtendedDataStatusSubject: BehaviorSubject<number> = new BehaviorSubject<number>(0);

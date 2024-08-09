@@ -740,7 +740,7 @@ export class GlobalConstants {
   public static GenericTab = 'Generic Tab name not allowed in CustomContent';
   public static SystemError = 'System option error';
   public static CustomContentDelete = "Can't delete ";
-  public static CustomContentTabRequired = 'At least one CustomContent tab is required.;';
+  public static CustomContentTabRequired = 'At least one CustomContent tab is required.';
   public static ReorderingFailed = 'Unable to save system order changes';
 
   // Keys for System Manager
@@ -890,8 +890,7 @@ export class GlobalConstants {
   public static ProcessingConduits = 'conduit(s)';
   public static ProcessingFieldFabConduits = 'Fab conduit(s)';
   public static ProcessingExtendTrimErrorTitle = 'Extend/Trim';
-  public static ProcessingExtendTrimErrorBody =
-    "We're unable to process the fitting(s) because it is trying to connect to two different service types.";
+  public static ProcessingExtendTrimErrorBody = 'We\'re unable to process the fitting(s) because it is trying to connect to two different service types.';
   public static ProcessingConduitRunsBendAngleErrorTitle = 'Information';
   public static ProcessingConduitRunsBendAngleErrorBody =
     'The conduit runs currently being processed exceed the maximum' +
@@ -944,7 +943,7 @@ export class GlobalConstants {
   public static WireFillSpecInformationNotAvailableBody = '[Wire Fill Spec] parameter is not available in Family / parameter is blank.';
 
   public static CommentsOrConduitIdMissingTitle = 'Comments/ConduitID missing';
-  public static CommentsOrConduitIdMissingBody = "Please apply Comments/ConduitID with 'Apply Conduit ID' menu option.";
+  public static CommentsOrConduitIdMissingBody = 'Please apply Comments/ConduitID with \'Apply Conduit ID\' menu option.';
   //#endregion
 }
 
