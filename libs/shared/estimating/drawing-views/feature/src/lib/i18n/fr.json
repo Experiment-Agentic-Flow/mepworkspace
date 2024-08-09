@@ -9,6 +9,6 @@
     "deleteView": "Supprimer"
   },
   "deleteDialog": {
-    "viewDeleted": "'{{ViewName}}' supprimé avec succès"
+    "viewDeleted": "'{{viewName}}' supprimé avec succès"
   }
 }
