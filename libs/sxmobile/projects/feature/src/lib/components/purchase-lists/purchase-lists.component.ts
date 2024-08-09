@@ -22,6 +22,18 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
+    this.projectsFacade.setProjectBreadcrumbs([
+      {
+        id: 'projects',
+        name: 'Projects',
+        path: Urls.projects,
+      },
+      {
+        id: 'projectName',
+        name: this.selectedProject?.projectName,
+        path: `${Urls.projects}/${this.selectedProject?.id}`,
+      },
+    ]);
 
     this.handleProjectChange();
     this.getListsInfo();
