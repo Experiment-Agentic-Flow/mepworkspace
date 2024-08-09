@@ -3471,6 +3471,32 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('updateAnnotationBaseFilters', () => {
+    it('should set the annotation base filters', () => {
+      const state = deepFreeze({
+        ...initialState,
+      });
+
+      const action = annotationsActions.updateAnnotationBaseFilters({
+        usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+        layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState);
+
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result.baseFilters).toEqual({
+        usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+        layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState);
+    });
+  });
+
   /** Freezes given object and nested objects (useful in testing immutability). */
   function deepFreeze<T>(obj: T) {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));

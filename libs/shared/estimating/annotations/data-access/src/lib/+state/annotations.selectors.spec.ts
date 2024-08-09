@@ -1618,13 +1618,17 @@ describe('AnnotationsSelectors', () => {
             {
               annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
             } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
             layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
             isNonTakeoffChecked: true,
             isLinkedChecked: false,
@@ -1679,13 +1683,17 @@ describe('AnnotationsSelectors', () => {
             {
               annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
             } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
             layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
             isNonTakeoffChecked: false,
             isLinkedChecked: true,
@@ -1746,13 +1754,17 @@ describe('AnnotationsSelectors', () => {
             {
               annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
             } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
             layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
             isNonTakeoffChecked: false,
             isLinkedChecked: false,
@@ -1813,13 +1825,17 @@ describe('AnnotationsSelectors', () => {
             {
               annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
             } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
           filterTakeoffIds: [],
           isEstimatingFilteringEnabled: false,
           baseFilters: {
-            usersChecked: { userId1: true, userId2: false } as Record<string, boolean>,
+            usersChecked: { userId1: true, userId2: false, userId3: true } as Record<string, boolean>,
             layersChecked: { layerId1: true, layerId2: false } as Record<string, boolean>,
             isNonTakeoffChecked: true,
             isLinkedChecked: true,
@@ -1893,6 +1909,10 @@ describe('AnnotationsSelectors', () => {
             } as AnnotationGroup,
             {
               annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              user: { id: 'userId3' } as AnnotationGroupUser,
             } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
