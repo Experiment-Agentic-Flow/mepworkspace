@@ -1,0 +1,11 @@
+<div id="dropDownHeader">
+  <span>{{ 'Add to Existing Typical' }}</span>
+</div>
+<div id="dropDownContent">
+  <dx-list #list [dataSource]="existingTypicalItems" height="150"></dx-list>
+</div>
+<div id="dropDownFooter">
+  <button id="createTypical" class="theme-button-ghost" type="button">
+    <span>{{ 'Create New Typical' }}</span>
+  </button>
+</div>

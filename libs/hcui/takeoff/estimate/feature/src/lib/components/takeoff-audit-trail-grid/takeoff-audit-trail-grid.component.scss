@@ -26,35 +26,3 @@
     }
   }
 }
-
-#dropDownHeader {
-  padding: 5px;
-}
-
-#dropDownFooter {
-  border-top: 1px solid #ccc;
-
-  #createTypical {
-    width: 100%;
-    padding: 0 5px;
-    font-size: 13px;
-    font-weight: $font-weight-regular;
-    height: 40px;
-    color: $col_trimble_gray;
-    display: flex;
-    align-items: center;
-
-    &:hover {
-      font-weight: $font-weight-semi-bold;
-    }
-
-    & > i {
-      font-size: $font-size-16;
-      padding-right: 2px;
-    }
-
-    &:active {
-      border: none;
-    }
-  }
-}
