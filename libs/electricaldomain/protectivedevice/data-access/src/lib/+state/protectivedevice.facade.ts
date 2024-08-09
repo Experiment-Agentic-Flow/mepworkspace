@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Store, select } from '@ngrx/store';
-import { CircuitProtectionDeviceType, NavigationServiceAction, Regulation } from '../../../../../common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceDataId, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigationService';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { GetDeviceRequest, GetFilteredRequest } from './protectivedevice.models';
@@ -19,6 +19,7 @@ export class ProtectivedeviceFacade {
   getFilteredResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getFilteredResponse));
   getCurrentlySelectedDevice$ = this.store.pipe(select(ProtectivedeviceSelectors.getCurrentlySelectedDeviceResponse));
   deviceCombinationEntity$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombinationEntity));
+  deviceCombination$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombination));
 
   getFiltered(getFilteredRequest: GetFilteredRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
@@ -28,8 +29,14 @@ export class ProtectivedeviceFacade {
     this.store.dispatch(ProtectivedeviceActions.getCombinationOptions({ projectId, ownerId, locationId }));
   }
 
-  getDevice(getDeviceRequest: GetDeviceRequest, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
-    this.store.dispatch(ProtectivedeviceActions.getDevice({ getDeviceRequest, deviceType, isAutoRating, rating }));
+  changeDevice(projectId: string, ownerId: string, locationId: string,
+    deviceDataId: DeviceDataId, deviceType: CircuitProtectionDeviceType, isAutoRating: boolean, rating: number): void {
+    this.store.dispatch(ProtectivedeviceActions.changeDevice({ projectId, ownerId, locationId, deviceDataId, deviceType, isAutoRating, rating }));
+  }
+
+  addDevice(projectId: string, ownerId: string, locationId: string, deviceType: CircuitProtectionDeviceType): void {
+    this.navigationService.action = NavigationServiceAction.Add;
+    this.store.dispatch(ProtectivedeviceActions.addDevice({ projectId, ownerId, locationId, deviceType }));
   }
 
   getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {
@@ -39,13 +46,11 @@ export class ProtectivedeviceFacade {
   handleNavigationAction(projectId: string, ownerId: string, locationId: string): void {
     switch (this.navigationService.action) {
       case NavigationServiceAction.Cancel:
+      case NavigationServiceAction.Add:
         return;
       case NavigationServiceAction.Select:
-        const getDeviceRequest = {
-          regulation: this.navigationService.deviceRegulation,
-          id: this.navigationService.deviceDataId
-        };
-        this.getDevice(getDeviceRequest, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
+        this.changeDevice(projectId, ownerId, locationId,
+          this.navigationService.deviceDataId, this.navigationService.deviceType, this.navigationService.isAutoRating, this.navigationService.rating);
         break;
       default:
         this.getCombinationOptions(projectId, ownerId, locationId);
