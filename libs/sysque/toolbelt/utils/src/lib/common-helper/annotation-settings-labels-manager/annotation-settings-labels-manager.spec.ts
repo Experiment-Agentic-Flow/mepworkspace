@@ -10,70 +10,12 @@ describe('AnnotationSettingsLabelsManager', () => {
   let manager: AnnotationSettingsLabelsManager;
   let tabName: string = GlobalConstants.CABLE_TRAY_TAB_NAME;
   let tagsState: TagsState;
-  let data: Annotation[] = [{
-    id: 'befba0ec-2ea8-cea5-60ae-18602e3f2127',
-    annotationName: GlobalConstants.SIZE_ANNOTATION_NAME,
-    annotationID: '0',
-    active: 'True',
-    option: 'Size Change',
-    location: 'test',
-    xOffset: '0',
-    yOffset: '0',
-    tagPath: 'test',
-    showLeader: 'True',
-    horizontal: 'True',
-    showBorder: 'True',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  },
-  {
-    id: 'befba0ec-2ea8-cea5-60ae-18602e3f2127',
-    annotationName: GlobalConstants.ELEVATION_ANNOTATION_NAME,
-    annotationID: '0',
-    active: 'True',
-    option: 'test',
-    location: 'test',
-    xOffset: '0',
-    yOffset: '0',
-    tagPath: 'test',
-    showLeader: 'True',
-    horizontal: 'True',
-    showBorder: 'True',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  },
-  {
-    id: 'befba0ec-2ea8-cea5-60ae-18602e3f2127',
-    annotationName: GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME,
-    annotationID: '0',
-    active: 'True',
-    option: 'test',
-    location: 'test',
-    xOffset: '0',
-    yOffset: '0',
-    tagPath: 'test',
-    showLeader: 'True',
-    horizontal: 'True',
-    showBorder: 'True',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  },
-  {
-    id: 'befba0ec-2ea8-cea5-60ae-18602e3f2127',
-    annotationName: GlobalConstants.SPOOL_ANNOTATION_NAME,
-    annotationID: '0',
-    active: 'True',
-    option: 'test',
-    location: 'test',
-    xOffset: '0',
-    yOffset: '0',
-    tagPath: 'test',
-    showLeader: 'True',
-    horizontal: 'True',
-    showBorder: 'True',
-    fittingTagPath: 'test',
-    ignoreLength: '10'
-  }];
+  let data: Annotation[] = [
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SIZE_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ELEVATION_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.ITEM_NUMBER_ANNOTATION_NAME, '2022'),
+    new Annotation(GlobalConstants.CABLE_TRAY_TAB_NAME, GlobalConstants.SPOOL_ANNOTATION_NAME, '2022')
+ ];
 
   const sizeData = data.find(d => d.annotationName === GlobalConstants.SIZE_ANNOTATION_NAME) as Annotation;
   const elevationData = data.find(d => d.annotationName === GlobalConstants.ELEVATION_ANNOTATION_NAME) as Annotation;
@@ -105,6 +47,7 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should correctly load image by tab and state', () => {
+    // Arrange
     tagsState.sizeTag = true;
     const canvasMock = document.createElement('canvas') as HTMLCanvasElement;
     const contextMock = canvasMock.getContext('2d') as CanvasRenderingContext2D;
@@ -118,17 +61,20 @@ describe('AnnotationSettingsLabelsManager', () => {
       onloadCallback.mockReturnValue(callback);
     });
 
+    // Act
     manager.loadImageByTabAndState(tabName, tagsState, data);
 
     // Call the onload callback function
     onloadCallback();
 
+    // Assert
     expect(manager).toBeTruthy();
     expect(manager).toBeDefined();
     expect(manager).not.toBeNull();
   });
 
   it('should correctly load image by tab and state', () => {
+    // Arrange
     tagsState.spoolTag = true;
     const canvasMock = document.createElement('canvas') as HTMLCanvasElement;
     const contextMock = canvasMock.getContext('2d') as CanvasRenderingContext2D;
@@ -142,47 +88,57 @@ describe('AnnotationSettingsLabelsManager', () => {
       onloadCallback.mockReturnValue(callback);
     });
 
+    // Act
     manager.loadImageByTabAndState(tabName, tagsState, data);
 
     // Call the onload callback function
     onloadCallback();
 
+    // Assert
     expect(manager).toBeTruthy();
     expect(manager).toBeDefined();
     expect(manager).not.toBeNull();
   });
 
   it('should correctly load image and labels to the canvas', () => {
+    // Arrange
     const clearRectSpy = jest.spyOn(contextMock, 'clearRect');
     const drawImageSpy = jest.spyOn(contextMock, 'drawImage').mockImplementation(() => { });
     const imageMock = new Image();
     imageMock.src = 'assets/img/CableTraySpool.jpg';
 
+    // Act
     onLoadImage(contextMock, canvasMock, imageMock, tabName, tagsState, data);
 
+    // Assert
     expect(clearRectSpy).toHaveBeenCalled();
     expect(drawImageSpy).toHaveBeenCalled();
   });
 
   it('should correctly load image and labels to the canvas', () => {
+    // Arrange
     tabName = GlobalConstants.CONDUIT_SETTINGS_TAB_NAME;
     const clearRectSpy = jest.spyOn(contextMock, 'clearRect');
     const drawImageSpy = jest.spyOn(contextMock, 'drawImage').mockImplementation(() => { });
     const imageMock = new Image();
     imageMock.src = 'assets/img/CableTraySpool.jpg';
 
+    // Act
     onLoadImage(contextMock, canvasMock, imageMock, tabName, tagsState, data);
 
+    // Assert
     expect(clearRectSpy).toHaveBeenCalled();
     expect(drawImageSpy).toHaveBeenCalled();
   });
 
   it('should correctly add text to the canvas', () => {
-    //asserts
+    // Arrange
     let tagLabel = new AnnotationSettingsTagTextLabel('label', 0, 0, 0);
 
+    // Act
     addText(contextMock, tagLabel);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenCalledWith(tagLabel.xLocation, tagLabel.yLocation);
     expect(rotateSpy).toHaveBeenCalledWith(tagLabel.angle * Math.PI / 180);
@@ -193,13 +149,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for null context', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(null as unknown as CanvasRenderingContext2D, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
     expect(fillTextSpy).toBeCalledTimes(0);
@@ -208,13 +166,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for null tag state', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(contextMock, null as unknown as TagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
     expect(fillTextSpy).toBeCalledTimes(0);
@@ -223,11 +183,13 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for empty data', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, []);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(4);
     expect(translateSpy).toBeCalledTimes(4);
     expect(rotateSpy).toBeCalledTimes(4);
@@ -237,13 +199,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for size-change and above', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 374, 20);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 432, 24);
@@ -256,13 +220,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for size-change and center', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.CENTER;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 374, 40);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 432, 40);
@@ -275,13 +241,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for size-change and below', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.BELOW;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 374, 58);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 432, 54);
@@ -294,13 +262,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for size-change and invalid placement', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = 'invalid';
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -310,13 +280,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for direction and above', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 136, 308);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 216, 240);
@@ -329,13 +301,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for direction and center', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = GlobalConstants.CENTER;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 136, 325);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 234, 240);
@@ -348,13 +322,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for direction and below', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = GlobalConstants.BELOW;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 136, 345);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 248, 240);
@@ -367,13 +343,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for direction and invalid placement', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = 'invalid';
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -383,12 +361,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray size labels to the canvas for invalid occurrence', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = 'invalid';
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -398,11 +378,13 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for empty data', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, []);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(2);
     expect(translateSpy).toBeCalledTimes(2);
     expect(rotateSpy).toBeCalledTimes(2);
@@ -413,13 +395,15 @@ describe('AnnotationSettingsLabelsManager', () => {
 
 
   it('should load cable tray elevation labels to the canvas for elevation-change and above', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.ELEVATION_CHANGE;
     elevationData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 218, 286);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 218, 228);
@@ -430,13 +414,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for elevation-change and center', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.ELEVATION_CHANGE;
     elevationData.location = GlobalConstants.CENTER;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 235, 286);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 235, 228);
@@ -447,13 +433,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for elevation-change and below', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.ELEVATION_CHANGE;
     elevationData.location = GlobalConstants.BELOW;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 250, 286);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 250, 228);
@@ -464,13 +452,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for direction and invalid placement', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = 'invalid';
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -480,12 +470,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for invalid occurrence', () => {
-    //asserts
+    //public
     tagsState.elevationTag = true;
     elevationData.option = 'invalid';
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -495,13 +487,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for direction and above', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 218, 286);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 218, 228);
@@ -512,13 +506,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for direction and center', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = GlobalConstants.CENTER;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 235, 286);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 235, 228);
@@ -529,13 +525,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray elevation labels to the canvas for direction and below', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = GlobalConstants.BELOW;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 250, 286);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 250, 228);
@@ -546,11 +544,13 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray item no labels to the canvas for empty data', () => {
-    //asserts
+    // Arrange
     tagsState.itemNumberTag = true;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, []);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(3);
     expect(translateSpy).toBeCalledTimes(3);
     expect(rotateSpy).toBeCalledTimes(3);
@@ -560,12 +560,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray item no labels to the canvas for above', () => {
-    //asserts
+    // Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 220, 63);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 312, 22);
@@ -577,12 +579,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray item no labels to the canvas for center', () => {
-    //asserts
+    // Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = GlobalConstants.CENTER;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 235, 63);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 312, 38);
@@ -594,12 +598,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray item no labels to the canvas for below', () => {
-    //asserts
+    //  Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = GlobalConstants.BELOW;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 250, 63);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 312, 58);
@@ -611,12 +617,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray item no labels to the canvas for invalid placement', () => {
-    //asserts
+    //  Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = 'invalid';
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -626,11 +634,13 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray spool no labels to the canvas for empty data', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, []);
 
+    //  
     expect(saveSpy).toBeCalledTimes(3);
     expect(translateSpy).toBeCalledTimes(3);
     expect(rotateSpy).toBeCalledTimes(3);
@@ -641,12 +651,14 @@ describe('AnnotationSettingsLabelsManager', () => {
 
 
   it('should load cable tray spool no labels to the canvas for above', () => {
-    //asserts
+    //  Arrange
     tagsState.spoolTag = true;
     spoolData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 75, 307);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 215, 170);
@@ -658,12 +670,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray spool no labels to the canvas for center', () => {
-    //asserts
+    //  Arrange
     tagsState.spoolTag = true;
     spoolData.location = GlobalConstants.CENTER;
 
+    // Act
     loadCableTrayLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 75, 325);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 233, 170);
@@ -675,12 +689,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable tray spool no labels to the canvas for below', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
     spoolData.location = GlobalConstants.BELOW;
 
+    //  Act
     loadCableTrayLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 75, 343);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 252, 170);
@@ -692,12 +708,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load cable spool no labels to the canvas for invalid placement', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
     spoolData.location = 'invalid';
 
+    //  Act
     loadCableTrayLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -707,11 +725,13 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for empty data', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(4);
     expect(translateSpy).toBeCalledTimes(4);
     expect(rotateSpy).toBeCalledTimes(4);
@@ -721,13 +741,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for size-change and above', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 391, 27);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 480, 30);
@@ -740,13 +762,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for size-change and center', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.CENTER;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 391, 40);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 480, 40);
@@ -759,13 +783,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for size-change and below', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = GlobalConstants.BELOW;
-
+  
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 391, 55);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 480, 53);
@@ -778,13 +804,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for size-change and invalid placement', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.SIZE_CHANGE;
     sizeData.location = 'invalid';
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -794,13 +822,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for direction and above', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 117, 333);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 277, 285);
@@ -813,13 +843,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for direction and center', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = GlobalConstants.CENTER;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 117, 347);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 292, 285);
@@ -832,13 +864,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for direction and below', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = GlobalConstants.BELOW;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 117, 360);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 305, 285);
@@ -851,13 +885,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for direction and invalid placement', () => {
-    //asserts
+    // Arrange
     tagsState.sizeTag = true;
     sizeData.option = GlobalConstants.DIRECTION;
     sizeData.location = 'invalid';
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -867,12 +903,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings size labels to the canvas for invalid occurrence', () => {
-    //asserts
+    //  Arrange
     tagsState.sizeTag = true;
     sizeData.option = 'invalid';
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [sizeData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -883,11 +921,13 @@ describe('AnnotationSettingsLabelsManager', () => {
 
 
   it('should load conduit settings elevation labels to the canvas for empty data', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(2);
     expect(translateSpy).toBeCalledTimes(2);
     expect(rotateSpy).toBeCalledTimes(2);
@@ -897,13 +937,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for elevation-change and above', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.ELEVATION_CHANGE;
     elevationData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 278, 283);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 278, 204);
@@ -914,13 +956,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for elevation-change and center', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.ELEVATION_CHANGE;
     elevationData.location = GlobalConstants.CENTER;
 
+    //  Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 291, 283);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 291, 204);
@@ -931,13 +975,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for elevation-change and below', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.ELEVATION_CHANGE;
     elevationData.location = GlobalConstants.BELOW;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 305, 283);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 305, 204);
@@ -948,13 +994,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and invalid placement', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = 'invalid';
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -964,12 +1012,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for invalid occurrence', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = 'invalid';
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -979,13 +1029,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and above', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 278, 283);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 278, 204);
@@ -996,13 +1048,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and center', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = GlobalConstants.CENTER;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 291, 283);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 291, 204);
@@ -1013,13 +1067,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings elevation labels to the canvas for direction and below', () => {
-    //asserts
+    // Arrange
     tagsState.elevationTag = true;
     elevationData.option = GlobalConstants.DIRECTION;
     elevationData.location = GlobalConstants.BELOW;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [elevationData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 305, 283);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 305, 204);
@@ -1030,11 +1086,13 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings item no labels to the canvas for empty data', () => {
-    //asserts
+    //  Arrange
     tagsState.itemNumberTag = true;
 
+    // Act  
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(3);
     expect(translateSpy).toBeCalledTimes(3);
     expect(rotateSpy).toBeCalledTimes(3);
@@ -1044,12 +1102,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings item no labels to the canvas for above', () => {
-    //asserts
+    // Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 276, 70);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 350, 27);
@@ -1061,12 +1121,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings item no labels to the canvas for center', () => {
-    //asserts
+    // Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = GlobalConstants.CENTER;
 
+    //  Act
     loadConduitSettingsLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 296, 70);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 350, 39);
@@ -1078,12 +1140,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings item no labels to the canvas for below', () => {
-    //asserts
+    // Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = GlobalConstants.BELOW;
 
+    //  Act
     loadConduitSettingsLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 314, 70);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 350, 55);
@@ -1095,12 +1159,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings item no labels to the canvas for invalid placement', () => {
-    //asserts
+    // Arrange
     tagsState.itemNumberTag = true;
     itemNoData.location = 'invalid';
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [itemNoData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);
@@ -1110,11 +1176,13 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings spool no labels to the canvas for empty data', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, []);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(3);
     expect(translateSpy).toBeCalledTimes(3);
     expect(rotateSpy).toBeCalledTimes(3);
@@ -1124,12 +1192,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings spool no labels to the canvas for above', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
     spoolData.location = GlobalConstants.ABOVE;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 68, 332);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 278, 250);
@@ -1141,12 +1211,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings spool no labels to the canvas for center', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
     spoolData.location = GlobalConstants.CENTER;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 68, 347);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 291, 250);
@@ -1158,12 +1230,14 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit settings spool no labels to the canvas for below', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
     spoolData.location = GlobalConstants.BELOW;
 
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toHaveBeenCalled();
     expect(translateSpy).toHaveBeenNthCalledWith(1, 68, 360);
     expect(translateSpy).toHaveBeenNthCalledWith(2, 305, 250);
@@ -1175,12 +1249,15 @@ describe('AnnotationSettingsLabelsManager', () => {
   });
 
   it('should load conduit spool no labels to the canvas for invalid placement', () => {
-    //asserts
+    // Arrange
     tagsState.spoolTag = true;
     spoolData.location = 'invalid';
 
+
+    // Act
     loadConduitSettingsLabels(contextMock, tagsState, [spoolData]);
 
+    // Assert
     expect(saveSpy).toBeCalledTimes(0);
     expect(translateSpy).toBeCalledTimes(0);
     expect(rotateSpy).toBeCalledTimes(0);

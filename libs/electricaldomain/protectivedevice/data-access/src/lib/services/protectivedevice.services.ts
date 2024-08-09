@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { DeviceCombination, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from "rxjs";
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
 import { ProtectivedeviceDataAccessConfig } from "../config/protectivedevice.config";
@@ -26,6 +26,14 @@ export class ProtectivedeviceService {
         let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
         console.log(url);
         return this.httpClient.get<DeviceCombinationEntity>(url);
+    }
+
+    getCombinationOptionsWithCurrentState(projectId: string, ownerId: string, locationId: string, currentState: DeviceCombination)
+        : Observable<DeviceCombinationEntity> {
+        console.log('%cGetCombinationOptionsWithCurrentState URL:', 'background: black; color: Orange');
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${ownerId}/${locationId}`;
+        console.log(url);
+        return this.httpClient.post<DeviceCombinationEntity>(url, currentState);
     }
 
     getDevice(getDeviceRequest: GetDeviceRequest): Observable<DeviceData> {
