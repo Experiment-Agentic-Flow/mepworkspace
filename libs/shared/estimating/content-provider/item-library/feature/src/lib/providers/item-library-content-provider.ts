@@ -25,7 +25,7 @@ export class ItemLibraryContentProvider implements ContentProvider {
     private componentPropertyMapper: ComponentPropertyMapper,
     private estimateApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private laborHelperService:LaborHelperService
+    private laborHelperService: LaborHelperService
   ) {
     this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed()).subscribe(featureFlagMultipleLabor => {
       this.featureFlagMultipleLaborColumns = featureFlagMultipleLabor;
@@ -50,11 +50,11 @@ export class ItemLibraryContentProvider implements ContentProvider {
           laborHours: labourHoursValue,
           laborValues: this.featureFlagMultipleLaborColumns ? {
             labor2Hours: itemLibraryItem.itemProps.labor2Hours || 0,
-            labor3Hours: itemLibraryItem.itemProps.labor3Hours|| 0,
+            labor3Hours: itemLibraryItem.itemProps.labor3Hours || 0,
             laborHours: itemLibraryItem.itemProps.laborHours || 0,
-            NECANormal: itemLibraryItem.itemProps.necaNormal || 0,
-            NECADifficult: itemLibraryItem.itemProps.necaDifficult || 0,
-            NECAVeryDifficult: itemLibraryItem.itemProps.necaVeryDifficult || 0
+            necaNormal: itemLibraryItem.itemProps.necaNormal || 0,
+            necaDifficult: itemLibraryItem.itemProps.necaDifficult || 0,
+            necaVeryDifficult: itemLibraryItem.itemProps.necaVeryDifficult || 0
           } : undefined,
           unitPrice: itemLibraryItem.itemProps.unitPrice || 0,
           itemType: itemLibraryItem.itemProps.itemType,
