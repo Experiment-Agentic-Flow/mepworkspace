@@ -201,7 +201,7 @@
     [showArrowIcon] = "action.showArrowIcon"
     template="button-template"
     dropDownContentTemplate="dropdownTemplate"
-    [dropDownOptions]="{ height: 200, width: 200}"
+    [dropDownOptions]="{ height: 250, width: 200}"
     [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
     [ngClass]="{
       'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),

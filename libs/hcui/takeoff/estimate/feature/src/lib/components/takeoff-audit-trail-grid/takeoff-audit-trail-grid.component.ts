@@ -81,18 +81,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
 
-  existingTypicalItems = [{
-    text: 'room 1',  id: '1'
-  }, {
-    text: 'room 2',  id: '2'
-  }, {
-    text: 'room 3',  id: '3'
-  }, {
-    text: 'room 4',  id: '4'
-  }, {
-    text: 'room 5',  id: '5'
-  }];
-
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
   @Input() hasGraphicalTakeoff: boolean = false;

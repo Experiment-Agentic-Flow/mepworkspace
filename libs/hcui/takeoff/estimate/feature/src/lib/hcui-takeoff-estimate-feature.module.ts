@@ -58,6 +58,7 @@ import { SourceCellTemplateComponent } from './components/templates/source-cell-
 import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
+import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
 
 @NgModule({
   imports: [
@@ -105,7 +106,8 @@ import { featureScopeFactory } from './transloco.scope';
     DxPopupModule,
     HcuiTakeoffRecommendedFeatureModule,
     DxListModule,
-    DxDropDownButtonModule
+    DxDropDownButtonModule,
+    TypicalDropdownComponent
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -122,7 +124,7 @@ import { featureScopeFactory } from './transloco.scope';
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
-    UnableToEditAssemblyPopup,
+    UnableToEditAssemblyPopup
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
