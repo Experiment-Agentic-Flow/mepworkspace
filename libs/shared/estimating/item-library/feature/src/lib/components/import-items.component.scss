@@ -40,7 +40,7 @@
 
     .selected-file-area {
       display: flex;
-      
+
       button {
         margin-left: 8px
       }
@@ -57,7 +57,7 @@
         position: relative;
         left: 0;
         font-size: unset;
-        
+
         i {
           font-size: $font-size-20;
         }
@@ -98,7 +98,7 @@
 
 #dropZoneContainer {
   cursor: pointer;
-  width: 70%;
+  width: 90%;
 }
 
 .dropZone-upload-area {
