@@ -1,8 +1,8 @@
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
+import { TrimbleLibrarySearchAdapter } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import { MEPColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TrimbleLibrarySearchAdapter } from '../adapter/trimble-library-search-adapter';
 
-export class TrimbleLibrarySearchConfig  implements ContentSearchProviderConfig {
+export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
   components = {
     resultsComponent: {
       componentConfig: {

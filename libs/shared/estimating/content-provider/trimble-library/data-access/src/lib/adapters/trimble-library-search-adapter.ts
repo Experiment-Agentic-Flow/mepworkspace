@@ -1,5 +1,6 @@
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
@@ -9,7 +10,6 @@ import {
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TrimbleContentListItem } from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
 import { filter, map, Observable, switchMap, take } from 'rxjs';
 
@@ -50,10 +50,10 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
           take(1)
         )
         .subscribe((extendedData) => {
-          const contentListItemsMap = this.createMapOfCustomItems(extendedData);
+          const customItemsListMap = this.createMapOfCustomItems(extendedData);
 
           const data = topazData.map((item) => {
-            const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
+            const foundExtendedAttributesItem = customItemsListMap.get(item.id);
 
             return {
               ...item,

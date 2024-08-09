@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { DiscoverySearchAdapter } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { TrimbleLibrarySearchAdapter } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { TrimbleLibrarySearchAdapter } from './trimble-library-search-adapter';
 
 @Injectable({ providedIn: 'root' })
 export class TrimbleLibrarySearchAdapterFactory {
