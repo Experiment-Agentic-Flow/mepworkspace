@@ -59,3 +59,8 @@ export const loadPurchaseListsFailure = createAction(
   '[Projects] Load Purchase Lists Failure',
   props<{ errorMessage: any }>()
 );
+
+export const setSelectedProject = createAction(
+  '[Projects] Set selected project',
+  props<{ project: ProcurementProject }>()
+);
