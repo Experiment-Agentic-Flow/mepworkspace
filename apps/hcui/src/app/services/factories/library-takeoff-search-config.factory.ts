@@ -5,7 +5,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { ComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
 import { TopazComponentProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { TrimbleLibraryComponentSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
+import { TrimbleLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -23,7 +23,7 @@ export class LibraryTakeoffSearchConfigFactory {
     private featureFlagsApi: FeatureFlagsApi,
     private topazComponentSearchConfigFactory: ComponentSearchConfigFactory,
     private itemLibrarySearchConfigFactory: ItemLibrarySearchConfigFactory,
-    private trimbleLibrarySearchConfigFactory: TrimbleLibraryComponentSearchConfigFactory,
+    private trimbleLibrarySearchConfigFactory: TrimbleLibrarySearchConfigFactory,
     private applicationSettingsApi: ApplicationSettingsApi
   ) {}
 
