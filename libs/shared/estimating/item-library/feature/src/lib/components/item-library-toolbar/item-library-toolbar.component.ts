@@ -7,6 +7,8 @@ import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-opt
 import { StateService } from '../../application-services/state.service';
 import { take } from 'rxjs';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'mep-item-library-toolbar',
@@ -29,18 +31,21 @@ export class ItemLibraryToolbarComponent {
   showTrimbleLibrary = false;
   isUkLicense = false;
 
-  constructor(private stateService: StateService) {
-
-    this.stateService.featureTopazUserPricing$.pipe(take(1)).subscribe((featureTopazUserPricing) => {
-      this.showTrimbleLibrary = featureTopazUserPricing;
-      this.activeToolbarItem = featureTopazUserPricing
-        ? ItemLibraryToolbarOptions.TrimbleLibrary
-        : ItemLibraryToolbarOptions.CustomLibrary;
-    });
+  constructor(
+    private stateService: StateService,
+    private trimbleContentExplorerApi: TrimbleContentExplorerApi
+  ) {
+    combineLatest([this.stateService.featureTopazUserPricing$, this.trimbleContentExplorerApi.listId$])
+      .pipe(take(1))
+      .subscribe(([featureTopazUserPricing, listId]) => {
+        this.showTrimbleLibrary = featureTopazUserPricing && !!listId;
+        this.activeToolbarItem = this.showTrimbleLibrary
+          ? ItemLibraryToolbarOptions.TrimbleLibrary
+          : ItemLibraryToolbarOptions.CustomLibrary;
+      });
 
     this.stateService.isUkLicenseFlag$.pipe(take(1)).subscribe((isUkLicense) => {
       this.isUkLicense = isUkLicense;
-
     });
   }
 
