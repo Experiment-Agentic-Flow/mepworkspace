@@ -1,5 +1,5 @@
 import * as ProjectsActions from './projects.actions';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 describe('Projects Actions', () => {
   it('should return loadProjects action', () => {
@@ -16,6 +16,48 @@ describe('Projects Actions', () => {
     expect(ProjectsActions.loadProjectsFailure({ errorMessage: 'failed' }).type).toBe(
       '[Projects] Load Projects Failure'
     );
+  });
+
+  it('should return loadPresetLists action', () => {
+    expect(ProjectsActions.loadPresetLists({ pageNumber: 1, pageSize: 1 }).type).toBe('[Projects] Load Preset Lists');
+  });
+
+  it('should return loadPresetListsSuccess action', () => {
+    expect(ProjectsActions.loadPresetListsSuccess({ presetLists: { items: [] } as Paginated<PresetList> }).type).toBe(
+      '[Projects] Load Preset Lists Success'
+    );
+  });
+
+  it('should return loadPresetListsFailure action', () => {
+    expect(ProjectsActions.loadPresetListsFailure({ errorMessage: 'failed' }).type).toBe(
+      '[Projects] Load Preset Lists Failure'
+    );
+  });
+
+  it('should return loadPurchaseLists action', () => {
+    expect(ProjectsActions.loadPurchaseLists({ pageNumber: 1, pageSize: 1 }).type).toBe(
+      '[Projects] Load Purchase Lists'
+    );
+  });
+
+  it('should return loadPurchaseListsSuccess action', () => {
+    expect(
+      ProjectsActions.loadPurchaseListsSuccess({ purchaseLists: { items: [] } as Paginated<PurchaseList> }).type
+    ).toBe('[Projects] Load Purchase Lists Success');
+  });
+
+  it('should return loadPurchaseListsFailure action', () => {
+    expect(ProjectsActions.loadPurchaseListsFailure({ errorMessage: 'failed' }).type).toBe(
+      '[Projects] Load Purchase Lists Failure'
+    );
+  });
+
+  it('should return refreshPresetLists action', () => {
+    expect(ProjectsActions.refreshPresetLists().type).toBe('[Projects] Refresh Preset Lists');
+  });
+
+  it('should return refreshPurchaseLists action', () => {
+    expect(ProjectsActions.refreshPurchaseLists().type).toBe('[Projects] Refresh Purchase Lists');
   });
 
   it('should return setProjectsBreadcrumbs action', () => {
