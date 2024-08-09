@@ -196,28 +196,30 @@
 </div>
 
 <div *dxTemplate="let action of 'dropDownIconButtonAction'" id="dropDownIconButtonContainer" #dropDownIconButtonContainer>
-  <button #dropDownIconButton *ngIf="action.useSignals ? action.isVisible() : !(action.hideItem$ | async)" id="{{ action.id }}"
-    class="btn image-button" [ngClass]="{
-        'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
-        active: !!activeItemId && activeItemId === action.id
-      }" type="button" data-toggle="dropdown" data-dismiss="selected"
+  <dx-drop-down-button id="dropDownIconButton" class="image-dropdownbutton"
+    [icon]="action.imageSrc"
+    [showArrowIcon] = "action.showArrowIcon"
+    template="button-template"
+    dropDownContentTemplate="dropdownTemplate"
+    [dropDownOptions]="{ height: 200, width: 200}"
     [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
-    (click)="onItemClicked(action.id, action)">
+    [ngClass]="{
+      'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
+      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
+    }"
+    (onButtonClick)="onItemClicked(action.id, action)"
+>
     <ng-container
-      *ngTemplateOutlet="tooltipContent; context: { action: action, target: dropDownIconButton }"></ng-container>
-    <svg-icon [src]="action.imageSrc"></svg-icon>
-  </button>
-  <div id="DropDownMenu" class="dropdown-menu" lang="{{ browserLang }}">
-    <div id="dropDownHeader">
-      <span>{{"Add to Existing Typical"}}</span>
-    </div>
-    <div id="dropDownContent">
-      <dx-list #list [dataSource]="action.items" height="100" (onItemClick)="onItemClick($event)"></dx-list>
-    </div>
-    <div id="dropDownFooter">
-      <button id="createTypical" class="theme-button-ghost" type="button"> <span>{{"Create New Typical"}}</span>
-      </button>
-    </div>
+    *ngTemplateOutlet="tooltipContent; context: { action: action, target: dropDownIconButton }"
+  ></ng-container>
+
+  <div *dxTemplate="let data of 'dropdownTemplate'">
+    <ng-container [ngTemplateOutlet]="action.dropdownTemplateRef"></ng-container>
+  </div>
+</dx-drop-down-button>
+
+<div *dxTemplate="let data of 'button-template'">
+  <svg-icon [src]="data.icon"></svg-icon>
   </div>
 </div>
 

@@ -4,7 +4,7 @@ import { MepToolbarComponent } from './components/mep-toolbar/mep-toolbar.compon
 import { ToolbarTemplatesComponent } from './components/mep-toolbar/templates/toolbar-templates.component';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxListModule, DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDropDownButtonModule, DxListModule, DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import {RouterModule} from '@angular/router'
 import { featureScopeFactory } from './transloco.scope';
 import { AngularSvgIconModule } from 'angular-svg-icon';
@@ -19,7 +19,8 @@ import { AngularSvgIconModule } from 'angular-svg-icon';
     TranslocoLocaleModule,
     AngularSvgIconModule,
     RouterModule,
-    DxListModule
+    DxListModule,
+    DxDropDownButtonModule
   ],
   declarations:[
     MepToolbarComponent,

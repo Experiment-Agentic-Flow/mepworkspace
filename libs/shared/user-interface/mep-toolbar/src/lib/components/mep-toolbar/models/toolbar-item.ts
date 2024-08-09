@@ -30,6 +30,7 @@ export interface MEPToolbarItem extends dxToolbarItem {
   name?: string;
   useSignals?: boolean;
   isVisible?: Signal<boolean>;
+  dropdownTemplateRef?: any;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
