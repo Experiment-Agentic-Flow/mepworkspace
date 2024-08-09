@@ -39,7 +39,7 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
     itemId: string,
     itemDetails: DiscoveryItemResponse,
     laborUnits: LaborUnits
-  ): Promise<ContentItem> {
+  ): Promise<ContentItem> {      
     this.trimbleContentExplorerApi.getExtendedData([itemId]);
 
     return new Promise((resolve, reject) => {
@@ -66,6 +66,9 @@ export class TrimbleLibraryContentProvider implements ContentProvider {
             catalogNumber: discoveryItem.catalogNumber,
             itemType: discoveryItem.itemType,
             installationType: discoveryItem.installationType,
+            material: discoveryItem.material,
+            color: discoveryItem.color,
+            finish: discoveryItem.finish,  
             priceQuantity: discoveryItem.priceQuantity,
             laborQuantity: discoveryItem.laborQuantity,
             catalog: TOPAZ_COMPONENT_PROVIDER_KEY,
