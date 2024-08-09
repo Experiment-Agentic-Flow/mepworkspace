@@ -5,6 +5,7 @@ import { TrimbleContentListItem } from '../../models/trimble-content-list-item.m
 import { TrimbleContentExplorerService } from '../../service/trimble-content-explorer-service/trimble-content-explorer.service';
 import { TrimbleContentExplorerActions } from './trimble-content-explorer.actions';
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
+import { TrimbleContentProps } from '../../models/trimble-content-list-item.model';
 
 @Injectable()
 export class TrimbleContentExplorerEffects {
@@ -12,7 +13,7 @@ export class TrimbleContentExplorerEffects {
     private actions$: Actions,
     private trimbleContentExplorerService: TrimbleContentExplorerService,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade
-  ) {}
+  ) { }
 
   getExtendedData$ = createEffect(() =>
     this.actions$.pipe(
@@ -64,11 +65,11 @@ export class TrimbleContentExplorerEffects {
       withLatestFrom(this.trimbleContentExplorerFacade.listId$),
       filter(([_, listId]) => !!listId),
       switchMap(([action, listId]) =>
-        this.trimbleContentExplorerService.updateItem(listId, action.itemId, action.itemProps).pipe(
-          map(() => {
+        this.trimbleContentExplorerService.updateItem(listId, action.itemId, action.updatedItemProps, action.deletedItemsProps).pipe(
+          map((response) => {
             return TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
               id: action.itemId,
-              itemProps: action.itemProps,
+              itemProps: response.itemProps,
             });
           }),
           catchError(() => {
