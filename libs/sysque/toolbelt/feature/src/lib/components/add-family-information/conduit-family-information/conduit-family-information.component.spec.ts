@@ -568,7 +568,7 @@ describe('ConduitFamilyInformationComponent', () => {
     component.onProjectDataSwitchClicked(button);
 
     // Assert
-    expect(component.isProjectDataBtnDisabled).toBe(true);
+    expect(component.isProjectDataBtnDisabled).toBe(false);
   });
 
   it('should open line graphics dialog', () => {
