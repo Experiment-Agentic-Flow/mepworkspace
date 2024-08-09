@@ -1,7 +1,6 @@
 import { PROJECTS_FEATURE_KEY, SxmobileProjectsState } from './projects.reducer';
-import { getProjectsState } from './projects.selectors';
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
-import { projectsQuery } from './projects.selectors';
+import { getProjectsState, projectsQuery } from './projects.selectors';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 describe('Projects Selectors', () => {
   let storeState: {
@@ -27,11 +26,41 @@ describe('Projects Selectors', () => {
     },
   ];
 
+  const mockPresetLists: PresetList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+    },
+  ];
+
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+  ];
+
   beforeEach(() => {
     storeState = {
       projects: {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
+        purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetLists: { items: mockPresetLists } as Paginated<PresetList>,
       },
     };
   });
@@ -41,6 +70,8 @@ describe('Projects Selectors', () => {
       const mockProjectsState: SxmobileProjectsState = {
         projectBreadcrumbs: [],
         projects: { items: mockProjects } as Paginated<ProcurementProject>,
+        purchaseLists: { items: mockPurchaseLists } as Paginated<PurchaseList>,
+        presetLists: { items: mockPresetLists } as Paginated<PresetList>,
       };
       const state = {
         [PROJECTS_FEATURE_KEY]: mockProjectsState,
@@ -73,5 +104,25 @@ describe('Projects Selectors', () => {
   it('getAllProjectsItems should return the current projects', () => {
     const result = projectsQuery.getAllProjectsItems(storeState);
     expect(result).toEqual(mockProjects);
+  });
+
+  it('getPresetLists should return the current preset lists', () => {
+    const result = projectsQuery.getPresetLists(storeState);
+    expect(result).toEqual({ items: mockPresetLists });
+  });
+
+  it('getPresetListsItems should return the current preset list items', () => {
+    const result = projectsQuery.getPresetListItems(storeState);
+    expect(result).toEqual(mockPresetLists);
+  });
+
+  it('getPurchaseLists should return the current purchase lists', () => {
+    const result = projectsQuery.getPurchaseLists(storeState);
+    expect(result).toEqual({ items: mockPurchaseLists });
+  });
+
+  it('getPurchaseListItems should return the current purchase list items', () => {
+    const result = projectsQuery.getPurchaseListItems(storeState);
+    expect(result).toEqual(mockPurchaseLists);
   });
 });
