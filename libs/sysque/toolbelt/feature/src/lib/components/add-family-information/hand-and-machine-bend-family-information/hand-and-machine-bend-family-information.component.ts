@@ -42,7 +42,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public item: IFamilyInformationItem;
   private alertHeight = 815;
   private withoutAlertHeight = 765;
-  public isProjectDataBtnDisabled: boolean = false;
+  public isProjectDataBtnDisabled = false;
 
   constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
               private acrylicSurfaceService: AcrylicSurfaceService) { }
@@ -255,10 +255,17 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Handles the click event of the project data button.
+   */
   public onProjectDataButtonClicked(): void {
     this.addFamilyInformationFacade.onClickedToOpenProjectData();
   }
   
+  /**
+   * Handles the click event of the project data switch button.
+   * @param button - The SysqueSwitchButtonVM representing the clicked button.
+   */
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
     this.isProjectDataBtnDisabled = button.enabled;
   }
@@ -291,7 +298,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   }
 
   private setFamilyInformationData(data: AddFamilyInformationData, item: IFamilyInformationItem): void {
-     item.serviceTypes = data.ServiceTypes;
+    item.serviceTypes = data.ServiceTypes;
     item.electricalType = data.ElectricalType;
     item.isClearence = data.IsClearance;
     item.partType = data.PartType;

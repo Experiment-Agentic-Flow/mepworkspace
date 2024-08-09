@@ -30,7 +30,6 @@ import { DeleteServiceTypeDialogConfig } from '../delete-service-type';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AddFamilyProjectDataInfo } from '../../../../../../utils/src/lib/common-helper/add-family-project-data-info';
 
-
 @Component({
   selector: 'field-fab-family-information',
   templateUrl: './field-fab-family-information.component.html',
@@ -89,7 +88,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public deleteServiceTypeDialogConfig: DeleteServiceTypeDialogConfig;
   public isDeleteServiceTypeDialogOpen = false;
-  public isProjectDataBtnDisabled: boolean = false;
+  public isProjectDataBtnDisabled = false;
 
   //#endregion
 
@@ -104,13 +103,13 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   constructor(
     @Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
     private acrylicSurfaceService: AcrylicSurfaceService
-  ) { }
+  ) {}
 
   public ngOnInit(): void {
     this.addFamilyInformationFacade.registerControllers();
     this.item = this.addFamilyInformationFacade.getFamilyInformationItem();
     const response = this.addFamilyInformationFacade.getFamilyInformationResponse();
-    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);  
+    this.addFamilyInformationFacade.updateLocalStorage(GlobalConstants.PROJECT_PARAMS, []);
     this.setFamilyInformationData(response.Data, this.item);
     this.handleMessages(response);
     this.initData();
@@ -127,13 +126,20 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     window.removeEventListener('storage', this.handleStorageEvent.bind(this));
   }
 
-    public onProjectDataButtonClicked(): void {
-      this.addFamilyInformationFacade.onClickedToOpenProjectData();
-    }
+  /**
+   * Handles the click event of the project data button.
+   */
+  public onProjectDataButtonClicked(): void {
+    this.addFamilyInformationFacade.onClickedToOpenProjectData();
+  }
 
-    public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
-      this.isProjectDataBtnDisabled = button.enabled;
-    }
+  /**
+   * Handles the click event of the project data switch button.
+   * @param button - The SysqueSwitchButtonVM representing the clicked button.
+   */
+  public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
+    this.isProjectDataBtnDisabled = button.enabled;
+  }
 
   //#region data initialization
   private initData(): void {
@@ -220,7 +226,9 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private serviceTypeInit(): void {
     this.serviceTypeName = GlobalConstants.SERVICE_TYPE_LABEL;
     this.isServiceTypeVisible = this.isElectricalTypeItems;
-    this.serviceTypeData = this.item.serviceTypes?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName)).map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes
+      ?.sort((a, b) => a.ServiceName.localeCompare(b.ServiceName))
+      .map((x) => x.ServiceName);
     this.item.serviceType = this.serviceTypePlaceholder =
       this.item.serviceType === '' ? this.serviceTypeData[0] : this.item.serviceType;
   }
@@ -252,15 +260,15 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       return;
     }
     this.connectorsTitle = GlobalConstants.CONNECTORS_LABEL;
-    const selectedConnectors = itemConnectors?.split(' x ').map(x => x.trim());
+    const selectedConnectors = itemConnectors?.split(' x ').map((x) => x.trim());
     const connectors = this.addFamilyInformationFacade.getConduitConnectors();
     const connectorsCount = this.item.connectorCount;
     this.areConnectorsVisible = connectorsCount > 0;
     for (let i = 0; i < connectorsCount; i++) {
       this.connectorsItems.push({
         label: `C${i + 1}`,
-        data: connectors.map(x => x.connector),
-        selectedValue: connectors?.find(x => x.connector === selectedConnectors[i])?.connector,
+        data: connectors.map((x) => x.connector),
+        selectedValue: connectors?.find((x) => x.connector === selectedConnectors[i])?.connector,
       });
     }
   }
@@ -285,7 +293,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       enabled: this.item.isUpgradeFieldFabBend === 'false',
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
   }
 
@@ -295,19 +303,18 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       enabled: Array.isArray(this.item.parameters) && this.item.parameters.length > 0,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: true
+      hasOptionButton: true,
     };
   }
 
   private panelCircuitInit(): void {
-    this.isPanelCircuitVisible =
-      this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.panelCircuitChecked);
+    this.isPanelCircuitVisible = this.isElectricalTypeItems || (this.isAddDefaultItem && this.item.panelCircuitChecked);
     this.panelCircuitButtonInfo = {
       title: GlobalConstants.PANEL_CIRCUIT_LABEL,
       enabled: this.item.panelCircuitChecked,
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
-      hasOptionButton: false
+      hasOptionButton: false,
     };
   }
 
@@ -374,7 +381,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public onConnectorValueChanged($event: { value: string; label: string }): void {
     const index = Number($event.label.replace('C', '')) - 1;
-    const selectedConnectors = this.item.connectors.split(' x ').map(x => x.trim());
+    const selectedConnectors = this.item.connectors.split(' x ').map((x) => x.trim());
     selectedConnectors[index] = $event.value;
     this.item.connectors = selectedConnectors.join(' x ');
   }
@@ -388,11 +395,13 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   }
 
   public onOpenPdf(): void {
-    this.openPdfSubscription = this.addFamilyInformationFacade.openPdfFile(this.item.pdfLocation).subscribe((response) => {
-      if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
-        this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
-      }
-    });
+    this.openPdfSubscription = this.addFamilyInformationFacade
+      .openPdfFile(this.item.pdfLocation)
+      .subscribe((response) => {
+        if (response == AddFamilyInformationReturnCodes.PdfDoesNotExist) {
+          this.showAlert(GlobalConstants.PDF_FILE_DOES_NOT_EXIST, AlertType.Warning);
+        }
+      });
   }
 
   public onFieldFabConduitClicked(button: SysqueSwitchButtonVM): void {
@@ -409,7 +418,9 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   public onSizeRangeSelectedItems($event: SysqueSizeRangeItemsVM[]): void {
     const selectedSizeRangeData = $event;
-    this.dataGrid.sizeRangeItems.forEach(element => { element.isChecked = $event.some(x => x.id === element.id) ? 1 : 0; });
+    this.dataGrid.sizeRangeItems.forEach((element) => {
+      element.isChecked = $event.some((x) => x.id === element.id) ? 1 : 0;
+    });
     this.handleDataGridCellChanges();
   }
 
@@ -429,7 +440,10 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
     if (!this.validateInput()) {
       return;
     }
-    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(this.item, this.isProjectDataBtnDisabled);
+    new AddFamilyProjectDataInfo(this.addFamilyInformationFacade).getModifiedProjectParameters(
+      this.item,
+      this.isProjectDataBtnDisabled
+    );
     this.addFamilyInformationFacade.saveFamilyInformationInXml(this.item);
     this.acrylicSurfaceService.hide();
   }
@@ -548,10 +562,10 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   //Set the dialog config for create service type
   public openCreateServiceTypeDialog(): void {
     this.createServiceTypeDialogConfig = {
-      serviceTypeName: "",
-      serviceTypes: this.item.serviceTypes.map(x => x.ServiceName),
+      serviceTypeName: '',
+      serviceTypes: this.item.serviceTypes.map((x) => x.ServiceName),
       apply: () => this.applyCreateServiceTypeChanges(),
-      close: () => this.closeCreateServiceTypeDialog()
+      close: () => this.closeCreateServiceTypeDialog(),
     };
     // Open dialog
     this.isCreateServiceTypeDialogOpen = true;
@@ -560,9 +574,12 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   //Apply the changes made in the dialog
   public applyCreateServiceTypeChanges(): void {
     //apply the changes
-    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(this.item, this.createServiceTypeDialogConfig);
+    const serviceType = this.addFamilyInformationFacade.applyCreateServiceTypeChanges(
+      this.item,
+      this.createServiceTypeDialogConfig
+    );
     this.serviceTypePlaceholder = this.createServiceTypeDialogConfig.serviceTypeName;
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes.map((x) => x.ServiceName);
     //close the dialog
     this.closeCreateServiceTypeDialog();
     //save in the backend the new service type
@@ -580,7 +597,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   public openDeleteServiceTypeDialog(): void {
     this.deleteServiceTypeDialogConfig = {
       apply: () => this.applyDeleteServiceTypeChanges(),
-      close: () => this.closeDeleteServiceTypeDialog()
+      close: () => this.closeDeleteServiceTypeDialog(),
     };
     // Open dialog
     this.isDeleteServiceTypeDialogOpen = true;
@@ -588,24 +605,22 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
 
   //Apply the changes made in the dialog
   public applyDeleteServiceTypeChanges(): void {
-    const selectedServiceType = this.item.serviceTypes.find(x => x.ServiceName === this.item.serviceType);
+    const selectedServiceType = this.item.serviceTypes.find((x) => x.ServiceName === this.item.serviceType);
     if (!this.addFamilyInformationFacade.applyDeleteServiceTypeChanges(this.item)) {
       return;
     }
     this.serviceTypePlaceholder = this.item.serviceType = '<None>';
-    this.serviceTypeData = this.item.serviceTypes.map(x => x.ServiceName);
+    this.serviceTypeData = this.item.serviceTypes.map((x) => x.ServiceName);
     //close the dialog
     this.closeDeleteServiceTypeDialog();
     //delete in the backend the service type
     this.addFamilyInformationFacade.deleteServiceType(selectedServiceType);
-
   }
 
   //Close the delete service type dialog
   private closeDeleteServiceTypeDialog(): void {
     this.isDeleteServiceTypeDialogOpen = false;
   }
-
 
   // #region Line Graphics
 
@@ -624,7 +639,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
       currentPattern: this.item.linePattern ? this.item.linePattern : patterns[0],
       lineWeight: this.item.lineWeight ? Number(this.item.lineWeight) : 1,
       apply: () => this.applyChanges(),
-      close: () => this.closeLineGraphicsDialog()
+      close: () => this.closeLineGraphicsDialog(),
     };
 
     // Open dialog

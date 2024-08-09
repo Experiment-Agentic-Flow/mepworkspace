@@ -6,14 +6,13 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FieldFabFamilyInformation } from './field-fab-family-information.component';
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import { ADD_FAMILY_INFORMATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/add-family-information-facade-interface';
-import { IFamilyInformationItem, Parameters  } from '../add-family-information-types';
+import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { ImageDescriptionType } from "../../../../../../../shared/ui/src/lib/enums/image-description-type";
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm'
 import { Subscription, of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
-import exp from 'constants';
 
 describe('FieldFabFamilyInformation', () => {
   let component: FieldFabFamilyInformation;
