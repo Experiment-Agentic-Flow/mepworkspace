@@ -20,6 +20,7 @@ export class ImportItemsComponent {
   invalidFileFormat = false;
   isFileProcessing: Signal<boolean>;
   importStatusMessageKey: Signal<string>;
+  isImportEnabled: Signal<boolean>;
 
   constructor(private importItemFacade: ImportItemsFacade) {
     this.isFileProcessing = toSignal(
@@ -32,6 +33,10 @@ export class ImportItemsComponent {
 
     this.importStatusMessageKey = computed(() =>
       this.isFileProcessing() ? 'uploadingFile.messageProcessing' : 'uploadingFile.messageUploading'
+    );
+
+    this.isImportEnabled = toSignal(
+      this.importItemFacade.importStatus$.pipe(map((status) => status === ImportItemsStatus.awaitingConfirmation))
     );
   }
 

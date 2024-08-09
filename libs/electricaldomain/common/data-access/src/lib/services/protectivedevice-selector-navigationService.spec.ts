@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { DeviceCombination, DeviceCombinationEntity, DeviceCombinationOptions, NavigationServiceAction, OcpdOptions, ProtectiveDevice } from '../common.models';
+import { DeviceCombination, DeviceCombinationOptions, NavigationServiceAction, OcpdOptions, ProtectiveDevice } from '../common.models';
 import { ProtectivedeviceSelectorNavigationService } from './protectivedevice-selector-navigationService';
 
 describe('ProtectivedeviceSelectorNavigationService', () => {
@@ -27,7 +27,7 @@ describe('ProtectivedeviceSelectorNavigationService', () => {
       options: {
         ocpd: null
       } as DeviceCombinationOptions
-    } as DeviceCombinationEntity;
+    };
     showPdc = service.showPdc(deviceCombinationEntity);
     expect(showPdc).toBe(false);
 
@@ -39,12 +39,17 @@ describe('ProtectivedeviceSelectorNavigationService', () => {
     expect(showPdc).toBe(true);
 
     service.action = NavigationServiceAction.Select;
-    service.selectionDetailsRetrieved = false;
+    service.updateCombinationOptionsIsSuccessful = false;
     showPdc = service.showPdc(deviceCombinationEntity);
     expect(service.action).toBe(NavigationServiceAction.Select);
     expect(showPdc).toBe(false);
 
-    service.selectionDetailsRetrieved = true;
+    service.action = NavigationServiceAction.Add;
+    showPdc = service.showPdc(deviceCombinationEntity);
+    expect(service.action).toBe(NavigationServiceAction.Add);
+    expect(showPdc).toBe(false);
+
+    service.updateCombinationOptionsIsSuccessful = true;
     showPdc = service.showPdc(deviceCombinationEntity);
     expect(service.action).toBe(NavigationServiceAction.Cancel);
     expect(showPdc).toBe(true);

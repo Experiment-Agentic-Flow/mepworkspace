@@ -50,8 +50,8 @@ describe('ApplicationSettingsEffects', () => {
     expect(subject).toBeTruthy();
   });
 
-  describe('updateWbsForest$', () => {
-    it('should return SaveCompanyWbsForestSuccess action', () => {
+  describe('updateApplicationForWbs$', () => {
+    it('should return UpdateCompanyWbsForestSuccess action', () => {
       const settings: ApplicationSettings = <any>{
         region: 'UK',
         industry: 'Mechanical',
@@ -60,17 +60,17 @@ describe('ApplicationSettingsEffects', () => {
         isEditMode: false,
       };
 
-      actions$ = of(ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }));
+      actions$ = of(ApplicationSettingsActions.updateApplicationForWbs({ applicationSettings: settings }));
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
       const serviceSpy = spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(of(settings));
       const subject = TestBed.inject<HcuiApplicationSettingsEffects>(HcuiApplicationSettingsEffects);
 
       const resultActions = [];
-      subject.updateWbsForest$.subscribe((res) => {
+      subject.updateApplicationForWbs$.subscribe((res) => {
         resultActions.push(res);
         expect(res).toEqual(
-          ApplicationSettingsActions.saveApplicationWbsForestSuccess({ applicationSettings: settings })
+          ApplicationSettingsActions.updateApplicationForWbsSuccess({ applicationSettings: settings })
         );
       });
 
@@ -87,7 +87,7 @@ describe('ApplicationSettingsEffects', () => {
       };
 
       actions$ = hot('a', {
-        a: ApplicationSettingsActions.saveApplicationWbsForest({ applicationSettings: settings }),
+        a: ApplicationSettingsActions.updateApplicationForWbs({ applicationSettings: settings }),
       });
 
       const applicationSettingsService = TestBed.inject(ApplicationSettingsService);
@@ -95,8 +95,8 @@ describe('ApplicationSettingsEffects', () => {
       spyOn(applicationSettingsService, 'saveApplicationSettings').and.returnValue(cold('#', {}, error));
       const subject = TestBed.inject<HcuiApplicationSettingsEffects>(HcuiApplicationSettingsEffects);
 
-      expect(subject.updateWbsForest$).toBeObservable(
-        hot('a', { a: ApplicationSettingsActions.saveApplicationWbsForestFailure({ error: error }) })
+      expect(subject.updateApplicationForWbs$).toBeObservable(
+        hot('a', { a: ApplicationSettingsActions.updateApplicationForWbsFailure({ error: error }) })
       );
     });
   });
