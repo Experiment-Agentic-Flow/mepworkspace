@@ -42,7 +42,7 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
   public item: IFamilyInformationItem;
   private alertHeight = 815;
   private withoutAlertHeight = 765;
-  public isProjectDataBtnDisabled: boolean = false;
+  public isProjectDataBtnDisabled = false;
 
   constructor(@Inject(ADD_FAMILY_INFORMATION_FACADE_TOKEN) private addFamilyInformationFacade: IAddFamilyInformationFacade,
               private acrylicSurfaceService: AcrylicSurfaceService) { }
@@ -253,10 +253,17 @@ export class KickHandAndMachineBendFamilyInformation implements OnInit, OnDestro
     }
   }
 
+  /**
+   * Handles the click event of the project data button.
+   */
   public onProjectDataButtonClicked(): void {
     this.addFamilyInformationFacade.onClickedToOpenProjectData();
   }
   
+  /**
+   * Handles the click event of the project data switch button.
+   * @param button - The SysqueSwitchButtonVM representing the clicked button.
+   */
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
     this.isProjectDataBtnDisabled = button.enabled;
   }
