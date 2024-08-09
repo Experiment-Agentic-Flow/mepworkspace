@@ -18,7 +18,7 @@ export class TrimbleContentExplorerService {
   constructor(
     @Inject(LIST_MANAGEMENT_BASE_URI) private listManagementBaseURI,
     private httpClient: HttpClient
-  ) {}
+  ) { }
 
   getList(): Observable<ContentList> {
     const queryParams = new URLSearchParams();
@@ -38,9 +38,17 @@ export class TrimbleContentExplorerService {
     return this.httpClient.post<ContentList>(`${this.listManagementBaseURI}/contentlist/lists`, body);
   }
 
-  updateItem(listId: string, itemId: string, updates: Partial<TrimbleContentProps>): Observable<void> {
-    const body = this.generatePatchOperations(updates);
-    return this.httpClient.patch<void>(
+  updateItem(listId: string, itemId: string, updates: Partial<TrimbleContentProps>, deletedItemsProps: Partial<TrimbleContentProps>): Observable<TrimbleContentListItem> {
+    let body: any[] = [];
+    if (updates != null) {
+      body = this.generatePatchOperations(updates, 'replace');
+    }
+
+    if (deletedItemsProps != null) {
+      body = body.concat(this.generatePatchOperations(deletedItemsProps, 'remove'));
+    }
+
+    return this.httpClient.patch<TrimbleContentListItem>(
       `${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`,
       body
     );
@@ -62,7 +70,7 @@ export class TrimbleContentExplorerService {
     return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items/${itemId}`);
   }
 
-  private generatePatchOperations(contentProps: Partial<TrimbleContentProps>): any[] {
+  private generatePatchOperations(contentProps: Partial<TrimbleContentProps>, operation: string): any[] {
     const patchOperations = [];
     const basePath = '/itemProps/';
 
@@ -70,7 +78,7 @@ export class TrimbleContentExplorerService {
       if (contentProps.hasOwnProperty(key)) {
         const value = contentProps[key];
         const path = basePath + key;
-        patchOperations.push({ op: 'replace', path, value });
+        patchOperations.push({ op: operation, path, value });
       }
     }
 

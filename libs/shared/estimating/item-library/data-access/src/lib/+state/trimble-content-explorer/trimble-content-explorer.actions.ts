@@ -1,5 +1,6 @@
 import { createAction, props } from '@ngrx/store';
 import {
+  ExtendedDiscoveryItem,
   TrimbleContentListItem,
   TrimbleContentListItemCreation,
   TrimbleContentProps,
@@ -36,7 +37,7 @@ export const createExtendedDataItemFailure = createAction(
 
 export const updateExtendedDataItem = createAction(
   '[Trimble Content Explorer] Update Extended Data Item',
-  props<{ itemId: string; itemProps: Partial<TrimbleContentProps> }>()
+  props<{ itemId: string; updatedItemProps: Partial<TrimbleContentProps>, deletedItemsProps : Partial<TrimbleContentProps>  }>()
 );
 
 export const updateExtendedDataItemSuccess = createAction(

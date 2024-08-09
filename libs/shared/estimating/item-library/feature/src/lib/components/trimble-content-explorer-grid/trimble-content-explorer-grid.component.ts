@@ -128,18 +128,18 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
           const foundItem = this.gridDataSource.items().find((item) => item.id === key);
 
           const hasSameValuesAsTopaz = this.hasSameValuesAsTopaz(foundItem, values);
-          this.updateExtendendedDataItem(foundItem, values);
+          const resultExtendedData = this.getUpdateExtendendedDataItem(foundItem, values);
 
           if (!foundItem.extendedDataId) {
             this.trimbleContentExplorerFacade.createExtendedDataItem({
               sourceIdentifier: key,
               description: foundItem.itemDescription,
-              itemProps: values,
+              itemProps: resultExtendedData.updatedValues,
             });
           } else if (hasSameValuesAsTopaz) {
             this.trimbleContentExplorerFacade.deleteExtendedDataItem(foundItem.extendedDataId);
           } else {
-            this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, values);
+            this.trimbleContentExplorerFacade.updateExtendedDataItem(foundItem.extendedDataId, resultExtendedData.updatedValues, resultExtendedData.deletedValues);
           }
 
           const success$ = this.trimbleContentExplorerFacade.createExtendedDataItemSuccess$.pipe(
@@ -357,38 +357,46 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     return Number(num1) === Number(num2);
   }
 
-  private updateExtendendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
+  private getUpdateExtendendedDataItem(foundItem: ExtendedDiscoveryItem, values: Partial<TrimbleContentProps>) {
     const item = { ...foundItem, ...values };
 
-    const hasNetPrice = values.netPrice || values.netPrice === 0 ? true : false;
-    const hasDiscountMultiplier = values.discountMultiplier || values.discountMultiplier === 0 ? true : false;
-    const hasCustomLabor = values.customLabor || values.customLabor === 0 ? true : false;
+    let hasNetPrice = values.netPrice != null ? true : false;
+    let hasDiscountMultiplier = values.discountMultiplier != null ? true : false;
+    let hasCustomLabor = values.customLabor != null ? true : false;
+    let deletedValues: Partial<TrimbleContentProps>;
 
     if (hasNetPrice) {
-      item.discountMultiplier = item.unitPrice ? item.netPrice / item.unitPrice :  item.discountMultiplier;
-      values.discountMultiplier = item.discountMultiplier;
-      values.discountMultiplierManuallyChanged = false;
+      deletedValues = { discountMultiplier: item.discountMultiplier, };
 
       const netPriceIsEqual = this.areNumbersEqual(item.netPrice, item.unitPrice);
-      values.netPriceManuallyChanged = !netPriceIsEqual;
-      foundItem.netPriceManuallyChanged = !netPriceIsEqual;
+      if (netPriceIsEqual) {
+        values = null;
+        deletedValues = { ...deletedValues, netPrice: item.netPrice };
+      }
     }
 
     if (hasDiscountMultiplier) {
-      item.netPrice =  item.unitPrice ? item.unitPrice * values.discountMultiplier : item.netPrice;
-      values.netPrice = item.netPrice;
-      values.netPriceManuallyChanged = false;
+      deletedValues = { netPrice: item.netPrice, };
 
       const discountIsEqual = item.discountMultiplier === 1;
-      values.discountMultiplierManuallyChanged = !discountIsEqual;
-      foundItem.discountMultiplierManuallyChanged = !discountIsEqual;
+      if (discountIsEqual) {
+        values = null;
+        deletedValues = { ...deletedValues, discountMultiplier: item.discountMultiplier };
+      }
     }
 
     if (hasCustomLabor) {
       const laborIsEqual = this.areNumbersEqual(item.customLabor, item.laborHours);
-      values.customLaborManuallyChanged = !laborIsEqual;
-      foundItem.customLaborManuallyChanged = !laborIsEqual;
+      if (laborIsEqual) {
+        values = null;
+        deletedValues = { ...deletedValues, customLabor: item.customLabor };
+      }
     }
+
+    return {
+      deletedValues: deletedValues,
+      updatedValues: values
+    };
   }
 
   private convertToPromise<T, U>(success$: Observable<T>, failure$: Observable<U>) {
