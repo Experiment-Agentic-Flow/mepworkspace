@@ -1,13 +1,25 @@
 @import 'trimbleThemes/theme.scss';
 
+#typicalDropDownMenu {
+  width: 200px;
+  max-height: 230px;
+}
+
 #dropDownHeader {
-  padding: 5px;
+  height: 40px;
+  padding: 15px 5px;
+  font-size: 13px;
+  font-weight: $tb_header_font_weight;
+}
+
+#existingTypicalList {
+  height: 150px;
 }
 
 #dropDownFooter {
   border-top: 1px solid #ccc;
 
-  #createTypical {
+  #createTypicalButton {
     width: 100%;
     padding: 0 5px;
     font-size: 13px;
@@ -19,11 +31,6 @@
 
     &:hover {
       font-weight: $font-weight-semi-bold;
-    }
-
-    & > i {
-      font-size: $font-size-16;
-      padding-right: 2px;
     }
 
     &:active {
