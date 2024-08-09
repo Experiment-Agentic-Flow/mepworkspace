@@ -269,7 +269,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
   private fieldFabConduitInit(): void {
     this.fieldFabConduitButtonInfo = {
       title: GlobalConstants.FIELD_FAB_CONDUIT_LABEL,
-      enabled: this.item.isUpgradeFieldFabBend === 'false',
+      enabled: this.item.isUpgradeFieldFabBend === 'true',
       labelForEnabled: GlobalConstants.ENABLED,
       labelForDisabled: GlobalConstants.DISABLED,
       hasOptionButton: false
