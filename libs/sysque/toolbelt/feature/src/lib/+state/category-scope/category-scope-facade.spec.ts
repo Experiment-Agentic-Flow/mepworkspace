@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -469,7 +469,7 @@ describe('CategoryScopeFacade', () => {
     expect(backendServiceMock.deleteItem).toHaveBeenCalled();
   });
 
-  it('should send request in backend service when getFittings is called', async function ()  {
+  it('should send request in backend service when getFittings is called', (done) => {
     const result: Item = {
       descriptionInstance: '',
       descriptionType: '',
@@ -521,16 +521,17 @@ describe('CategoryScopeFacade', () => {
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
     const categoryName: string = 'category';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);    
-  let fittings =  await facade.getFittings(systemName, categoryName);
-  
-    expect(fittings).toEqual(mockResult);
-    expect(backendServiceMock.messageHandler.sendRequestAsync).toHaveBeenCalledWith(
-      GlobalConstants.GetFittingsBySystemNameAndCategory,
-      [systemName, categoryName]
-    );
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
+
+    facade.getFittings(systemName, categoryName).subscribe({
+      next: (result) => {
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
+        expect(result).toEqual(mockResult);
+        done();
+      },
+      error: done
+    });
   });
-  
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
     const drawingObject: DockableDrawingObject = {

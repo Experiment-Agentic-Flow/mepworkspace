@@ -22,7 +22,6 @@ import { DockableDrawingObject } from '../../models/dockable-drawing-object';
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
-import { MenuItemProperties } from '../../models/menu-item-properties';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -1000,24 +999,21 @@ it('should handle "remove default"', () => {
   const index = 0;
   jest.spyOn(component, 'setRemoveDefaultLogic');
   jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
-  jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(null);
+  jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(null));
   component.onContextMenuItemClick(event, fittingItem1, index);
   expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
 });
 
-  it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', async function () {
+  it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', () => {
     component.fittingList = [fittingItem1];
     component.selectedSystem = 'Test System';
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    const menuItemProperties: MenuItemProperties = {
-      categoryName: 'Test Category',
-      systemName: 'Test System',
-      itemName: item.name,
-    };
-   const result = await jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockResolvedValue(FittingDefaultReturnCodes.SetAsDefault);
-    jest.spyOn(component.categoryFacade, 'getFittings').mockResolvedValue([fittingItem1]);
+    jest
+      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
+      .mockReturnValue(of(FittingDefaultReturnCodes.SetAsDefault));
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
     jest.spyOn(component, 'casesSetOrRemoveDefault');
     jest.spyOn(component, 'updateItemsList');
 
@@ -1026,559 +1022,559 @@ it('should handle "remove default"', () => {
     expect(component.casesSetOrRemoveDefault).toHaveBeenCalled();
   });
 
-  // it('should handle SetRemoveDefaultStatesReturnCodes.NotAvailable', () => {
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.SetAsDefault } };
-  //   const index = 0;
-  //   jest
-  //     .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
-  //     .mockReturnValue(of(FittingDefaultReturnCodes.NotAvailable));
-  //   jest.spyOn(component, 'caseNotAvailableDefault');
+  it('should handle SetRemoveDefaultStatesReturnCodes.NotAvailable', () => {
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
+      .mockReturnValue(of(FittingDefaultReturnCodes.NotAvailable));
+    jest.spyOn(component, 'caseNotAvailableDefault');
 
-  //   component.setRemoveDefaultLogic(event, fittingItem1, index);
+    component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-  //   expect(component.caseNotAvailableDefault).toHaveBeenCalled();
-  // });
+    expect(component.caseNotAvailableDefault).toHaveBeenCalled();
+  });
 
-  // it('should handle SetRemoveDefaultStatesReturnCodes.NoSystemDef', () => {
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.SetAsDefault } };
-  //   const index = 0;
-  //   jest
-  //     .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
-  //     .mockReturnValue(of(FittingDefaultReturnCodes.NoSystemDef));
-  //   jest.spyOn(component, 'caseNoSystemDefDefault');
+  it('should handle SetRemoveDefaultStatesReturnCodes.NoSystemDef', () => {
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
+      .mockReturnValue(of(FittingDefaultReturnCodes.NoSystemDef));
+    jest.spyOn(component, 'caseNoSystemDefDefault');
 
-  //   component.setRemoveDefaultLogic(event, fittingItem1, index);
+    component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-  //   expect(component.caseNoSystemDefDefault).toHaveBeenCalled();
-  // });
+    expect(component.caseNoSystemDefDefault).toHaveBeenCalled();
+  });
 
-  // it('should handle SetRemoveDefaultStatesReturnCodes.Error', () => {
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.SetAsDefault } };
-  //   const index = 0;
-  //   jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(FittingDefaultReturnCodes.Error));
-  //   jest.spyOn(component, 'caseErrorDefault');
+  it('should handle SetRemoveDefaultStatesReturnCodes.Error', () => {
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.SetAsDefault } };
+    const index = 0;
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(of(FittingDefaultReturnCodes.Error));
+    jest.spyOn(component, 'caseErrorDefault');
 
-  //   component.setRemoveDefaultLogic(event, fittingItem1, index);
+    component.setRemoveDefaultLogic(event, fittingItem1, index);
 
-  //   expect(component.caseErrorDefault).toHaveBeenCalled();
-  // });
+    expect(component.caseErrorDefault).toHaveBeenCalled();
+  });
 
-  // it('should handle "delete"', () => {
-  //   component.fittingList = [fittingItem1];
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Delete } };
-  //   const index = 0;
-  //   jest.spyOn(component, 'deleteItemlogic');
+  it('should handle "delete"', () => {
+    component.fittingList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Delete } };
+    const index = 0;
+    jest.spyOn(component, 'deleteItemlogic');
 
-  //   component.onContextMenuItemClick(event, fittingItem1, index);
+    component.onContextMenuItemClick(event, fittingItem1, index);
 
-  //   expect(component.deleteItemlogic).toHaveBeenCalled();
-  // });
+    expect(component.deleteItemlogic).toHaveBeenCalled();
+  });
 
-  // it('should show dialog for delete', () => {
-  //   const itemName: string = 'Test Name';
+  it('should show dialog for delete', () => {
+    const itemName: string = 'Test Name';
 
-  //   component.deleteItemlogic(itemName);
+    component.deleteItemlogic(itemName);
 
-  //   expect(component.isError).toBeTruthy();
-  //   expect(component.dialogBody).toBe(GlobalConstants.BodyForDeleteFitting);
-  //   expect(component.dialogTitle).toBe(GlobalConstants.TitleForDeleteFitting);
-  //   expect(component.buttonName).toBe(GlobalConstants.Yes);
-  //   expect(component.isButtonNoDisabled).toBeFalsy();
-  //   expect(component.rightClickOption).toBe(GlobalConstants.Delete);
-  //   expect(component.itemName).toBe(itemName);
-  // });
+    expect(component.isError).toBeTruthy();
+    expect(component.dialogBody).toBe(GlobalConstants.BodyForDeleteFitting);
+    expect(component.dialogTitle).toBe(GlobalConstants.TitleForDeleteFitting);
+    expect(component.buttonName).toBe(GlobalConstants.Yes);
+    expect(component.isButtonNoDisabled).toBeFalsy();
+    expect(component.rightClickOption).toBe(GlobalConstants.Delete);
+    expect(component.itemName).toBe(itemName);
+  });
 
-  // it('should handle option YES for delete with parameters null', () => {
-  //   component.itemName = null;
-  //   component.selectedSystem = null;
-  //   component.selectedCategory = null;
-  //   jest.spyOn(component, 'caseErrorDelete');
+  it('should handle option YES for delete with parameters null', () => {
+    component.itemName = null;
+    component.selectedSystem = null;
+    component.selectedCategory = null;
+    jest.spyOn(component, 'caseErrorDelete');
 
-  //   component.deleteItemYes();
+    component.deleteItemYes();
 
-  //   expect(component.caseErrorDelete).toHaveBeenCalled();
-  // });
+    expect(component.caseErrorDelete).toHaveBeenCalled();
+  });
 
-  // it('should handle option YES for delete with parameters not null', () => {
-  //   component.itemName = 'Test Name';
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   component.rightClickOption = GlobalConstants.Delete;
-  //   jest.spyOn(component, 'responsesOfDelete');
+  it('should handle option YES for delete with parameters not null', () => {
+    component.itemName = 'Test Name';
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    component.rightClickOption = GlobalConstants.Delete;
+    jest.spyOn(component, 'responsesOfDelete');
   
-  //   // Mock deleteItem to return an Observable
-  //   jest.spyOn(component.categoryFacade, 'deleteItem').mockReturnValue(of(DeleteItemReturnCodes.Success));
+    // Mock deleteItem to return an Observable
+    jest.spyOn(component.categoryFacade, 'deleteItem').mockReturnValue(of(DeleteItemReturnCodes.Success));
   
-  //   const spy = jest.spyOn(component, 'updateManageDest');
+    const spy = jest.spyOn(component, 'updateManageDest');
   
-  //   component.deleteItemYes();
+    component.deleteItemYes();
   
-  //   expect(component.rightClickOption).toBe('');
-  //   expect(spy).toHaveBeenCalled();
-  // });
-
-  // it('should handle DeleteItemReturnCodes.Success', () => {
-  //   component.isError = true;
-  //   component.buttonName = GlobalConstants.Yes;
-  //   component.rightClickOption = GlobalConstants.Delete;
-  //   component.itemName = 'Test Name';
-  //   component.selectedCategory = 'Test Category';
-  //   const spy = jest.spyOn(component, 'updateItemsList');
-
-  //   component.responsesOfDelete(DeleteItemReturnCodes.Success);
-
-  //   expect(spy).toHaveBeenCalled();
-  //   expect(component.isError).toBeFalsy();
-  // });
-
-  // it('should handle DeleteItemReturnCodes.NotAvailable', () => {
-  //   component.buttonName = GlobalConstants.Yes;
-  //   component.rightClickOption = GlobalConstants.Delete;
-  //   component.itemName = 'Test Name';
-  //   component.selectedCategory = 'Test Category';
-  //   const spy = jest.spyOn(component, 'caseNotAvailableDelete');
-
-  //   component.responsesOfDelete(DeleteItemReturnCodes.NotAvailable);
-
-  //   expect(spy).toHaveBeenCalled();
-  // });
-
-  // it('should handle DeleteItemReturnCodes.Error', () => {
-  //   component.buttonName = GlobalConstants.Yes;
-  //   component.rightClickOption = GlobalConstants.Delete;
-  //   component.itemName = 'Test Name';
-  //   component.selectedCategory = 'Test Category';
-  //   const spy = jest.spyOn(component, 'caseErrorDelete');
-
-  //   component.responsesOfDelete(DeleteItemReturnCodes.Error);
-
-  //   expect(spy).toHaveBeenCalled();
-  // });
-
-  // it('should set isMenuUpdated to false when onDocumentRightClick is called', () => {
-  //   const mockEvent = new MouseEvent('contextmenu');
-
-  //   component.onDocumentRightClick(mockEvent);
-
-  //   expect(component.isMenuUpdated).toBeFalsy();
-  // });
-
-  // it('should set isError to false when button is Dismiss', () => {
-  //   component.buttonName = GlobalConstants.Dismiss;
-  //   component.onOkClick();
-
-  //   expect(component.isError).toBeFalsy();
-  // });
-
-  // it('should update manade dest if key is "src"', () => {
-  //   component.key = 'src';
-  //   const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
-
-  //   component.updateManageDest();
-
-  //   expect(spy).toHaveBeenCalled();
-  // });
-
-  // it('should call deleteFittingYes when button is YES and option Delete', () => {
-  //   component.buttonName = GlobalConstants.Yes;
-  //   component.rightClickOption = GlobalConstants.Delete;
-  //   const spy = jest.spyOn(component, 'deleteItemYes');
-
-  //   component.onOkClick();
-
-  //   expect(component.isButtonNoDisabled).toBeTruthy();
-  //   expect(spy).toHaveBeenCalled();
-  // });
-
-  // it('should set isError to false and isButtonNoDisabled to true when onNoClick is clicked', () => {
-  //   component.onNoClick();
-
-  //   expect(component.isError).toBeFalsy();
-  //   expect(component.isButtonNoDisabled).toBeTruthy();
-  // });
-
-  // it('should set dialogTitle and dialogBody when setErrorDialogMessages is called', () => {
-  //   component.setErrorDialogMessages();
-
-  //   expect(component.dialogTitle).toBe('Unable to download latest fitting');
-  //   expect(component.dialogBody).toBe('Unable to download latest fitting. Please contact administrator');
-  // });
-
-  // it('should set tooltip when updateTootltip is called', () => {
-  //   jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
-  //   jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([
-  //     { header: 'FittingType', value: fittingItem1.fittingType, valueAsArray: [] },
-  //     { header: 'Angle', value: fittingItem1.angle, valueAsArray: [] },
-  //     { header: 'Connectors', value: fittingItem1.connectors, valueAsArray: [] },
-  //     { header: 'Position', value: fittingItem1.displayPosition, valueAsArray: [] },
-  //     { header: 'Manufacturer', value: fittingItem1.manufacturer, valueAsArray: [] },
-  //     { header: 'Sizes', value: fittingItem1.sizeRange, valueAsArray: [] },
-  //     { header: 'Shape', value: fittingItem1.shape, valueAsArray: [] },
-  //     { header: 'Length', value: fittingItem1.lengthTooltip, valueAsArray: [] },
-  //     { header: 'Service Type', value: fittingItem1.serviceType, valueAsArray: [] },
-  //     { header: 'Service Color', value: fittingItem1.serviceTypeColor, valueAsArray: [] },
-  //     { header: 'Lead Length', value: fittingItem1.leadLength, valueAsArray: [] },
-  //     { header: 'Bend Radius', value: fittingItem1.bendRadius, valueAsArray: [] },
-  //   ]);
-  //   component.fittingList = [fittingItem1];
-  //   const itemName = 'Test Name';
-  //   const i = 0;
-
-  //   component.updateTootltip(itemName, i);
-
-  //   expect(component.fittingList[i].tooltipItems.length).toBeGreaterThan(0);
-  // });
-
-  // it('should handle "enable"', () => {
-  //   component.fittingList = [fittingItem1];
-  //   component.fittingList = [fittingItem1];
-  //   component.key = 'src';
-  //   const event = { itemData: { text: GlobalConstants.Enable } };
-  //   const index = 0;
-  //   const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
-  //   const spy2 = jest.spyOn(component, 'updateManageDest');
-  //   jest.spyOn(component, 'enableDisableFittingLogic');
-  //   jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
-
-  //   component.onContextMenuItemClick(event, fittingItem1, index);
-
-  //   expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-  //   expect(spy1).toHaveBeenCalled();
-  //   expect(spy2).toHaveBeenCalled();
-  // });
-
-  // it('should handle "disable"', () => {
-  //   component.fittingList = [fittingItem1];
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Disable } };
-  //   const index = 0;
-  //   jest.spyOn(component, 'enableDisableFittingLogic');
-  //   jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
-  //   jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(of(FittingEnableDisableReturnCodes.Disable));
-  //   component.onContextMenuItemClick(event, fittingItem1, index);
-  //   expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
-  // });
-
-  // it('should handle FittingEnableDisableReturnCodes.SetAsDefault or FittingEnableDisableReturnCodes.RemoveAsDefault', () => {
-  //   component.fittingList = [fittingItem1];
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Enable } };
-  //   const index = 0;
-  //   jest
-  //     .spyOn(component.categoryFacade, 'enableDisableFitting')
-  //     .mockReturnValue(of(FittingEnableDisableReturnCodes.Enable));
-  //   jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
-  //   jest.spyOn(component, 'casesEnableOrDisable');
-  //   jest.spyOn(component, 'updateItemsList');
-
-  //   component.enableDisableFittingLogic(event, fittingItem1, index);
-
-  //   expect(component.casesEnableOrDisable).toHaveBeenCalled();
-  // });
-
-  // it('should handle FittingEnableDisableReturnCodes.NoSystemDef', () => {
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Enable } };
-  //   const index = 0;
-  //   jest
-  //     .spyOn(component.categoryFacade, 'enableDisableFitting')
-  //     .mockReturnValue(of(FittingEnableDisableReturnCodes.NoSystemDef));
-  //   jest.spyOn(component, 'caseNoSystemDefEnableDisable');
-
-  //   component.enableDisableFittingLogic(event, fittingItem1, index);
-
-  //   expect(component.caseNoSystemDefEnableDisable).toHaveBeenCalled();
-  // });
-
-  // it('should handle FittingEnableDisableReturnCodes.Error',async function () {
-  //   component.selectedSystem = 'Test System';
-  //   component.selectedCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Enable } };
-  //   const index = 0;
-  //   jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(FittingEnableDisableReturnCodes.Error);
-  //   jest.spyOn(component, 'caseErrorEnableDisable');
-
-  //   component.enableDisableFittingLogic(event, fittingItem1, index);
-
-  //   expect(component.caseErrorEnableDisable).toHaveBeenCalled();
-  // });
-
-  // it('should handle Edit', () => {
-  //   component.fittingList = [famInfoItem];
-  //   component.selectedSystem = 'Test System';
-  //   component.defaultCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Edit } };
-  //   const index = 0;
-
-  //   component.onContextMenuItemClick(event, famInfoItem, index);
-
-  //   expect(famInfoItem.isFromEdit).toEqual(true);
-  //   expect(acrylicSurfaceService.show).toHaveBeenCalled();
-  // });
-
-  // it('should handle Duplicate', () => {
-  //   component.fittingList = [famInfoItem];
-  //   component.selectedSystem = 'Test System';
-  //   component.defaultCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Duplicate } };
-  //   const index = 0;
-
-  //   component.onContextMenuItemClick(event, famInfoItem, index);
-
-  //   expect(famInfoItem.isFromDuplicate).toEqual(true);
-  // });
-
-  // it('should handle Edit', () => {
-  //   component.fittingList = [famInfoItem];
-  //   component.selectedSystem = 'Test System';
-  //   component.defaultCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Edit } };
-  //   const index = 0;
-
-  //   component.onContextMenuItemClick(event, famInfoItem, index);
-
-  //   expect(famInfoItem.isFromEdit).toEqual(true);
-  // });
-
-  // it('should handle Duplicate', () => {
-  //   component.fittingList = [famInfoItem];
-  //   component.selectedSystem = 'Test System';
-  //   component.defaultCategory = 'Test Category';
-  //   const event = { itemData: { text: GlobalConstants.Duplicate } };
-  //   const index = 0;
-
-  //   component.onContextMenuItemClick(event, famInfoItem, index);
-
-  //   expect(famInfoItem.isFromDuplicate).toEqual(true);
-  // });
-
-  // //#region manage mode styling tests
-  // it('should have the category-container-manage-mode class when in manage mode', () => {
-  //   component.manageMode = true;
-  //   fixture.detectChanges();
-  //   const element = fixture.debugElement.query(By.css('.category-container'));
-  //   expect(element).toBeTruthy();
-  //   const className = element.nativeElement.className;
-  //   expect(className).toContain('category-container');
-  //   expect(className).toContain('category-container-manage-mode');
-  //   //assert default values because Jest doesn't seem to be able to get the computed styles
-  //   const width = window.getComputedStyle(element.nativeElement).width;
-  //   expect(width).toEqual('');
-  //   const height = window.getComputedStyle(element.nativeElement).height;
-  //   expect(height).toEqual('');
-  // });
-  // it('should not have the category-container-manage-mode class when not in manage mode', () => {
-  //   component.manageMode = false;
-  //   fixture.detectChanges();
-  //   const element = fixture.debugElement.query(By.css('.category-container'));
-  //   expect(element).toBeTruthy();
-  //   const className = element.nativeElement.className;
-  //   expect(className).toContain('category-container');
-  //   expect(className).not.toContain('category-container-manage-mode');
-  //   //assert default values because Jest doesn't seem to be able to get the computed styles
-  //   const display = window.getComputedStyle(element.nativeElement).display;
-  //   expect(display).toEqual('block');
-  //   const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
-  //   expect(flexDirection).toEqual('');
-  //   const height = window.getComputedStyle(element.nativeElement).height;
-  //   expect(height).toEqual('');
-  //   const marginTop = window.getComputedStyle(element.nativeElement).marginTop;
-  //   expect(marginTop).toEqual('');
-  //   const padding = window.getComputedStyle(element.nativeElement).padding;
-  //   expect(padding).toEqual('');
-  // });
-
-  // it('should have the category-img-container-manage-mode class when in manage mode', () => {
-  //   component.manageMode = true;
-  //   fixture.detectChanges();
-  //   const element = fixture.debugElement.query(By.css('.category-img-container-manage-mode'));
-  //   expect(element).toBeTruthy();
-  //   const className = element.nativeElement.className;
-  //   expect(className).toContain('category-img-container');
-  //   expect(className).toContain('category-img-container-manage-mode');
-  //   //assert default values because Jest doesn't seem to be able to get the computed styles
-  //   const width = window.getComputedStyle(element.nativeElement).width;
-  //   expect(width).toEqual('');
-  //   const marginTop = window.getComputedStyle(element.nativeElement).marginTop;
-  //   expect(marginTop).toEqual('');
-  // });
-
-  // it('should not have the category-img-container-manage-mode class when not in manage mode', () => {
-  //   component.manageMode = false;
-  //   fixture.detectChanges();
-  //   const element = fixture.debugElement.query(By.css('.category-img-container'));
-  //   expect(element).toBeTruthy();
-  //   const className = element.nativeElement.className;
-  //   expect(className).toContain('category-img-container');
-  //   expect(className).not.toContain('category-img-container-manage-mode');
-  //   //assert default values because Jest doesn't seem to be able to get the computed styles
-  //   const gap = window.getComputedStyle(element.nativeElement).gap;
-  //   expect(gap).toEqual('');
-  //   const display = window.getComputedStyle(element.nativeElement).display;
-  //   expect(display).toEqual('block');
-  //   const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
-  //   expect(flexDirection).toEqual('');
-  //   const flexWrap = window.getComputedStyle(element.nativeElement).flexWrap;
-  //   expect(flexWrap).toEqual('');
-  //   const marginTop = window.getComputedStyle(element.nativeElement).marginTop;
-  //   expect(marginTop).toEqual('');
-  //   const overflowX = window.getComputedStyle(element.nativeElement).overflowX;
-  //   expect(overflowX).toEqual('');
-  //   const overflowY = window.getComputedStyle(element.nativeElement).overflowY;
-  //   expect(overflowY).toEqual('');
-  //   const maxHeight = window.getComputedStyle(element.nativeElement).maxHeight;
-  //   expect(maxHeight).toEqual('');
-  //   const height = window.getComputedStyle(element.nativeElement).height;
-  //   expect(height).toEqual('80vh');
-  //   const width = window.getComputedStyle(element.nativeElement).width;
-  //   expect(width).toEqual('');
-  //   const minHeight = window.getComputedStyle(element.nativeElement).minHeight;
-  //   expect(minHeight).toEqual('');
-  // });
-
-  // it('should update the copyPasteService.setCopiedItemsName with the updated copiedFitting array', () => {
-  //   // Arrange
-  //   component.key = 'src';
-  //   const imgElement = document.createElement('img');
-  //   imgElement.id = 's_testPosition-src';
-  //   const divElement = document.createElement('div');
-  //   divElement.id = 's_testPosition-src-d';
-  //   document.body.appendChild(imgElement);
-  //   document.body.appendChild(divElement);
-  //   const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
-
-  //   // Act
-  //   component.setStyle(item);
-
-  //   // Assert
-  //   expect(spy).toHaveBeenCalledWith(component.copiedItemNameList);
-  // });
-
-  // it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
-  //   // Arrange
-  //   component.copiedItemNameList = [];
-  //   component.key = 'adf';
-  //   const imgElement = document.createElement('img');
-  //   imgElement.id = 's_testPosition-adf';
-  //   const divElement = document.createElement('div');
-  //   divElement.id = 's_testPosition-adf-d';
-  //   document.body.appendChild(imgElement);
-  //   document.body.appendChild(divElement);
-  //   component.copyPasteService.copiedItemsName$ = of([]);
-  //   const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
-
-  //   // Act
-  //   component.setStyle(item);
-
-  //   // Assert
-  //   expect(spy).toHaveBeenCalled();
-  // });
-
-  // it('should reset style and call ifReplace if cancel is false', () => {
-  //   component.fittingList = [fittingItem1];
-  //   component.copyPasteService.copiedItemsName$ = of(['s_4']);
-  //   const replaceItemSpy = jest.spyOn(component, 'replaceItems');
-
-  //   component.resetStyle(fittingItem1, false);
-
-  //   expect(replaceItemSpy).toHaveBeenCalled();
-  // });
-
-  // it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
-  //   const updateLocalStorageSpy = jest.spyOn(mockCategoryScopeFacade, 'updateLocalStorage');
-
-  //   component.addFittingClickedNotification();
-
-  //   expect(updateLocalStorageSpy).toHaveBeenCalled();
-  //   expect(acrylicSurfaceService.show).toHaveBeenCalled();
-  // });
-
-  // it('should return correct tooltip data', () => {
-  //   const item: Item = {
-  //     ...fittingItem1,
-  //     name: 'Test Name',
-  //     displayPosition: 'Test Position',
-  //     tooltipVisible: true,
-  //   };
-  //   const key = 'key1';
-
-  //   const expectedTooltipItems = [];
-  //   mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
-
-  //   const result = component.getTooltipInputData(item, key);
-
-  //   expect(result).toEqual({
-  //     tooltipItems: expectedTooltipItems,
-  //     fittingName: 'Test Name',
-  //     target: '#s_Test Position-key1',
-  //     isHidden: true,
-  //   });
-
-  //   expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
-  // });
-
-  // it('should handle when tooltipVisible is false', () => {
-  //   const item: Item = {
-  //     ...fittingItem1,
-  //     name: 'Test Name',
-  //     displayPosition: 'Test Position',
-  //     tooltipVisible: false,
-  //   };
-  //   const key = 'key1';
-
-  //   const expectedTooltipItems = [];
-  //   mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
-
-  //   const result = component.getTooltipInputData(item, key);
-
-  //   expect(result).toEqual({
-  //     tooltipItems: expectedTooltipItems,
-  //     fittingName: 'Test Name',
-  //     target: '#s_Test Position-key1',
-  //     isHidden: false,
-  //   });
-
-  //   expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
-  // });
-
-  // it('should hadle handleStorageEvent', () => {
-  //   const response = {
-  //     Data: {
-  //       ServiceTypes: [],
-  //       ElectricalType: '',
-  //       IsClearence: false,
-  //       PartType: '',
-  //       FittingType: '',
-  //       Angle: '',
-  //       IsWall: false,
-  //       BendType: '',
-  //       ConnectorCount: 0,
-  //       ServiceTypeColor: '',
-  //       LineWeight: '',
-  //       LinePattern: '',
-  //       Length: '',
-  //     },
-  //     ReturnCode: 0,
-  //     DialogType: 0,
-  //   };
-  //   const event = new StorageEvent('storage', {
-  //     key: 'familyInformationResponse',
-  //     newValue: JSON.stringify(response),
-  //   });
-
-  //   component.handleStorageEvent(event);
-
-  //   expect(mockCategoryScopeFacade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
-  // });
+    expect(component.rightClickOption).toBe('');
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle DeleteItemReturnCodes.Success', () => {
+    component.isError = true;
+    component.buttonName = GlobalConstants.Yes;
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = 'Test Name';
+    component.selectedCategory = 'Test Category';
+    const spy = jest.spyOn(component, 'updateItemsList');
+
+    component.responsesOfDelete(DeleteItemReturnCodes.Success);
+
+    expect(spy).toHaveBeenCalled();
+    expect(component.isError).toBeFalsy();
+  });
+
+  it('should handle DeleteItemReturnCodes.NotAvailable', () => {
+    component.buttonName = GlobalConstants.Yes;
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = 'Test Name';
+    component.selectedCategory = 'Test Category';
+    const spy = jest.spyOn(component, 'caseNotAvailableDelete');
+
+    component.responsesOfDelete(DeleteItemReturnCodes.NotAvailable);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should handle DeleteItemReturnCodes.Error', () => {
+    component.buttonName = GlobalConstants.Yes;
+    component.rightClickOption = GlobalConstants.Delete;
+    component.itemName = 'Test Name';
+    component.selectedCategory = 'Test Category';
+    const spy = jest.spyOn(component, 'caseErrorDelete');
+
+    component.responsesOfDelete(DeleteItemReturnCodes.Error);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set isMenuUpdated to false when onDocumentRightClick is called', () => {
+    const mockEvent = new MouseEvent('contextmenu');
+
+    component.onDocumentRightClick(mockEvent);
+
+    expect(component.isMenuUpdated).toBeFalsy();
+  });
+
+  it('should set isError to false when button is Dismiss', () => {
+    component.buttonName = GlobalConstants.Dismiss;
+    component.onOkClick();
+
+    expect(component.isError).toBeFalsy();
+  });
+
+  it('should update manade dest if key is "src"', () => {
+    component.key = 'src';
+    const spy = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+
+    component.updateManageDest();
+
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call deleteFittingYes when button is YES and option Delete', () => {
+    component.buttonName = GlobalConstants.Yes;
+    component.rightClickOption = GlobalConstants.Delete;
+    const spy = jest.spyOn(component, 'deleteItemYes');
+
+    component.onOkClick();
+
+    expect(component.isButtonNoDisabled).toBeTruthy();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should set isError to false and isButtonNoDisabled to true when onNoClick is clicked', () => {
+    component.onNoClick();
+
+    expect(component.isError).toBeFalsy();
+    expect(component.isButtonNoDisabled).toBeTruthy();
+  });
+
+  it('should set dialogTitle and dialogBody when setErrorDialogMessages is called', () => {
+    component.setErrorDialogMessages();
+
+    expect(component.dialogTitle).toBe('Unable to download latest fitting');
+    expect(component.dialogBody).toBe('Unable to download latest fitting. Please contact administrator');
+  });
+
+  it('should set tooltip when updateTootltip is called', () => {
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([
+      { header: 'FittingType', value: fittingItem1.fittingType, valueAsArray: [] },
+      { header: 'Angle', value: fittingItem1.angle, valueAsArray: [] },
+      { header: 'Connectors', value: fittingItem1.connectors, valueAsArray: [] },
+      { header: 'Position', value: fittingItem1.displayPosition, valueAsArray: [] },
+      { header: 'Manufacturer', value: fittingItem1.manufacturer, valueAsArray: [] },
+      { header: 'Sizes', value: fittingItem1.sizeRange, valueAsArray: [] },
+      { header: 'Shape', value: fittingItem1.shape, valueAsArray: [] },
+      { header: 'Length', value: fittingItem1.lengthTooltip, valueAsArray: [] },
+      { header: 'Service Type', value: fittingItem1.serviceType, valueAsArray: [] },
+      { header: 'Service Color', value: fittingItem1.serviceTypeColor, valueAsArray: [] },
+      { header: 'Lead Length', value: fittingItem1.leadLength, valueAsArray: [] },
+      { header: 'Bend Radius', value: fittingItem1.bendRadius, valueAsArray: [] },
+    ]);
+    component.fittingList = [fittingItem1];
+    const itemName = 'Test Name';
+    const i = 0;
+
+    component.updateTootltip(itemName, i);
+
+    expect(component.fittingList[i].tooltipItems.length).toBeGreaterThan(0);
+  });
+
+  it('should handle "enable"', () => {
+    component.fittingList = [fittingItem1];
+    component.fittingList = [fittingItem1];
+    component.key = 'src';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    const spy1 = jest.spyOn(component.categoryFacade, 'getLocalStorageUpdateForManageDest');
+    const spy2 = jest.spyOn(component, 'updateManageDest');
+    jest.spyOn(component, 'enableDisableFittingLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+
+    component.onContextMenuItemClick(event, fittingItem1, index);
+
+    expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+    expect(spy1).toHaveBeenCalled();
+    expect(spy2).toHaveBeenCalled();
+  });
+
+  it('should handle "disable"', () => {
+    component.fittingList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Disable } };
+    const index = 0;
+    jest.spyOn(component, 'enableDisableFittingLogic');
+    jest.spyOn(component.categoryFacade, 'getTooltipItemInfo').mockReturnValue([]);
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(of(FittingEnableDisableReturnCodes.Disable));
+    component.onContextMenuItemClick(event, fittingItem1, index);
+    expect(component.enableDisableFittingLogic).toHaveBeenCalledWith(event, fittingItem1, index);
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.SetAsDefault or FittingEnableDisableReturnCodes.RemoveAsDefault', () => {
+    component.fittingList = [fittingItem1];
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'enableDisableFitting')
+      .mockReturnValue(of(FittingEnableDisableReturnCodes.Enable));
+    jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(of([fittingItem1]));
+    jest.spyOn(component, 'casesEnableOrDisable');
+    jest.spyOn(component, 'updateItemsList');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.casesEnableOrDisable).toHaveBeenCalled();
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.NoSystemDef', () => {
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest
+      .spyOn(component.categoryFacade, 'enableDisableFitting')
+      .mockReturnValue(of(FittingEnableDisableReturnCodes.NoSystemDef));
+    jest.spyOn(component, 'caseNoSystemDefEnableDisable');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.caseNoSystemDefEnableDisable).toHaveBeenCalled();
+  });
+
+  it('should handle FittingEnableDisableReturnCodes.Error', () => {
+    component.selectedSystem = 'Test System';
+    component.selectedCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Enable } };
+    const index = 0;
+    jest.spyOn(component.categoryFacade, 'enableDisableFitting').mockReturnValue(of(FittingEnableDisableReturnCodes.Error));
+    jest.spyOn(component, 'caseErrorEnableDisable');
+
+    component.enableDisableFittingLogic(event, fittingItem1, index);
+
+    expect(component.caseErrorEnableDisable).toHaveBeenCalled();
+  });
+
+  it('should handle Edit', () => {
+    component.fittingList = [famInfoItem];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Edit } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, famInfoItem, index);
+
+    expect(famInfoItem.isFromEdit).toEqual(true);
+    expect(acrylicSurfaceService.show).toHaveBeenCalled();
+  });
+
+  it('should handle Duplicate', () => {
+    component.fittingList = [famInfoItem];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Duplicate } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, famInfoItem, index);
+
+    expect(famInfoItem.isFromDuplicate).toEqual(true);
+  });
+
+  it('should handle Edit', () => {
+    component.fittingList = [famInfoItem];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Edit } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, famInfoItem, index);
+
+    expect(famInfoItem.isFromEdit).toEqual(true);
+  });
+
+  it('should handle Duplicate', () => {
+    component.fittingList = [famInfoItem];
+    component.selectedSystem = 'Test System';
+    component.defaultCategory = 'Test Category';
+    const event = { itemData: { text: GlobalConstants.Duplicate } };
+    const index = 0;
+
+    component.onContextMenuItemClick(event, famInfoItem, index);
+
+    expect(famInfoItem.isFromDuplicate).toEqual(true);
+  });
+
+  //#region manage mode styling tests
+  it('should have the category-container-manage-mode class when in manage mode', () => {
+    component.manageMode = true;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.category-container'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('category-container');
+    expect(className).toContain('category-container-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const width = window.getComputedStyle(element.nativeElement).width;
+    expect(width).toEqual('');
+    const height = window.getComputedStyle(element.nativeElement).height;
+    expect(height).toEqual('');
+  });
+  it('should not have the category-container-manage-mode class when not in manage mode', () => {
+    component.manageMode = false;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.category-container'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('category-container');
+    expect(className).not.toContain('category-container-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const display = window.getComputedStyle(element.nativeElement).display;
+    expect(display).toEqual('block');
+    const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
+    expect(flexDirection).toEqual('');
+    const height = window.getComputedStyle(element.nativeElement).height;
+    expect(height).toEqual('');
+    const marginTop = window.getComputedStyle(element.nativeElement).marginTop;
+    expect(marginTop).toEqual('');
+    const padding = window.getComputedStyle(element.nativeElement).padding;
+    expect(padding).toEqual('');
+  });
+
+  it('should have the category-img-container-manage-mode class when in manage mode', () => {
+    component.manageMode = true;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.category-img-container-manage-mode'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('category-img-container');
+    expect(className).toContain('category-img-container-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const width = window.getComputedStyle(element.nativeElement).width;
+    expect(width).toEqual('');
+    const marginTop = window.getComputedStyle(element.nativeElement).marginTop;
+    expect(marginTop).toEqual('');
+  });
+
+  it('should not have the category-img-container-manage-mode class when not in manage mode', () => {
+    component.manageMode = false;
+    fixture.detectChanges();
+    const element = fixture.debugElement.query(By.css('.category-img-container'));
+    expect(element).toBeTruthy();
+    const className = element.nativeElement.className;
+    expect(className).toContain('category-img-container');
+    expect(className).not.toContain('category-img-container-manage-mode');
+    //assert default values because Jest doesn't seem to be able to get the computed styles
+    const gap = window.getComputedStyle(element.nativeElement).gap;
+    expect(gap).toEqual('');
+    const display = window.getComputedStyle(element.nativeElement).display;
+    expect(display).toEqual('block');
+    const flexDirection = window.getComputedStyle(element.nativeElement).flexDirection;
+    expect(flexDirection).toEqual('');
+    const flexWrap = window.getComputedStyle(element.nativeElement).flexWrap;
+    expect(flexWrap).toEqual('');
+    const marginTop = window.getComputedStyle(element.nativeElement).marginTop;
+    expect(marginTop).toEqual('');
+    const overflowX = window.getComputedStyle(element.nativeElement).overflowX;
+    expect(overflowX).toEqual('');
+    const overflowY = window.getComputedStyle(element.nativeElement).overflowY;
+    expect(overflowY).toEqual('');
+    const maxHeight = window.getComputedStyle(element.nativeElement).maxHeight;
+    expect(maxHeight).toEqual('');
+    const height = window.getComputedStyle(element.nativeElement).height;
+    expect(height).toEqual('80vh');
+    const width = window.getComputedStyle(element.nativeElement).width;
+    expect(width).toEqual('');
+    const minHeight = window.getComputedStyle(element.nativeElement).minHeight;
+    expect(minHeight).toEqual('');
+  });
+
+  it('should update the copyPasteService.setCopiedItemsName with the updated copiedFitting array', () => {
+    // Arrange
+    component.key = 'src';
+    const imgElement = document.createElement('img');
+    imgElement.id = 's_testPosition-src';
+    const divElement = document.createElement('div');
+    divElement.id = 's_testPosition-src-d';
+    document.body.appendChild(imgElement);
+    document.body.appendChild(divElement);
+    const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+
+    // Act
+    component.setStyle(item);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(component.copiedItemNameList);
+  });
+
+  it('should add the fitting displayPosition to copiedFitting array and update styles when value is "copy"', () => {
+    // Arrange
+    component.copiedItemNameList = [];
+    component.key = 'adf';
+    const imgElement = document.createElement('img');
+    imgElement.id = 's_testPosition-adf';
+    const divElement = document.createElement('div');
+    divElement.id = 's_testPosition-adf-d';
+    document.body.appendChild(imgElement);
+    document.body.appendChild(divElement);
+    component.copyPasteService.copiedItemsName$ = of([]);
+    const spy = jest.spyOn(component.copyPasteService, 'setCopiedItemsName');
+
+    // Act
+    component.setStyle(item);
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should reset style and call ifReplace if cancel is false', () => {
+    component.fittingList = [fittingItem1];
+    component.copyPasteService.copiedItemsName$ = of(['s_4']);
+    const replaceItemSpy = jest.spyOn(component, 'replaceItems');
+
+    component.resetStyle(fittingItem1, false);
+
+    expect(replaceItemSpy).toHaveBeenCalled();
+  });
+
+  it('should call updateLocalStorage with correct parameters when addFittingClickedNotification is called', () => {
+    const updateLocalStorageSpy = jest.spyOn(mockCategoryScopeFacade, 'updateLocalStorage');
+
+    component.addFittingClickedNotification();
+
+    expect(updateLocalStorageSpy).toHaveBeenCalled();
+    expect(acrylicSurfaceService.show).toHaveBeenCalled();
+  });
+
+  it('should return correct tooltip data', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: true,
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: true,
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
+  });
+
+  it('should handle when tooltipVisible is false', () => {
+    const item: Item = {
+      ...fittingItem1,
+      name: 'Test Name',
+      displayPosition: 'Test Position',
+      tooltipVisible: false,
+    };
+    const key = 'key1';
+
+    const expectedTooltipItems = [];
+    mockCategoryScopeFacade.getTooltipItemInfo.mockReturnValue(expectedTooltipItems);
+
+    const result = component.getTooltipInputData(item, key);
+
+    expect(result).toEqual({
+      tooltipItems: expectedTooltipItems,
+      fittingName: 'Test Name',
+      target: '#s_Test Position-key1',
+      isHidden: false,
+    });
+
+    expect(mockCategoryScopeFacade.getTooltipItemInfo).toHaveBeenCalledWith(item, component.defaultCategory);
+  });
+
+  it('should hadle handleStorageEvent', () => {
+    const response = {
+      Data: {
+        ServiceTypes: [],
+        ElectricalType: '',
+        IsClearence: false,
+        PartType: '',
+        FittingType: '',
+        Angle: '',
+        IsWall: false,
+        BendType: '',
+        ConnectorCount: 0,
+        ServiceTypeColor: '',
+        LineWeight: '',
+        LinePattern: '',
+        Length: '',
+      },
+      ReturnCode: 0,
+      DialogType: 0,
+    };
+    const event = new StorageEvent('storage', {
+      key: 'familyInformationResponse',
+      newValue: JSON.stringify(response),
+    });
+
+    component.handleStorageEvent(event);
+
+    expect(mockCategoryScopeFacade.createAddFamilyInformationBasedOnItemType).toBeCalledWith(response.DialogType);
+  });
 });
