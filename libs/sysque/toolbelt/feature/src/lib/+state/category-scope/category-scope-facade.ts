@@ -74,8 +74,8 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return this.backendService.downloadFitting(itemId);
   }
 
-  public getFittings(systemName: string, categoryName: string): Observable<Item[]> {
-    return from<Promise<Item[]>>(
+  public getFittings(systemName: string, categoryName: string): Promise<Item[]> {
+    return (
       this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
         systemName,
         categoryName,
@@ -87,10 +87,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     return new TooltipItemInfo().getTooltipItemInfo(item, category);
   }
 
-  public setRemoveDefaultFitting(
-    menuItemFitting: MenuItemProperties,
-    isDefault: boolean
-  ): Observable<FittingDefaultReturnCodes> {
+  public setRemoveDefaultFitting(menuItemFitting: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes> {
     return this.backendService.setRemoveDefaultFitting(menuItemFitting, isDefault);
   }
 
@@ -98,7 +95,7 @@ export class CategoryScopeFacade implements ICategoryScopeFacade {
     this.localStorageService.localStorageUpdate$.next(GlobalConstants.MANAGE_MODE_DESTINATION_SYSTEM_STATE);
   }
 
-  public enableDisableFitting(menuItemFitting: MenuItemProperties): Observable<FittingEnableDisableReturnCodes> {
+  public enableDisableFitting(menuItemFitting: MenuItemProperties): Promise<FittingEnableDisableReturnCodes> {
     return this.backendService.enableDisableFitting(menuItemFitting);
   }
 
