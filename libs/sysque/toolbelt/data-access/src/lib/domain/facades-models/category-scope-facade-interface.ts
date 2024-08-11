@@ -22,14 +22,14 @@ export interface ICategoryScopeFacade {
   getLocalStorage(key: string): SysqueElectricalState | any;
   menuItemsUpdate(item: Item, defaultCategory: string, windowName: string, selectedCategory: string): any;
   downloadFitting(itemId: string): Observable<boolean>;
-  getFittings(systemName: string, categoryName: string): Promise<Item[]>;
+  getFittings(systemName: string, categoryName: string): Observable<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
   setRemoveDefaultFitting(
     menuItemProperties: MenuItemProperties,
     isDefault: boolean
-  ): Promise<FittingDefaultReturnCodes>;
+  ): Observable<FittingDefaultReturnCodes>;
   getLocalStorageUpdateForManageDest(): void;
-  enableDisableFitting(menuItemProperties: MenuItemProperties): Promise<FittingEnableDisableReturnCodes>;
+  enableDisableFitting(menuItemProperties: MenuItemProperties): Observable<FittingEnableDisableReturnCodes>;
   updateLocalStorage(key: string, value: any): void;
   deleteItem(menuItemProperties: MenuItemProperties): Observable<DeleteItemReturnCodes>;
   getAddFamilyInformationDialogType(item: IFamilyInformationItem): void;
