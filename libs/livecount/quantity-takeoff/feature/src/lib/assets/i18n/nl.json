@@ -100,7 +100,8 @@
     "deleteFailed": "Kon niet worden verwijderd",
     "deleteTakeoffHeader":"Item permanent verwijderen?",
     "deleteTakeoffMessage":"Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
-    "delete":"Ja, verwijderen"
+    "delete":"Ja, verwijderen",
+    "deleteTakeoffElementMessage":"Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
