@@ -12,10 +12,6 @@ import { InitialPanelDataState } from './panel-data-reducer';
 import {
     ChangeApplyPanelDialogSize,
     ChangeApplyPanelDialogSizeSuccess,
-    InitializeCircuitData,
-    InitializeCircuitDataSuccess,
-    InitializePanelData,
-    InitializePanelDataSuccess,
     InitializeProjectData,
     InitializeProjectDataSuccess,
     ValidatePanelCircuitData,
@@ -28,8 +24,6 @@ describe('ApplyPanelDataEffects', () => {
     let effects: ApplyPanelDataEffects;
     const panelDataService = <PanelDataService>{};
     panelDataService.getProjectData = jest.fn(() => of(['project1']));
-    panelDataService.getPanelData = jest.fn(() => of(['panel1']));
-    panelDataService.getCircuitData = jest.fn(() => of([{ circuitName: 'circuit1', isSelected: false, id: 1 }]));
     panelDataService.changeDialogDimensions = jest.fn(() => of('ok'));
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -58,26 +52,6 @@ describe('ApplyPanelDataEffects', () => {
 
         effects.initializeProject$.subscribe((action) => {
             expect(action).toEqual(InitializeProjectDataSuccess({ projectList: mockData }));
-        });
-    });
-
-    it('should dispatch InitializePanelDataSuccess when InitializePanelData action is dispatched', () => {
-        const mockData = ['panel1'];
-        panelDataService.getPanelData = jest.fn(() => of(mockData));
-        actions$ = of(InitializePanelData);
-
-        effects.initializePanel$.subscribe((action) => {
-            expect(action).toEqual(InitializePanelDataSuccess({ panelList: mockData }));
-        });
-    });
-
-    it('should dispatch InitializeCircuitDataSuccess when InitializeCircuitData action is dispatched', () => {
-        const mockData = [{ circuitName: 'circuit1', isSelected: false, id: 1 }];
-        panelDataService.getCircuitData = jest.fn(() => of(mockData));
-        actions$ = of(InitializeCircuitData);
-
-        effects.initializeCircuit$.subscribe((action) => {
-            expect(action).toEqual(InitializeCircuitDataSuccess({ circuitList: mockData }));
         });
     });
 

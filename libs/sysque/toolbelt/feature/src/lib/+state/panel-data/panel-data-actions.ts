@@ -14,20 +14,6 @@ export const InitializeProjectDataSuccess = createAction(
   props<{ projectList: string[] }>()
 );
 
-export const InitializePanelData = createAction(ApplyPanelDataActionsNames.InitializePanelData(), 
-props<{ projectName: string,initialize:boolean }>());
-export const InitializePanelDataSuccess = createAction(
-  ApplyPanelDataActionsNames.InitializePanelDataSuccess(),
-  props<{ panelList: string[] }>()
-);
-
-export const InitializeCircuitData = createAction(ApplyPanelDataActionsNames.InitializeCircuitData(),
-props<{ projectName: string, panelName: string }>());
-export const InitializeCircuitDataSuccess = createAction(
-  ApplyPanelDataActionsNames.InitializeCircuitDataSuccess(),
-  props<{ circuitList: CircuitList[] }>()
-);
-
 export const ValidatePanelCircuitData = createAction(ApplyPanelDataActionsNames.ValidatePanelCircuitData());
 export const ValidatePanelCircuitDataSuccess = createAction(
   ApplyPanelDataActionsNames.ValidatePanelCircuitDataSuccess(),

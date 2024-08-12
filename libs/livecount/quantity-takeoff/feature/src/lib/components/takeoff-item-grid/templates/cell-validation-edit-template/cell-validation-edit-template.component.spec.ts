@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CellValidationEditTemplateComponent } from './cell-validation-edit-template.component';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { validateDevExtremeLicense } from 'devextreme-license-validator';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 validateDevExtremeLicense();
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -42,6 +43,7 @@ describe('CellValidationEditTemplateComponent', () => {
         }),
         DxDataGridModule,
         DxTooltipModule,
+        TranslocoLocaleModule,
       ],
       declarations: [
         CellValidationEditTemplateComponent,
@@ -49,6 +51,9 @@ describe('CellValidationEditTemplateComponent', () => {
         WrapperComponent,
         SvgIconComponentStub,
         MockComponent(DxNumberBoxComponent),
+      ],
+      providers: [
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 
@@ -142,6 +147,34 @@ describe('CellValidationEditTemplateComponent', () => {
     ) as HTMLDivElement;
 
     expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
+  }));
+
+  it('should show quantity cell text with two decimal places', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 266.528, isReadOnly: true, showAnnotationIcon: false };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    component.dataSource = [
+      {
+        netVolume: {
+          value: 266.528,
+        },
+      },
+    ];
+    component.columns = [
+      {
+        dataField: 'netVolume.value',
+        name: 'netVolume',
+        cellTemplate: 'cellValidationEditTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    expect(cellTemplate.innerText).toEqual('266.53');
   }));
 
   it('onDataChange() should  call setValue()', () => {
