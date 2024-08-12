@@ -7,9 +7,10 @@ import { FamilyInformationEffects } from "./add-family-information-effects";
 import { TestBed } from "@angular/core/testing";
 import { provideMockActions } from "@ngrx/effects/testing";
 import { Observable, of } from "rxjs";
-import { ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess } from "./add-family-information-actions";
+import { ApplyDeviceEquipmentDetails, ApplyDeviceEquipmentDetailsSuccess, ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess, ValidateAndGetData, ValidateAndGetDataSuccess } from "./add-family-information-actions";
 import { InputData } from "../../models/family-information-model";
 import { IFamilyInformationItem } from "../../components/add-family-information/add-family-information-types";
+import { DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
 
 describe('FamilyInformationEffects', () => {
     let actions$: Observable<any>;
@@ -24,6 +25,8 @@ describe('FamilyInformationEffects', () => {
     familyInformationService.saveServiceType = jest.fn(() => of(undefined));
     familyInformationService.deleteServiceType = jest.fn(() => of(undefined));
     familyInformationService.getUserCustomImage = jest.fn(() => of('OK'));
+    familyInformationService.validateAndGetData = jest.fn(() => of(new DeviceEquipmentDetailsInputData()));
+    familyInformationService.deviceEquipmentDetailsApplyData = jest.fn(() => of(undefined));
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -213,6 +216,34 @@ describe('FamilyInformationEffects', () => {
     effects.getUserCustomImage$.subscribe((res) => {
       // Assert
       expect(res).toEqual(GetUserCustomImageSuccess({ response: 'OK' }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should dispatch ValidateAndGetDataSuccess action on successful ValidateAndGetData action', () => {
+    // Arrange
+    actions$ = of(ValidateAndGetData());
+
+    const spy = jest.spyOn(familyInformationService, 'validateAndGetData');
+
+    // Act
+    effects.validateAndGetData$.subscribe((res) => {
+      // Assert
+      expect(res).toEqual(ValidateAndGetDataSuccess({ response: new DeviceEquipmentDetailsInputData() }));
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('should dispatch ApplyDeviceEquipmentDetailsSuccess action on successful ApplyDeviceEquipmentDetails action', () => {
+    // Arrange
+    actions$ = of(ApplyDeviceEquipmentDetails({ item: {} as any }));
+
+    const spy = jest.spyOn(familyInformationService, 'deviceEquipmentDetailsApplyData');
+
+    // Act
+    effects.applyDeviceEquipmentDetails$.subscribe((res) => {
+      // Assert
+      expect(res).toEqual(ApplyDeviceEquipmentDetailsSuccess({ response: 'OK' }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

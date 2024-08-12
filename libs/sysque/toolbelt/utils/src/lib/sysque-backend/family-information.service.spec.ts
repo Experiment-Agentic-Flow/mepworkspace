@@ -156,5 +156,29 @@ describe('FamilyInformationService', () => {
       expect(res).toBe('OK');
     });
   });
+
+  it('should call validateAndGetData of DotNetRequestMessageService when validateAndGetData is called', () => {
+    // Arrange
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const service = TestBed.inject(FamilyInformationService);
+
+    // Act
+    service.validateAndGetData();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call deviceEquipmentDetailsApplyData of DotNetRequestMessageService when deviceEquipmentDetailsApplyData is called', () => {
+    // Arrange
+    const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');
+    const service = TestBed.inject(FamilyInformationService);
+
+    // Act
+    service.deviceEquipmentDetailsApplyData({} as any);
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
 });
 
