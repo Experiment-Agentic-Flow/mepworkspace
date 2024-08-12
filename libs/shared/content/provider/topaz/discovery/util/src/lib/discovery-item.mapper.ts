@@ -12,7 +12,7 @@ import { LaborValues, LengthCountAssemblyComponent } from '@hcworkspace/shared/c
 
 const mapToDiscoveryItem = (response: DiscoveryItemResponse, laborUnits: LaborUnits): DiscoveryItem => {
   const discoveryItem = new DiscoveryItem();
-  discoveryItem.catalogNumber = response.references.catalogNumber;
+  discoveryItem.catalogNumber = response.references?.catalogNumber;
   discoveryItem.color = response.attributes.color;
   discoveryItem.finish = response.attributes.finish;
   discoveryItem.id = response.componentId;
@@ -148,7 +148,7 @@ const determinePriceLaborDetail = (
 
 const determineModelSources = (response: DiscoveryItemResponse): string[] => {
   const sources = [];
-  if (response.references.internalSources?.find((src) => src === 'BuildingData') != undefined) {
+  if (response.references?.internalSources?.find((src) => src === 'BuildingData') != undefined) {
     sources.push('buildingData');
   }
   if (response.contributors?.find((cont) => cont.provider === 'materia') != undefined) {
