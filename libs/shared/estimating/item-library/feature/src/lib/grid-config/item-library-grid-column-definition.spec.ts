@@ -69,6 +69,9 @@ describe('ItemLibraryGridColumnDefinition', () => {
       'itemProps.laborHours',
       'itemProps.labor2Hours',
       'itemProps.labor3Hours',
+      'itemProps.necaNormal',
+      'itemProps.necaDifficult',
+      'itemProps.necaVeryDifficult',
       'itemProps.laborQuantity',
       'itemProps.manufacturer',
       'itemProps.material',
@@ -249,85 +252,112 @@ describe('ItemLibraryGridColumnDefinition', () => {
     });
   });
 
-  describe('Labor 2 hours', () => {
-    const labor2Hours = 'itemProps.labor2Hours';
+  //HON-27772 - TruEst_DEV_MultipleLaborColumns - Combine the tests after the ff is removed
+  describe('Labor 2, Labor 3', () => {
+    const testCases = [
+      {
+        column: 'itemProps.labor2Hours',
+        caption: 'itemLibrary.columns.labor2Hours',
+      },
+      {
+        column: 'itemProps.labor3Hours',
+        caption: 'itemLibrary.columns.labor3Hours',
+      },
+    ];
 
-    it('should have a translated caption', () => {
-      const column = getMultiLaborColumnForTest(labor2Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          caption: 'itemLibrary.columns.labor2Hours',
-        })
-      );
-    });
+    testCases.forEach((testCase) => {
+      it(`should have a translated caption for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            caption: testCase.caption,
+          })
+        );
+      });
 
-    it('should be configured as a number column and display right aligned', () => {
-      const column = getMultiLaborColumnForTest(labor2Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          alignment: 'right',
-          dataType: 'number',
-        })
-      );
-    });
+      it(`should be configured as a number column and display right aligned for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            alignment: 'right',
+            dataType: 'number',
+          })
+        );
+      });
 
-    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
-      const column = getMultiLaborColumnForTest(labor2Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-        })
-      );
-    });
+      it(`should only allow positive numbers to be entered, up to a maximum of 3dp for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          })
+        );
+      });
 
-    it('should display numbers in the cell as 3dp when not editing', () => {
-      const column = getMultiLaborColumnForTest(labor2Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          cellTemplate: 'precisionThreeCell',
-        })
-      );
+      it(`should display numbers in the cell as 3dp when not editing for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            cellTemplate: 'precisionThreeCell',
+          })
+        );
+      });
     });
   });
 
-  describe('Labor 3 hours', () => {
-    const labor3Hours = 'itemProps.labor3Hours';
+  describe('Neca Normal, Neca Difficult, Neca Very Difficult', () => {
+    const testCases = [
+      {
+        column: 'itemProps.necaNormal',
+        caption: 'itemLibrary.columns.necaNormal',
+      },
+      {
+        column: 'itemProps.necaDifficult',
+        caption: 'itemLibrary.columns.necaDifficult',
+      },
+      {
+        column: 'itemProps.necaVeryDifficult',
+        caption: 'itemLibrary.columns.necaVeryDifficult',
+      },
+    ];
 
-    it('should have a translated caption', () => {
-      const column = getMultiLaborColumnForTest(labor3Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          caption: 'itemLibrary.columns.labor3Hours',
-        })
-      );
-    });
+    testCases.forEach((testCase) => {
+      it(`should have a translated caption for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            caption: testCase.caption,
+          })
+        );
+      });
 
-    it('should be configured as a number column and display right aligned', () => {
-      const column = getMultiLaborColumnForTest(labor3Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          alignment: 'right',
-          dataType: 'number',
-        })
-      );
-    });
+      it(`should be configured as a number column and display right aligned for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            alignment: 'right',
+            dataType: 'number',
+          })
+        );
+      });
 
-    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
-      const column = getMultiLaborColumnForTest(labor3Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
-        })
-      );
-    });
+      it(`should only allow positive numbers to be entered, up to a maximum of 3dp for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          })
+        );
+      });
 
-    it('should display numbers in the cell as 3dp when not editing', () => {
-      const column = getMultiLaborColumnForTest(labor3Hours);
-      expect(column).toEqual(
-        expect.objectContaining({
-          cellTemplate: 'precisionThreeCell',
-        })
-      );
+      it(`should display numbers in the cell as 3dp when not editing for ${testCase.column}`, () => {
+        const column = getMultiLaborColumnForTest(testCase.column);
+        expect(column).toEqual(
+          expect.objectContaining({
+            cellTemplate: 'precisionThreeCell',
+          })
+        );
+      });
     });
   });
 
