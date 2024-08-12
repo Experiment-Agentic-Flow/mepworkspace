@@ -138,7 +138,7 @@ export class FieldFabFamilyInformation implements OnInit, OnDestroy {
    * @param button - The SysqueSwitchButtonVM representing the clicked button.
    */
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
-    this.isProjectDataBtnDisabled = button.enabled;
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   //#region data initialization

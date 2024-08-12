@@ -410,7 +410,7 @@ describe('KickHandAndMachineBendFamilyInformationComponent', () => {
     // Arrange
     const button: SysqueSwitchButtonVM = {
       title: 'Project Data',
-      enabled: true,
+      enabled: false,
       labelForEnabled: 'Enabled',
       labelForDisabled: 'Disabled',
       hasOptionButton: true,
