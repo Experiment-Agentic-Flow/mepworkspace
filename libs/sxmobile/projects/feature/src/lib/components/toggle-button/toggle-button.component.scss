@@ -25,3 +25,8 @@ dx-button:nth-child(2) {
   color: $col_white !important;
 }
 
+:host ::ng-deep .dx-state-active {
+  background-color: $col_trimble_blue !important;
+  color: $col_white !important;
+}
+
