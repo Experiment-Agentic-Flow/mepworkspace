@@ -1,4 +1,4 @@
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -14,7 +14,7 @@ export const mapToEstimateLineItem = (
     catalog: estimateLineItem.catalog,
     catalogNumber: takeoff.catalogNumber,
     children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
-    discountMultiplier: estimateLineItem.discountMultiplier || 1,
+    discountMultiplier: estimateLineItem.discountMultiplier == null ? 1 : estimateLineItem.discountMultiplier,
     drawingId: drawing ? drawing.id : estimateId,
     estimateId: estimateId,
     id: takeoff.id ?? estimateLineItem.id,
@@ -29,12 +29,12 @@ export const mapToEstimateLineItem = (
     laborTotal: takeoff.labor.laborTotal,
     manufacturer: takeoff.manufacturer,
     measureType: takeoff.measureType,
-    netPrice: takeoff.pricing.price, 
+    netPrice: takeoff.pricing.price,
     origin: Origin.Manual,
     priceQuantity: takeoff.pricing.priceQuantity,
     priceTotal: takeoff.pricing.priceTotal,
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
-    unitPrice: estimateLineItem.unitPrice?? takeoff.pricing.price, 
+    unitPrice: estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ? estimateLineItem.unitPrice: takeoff.pricing.price,
     priceOrigin: estimateLineItem.priceOrigin,
   };
 };

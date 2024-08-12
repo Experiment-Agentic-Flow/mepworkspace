@@ -289,7 +289,7 @@ describe('LibraryTakeoffEffects', () => {
   });
 
   describe('pricingDetails$', () => {
-    [undefined, null, 0, 1].forEach((discountMultiplier) => {
+    [undefined, null].forEach((discountMultiplier) => {
       it(`should map content details loaded action into takeoff price loaded action using netPrice 
         when discountMultiplier is ${JSON.stringify(discountMultiplier)}`, () => {
         const contentDetails = {
@@ -311,25 +311,28 @@ describe('LibraryTakeoffEffects', () => {
         );
       });
 
-      it('should map nePrice in content details loaded action into takeoff price loaded action when discountMultiplier is set', () => {
-        const contentDetails = {
-          unitPrice: 1.12,
-          netPrice: 0.56,
-          priceQuantity: 100,
-          discountMultiplier: 0.5,
-        } as ContentItem;
-        actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails }));
-        const effect = TestBed.inject(LibraryTakeoffEffects);
-
-        const emits = [];
-        effect.pricingDetails$.subscribe((action) => emits.push(action));
-
-        expect(emits[0]).toEqual(
-          CoreTakeoffAction.pricingLoaded({
-            price: 0.56,
+      [0, 1, 0.5].forEach((discountMultiplier) => {
+        it(`should map nePrice in content details loaded action into takeoff price loaded action when discountMultiplier is set to ${discountMultiplier}`, () => {
+          const netPrice = 1.12 * discountMultiplier;
+          const contentDetails = {
+            unitPrice: 1.12,
+            netPrice,
             priceQuantity: 100,
-          })
-        );
+            discountMultiplier,
+          } as ContentItem;
+          actions$.next(LibraryTakeoffAction.contentDetailsLoaded({ content: contentDetails }));
+          const effect = TestBed.inject(LibraryTakeoffEffects);
+
+          const emits = [];
+          effect.pricingDetails$.subscribe((action) => emits.push(action));
+
+          expect(emits[0]).toEqual(
+            CoreTakeoffAction.pricingLoaded({
+              price: netPrice,
+              priceQuantity: 100,
+            })
+          );
+        });
       });
     });
   });
@@ -402,7 +405,7 @@ describe('LibraryTakeoffEffects', () => {
         },
         priceOrigin: PriceOrigin.CompanyDefined,
         discountMultiplier: 0.5,
-        unitPrice: 1.23,
+        unitPrice: 1.23,       
       };
 
       expect(emits[0]).toEqual(
