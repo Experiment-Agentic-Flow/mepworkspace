@@ -42,4 +42,8 @@ export class ToolbarTemplatesComponent {
     // and defining a theme. Needs further investigation for a better approach.
     e.component['_$content'][0].style.padding = e.component.content().style.padding = '0';
   }
+
+  onShowing(e) {
+    //Do not remove, added so the tooltip text appears first time its hovered over
+  }
 }
