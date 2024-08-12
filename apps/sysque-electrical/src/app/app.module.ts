@@ -63,7 +63,7 @@ import { IMPORT_SCHEDULE_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/s
 import { APPLY_ID_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { ApplyIdFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/apply-id/apply-id-facade';
 import { PanelDataFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/panel-data/panel-data-facade';
-import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/panel-data-facade';
+import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { RootPathSelectorFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/root-path-selector/root-path-selector-facade';
 import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
 import { ADD_FITTING_MODE_FACADE_TOKEN, ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN, CABLE_TRAY_SYSTEM_FACADE_TOKEN, PROJECT_DATA_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
