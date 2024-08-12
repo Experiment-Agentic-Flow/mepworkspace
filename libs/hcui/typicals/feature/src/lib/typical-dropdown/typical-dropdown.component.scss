@@ -15,6 +15,11 @@
   height: 150px;
 }
 
+#typicalItem {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 #dropDownFooter {
   border-top: 1px solid #ccc;
 

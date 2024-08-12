@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
-import { DxListModule } from 'devextreme-angular';
+import { DxListModule, DxTooltipModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
@@ -13,7 +13,8 @@ import { featureScopeFactory } from '../transloco.scope';
     CommonModule,
     DxListModule,
     TranslocoDirective,
-    TranslocoModule
+    TranslocoModule, 
+    DxTooltipModule
   ],
   providers: [
     {
