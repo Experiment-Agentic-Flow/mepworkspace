@@ -8,18 +8,18 @@ import {
   DistributionBoardProtectionComponent
 } from '@hcworkspace/electricaldomain/distributionboard/feature';
 import { ProtectivedeviceCombinationComponent, ProtectivedeviceSelectorComponent} from '@hcworkspace/electricaldomain/protectivedevice/feature';
-import { SupplyComponent } from '@hcworkspace/electricaldomain/supply/feature';
+import { SupplyComponent, SupplyProtectionComponent } from '@hcworkspace/electricaldomain/supply/feature';
 import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
 import { CableOverviewComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-overview/cable-overview.component';
+import { CableProtectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-protection/cable-protection.component';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
 import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
 import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
 import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
 import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
 import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
-import { SupplyProtectionComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-protection/supply-protection.component';
 import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
 import { SupplyOverviewComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-overview/supply-overview.component';
 
@@ -44,6 +44,8 @@ export const appRoutes: Route[] = [
       { path: "overview", component: SupplyOverviewComponent },
       { path: "faultconditions", component: SupplyFaultLevelsComponent },
       { path: "faultconditions/", redirectTo: "faultconditions", pathMatch:'prefix'  },
+      { path: "cable", component: CableComponent },
+      { path: "cable/", redirectTo: "cable", pathMatch:'prefix' },
       { path: "connectionvoltage", component: SupplyConnectionVoltageComponent },
       { path: "connectionvoltage/", redirectTo: "connectionvoltage", pathMatch:'prefix' },
       { path: "protection", component: SupplyProtectionComponent },
@@ -73,6 +75,8 @@ export const appRoutes: Route[] = [
       { path: "grouping/", redirectTo: "grouping", pathMatch: 'prefix'  },
       { path: "connection", component: CableConnectionComponent },
       { path: "connection/", redirectTo: "connection", pathMatch: 'prefix' },
+      { path: "protection", component: CableProtectionComponent },
+      { path: "protection/", redirectTo: "protection", pathMatch:'prefix' },
       { path: "", redirectTo: "overview", pathMatch: 'full' },
       { path: "**", redirectTo: "overview", pathMatch: 'full' },
     ],
