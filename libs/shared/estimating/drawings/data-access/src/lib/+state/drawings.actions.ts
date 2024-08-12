@@ -185,7 +185,7 @@ export const orchestrateCopyAnnotationsToNewDrawingError = createAction(
 
 export const orchestrateCopyAnnotationsToNewDrawing = createAction(
   '[Drawings] Orchestrate Copy Annotations',
-  props<{ originalDrawingId: string; revisedDrawingId: string; matrix: TransformMatrix }>()
+  props<{ originalDrawing: Drawing; revisedDrawing: Drawing; matrix: TransformMatrix }>()
 );
 
 export const editDrawingStatusSuccess = createAction('[Drawings] Edit Drawing Status Success');

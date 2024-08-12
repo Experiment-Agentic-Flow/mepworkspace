@@ -90,14 +90,14 @@ export class DrawingsService {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
   }
 
-  orchestrateCopyAnnotationsToNewDrawing(originalDrawingId: string, revisedDrawingId: string, matrix: TransformMatrix, estimateId: string) {
+  orchestrateCopyAnnotationsToNewDrawing(originalDrawing: Drawing, revisedDrawing: Drawing, matrix: TransformMatrix, estimateId: string) {
     var matrixAsString = `${matrix.a},${matrix.b},${matrix.c},${matrix.d},${matrix.tx},${matrix.ty}`;
 
     return this.httpClient.post(`${this.drawingsBaseUri}/v2/drawing/versions`, 
         { 
           correlationId: Guid.create().toString(),
-          originalDrawingId: originalDrawingId, 
-          revisedDrawingId: revisedDrawingId, 
+          originalDrawing: originalDrawing, 
+          revisedDrawing: revisedDrawing, 
           transformMatrix: matrixAsString,
           estimateId: estimateId
         }
