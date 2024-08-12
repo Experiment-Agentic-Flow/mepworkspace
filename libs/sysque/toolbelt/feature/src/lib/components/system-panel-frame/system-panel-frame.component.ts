@@ -246,16 +246,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
-  public onProjectValueChanged(event: any): void {
+  public async onProjectValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.ClearValueOnProjectChange();
     this.dockedState.projectName = event;
-    this.facade.getWireFillList(event, this.dockedState.selectedCategory);
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-    this.WireSpecList$ = this.facade.selectWireFillList();
-    this.wireSpecSubscription = this.WireSpecList$.pipe(takeUntil(this.closed$)).subscribe((response) => {
-      this.wireSpecList = response;
-    });
+    this.wireSpecList = (await this.facade.getWireFillList(event, this.dockedState.selectedCategory)) as string[];
   }
 
   private ClearValueOnProjectChange(): void {
@@ -414,13 +409,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     ).isClearance;
   }
 
-  public initializeSystemType(): void {
-    this.facade
-      .selectPanelType(this.dockedState.selectedSystem)
-      .pipe(takeUntil(this.closed$))
-      .subscribe((data) => {
-        this.isPanelSystem = data.value;
-      });
+  public async initializeSystemType(): Promise<void> {
+    this.isPanelSystem = (await this.facade.getPanelType(this.dockedState.selectedSystem)) as boolean;
     if (this.isPanelSystem) {
       this.facade.notifyGetDockablePanelListAction();
       this.panelList$ = this.facade.selectDockablePanelList();
@@ -495,17 +485,13 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.cd.detectChanges();
   }
 
-  public onPanelValueChanged(event: any): void {
+  public async onPanelValueChanged(event: any): Promise<void> {
     this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.checkBoxConfigs = [];
     this.checkedCircuit = [];
     this.circuitList$ = of([]);
     this.disableApplyBtn = true;
-    this.facade.getCircuitList(event.PanelName, event.ProjectName);
-    this.circuitList$ = this.facade.selectCircuitList();
-    this.circuitList$.pipe(takeUntil(this.closed$)).subscribe((data) => {
-      this.circuitList = data;
-    });
+    this.circuitList = (await this.facade.getCircuitList(event.PanelName, event.ProjectName)) as string[];
 
     this.circuitList.forEach((element) => {
       this.checkBoxConfigs.push(CheckBoxConfig.create(element, false));

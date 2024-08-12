@@ -51,7 +51,10 @@ describe('DockableReceiveController', () => {
     setSpecificationMissing: jest.fn(),
     setSelectionMismatchEquipment: jest.fn(),
     setFamilyNotExists: jest.fn(),
-    setCodeCheckingExceedingMaximumAngle: jest.fn()
+    setCodeCheckingExceedingMaximumAngle: jest.fn(),
+    setWireFillSpecInformationNotAvailable: jest.fn(),
+    setCommentsOrConduitIdMissing: jest.fn(),
+    setUpdatingExtendedData: jest.fn()
   });
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
@@ -336,6 +339,24 @@ describe('DockableReceiveController', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setFamilyNotExists');
     controller.FamilyNotExists();
     expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setWireFillSpecInformationNotAvailable when WireFillSpecInformationNotAvailable is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setWireFillSpecInformationNotAvailable');
+    controller.WireFillSpecInformationNotAvailable();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setCommentsOrConduitIdMissing when CommentsOrConduitIdMissing is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setCommentsOrConduitIdMissing');
+    controller.CommentsOrConduitIdMissing();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setUpdatingExtendedData when UpdatingExtendedData is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setUpdatingExtendedData');
+    controller.UpdatingExtendedData(2);
+    expect(spy).toHaveBeenCalledWith(2);
   });
 
   it('should call setCodeCheckingExceedingMaximumAngle when CodeCheckingExceedingMaximumAngle is called', () => {

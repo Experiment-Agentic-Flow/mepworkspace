@@ -59,24 +59,24 @@ export class DataInitializerService {
     return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetRootPath));
   }
 
-  getCircuitList(projectName: string, panelName: string): Observable<string[]> {
-    return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCircuitList, [projectName, panelName]));
+  getCircuitList(projectName: string, panelName: string): Promise<string[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetCircuitList, [projectName, panelName]);
   }
 
   InitializeProjectList(): Observable<string[]> {
     return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProjectList));
   }
 
-  InitializeWireList(projectName: string, categoryName: string): Observable<string[]> {
-    return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetWireSpecList, [projectName, categoryName]));
+  public initializeWireList(projectName: string, categoryName: string): Promise<string[]> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.GetWireSpecList, [projectName, categoryName]);
   }
 
   getProcessStatus(): Observable<BooleanObject> {
     return from<Promise<BooleanObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProcessStatus));
   }
 
-  CheckPanelSystem(systemName: string): Observable<BooleanObject> {
-    return from<Promise<BooleanObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.CheckPanelSystem, [systemName]));
+  public checkPanelSystem(systemName: string): Promise<boolean> {
+    return this.messageHandler.sendRequestAsync(GlobalConstants.CheckPanelSystem, [systemName]);
   }
 
   getDockPanelList(): Observable<PanelDetails[]> {

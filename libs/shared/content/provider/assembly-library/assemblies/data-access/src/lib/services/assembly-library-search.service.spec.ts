@@ -17,8 +17,12 @@ import { ContentListItemsByIdsResponse } from '@hcworkspace/shared/content/list-
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssemblyLibrarySearchService', () => {
+  let featureFlagApi: FeatureFlagsApi;
+  featureFlagApi = MockService(FeatureFlagsApi);
+  featureFlagApi.getFeatureFlagStatus = () => of(false);
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -28,6 +32,7 @@ describe('AssemblyLibrarySearchService', () => {
         { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
+        { provide: FeatureFlagsApi, useValue: featureFlagApi },
       ],
     });
   });
@@ -679,6 +684,7 @@ describe('AssemblyLibrarySearchService', () => {
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output`, () => {
       const topazSearchService = TestBed.inject(DiscoverySearchService);
+      featureFlagApi.getFeatureFlagStatus = () => of(false);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
         of([
           {
@@ -709,32 +715,39 @@ describe('AssemblyLibrarySearchService', () => {
                 },
               },
             ],
-          }
+          },
         ] as DiscoveryItemResponse[])
       );
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
       const coontentListItemsByIds: ContentListItemsByIdsResponse = {
-        itemCount: 1, missingCount: 0, requestedCount: 1,
-        items: [{
-          id: '1',
-          description: 'Stud (Wedge) Anchor - Plated Steel',
-          itemProps: {
-            size: '3/8-16 x 2-1/4"',
-            priceQuantity: 0,
-            laborQuantity: 0,
-            measureType: 'Count',
-            unitPrice: 1,
-            laborHours: 1
+        itemCount: 1,
+        missingCount: 0,
+        requestedCount: 1,
+        items: [
+          {
+            id: '1',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            itemProps: {
+              size: '3/8-16 x 2-1/4"',
+              priceQuantity: 0,
+              laborQuantity: 0,
+              measureType: 'Count',
+              unitPrice: 1,
+              laborHours: 1,
+              labor2Hours: 2,
+              labor3Hours: 3,
+              necaNormal: 4,
+              necaDifficult: 5,
+              necaVeryDifficult: 6,
+            },
+            listId: '1',
+            source: AssemblyItemSourceType.ContentListManager,
+            sourceIdentifier: '1',
           },
-          listId: '1',
-          source: AssemblyItemSourceType.ContentListManager,
-          sourceIdentifier: "1"
-        }]
+        ],
       } as ContentListItemsByIdsResponse;
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
-        of(coontentListItemsByIds)
-      );
+      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(coontentListItemsByIds));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
@@ -743,14 +756,14 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-            calculationBase: CalculationBaseType.Count
+            calculationBase: CalculationBaseType.Count,
           } as any,
           {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
-            calculationBase: CalculationBaseType.Count
+            calculationBase: CalculationBaseType.Count,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -779,13 +792,11 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'traser',
               list: 172.62,
               currency: 'USD',
-
               uomQuantity: 100,
             },
             labor: {
               provider: 'accubid',
               value: 5.1,
-
               uomQuantity: 100,
               laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
@@ -823,7 +834,6 @@ describe('AssemblyLibrarySearchService', () => {
               name: '1-Piece Strut Clamp - Zinc Plated',
               manufacturerName: 'ERICO',
               description: '1-Piece Strut Clamp - Zinc Plated',
-
               class: 'Clamps',
               line: 'Zinc Plated Steel Strut Clamps',
               type: 'Clamps',
@@ -845,15 +855,13 @@ describe('AssemblyLibrarySearchService', () => {
                 },
               },
             ],
-          }
+          },
         ] as DiscoveryItemResponse[])
       );
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
 
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
-        of(undefined)
-      );
+      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(undefined));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
@@ -862,7 +870,7 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-            calculationBase: CalculationBaseType.Count
+            calculationBase: CalculationBaseType.Count,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -901,43 +909,49 @@ describe('AssemblyLibrarySearchService', () => {
               uomQuantity: 100,
               laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
-          }
+          },
         ],
       });
     });
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and no topaz items`, () => {
+      featureFlagApi.getFeatureFlagStatus = () => of(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
-      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
-        of(undefined)
-      );
+      spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(of(undefined));
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
       const coontentListItemsByIds: ContentListItemsByIdsResponse = {
-        itemCount: 1, missingCount: 0, requestedCount: 1,
-        items: [{
-          id: '1',
-          description: 'Stud (Wedge) Anchor - Plated Steel',
-          itemProps: {
-            size: '3/8-16 x 2-1/4"',
-            priceQuantity: 0,
-            laborQuantity: 0,
-            measureType: 'Count',
-            unitPrice: 1,
-            laborHours: 1,
-            itemType: "Pipe",
-            catalogNumber: "123",
-            manufacturer: "testM"
+        itemCount: 1,
+        missingCount: 0,
+        requestedCount: 1,
+        items: [
+          {
+            id: '1',
+            description: 'Stud (Wedge) Anchor - Plated Steel',
+            itemProps: {
+              size: '3/8-16 x 2-1/4"',
+              priceQuantity: 0,
+              laborQuantity: 0,
+              measureType: 'Count',
+              unitPrice: 1,
+              laborHours: 1,
+              labor2Hours: 2,
+              labor3Hours: 3,
+              necaNormal: 4,
+              necaDifficult: 5,
+              necaVeryDifficult: 6,
+              itemType: 'Pipe',
+              catalogNumber: '123',
+              manufacturer: 'testM',
+            },
+            listId: '1',
+            source: AssemblyItemSourceType.ContentListManager,
+            sourceIdentifier: '1',
           },
-          listId: '1',
-          source: AssemblyItemSourceType.ContentListManager,
-          sourceIdentifier: "1"
-        }]
+        ],
       } as ContentListItemsByIdsResponse;
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
-        of(coontentListItemsByIds)
-      );
+      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(coontentListItemsByIds));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
@@ -946,14 +960,14 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-            calculationBase: CalculationBaseType.Count
+            calculationBase: CalculationBaseType.Count,
           } as any,
           {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
-            calculationBase: CalculationBaseType.Count
+            calculationBase: CalculationBaseType.Count,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -963,22 +977,33 @@ describe('AssemblyLibrarySearchService', () => {
       expect(emits[0]).toEqual({
         items: [
           {
-            componentId: "1",
+            componentId: '1',
             componentName: '3/8-16 x 2-1/4"',
             calculationType: 'Count',
             quantity: 4,
             frequency: 1,
-            catalogNumber: "123",
+            catalogNumber: '123',
             productName: 'Stud (Wedge) Anchor - Plated Steel',
-            productClass: "Pipe",
+            productClass: 'Pipe',
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             catalog: Catalog.ItemLibrary,
-            manufacturerName: "testM",
+            manufacturerName: 'testM',
             measureType: 'Count',
             material: undefined,
             pricing: { list: 1, uomQuantity: 0 },
-            labor: { value: 1, uomQuantity: 0, laborValues: undefined }
+            labor: {
+              value: 1,
+              uomQuantity: 0,
+              laborValues: {
+                laborHours: 1,
+                labor2Hours: 2,
+                labor3Hours: 3,
+                necaNormal: 4,
+                necaDifficult: 5,
+                necaVeryDifficult: 6,
+              },
+            },
           },
         ],
       });
@@ -986,6 +1011,7 @@ describe('AssemblyLibrarySearchService', () => {
 
     it(`should call loadAssemblyComponentDetails and fix up the assembly components by calling the topaz service or content list manager service to get the component details
     and map this to the expected output and requestedcount is equal with missing count `, () => {
+      featureFlagApi.getFeatureFlagStatus = () => of(true);
       const topazSearchService = TestBed.inject(DiscoverySearchService);
       spyOn(topazSearchService, 'getMultipleItemsDetails').and.returnValue(
         of([
@@ -1017,19 +1043,19 @@ describe('AssemblyLibrarySearchService', () => {
                 },
               },
             ],
-          }
+          },
         ] as DiscoveryItemResponse[])
       );
 
       const contentSearchService = TestBed.inject(ContentListManagementService);
 
       const coontentListItemsByIds: ContentListItemsByIdsResponse = {
-        itemCount: 1, missingCount: 1, requestedCount: 1,
-        items: []
+        itemCount: 1,
+        missingCount: 1,
+        requestedCount: 1,
+        items: [],
       } as ContentListItemsByIdsResponse;
-      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(
-        of(coontentListItemsByIds)
-      );
+      spyOn(contentSearchService, 'getItemsByIds').and.returnValue(of(coontentListItemsByIds));
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       const assembly = {
         items: [
@@ -1038,14 +1064,14 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.Topaz,
             quantity: 1,
             frequency: 1,
-            calculationBase: CalculationBaseType.Count
+            calculationBase: CalculationBaseType.Count,
           } as any,
           {
             sourceId: '1',
             source: AssemblyItemSourceType.ContentListManager,
             quantity: 4,
             frequency: 1,
-            calculationBase: CalculationBaseType.Count
+            calculationBase: CalculationBaseType.Count,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -1084,7 +1110,8 @@ describe('AssemblyLibrarySearchService', () => {
               uomQuantity: 100,
               laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
             },
-          }]
+          },
+        ],
       });
     });
   });

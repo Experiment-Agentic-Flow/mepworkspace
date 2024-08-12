@@ -113,7 +113,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.dataSource = this.buildStore();
-    this.gridOptions.trimValues = true;
+    this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.extensionMethods = createExtensionMethods(<QuantityTakeoffGridExtensionMethods>{
       loadCellLookupData: this.gridConfig.loadItemTypeCellLookupData,
@@ -128,7 +128,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   private onRowUpdated(e): void {
     this.elementUpdated.emit(e.key);
   }
-  
+
   private buildStore() {
     let dataSource = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId, this.id);
     return dataSource;

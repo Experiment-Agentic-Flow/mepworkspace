@@ -19,18 +19,18 @@ export const hcuiInitialState: HcuiApplicationSettingsState = {
 
 const applicationSettingsReducer = createReducer(
   hcuiInitialState,
-  on(ApplicationSettingsActions.saveApplicationWbsForest, (state) => ({
+  on(ApplicationSettingsActions.updateApplicationForWbs, (state) => ({
     ...state,
     loaded: false,
     error: null,
     isApplicationSettingsPending: true,
   })),
-  on(ApplicationSettingsActions.saveApplicationWbsForestSuccess, (state, { applicationSettings }) => ({
+  on(ApplicationSettingsActions.updateApplicationForWbsSuccess, (state, { applicationSettings }) => ({
     ...state,
     applicationSettings: applicationSettings,
     isApplicationSettingsPending: false,
   })),
-  on(ApplicationSettingsActions.saveApplicationWbsForestFailure, (state, { error }) => ({
+  on(ApplicationSettingsActions.updateApplicationForWbsFailure, (state, { error }) => ({
     ...state,
     error,
     isApplicationSettingsPending: false,

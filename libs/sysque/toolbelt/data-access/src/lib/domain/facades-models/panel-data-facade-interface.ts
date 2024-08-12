@@ -9,8 +9,8 @@ import { SelectedPanelDataItem } from 'libs/sysque/toolbelt/feature/src/lib/mode
 
 export interface IPanelDataFacade {
   initializeProjectData(): Observable<string[]>;
-  getPanelData(projectName: string, initialize: boolean): Observable<string[]>;
-  getCircuitData(projectName: any, panelName: any): Observable<CircuitList[]>;
+  getPanelData(projectName: string, initialize: boolean): Promise<string[]>;
+  getCircuitData(projectName: string, panelName: string): Promise<CircuitList[]>
   validateSelection(): Observable<any>;
   windowResize(height: number): void;
   closeWindow(): Observable<boolean>;
