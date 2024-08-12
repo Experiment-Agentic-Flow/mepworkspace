@@ -4,8 +4,7 @@
 
 import { PanelCircuitDataReturnCodes } from '../../models/panel-circuit-data-return-codes';
 import { CircuitList } from '../../models/paneldata-info';
-import { InitializeProjectDataSuccess,InitializePanelDataSuccess,InitializeCircuitDataSuccess, ValidatePanelCircuitDataSuccess,
-  ChangeApplyPanelDialogSize, ApplyPanelDataSuccess} from './panel-data-actions';
+import { InitializeProjectDataSuccess, ValidatePanelCircuitDataSuccess, ChangeApplyPanelDialogSize, ApplyPanelDataSuccess} from './panel-data-actions';
 import { createReducer, on } from '@ngrx/store';
 
 export const ApplyPanelDataKey = 'ApplyPanelData';
@@ -33,16 +32,6 @@ export const ApplyPanelDataReducer = createReducer(
   on(InitializeProjectDataSuccess, (state, action) => ({
     ...state,
     projectList: action.projectList,
-  })),
-
-  on(InitializePanelDataSuccess, (state, action) => ({
-    ...state,
-    panelList: action.panelList,
-  })),
-
-  on(InitializeCircuitDataSuccess, (state, action) => ({
-    ...state,
-    circuitList: action.circuitList,
   })),
 
   on(ValidatePanelCircuitDataSuccess, (state, action) => ({

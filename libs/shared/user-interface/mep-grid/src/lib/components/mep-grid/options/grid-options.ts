@@ -27,7 +27,6 @@ export interface MEPGridOptions extends Omit<dxDataGridOptions, 'columns' | 'sum
   selection?: MEPSelectionOptions;
   noDataInfoGraphic?: { imageSrc: string; title?: string; message: string; showOnlyOnInitialLoad?: boolean };
   grouping?: MEPGroupingOptions;
-  trimValues?: boolean;
   showColumnHeaderTooltips?: boolean;
   disableCellEditor?: (dataField: string, rowIndex: number, rowData: any) => boolean;
 }
@@ -64,7 +63,6 @@ export const defaultMEPGridOptions: MEPGridOptions = {
   noDataInfoGraphic: undefined,
   showColumnHeaderTooltips: false,
   disableCellEditor: undefined,
-  trimValues: false,
   filterRow: createFilterOptions(),
 };
 

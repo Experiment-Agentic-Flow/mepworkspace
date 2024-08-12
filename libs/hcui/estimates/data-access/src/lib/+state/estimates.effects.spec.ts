@@ -506,55 +506,56 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('createEstimateDone$', () => {
-    it('should stop the signalr hub and clear the estimateToCreate on createEstimateJobSuccess when featureDevCreateEstimateIssue is true', () => {
-      const estimate = <Estimate>{
-        id: 'estimate-1',
+  it('should stop the signalr hub and dispatch clearEstimateToCreate and openEstimateOnCreateSuccess actions on createEstimateJobSuccess when featureDevCreateEstimateIssue is true', () => {
+    const estimate = <Estimate>{
+      id: 'estimate-1',
+    };
+    const createResult = { success: true, estimate: estimate };
+    const userId = 'userId';
+    const transactionId = 'transactionId';
+    estimatesFacade.estimateToCreate$ = of({
+      transactionId: transactionId,
+      estimateViewModel: estimate,
+      generateNewProject: undefined,
+      projectInfo: {},
+      templateEstimateId: 'estimateId',
+      customerForest: 'customerForest'
+    });
+    authenticateApi.userId$ = of(userId);
+    featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
+
+    spyOn(ngrxSignalr, 'stopSignalRHub').and.callFake(((_hub: ISignalRHub) => {
+      return {
+        type: 'fake-stopSignalRHub',
+        hub: _hub,
       };
-      const createResult = { success: true, estimate: estimate };
-      const userId = 'userId';
-      const transactionId = 'transactionId';
-      estimatesFacade.estimateToCreate$ = of({
-        transactionId: transactionId,
-        estimateViewModel: estimate,
-        generateNewProject: undefined,
-        projectInfo: {},
-        templateEstimateId: 'estimateId',
-        customerForest: 'customerForest'
-      });
-      authenticateApi.userId$ = of(userId);
-      featureFlagsApi.featureDevCreateEstimateIssue$ = of(true);
+    }) as any);
 
-      spyOn(ngrxSignalr, 'stopSignalRHub').and.callFake(((_hub: ISignalRHub) => {
-        return {
-          type: 'fake-stopSignalRHub',
-          hub: _hub,
-        };
-      }) as any);
-
-      actions$ = hot('-a', {
-        a: HcuiEstimateActions.createEstimateJobSuccess({
-          createEstimateInformation: { success: true, estimate: createResult.estimate },
-        }),
-      });
-
-      const expectedHub = {
-        url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
-        hubName: copyJobOrchestratorConfigStub.hubName,
-        automaticReconnect: true,
-      };
-
-      const subject = TestBed.inject(HcuiEstimatesEffects);
-
-      expect(subject.createEstimateJobDone$).toBeObservable(
-        cold('-(ab)', {
-          a: { type: 'fake-stopSignalRHub', hub: expectedHub },
-          b: HcuiEstimateActions.clearEstimateToCreate(),
-        })
-      );
+    actions$ = hot('-a', {
+      a: HcuiEstimateActions.createEstimateJobSuccess({
+        createEstimateInformation: { success: true, estimate: createResult.estimate },
+      }),
     });
 
-    it('should show a toaster on createEstimateJobFailed and show toaster when featureDevCreateEstimateIssue is false', () => {
+    const expectedHub = {
+      url: `${copyJobOrchestratorConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
+      hubName: copyJobOrchestratorConfigStub.hubName,
+      automaticReconnect: true,
+    };
+
+    const subject = TestBed.inject(HcuiEstimatesEffects);
+
+    expect(subject.createEstimateJobSuccess$).toBeObservable(
+      cold('-(abc)', {
+        a: { type: 'fake-stopSignalRHub', hub: expectedHub },
+        b: HcuiEstimateActions.clearEstimateToCreate(),
+        c: HcuiEstimateActions.openEstimateOnCreateSuccess()
+      })
+    );
+  });
+
+  describe('createEstimateJobFailed$', () => {
+    it('should show a toaster on createEstimateJobFailed when featureDevCreateEstimateIssue is false', () => {
       const errorMessage = <any>{ message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -583,7 +584,7 @@ describe('HcuiEstimatesEffects', () => {
 
       const subject = TestBed.inject(HcuiEstimatesEffects)
 
-      expect(subject.createEstimateJobDone$).toBeObservable(
+      expect(subject.createEstimateJobFailed$).toBeObservable(
         cold('-', {
           a: EMPTY,
         })
@@ -592,7 +593,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(toastService.error).toHaveBeenCalledOnceWith('Create estimate failed');
     });
 
-    it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateJobFailed and show toaster when featureDevCreateEstimateIssue is true', () => {
+    it('should stop the signalr hub, clear the estimateToCreate and show a toaster on createEstimateJobFailed when featureDevCreateEstimateIssue is true', () => {
       const errorMessage = <any>{ message: 'Create estimate failed' };
       const userId = 'userId';
       const transactionId = 'transactionId';
@@ -633,7 +634,7 @@ describe('HcuiEstimatesEffects', () => {
 
       const subject = TestBed.inject(HcuiEstimatesEffects);
 
-      expect(subject.createEstimateJobDone$).toBeObservable(
+      expect(subject.createEstimateJobFailed$).toBeObservable(
         cold('-(ab)', {
           a: { type: 'fake-stopSignalRHub', hub: expectedHub },
           b: HcuiEstimateActions.clearEstimateToCreate(),

@@ -134,7 +134,7 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuModels'],
-      featureFlagGuard: { name: 'LiveCount_Models', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+      featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {
@@ -157,7 +157,7 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuQuantityTakeoff'],
-      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+      featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {
@@ -169,7 +169,7 @@ const routes: Routes = [
       jobsGuard: { redirectTo: ROUTE_PATHS.JOBS },
       menuType: menuType.jobs,
       menuItemIds: ['menuQuantityTakeoff'],
-      featureFlagGuard: { name: 'LiveCount_TakeoffManager', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
+      featureFlagGuard: { name: 'LC_3dQuantityTakeoff', redirectTo: ROUTE_PATHS.JOBS, useDefaultRedirect: false },
     },
   },
   {
