@@ -334,4 +334,15 @@ describe('ElectricalToolbeltComponent', () => {
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
+  it('should not show acrylic surface for Reporting', () => {
+    const item = {
+      itemName: 'Reporting',
+      itemIcon: 'string',
+      items: [],
+      isSelected: true
+    }
+    component.showSysquePopup(item);
+    expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
+  });
+
 });

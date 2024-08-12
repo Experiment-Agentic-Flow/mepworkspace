@@ -4,12 +4,14 @@ import { SharedContentProviderTopazDiscoveryDataAccessModule } from '@hcworkspac
 import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
+import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 @NgModule({
   imports: [
     CommonModule,
     TranslocoModule,
     TranslocoLocaleModule,
     SharedContentProviderTopazDiscoveryDataAccessModule,
+    SharedEstimatingContentProviderItemLibraryFeatureModule,
   ],
   providers: [
     {

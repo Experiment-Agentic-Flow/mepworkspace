@@ -2,15 +2,13 @@ import { Inject, Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { EMPTY, forkJoin, Observable } from 'rxjs';
-import { map, switchMap, take } from 'rxjs/operators';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin, Observable } from 'rxjs';
+import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/item-library/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../utils/flags';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -19,39 +17,27 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 export class ItemLibrarySearchConfigFactory {
   private translationScope: ProviderScope | undefined;
   private featureMultipleLaborColumns = false;
-  private selectedEstimate = undefined;
   private readonly ITEM_LIBRARY_CATEGORY = 'Estimating:ItemLibrary';
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
-    private estimateApi: EstimatesApi,
-    private licenseApi: LicenseApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private regionService: RegionService
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-    this.licenseApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns).pipe(takeUntilDestroyed(), switchMap((featureMultiLaborColumns: boolean) => {
-      // set the multiple labor columns feature flag
-      this.featureMultipleLaborColumns = featureMultiLaborColumns
-
-      //TODO HON-27772 - After the FF is removed move this method will be called and renamed  
-      if (featureMultiLaborColumns) {
-        return this.estimateApi.selectedEstimate$.pipe(takeUntilDestroyed());
-      }
-      // we don't need the seletected estimate when feature flag is false 
-      return EMPTY;
-    }))
-      .subscribe((selectedEstimate) => {
-        this.selectedEstimate = selectedEstimate
+    this.featureFlagsApi.getFeatureFlagStatus(FeatureFlags.TruEst_DEV_MultipleLaborColumns)
+      .subscribe((featureMultiLaborColumns) => {
+        this.featureMultipleLaborColumns = featureMultiLaborColumns;
       });
   }
 
-  getSearchConfig(region: string = '', sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
+  getSearchConfig(region: string = '', laborUnit: LaborUnits = LaborUnits.TrimbleLabor, sourceFilters: string[] = []): Observable<ContentSearchProviderConfig> {
     const config$ = forkJoin([
       this.translocoService.selectTranslate('providerName', {}, this.translationScope).pipe(take(1)),
       //TODO HON-27772 - After the FF is removed move this method will be called with selectedEstimate.laborUnits
-      this.columnFactory.getColumns(this.featureMultipleLaborColumns && this.selectedEstimate ? this.selectedEstimate.laborUnits : LaborUnits.TrimbleLabor)
+      this.columnFactory.getColumns(this.featureMultipleLaborColumns ? laborUnit : LaborUnits.TrimbleLabor)
     ]).pipe(
       map(([providerName, columns]) => {
         const listCategories = [this.ITEM_LIBRARY_CATEGORY];

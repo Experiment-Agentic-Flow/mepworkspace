@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
 import { DevExtremeModule, DxContextMenuComponent, DxSelectBoxModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
 import { CATEGORY_SCOPE_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/category-scope-facade-interface';
@@ -27,6 +27,7 @@ describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
   let fixture: ComponentFixture<CategoryScopeComponent>;
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
+  let cdr: ChangeDetectorRef;
 
   const mockCategoryScopeFacade = {
     registerControllers: jest.fn(),
@@ -764,6 +765,7 @@ describe('CategoryScopeComponent', () => {
         classList: {
           contains: jest.fn().mockReturnValue(false),
         },
+        closest: jest.fn().mockReturnValue(null),
       },
     };
     const index = 0;
@@ -774,6 +776,24 @@ describe('CategoryScopeComponent', () => {
     expect(component.fittingList[0].tooltipVisible).toBe(false);
     expect(component.fittingList[1].tooltipVisible).toBe(false);
     expect(cdrSpy).toHaveBeenCalled();
+  });
+
+  it('should clear the tooltip timeout if it is set', () => {
+    component.tooltipTimeout = setTimeout(() => {}, 1000);
+    jest.spyOn(window, 'clearTimeout');
+
+    component.tooltipContainerMouseEnter();
+
+    expect(clearTimeout).toHaveBeenCalledWith(component.tooltipTimeout);
+  });
+
+  it('should not call clearTimeout if tooltipTimeout is not set', () => {
+    component.tooltipTimeout = null;
+    jest.spyOn(window, 'clearTimeout');
+
+    component.tooltipContainerMouseEnter();
+
+    expect(clearTimeout).not.toHaveBeenCalled();
   });
 
   it('should add "Copy" and "Duplicate" to defaultItems for key Dockable', () => {

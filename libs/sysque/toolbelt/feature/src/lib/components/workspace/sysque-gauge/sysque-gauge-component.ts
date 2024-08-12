@@ -104,23 +104,23 @@ export class SysqueGaugeComponent implements OnInit {
    * Finally, it updates the system state and closes the window.
    */
   public async applyGaugeValue(): Promise<void> {
-    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
-    this.state = this.sysqueGaugeFacade.getSystemState();
-    this.displayUnit = this.state.systemList[0].unitType;
-    this.getExistingFittings();
+    try {
+      this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, true);
+      this.state = this.sysqueGaugeFacade.getSystemState();
+      this.displayUnit = this.state.systemList[0].unitType;
+      this.getExistingFittings();
 
-    await this.getDiameterAndSizeCheck();
-    this.state.fittingList.forEach((item) => {
-      const sizeList: string[] = item.sizeRange.split(',');
-      this.enableDisableSysQueConnect(item, sizeList);
-    });
-    this.sysqueGaugeFacade.updateSystemState(this.state);
-    this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
-    this.sysqueGaugeFacade.closeWindow();
-    catchError(error => {
-      console.error('Some error occurred while applying gauge value:', error);
-      return [];
-    });
+      await this.getDiameterAndSizeCheck();
+      this.state.fittingList.forEach((item) => {
+        const sizeList: string[] = item.sizeRange.split(',');
+        this.enableDisableSysQueConnect(item, sizeList);
+      });
+      this.sysqueGaugeFacade.updateSystemState(this.state);
+      this.sysqueGaugeFacade.updateLocalStorage(GlobalConstants.SHOW_ACRYLIC_SURFACE, false);
+      this.sysqueGaugeFacade.closeWindow();
+    } catch (error) {
+      console.error('An error occurred while applying the gauge value:', error);
+    }
   }
 
   /**

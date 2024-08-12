@@ -35,6 +35,9 @@
     "laborHours": "Labour 1",
     "labor2Hours": "Labour 2",
     "labor3Hours": "Labour 3",
+    "necaNormal": "NECA Normal",
+    "necaDifficult": "NECA Difficult",
+    "necaVeryDifficult": "NECA Very Difficult",
     "measureType": "Takeoff Base",
     "measureTypeLookup": {
       "count": "Count Based",
@@ -56,7 +59,10 @@
       "discountMultiplier": "Discount Multiplier",
       "netPrice": "Net Price",
       "customLabor": "Custom Labour (Hrs)",
-      "laborUnit": "Labour Unit"
+      "laborUnit": "Labour Unit",
+      "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
+      "netPriceGreater": "Net price must be between 0.00 and 99999.00",
+      "laborGreater": "Labour must be a value of 0.000 or greater"
     }
   }
 }

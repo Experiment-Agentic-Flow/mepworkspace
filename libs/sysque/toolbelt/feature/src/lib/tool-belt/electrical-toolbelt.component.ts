@@ -46,8 +46,8 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectionExist = false;
   public isReportingDialog = false;
   constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
-              private cdr: ChangeDetectorRef,
-              private acrylicSurfaceService: AcrylicSurfaceService) {
+    private cdr: ChangeDetectorRef,
+    private acrylicSurfaceService: AcrylicSurfaceService) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
 
@@ -191,7 +191,7 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (item.itemName === 'Direct Take Off') {
       this.facade.updateLocalStorage(GlobalConstants.IS_SYSQUE_CONNECT_ON, true);
     }
-    if (item.itemName === GlobalConstants.AddDataParameters || item.itemName === GlobalConstants.CODE_CHECKING) {    
+    if (item.itemName === GlobalConstants.AddDataParameters || item.itemName === GlobalConstants.CODE_CHECKING) {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
 
@@ -214,12 +214,15 @@ export class ElectricalToolbeltComponent implements OnInit {
       return;
     }
 
-    this.isReportingDialog = item.itemName === 'Reporting';
+    this.isReportingDialog = item.itemName === GlobalConstants.Reporting;
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
-    if (item.itemName !== GlobalConstants.AddDataParameters &&
-        item.itemName !== 'Code Checking') {
+    if (
+      item.itemName !== GlobalConstants.AddDataParameters &&
+      !this.isReportingDialog &&
+      item.itemName !== 'Code Checking'
+    ) {
       this.acrylicSurfaceService.show();
     }
     if (item.items == undefined || item.items.length == 0) {
@@ -231,7 +234,9 @@ export class ElectricalToolbeltComponent implements OnInit {
   isItemDisabled(item: MenuItem) {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System', 'Place Coupling', 'Apply Equipment Details', 'Apply System Data', 'Direct Take Off', 'Apply Nominal Size'].includes(item.itemName)) {
+    if (['Convert System','Place Coupling','Apply Equipment Details','Apply System Data','Apply Nominal Size',
+        'Reporting', 'Direct Take Off'].includes(item.itemName)
+    ) {
       let shouldBeDisabled = true;
 
       if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {

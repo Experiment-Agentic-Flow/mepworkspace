@@ -11,15 +11,15 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { EstimateTakeoffDataAccessStateService } from './estimate-takeoff-data-access-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EstimateTakeoffDataAccessStateService', () => {
   let estimatesFacade: HcuiEstimatesFacade;
   let mepAuthenticateFacade: MepAuthenticateFacade;
-  let licenseFacade: LicenseFacade;
+  let featureFlagsApi: FeatureFlagsApi;
   let annotationsFacade: AnnotationsFacade;
   let automaticFittingsToggleFacade: AutomaticFittingsToggleFacade;
   let automaticFittingsFacade: AutomaticFittingsFacade;
@@ -33,7 +33,7 @@ describe('EstimateTakeoffDataAccessStateService', () => {
       token$: EMPTY,
     });
 
-    licenseFacade = MockService(LicenseFacade);
+    featureFlagsApi = MockService(FeatureFlagsApi);
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.currentAnnotation$ = EMPTY;
@@ -48,7 +48,7 @@ describe('EstimateTakeoffDataAccessStateService', () => {
         EstimateTakeoffDataAccessStateService,
         { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
         { provide: MepAuthenticateFacade, useValue: mepAuthenticateFacade },
-        { provide: LicenseFacade, useValue: licenseFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AutomaticFittingsToggleFacade, useValue: automaticFittingsToggleFacade },
         { provide: AutomaticFittingsFacade, useValue: automaticFittingsFacade },
@@ -84,8 +84,8 @@ describe('EstimateTakeoffDataAccessStateService', () => {
       expect(result).toEqual('token');
     });
 
-    it('should set featureAutomaticFittings$ with the featureAutomaticFittings$ from LicenseFacade', () => {
-      licenseFacade.featureAutomaticFittings$ = of(true);
+    it('should set featureAutomaticFittings$ with the featureAutomaticFittings$ from FeatureFlagsApi', () => {
+      featureFlagsApi.featureAutomaticFittings$ = of(true);
       const service: EstimateTakeoffDataAccessStateService = TestBed.inject(EstimateTakeoffDataAccessStateService);
       const result = [];
       service.featureAutomaticFittings$.subscribe((res) => result.push(res));
