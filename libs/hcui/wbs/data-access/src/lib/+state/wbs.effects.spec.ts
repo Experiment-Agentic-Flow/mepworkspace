@@ -26,86 +26,87 @@ describe('WbsEffects', () => {
   let actions$: Observable<any>;
   let effects: WbsEffects;
 
-  const logsFacadeStub = <any>{
-    saveLog() { },
-  };
+   beforeEach(() => {
+     const logsFacadeStub = <any>{
+       saveLog() {},
+     };
 
-  const toasterServiceStub = <any>{
-    error() { },
-  };
+     const toasterServiceStub = <any>{
+       error() {},
+     };
 
-  let wbsServiceStub: WbsService = <any>{
-    loadReferenceData() { },
-    createEstimateWbs() { },
-    updateWbsTags() { },
-    loadTags() { },
-    createForest() { },
-    createCategories() { },
-    listCategories() { },
-    getCategory() { }
-  };
+     let wbsServiceStub: WbsService = <any>{
+       loadReferenceData() {},
+       createEstimateWbs() {},
+       updateWbsTags() {},
+       loadTags() {},
+       createForest() {},
+       createCategories() {},
+       listCategories() {},
+       getCategory() {},
+     };
 
-  const wbsFacade: WbsFacade = <any>{
-    getWbsReferenceData() {
-      return of();
-    },
-    getRegionalWbsReferenceDataByTier() {
-      return of();
-    },
-    getRegionalWbsReferenceData() {
-      return of();
-    },
-    get customerForestId$() {
-      return EMPTY;
-    },
-    get additionalTreesToCreate$() {
-      return EMPTY;
-    },
-    get defaultNodeCopies$() {
-      return EMPTY;
-    },
-    get activeWbsNodes$() {
-      return EMPTY;
-    },
-  };
+     const wbsFacade: WbsFacade = <any>{
+       getWbsReferenceData() {
+         return of();
+       },
+       getRegionalWbsReferenceDataByTier() {
+         return of();
+       },
+       getRegionalWbsReferenceData() {
+         return of();
+       },
+       get customerForestId$() {
+         return EMPTY;
+       },
+       get additionalTreesToCreate$() {
+         return EMPTY;
+       },
+       get defaultNodeCopies$() {
+         return EMPTY;
+       },
+       get activeWbsNodes$() {
+         return EMPTY;
+       },
+     };
 
-  const wbsStateService: WbsStateService = <any>{
-    get companySettings$() {
-      return EMPTY;
-    },
-    estimateRegion$: EMPTY,
-    estimateIndustry$: EMPTY,
-    get featureProFixedWBS$() {
-      return of(false);
-    },
-    get estimateWbsTreeList$() {
-      return EMPTY;
-    }
-  };
+     const wbsStateService: WbsStateService = <any>{
+       get companySettings$() {
+         return EMPTY;
+       },
+       estimateRegion$: EMPTY,
+       estimateIndustry$: EMPTY,
+       get featureProFixedWBS$() {
+         return of(false);
+       },
+       get estimateWbsTreeList$() {
+         return EMPTY;
+       },
+     };
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      imports: [RouterTestingModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          }
-        }),
-      ],
-      providers: [
-        WbsEffects,
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
-        { provide: ToastService, useFactory: () => toasterServiceStub },
-        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
-        { provide: WbsService, useFactory: () => wbsServiceStub },
-        { provide: WbsFacade, useFactory: () => wbsFacade },
-        { provide: WbsStateService, useFactory: () => wbsStateService },
-        provideMockActions(() => actions$),
-      ],
-    });
-  });
+     TestBed.configureTestingModule({
+       imports: [
+         RouterTestingModule,
+         TranslocoTestingModule.forRoot({
+           langs: { en: {} },
+           translocoConfig: {
+             availableLangs: ['en'],
+             defaultLang: 'en',
+           },
+         }),
+       ],
+       providers: [
+         WbsEffects,
+         { provide: LogsFacade, useFactory: () => logsFacadeStub },
+         { provide: ToastService, useFactory: () => toasterServiceStub },
+         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
+         { provide: WbsService, useFactory: () => wbsServiceStub },
+         { provide: WbsFacade, useFactory: () => wbsFacade },
+         { provide: WbsStateService, useFactory: () => wbsStateService },
+         provideMockActions(() => actions$),
+       ],
+     });
+   });
 
   it('should be created', () => {
     effects = TestBed.inject(WbsEffects);
@@ -118,7 +119,7 @@ describe('WbsEffects', () => {
       const treeResponse: WbsTreeResponse = <any>{
         forestId: 'testForestId',
       };
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'createForest').mockReturnValue(of(treeResponse));
+      jest.spyOn(wbsServiceStub, 'createForest').mockReturnValue(of(treeResponse));
 
       const firstTree = { treeId: 'testTree1', treeName: 'Tree 1' };
       const secondTree = { treeId: 'testTree2', treeName: 'Tree 2' };
@@ -140,7 +141,7 @@ describe('WbsEffects', () => {
         })
       );
 
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(wbsServiceStub.createForest).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch wbsSetupError action when there is an error from WbsService', () => {
@@ -197,7 +198,7 @@ describe('WbsEffects', () => {
       const treeResponse: WbsTreeResponse = <any>{
         forestId: 'testForestId',
       };
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'createForest').mockReturnValue(of(treeResponse));
+      jest.spyOn(wbsServiceStub, 'createForest').mockReturnValue(of(treeResponse));
 
       const workBreakdownTree = { treeId: 'WorkBreakdownId', treeName: 'Work Breakdown' };
       const secondTree = { treeId: 'testTree2', treeName: 'Tree 2' };
@@ -221,7 +222,7 @@ describe('WbsEffects', () => {
         })
       );
 
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(wbsServiceStub.createForest).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -254,7 +255,7 @@ describe('WbsEffects', () => {
   describe('loadReferenceData$', () => {
     it('should return wbsReferenceDataSuccess action', fakeAsync(() => {
       actions$ = of(WbsActions.loadWbsReferenceData());
-      wbsServiceStub = TestBed.inject(WbsService);
+      const wbsService = TestBed.inject(WbsService);
 
       const wbsReferenceDataResponse: WbsReferenceData[] = [
         {
@@ -269,7 +270,7 @@ describe('WbsEffects', () => {
         },
       ];
 
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'loadReferenceData').mockReturnValue(of(wbsReferenceDataResponse));
+      jest.spyOn(wbsService, 'loadReferenceData').mockReturnValue(of(wbsReferenceDataResponse));
 
       const effects = TestBed.inject(WbsEffects);
 
@@ -280,14 +281,14 @@ describe('WbsEffects', () => {
       tick();
 
       expect(result[0]).toEqual(WbsActions.loadWbsReferenceDataSuccess(wbsReferenceDataResponse));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.loadReferenceData).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch wbsError action when there is an error from WbsService', () => {
       actions$ = hot('a', { a: WbsActions.loadWbsReferenceData() });
-      wbsServiceStub = TestBed.inject(WbsService);
+      const wbsService = TestBed.inject(WbsService);
 
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'loadReferenceData').mockReturnValue(cold('#', {}, 'error'));
+      jest.spyOn(wbsService, 'loadReferenceData').mockReturnValue(cold('#', {}, 'error'));
 
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = 'Failed to load Work Breakdown data';
@@ -297,7 +298,7 @@ describe('WbsEffects', () => {
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.loadReferenceData$).toBeObservable(cold('a', { a: WbsActions.wbsSetupError(payloadError) }));
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.loadReferenceData).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -388,7 +389,7 @@ describe('WbsEffects', () => {
       jest.spyOn(wbsStateService, 'companySettings$', "get").mockReturnValue(of(<any>{ industry: 'Electrical', region: 'UK' }));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      const selectorSpy = jest.spyOn(wbsFacade, 'getRegionalWbsReferenceData').mockReturnValue(of(null));
+      jest.spyOn(wbsFacade, 'getRegionalWbsReferenceData').mockReturnValue(of(null));
 
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = 'Failed to setup Work Breakdown data';
@@ -400,7 +401,7 @@ describe('WbsEffects', () => {
       expect(effects.loadReferenceDataSuccess$).toBeObservable(
         cold('a', { a: WbsActions.wbsSetupError(payloadError) })
       );
-      expect(selectorSpy).toHaveBeenCalledTimes(1);
+      expect(wbsFacade.getRegionalWbsReferenceData).toHaveBeenCalledTimes(1);
     });
 
   });
@@ -432,7 +433,7 @@ describe('WbsEffects', () => {
       ];
 
       const wbsService = TestBed.inject(WbsService);
-      const loadTagsSpy = jest.spyOn(wbsService, 'loadTags').mockReturnValue(of(tags));
+      jest.spyOn(wbsService, 'loadTags').mockReturnValue(of(tags));
 
       effects = TestBed.inject(WbsEffects);
       const expectedTags: WbsNode[] = [
@@ -457,7 +458,7 @@ describe('WbsEffects', () => {
       expect(effects.loadNodes$).toBeObservable(
         hot('a', { a: WbsActions.loadNodesSuccess({ tags: expectedTags }) })
       );
-      expect(loadTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.loadTags).toHaveBeenCalledTimes(1);
     });
 
     it('should return loadNodesError action when there is an error on load nodes', () => {
@@ -511,6 +512,8 @@ describe('WbsEffects', () => {
         const wbsService = TestBed.inject(WbsService);
         const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(serviceResponse));
 
+        jest.spyOn(window.console, 'error').mockReturnValue((<any>{ error: 'error' }) as any);
+
         actions$ = hot('a', { a: WbsActions.createNode({ node: wbsNode }) });
 
         effects = TestBed.inject(WbsEffects);
@@ -528,6 +531,7 @@ describe('WbsEffects', () => {
 
         const expectedWbsTagsForUpdate: WbsNode[] = [expectedServiceNode];
         expect(updateWbsTagsSpy).toHaveBeenCalledWith(expectedWbsTagsForUpdate, customerForestId, treeId);
+        expect(window.console.error).not.toHaveBeenCalled();
       });
 
     it('should show a toaster and log it to console when service response is OK and no nodes', () => {
@@ -547,7 +551,7 @@ describe('WbsEffects', () => {
       const serviceResponse: WbsNode[] = [];
 
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(serviceResponse));
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(serviceResponse));
 
       const toasterService = TestBed.inject(ToastService);
       const toasterServiceSpy = jest.spyOn(toasterService, 'error');
@@ -557,13 +561,15 @@ describe('WbsEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = 'Failed to add tag';
       jest.spyOn(translocoService, 'translate').mockReturnValue(fakeError);
+      jest.spyOn(window.console, 'error').mockReturnValue((<any>{ error: 'Error' }) as any);
 
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+      expect(window.console.error).toHaveBeenCalled();
     });
 
     it('should show a toaster and log it to console when service response is not OK', () => {
@@ -573,7 +579,7 @@ describe('WbsEffects', () => {
       };
 
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError(serviceResponse));
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError(serviceResponse));
 
       const toasterService = TestBed.inject(ToastService);
       const toasterServiceSpy = jest.spyOn(toasterService, 'error');
@@ -583,18 +589,20 @@ describe('WbsEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = 'Failed to add tag';
       jest.spyOn(translocoService, 'translate').mockReturnValue(fakeError);
+      jest.spyOn(window.console, 'error').mockReturnValue((<any>{ error: 'Error' }) as any);
 
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+      expect(window.console.error).toHaveBeenCalled();
     });
 
     it('should show a toaster and log it to console when service throws an Error', () => {
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError({ error: 400 }));
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError({ error: 400 }));
       const toasterService = TestBed.inject(ToastService);
       const toasterServiceSpy = jest.spyOn(toasterService, 'error');
 
@@ -603,13 +611,15 @@ describe('WbsEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       const fakeError = 'Failed to add tag';
       jest.spyOn(translocoService, 'translate').mockReturnValue(fakeError);
+      jest.spyOn(window.console, 'error').mockReturnValue((<any>{ error: 'Error' }) as any);
 
       effects = TestBed.inject(WbsEffects);
 
       expect(effects.createNode$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
+      expect(window.console.error).toHaveBeenCalled();
     });
   });
 
@@ -650,7 +660,7 @@ describe('WbsEffects', () => {
           name: 'testTree1'
         }];
 
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'getCategory').mockReturnValue(of(treeResponse));
+      jest.spyOn(wbsServiceStub, 'getCategory').mockReturnValue(of(treeResponse));
 
       actions$ = hot('a', {
         a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: [referenceTree] }),
@@ -661,7 +671,7 @@ describe('WbsEffects', () => {
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
         hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(wbsServiceStub.getCategory).toHaveBeenCalledTimes(1);
     });
 
     it('should return a createAdditionalTreesForForest action with the trees to create and forest when reference trees do not exist', () => {
@@ -679,7 +689,7 @@ describe('WbsEffects', () => {
         <WbsTreeResponse>{
           id: referenceTree.treeId
         };
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'getCategory').mockReturnValueOnce(of(treeResponse)).mockReturnValueOnce(of(null));
+      jest.spyOn(wbsServiceStub, 'getCategory').mockReturnValueOnce(of(treeResponse)).mockReturnValueOnce(of(null));
 
       const referenceTreeToCreate = { treeId: 'testTree2', treeName: 'Tree 2' };
       actions$ = hot('a', {
@@ -701,7 +711,7 @@ describe('WbsEffects', () => {
           }),
         })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(wbsServiceStub.getCategory).toHaveBeenCalledTimes(2);
     });
 
     it('should return wbsSetupError when there is an error from wbs service on list trees', () => {
@@ -758,7 +768,7 @@ describe('WbsEffects', () => {
 
       const treeListResponse: WbsTreeResponse[] = [treeResponse, workBreakdownTreeResponse];
 
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'getCategory')
+      jest.spyOn(wbsServiceStub, 'getCategory')
         .mockReturnValueOnce(of(treeResponse)).mockReturnValueOnce(of(workBreakdownTreeResponse));
 
       actions$ = hot('a', {
@@ -770,7 +780,7 @@ describe('WbsEffects', () => {
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
         hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(wbsServiceStub.getCategory).toHaveBeenCalledTimes(2);
     });
 
     it('should not display the "Work Breakdown" tree if it did not exist', () => {
@@ -793,7 +803,7 @@ describe('WbsEffects', () => {
 
       const treeListResponse: WbsTreeResponse[] = [treeResponse];
 
-      const serviceSpy = jest.spyOn(wbsServiceStub, 'getCategory').mockReturnValueOnce(of(treeResponse)).mockReturnValueOnce(of(null));
+      jest.spyOn(wbsServiceStub, 'getCategory').mockReturnValueOnce(of(treeResponse)).mockReturnValueOnce(of(null));
 
       actions$ = hot('a', {
         a: WbsActions.checkExistingCustomerTrees({ forestId: 'forestId', referenceTreeIdNameList: referenceTreeIdNameList }),
@@ -804,7 +814,7 @@ describe('WbsEffects', () => {
       expect(effects.setOrCreateCustomerTrees$).toBeObservable(
         hot('a', { a: WbsActions.setCustomerTrees({ customerTrees: treeListResponse }) })
       );
-      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(wbsServiceStub.getCategory).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -1115,7 +1125,7 @@ describe('WbsEffects', () => {
       ];
 
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(tagsResponse));
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(tagsResponse));
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId' }),
@@ -1134,7 +1144,7 @@ describe('WbsEffects', () => {
         })
       );
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
     });
 
     it('should return bulkUpdateNodesSuccess action with defaultDeletedNodes payload when copies of the default nodes should be created', () => {
@@ -1195,7 +1205,7 @@ describe('WbsEffects', () => {
       ];
 
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(tagsResponse));
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(tagsResponse));
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId' }),
@@ -1219,7 +1229,7 @@ describe('WbsEffects', () => {
         })
       );
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
     });
 
     it('should return bulkUpdateNodesSuccess action with empty defaultDeletedNodes payload when copies of the default nodes should be updated', () => {
@@ -1267,7 +1277,7 @@ describe('WbsEffects', () => {
       ];
 
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(tagsResponse));
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(of(tagsResponse));
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateNodes({ nodes: wbsTags, forestId: 'forestId', treeId: 'treeId' }),
@@ -1288,7 +1298,7 @@ describe('WbsEffects', () => {
         })
       );
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
     });
 
     it('should show a toaster with fail to add and log it in console when service throws an Error', () => {
@@ -1306,7 +1316,7 @@ describe('WbsEffects', () => {
       ];
 
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(
         throwError({ error: 400 })
       );
       const toasterService = TestBed.inject(ToastService);
@@ -1324,7 +1334,7 @@ describe('WbsEffects', () => {
 
       expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsTags }) }));
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
 
@@ -1343,7 +1353,7 @@ describe('WbsEffects', () => {
       ];
 
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(
         throwError({ error: 400 })
       );
       const toasterService = TestBed.inject(ToastService);
@@ -1361,7 +1371,7 @@ describe('WbsEffects', () => {
 
       expect(effects.bulkUpdateNodes$).toBeObservable(hot('a', { a: WbsActions.bulkUpdateNodesFailure({ nodes: wbsTags }) }));
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
       expect(toasterServiceSpy).toHaveBeenCalledWith(fakeError);
     });
   });
@@ -1534,7 +1544,7 @@ describe('WbsEffects', () => {
         status: 400
       };
       const wbsService = TestBed.inject(WbsService);
-      const updateWbsTagsSpy = jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(
+      jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(
         throwError(error)
       );
 
@@ -1557,7 +1567,7 @@ describe('WbsEffects', () => {
 
       expect(effects.bulkUpdateDefaultNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
-      expect(updateWbsTagsSpy).toHaveBeenCalledTimes(1);
+      expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
       expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
     });
   });
