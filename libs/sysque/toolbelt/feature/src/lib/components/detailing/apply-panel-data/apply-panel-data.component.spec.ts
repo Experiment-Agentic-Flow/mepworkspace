@@ -42,21 +42,21 @@ describe('ApplyPanelDataComponent', () => {
         { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
+  });
 
+  
+  beforeEach(() => {
     fixture = TestBed.createComponent(ApplyPanelDataComponent);    
     component = fixture.componentInstance;
     component.checkCircuits = [];
+    component.projectList = ['project1'];
+    component.projectIndex = 0;
+    component.panelList = ['panel1'];
+    component.panelIndex = 0;
     fixture.detectChanges();
   });
 
-  afterEach(() => {
-    component.checkCircuits = [];
-    fixture.destroy();
-  });
-
   it('should create', () => {
-    console.log('Component:', component);
-    console.log('Valid Selection Observable:', component.validSelection$);
     expect(component).toBeTruthy();
   });
 
