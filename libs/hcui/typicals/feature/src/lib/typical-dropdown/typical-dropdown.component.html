@@ -1,13 +1,13 @@
-<div id="typicalDropDownMenu" class="typical-dropdown-content">
+<div *transloco="let t; read: 'typicals'" id="typicalDropDownMenu" class="typical-dropdown-content">
   <div id="dropDownHeader">
-    <span>{{ 'Add to Existing Typical' }}</span>
+    <span>{{ t('addToExistingTypical') }}</span>
   </div>
   <div id="dropDownContent">
     <dx-list #list id="existingTypicalList" [dataSource]="existingTypicalItems"></dx-list>
   </div>
   <div id="dropDownFooter">
     <button id="createTypicalButton" class="theme-button-ghost" type="button" (click)="openTypicalsMenu()">
-      <span>{{ 'Create New Typical' }}</span>
+      <span>{{ t('createTypical') }}</span>
     </button>
   </div>
 </div>

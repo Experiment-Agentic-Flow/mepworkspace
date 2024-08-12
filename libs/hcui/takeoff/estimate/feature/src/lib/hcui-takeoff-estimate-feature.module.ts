@@ -33,8 +33,6 @@ import {
   DxButtonModule,
   DxCheckBoxModule,
   DxDataGridModule,
-  DxDropDownButtonModule,
-  DxListModule,
   DxNumberBoxModule,
   DxPopupModule,
   DxTooltipModule,
@@ -105,8 +103,6 @@ import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
     HcuiTakeoffLibraryFeatureModule,
     DxPopupModule,
     HcuiTakeoffRecommendedFeatureModule,
-    DxListModule,
-    DxDropDownButtonModule,
     TypicalDropdownComponent
   ],
   declarations: [
