@@ -16,6 +16,13 @@ export interface MEPEditingOptions extends Editing {
    * This setting is enabled by default.
    **/
   newRowHasExclusivity?: boolean;
+
+  /**
+   * When enabled the cell value that contains white spaces will be automatically trimmed.
+   *
+   * This setting applies when a cell is updated. It is disabled by default.
+   **/
+  trimValues?: boolean;
 }
 
 export const defaultEditingOptions: MEPEditingOptions = {
@@ -30,6 +37,7 @@ export const defaultEditingOptions: MEPEditingOptions = {
   useIcons: true,
   selectTextOnEditStart: true,
   newRowHasExclusivity: true,
+  trimValues: false,
 };
 
 /**
