@@ -1,5 +1,5 @@
 import { Action, createReducer, on } from '@ngrx/store';
-import { DeviceCombinationEntity } from '../../../../../common/data-access/src/lib/common.models';
+import { ConnectionOptions, DeviceCombinationEntity } from '../../../../../common/data-access/src/lib/common.models';
 import * as ProtectivedeviceActions from './protectivedevice.actions';
 import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 
@@ -12,6 +12,7 @@ export interface ProtectivedeviceState {
   getDeviceResponse?: DeviceData;
   currentlySelectedDeviceData?: DeviceData;
   deviceCombinationEntity?: DeviceCombinationEntity;
+  connectionOptions?: ConnectionOptions;
 }
 
 export interface ProtectivedevicePartialState {
@@ -56,7 +57,15 @@ const reducer = createReducer(
     loaded: true,
     currentlySelectedDeviceData: getDeviceResponse
   })),
-  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+  on(ProtectivedeviceActions.getCurrentlySelectedDeviceFailure, (state, { error }) => ({ ...state, error, loaded: true })),
+
+  on(ProtectivedeviceActions.getConnectionOptions, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.getConnectionOptionsSuccess, (state, { connectionOptions }) => ({
+    ...state,
+    loaded: true,
+    connectionOptions: connectionOptions
+  })),  
+  on(ProtectivedeviceActions.getConnectionOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true }))
 
 );
 

@@ -1,3 +1,5 @@
+import { Guid } from "guid-typescript";
+
 export enum SystemEarthing
 {
   Unspecified,
@@ -501,6 +503,35 @@ export enum VoltageLevel {
 
     // The device is for high voltage
     HighVoltage
+}
+
+
+// The connection options.
+export interface ConnectionOptions{
+
+    // The connection data. Not currently used, but might be useful in the future?
+    connection: ViewConnection | null;
+
+    // The ID of the owner device.
+    ownerId: Guid | null;
+
+    // The location string of the owner device.
+    ownerLocation: string | null;
+}
+
+export interface ViewConnection{
+
+    // The id of the first component.
+    component1Id: Guid;
+
+    // The location string of the first component.
+    component1Location: string | null;
+
+    // The id of the second component.
+    component2Id: Guid;
+
+    // The location string of the second component.
+    component2Location: string | null;
 }
 
 // The device combination entity.

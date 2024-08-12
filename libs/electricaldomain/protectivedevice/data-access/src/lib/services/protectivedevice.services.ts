@@ -1,12 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { DeviceCombination, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ConnectionOptions, DeviceCombination, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from "rxjs";
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from "../+state/protectivedevice.models";
 import { ProtectivedeviceDataAccessConfig } from "../config/protectivedevice.config";
 
 const DEVICES_ENDPOINT = 'Devices';
 const DEVICECOMBINATION_ENDPOINT = 'DeviceCombination';
+const CONNECTION_ENDPOINT = 'Connection';
 @Injectable({
     providedIn: 'root'
 })
@@ -41,5 +42,12 @@ export class ProtectivedeviceService {
         let url = `${this.env.protectivedeviceLogic_URI}/${DEVICES_ENDPOINT}/device`;
         console.log(url);
         return this.httpClient.post<DeviceData>(url, getDeviceRequest);
+    }
+
+    getConnectionOptions(projectId: string, cableId: string): Observable<ConnectionOptions> {
+        console.log('%cGetConnectionOptions URL:', 'background: black; color: Orange');
+        let url = `${this.env.protectivedeviceLogic_URI}/${DEVICECOMBINATION_ENDPOINT}/${projectId}/${cableId}`;
+        console.log(url);
+        return this.httpClient.get<ConnectionOptions>(url);
     }
 }

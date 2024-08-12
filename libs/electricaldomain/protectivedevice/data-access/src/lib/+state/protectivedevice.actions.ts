@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { CircuitProtectionDeviceType, DeviceCombination, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, ConnectionOptions, DeviceCombination, DeviceCombinationEntity, DeviceDataId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DeviceData, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse } from './protectivedevice.models';
 
 export const getFiltered = createAction('[Protective Device Get Filtered]', props<{ getFilteredRequest: GetFilteredRequest }>());
@@ -24,3 +24,7 @@ export const addDevice = createAction('[Protective Device Add Device]',
 export const getCurrentlySelectedDevice = createAction('[Protective Device Get Currently Selected Device]', props<{ getDeviceRequest: GetDeviceRequest }>());
 export const getCurrentlySelectedDeviceSuccess = createAction('Protective Device Get Currently Selected Device Success', props<{ getDeviceResponse: DeviceData }>());
 export const getCurrentlySelectedDeviceFailure = createAction('Protective Device Get Currently Selected Device Failure', props<{ error: any }>());
+
+export const getConnectionOptions = createAction('[Protective Device Get Connection Options]', props<{ projectId: string, cableId: string}>());
+export const getConnectionOptionsSuccess = createAction('Protective Device Get Connection Options Success', props<{ connectionOptions: ConnectionOptions }>());
+export const getConnectionOptionsFailure = createAction('Protective Device Get Connection Options Failure', props<{ error: any }>());

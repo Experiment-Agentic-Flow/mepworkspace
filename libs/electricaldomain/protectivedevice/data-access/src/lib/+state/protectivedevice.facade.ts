@@ -20,6 +20,7 @@ export class ProtectivedeviceFacade {
   getCurrentlySelectedDevice$ = this.store.pipe(select(ProtectivedeviceSelectors.getCurrentlySelectedDeviceResponse));
   deviceCombinationEntity$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombinationEntity));
   deviceCombination$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombination));
+  connectionOptions$ = this.store.pipe(select(ProtectivedeviceSelectors.getConnectionOptionsResponse));
 
   getFiltered(getFilteredRequest: GetFilteredRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
@@ -41,6 +42,10 @@ export class ProtectivedeviceFacade {
 
   getCurrentlySelectedDevice(getDeviceRequest: GetDeviceRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getCurrentlySelectedDevice({ getDeviceRequest }));
+  }
+
+  getConnectionOptions(projectId: string, cableId: string): void {
+    this.store.dispatch(ProtectivedeviceActions.getConnectionOptions({ projectId, cableId }));
   }
 
   handleNavigationAction(projectId: string, ownerId: string, locationId: string): void {

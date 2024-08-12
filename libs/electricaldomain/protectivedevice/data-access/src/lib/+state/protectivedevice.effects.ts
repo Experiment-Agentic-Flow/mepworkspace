@@ -187,4 +187,22 @@ export class ProtectivedeviceEffects {
       })
     )
   );
+
+  getConnectionOptions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ProtectivedeviceActions.getConnectionOptions),
+      switchMap((action) => {
+        return this.protectivedeviceService$.getConnectionOptions(action.projectId, action.cableId).pipe(
+          map((response) => {
+            return ProtectivedeviceActions.getConnectionOptionsSuccess({ connectionOptions: response });
+          }),
+          catchError((error) => {
+            console.log(error.error.errors);
+            alert(error.message);
+            return of(ProtectivedeviceActions.getConnectionOptionsFailure({ error }));
+          })
+        );
+      })
+    )
+  );
 }
