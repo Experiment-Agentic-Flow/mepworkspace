@@ -45,8 +45,8 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
   private validSelectionSubscription: Subscription;
   public itemData: DeviceEquipmentDetailsInputData;
   public itemToApply: DeviceEquipmentDetailsDataToApply;
-  public selectedPathSubscription: Subscription;
-  public openPdfSubscription: Subscription;
+  private selectedPathSubscription: Subscription;
+  private openPdfSubscription: Subscription;
 
   private alertHeight = 720;
   private withoutAlertHeight = 650;
