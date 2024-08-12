@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
@@ -10,8 +10,7 @@ import { ProjectDetailsComponent } from '../project-details/project-details.comp
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
+import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -29,7 +28,17 @@ describe('PurchaseListsComponent', () => {
     allPresetLists$: EMPTY,
     allPresetListItems$: EMPTY,
     isLoadPurchaseListsFailure$: EMPTY,
+    selectedProject$: EMPTY,
   });
+  const mockSelectProject = {
+    id: '1',
+    projectName: 'Westminster Building',
+    managerName: 'Tom Green',
+    formattedAddress: '123 A St. Beverly Hills, CA 90210',
+    createdAt: new Date('01 July 2001').toDateString(),
+    startDate: new Date('17 July 2001').toDateString(),
+  };
+
   const mockPresetLists: PresetList[] = [
     {
       id: '1',
@@ -40,6 +49,7 @@ describe('PurchaseListsComponent', () => {
       description: 'A collection of office supplies including pens, notepads, and staplers.',
     },
   ];
+
   const mockPurchaseLists: PurchaseList[] = [
     {
       id: '1',
@@ -74,6 +84,15 @@ describe('PurchaseListsComponent', () => {
       description: 'A selection of books ranging from fiction to non-fiction and educational material.',
     },
   ];
+
+  const mockPurchaseListResponse: Paginated<PurchaseList> = {
+    items: mockPurchaseLists,
+    pageNumber: 1,
+    totalItems: 1,
+    totalPages: 1,
+    itemCount: 1,
+    pageSize: 1,
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -201,6 +220,45 @@ describe('PurchaseListsComponent', () => {
 
       projectsFacade.isLoadPurchaseListsFailure$.subscribe((res: any) => {
         expect(res).toEqual({ errorMessage: '' });
+      });
+    });
+
+    it('should subscribe on isLoadPurchaseListsSuccess$ and return error message', () => {
+      jest.spyOn(component, 'getListsInfo');
+      projectsFacade.isLoadPurchaseListsSuccess$ = of(
+        SxmobileProjectsActions.loadPurchaseListsSuccess({ purchaseLists: mockPurchaseListResponse })
+      );
+
+      component.ngOnInit();
+
+      projectsFacade.isLoadPurchaseListsSuccess$.subscribe((res: any) => {
+        expect(res).toEqual({ purchaseLists: mockPurchaseListResponse });
+      });
+    });
+
+    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      jest.spyOn(projectsFacade, 'setProjectBreadcrumbs');
+      projectsFacade.selectedProject$ = of(mockSelectProject);
+
+      component.ngOnInit();
+      projectsFacade.selectedProject$.subscribe((res: any) => {
+        expect(res).toEqual(mockSelectProject);
+        expect(component.selectedProject).toEqual(mockSelectProject);
+
+        expect(component.showSpinner).toBe(true);
+        expect(projectsFacade.setProjectBreadcrumbs).toHaveBeenCalledWith(
+          {
+            id: 'projects',
+            name: 'Projects',
+            path: Urls.projects,
+          },
+          {
+            id: 'projectName',
+            name: mockSelectProject?.projectName,
+            path: `${Urls.projects}/${mockSelectProject?.id}`,
+          }
+        );
       });
     });
   });
