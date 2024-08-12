@@ -267,7 +267,7 @@ export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
    * @param button - The SysqueSwitchButtonVM representing the clicked button.
    */
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
-    this.isProjectDataBtnDisabled = button.enabled;
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   //#region alert
