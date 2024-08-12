@@ -1,14 +1,21 @@
 import { Component } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Region } from '@hcworkspace/shared/application-settings/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { SymbolPoint, SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { SymbolPointLevel } from '@hcworkspace/shared/estimating/symbol-points/model';
+import { MEPGridOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { take } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, map } from 'rxjs';
 import { StateService } from '../../application-services/state.services';
 import { featureScopeName } from '../../transloco.scope';
+import { SymbolCellTemplateComponent } from './templates/symbol-cell-template/symbol-cell-template.component';
+import { SymbolPointToggleCellTemplateComponent } from './templates/symbol-point-toggle-cell-template/symbol-point-toggle-cell-template.component';
+
+type SymbolPointData = {
+  id: string;
+  name: string;
+  enabled: boolean;
+};
 
 @Component({
   selector: 'mep-symbol-points-overview',
@@ -16,27 +23,9 @@ import { featureScopeName } from '../../transloco.scope';
   styleUrls: ['./symbol-points-overview.component.scss'],
 })
 export class SymbolPointsOverviewComponent {
-  activeTab: SymbolPointLevel = SymbolPointLevel.Company;
-
-  get SymbolPointLevel() {
-    return SymbolPointLevel;
-  }
-
-  tabs: { id: SymbolPointLevel; label: string }[] = [];
-
-  dataSource: DataSource = new DataSource({});
-
-  selectedSymbolPointIds: string[] = [];
-  
-  hasItemsDataSource = false;
-
-  constructor(
-    private stateService: StateService,
-    private symbolPointsFacade: SymbolPointsFacade,
-    private translocoService: TranslocoService
-  ) {
-    this.stateService.region$.pipe(takeUntilDestroyed()).subscribe((region: Region) => {
-      this.tabs = [
+  readonly tabs$ = this.stateService.region$.pipe(
+    map((region) => {
+      const tabs = [
         {
           id: SymbolPointLevel.Company,
           label: this.translocoService.translate(`${featureScopeName}.companySymbols`),
@@ -44,58 +33,111 @@ export class SymbolPointsOverviewComponent {
       ];
 
       if (['US', 'CA'].includes(region)) {
-        this.tabs.unshift({
+        tabs.unshift({
           id: SymbolPointLevel.Default,
           label: this.translocoService.translate(`${featureScopeName}.defaultSymbols`),
         });
       }
-    });
 
-    this.setupDataSource(this.activeTab);
+      return tabs;
+    })
+  );
+
+  readonly activeTabId$ = new BehaviorSubject(SymbolPointLevel.Company);
+
+  readonly searchText$ = new BehaviorSubject<string>('');
+
+  private readonly symbolPoints$ = combineLatest([this.symbolPointsFacade.allSymbolPoints$, this.activeTabId$]).pipe(
+    map(([symbolPoints, activeTabId]) =>
+      symbolPoints.filter((sp) => (activeTabId === SymbolPointLevel.Default ? sp.isDefault : !sp.isDefault))
+    )
+  );
+
+  readonly anySymbolPoints$ = this.symbolPoints$.pipe(map((symbolPoints) => symbolPoints.length > 0));
+
+  private readonly gridDataSource$ = combineLatest([
+    this.symbolPoints$,
+    this.symbolPointsFacade.allSelectedSymbolPointIds$,
+    this.searchText$,
+  ]).pipe(
+    map(([symbolPoints, allSelectedSymbolPointIds, searchText]) => {
+      const data: SymbolPointData[] = symbolPoints
+        .filter((symbolPoint) =>
+          searchText ? symbolPoint.name.toLowerCase().includes(searchText.toLowerCase()) : true
+        )
+        .map((symbolPoint) => ({
+          id: symbolPoint.id,
+          name: symbolPoint.name,
+          enabled: allSelectedSymbolPointIds.includes(symbolPoint.id),
+        }));
+      return new DataSource<SymbolPointData>({
+        store: new ArrayStore<SymbolPointData>({ data }),
+      });
+    })
+  );
+
+  private readonly gridColumns = [
+    createColumnOptions({
+      dataField: 'name',
+      caption: this.translocoService.translate(`${featureScopeName}.symbolName`),
+      width: 300,
+      allowSorting: true,
+      sortOrder: 'asc',
+      sortIndex: 1,
+    }),
+    createColumnOptions({
+      dataField: 'id',
+      caption: this.translocoService.translate(`${featureScopeName}.symbol`),
+      width: 88,
+      allowSorting: false,
+      customCellTemplate: {
+        templateName: 'symbolTemplate',
+        component: SymbolCellTemplateComponent,
+      },
+    }),
+    createColumnOptions({
+      dataField: 'enabled',
+      caption: this.translocoService.translate(`${featureScopeName}.enabled`),
+      width: 128,
+      allowSorting: true,
+      sortOrder: 'asc',
+      sortingMethod: (a, b) => b - a, // inverse sorting so true is first when sort order is ascending
+      sortIndex: 0, // sort index lower than the "name" column so we can have default sort first by "enabled" and then by "name"
+      customCellTemplate: {
+        templateName: 'symbolPointToggleTemplate',
+        component: SymbolPointToggleCellTemplateComponent,
+      },
+    }),
+  ];
+
+  readonly gridOptions$: Observable<MEPGridOptions> = this.gridDataSource$.pipe(
+    map((gridDataSource) => {
+      const gridOptions = createGridOptions({
+        columns: this.gridColumns,
+      });
+      gridOptions.editing.mode = 'cell';
+      gridOptions.sorting.mode = 'multiple';
+
+      // gridOptions.stateStoring.enabled = false; // to be able to preview changes to default column options (sorting, order, size, etc.) you can uncomment this to disable stateStoring when developing locally
+      gridOptions.stateStoring.storageKey = 'mep-symbol-points-overview_grid';
+
+      gridOptions.dataSource = gridDataSource;
+
+      return gridOptions;
+    })
+  );
+
+  constructor(
+    private readonly stateService: StateService,
+    private readonly symbolPointsFacade: SymbolPointsFacade,
+    private readonly translocoService: TranslocoService
+  ) {}
+
+  onTabChange(tabId: SymbolPointLevel) {
+    this.activeTabId$.next(tabId);
   }
 
-  onTabChange(tab: { id: SymbolPointLevel; label: string }) {
-    this.activeTab = tab.id;
-    this.setupDataSource(this.activeTab);
-  }
-
-  onUpdateSymbolPoints(selectedSymbolPointIds: string[]) {
-    this.symbolPointsFacade.saveCompanySelectedSymbolPointIds(
-      selectedSymbolPointIds,
-      this.activeTab === SymbolPointLevel.Default
-    );
-  }
-
-  private setupDataSource(symbolPointLevel: SymbolPointLevel) {
-    const selectedSymbolPointIds$ =
-      symbolPointLevel === SymbolPointLevel.Default
-        ? this.symbolPointsFacade.selectedDefaultSymbolPointIds$
-        : this.symbolPointsFacade.selectedCompanySymbolPointIds$;
-
-    selectedSymbolPointIds$.pipe(take(1)).subscribe((selectedSymbolPointIds) => {
-      this.selectedSymbolPointIds = selectedSymbolPointIds;
-    });
-
-    let symbolPointsSource: SymbolPoint[] = [];
-    this.symbolPointsFacade.allSymbolPoints$.pipe(take(1)).subscribe((allSymbolPoints) => {
-      symbolPointsSource = this.sortByName(
-        allSymbolPoints.filter((s) => (symbolPointLevel === SymbolPointLevel.Default ? s.isDefault : !s.isDefault))
-      );
-    });
-    this.dataSource = new DataSource({
-      store: new ArrayStore({
-        key: 'id',
-        data: symbolPointsSource,
-      }),
-      paginate: true,
-      pageSize: 100,
-    });
-
-    this.hasItemsDataSource = symbolPointsSource.length > 0;
-  }
-
-  private sortByName(points: SymbolPoint[]) {
-    const pointsList = [...points];
-    return pointsList.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
+  onSearchInputChange(text: string) {
+    this.searchText$.next(text);
   }
 }

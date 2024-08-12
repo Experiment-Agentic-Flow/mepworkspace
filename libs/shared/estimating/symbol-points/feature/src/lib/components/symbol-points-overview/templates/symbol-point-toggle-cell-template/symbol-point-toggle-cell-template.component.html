@@ -1,0 +1,6 @@
+<mep-toggle-button
+  *dxTemplate="let cell of 'symbolPointToggleTemplate'"
+  id="addMissedSymbolsToggle"
+  [value]="cell.data.enabled"
+  (valueChanged)="onValueChanged(cell.data.id, $event.value)"
+></mep-toggle-button>
