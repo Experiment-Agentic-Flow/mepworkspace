@@ -35,13 +35,13 @@
           ><svg-icon class="svg-icon-link-filled" src="/assets/images/link-filled.svg"></svg-icon>
         </div>
         <div class="col text-truncate">
-          {{ cell.data[cell.column.name]?.value }}
+          {{ cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
         </div>
       </div>
     </ng-container>
 
     <ng-template #unlinkedQuantity>
-      <span id="unlinkedCellText">{{ cell.data[cell.column.name]?.value }}</span>
+      <span id="unlinkedCellText">{{ cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}</span>
     </ng-template>
   </div>
 </div>
