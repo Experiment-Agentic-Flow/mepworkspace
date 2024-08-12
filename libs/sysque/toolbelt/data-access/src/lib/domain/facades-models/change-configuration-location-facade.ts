@@ -3,7 +3,7 @@
  */
 
 import { InjectionToken } from '@angular/core';
-import { ConfigurationLocationApplyResult, ConfigurationLocationPath, ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
+import { ConfigurationLocationApplyResult, ConfigurationLocationPath, ConfigurationLocationPathPicker, ConfigurationLocationReturnCodes } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
 import { Observable } from 'rxjs';
 
@@ -15,7 +15,7 @@ export interface IConfigurationLocationFacade {
   closeWindow(): Observable<boolean>;
   windowResize(height: number): void;
   folderSelection(): void;
-  getNewFolderPath(): Observable<[string, ConfigurationLocationReturnCodes]>
+  getNewFolderPath(): Observable<ConfigurationLocationPathPicker>
   getFolderPath(): Observable<ConfigurationLocationPath>;
   updateLocalStorage(key: string, value: any): any;
   setTetheredConfiguration(path: string): Observable<void>;

@@ -22,13 +22,13 @@ export class ConfigurationLocationPath {
 }
 
 export class ConfigurationLocationApplyResult {
-  item1!: ConfigurationLocationApplyReturnCodes;
-  item2!: SystemInfo[];
+  returnCode!: ConfigurationLocationApplyReturnCodes;
+  systemsList!: SystemInfo[];
 }
 
 export class ConfigurationLocationPathPicker {
-  item1!: string;
-  item2!: ConfigurationLocationReturnCodes;
+  path!: string;
+  returnCode!: ConfigurationLocationReturnCodes;
 }
 
 export class ConfigurationLocationPathPickerObject {

@@ -72,7 +72,7 @@ describe('ConfigurationLocationFacade', () => {
 
   it('should resize window', () => {
     facade.windowResize(500);
-    expect(backendCallsService.onWindowResize).toHaveBeenCalledWith(GlobalConstants.ChangeDimensions, 500);
+    expect(backendCallsService.onWindowResize).toHaveBeenCalledWith(GlobalConstants.ChangeHeight, 500);
   });
 
   it('should dispatch an action for selecting the folder path', () => {

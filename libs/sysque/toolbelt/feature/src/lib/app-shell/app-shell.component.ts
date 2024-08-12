@@ -590,6 +590,9 @@ export class AppShellComponent implements OnInit, OnDestroy {
   //#endregion
 
   public onOkClickTetherConfiguration(){
+    if(!this.isTetherConfiguration){
+      this.okClickPopupMessage(this.getPopupMessageType());
+    }
     this.isTetherConfiguration = false;
     localStorage.removeItem(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
     this.cd.detectChanges();

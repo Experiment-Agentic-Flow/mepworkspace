@@ -16,9 +16,9 @@ export class ConfigurationLocationEffects {
     return this.actions$.pipe(
       ofType(GetFolderPath),
       concatMap(() =>
-        this.dataInitializerService.GetFolderPath().pipe(
+        this.dataInitializerService.getFolderPath().pipe(
           map((data) => {
-            return GetFolderSuccess({ folderPath: data.result.item1, statusCode: data.result.item2 });
+            return GetFolderSuccess({ folderPath: data.result.path, statusCode: data.result.returnCode });
           })
         )
       )

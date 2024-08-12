@@ -11,12 +11,10 @@ import {
   Inject,
   Input,
   NgZone,
-  OnChanges,
   OnDestroy,
   OnInit,
   Output,
   QueryList,
-  SimpleChanges,
   ViewChild,
   ViewChildren,
 } from '@angular/core';
@@ -816,10 +814,10 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
    */
   private storageEventForFittings(system: string): void {
     // If the system where the fittings were reordered is not the selected system, then do nothing
-    if (system !== this.dockedState.selectedSystem) return;
+    if (system !== this.dockedState.selectedSystem) { return; }
 
     // If the selected category is not the one where the fittings were reordered, then do nothing
-    if (this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) return;
+    if (this.dockedState.selectedCategory !== this.dockedState.categoryList[0].tabName) { return; }
 
     // If the selected system and category are the ones where the fittings were reordered, then update the fittings list
     this.onCategoryChanged({ value: this.dockedState.selectedCategory });

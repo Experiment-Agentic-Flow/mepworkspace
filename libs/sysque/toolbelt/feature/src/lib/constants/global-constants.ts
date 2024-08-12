@@ -464,7 +464,6 @@ export class GlobalConstants {
   public static OnApplyButtonClick = 'OnApplyButtonClick';
   public static OnToolBeltItemClick = 'OnToolBeltItemClick';
   public static OnCloseWindow = 'OnCloseWindow';
-  public static ChangeDimensions = 'ChangeDimensions';
   public static OnClosePopupAction = 'OnClosePopupAction';
   public static GetCurateGroups = 'GetCurateGroups';
   public static GetInstallTypes = 'GetInstallTypes';
