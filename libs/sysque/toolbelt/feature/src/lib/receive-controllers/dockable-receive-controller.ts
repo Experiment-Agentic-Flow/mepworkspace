@@ -171,6 +171,18 @@ export class DockableReceiveController {
     this.dockableMessagesService.setUpdatingNominalSizeStatus(totalCount);
   }
 
+  public UpdatingExtendedData (totalCount: number): void {
+    this.dockableMessagesService.setUpdatingExtendedData(totalCount);
+  }
+
+  public WireFillSpecInformationNotAvailable(): void {
+    this.dockableMessagesService.setWireFillSpecInformationNotAvailable(true);
+  }
+
+  public CommentsOrConduitIdMissing(): void {
+    this.dockableMessagesService.setCommentsOrConduitIdMissing(true);
+  }
+
   public CloseAction(): void {
     this.acrylicSurfaceService.hide();
   }

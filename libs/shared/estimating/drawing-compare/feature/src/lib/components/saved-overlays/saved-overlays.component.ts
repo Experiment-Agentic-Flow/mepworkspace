@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges } from '@angular/core';
-import { SavedOverlaysService } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
-import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { SavedOverlaysService } from '../../services/saved-overlays.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { take } from 'rxjs';
 
 @Component({
   selector: 'mep-saved-overlays',
@@ -27,7 +27,7 @@ export class SavedOverlaysComponent implements OnChanges {
 
   constructor(
     private savedOverlaysService: SavedOverlaysService,
-    private licenseApi: LicenseApi
+    private featureFlagsApi: FeatureFlagsApi
   ) {
 
     // this gets invoked, at minimum, when the user clicks the Close Overlay button on the Alert that appears above the drawing window
@@ -35,7 +35,7 @@ export class SavedOverlaysComponent implements OnChanges {
       this.resetActiveOverlay();
     })
 
-    this.licenseApi.getFeatureFlagStatus(flags.TruEst_LC_RealignDrawings).pipe(takeUntilDestroyed())
+    this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_RealignDrawings).pipe(take(1))
     .subscribe(featureFlag => this.featureRealignDrawingsEnabled = featureFlag);
   }
 

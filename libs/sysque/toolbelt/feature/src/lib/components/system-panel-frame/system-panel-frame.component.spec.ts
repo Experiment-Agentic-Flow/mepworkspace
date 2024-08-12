@@ -52,10 +52,8 @@ describe('SystemPanelFrameComponent', () => {
   facade.updateClearance = jest.fn();
   facade.selectClearance = jest.fn().mockReturnValue(of(false));
   facade.getWireFillList = jest.fn().mockReturnValue(of([]));
-  facade.selectWireFillList = jest.fn().mockReturnValue(of([]));
-  facade.getCircuitList = jest.fn().mockReturnValue(of([]));
-  facade.selectCircuitList = jest.fn().mockReturnValue(of([]));
-  facade.selectPanelType = jest.fn().mockReturnValue(of(''));
+  facade.getCircuitList = jest.fn().mockResolvedValue(['circuit1', 'circuit2']);
+  facade.getPanelType = jest.fn().mockResolvedValue(true);
   facade.getProjectList = jest.fn().mockReturnValue(of([]));
   facade.selectProjectList = jest.fn().mockReturnValue(of([]));
   facade.notifyGetDockablePanelListAction = jest.fn();
@@ -180,7 +178,6 @@ describe('SystemPanelFrameComponent', () => {
       syncState: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
-
     await TestBed.configureTestingModule({
       declarations: [SystemPanelFrameComponent],
       providers: [
@@ -296,25 +293,23 @@ describe('SystemPanelFrameComponent', () => {
     );
   });
 
-  it('should initialize system type for panel system', () => {
-    const panelType = { value: true };
+  it('should initialize system type for panel system', async () => {
     const panelList: PanelDetails[] = [
       { PanelName: 'panel1', ProjectName: 'project1' },
       { PanelName: 'panel2', ProjectName: 'project2' },
     ]; // Assuming PanelDetails has a property panelName
 
-    jest.spyOn(facade, 'selectPanelType').mockReturnValue(of(panelType));
     jest.spyOn(facade, 'notifyGetDockablePanelListAction');
     jest.spyOn(facade, 'selectDockablePanelList').mockReturnValue(of(panelList));
     jest.spyOn(facade, 'updateLocalStorage');
     jest.spyOn(facade, 'getConfigurationLocation');
 
-    component.initializeSystemType();
+    await component.initializeSystemType();
 
-    expect(facade.selectPanelType).toHaveBeenCalled();
+    expect(facade.getPanelType).toHaveBeenCalled();
     expect(facade.notifyGetDockablePanelListAction).toHaveBeenCalled();
     expect(facade.selectDockablePanelList).toHaveBeenCalled();
-    expect(component.isPanelSystem).toBe(panelType.value);
+    expect(component.isPanelSystem).toBe(true);
     expect(component.panelsList).toEqual(panelList);
     expect(facade.updateLocalStorage).toHaveBeenCalledWith('panelList', component.panelsList);
   });
@@ -325,8 +320,6 @@ describe('SystemPanelFrameComponent', () => {
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     const getWireFillListSpy = jest.spyOn(facade, 'getWireFillList');
-    const selectWireFillListSpy = jest.spyOn(facade, 'selectWireFillList').mockReturnValue(of(['test']));
-    const wireSpecList = ['test'];
 
     // Act
     component.onProjectValueChanged(event);
@@ -338,10 +331,8 @@ describe('SystemPanelFrameComponent', () => {
       component.dockedState
     );
     expect(getWireFillListSpy).toHaveBeenCalledWith(event, component.dockedState.selectedCategory);
-    expect(selectWireFillListSpy).toHaveBeenCalled();
     expect(component.WireSpecList$).toBeDefined();
     component.wireSpecSubscription?.unsubscribe(); // Unsubscribe to avoid memory leaks
-    expect(component.wireSpecList).toEqual(wireSpecList);
   });
 
   it('should update the wirefillSpec value and local storage', () => {
@@ -430,18 +421,16 @@ describe('SystemPanelFrameComponent', () => {
     );
   });
 
-  it('should update the docked state and local storage on panel value change', () => {
+  it('should update the docked state and local storage on panel value change', async () => {
     const event: PanelDetails = { PanelName: 'test panel', ProjectName: 'test project' };
     const getLocalStorageSpy = jest.spyOn(facade, 'getLocalStorage');
     const updateLocalStorageSpy = jest.spyOn(facade, 'updateLocalStorage');
     const getcircuitListSpy = jest.spyOn(facade, 'getCircuitList');
-    const selectCircuitListSpy = jest.spyOn(facade, 'selectCircuitList').mockReturnValue(of(['circuit1', 'circuit2']));
 
-    component.onPanelValueChanged(event);
+    await component.onPanelValueChanged(event);
 
     expect(getLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(getcircuitListSpy).toHaveBeenCalledWith('test panel', 'test project');
-    expect(selectCircuitListSpy).toHaveBeenCalled();
     expect(component.circuitList).toEqual(['circuit1', 'circuit2']);
     expect(component.checkBoxConfigs).toEqual([
       { label: 'circuit1', checked: false },

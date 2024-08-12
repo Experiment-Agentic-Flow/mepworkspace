@@ -5,7 +5,7 @@ import { ReplaySubject } from 'rxjs';
 import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as ProjectsActions from "./projects.actions";
+import * as ProjectsActions from './projects.actions';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -86,6 +86,48 @@ describe('ProjectsFacade', () => {
       subject.projectBreadcrumbsChanged(2);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(ProjectsActions.projectsBreadcrumbsChanged({ index: 2 }));
+    });
+  });
+
+  describe('refreshPresetLists', () => {
+    it('should dispatch an action to refresh preset lists from state', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.refreshPresetLists();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.refreshPresetLists());
+    });
+  });
+
+  describe('refreshPurchaseLists', () => {
+    it('should dispatch an action to refresh purchase lists from state', () => {
+      const storeMock = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(SxmobileProjectsFacade);
+      subject.refreshPurchaseLists();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(ProjectsActions.refreshPurchaseLists());
+    });
+  });
+
+  describe('loadPresetLists', () => {
+    it('should dispatch a loadPresetLists action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.loadPresetLists(1, 1);
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadPresetLists({ pageNumber: 1, pageSize: 1 }));
+    });
+  });
+
+  describe('loadPurchaseLists', () => {
+    it('should dispatch a loadPurchaseLists action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      projectsFacade.loadPurchaseLists(1, 1);
+
+      expect(store.dispatch).toHaveBeenCalledWith(ProjectsActions.loadPurchaseLists({ pageNumber: 1, pageSize: 1 }));
     });
   });
 });
