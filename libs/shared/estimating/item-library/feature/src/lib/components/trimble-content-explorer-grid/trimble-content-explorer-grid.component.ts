@@ -31,6 +31,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import isEqual from 'lodash/isEqual';
 import { BehaviorSubject, filter, first, map, Observable, raceWith, take } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
+import { TrimbleContentExplorerHelperService } from '../../services/trimble-content-explorer-helper.service';
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -80,7 +81,9 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private applicationSettingsApi: ApplicationSettingsApi,
     private trimbleContentExplorerFacade: TrimbleContentExplorerFacade,
     private destroyRef: DestroyRef,
-    private regionService: RegionService
+    private regionService: RegionService,
+    private trimbleContentExplorerHelperService: TrimbleContentExplorerHelperService
+
   ) { }
 
   ngOnInit(): void {
@@ -312,20 +315,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
           const data: ExtendedDiscoveryItem[] = topazData.map((item) => {
             const foundExtendedAttributesItem = contentListItemsMap.get(item.id);
-            const result = {
-              ...item,
-              discountMultiplier: foundExtendedAttributesItem?.itemProps.discountMultiplier ?? 1,
-              netPrice: foundExtendedAttributesItem?.itemProps.netPrice ?? item.unitPrice,
-              customLabor:
-                foundExtendedAttributesItem?.itemProps.customLabor ??
-                (item.laborHours != null ? Number(item.laborHours) : item.laborHours), //laborHours is string in topaz
-              extendedDataId: foundExtendedAttributesItem?.id,
-              customLaborManuallyChanged: foundExtendedAttributesItem?.itemProps.customLaborManuallyChanged ?? false,
-              netPriceManuallyChanged: foundExtendedAttributesItem?.itemProps.netPriceManuallyChanged ?? false,
-              discountMultiplierManuallyChanged: foundExtendedAttributesItem?.itemProps.discountMultiplierManuallyChanged ?? false,
-            };
-            return result;
-
+            return this.trimbleContentExplorerHelperService.calculateCustomProperties(item, foundExtendedAttributesItem);
           });
           return resolve(data);
         });
