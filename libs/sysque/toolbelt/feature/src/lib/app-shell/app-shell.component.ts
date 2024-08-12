@@ -173,8 +173,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isProcessingConduitRunsAngleError ||
       this.isSelectionMismatchCableTray ||
       this.isSelectionMismatchConduits ||
-      this.isSelectionMismatchEquipment ||
-      this.isFamilyNotExists ||
       this.isSpecificationMissing ||
       this.isCodeCheckingExceedingMaximumAngle ||
       this.isWireFillSpecInformationNotAvailable ||
@@ -212,12 +210,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     if (this.isSelectionMismatchConduits) {
       return GlobalConstants.SELECTION_MISMATCH_CONDUITS;
-    }
-    if (this.isSelectionMismatchEquipment) {
-      return GlobalConstants.SELECTION_MISMATCH_EQUIPMENT;
-    }
-    if (this.isFamilyNotExists) {
-      return GlobalConstants.FAMILY_NOT_EXISTS;
     }
     if (this.isSpecificationMissing) {
       return GlobalConstants.SPECIFICATION_MISSING;
@@ -456,12 +448,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       case GlobalConstants.SELECTION_MISMATCH_CONDUITS:
         this.dockableMessagesService.setSelectionMismatchConduits(false);
         break;
-      case GlobalConstants.FAMILY_NOT_EXISTS:
-        this.dockableMessagesService.setFamilyNotExists(false);
-        break;
-      case GlobalConstants.SELECTION_MISMATCH_EQUIPMENT:
-        this.dockableMessagesService.setSelectionMismatchEquipment(false);
-        break;
       case GlobalConstants.SPECIFICATION_MISSING:
         this.dockableMessagesService.setSpecificationMissing(false);
         break;
@@ -659,14 +645,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SpecificationMissing'));
 
-    this.dockableMessagesService.selectionMismatchEquipment$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SelectionMismatchEquipment'));
-
-    this.dockableMessagesService.familyNotExists$
-      .pipe(takeUntil(this.closed$))
-      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'FamilyNotExists'));
-
     this.dockableMessagesService.wireFillSpecInformationNotAvailable$
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'WireFillSpecInformationNotAvailable'));
@@ -815,9 +793,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       | 'ExtendTrimError'
       | 'SelectionMismatchConduits'
       | 'SelectionMismatchCableTray'
-      | 'FamilyNotExists'
       | 'InvalidSelection'
-      | 'SelectionMismatchEquipment'
       | 'SpecificationMissing'
       | 'CodeCheckingExceedingMaximumAngle'
       | 'WireFillSpecInformationNotAvailable'
@@ -907,16 +883,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
           titleKey = 'SelectionMismatchCableTrayTitle';
           bodyKey = 'SelectionMismatchConduitsBody';
           this.isSelectionMismatchConduits = true;
-          break;
-        case GlobalConstants.FAMILY_NOT_EXISTS:
-          titleKey = 'FamilyNotExistsTitle';
-          bodyKey = 'FamilyNotExistsBody';
-          this.isFamilyNotExists = true;
-          break;
-        case GlobalConstants.SELECTION_MISMATCH_EQUIPMENT:
-          titleKey = 'SelectionMismatchCableTrayTitle';
-          bodyKey = 'SelectionMismatchEquipmentBody';
-          this.isSelectionMismatchEquipment = true;
           break;
         case GlobalConstants.SPECIFICATION_MISSING:
           titleKey = 'SpecificationMissingTitle';
