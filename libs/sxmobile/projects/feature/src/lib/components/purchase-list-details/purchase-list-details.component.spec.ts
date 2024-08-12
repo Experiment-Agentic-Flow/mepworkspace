@@ -5,15 +5,36 @@ import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-acce
 import { MockService } from "ng-mocks";
 import { EMPTY } from "rxjs";
 import { Urls } from "@hcworkspace/sxmobile/projects/feature";
+import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
   let fixture: ComponentFixture<PurchaseListDetailsComponent>;
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
+    selectedPurchaseList$: EMPTY,
+    selectedProject$: EMPTY,
     projectBreadcrumbs$: EMPTY,
     setProjectBreadcrumbs: jest.fn(),
     projectBreadcrumbsChanged: jest.fn(),
   });
+
+  const mockPurchaseList: PurchaseList = {
+    id: '1',
+    name: 'Office Supplies',
+    updatedAt: '2024-07-25T10:00:00Z',
+    ownerName: 'Alice Johnson',
+    itemCount: 15,
+    description: 'A collection of office supplies including pens, notepads, and staplers.',
+  };
+
+  const mockProject = {
+    id: '1',
+    projectName: 'Westminster Building',
+    managerName: 'Tom Green',
+    formattedAddress: '123 A St. Beverly Hills, CA 90210',
+    createdAt: new Date('01 July 2001').toDateString(),
+    startDate: new Date('17 July 2001').toDateString(),
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -34,6 +55,8 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   it('should set breadcrumbs on init', () => {
+    component.selectedPurchaseList = mockPurchaseList;
+    component.selectedProject = mockProject;
     component.ngOnInit();
     expect(projectsFacadeStub.setProjectBreadcrumbs).toHaveBeenCalledWith([
       { id: 'projects', name: 'Projects', path: Urls.projects },
