@@ -120,7 +120,7 @@ describe('WbsFacade', () => {
 
   it('loadNodes() should dispatch an loadNodes() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
     const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest', deletedNodes: true }];
@@ -229,7 +229,7 @@ describe('WbsFacade', () => {
 
   it('createNode() should dispatch a createNode() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
     const wbsNode = <any>{ nodeName: 'testNode' };
@@ -257,7 +257,7 @@ describe('WbsFacade', () => {
 
   it('bulkUpdateNodes() should dispatch an bulkUpdateNodes() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
     const wbsNodes: WbsNode[] = [
@@ -299,7 +299,7 @@ describe('WbsFacade', () => {
 
   it('setSelectedNodesExtended() should dispatch an setSelectedNodesExtended() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
     subject.setSelectedNodesExtended([]);
@@ -309,7 +309,7 @@ describe('WbsFacade', () => {
 
   it('setSelectedCategory() should dispatch the categorySelected() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jasmine.createSpy('dispatch');
+    storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
     const expectedSelectedCategory = {
@@ -466,7 +466,7 @@ describe('WbsFacade', () => {
         },
       ];
       const subject = TestBed.inject(WbsFacade);
-      const emits = [];
+      let emits = [];
 
       subject.getCompanyCategoriesWithoutTier(expectedRegion, [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]).subscribe((data) => emits.push(data));
 
@@ -525,16 +525,17 @@ describe('WbsFacade', () => {
     const subject = TestBed.inject(WbsFacade);
     const treeName = 'Wbs test tree';
     const region = 'UK';
+    const expectedCustomerTrees: WbsTreeResponse[] = [<any>{ treeName: treeName, region: region }];
 
     jest.spyOn(store, 'select').mockImplementation((selector) => {
       if (selector === wbsQuery.getWbsByRegion) {
-        return of([<any>{ treeName: treeName, region: region }]);
+        return of(expectedCustomerTrees);
       }
       return EMPTY;
     });
 
     const emits = [];
     subject.getRegionalWbsReferenceData(region).subscribe((data) => emits.push(data));
-    expect(emits[0]).toEqual([<any>{ treeName: treeName, region: region }]);
+    expect(emits[0]).toEqual(expectedCustomerTrees);
   });
 });
