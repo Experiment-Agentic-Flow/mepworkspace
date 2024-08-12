@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { CellValidationComponent } from './cell-validation.component';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Component, Directive, Input } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -39,9 +40,13 @@ describe('CellValidationComponent', () => {
           },
         }),
         DxDataGridModule,
+        TranslocoLocaleModule,
         DxTooltipModule,
       ],
       declarations: [CellValidationComponent, DxTemplateTestDoubleDirective, WrapperComponent, SvgIconComponentStub],
+      providers: [
+        provideTranslocoLocale(),
+      ],
     }).compileComponents();
   });
 
@@ -124,5 +129,32 @@ describe('CellValidationComponent', () => {
     ) as HTMLElement;
 
     expect(takeoffQuantityAnnotationIconTooltip).toBeDefined();
+  }));
+
+  it('should show quantity cell text with two decimal places', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const component = fixture.componentInstance;
+    const cellLookupData = { cellText: 266.528, isReadOnly: true, showAnnotationIcon: false };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    component.dataSource = [
+      {
+        netVolume: { value: 266.528 },
+      },
+    ];
+    component.columns = [
+      {
+        dataField: 'netVolume.value',
+        name: 'netVolume',
+        cellTemplate: 'cellValidationTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+    
+    fixture.detectChanges();
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    expect(cellTemplate.innerText).toEqual('266.53');
   }));
 });

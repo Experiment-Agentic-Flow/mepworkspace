@@ -1,4 +1,5 @@
-<div class="project-details-container">
+<div class="project-details-container" [mepSpinner]="showSpinner"
+     mepSpinnerSize="large">
   <div class="breadcrumbs-container">
     <mep-breadcrumb [breadcrumbList]="breadCrumbs$ | async" (itemSelected)="onItemSelected($event)"
                     maxItemsShown="2"></mep-breadcrumb>
@@ -7,13 +8,13 @@
 </div>
 
 <div class="purchase-list-container">
-  <ng-container *ngIf="mockLists?.length">
+  <ng-container *ngIf="purchaseLists?.length && !showSpinner">
     <h4 class="list-title">Purchase lists</h4>
-    <mep-purchase-list-item *ngFor="let list of mockLists" [item]="list"></mep-purchase-list-item>
+    <mep-purchase-list-item *ngFor="let list of purchaseLists" [item]="list"></mep-purchase-list-item>
   </ng-container>
   <h4 class="list-title">Trimble Preset Lists</h4>
-  <mep-purchase-list-item [item]="mockPresetLists[0]" [isPresetList]="true"></mep-purchase-list-item>
-  <ng-container *ngIf="!mockLists.length">
+  <mep-purchase-list-item *ngFor="let list of presetLists" [item]="list" [isPresetList]="true"></mep-purchase-list-item>
+  <ng-container *ngIf="!purchaseLists?.length && !showSpinner">
     <div class="no-data-text text-center">
       Your Purchase lists have not been added yet
     </div>
