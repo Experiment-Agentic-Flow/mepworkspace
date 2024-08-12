@@ -23,6 +23,7 @@ import {
   convertKickHandAndMachineBendStringToSysqueSizeRangeVM,
   convertSysqueSizeRangeItemsVMToKickHandAndMachineBendString,
   getUserCustomContentConnectors,
+  getDeviceEquipmentConnectors,
 } from '../../../../../utils/src/lib/family-information.utils';
 import { SysqueSizeRangeItemsVM } from "libs/sysque/shared/ui/src/lib/models/sysque-size-range-vm";
 import { LocalStorageService } from "../../../../../utils/src/lib/local-storage/local-storage.service";
@@ -30,9 +31,9 @@ import { GlobalConstants } from "../../constants/global-constants";
 import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInformationItem, KickHandAndMachineBendSizeRangeVM, Parameters } from "../../components/add-family-information/add-family-information-types";
 import { AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
-import { ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction } from "./add-family-information-actions";
-import { Observable, of } from "rxjs";
-import { selectOpenPdfFile, selectPdfLocationPath, selectUserCustomImage } from "./add-family-information-selector";
+import { ApplyDeviceEquipmentDetails, ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction, ValidateAndGetData } from "./add-family-information-actions";
+import { Observable, of, Subject } from "rxjs";
+import { selectDeviceEquipmentInputData, selectOpenPdfFile, selectPdfLocationPath, selectUserCustomImage } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
 import { SysquePopupConfig } from '../../models/sysque-popup-config';
@@ -44,6 +45,7 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { BackendService } from "../../../../../../toolbelt/utils/src/lib/sysque-backend/backend.service";
 import { LineGraphicsDialogConfig } from '../../../../../feature/src/lib/components/add-family-information/line-graphics';
 import { CreateServiceTypeDialogConfig } from "../../components/add-family-information/create-service-type";
+import { DeviceEquipmentDetailsDataToApply, DeviceEquipmentDetailsInputData } from "../../models/device-equipment-details-return-codes";
 
 @Injectable({ providedIn: 'root' })
 export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
@@ -162,6 +164,10 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
     return getUserCustomContentConnectors();
   }
 
+  public getDeviceEquipmentConnectors(): connectorDescription[] {
+    return getDeviceEquipmentConnectors();
+  }
+
   public saveFamilyInformationInXml(item: IFamilyInformationItem): void {
     this.store.dispatch(SaveFamilyInformationInXml({ item: item }));
   }
@@ -230,6 +236,15 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
 
   public getUserCustomImage(systemName: string, name: string): Observable<string> {
     this.store.dispatch(GetUserCustomImage({ systemName: systemName, name: name }));
-    return this.store.select(selectUserCustomImage)
+    return this.store.select(selectUserCustomImage);
+  }
+
+  public validateAndGetData(): Observable<DeviceEquipmentDetailsInputData> {
+    this.store.dispatch(ValidateAndGetData());
+    return this.store.select(selectDeviceEquipmentInputData);
+  }
+
+  public applyDeviceEquipmentDetails(item: DeviceEquipmentDetailsDataToApply): void {
+    this.store.dispatch(ApplyDeviceEquipmentDetails({ item: item }));
   }
 }
