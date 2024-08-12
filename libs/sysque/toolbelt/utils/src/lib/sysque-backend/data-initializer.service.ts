@@ -22,48 +22,48 @@ import { GlobalConstants } from '../../../../feature/src/lib/constants/global-co
 export class DataInitializerService {
   constructor(private messageHandler: DotNetRequestMessageService) {}
 
-  InitializeToolbeltAccordionGroupsFromJson(): Observable<ToolGroup[]> {
+  public InitializeToolbeltAccordionGroupsFromJson(): Observable<ToolGroup[]> {
     const result: ToolGroup[] = toolGroupsData;
     return of(result);
   }
 
-  InitializeSystemInfo(): Observable<SystemInfo[]> {
+  public InitializeSystemInfo(): Observable<SystemInfo[]> {
     return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetSystems));
   }
 
-  InitializeHangerSpecificationFromJson(): Observable<HangerSpecification[]> {
+  public InitializeHangerSpecificationFromJson(): Observable<HangerSpecification[]> {
     const result: HangerSpecification[] = systemSpecification['hangerSpecifications'] as HangerSpecification[];
     return of(result);
   }
 
-  InitializeCategoryList(systemName: string): Observable<TabDescription[]> {
+  public InitializeCategoryList(systemName: string): Observable<TabDescription[]> {
     return from<Promise<TabDescription[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetCategories, [systemName]));
   }
 
-  UpdateSystemInfo(): Observable<SystemInfo[]> {
+  public updateSystemInfo(): Observable<SystemInfo[]> {
     return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetNewSystems));
   }
 
-  GetFolderPath(): Observable<ConfigurationLocationPathPickerObject> {
+  public getFolderPath(): Observable<ConfigurationLocationPathPickerObject> {
     return from<Promise<ConfigurationLocationPathPickerObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
   }
 
-  InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
+  public InitializeFittingsList(systemName: string, category: string): Observable<Item[]> {
     return from<Promise<Item[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetFittingsBySystemNameAndCategory, [
       systemName,
       category,
     ]));
   }
 
-  InitializeRootPath(): Observable<string> {
+  public InitializeRootPath(): Observable<string> {
     return from<Promise<string>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetRootPath));
   }
 
-  getCircuitList(projectName: string, panelName: string): Promise<string[]> {
+  public getCircuitList(projectName: string, panelName: string): Promise<string[]> {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetCircuitList, [projectName, panelName]);
   }
 
-  InitializeProjectList(): Observable<string[]> {
+  public InitializeProjectList(): Observable<string[]> {
     return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProjectList));
   }
 
@@ -71,7 +71,7 @@ export class DataInitializerService {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetWireSpecList, [projectName, categoryName]);
   }
 
-  getProcessStatus(): Observable<BooleanObject> {
+  public getProcessStatus(): Observable<BooleanObject> {
     return from<Promise<BooleanObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProcessStatus));
   }
 
@@ -79,15 +79,15 @@ export class DataInitializerService {
     return this.messageHandler.sendRequestAsync(GlobalConstants.CheckPanelSystem, [systemName]);
   }
 
-  getDockPanelList(): Observable<PanelDetails[]> {
+  public getDockPanelList(): Observable<PanelDetails[]> {
     return from<Promise<PanelDetails[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetPanelList));
   }
 
-  updateHangerNeeded(systemName: string, isChecked: boolean) {
+  public updateHangerNeeded(systemName: string, isChecked: boolean) {
     return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsHangerNeeded, [systemName, isChecked]));
   }
 
-  updateClearance(systemName: string, isChecked: boolean) {
+  public updateClearance(systemName: string, isChecked: boolean) {
     return from<Promise<any>>(this.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsClearance, [systemName, isChecked]));
   }
 

@@ -11,12 +11,15 @@ import { ConfigurationLocationInfo } from '../../../models/configuration-locatio
 import { AlertType } from '../../../../../../../shared/ui/src/lib/enums/alert-types';
 import {
   ConfigurationLocationApplyReturnCodes,
+  ConfigurationLocationPathPicker,
   ConfigurationLocationReturnCodes,
 } from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
+import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { GlobalConstants } from '../../../constants/global-constants';
 
 describe('ConfigurationLocationComponent', () => {
   let component: ConfigurationLocationComponent;
@@ -25,6 +28,7 @@ describe('ConfigurationLocationComponent', () => {
     setElectricalState: jest.fn(),
     electricalState$: of(new SysqueElectricalState()),
   });
+  let acrylicSurfaceService: { hide: jest.Mock };
   const mockConfigurationLocationFacade = {
     folderSelection: jest.fn(),
     getFolderPath: jest.fn().mockReturnValue(
@@ -45,12 +49,17 @@ describe('ConfigurationLocationComponent', () => {
   };
 
   beforeEach(async () => {
+    acrylicSurfaceService = {
+      hide: jest.fn()
+    };
+
     await TestBed.configureTestingModule({
       declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
       imports: [FormsModule, DxPopupModule, DxSelectBoxModule, DxButtonModule, DxTemplateModule],
       providers: [
         { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
         { provide: SysQueStateService, useValue: sysqueStateService },
+        { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }
       ],
     }).compileComponents();
   });
@@ -68,10 +77,74 @@ describe('ConfigurationLocationComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should update localStorage and close window when shouldShowMessageLinkedProject is true', () => {
+    component.shouldShowMessageLinkedProject = true;
+    const closeWindowSpy = jest.spyOn(mockConfigurationLocationFacade, 'closeWindow').mockReturnValue(true);
+    const closeSpy = jest.spyOn(component.close, 'emit');
+    const updateStorage = jest.spyOn(mockConfigurationLocationFacade, 'updateLocalStorage');
+    const acrylicSurfaceServiceSpy = jest.spyOn(acrylicSurfaceService, 'hide');
+
+    component.closeWindow();
+
+    expect(updateStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
+    expect(closeWindowSpy).toHaveBeenCalled();
+    expect(closeSpy).toHaveBeenCalled();
+    expect(acrylicSurfaceServiceSpy).toHaveBeenCalled();
+  });
+
+  it('should only close window when shouldShowMessageLinkedProject is false', () => {
+    component.shouldShowMessageLinkedProject = false;
+    const updateStorage = jest.spyOn(mockConfigurationLocationFacade, 'updateLocalStorage');
+    const acrylicSurfaceServiceSpy = jest.spyOn(acrylicSurfaceService, 'hide');
+    const closeWindowSpy = jest.spyOn(mockConfigurationLocationFacade, 'closeWindow').mockReturnValue(true);
+    const closeSpy = jest.spyOn(component.close, 'emit');
+
+    component.closeWindow();
+
+    expect(updateStorage).not.toHaveBeenCalled();
+    expect(closeWindowSpy).toHaveBeenCalled();
+    expect(closeSpy).toHaveBeenCalled();
+    expect(acrylicSurfaceServiceSpy).toHaveBeenCalled();
+  });
+
+  it('should not emit close or hide acrylic surface when closeWindow returns false', () => {
+    component.shouldShowMessageLinkedProject = true;
+    const updateStorage = jest.spyOn(mockConfigurationLocationFacade, 'updateLocalStorage');
+    const acrylicSurfaceServiceSpy = jest.spyOn(acrylicSurfaceService, 'hide');
+    const closeWindowSpy = jest.spyOn(mockConfigurationLocationFacade, 'closeWindow').mockReturnValue(false);
+    const closeSpy = jest.spyOn(component.close, 'emit');
+
+    component.closeWindow();
+
+    expect(updateStorage).toHaveBeenCalledWith(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
+    expect(closeWindowSpy).toHaveBeenCalled();
+    expect(closeSpy).not.toHaveBeenCalled();
+    expect(acrylicSurfaceServiceSpy).not.toHaveBeenCalled();
+  });
+
   it('should get folder path from configurationLocationFacade on initialization', () => {
     const spy = jest.spyOn(mockConfigurationLocationFacade, 'getFolderPath');
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
+  });
+  
+  it('should set linkProject to true and call setTetheredConfiguration when isChecked is true', () => {
+    const folderName = 'test/folder';
+    const spy = jest.spyOn(mockConfigurationLocationFacade, 'setTetheredConfiguration');
+    component.folderName = folderName;
+
+    component.linkConfigurationToProject(true);
+
+    expect(component.linkProject).toBe(true);
+    expect(spy).toHaveBeenCalledWith(folderName);
+  });
+
+  it('should set linkProject to false and not call setTetheredConfiguration when isChecked is false', () => {
+    const spy = jest.spyOn(mockConfigurationLocationFacade, 'setTetheredConfiguration');
+    component.linkConfigurationToProject(false);
+
+    expect(component.linkProject).toBe(false);
+    expect(spy).not.toHaveBeenCalled();
   });
 
   it('should call getFolderPath and update folderName and linkProject', (done) => {
@@ -129,10 +202,14 @@ describe('ConfigurationLocationComponent', () => {
   });
 
   it('should not found the directory', (done) => {
+    const response: ConfigurationLocationPathPicker = {
+      path: '',
+      returnCode: ConfigurationLocationReturnCodes.DirectoryNotFound
+    }
     jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
       pipe: () => ({
         subscribe: (callback) => {
-          callback(['', ConfigurationLocationReturnCodes.DirectoryNotFound]);
+          callback(response);
           expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertType.Warning);
           done();
         },
@@ -144,10 +221,14 @@ describe('ConfigurationLocationComponent', () => {
   });
 
   it('should not have the permission in the directory', (done) => {
+    const response: ConfigurationLocationPathPicker = {
+      path: '',
+      returnCode: ConfigurationLocationReturnCodes.DirectoryNoPermission
+    }
     jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
       pipe: () => ({
         subscribe: (callback) => {
-          callback(['', ConfigurationLocationReturnCodes.DirectoryNoPermission]);
+          callback(response);
           expect(component.showAlert).toHaveBeenCalledWith(
             'Directory requires administrative privileges',
             AlertType.Warning
@@ -163,10 +244,14 @@ describe('ConfigurationLocationComponent', () => {
 
   it('should update folderName on success with non-empty path', (done) => {
     const testPath = 'valid/path';
+    const response: ConfigurationLocationPathPicker = {
+      path: testPath,
+      returnCode: ConfigurationLocationReturnCodes.Success
+    }
     jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
       pipe: () => ({
         subscribe: (callback) => {
-          callback([testPath, ConfigurationLocationReturnCodes.Success]);
+          callback(response);
           expect(component.folderName).toEqual(testPath);
           done();
         },

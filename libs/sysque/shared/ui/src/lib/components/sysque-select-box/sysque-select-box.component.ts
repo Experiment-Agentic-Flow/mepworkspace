@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { DxSelectBoxComponent } from 'devextreme-angular';
 import { DropDownOptions } from '../../models/sysque-dropdown-vm';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
@@ -10,8 +10,7 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 @Component({
   selector: 'sysque-select-box',
   templateUrl: './sysque-select-box.component.html',
-  styleUrls: ['./sysque-select-box.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./sysque-select-box.component.scss']
 })
 export class SysqueSelectBoxComponent {
   @Input() data: SystemInfo[];

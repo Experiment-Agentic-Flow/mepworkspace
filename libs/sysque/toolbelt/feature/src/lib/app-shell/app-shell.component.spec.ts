@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { DxAccordionComponent, DxTemplateDirective } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
+import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerRef } from '@angular/core';
 import { AppShellComponent } from './app-shell.component';
 import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 import { SwitchWithLabelVComponent } from '../switch-with-label-v/switch-with-label-v.component';
@@ -38,6 +38,7 @@ describe('AppShellComponent', () => {
   let component: AppShellComponent;
   let fixture: ComponentFixture<AppShellComponent>;
   let facade: IToolbeltFacade;
+  let cd: { detectChanges: jest.Mock };
   let copyPasteService = new SysQueCopyPasteService();
   facade = {} as IToolbeltFacade;
   facade.sendPopupRoutingAction = jest.fn();
@@ -245,6 +246,8 @@ describe('AppShellComponent', () => {
   });
 
   beforeEach(async () => {
+    cd = { detectChanges: jest.fn() };
+
     await TestBed.configureTestingModule({
       declarations: [
         AppShellComponent,
@@ -266,6 +269,7 @@ describe('AppShellComponent', () => {
         { provide: WorksharingService, useValue: mockWorksharingService },
         { provide: ProcessingService, useValue: mockProcessingService },
         { provide: DockableMessagesService, useValue: mockDockableMessagesService },
+        { provide: ChangeDetectorRef, useValue: cd }
       ],
     }).compileComponents();
   });
@@ -611,6 +615,28 @@ describe('AppShellComponent', () => {
     expect(component.isProcessingConduitRunsBendAngleError).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
+  });
+
+  it('should call okClickPopupMessage and remove item from localStorage when isTetherConfiguration is false', () => {
+    component.isTetherConfiguration = false;
+    const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
+
+    component.onOkClickTetherConfiguration();
+
+    expect(removeItemSpy).toHaveBeenCalledWith(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    expect(component.isTetherConfiguration).toBe(false);
+  });
+
+  it('should only remove item from localStorage and call detectChanges when isTetherConfiguration is true', () => {
+    component.isTetherConfiguration = true;
+    const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
+    const okClickPopupMessageSpy = jest.spyOn(component, 'okClickPopupMessage');
+
+    component.onOkClickTetherConfiguration();
+
+    expect(okClickPopupMessageSpy).not.toHaveBeenCalled();
+    expect(removeItemSpy).toHaveBeenCalledWith(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    expect(component.isTetherConfiguration).toBe(false);
   });
 
   it('should update maxAngle, bendAngle and isProcessingConduitRunsAngleError with correct values when processingConduitRunsAngleError$ emits number greater than 0', () => {

@@ -132,7 +132,7 @@ describe('ToolbeltEffects', () => {
       },
     ])
   );
-  dataInitializerService.UpdateSystemInfo = jest.fn(() =>
+  dataInitializerService.updateSystemInfo = jest.fn(() =>
     of([
       {
         name: 'test',
@@ -328,7 +328,7 @@ describe('ToolbeltEffects', () => {
 
   it('should update the systems', () => {
     actions$ = of(UpdateSystemInfo);
-    const spy = jest.spyOn(dataInitializerService, 'UpdateSystemInfo');
+    const spy = jest.spyOn(dataInitializerService, 'updateSystemInfo');
     effects.UpdateSystemInfo$.subscribe((result) => {
       expect(result).toEqual(InitializeSystemInfoSuccess({ systemInfo: result.systemInfo }));
       expect(spy).toHaveBeenCalledTimes(1);

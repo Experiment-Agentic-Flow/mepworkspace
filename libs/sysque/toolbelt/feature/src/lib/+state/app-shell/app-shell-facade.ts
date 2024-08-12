@@ -81,7 +81,7 @@ export class AppShellFacade implements IAppShellFacade {
     return this.store.select(selectToolBeltItems);
   }
 
-  public getStorage(key: string): any {
+  public getStorage(key: string): string {
     return this.localStorageService.getStorage(key);
   }
 

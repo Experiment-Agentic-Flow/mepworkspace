@@ -15,7 +15,7 @@ export interface IAppShellFacade {
   selectShowAddFittingResultPanel(): Observable<boolean>;
   selectAddFittingMode(): Observable<boolean>;
   selectToolBeltItems(): Observable<ToolGroup[]>;
-  getStorage(key: string): any;
+  getStorage(key: string): string;
   onDoneAction(): void;
   updateStorage(key: string, value: string): void;
   initializeData(): void;

@@ -41,10 +41,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   public showOrNotShow: boolean = false;
   public folderName: string = '';
   public dockedState = new SysqueElectricalState();
+  public shouldShowMessageLinkedProject = false;
 
-  private unsubscribe$ = new Subject<void>();
   private readonly closed$ = new Subject<void>();
-  private shouldShowMessageLinkedProject = false;
 
   constructor(
     @Inject(CONFIGURATION_LOCATION_FACADE_TOKEN) private configurationLocationFacade: IConfigurationLocationFacade, 
@@ -71,19 +70,18 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   public ngOnDestroy(): void {
-    this.unsubscribe$.next();
     this.closed$.next();
     this.closed$.complete();
   }
 
-  public linkConfigurationToProject(isChecked: boolean) {
+  public linkConfigurationToProject(isChecked: boolean): void {
     this.linkProject = isChecked;
     if (this.linkProject === true) {
       this.configurationLocationFacade.setTetheredConfiguration(this.folderName);
     }
   }
 
-  closeWindow() {
+  public closeWindow(): void {
     if(this.shouldShowMessageLinkedProject){
       this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE, true);
     }
@@ -94,13 +92,13 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     }
   }
 
-  public onFileSelected() {
+  public onFileSelected(): void {
     this.configurationLocationFacade
       .getNewFolderPath()
       .pipe(skip(1), take(1))
       .subscribe((response) => {
         this.alertName = 'Failure';
-        switch (response[1]) {
+        switch (response.returnCode) {
           case ConfigurationLocationReturnCodes.DirectoryNotFound: {
             this.showAlert('Directory does not exist.', AlertType.Warning);
             break;
@@ -110,8 +108,8 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
             break;
           }
           case ConfigurationLocationReturnCodes.Success: {
-            if (response[0] != '') {
-              this.folderName = response[0];
+            if (response.path != '') {
+              this.folderName = response.path;
             }
             break;
           }
@@ -120,20 +118,20 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     this.configurationLocationFacade.folderSelection();
   }
 
-  public onDismissClick() {
+  public onDismissClick(): void {
     this.configurationLocationFacade.windowResize(this.nonAlertHeight);
     this.showOrNotShow = false;
     this.warningMessage = '';
   }
 
-  public onRevertClick() {
+  public onRevertClick(): void {
     this.linkProject = false;
     this.configurationLocationFacade.revertConfigurationLocation().pipe(take(1)).subscribe(lastSavedConfigurationPath => {
       this.folderName = lastSavedConfigurationPath;
     })
   }
 
-  public onApplyClick() {
+  public onApplyClick(): void {
     this.configurationLocationFacade.verifyDirectory(this.folderName).pipe(
       take(1),
       switchMap(verifiedPath => {
@@ -152,22 +150,22 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
         }
       })
     ).subscribe(response => {
-      if (response.item1 === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject) {
+      if (response.returnCode === ConfigurationLocationApplyReturnCodes.SuccessLinkedProject) {
         this.shouldShowMessageLinkedProject = true;
       }
-      this.updateDockState(response.item2);
+      this.updateDockState(response.systemsList);
       this.closeWindow();
     });
   }
 
-  public showAlert(messageAlert: string, alertType: string) {
+  public showAlert(messageAlert: string, alertType: string): void {
     this.configurationLocationFacade.windowResize(this.alertHeight);
     this.showOrNotShow = true;
     this.warningMessage = messageAlert;
     this.alertType = alertType;
   }
 
-  private updateDockState(systemInfo: SystemInfo[]) {
+  private updateDockState(systemInfo: SystemInfo[]): void {
     this.dockedState.selectedSystem = '';
     this.dockedState.systemList = systemInfo;
     this.configurationLocationFacade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
