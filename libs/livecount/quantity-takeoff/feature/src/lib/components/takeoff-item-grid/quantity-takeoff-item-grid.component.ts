@@ -768,25 +768,26 @@ export class TakeoffItemGridComponent implements OnInit, AfterViewInit, OnDestro
   deleteTakeoffItem() {
     let deleteItem = { ...this.selectedRow };
     deleteItem.properties = [];
-    if (!!this.selectedRow.parentId) {
-      this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
-    } else {
-      const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
-        message: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'),
-        primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
-        secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
-        dialogWidth: '316px',
-        useInnerHTML: true,
-      });
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
+      primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
+      secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
+      dialogWidth: '316px',
+      useInnerHTML: true,
+    });
 
-      const deleteDialog = this.dialogService.customDialog(dialogOptions);
+    dialogOptions.message = !!this.selectedRow.parentId ? this.translocoService.translate(
+      featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage'
+    ) : this.translocoService.translate(
+      featureScopeName + '.deleteTakeoff.deleteTakeoffMessage'
+    );
 
-      deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-        if (deleteConfirmed) {
-          this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
-        }
-      });
-    }
+    const deleteDialog = this.dialogService.customDialog(dialogOptions);
+
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItem);
+      }
+    });
   }
 }

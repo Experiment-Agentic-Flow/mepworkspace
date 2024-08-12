@@ -113,6 +113,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
   public isSelectionMismatchEquipment = false;
   public isSpecificationMissing = false;
   public isCodeCheckingExceedingMaximumAngle = false;
+  public isWireFillSpecInformationNotAvailable = false;
+  public isCommentsOrConduitIdMissing = false;
 
   //#endregion
 
@@ -133,7 +135,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     private dockableMessagesService: DockableMessagesService,
     private zone: NgZone,
     private cd: ChangeDetectorRef
-  ) { }
+  ) {}
 
   public ngOnDestroy(): void {
     window.removeEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
@@ -161,11 +163,20 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   public shouldDisplayPopup(): boolean {
     return (
-      this.isProcessingNoAccess || this.isProcessingNoActiveDocument || this.isInvalidSelection ||
-      this.isWorksharingSyncNecessary || this.isDuplicateTypeNotFound || this.isProcessingExtendTrimError ||
-      this.isProcessingConduitRunsBendAngleError || this.isProcessingConduitRunsAngleError || this.isSelectionMismatchCableTray ||
-      this.isSelectionMismatchConduits || this.isSelectionMismatchEquipment ||
-      this.isFamilyNotExists || this.isSpecificationMissing || this.isCodeCheckingExceedingMaximumAngle
+      this.isProcessingNoAccess ||
+      this.isProcessingNoActiveDocument ||
+      this.isInvalidSelection ||
+      this.isWorksharingSyncNecessary ||
+      this.isDuplicateTypeNotFound ||
+      this.isProcessingExtendTrimError ||
+      this.isProcessingConduitRunsBendAngleError ||
+      this.isProcessingConduitRunsAngleError ||
+      this.isSelectionMismatchCableTray ||
+      this.isSelectionMismatchConduits ||
+      this.isSpecificationMissing ||
+      this.isCodeCheckingExceedingMaximumAngle ||
+      this.isWireFillSpecInformationNotAvailable ||
+      this.isCommentsOrConduitIdMissing
     );
   }
 
@@ -205,6 +216,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     if (this.isCodeCheckingExceedingMaximumAngle) {
       return GlobalConstants.CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE;
+    }
+    if (this.isWireFillSpecInformationNotAvailable) {
+      return GlobalConstants.WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE;
+    }
+    if (this.isCommentsOrConduitIdMissing) {
+      return GlobalConstants.COMMENTS_OR_CONDUIT_ID_MISSING;
     }
   }
 
@@ -280,32 +297,35 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   public checkIfMissingFamilies(): void {
-    this.facade.checkIfMissingFamilies().pipe(takeUntil(this.closed$)).subscribe((downloadResponse) => {
-      switch (downloadResponse) {
-        case DownloadFamiliesReturnCodes.Download:
-          this.areMissing = true;
-          this.isError = false;
-          this.confirmationButton = GlobalConstants.Yes;
-          this.isDisapprovalButtonDisabled = false;
-          this.disapprovalButton = GlobalConstants.No;
-          this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
-          this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
-          break;
-        case DownloadFamiliesReturnCodes.NotDownload:
-          this.areMissing = false;
-          this.isError = false;
-          this.checkInvalidShortcuts();
-          break;
-        case DownloadFamiliesReturnCodes.Error:
-          this.areMissing = false;
-          this.isError = true;
-          this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
-          this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
-          this.confirmationButton = GlobalConstants.Dismiss;
-          this.isDisapprovalButtonDisabled = true;
-          break;
-      }
-    })
+    this.facade
+      .checkIfMissingFamilies()
+      .pipe(takeUntil(this.closed$))
+      .subscribe((downloadResponse) => {
+        switch (downloadResponse) {
+          case DownloadFamiliesReturnCodes.Download:
+            this.areMissing = true;
+            this.isError = false;
+            this.confirmationButton = GlobalConstants.Yes;
+            this.isDisapprovalButtonDisabled = false;
+            this.disapprovalButton = GlobalConstants.No;
+            this.dialogTitle = GlobalConstants.DownloadMissingFamiliesTitle;
+            this.dialogBody = GlobalConstants.DownloadMissingFamiliesBody;
+            break;
+          case DownloadFamiliesReturnCodes.NotDownload:
+            this.areMissing = false;
+            this.isError = false;
+            this.checkInvalidShortcuts();
+            break;
+          case DownloadFamiliesReturnCodes.Error:
+            this.areMissing = false;
+            this.isError = true;
+            this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
+            this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
+            this.confirmationButton = GlobalConstants.Dismiss;
+            this.isDisapprovalButtonDisabled = true;
+            break;
+        }
+      });
   }
 
   public onConfirmationClick(): void {
@@ -322,9 +342,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
           this.downloadProgress = (this.downloadProgress || 0) + 20;
           if (this.downloadProgress >= 100) {
             clearInterval(intervalId);
-            this.facade.downloadMissingFamilies().pipe(takeUntil(this.closed$)).subscribe((response) => {
-              this.isError = response;
-            })
+            this.facade
+              .downloadMissingFamilies()
+              .pipe(takeUntil(this.closed$))
+              .subscribe((response) => {
+                this.isError = response;
+              });
             if (!this.isError) {
               this.dialogTitle = GlobalConstants.TitleForUnableToDownloadMissingFamilies;
               this.dialogBody = GlobalConstants.BodyForUnableToDownloadMissingFamilies;
@@ -430,6 +453,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
         break;
       case GlobalConstants.CODE_CHECKING_EXCEEDING_MAXIMUM_ANGLE:
         this.dockableMessagesService.setCodeCheckingExceedingMaximumAngle(false, 0, 0);
+        break;
+      case GlobalConstants.WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE:
+        this.dockableMessagesService.setWireFillSpecInformationNotAvailable(false);
+        break;
+      case GlobalConstants.COMMENTS_OR_CONDUIT_ID_MISSING:
+        this.dockableMessagesService.setCommentsOrConduitIdMissing(false);
         break;
     }
   }
@@ -581,11 +610,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.maxAngle = maxAngle;
         this.bendAngle = bendAngle;
         if (maxAngle !== 0 && bendAngle !== 0) {
-          this.setPopupDialogTitleAndBody(true, 'ConduitRunsAngleError')
+          this.setPopupDialogTitleAndBody(true, 'ConduitRunsAngleError');
         } else {
-          this.setPopupDialogTitleAndBody(false, 'ConduitRunsAngleError')
+          this.setPopupDialogTitleAndBody(false, 'ConduitRunsAngleError');
         }
-
       });
 
     this.dockableMessagesService.codeCheckingExceedingMaximumAngle$
@@ -595,11 +623,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.maxAngle = maxAngle;
         this.bendAngle = bendAngle;
         if (maxAngle !== 0 && bendAngle !== 0) {
-          this.setPopupDialogTitleAndBody(true, 'CodeCheckingExceedingMaximumAngle')
+          this.setPopupDialogTitleAndBody(true, 'CodeCheckingExceedingMaximumAngle');
         } else {
-          this.setPopupDialogTitleAndBody(false, 'CodeCheckingExceedingMaximumAngle')
+          this.setPopupDialogTitleAndBody(false, 'CodeCheckingExceedingMaximumAngle');
         }
-
       });
 
     this.dockableMessagesService.selectionMismatchCodeChecking$
@@ -617,6 +644,14 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.dockableMessagesService.specificationMissing$
       .pipe(takeUntil(this.closed$))
       .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'SpecificationMissing'));
+
+    this.dockableMessagesService.wireFillSpecInformationNotAvailable$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'WireFillSpecInformationNotAvailable'));
+
+    this.dockableMessagesService.commentsOrConduitIdMissing$
+      .pipe(takeUntil(this.closed$))
+      .subscribe((value) => this.setPopupDialogTitleAndBody(value, 'CommentsOrConduitIdMissing'));
 
     this.worksharingService.worksharingInProgress$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       this.isWorksharingSyncInProgress = value;
@@ -669,8 +704,30 @@ export class AppShellComponent implements OnInit, OnDestroy {
     this.dockableMessagesService.updatingNominalSizeStatus$.pipe(takeUntil(this.closed$)).subscribe((totalCount) => {
       this.isProgressBarVisible = totalCount !== 0;
       if (totalCount !== 0) {
-        this.progressBarBody = GlobalConstants.UpdatingNominalSizeStatusBody + ' ' + totalCount + ' ' + GlobalConstants.UpdatingNominalSizeStatusBodyElements;
+        this.progressBarBody =
+          GlobalConstants.UpdatingNominalSizeStatusBody +
+          ' ' +
+          totalCount +
+          ' ' +
+          GlobalConstants.UpdatingNominalSizeStatusBodyElements;
         this.progressBarTitle = GlobalConstants.ApplyNominalSizeTitle;
+      } else {
+        this.progressBarBody = '';
+        this.progressBarTitle = '';
+      }
+      this.cd.detectChanges();
+    });
+
+    this.dockableMessagesService.updatingExtendedDataStatus$.pipe(takeUntil(this.closed$)).subscribe((totalCount) => {
+      this.isProgressBarVisible = totalCount !== 0;
+      if (totalCount !== 0) {
+        this.progressBarBody =
+          GlobalConstants.UpdatingExtendedDataStatusBody +
+          ' ' +
+          totalCount +
+          ' ' +
+          GlobalConstants.UpdatingNominalSizeStatusBodyElements;
+        this.progressBarTitle = GlobalConstants.UpdateExtendedDataStatusTitle;
       } else {
         this.progressBarBody = '';
         this.progressBarTitle = '';
@@ -704,8 +761,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
     this.processingService.processingConduits$.pipe(takeUntil(this.closed$)).subscribe((value) => {
       if (value !== 0) {
-        this.progressBarBody =
-          GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingConduits;
+        this.progressBarBody = GlobalConstants.ProcessingTitle + ' ' + value + ' ' + GlobalConstants.ProcessingConduits;
         this.progressBarTitle = GlobalConstants.ProcessingTitle;
       } else {
         this.progressBarBody = '';
@@ -729,7 +785,20 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   private setPopupDialogTitleAndBody(
     value: boolean,
-    type: 'NoAccess' | 'NoActiveDocument' | 'NoDuplicateType' | 'SyncNecessary' | 'ExtendTrimError' | 'SelectionMismatchConduits' | 'SelectionMismatchCableTray' | 'InvalidSelection' | 'SpecificationMissing' | 'CodeCheckingExceedingMaximumAngle' | 'ConduitRunsBendAngleError'
+    type:
+      | 'NoAccess'
+      | 'NoActiveDocument'
+      | 'NoDuplicateType'
+      | 'SyncNecessary'
+      | 'ExtendTrimError'
+      | 'SelectionMismatchConduits'
+      | 'SelectionMismatchCableTray'
+      | 'InvalidSelection'
+      | 'SpecificationMissing'
+      | 'CodeCheckingExceedingMaximumAngle'
+      | 'WireFillSpecInformationNotAvailable'
+      | 'CommentsOrConduitIdMissing'
+      | 'ConduitRunsBendAngleError'
       | 'ConduitRunsAngleError'
   ): void {
     let titleKey = '';
@@ -769,8 +838,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
           break;
         case 'ConduitRunsAngleError':
           this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
-          this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle +
-            GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+          this.popupDialogBody =
+            GlobalConstants.ProcessingConduitRunsAngleErrorBody +
+            this.maxAngle +
+            GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun +
+            this.bendAngle +
+            '.';
           this.cd.detectChanges();
           this.isProcessingConduitRunsAngleError = true;
           return;
@@ -778,12 +851,19 @@ export class AppShellComponent implements OnInit, OnDestroy {
           this.popupDialogTitle = GlobalConstants.ProcessingConduitRunsBendAngleErrorTitle;
 
           if (this.isMaximumAngleExceeded) {
-            this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleErrorBody + this.maxAngle +
-              GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
-          }
-          else {
-            this.popupDialogBody = GlobalConstants.ProcessingConduitRunsAngleNotExceededBody + this.maxAngle +
-              GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun + this.bendAngle + '.';
+            this.popupDialogBody =
+              GlobalConstants.ProcessingConduitRunsAngleErrorBody +
+              this.maxAngle +
+              GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun +
+              this.bendAngle +
+              '.';
+          } else {
+            this.popupDialogBody =
+              GlobalConstants.ProcessingConduitRunsAngleNotExceededBody +
+              this.maxAngle +
+              GlobalConstants.ProcessingConduitRunsAngleErrorBodyCurrentRun +
+              this.bendAngle +
+              '.';
           }
 
           this.cd.detectChanges();
@@ -809,6 +889,16 @@ export class AppShellComponent implements OnInit, OnDestroy {
           bodyKey = 'SpecificationMissingBody';
           this.isSpecificationMissing = true;
           break;
+        case GlobalConstants.WIRE_FILL_SPEC_INFORMATION_NOT_AVAILABLE:
+          titleKey = 'WireFillSpecInformationNotAvailableTitle';
+          bodyKey = 'WireFillSpecInformationNotAvailableBody';
+          this.isWireFillSpecInformationNotAvailable = true;
+          break;
+        case GlobalConstants.COMMENTS_OR_CONDUIT_ID_MISSING:
+          titleKey = 'CommentsOrConduitIdMissingTitle';
+          bodyKey = 'CommentsOrConduitIdMissingBody';
+          this.isCommentsOrConduitIdMissing = true;
+          break;
       }
     } else {
       this.isProcessingNoAccess = false;
@@ -825,6 +915,8 @@ export class AppShellComponent implements OnInit, OnDestroy {
       this.isInvalidSelection = false;
       this.isSelectionMismatchConduits = false;
       this.isCodeCheckingExceedingMaximumAngle = false;
+      this.isWireFillSpecInformationNotAvailable = false;
+      this.isCommentsOrConduitIdMissing = false;
     }
 
     this.popupDialogTitle = value ? GlobalConstants[titleKey] : '';

@@ -74,6 +74,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public void LaunchPrimaryAutoCountSearch()
     {
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickNewSearchAutoCountButton();
     }
 

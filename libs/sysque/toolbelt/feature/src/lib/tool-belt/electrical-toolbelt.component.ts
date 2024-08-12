@@ -10,7 +10,7 @@ import { createDialog } from '../popup-dialog-factory/popup-dialog.facade';
 import { Observable, Subscription } from 'rxjs';
 import {
   IToolbeltFacade,
-  TOOLBELT_FACADE_TOKEN
+  TOOLBELT_FACADE_TOKEN,
 } from '../../../../data-access/src/lib/domain/facades-models/toolbelt-facade-interface';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
 import { GlobalConstants } from '../constants/global-constants';
@@ -44,9 +44,11 @@ export class ElectricalToolbeltComponent implements OnInit {
   public selectedItem: ToolItem;
   public selectionExist = false;
   public isReportingDialog = false;
-  constructor(@Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
-              private cdr: ChangeDetectorRef,
-              private acrylicSurfaceService: AcrylicSurfaceService) {
+  constructor(
+    @Inject(TOOLBELT_FACADE_TOKEN) private facade: IToolbeltFacade,
+    private cdr: ChangeDetectorRef,
+    private acrylicSurfaceService: AcrylicSurfaceService
+  ) {
     this.emitRotationValue = this.emitRotationValue.bind(this);
   }
 
@@ -164,7 +166,7 @@ export class ElectricalToolbeltComponent implements OnInit {
       GlobalConstants.PANELCIRCUIT_REPORT_DIALOG,
       GlobalConstants.APPLY_SYSTEM_DATA,
       GlobalConstants.APPLY_NOMINAL_SIZE,
-      GlobalConstants.UPDATE_EXTENDED_DATA
+      GlobalConstants.UPDATE_EXTENDED_DATA,
     ];
     const dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
@@ -174,7 +176,11 @@ export class ElectricalToolbeltComponent implements OnInit {
     if (item.items !== undefined) {
       this.toggleNestedMenu(item);
     }
-    if (item.itemName === GlobalConstants.AddDataParameters || item.itemName === GlobalConstants.CODE_CHECKING) {
+    if (
+      item.itemName === GlobalConstants.AddDataParameters ||
+      item.itemName === GlobalConstants.CODE_CHECKING ||
+      item.itemName === GlobalConstants.Reporting
+    ) {
       item.items.forEach((x: { disabled?: boolean }) => (x.disabled = !this.selectionExist));
     }
     if (dialogConstants.includes(item.itemName)) {
@@ -183,19 +189,21 @@ export class ElectricalToolbeltComponent implements OnInit {
       this.acrylicSurfaceService.show();
       return;
     }
-    if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle')
-    {
-        this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem);
-        return;
+    if (item.itemName === 'Check for Exceeding Fill %' || item.itemName === 'Check for Exceeding Max Angle') {
+      this.facade.sendPopupRoutingNoDialogs(item.itemName, dockedState.selectedSystem);
+      return;
     }
 
-    this.isReportingDialog = item.itemName === 'Reporting';
+    this.isReportingDialog = item.itemName === GlobalConstants.Reporting;
     this.itemName = item.itemName;
     let sysquePopupConfig = new SysquePopupConfig();
     createDialog(sysquePopupConfig, item.itemName);
-    if (item.itemName !== GlobalConstants.SYSQUE_GAUGE_DIALOG && 
-        item.itemName !== GlobalConstants.AddDataParameters &&
-        item.itemName !== 'Code Checking') {
+    if (
+      item.itemName !== GlobalConstants.SYSQUE_GAUGE_DIALOG &&
+      item.itemName !== GlobalConstants.AddDataParameters &&
+      !this.isReportingDialog &&
+      item.itemName !== 'Code Checking'
+    ) {
       this.acrylicSurfaceService.show();
     }
     if (item.items == undefined || item.items.length == 0) {
@@ -207,7 +215,9 @@ export class ElectricalToolbeltComponent implements OnInit {
   isItemDisabled(item: MenuItem) {
     let dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
-    if (['Convert System', 'Place Coupling', 'Apply Equipment Details', 'Apply System Data', 'Apply Nominal Size'].includes(item.itemName)) {
+    if (['Convert System','Place Coupling','Apply Equipment Details','Apply System Data','Apply Nominal Size',
+      'Reporting'].includes(item.itemName)
+    ) {
       let shouldBeDisabled = true;
 
       if (this.selectionExist && (item.itemName !== 'Apply Equipment Details' ? dockedState.selectedSystem : true)) {
