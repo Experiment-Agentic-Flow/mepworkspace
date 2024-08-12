@@ -372,49 +372,45 @@ describe('Estimate Line Item Mapper', () => {
     );
   });
 
-  [null, undefined].forEach((unitPrice) => {
-    it(`should set the unitPrice to takeoff price if estimateLineItem unitPrice is ${JSON.stringify(
-      unitPrice
-    )}`, () => {
-      const activeTakeoff = <ActiveTakeoff>{
-        catalogNumber: 'catalog-number-1',
-        description: 'description',
-        itemId: 'item-id',
-        itemType: 'item-type',
-        manufacturer: 'manufacturer',
-        pricing: <TakeoffPricing>{
-          price: 3.89,
-          priceQuantity: 2.5,
-          priceTotal: 7.54,
-        },
-        labor: <TakeoffLabor>{
-          labor: 3,
-          laborQuantity: 5.4,
-          laborTotal: 22.5,
-        },
-        measureType: 'count',
-      };
+  it('should set the unitPrice to takeoff price if the price is not a company defined value ', () => {
+    const activeTakeoff = <ActiveTakeoff>{
+      catalogNumber: 'catalog-number-1',
+      description: 'description',
+      itemId: 'item-id',
+      itemType: 'item-type',
+      manufacturer: 'manufacturer',
+      pricing: <TakeoffPricing>{
+        price: 3.89,
+        priceQuantity: 2.5,
+        priceTotal: 7.54,
+      },
+      labor: <TakeoffLabor>{
+        labor: 3,
+        laborQuantity: 5.4,
+        laborTotal: 22.5,
+      },
+      measureType: 'count',
+    };
 
-      const partialLineItem = {
-        catalog: Catalog.Custom,
+    const partialLineItem = {
+      catalog: Catalog.Custom,
+      id: 'Line_1234',
+      componentProperties: { installationType: 'installation-type' },
+      unitPrice: 3.89,
+    } as Partial<EstimateLineItem>;
+
+    expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
+      expect.objectContaining({
         id: 'Line_1234',
-        componentProperties: { installationType: 'installation-type' },
-        unitPrice,
-      } as Partial<EstimateLineItem>;
-
-      expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
-        expect.objectContaining({
-          id: 'Line_1234',
-          unitPrice: 3.89,
-          drawingId: 'EST_1234',
-          estimateId: 'EST_1234',
-        })
-      );
-    });
+        unitPrice: 3.89,
+        drawingId: 'EST_1234',
+        estimateId: 'EST_1234',
+      })
+    );
   });
 
   [0, 5.0].forEach((unitPrice) => {
-    it('should set the unitPrice to estimateLineItem unitPrice value', () => {
+    it('should set the unitPrice to estimateLineItem unitPrice value if is a Company defined value', () => {
       const activeTakeoff = <ActiveTakeoff>{
         catalogNumber: 'catalog-number-1',
         description: 'description',
@@ -439,12 +435,13 @@ describe('Estimate Line Item Mapper', () => {
         id: 'Line_1234',
         componentProperties: { installationType: 'installation-type' },
         unitPrice,
+        priceOrigin: PriceOrigin.CompanyDefined,
       } as Partial<EstimateLineItem>;
 
       expect(mapToEstimateLineItem(activeTakeoff, null, 'EST_1234', partialLineItem)).toEqual(
         expect.objectContaining({
           id: 'Line_1234',
-          unitPrice,          
+          unitPrice,
           drawingId: 'EST_1234',
           estimateId: 'EST_1234',
         })
