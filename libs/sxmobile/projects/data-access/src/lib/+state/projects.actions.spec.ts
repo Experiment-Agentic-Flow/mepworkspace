@@ -77,4 +77,8 @@ describe('Projects Actions', () => {
       '[Projects] Projects Breadcrumbs Changed'
     );
   });
+
+  it('should return setSelectedProject action', () => {
+    expect(ProjectsActions.setSelectedProject({ project: null }).type).toBe('[Projects] Set Selected Project');
+  });
 });

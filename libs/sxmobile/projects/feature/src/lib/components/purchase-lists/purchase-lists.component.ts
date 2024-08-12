@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { ProjectsService, Urls } from '@hcworkspace/sxmobile/projects/feature';
+import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Observable, Subject, takeUntil } from 'rxjs';
-import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-purchase-lists',
@@ -16,14 +16,12 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   showSpinner: boolean;
   presetLists: PresetList[] = [];
   purchaseLists: PurchaseList[] = [];
+  selectedProject: ProcurementProject;
 
-  constructor(
-    private projectsFacade: SxmobileProjectsFacade,
-    private projectsService: ProjectsService
-  ) {}
+  constructor(private projectsFacade: SxmobileProjectsFacade) {}
 
   ngOnInit() {
-    //TODO: replace projectName and id from the selected project in the store
+    this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.projectsFacade.setProjectBreadcrumbs([
       {
         id: 'projects',
@@ -32,37 +30,50 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
       },
       {
         id: 'projectName',
-        name: 'Westminster Building',
-        path: `${Urls.projects}/1`,
+        name: this.selectedProject?.projectName,
+        path: `${Urls.projects}/${this.selectedProject?.id}`,
       },
     ]);
 
-    this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
-
+    this.handleProjectChange();
     this.getListsInfo();
     this.listsErrorsHandler();
   }
 
-  getListsInfo(): void {
-    this.showSpinner = true;
+  handleProjectChange() {
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+      this.showSpinner = true;
 
+      this.selectedProject = project;
+
+      this.projectsFacade.setProjectBreadcrumbs([
+        {
+          id: 'projects',
+          name: 'Projects',
+          path: Urls.projects,
+        },
+        {
+          id: 'projectName',
+          name: this.selectedProject?.projectName,
+          path: `${Urls.projects}/${this.selectedProject?.id}`,
+        },
+      ]);
+    });
+  }
+
+  getListsInfo(): void {
     this.projectsFacade.allPresetListItems$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((presetLists: PresetList[]) => {
-        if (presetLists?.length) {
-          this.presetLists = [...presetLists];
-        }
-
-        this.projectsService.loadAllPurchaseLists();
+        this.presetLists = [...presetLists];
+        this.showSpinner = false;
       });
 
     this.projectsFacade.allPurchaseListItems$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((purchaseLists: PurchaseList[]) => {
-        if (purchaseLists?.length) {
-          this.purchaseLists = [...purchaseLists];
-          this.showSpinner = false;
-        }
+        this.purchaseLists = [...purchaseLists];
+        this.showSpinner = false;
       });
   }
 
