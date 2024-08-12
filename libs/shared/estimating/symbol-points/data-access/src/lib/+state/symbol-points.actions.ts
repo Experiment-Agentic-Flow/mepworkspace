@@ -28,18 +28,14 @@ export const loadSymbolPointsSuccess = createAction(
 
 export const loadSymbolPointsFailure = createAction(SymbolPointsActionTypes.loadAllSymbolPointsFailure);
 
-export const loadCompanySelectedSymbolPointIds = createAction(
-  SymbolPointsActionTypes.loadCompanySettings
-);
+export const loadCompanySettings = createAction(SymbolPointsActionTypes.loadCompanySettings);
 
-export const loadCompanySelectedSymbolPointIdsSuccess = createAction(
+export const loadCompanySettingsSuccess = createAction(
   SymbolPointsActionTypes.loadCompanySettingsSuccess,
   props<{ chosenSymbolPointIds: string[]; chosenDefaultSymbolPointIds: string[] }>()
 );
 
-export const loadCompanySelectedSymbolPointIdsFailure = createAction(
-  SymbolPointsActionTypes.loadCompanySettingsFailure
-);
+export const loadCompanySettingsFailure = createAction(SymbolPointsActionTypes.loadCompanySettingsFailure);
 
 export const saveCompanySelectedSymbolPointIds = createAction(
   SymbolPointsActionTypes.saveCompanySelectedSymbolPointIds,
@@ -68,4 +64,3 @@ export const createCustomCompanySymbolPointSuccess = createAction(
 export const createCustomCompanySymbolPointFailure = createAction(
   SymbolPointsActionTypes.createCustomCompanySymbolPointFailure
 );
-

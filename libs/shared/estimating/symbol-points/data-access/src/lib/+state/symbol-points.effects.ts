@@ -40,17 +40,17 @@ export class SymbolPointsEffects {
 
   loadCompanySelectedSymbolPoints$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SymbolPointsActions.loadCompanySelectedSymbolPointIds),
+      ofType(SymbolPointsActions.loadCompanySettings),
       switchMap(() => {
         return this.symbolPointsService.getCompanySelectedSymbolPointsIds().pipe(
           map((response: CompanySymbolPointsIds) =>
-            SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess({
+            SymbolPointsActions.loadCompanySettingsSuccess({
               chosenDefaultSymbolPointIds: response.data.chosenDefaultSymbolPointIds,
               chosenSymbolPointIds: response.data.chosenSymbolPointIds,
             })
           ),
           catchError(() => {
-            return of(SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure());
+            return of(SymbolPointsActions.loadCompanySettingsFailure());
           })
         );
       })
@@ -127,7 +127,7 @@ export class SymbolPointsEffects {
     this.customerFacade.selectedCustomerId$.pipe(takeUntilDestroyed()).subscribe((customerSelectedId) => {
       if (customerSelectedId) {
         this.store.dispatch(SymbolPointsActions.loadSymbolPoints());
-        this.store.dispatch(SymbolPointsActions.loadCompanySelectedSymbolPointIds());
+        this.store.dispatch(SymbolPointsActions.loadCompanySettings());
       }
     });
   }

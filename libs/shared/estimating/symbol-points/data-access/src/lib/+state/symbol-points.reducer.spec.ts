@@ -34,7 +34,7 @@ describe('SymbolPoints Reducer', () => {
 
   describe('LoadCompanySelectedSymbolPointIds', () => {
     it('should set loadedCompanySelectedSymbolPointIds to false', () => {
-      const action = SymbolPointsActions.loadCompanySelectedSymbolPointIds();
+      const action = SymbolPointsActions.loadCompanySettings();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
     });
@@ -43,7 +43,7 @@ describe('SymbolPoints Reducer', () => {
   describe('LoadCompanySelectedSymbolPointIdsSuccess', () => {
     it('should update companySelectedSymbolPointIds, companySelectedDefaultSymbolPointIds and loadedCompanySelectedSymbolPointIds to true', () => {
       const mockPayload = ['1', '2'];
-      const action = SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess({
+      const action = SymbolPointsActions.loadCompanySettingsSuccess({
         chosenSymbolPointIds: mockPayload,
         chosenDefaultSymbolPointIds: mockPayload,
       });
@@ -56,7 +56,7 @@ describe('SymbolPoints Reducer', () => {
 
   describe('LoadCompanySelectedSymbolPointIdsFailure', () => {
     it('should set loadedCompanySelectedSymbolPointIds to false', () => {
-      const action = SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure();
+      const action = SymbolPointsActions.loadCompanySettingsFailure();
       const result: SymbolPointsState = reducer(initialState, action);
       expect(result).toBeDefined();
     });
@@ -97,7 +97,13 @@ describe('SymbolPoints Reducer', () => {
 
   describe('createCustomCompanySymbolPointSuccess', () => {
     it('should update symbolPoints', () => {
-      const mockPayload = { id: '1', name: 'test 1', tags: [], url: 'https://test.url', fileType: 'svg' } as SymbolPoint;
+      const mockPayload = {
+        id: '1',
+        name: 'test 1',
+        tags: [],
+        url: 'https://test.url',
+        fileType: 'svg',
+      } as SymbolPoint;
       const action = SymbolPointsActions.createCustomCompanySymbolPointSuccess({ symbolPoint: mockPayload });
 
       const result: SymbolPointsState = reducer(initialState, action);

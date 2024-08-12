@@ -132,10 +132,7 @@ describe('SymbolPointsEffects', () => {
       const mockSymbolIDsEmpty = { status: 'status', message: 'message', data: [] } as DefaultSymbolPointIds;
       const mockSymbolIDsNull = { status: 'status', message: 'message', data: null } as DefaultSymbolPointIds;
 
-      spyOn(symbolPointsService, 'getAllIds').and.returnValues(
-        of(mockSymbolIDsEmpty),
-        of(mockSymbolIDsNull)
-      );
+      spyOn(symbolPointsService, 'getAllIds').and.returnValues(of(mockSymbolIDsEmpty), of(mockSymbolIDsNull));
       const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.stub();
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
@@ -161,14 +158,14 @@ describe('SymbolPointsEffects', () => {
         status: 'success',
         data: { chosenSymbolPointIds: ['1', '2'], chosenDefaultSymbolPointIds: ['3', '4'] },
       };
-      actions$ = hot('a', { a: SymbolPointsActions.loadCompanySelectedSymbolPointIds });
+      actions$ = hot('a', { a: SymbolPointsActions.loadCompanySettings });
       const serviceSpy = spyOn(symbolPointsService, 'getCompanySelectedSymbolPointsIds').and.returnValue(
         of(selectedCompanySymbolPointIds)
       );
       effects = TestBed.inject(SymbolPointsEffects);
       expect(effects.loadCompanySelectedSymbolPoints$).toBeObservable(
         hot('a', {
-          a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess({
+          a: SymbolPointsActions.loadCompanySettingsSuccess({
             chosenDefaultSymbolPointIds: selectedCompanySymbolPointIds.data.chosenDefaultSymbolPointIds,
             chosenSymbolPointIds: selectedCompanySymbolPointIds.data.chosenSymbolPointIds,
           }),
@@ -179,11 +176,11 @@ describe('SymbolPointsEffects', () => {
 
     it('should dispatch LoadCompanySelectedSymbolPointIdsFailure action when service return result invalid', () => {
       const symbolPointsService = TestBed.inject(SymbolPointsService);
-      actions$ = hot('a', { a: SymbolPointsActions.loadCompanySelectedSymbolPointIds });
+      actions$ = hot('a', { a: SymbolPointsActions.loadCompanySettings });
       spyOn(symbolPointsService, 'getCompanySelectedSymbolPointsIds').and.returnValue(<any>throwError(''));
       effects = TestBed.inject(SymbolPointsEffects);
       expect(effects.loadCompanySelectedSymbolPoints$).toBeObservable(
-        hot('a', { a: SymbolPointsActions.loadCompanySelectedSymbolPointIdsFailure() })
+        hot('a', { a: SymbolPointsActions.loadCompanySettingsFailure() })
       );
     });
   });
@@ -357,11 +354,11 @@ describe('SymbolPointsEffects', () => {
       expect(store.dispatch).not.toHaveBeenCalled();
     });
 
-    it('should dispatch loadSymbolPoints and loadCompanySelectedSymbolPointIds actions when customerSelected$ emits true', () => {
+    it('should dispatch loadSymbolPoints and loadCompanySettings actions when customerSelected$ emits true', () => {
       customerFacadeStub.selectedCustomerId$ = of('id');
       effects = TestBed.inject(SymbolPointsEffects);
 
-      const actions = [SymbolPointsActions.loadSymbolPoints(), SymbolPointsActions.loadCompanySelectedSymbolPointIds()];
+      const actions = [SymbolPointsActions.loadSymbolPoints(), SymbolPointsActions.loadCompanySettings()];
 
       expect(store.dispatch).toHaveBeenCalledWith(actions[0]);
       expect(store.dispatch).toHaveBeenCalledWith(actions[1]);
