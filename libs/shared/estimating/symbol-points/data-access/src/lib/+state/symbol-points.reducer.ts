@@ -28,7 +28,7 @@ const symbolPointsReducer = createReducer(
     };
   }),
 
-  on(SymbolPointsActions.loadCompanySelectedSymbolPointIdsSuccess, (state, action) => {
+  on(SymbolPointsActions.loadCompanySettingsSuccess, (state, action) => {
     return {
       ...state,
       selectedCompanySymbolPointIds: action.chosenSymbolPointIds,
