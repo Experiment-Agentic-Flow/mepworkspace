@@ -67,7 +67,7 @@ export class DataInitializerService {
     return from<Promise<string[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProjectList));
   }
 
-  public InitializeWireList(projectName: string, categoryName: string): Promise<string[]> {
+  public initializeWireList(projectName: string, categoryName: string): Promise<string[]> {
     return this.messageHandler.sendRequestAsync(GlobalConstants.GetWireSpecList, [projectName, categoryName]);
   }
 
@@ -75,7 +75,7 @@ export class DataInitializerService {
     return from<Promise<BooleanObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetProcessStatus));
   }
 
-  public CheckPanelSystem(systemName: string): Promise<boolean> {
+  public checkPanelSystem(systemName: string): Promise<boolean> {
     return this.messageHandler.sendRequestAsync(GlobalConstants.CheckPanelSystem, [systemName]);
   }
 

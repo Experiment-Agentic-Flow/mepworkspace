@@ -54,7 +54,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   ) {}
 
   public getWireFillList(projectName: string, categoryName: string): Promise<string[]> {
-    return this.dataInitializerService.InitializeWireList(projectName, categoryName);
+    return this.dataInitializerService.initializeWireList(projectName, categoryName);
   }
 
   public getConfigurationLocation(): void {
@@ -82,7 +82,7 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
   }
 
   public getPanelType(systemName: string): Promise<boolean> {
-    return this.dataInitializerService.CheckPanelSystem(systemName);
+    return this.dataInitializerService.checkPanelSystem(systemName);
   }
 
   public getCircuitList(projectName: string, panelName: string): Promise<string[]> {
