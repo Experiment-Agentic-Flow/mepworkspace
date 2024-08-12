@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-2;
 
 @Component({
   selector: 'mep-purchase-list-item',
