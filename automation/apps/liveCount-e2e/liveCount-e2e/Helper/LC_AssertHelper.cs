@@ -172,11 +172,13 @@ namespace liveCount_e2e.Helper
       Assert.Equal(commonAnnotationData.outlineColor, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextOutlineColorValue());
     }
 
-    public void HighlighterAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type)
+    public void HighlighterAssertHelper(CommonAnnotationData commonAnnotationData, CommonAnnotationData type, string expectedHighlighterWidth, string transparency)
     {
       Assert.Equal(commonAnnotationData.style, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStyleDropdown());
       Assert.Equal(commonAnnotationData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+      Assert.Equal(expectedHighlighterWidth, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextStrokeWidthValueField());
+      Assert.Equal(transparency, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTransparency());
     }
 
     public void LengthAnnotationAssertHelper(LengthData lengthData)

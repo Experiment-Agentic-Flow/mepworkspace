@@ -15,14 +15,14 @@
             <div class="item-description flex-row align-items-center font-weight-bold d-flex">
               <span class="item-description-label">Items:</span>
               <span class="item-description-value">{{ item.itemCount }}</span>
-              <span class="item-description-divider">|</span>
+              <span class="item-description-divider" *ngIf="item.updatedAt">|</span>
             </div>
-            <div class="item-description flex-row align-items-center font-weight-bold d-flex">
+            <div class="item-description flex-row align-items-center font-weight-bold d-flex" *ngIf="item.updatedAt">
               <span class="item-description-label">Updated:</span>
               <span class="item-description-value">{{ item.updatedAt | date: 'MM/dd/yyyy' }}</span>
               <span class="item-description-divider">|</span>
             </div>
-            <div class="item-description flex-row align-items-center font-weight-bold d-flex">
+            <div class="item-description flex-row align-items-center font-weight-bold d-flex" *ngIf="item.ownerName">
               <span class="item-description-label">Owner:</span>
               <span class="item-description-value">{{ item.ownerName }}</span>
             </div>

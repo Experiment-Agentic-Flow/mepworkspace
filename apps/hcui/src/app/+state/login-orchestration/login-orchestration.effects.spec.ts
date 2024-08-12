@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { EstimationSettings } from '@hcworkspace/data-models/estimate-models';
 import {
-  saveApplicationWbsForest,
-  saveApplicationWbsForestSuccess,
+  updateApplicationForWbs,
+  updateApplicationForWbsSuccess,
 } from '@hcworkspace/hcui/application-settings/data-access';
 import * as McaaActions from '@hcworkspace/hcui/mcaa/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
@@ -403,7 +403,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('updateSettingsWithCustomerWbsForest$', () => {
-    it('should dispatch SaveCompanyWbsForest', () => {
+    it('should dispatch UpdateCompanyWbsForest', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ estimationSettings: null });
 
@@ -424,14 +424,14 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateSettingsWithCustomerWbsForest$).toBeObservable(
         hot('a', {
-          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
+          a: updateApplicationForWbs({ applicationSettings: expectedApplicationSettings }),
         })
       );
     });
   });
 
   describe('updateWbsForestAndAdditionalTrees$', () => {
-    it('should dispatch SaveCompanyWbsForest', () => {
+    it('should dispatch UpdateCompanyWbsForest', () => {
       const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
       appSettingsFacade.applicationSettings$ = of(<any>{ estimationSettings: null });
 
@@ -457,7 +457,7 @@ describe('LoginOrchestrationEffects', () => {
 
       expect(subject.updateWbsForestAndAdditionalTrees$).toBeObservable(
         hot('a', {
-          a: saveApplicationWbsForest({ applicationSettings: expectedApplicationSettings }),
+          a: updateApplicationForWbs({ applicationSettings: expectedApplicationSettings }),
         })
       );
     });
@@ -657,10 +657,10 @@ describe('LoginOrchestrationEffects', () => {
     });
   });
 
-  describe('saveCompanyWbsForestSuccess$', () => {
-    it('should dispatch checkAdditionalTreesForForest on SaveCompanyWbsForestSuccess action', () => {
+  describe('updateApplicationForWbsSuccess$', () => {
+    it('should dispatch checkAdditionalTreesForForest on UpdateCompanyWbsForestSuccess action', () => {
       actions$ = hot('a', {
-        a: saveApplicationWbsForestSuccess(<any>{}),
+        a: updateApplicationForWbsSuccess(<any>{}),
       });
 
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
