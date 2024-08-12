@@ -66,8 +66,8 @@ export const libraryTakeoffReducer = createReducer(
       material: action.content.material,
       color: action.content.color,
       finish: action.content.finish,
-      discountMultiplier: action.content.discountMultiplier || 1,
-      priceOrigin: action.content.priceOrigin,      
+      discountMultiplier: action.content.discountMultiplier == null ? 1 : action.content.discountMultiplier,
+      priceOrigin: action.content.priceOrigin,
       unitPrice: action.content.unitPrice,
     };
   }),

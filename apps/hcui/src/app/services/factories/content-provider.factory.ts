@@ -88,7 +88,7 @@ export class ContentProviderFactory {
         if (!featureTopazUserPricing) {
           return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
         } else {
-          return this.getTrimbleLibraryContentProviders();
+          return this.getLibraryContentProviders();
         }
       })
     );
@@ -124,7 +124,7 @@ export class ContentProviderFactory {
       this.estimatesFacade.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {
+      map(([isUKLicense, selectedEstimate]: [boolean, Estimate]) => {       
         return this.getContentProviders(isUKLicense, selectedEstimate.industry, false);
       })
     );
@@ -140,7 +140,7 @@ export class ContentProviderFactory {
     );
   }
 
-  private getTrimbleLibraryContentProviders(): ContentProvider[] {
+  private getLibraryContentProviders(): ContentProvider[] {
     const contentProviders: ContentProvider[] = [];
     contentProviders.push(this.trimbleLibraryContentProvider);
     contentProviders.push(this.itemLibraryProvider);
