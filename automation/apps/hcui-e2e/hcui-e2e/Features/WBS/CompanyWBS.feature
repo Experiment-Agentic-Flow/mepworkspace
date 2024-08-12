@@ -33,3 +33,14 @@ Scenario:Takeoff an item with added Company WBS
 Examples:
   | regionIndustry |
   | USElec         |
+
+Scenario:Created company wbs tag available in estimate wbs
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator navigates to company wbs and adds new tag in area category
+  When the estimator has created a project,estimate and navigates to estimate wbs
+  And the estimate clicks on area category
+  Then company wbs is copied to estimate wbs
+
+Examples:
+  | regionIndustry |
+  | USElec         |
