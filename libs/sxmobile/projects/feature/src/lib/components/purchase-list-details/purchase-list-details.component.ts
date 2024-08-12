@@ -1,11 +1,12 @@
 import { Component, HostListener, OnDestroy, OnInit } from "@angular/core";
 import { Urls } from "@hcworkspace/sxmobile/projects/feature";
-import { Observable, Subject } from "rxjs";
+import { Observable, Subject, takeUntil } from "rxjs";
 import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
 import { Router } from "@angular/router";
-import { PurchaseList } from "../../../../../model/src/lib/models/purchase-list";
+import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
+import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -16,14 +17,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   private readonly unsubscribe$ = new Subject<void>();
   breadCrumbs$: Observable<Breadcrumb[]>;
-  mockPurchaseList: PurchaseList = {
-    id: '1',
-    name: 'Office Supplies',
-    updatedAt: '2024-07-25T10:00:00Z',
-    ownerName: 'Alice Johnson',
-    itemCount: 15,
-    description: 'A collection of office supplies including pens, notepads, and staplers.',
-  };
   toggleConfigs: ToggleConfigItem[] = [
     {
       btnId: 'cardViewBtn',
@@ -91,12 +84,15 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     },
   ];
   cardView = true;
+  selectedProject: ProcurementProject;
+  showSpinner: boolean;
+  selectedPurchaseList: PurchaseList;
 
   constructor(private projectsFacade: SxmobileProjectsFacade,
               private router: Router) {}
 
   ngOnInit() {
-    //TODO: replace projectName and id from the selected project in the store
+    this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.projectsFacade.setProjectBreadcrumbs([
       {
         id: 'projects',
@@ -105,18 +101,50 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       },
       {
         id: 'projectName',
-        name: 'Westminster Building',
-        path: `${Urls.projects}/1`,
+        name: this.selectedProject?.projectName,
+        path: `${Urls.projects}/${this.selectedProject?.id}`,
       },
       {
         id: 'purchaseList',
-        name: this.mockPurchaseList.name,
+        name: this.selectedPurchaseList?.name,
         path: `${Urls.purchaseList}/1`,
       },
     ]);
 
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
+    this.projectsFacade.selectedPurchaseList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPurchaseList) => {
+      this.selectedPurchaseList = selectedPurchaseList;
+    });
+    this.handleProjectChange();
+  }
+
+  handleProjectChange() {
+    this.showSpinner = true;
+    this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
+
+      this.selectedProject = project;
+
+      this.projectsFacade.setProjectBreadcrumbs([
+        {
+          id: 'projects',
+          name: 'Projects',
+          path: Urls.projects,
+        },
+        {
+          id: 'projectName',
+          name: this.selectedProject?.projectName,
+          path: `${Urls.projects}/${this.selectedProject?.id}`,
+        },
+        {
+          id: 'purchaseList',
+          name: this.selectedPurchaseList?.name,
+          path: `${Urls.purchaseList}/1`,
+        },
+      ]);
+      this.showSpinner = false;
+
+    });
   }
 
   onItemSelected($event: any) {

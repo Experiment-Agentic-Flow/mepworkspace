@@ -4,7 +4,7 @@
                     maxItemsShown="2"></mep-breadcrumb>
   </div>
   <div class="purchase-list-details-header">
-    <h5 class="purchase-list-name">{{ mockPurchaseList.name }}</h5>
+    <h5 class="purchase-list-name">{{ selectedPurchaseList?.name }}</h5>
     <div class="header-buttons">
       <div class="sort-btn-wrapper">
         <mep-sort-button (isAscending)="sortDirectionChanged($event)"></mep-sort-button>
