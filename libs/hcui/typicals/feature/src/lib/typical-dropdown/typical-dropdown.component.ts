@@ -1,23 +1,34 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { DxListModule } from 'devextreme-angular';
+import { featureScopeFactory } from '../transloco.scope';
 
 @Component({
   selector: 'mep-typical-dropdown',
+  templateUrl: './typical-dropdown.component.html',
+  styleUrl: './typical-dropdown.component.scss',
   standalone: true,
   imports: [
     CommonModule,
-    DxListModule
+    DxListModule,
+    TranslocoDirective,
+    TranslocoModule
   ],
-  templateUrl: './typical-dropdown.component.html',
-  styleUrl: './typical-dropdown.component.scss'
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class TypicalDropdownComponent {
 
   @Output() isCreateNewTypical = new EventEmitter<boolean>();
 
   existingTypicalItems = [{
-    text: 'room 1',  id: '1'
+    text: 'room 1 very looooooooooooooooooooooooooong text',  id: '1'
   }, {
     text: 'room 2',  id: '2'
   }, {

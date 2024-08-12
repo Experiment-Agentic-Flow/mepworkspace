@@ -2,11 +2,10 @@
 
 #typicalDropDownMenu {
   width: 200px;
-  max-height: 230px;
 }
 
 #dropDownHeader {
-  height: 40px;
+  height: auto;
   padding: 15px 5px;
   font-size: 13px;
   font-weight: $tb_header_font_weight;
