@@ -31,13 +31,9 @@ export class ApplyPanelDataComponent implements OnInit {
   panel: string;
   isWarning: boolean = false;
   project$: Observable<string[]>;
-  panel$: Observable<string[]>;
-  circuit$: Observable<CircuitList[]>;
   validSelection$: Observable<any>;
   validSelectionSubscription: Subscription;
   projectSubscription: Subscription;
-  panelSubscription: Subscription;
-  circuitSubscription: Subscription;
   isValid: boolean = false;
   isApplyButtonDisabled: boolean = true;
   checkCircuits: string[] = [];
@@ -121,18 +117,13 @@ export class ApplyPanelDataComponent implements OnInit {
   }
 
   ngOnDestroy(): void {
-    if (this.validSelectionSubscription) {
-      this.validSelectionSubscription.unsubscribe();
-    }
-    if (this.projectSubscription) {
-      this.projectSubscription.unsubscribe();
-    }
-    if (this.panelSubscription) {
-      this.panelSubscription.unsubscribe();
-    }
-    if (this.circuitSubscription) {
-      this.circuitSubscription.unsubscribe();
-    }
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+    // if (this.validSelectionSubscription) {
+    //   this.validSelectionSubscription.unsubscribe();
+    // }
+    // if (this.projectSubscription) {
+    //   this.projectSubscription.unsubscribe();
+    // }
   }
 
   onValueChanged(event: any, circuitItemChecked: any) {
