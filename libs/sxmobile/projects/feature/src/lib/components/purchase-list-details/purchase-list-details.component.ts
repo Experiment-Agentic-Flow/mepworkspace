@@ -124,7 +124,6 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   sortDirectionChanged($event: boolean) {
-    console.log($event);
   }
 
   handleToggleChange($event: boolean) {
@@ -132,7 +131,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('window:resize', ['$event'])
-  onResize(event) {
+  onResize() {
     this.toggleVisible = this.isToggleVisible();
   }
 

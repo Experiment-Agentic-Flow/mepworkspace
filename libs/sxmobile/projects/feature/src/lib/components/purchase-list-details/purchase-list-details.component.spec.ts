@@ -1,0 +1,96 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { PurchaseListDetailsComponent } from './purchase-list-details.component';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
+import { MockService } from "ng-mocks";
+import { EMPTY } from "rxjs";
+import { Urls } from "@hcworkspace/sxmobile/projects/feature";
+
+describe('PurchaseListDetailsComponent', () => {
+  let component: PurchaseListDetailsComponent;
+  let fixture: ComponentFixture<PurchaseListDetailsComponent>;
+  const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
+    projectBreadcrumbs$: EMPTY,
+    setProjectBreadcrumbs: jest.fn(),
+    projectBreadcrumbsChanged: jest.fn(),
+  });
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [PurchaseListDetailsComponent],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      providers: [
+        { provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }
+      ]
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(PurchaseListDetailsComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+
+  it('should set breadcrumbs on init', () => {
+    component.ngOnInit();
+    expect(projectsFacadeStub.setProjectBreadcrumbs).toHaveBeenCalledWith([
+      { id: 'projects', name: 'Projects', path: Urls.projects },
+      { id: 'projectName', name: 'Westminster Building', path: `${Urls.projects}/1` },
+      { id: 'purchaseList', name: 'Office Supplies', path: `${Urls.purchaseList}/1` }
+    ]);
+    expect(component.breadCrumbs$).toBe(projectsFacadeStub.projectBreadcrumbs$);
+  });
+
+  it('should determine if toggle is visible based on window width', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 800 });
+    expect(component.isToggleVisible()).toBeTruthy();
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 700 });
+    expect(component.isToggleVisible()).toBeFalsy();
+  });
+
+  it('should update toggleVisible on resize', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 800 });
+    component.onResize();
+    expect(component.toggleVisible).toBeTruthy();
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 700 });
+    component.onResize();
+    expect(component.toggleVisible).toBeFalsy();
+  });
+
+  it('should add item to quick list', () => {
+    const item = component.purchaseListItems[0];
+    component.addToQuickList(item, 0);
+    expect(item.addedToQuickList).toBeTruthy();
+    expect(item.amount).toBe(1);
+  });
+
+  it('should remove item from quick list', () => {
+    const item = component.purchaseListItems[0];
+    component.addToQuickList(item, 0);
+    component.removeFromQuickList(item, 0);
+    expect(item.addedToQuickList).toBeFalsy();
+    expect(item.amount).toBe(0);
+  });
+
+  it('should toggle card view', () => {
+    component.cardView = true;
+    component.handleToggleChange(false);
+    expect(component.cardView).toBeFalsy();
+    component.handleToggleChange(true);
+    expect(component.cardView).toBeTruthy();
+  });
+
+  describe('onItemSelected', () => {
+    it('should change breadcrumbs when ', () => {
+      fixture.detectChanges();
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      jest.spyOn(projectsFacade, 'projectBreadcrumbsChanged');
+
+      fixture.componentInstance.onItemSelected(2);
+
+      expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
+    });
+  });
+});

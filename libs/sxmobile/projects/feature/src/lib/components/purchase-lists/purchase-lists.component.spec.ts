@@ -10,6 +10,8 @@ import { ProjectDetailsComponent } from '../project-details/project-details.comp
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { Router } from "@angular/router";
+import { PurchaseList } from "../../../../../model/src/lib/models/purchase-list";
 
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
@@ -100,5 +102,14 @@ describe('PurchaseListsComponent', () => {
 
       expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
     });
+  });
+
+  it('should navigate to selected purchase list', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+
+    component.handlePurchaseItemClick({ id: 'id' } as PurchaseList);
+
+    expect(routerSpy).toHaveBeenCalledWith(['/purchaselist/id']);
   });
 });
