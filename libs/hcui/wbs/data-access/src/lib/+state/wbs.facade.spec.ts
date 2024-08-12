@@ -6,12 +6,33 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
+import { WbsRegion } from '../models/wbsRegion';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
+
+import cloneDeep from 'lodash/cloneDeep';
+
+// jest.mock('lodash/cloneDeep', () => {
+//   return {
+//     __esModule: true,
+//     default: (options) => {
+//       return options;
+//     },
+//   };
+// });
+
+
+// jest.mock('lodash/cloneDeep', () => {
+//   return {
+//     __esModule: true,
+//     default: jest.fn(() => {}),
+//     cloneDeep: jest.fn((options) => options),
+//   };
+// });
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -398,80 +419,391 @@ describe('WbsFacade', () => {
   });
 
   describe('getCompanyCategoriesWithoutTier', () => {
-    it('should return the categories for a company with the industry and region info based on the companyIndustries', () => {
-      const wbs1Id = '1';
-      const wbs2Id = '2';
-      const wbs1Name = 'wbs1';
-      const wbs2Name = 'wbs2';
-      const expectedRegion = 'UK';
-      const expectedWbsReferenceTrees: WbsReferenceData[] = [
-        <any>{
-          treeId: wbs1Id,
-          treeName: wbs1Name,
-          region: expectedRegion,
-          industry: DiscriminatorIndustry.Mechanical,
-          tier: Tier.Pro,
-        },
-        <any>{
-          treeId: wbs2Id,
-          treeName: wbs2Name,
-          region: expectedRegion,
+    // it('should return the categories for a company with the industry and region info based on the companyIndustries', () => {
+    //   const wbs1Id = '1';
+    //   const wbs2Id = '2';
+    //   const wbs1Name = 'wbs1';
+    //   const wbs2Name = 'wbs2';
+    //   const expectedRegion = 'UK';
+    //   const expectedWbsReferenceTrees: WbsReferenceData[] = [
+    //     <any>{
+    //       treeId: wbs1Id,
+    //       treeName: wbs1Name,
+    //       region: expectedRegion,
+    //       industry: DiscriminatorIndustry.Mechanical,
+    //       tier: Tier.Pro,
+    //     },
+    //     <any>{
+    //       treeId: wbs2Id,
+    //       treeName: wbs2Name,
+    //       region: expectedRegion,
+    //       industry: DiscriminatorIndustry.Electrical,
+    //       tier: Tier.Base,
+    //     },
+    //     <any>{
+    //       treeId: '3',
+    //       treeName: 'wbs1',
+    //       region: 'US',
+    //       industry: DiscriminatorIndustry.Mechanical,
+    //       tier: Tier.Pro,
+    //     },
+    //     <any>{
+    //       treeId: '4',
+    //       treeName: 'wbs1',
+    //       region: 'CA',
+    //       industry: DiscriminatorIndustry.Mechanical,
+    //       tier: Tier.Base,
+    //     },
+    //   ];
+
+    //   const expectedCustomerTrees: WbsTreeResponse[] = [
+    //     <any>{ id: wbs1Id, name: wbs1Name },
+    //     <any>{ id: wbs2Id, name: wbs2Name },
+    //     <any>{ id: '112', name: 'n12' },
+    //   ];
+
+    //   jest.spyOn(store, 'select').mockImplementation((selector) => {
+    //     if (selector === wbsQuery.getAllWbsReferenceData) {
+    //       return of(expectedWbsReferenceTrees);
+    //     }
+    //     if (selector === wbsQuery.getCustomerTrees) {
+    //       return of(expectedCustomerTrees);
+    //     }
+    //     return EMPTY;
+    //   });
+
+    //   const expectedCompanyCategories: WbsTreeResponse[] = [
+    //     <any>{
+    //       id: wbs1Id,
+    //       name: wbs1Name,
+    //       region: expectedRegion,
+    //       industry: DiscriminatorIndustry.Mechanical,
+    //     },
+    //     <any>{
+    //       id: wbs2Id,
+    //       name: wbs2Name,
+    //       region: expectedRegion,
+    //       industry: DiscriminatorIndustry.Electrical,
+    //     },
+    //   ];
+    //   const subject = TestBed.inject(WbsFacade);
+    //   let emits = [];
+
+    //   subject.getCompanyCategoriesWithoutTier(expectedRegion, [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]).subscribe((data) => emits.push(data));
+
+    //   expect(emits[0]).toEqual(expectedCompanyCategories);
+    // });
+
+    it('getCompanyCategoriesWithoutTier should return the company categories without tier', () => {
+      const subject = TestBed.inject(WbsFacade);
+      const region: WbsRegion = 'UK';
+      const companyIndustries: DiscriminatorIndustry[] = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
+
+      const wbsReferenceData: WbsReferenceData[] = [
+        {
+          treeId: 'tree1',
+          region: 'UK',
           industry: DiscriminatorIndustry.Electrical,
+          id: '',
+          color: '',
+          forestId: '',
           tier: Tier.Base,
+          treeName: '',
         },
-        <any>{
-          treeId: '3',
-          treeName: 'wbs1',
+        {
+          treeId: 'tree2',
+          region: 'UK',
+          industry: DiscriminatorIndustry.Mechanical,
+          id: '',
+          color: '',
+          forestId: '',
+          tier: Tier.Base,
+          treeName: '',
+        },
+        {
+          treeId: 'tree3',
           region: 'US',
-          industry: DiscriminatorIndustry.Mechanical,
-          tier: Tier.Pro,
-        },
-        <any>{
-          treeId: '4',
-          treeName: 'wbs1',
-          region: 'CA',
-          industry: DiscriminatorIndustry.Mechanical,
+          industry: DiscriminatorIndustry.Electrical,
+          id: '',
+          color: '',
+          forestId: '',
           tier: Tier.Base,
+          treeName: '',
         },
       ];
 
-      const expectedCustomerTrees: WbsTreeResponse[] = [
-        <any>{ id: wbs1Id, name: wbs1Name },
-        <any>{ id: wbs2Id, name: wbs2Name },
-        <any>{ id: '112', name: 'n12' },
+      const customerTrees: WbsTreeResponse[] = [
+        {
+          id: 'tree1', industry: DiscriminatorIndustry.Electrical, region: 'UK',
+          createdAt: '',
+          createdBy: '',
+          modifiedAt: '',
+          modifiedBy: '',
+          v: 0,
+          name: '',
+          type: ''
+        },
+        {
+          id: 'tree2', industry: DiscriminatorIndustry.Mechanical, region: 'UK',
+          createdAt: '',
+          createdBy: '',
+          modifiedAt: '',
+          modifiedBy: '',
+          v: 0,
+          name: '',
+          type: ''
+        },
+        {
+          id: 'tree3', industry: DiscriminatorIndustry.Electrical, region: 'US',
+          createdAt: '',
+          createdBy: '',
+          modifiedAt: '',
+          modifiedBy: '',
+          v: 0,
+          name: '',
+          type: ''
+        },
       ];
 
-      jest.spyOn(store, 'select').mockImplementation((selector) => {
-        if (selector === wbsQuery.getAllWbsReferenceData) {
-          return of(expectedWbsReferenceTrees);
-        }
-        if (selector === wbsQuery.getCustomerTrees) {
-          return of(expectedCustomerTrees);
-        }
-        return EMPTY;
+      (cloneDeep as any).mockImplementationOnce((data) => {
+        return jest.requireActual('lodash/cloneDeep')(data);
       });
 
-      const expectedCompanyCategories: WbsTreeResponse[] = [
-        <any>{
-          id: wbs1Id,
-          name: wbs1Name,
-          region: expectedRegion,
-          industry: DiscriminatorIndustry.Mechanical,
-        },
-        <any>{
-          id: wbs2Id,
-          name: wbs2Name,
-          region: expectedRegion,
-          industry: DiscriminatorIndustry.Electrical,
-        },
-      ];
-      const subject = TestBed.inject(WbsFacade);
-      let emits = [];
+      // jest.mock('cloneDeep', () => {
+      //   return {
+      //     __esModule: true,
+      //     ...jest.requireActual('cloneDeep'),
+      //   };
+      // });
 
-      subject.getCompanyCategoriesWithoutTier(expectedRegion, [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical]).subscribe((data) => emits.push(data));
+      jest.spyOn(store, 'select').mockReturnValueOnce(of(wbsReferenceData)).mockReturnValueOnce(of(customerTrees));
 
-      expect(emits[0]).toEqual(expectedCompanyCategories);
+      subject.getCompanyCategoriesWithoutTier(region, companyIndustries).subscribe((result) => {
+        expect(result).toEqual([
+          {
+            id: 'tree1',
+            industry: DiscriminatorIndustry.Electrical,
+            region: 'UK',
+            createdAt: '',
+            createdBy: '',
+            modifiedAt: '',
+            modifiedBy: '',
+            v: 0,
+            name: '',
+            type: ''
+          },
+          {
+            id: 'tree2',
+            industry: DiscriminatorIndustry.Mechanical,
+            region: 'UK',
+            createdAt: '',
+            createdBy: '',
+            modifiedAt: '',
+            modifiedBy: '',
+            v: 0,
+            name: '',
+            type: ''
+          },
+        ]);
+        //done();
+      });
     });
+
+    // it('should return an empty array if no reference categories and customer trees are available', () => {
+    //   const region: WbsRegion = 'UK';
+    //   const companyIndustries: DiscriminatorIndustry[] = [];
+
+    //   store.select.and.returnValues(of([]), of([]));
+
+    //   let result: WbsTreeResponse[];
+    //   facade.getCompanyCategoriesWithoutTier(region, companyIndustries).subscribe((categories) => {
+    //     result = categories;
+    //   });
+
+    //   expect(result).toEqual([]);
+    // });
+
+    // it('should return an empty array if no matching reference categories and customer trees are available', () => {
+    //   const region: WbsRegion = 'UK';
+    //   const companyIndustries: DiscriminatorIndustry[] = [DiscriminatorIndustry.Electrical];
+
+    //   const referenceCategories: WbsReferenceData[] = [
+    //     {
+    //       id: '',
+    //       color: '',
+    //       forestId: '',
+    //       tier: Tier.Base,
+    //       treeName: '',
+    //       treeId: 'tree1',
+    //       region: 'US',
+    //       industry: DiscriminatorIndustry.Mechanical
+    //     },
+    //     {
+    //       id: '',
+    //       color: '',
+    //       forestId: '',
+    //       tier: Tier.Base,
+    //       treeName: '',
+    //       treeId: 'tree2',
+    //       region: 'US',
+    //       industry: DiscriminatorIndustry.Electrical
+    //     },
+    //   ];
+
+    //   const customerTrees: WbsTreeResponse[] = [
+    //     {
+    //       id: 'tree3',
+    //       region: 'US',
+    //       industry: DiscriminatorIndustry.Electrical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //     {
+    //       id: 'tree4',
+    //       region: 'US',
+    //       industry: DiscriminatorIndustry.Mechanical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //   ];
+
+    //   store.select.and.returnValues(of(referenceCategories), of(customerTrees));
+
+    //   let result: WbsTreeResponse[];
+    //   facade.getCompanyCategoriesWithoutTier(region, companyIndustries).subscribe((categories) => {
+    //     result = categories;
+    //   });
+
+    //   expect(result).toEqual([]);
+    // });
+
+    // it('should return the matching company categories with mapped region and industry', () => {
+    //   const region: WbsRegion = 'UK';
+    //   const companyIndustries: DiscriminatorIndustry[] = [
+    //     DiscriminatorIndustry.Electrical,
+    //     DiscriminatorIndustry.Mechanical,
+    //   ];
+
+    //   const referenceCategories: WbsReferenceData[] = [
+    //     {
+    //       id: '',
+    //       color: '',
+    //       forestId: '',
+    //       tier: Tier.Base,
+    //       treeName: '',
+    //       treeId: 'tree1',
+    //       region: 'UK',
+    //       industry: DiscriminatorIndustry.Electrical,
+    //     },
+    //     {
+    //       id: '',
+    //       color: '',
+    //       forestId: '',
+    //       tier: Tier.Base,
+    //       treeName: '',
+    //       treeId: 'tree2',
+    //       region: 'UK',
+    //       industry: DiscriminatorIndustry.Mechanical
+    //     },
+    //     {
+    //       id: '',
+    //       color: '',
+    //       forestId: '',
+    //       tier: Tier.Base,
+    //       treeName: '',
+    //       treeId: 'tree3',
+    //       region: 'US',
+    //       industry: DiscriminatorIndustry.Mechanical
+    //     },
+    //   ];
+
+    //   const customerTrees: WbsTreeResponse[] = [
+    //     {
+    //       id: 'tree1', region: 'UK', industry: DiscriminatorIndustry.Electrical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //     {
+    //       id: 'tree2', region: 'UK', industry: DiscriminatorIndustry.Mechanical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //     {
+    //       id: 'tree3', region: 'US', industry: DiscriminatorIndustry.Electrical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //     {
+    //       id: 'tree4', region: 'US', industry: DiscriminatorIndustry.Mechanical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //   ];
+
+    //   store.select.and.returnValues(of(referenceCategories), of(customerTrees));
+
+    //   let result: WbsTreeResponse[];
+    //   facade.getCompanyCategoriesWithoutTier(region, companyIndustries).subscribe((categories) => {
+    //     result = categories;
+    //   });
+
+    //   expect(result).toEqual([
+    //     {
+    //       id: 'tree1',
+    //       region: 'UK',
+    //       industry: DiscriminatorIndustry.Electrical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //     {
+    //       id: 'tree2',
+    //       region: 'UK',
+    //       industry: DiscriminatorIndustry.Mechanical,
+    //       createdAt: '',
+    //       createdBy: '',
+    //       modifiedAt: '',
+    //       modifiedBy: '',
+    //       v: 0,
+    //       name: '',
+    //       type: ''
+    //     },
+    //   ]);
+    // });
 
     it('should return empty categories for a company with empty companyIndustries', () => {
       const wbs1Id = '1';
