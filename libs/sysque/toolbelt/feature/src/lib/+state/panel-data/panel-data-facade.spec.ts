@@ -44,7 +44,6 @@ describe('PanelDataFacade', () => {
   });
 
   beforeEach(() => {
-    //panelService.OnCloseWindow = jest.fn(() => of(true));
     localStorage.getStorage = jest.fn().mockReturnValue('test');
     localStorage.updateStorage = jest.fn();
     TestBed.configureTestingModule({
