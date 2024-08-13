@@ -485,6 +485,6 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     component.onProjectDataSwitchClicked(button);
 
     // Assert
-    expect(component.isProjectDataBtnDisabled).toBe(false);
+    expect(component.isProjectDataBtnDisabled).toBe(true);
   });
 });

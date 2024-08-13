@@ -13,6 +13,7 @@ import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -330,4 +331,13 @@ describe('DockableReceiveController', () => {
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
+
+  it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
+    const response: SysQueGaugeReturnCodes = SysQueGaugeReturnCodes.Success;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+  
+    controller.SysQueConnectResult(response);
+  
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
+  });
 });
