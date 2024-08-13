@@ -47,13 +47,14 @@ import {
   ProjectDataReducer,
   ProjectDataKey,
   ProjectDataEffects,
+  SysQueGaugeFacade,
 } from '@hcworkspace/sysque/toolbelt/feature';
 
 import { DxTemplateModule } from 'devextreme-angular';
 import { AuthGuard } from './auth-guard';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager, AnnotationSettingsService, AnnotationSettingsLabelsManager, FittingTreeViewService,ProjectDataService } from '@hcworkspace/sysque/toolbelt/utils';
+import { BackendService, PanelDataService, BuildingDataApiService, CurateSearchService, DataInitializerService, LocalStorageService, SystemStateManager, AnnotationSettingsService, AnnotationSettingsLabelsManager, FittingTreeViewService, ProjectDataService } from '@hcworkspace/sysque/toolbelt/utils';
 import { ConfigurationLocationKey, ConfigurationLocationReducer } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-reducer';
 import { ConfigurationLocationEffects } from 'libs/sysque/toolbelt/feature/src/lib/+state/configuration-location/configuration-location-effects';
 import { ImportScheduleFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/import-schedule/import-schedule-facade';
@@ -63,10 +64,10 @@ import { IMPORT_SCHEDULE_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/s
 import { APPLY_ID_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/apply-id-facade-interface';
 import { ApplyIdFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/apply-id/apply-id-facade';
 import { PanelDataFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/panel-data/panel-data-facade';
-import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/panel-data-facade';
+import { PANEL_DATA_FACADE_TOKEN } from 'libs/sysque/toolbelt/data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { RootPathSelectorFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/root-path-selector/root-path-selector-facade';
 import { CurateSearchFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-facade';
-import { ADD_FITTING_MODE_FACADE_TOKEN, ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN, CABLE_TRAY_SYSTEM_FACADE_TOKEN, PROJECT_DATA_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
+import { ADD_FITTING_MODE_FACADE_TOKEN, ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, ADD_FITTING_POPUP_FACADE_TOKEN, ADD_FITTING_TAB_FACADE_TOKEN, APP_SHELL_FACADE_TOKEN, CURATE_SEARCH_FACADE_TOKEN, FITTING_TREE_VIEW_FACADE_TOKEN, MANAGE_MODE_PANEL_FRAME_FACADE_TOKEN, RESULT_CONTAINER_FACADE_TOKEN, SYSTEM_PANEL_FRAME_FACADE_TOKEN, TOOLBELT_FACADE_TOKEN, CABLE_TRAY_SYSTEM_FACADE_TOKEN, PROJECT_DATA_FACADE_TOKEN, SYSQUE_GAUGE_FACADE_TOKEN } from '@hcworkspace/sysque/toolbelt/data-access';
 import { AddFittingTabFacade } from 'libs/sysque/toolbelt/feature/src/lib/+state/add-fitting-tab/add-fitting-tab-facade';
 import { CurateSearchKey } from 'libs/sysque/toolbelt/feature/src/lib/+state/curate-search/curate-search-reducer';
 import {
@@ -212,7 +213,8 @@ import { ConvertOptionsFacade } from '../../../../libs/sysque/toolbelt/feature/s
         { provide: PROJECT_DATA_FACADE_TOKEN, useClass: ProjectDataFacade }, 
         { provide: IMPORT_SYSTEMS_FACADE_TOKEN, useClass: ImportSystemsFacade },
         { provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useClass: FittingPrioritizationFacade },
-        { provide: CONVERT_OPTIONS_FACADE_TOKEN, useClass: ConvertOptionsFacade}
+        { provide: CONVERT_OPTIONS_FACADE_TOKEN, useClass: ConvertOptionsFacade},
+        { provide: SYSQUE_GAUGE_FACADE_TOKEN, useClass: SysQueGaugeFacade}
       ],
     bootstrap: [AppComponent], 
     exports: [RouterModule]   

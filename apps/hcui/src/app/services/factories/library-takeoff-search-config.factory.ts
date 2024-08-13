@@ -67,7 +67,7 @@ export class LibraryTakeoffSearchConfigFactory {
           }
         }
 
-        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region));
+        configs.push(this.itemLibrarySearchConfigFactory.getSearchConfig(region, laborUnits));
 
         return forkJoin(configs);
       })

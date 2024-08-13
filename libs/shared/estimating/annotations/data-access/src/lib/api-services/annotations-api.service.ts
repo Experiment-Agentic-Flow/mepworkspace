@@ -18,6 +18,7 @@ import { AnnotationsFacade } from '../+state/annotations.facade';
 export class AnnotationsApiService implements AnnotationsApi {
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
+  readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
   readonly deleteLinkedGroupConfirmed$ = this.actions$.pipe(
     ofType(AnnotationActions.deleteLinkedGroupConfirmed),
@@ -35,6 +36,10 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  updateFilterTakeoffIds(takeoffIds: string[]) {
+    this.annotationsFacade.updateFilterTakeoffIds(takeoffIds);
   }
 
   setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void {

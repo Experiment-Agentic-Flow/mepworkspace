@@ -21,8 +21,10 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
   availableNewDrawings: ExtendedDrawing[];
   allCurrentDrawings: Drawing[];
   availableCurrentDrawings: Drawing[];
+  inProgressModelVisible = false;
 
-  constructor( private drawingsFacade: DrawingsFacade,) {
+  constructor(
+    private drawingsFacade: DrawingsFacade,) {
   }
 
   ngOnInit(): void {
@@ -107,6 +109,14 @@ export class VersionDrawingsLinkComponent implements OnInit, OnDestroy {
     }
 
     return drawing;
+  }
+
+  copyAnnotationsToNewVersions() {
+    this.inProgressModelVisible = true;
+  }
+
+  onCancelDrawingVersioning(){
+    this.inProgressModelVisible = false;
   }
 
   ngOnDestroy() {

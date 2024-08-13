@@ -15,6 +15,10 @@ describe('AnnotationsApiService', () => {
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationQtyOrLinkChanged$: of({ changedAnnotationGroupIds: ['123'] }),
       annotationGroups$: of(<any>[{ id: '123' }, { id: '456' }]),
+      filteredAnnotationGroups$: of([
+        { id: 'filtered-annotation-group-id-1' } as AnnotationGroup,
+        { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
+      ] as AnnotationGroup[]),
       currentAdderOrElevationValue$: of(12345),
     });
 
@@ -51,6 +55,20 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('filteredAnnotationGroups$', () => {
+    it('should return the filtered annotation groups', (done) => {
+      const api = TestBed.inject(AnnotationsApiService);
+
+      api.filteredAnnotationGroups$.subscribe((filteredAnnotationGroups) => {
+        expect(filteredAnnotationGroups).toEqual([
+          { id: 'filtered-annotation-group-id-1' } as AnnotationGroup,
+          { id: 'filtered-annotation-group-id-2' } as AnnotationGroup,
+        ] as AnnotationGroup[]);
+        done();
+      });
+    });
+  });
+
   describe('currentAdderOrElevationValue$', () => {
     it('should return the current Adder Or Elevation Value', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -70,6 +88,17 @@ describe('AnnotationsApiService', () => {
       api.updateCurrentAdderOrElevationValue(12345);
 
       expect(updateCurrentAdderOrElevationValueSpy).toHaveBeenCalledWith(12345);
+    });
+  });
+
+  describe('updateFilterTakeoffIds', () => {
+    it('should update the filter takeoff ids', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      const updateFilterTakeoffIdsSpy = spyOn(annotationsFacade, 'updateFilterTakeoffIds');
+
+      api.updateFilterTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
+
+      expect(updateFilterTakeoffIdsSpy).toHaveBeenCalledWith(['takeoff-id-1', 'takeoff-id-2']);
     });
   });
 
