@@ -42,3 +42,27 @@
     }
   }
 }
+
+.image-dropdownbutton {
+  @include trimble-toolbar-icon-wrapper;
+  --fill: #{$col_gray_8};
+
+  .btn-disabled {
+    pointer-events: none;
+    color: $col_gray_2;
+    --fill: #{$col_gray_2};
+  }
+}
+
+::ng-deep #dropDownIconButton {
+  .dx-button-normal {
+    background-color: #fff;
+    border: none;
+  }
+}
+
+::ng-deep #toolbarDropDownMenu {
+  & .dx-popup-normal {
+    padding: 0;
+  }
+}

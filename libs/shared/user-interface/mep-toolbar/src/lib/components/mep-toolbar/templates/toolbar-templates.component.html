@@ -163,10 +163,13 @@
   </dx-popup>
 </div>
 
-<div *dxTemplate="let action of 'customHtmlAction'">
+<div *dxTemplate="let action of 'customHtmlAction'" #customHtmlAction>
   <div *ngIf="!(action.hideItem$ | async)" id="{{ action.id }}" data-test="customHtmlAction">
     <ng-container [ngTemplateOutlet]="action.htmlTemplateRef"></ng-container>
   </div>
+
+  <ng-container
+    *ngTemplateOutlet="tooltipContent; context: { action: action, target: customHtmlAction }"></ng-container>
 </div>
 
 <div *dxTemplate="let action of 'dropDownButtonAction'" id="dropDownButtonContainer">
@@ -192,40 +195,6 @@
       (click)="onItemClicked(item.text, item)"
       >{{ item.text }}</a
     >
-  </div>
-</div>
-
-<div
-  *dxTemplate="let action of 'dropDownIconButtonAction'"
-  id="dropDownIconButtonContainer"
-  #dropDownIconButtonContainer
->
-  <dx-drop-down-button
-    id="dropDownIconButton"
-    class="image-dropdownbutton"
-    [icon]="action.imageSrc"
-    [showArrowIcon]="action.showArrowIcon"
-    template="button-template"
-    dropDownContentTemplate="dropdownTemplate"
-    [dropDownOptions]="{ height: 'auto', width: 'auto', wrapperAttr: { id: 'toolbarDropDownMenu' } }"
-    [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
-    [ngClass]="{
-      'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
-      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick,
-    }"
-    (onButtonClick)="onItemClicked(action.id, action)"
-  >
-    <div *dxTemplate="let data of 'dropdownTemplate'">
-      <ng-container [ngTemplateOutlet]="action.dropdownTemplateRef"></ng-container>
-    </div>
-  </dx-drop-down-button>
-
-  <ng-container
-    *ngTemplateOutlet="tooltipContent; context: { action: action, target: dropDownIconButtonContainer }"
-  ></ng-container>
-
-  <div *dxTemplate="let data of 'button-template'">
-    <svg-icon [src]="data.icon"></svg-icon>
   </div>
 </div>
 

@@ -22,8 +22,8 @@ import {
   MEPToolbarItem,
   defaultCustomButtonToolbarItem,
   defaultDeleteToolbarItem,
-  dropDownIconButtonItem,
   defaultEditToolbarItem,
+  defaultCustomHtmlToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -80,6 +80,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private showCannotEditAssemblyMessage = new BehaviorSubject<boolean>(false);
   showCannotEditAssemblyMessage$ = this.showCannotEditAssemblyMessage.asObservable();
   isTypicalsEnabled: boolean;
+  disableTypicalButton$ = this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0));
 
   @Input() dataSource: DataSource;
   @Input() gridStoreKey = 'audit-trail-grid';
@@ -93,7 +94,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
-  @ViewChild('dropdownTemplate', { static: true }) dropdownTemplate: TemplateRef<any>;
+  @ViewChild('typicalDropDownTemplate', { static: true }) typicalDropDownTemplate: TemplateRef<any>;
 
   constructor(
     private stateService: StateService,
@@ -219,9 +220,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         visible: true,
       },
       {
-        ...dropDownIconButtonItem,
+        ...defaultCustomHtmlToolbarItem,
         id: 'typicals',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows?.length <= 0)),
+        htmlTemplateRef: this.typicalDropDownTemplate,
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
@@ -231,10 +232,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
                 : this.translocoService.translate('estimateTakeoffFeature.disabledTypicalsButtonTooltip')
             )
           ),
-        dropdownTemplateRef: this.dropdownTemplate,
-        showArrowIcon: false,
-        visible: this.isTypicalsEnabled,
-        imageSrc: 'assets/estimation/images/typical.svg',
+        hideItem$: this.stateService.isTypicalsEnabled$.pipe(map((isTypicalsEnabled) => !isTypicalsEnabled)),
       },
       {
         ...defaultCustomButtonToolbarItem,

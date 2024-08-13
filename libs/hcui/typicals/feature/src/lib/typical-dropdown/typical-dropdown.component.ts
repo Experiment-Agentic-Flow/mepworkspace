@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
-import { DxListModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDropDownButtonComponent, DxDropDownButtonModule, DxListModule, DxTooltipModule } from 'devextreme-angular';
 import { featureScopeFactory } from '../transloco.scope';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-typical-dropdown',
@@ -11,10 +12,11 @@ import { featureScopeFactory } from '../transloco.scope';
   standalone: true,
   imports: [
     CommonModule,
+    DxDropDownButtonModule,
     DxListModule,
+    DxTooltipModule,
     TranslocoDirective,
-    TranslocoModule, 
-    DxTooltipModule
+    TranslocoModule
   ],
   providers: [
     {
@@ -25,7 +27,9 @@ import { featureScopeFactory } from '../transloco.scope';
   ],
 })
 export class TypicalDropdownComponent {
+  @ViewChild(DxDropDownButtonComponent, { static: false }) dropDownButton: DxDropDownButtonComponent;
 
+  @Input() disableButton$: Observable<boolean>;
   @Output() isCreateNewTypical = new EventEmitter<boolean>();
 
   existingTypicalItems = [{
@@ -52,5 +56,10 @@ export class TypicalDropdownComponent {
 
   openTypicalsMenu() {
     this.isCreateNewTypical.emit(true);
+    this.dropDownButton.instance.close();
+  }
+
+  itemClick() {
+    this.dropDownButton.instance.close();
   }
 }
