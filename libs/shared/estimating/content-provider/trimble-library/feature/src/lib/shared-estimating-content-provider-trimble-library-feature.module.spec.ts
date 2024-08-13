@@ -1,4 +1,4 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { TestBed, waitForAsync } from '@angular/core/testing';
 import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from './shared-estimating-content-provider-trimble-library-feature.module';
 
 describe('SharedEstimatingContentProviderTrimbleLibraryFeatureModule', () => {
