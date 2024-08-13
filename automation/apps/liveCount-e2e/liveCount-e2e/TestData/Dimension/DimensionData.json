@@ -16,38 +16,44 @@
   },
   {
     //  2 Metric Dimension Custom Layer Style
-    "totalLength": "8.67 m",
-    "lineColor": "color",
-    "lineStyle": "style",
-    "strokeWidth": "width"
+    "totalLength": "9.74 m",
+    "lineColor": "#ff0000",
+    "lineStyle": "Dashed",
+    "strokeWidth": "10"
   },
   {
-    //  2 Imperial Length
-    "totalLength": "6.92 ft"
+    //  3 Metric Dimension Custom Layer Style Resized
+    "totalLength": "25.74 m",
+    "lineColor": "#ff0000",
+    "lineStyle": "Dashed",
+    "strokeWidth": "10"
   },
-
-  // Metric values
   {
-    "defaultTotalLength": "9.74 m",
-    "polarModeTotalLength": "13.77 m",
-    "moveTotalLength": "10.98 m"
-  },
-
-  // Default values
-  {
-    "layer": "Default",
-    "style": "Default",
+    //  4 Dimension drawn on polar
+    "totalLength": "6.19 ft",
     "lineColor": "#084a91",
     "lineStyle": "Solid",
     "strokeWidth": "3"
   },
-
-  // Custom values
   {
-    "layer": "LCN Auto Layer",
-    "style": "_LCN AUTO STYLE",
-    "lineColor": "#ff0000",
-    "lineStyle": "Dashed",
-    "strokeWidth": "10"
+    // 5 Canvas Scale Updated
+    "totalLength": "12.38 ft",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
+  },
+  {
+    //  6 Calibrated Canvas Scale
+    "totalLength": "58.03 ft",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
+  },
+  {
+    // 7 Drawings Page Scale Update
+    "totalLength": "4.13 ft",
+    "lineColor": "#084a91",
+    "lineStyle": "Solid",
+    "strokeWidth": "3"
   }
 ]
