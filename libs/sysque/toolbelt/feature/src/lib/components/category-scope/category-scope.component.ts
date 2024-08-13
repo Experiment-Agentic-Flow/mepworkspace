@@ -430,7 +430,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.updateItemsList();
   }
 
-  public async updateItemsList():Promise<void> {
+  public async updateItemsList(): Promise<void> {
     this.fittingList = await this.categoryFacade.getFittings(this.selectedSystem, this.selectedCategory);
     for (let index = 0; index < this.fittingList.length; index++) {
       this.fittingList[index].tooltipItems = this.categoryFacade.getTooltipItemInfo(

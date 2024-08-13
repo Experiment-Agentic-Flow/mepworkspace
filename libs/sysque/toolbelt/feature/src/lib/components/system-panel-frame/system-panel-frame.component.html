@@ -1,6 +1,4 @@
 <div
-id="right-click-target"
-(contextmenu)="onRightClick($event)"
   style="margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100%"
   [ngClass]="{
     's-panel-frame': true,
@@ -112,7 +110,8 @@ id="right-click-target"
       <div class="v-line" *ngIf="showApplyBtn"></div>
 
       <sysque-category-scope
-       
+        id="right-click-target"
+        (contextmenu)="onRightClick($event)"
         [key]="'sp'"
         *ngIf="showAddFittingBtn"
         [selectedSystem]="dockedState.selectedSystem"
