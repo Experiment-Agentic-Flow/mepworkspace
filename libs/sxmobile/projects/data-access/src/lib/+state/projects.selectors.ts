@@ -15,6 +15,7 @@ const getPurchaseLists = createSelector(getProjectsState, (state) => state.purch
 const getPurchaseListItems = createSelector(getPurchaseLists, (state) => state?.items);
 
 const getAllProjectsItems = createSelector(getAllProjects, (state) => state?.items);
+const getSelectedProject = createSelector(getProjectsState, (state) => state?.selectedProject);
 
 export const projectsQuery = {
   getAllProjects,
@@ -24,4 +25,5 @@ export const projectsQuery = {
   getPurchaseLists,
   getPresetListItems,
   getPurchaseListItems,
+  getSelectedProject,
 };
