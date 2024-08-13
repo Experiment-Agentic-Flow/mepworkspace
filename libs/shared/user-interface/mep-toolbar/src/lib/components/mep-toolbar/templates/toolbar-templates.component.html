@@ -118,7 +118,7 @@
     [ngClass]="{
       'btn-disabled': action.useSignals ? action.isDisabled() : (disableItem$ | async),
       'btn image-button': action.imageSrc || action.iconOnly,
-      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick,
+      active: !!activeItemId && activeItemId === action.id && action.showPopupOnClick
     }"
     type="button"
     [disabled]="action.useSignals ? action.isDisabled() : (action.disableItem$ | async)"
