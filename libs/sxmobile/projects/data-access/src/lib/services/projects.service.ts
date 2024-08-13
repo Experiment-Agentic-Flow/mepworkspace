@@ -1,20 +1,44 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { Paginated, ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
-import { MOBILE_PROCUREMENT_BASE_URI } from "@hcworkspace/sxmobile/projects/tokens";
-import { Observable } from "rxjs";
+import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/projects/tokens';
+import { Observable } from 'rxjs';
+import { PresetList } from '../../../../model/src/lib/models/preset-list';
+import { PurchaseList } from '../../../../model/src/lib/models/purchase-list';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class SxmobileProjectsService {
-    constructor(@Inject(MOBILE_PROCUREMENT_BASE_URI) private baseUri: string, private httpClient: HttpClient) {
-    }
+  constructor(
+    @Inject(MOBILE_PROCUREMENT_BASE_URI) private baseUri: string,
+    private httpClient: HttpClient
+  ) {}
 
-    getProjects(pageNumber: number, pageSize: number): Observable<HttpResponse<Paginated<ProcurementProject>>> {
-        const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
-        const searchParams = new URLSearchParams(paramsObj);
+  getProjects(pageNumber: number, pageSize: number): Observable<HttpResponse<Paginated<ProcurementProject>>> {
+    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+    const searchParams = new URLSearchParams(paramsObj);
 
-        return this.httpClient.get<Paginated<ProcurementProject>>(`${this.baseUri}/projects?${searchParams.toString()}`, { observe: 'response' });
-    }
+    return this.httpClient.get<Paginated<ProcurementProject>>(`${this.baseUri}/projects?${searchParams.toString()}`, {
+      observe: 'response',
+    });
+  }
+
+  getPresetLists(pageNumber: number, pageSize: number): Observable<HttpResponse<Paginated<PresetList>>> {
+    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+    const searchParams = new URLSearchParams(paramsObj);
+
+    return this.httpClient.get<Paginated<PresetList>>(`${this.baseUri}/presetlists?${searchParams.toString()}`, {
+      observe: 'response',
+    });
+  }
+
+  getPurchaseLists(pageNumber: number, pageSize: number): Observable<HttpResponse<Paginated<PurchaseList>>> {
+    const paramsObj: any = { PageNumber: pageNumber.toString(), PageSize: pageSize.toString() };
+    const searchParams = new URLSearchParams(paramsObj);
+
+    return this.httpClient.get<Paginated<PurchaseList>>(`${this.baseUri}/purchaselists?${searchParams.toString()}`, {
+      observe: 'response',
+    });
+  }
 }

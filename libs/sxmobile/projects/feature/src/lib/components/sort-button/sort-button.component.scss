@@ -1,0 +1,39 @@
+@import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep .dx-button .dx-button-content {
+  padding: 0 0 0 12px !important;
+  justify-content: left;
+}
+
+.sort-button-wrapper {
+  position: relative;
+  background-color: $col_neutral_white;
+
+  .mobile-btn-outlined {
+    padding: 0 9px 0 10px;
+  }
+
+  .toggle-dropdown {
+    background-color: $col_trimble_blue;
+
+    &-text {
+      color: $col_neutral_white;
+    }
+  }
+
+  .chevron-icon-up {
+    transform: rotate(180deg);
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  #sortBtnDesc {
+    position: absolute;
+    left: 0;
+    top: 49px;
+  }
+
+}
+

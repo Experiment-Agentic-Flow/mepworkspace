@@ -34,7 +34,8 @@ import {
   HandAndMachineBendFamilyInformationDialogCreator,
   SysQueGaugeDialogCreator,
   KickHandAndMachineBendFamilyInformationDialogCreator,
-  UserCustomContentFamilyInformationDialogCreator
+  UserCustomContentFamilyInformationDialogCreator,
+  DeviceEquipmentFamilyInformationDialogCreator
 } from './popup-dialog.creator';
 import { ElectricalSettingsComponent } from '../components/tools/electrical-settings/electrical-settings.component';
 import { AnnotationSettingsComponent } from '../components/workspace/annotation-settings/annotation-settings.component';
@@ -49,6 +50,7 @@ import { HandAndMachineBendFamilyInformation } from '../components/add-family-in
 import { SysqueGaugeComponent } from '../components/workspace/sysque-gauge/sysque-gauge-component';
 import { KickHandAndMachineBendFamilyInformation } from '../components/add-family-information/kick-hand-and-machine-bend-family-information/kick-hand-and-machine-bend-family-information.component';
 import { UserCustomContentFamilyInformation } from '../components/add-family-information/user-custom-content-family-information/user-custom-content-family-information.component';
+import { DeviceEquipmentFamilyInformation } from '../components/add-family-information/device-equipment-family-information/device-equipment-family-information.component';
 
 describe('PopupDialogCreator', () => {
   let aboutDialogCreator: PopupDialogCreator;
@@ -78,6 +80,7 @@ describe('PopupDialogCreator', () => {
   let duplicateSystemDialogCreator: PopupDialogCreator;
   let fittingPrioritizationDialogCreator: FittingPrioritizationDialogCreator;
   let sysQueGaugeDialogCreator: SysQueGaugeDialogCreator;
+  let deviceEquipmentFamilyInformationDialogCreator: DeviceEquipmentFamilyInformationDialogCreator;
 
   beforeEach(() => {
     aboutDialogCreator = new AboutDialogCreator();
@@ -102,6 +105,7 @@ describe('PopupDialogCreator', () => {
     handAndMachineBendFamilyInformationDialogCreator = new HandAndMachineBendFamilyInformationDialogCreator();
     kickHandAndMachineBendFamilyInformationDialogCreator = new KickHandAndMachineBendFamilyInformationDialogCreator();
     userCustomContentInformationDialogCreator = new UserCustomContentFamilyInformationDialogCreator();
+    deviceEquipmentFamilyInformationDialogCreator = new DeviceEquipmentFamilyInformationDialogCreator();
     projectDataDialogCreator = new ProjectDataDialogCreator();
     importSystemsDialogCreator = new ImportSystemsDialogCreator();
     duplicateSystemDialogCreator = new DuplicateSystemCategoryDialogCreator();
@@ -222,6 +226,11 @@ describe('PopupDialogCreator', () => {
   it('should create an instance of User Custom Content Family Information Dialog', () => {
     userCustomContentInformationDialogCreator.createDialog(sysquePopupConfig);
     expect(sysquePopupConfig.component).toEqual(UserCustomContentFamilyInformation);
+  });
+
+  it('should create an instance of Device Equipment Family Information Dialog', () => {
+    deviceEquipmentFamilyInformationDialogCreator.createDialog(sysquePopupConfig);
+    expect(sysquePopupConfig.component).toEqual(DeviceEquipmentFamilyInformation);
   });
 
   it('should set the correct properties for SysquePopupConfig', () => {

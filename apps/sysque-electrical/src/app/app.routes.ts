@@ -35,6 +35,7 @@ import { CreateServiceTypeComponent } from '../../../../libs/sysque/toolbelt/fea
 import { DeleteServiceTypeComponent } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/delete-service-type';
 import { KickHandAndMachineBendFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/kick-hand-and-machine-bend-family-information';
 import { UserCustomContentFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information';
+import { DeviceEquipmentFamilyInformation } from '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/device-equipment-family-information/device-equipment-family-information.component';
 
 
 export const appRoutes: Route[] = [
@@ -290,6 +291,15 @@ export const appRoutes: Route[] = [
       import(
         '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/user-custom-content-family-information'
       ).then((m) => m.UserCustomContentFamilyInformationModule),
+    canActivate: [AuthGuard],
+  },
+  {
+    path: 'dialog/device-equipment-family-information-dialog',
+    component: DeviceEquipmentFamilyInformation,
+    loadChildren: () =>
+      import(
+        '../../../../libs/sysque/toolbelt/feature/src/lib/components/add-family-information/device-equipment-family-information'
+      ).then((m) => m.DeviceEquipmentFamilyInformationModule),
     canActivate: [AuthGuard],
   },
   {
