@@ -7,7 +7,6 @@ import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
-import { using } from 'jasmine-test-cases';
 import { ObservableWithSubscriptions } from 'jest-marbles/typings';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
 import * as TC from 'trimble-connect-sdk';
@@ -227,29 +226,32 @@ describe('WbsEffects', () => {
   });
 
   describe('wbsSetupError$', () => {
-    using
-      .cases([{ message: 'error message', error: { message: 'error-stack' } }], [{ message: 'error message' }])
-      .it(
-        'should redirect to /apiError and call saveLog() when wbsSetupError action is dispatched ',
-        (payloadError) => {
-          const router = TestBed.inject(Router);
-          const routerSpy = jest.spyOn(router, 'navigate');
+    const messageCases = [
+      {
+        message: 'error message',
+        error: { message: 'error-stack' },
+      },
+      {
+        message: 'error message',
+      },
+    ];
+    messageCases.forEach((payloadError) => {
+      it('should redirect to /apiError and call saveLog() when wbsSetupError action is dispatched ', () => {
+        const router = TestBed.inject(Router);
+        const routerSpy = jest.spyOn(router, 'navigate');
 
-          const logsFacade = TestBed.inject(LogsFacade);
-          const logsFacadeSpy = jest.spyOn(logsFacade, 'saveLog');
+        const logsFacade = TestBed.inject(LogsFacade);
+        const logsFacadeSpy = jest.spyOn(logsFacade, 'saveLog');
 
-          actions$ = hot('a', { a: WbsActions.wbsSetupError(payloadError) });
+        actions$ = hot('a', { a: WbsActions.wbsSetupError(payloadError) });
 
-          const effects = TestBed.inject(WbsEffects);
+        const effects = TestBed.inject(WbsEffects);
 
-          expect(effects.wbsSetupError$).toBeObservable(actions$ as ObservableWithSubscriptions);
-          expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-          expect(logsFacadeSpy).toHaveBeenCalledWith(
-            `${payloadError.message}: ${payloadError.error?.message}`,
-            'error'
-          );
-        }
-      );
+        expect(effects.wbsSetupError$).toBeObservable(actions$ as ObservableWithSubscriptions);
+        expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+        expect(logsFacadeSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error?.message}`, 'error');
+      });
+    });
   });
 
   describe('loadReferenceData$', () => {
@@ -491,9 +493,19 @@ describe('WbsEffects', () => {
   });
 
   describe('createNode$', () => {
-    using
-      .cases([false], [undefined], [null])
-      .it('should return createNodeSuccess action with the node payload when result response is OK', (isDeleted) => {
+    const isDeletedCases = [
+      {
+        isDeleted: false,
+      },
+      {
+        isDeleted: undefined,
+      },
+      {
+        isDeleted: null,
+      },
+    ];
+    isDeletedCases.forEach((testData) => {
+      it('should return createNodeSuccess action with the node payload when result response is OK', () => {
         const customerForestId = 'Mep_customer_forest';
         const treeId = 'treeId1';
         const wbsNode: WbsNode = <WbsNode>{
@@ -501,7 +513,7 @@ describe('WbsEffects', () => {
           treeId: treeId,
           id: null,
           nodeName: 'nodeName',
-          deleted: isDeleted,
+          deleted: testData.isDeleted,
         };
         const nodeId = '1235-5467';
         const expectedServiceNode = wbsNode;
@@ -533,6 +545,7 @@ describe('WbsEffects', () => {
         expect(updateWbsTagsSpy).toHaveBeenCalledWith(expectedWbsTagsForUpdate, customerForestId, treeId);
         expect(window.console.error).not.toHaveBeenCalled();
       });
+    });
 
     it('should show a toaster and log it to console when service response is OK and no nodes', () => {
       const customerForestId = 'Mep_customer_forest';
@@ -913,7 +926,7 @@ describe('WbsEffects', () => {
     it('should return createAdditionalTreesForForest action when there are additional trees to create on checkAdditionalTreesForForest payload', () => {
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
       const customerId = 'test_customerId';
-      jest.spyOn(wbsStateService, 'companySettings$', "get").mockReturnValue(
+      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(
         of(<any>{
           tenant: customerId,
         })
@@ -922,8 +935,8 @@ describe('WbsEffects', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       const forestId = 'forestId';
       const additionalTrees = [{ treeId: 'testTree1', treeName: 'Tree 1' }];
-      jest.spyOn(wbsFacade, 'customerForestId$', "get").mockReturnValue(of(forestId));
-      jest.spyOn(wbsFacade, 'additionalTreesToCreate$', "get").mockReturnValue(of(additionalTrees));
+      jest.spyOn(wbsFacade, 'customerForestId$', 'get').mockReturnValue(of(forestId));
+      jest.spyOn(wbsFacade, 'additionalTreesToCreate$', 'get').mockReturnValue(of(additionalTrees));
       actions$ = hot('a', {
         a: WbsActions.checkAdditionalTreesForForest(),
       });
@@ -941,33 +954,38 @@ describe('WbsEffects', () => {
       );
     });
 
-    using
-      .cases([[]], [null])
-      .it(
-        'should return additionalTreesForForestChecked action when there are no additional trees to create on checkAdditionalTreesForForest payload',
-        (additionalTrees) => {
-          const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-          jest.spyOn(wbsStateService, 'companySettings$', "get").mockReturnValue(
-            of(<any>{
-              tenant: 'test_customerId',
-            })
-          );
+    const treeCases = [
+      {
+        additionalTrees: [],
+      },
+      {
+        additionalTrees: null,
+      },
+    ];
+    treeCases.forEach((testData) => {
+      it('should return additionalTreesForForestChecked action when there are no additional trees to create on checkAdditionalTreesForForest payload', () => {
+        const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
+        jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(
+          of(<any>{
+            tenant: 'test_customerId',
+          })
+        );
 
-          const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-          const forestId = 'forestId';
-          jest.spyOn(wbsFacade, 'customerForestId$', "get").mockReturnValue(of(forestId));
-          jest.spyOn(wbsFacade, 'additionalTreesToCreate$', "get").mockReturnValue(of(additionalTrees));
-          actions$ = hot('a', {
-            a: WbsActions.checkAdditionalTreesForForest(),
-          });
+        const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
+        const forestId = 'forestId';
+        jest.spyOn(wbsFacade, 'customerForestId$', 'get').mockReturnValue(of(forestId));
+        jest.spyOn(wbsFacade, 'additionalTreesToCreate$', 'get').mockReturnValue(of(testData.additionalTrees));
+        actions$ = hot('a', {
+          a: WbsActions.checkAdditionalTreesForForest(),
+        });
 
-          const effects = TestBed.inject(WbsEffects);
+        const effects = TestBed.inject(WbsEffects);
 
-          expect(effects.checkAdditionalTreesForForest$).toBeObservable(
-            hot('a', { a: WbsActions.additionalTreesForForestChecked() })
-          );
-        }
-      );
+        expect(effects.checkAdditionalTreesForForest$).toBeObservable(
+          hot('a', { a: WbsActions.additionalTreesForForestChecked() })
+        );
+      });
+    });
   });
 
   describe('checkAndCreateCustomerWbsForest$', () => {
@@ -1501,14 +1519,19 @@ describe('WbsEffects', () => {
       expect(updateWbsTagsSpy).toHaveBeenCalledWith(expectedWbsTagsForUpdate, customerForestId, treeId);
     });
 
-    using
-    .cases([null], [[]])
-    .it(
-      'should return noDefaultNodeToUpdate action when the defaultDeletedNodes is undefined or empty',
-      (defaultDeletedNodes) => {
+    const treeCases = [
+      {
+        defaultDeletedNodes: [],
+      },
+      {
+        defaultDeletedNodes: null,
+      },
+    ];
+    treeCases.forEach((testData) => {
+      it('should return noDefaultNodeToUpdate action when the defaultDeletedNodes is undefined or empty', () => {
         actions$ = hot('a', {
           a: WbsActions.bulkUpdateDefaultNodes({
-            defaultDeletedNodes: defaultDeletedNodes,
+            defaultDeletedNodes: testData.defaultDeletedNodes,
             forestId: 'forestId',
             treeId: 'treeId',
           }),
@@ -1521,8 +1544,8 @@ describe('WbsEffects', () => {
             a: WbsActions.noDefaultNodeToUpdate(),
           })
         );
-      }
-    );
+      });
+    });
 
     it('should throw an Error when service response is not OK', () => {
       const customerForestId = 'Mep_customer_forest';
