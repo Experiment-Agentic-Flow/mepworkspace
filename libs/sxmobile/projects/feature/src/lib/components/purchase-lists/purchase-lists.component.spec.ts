@@ -268,8 +268,10 @@ describe('PurchaseListsComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
 
+    component.selectedProject = mockSelectProject;
+
     component.handlePurchaseItemClick({ id: 'id' } as PurchaseList);
 
-    expect(routerSpy).toHaveBeenCalledWith(['/purchaselist/id']);
+    expect(routerSpy).toHaveBeenCalledWith(['projects/1/purchaselist/id']);
   });
 });

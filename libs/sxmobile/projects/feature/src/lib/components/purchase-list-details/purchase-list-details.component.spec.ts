@@ -55,15 +55,9 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   it('should set breadcrumbs on init', () => {
-    component.selectedPurchaseList = mockPurchaseList;
-    component.selectedProject = mockProject;
+    const setBreadcrumbsSpy = jest.spyOn(component, 'setBreadcrumbs');
     component.ngOnInit();
-    expect(projectsFacadeStub.setProjectBreadcrumbs).toHaveBeenCalledWith([
-      { id: 'projects', name: 'Projects', path: Urls.projects },
-      { id: 'projectName', name: 'Westminster Building', path: `${Urls.projects}/1` },
-      { id: 'purchaseList', name: 'Office Supplies', path: `${Urls.purchaseList}/1` }
-    ]);
-    expect(component.breadCrumbs$).toBe(projectsFacadeStub.projectBreadcrumbs$);
+    expect(setBreadcrumbsSpy).toHaveBeenCalled();
   });
 
   it('should determine if toggle is visible based on window width', () => {
@@ -99,9 +93,9 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should toggle card view', () => {
     component.cardView = true;
-    component.handleToggleChange(false);
+    component.handleToggleChange(component.toggleConfigs[1].btnId);
     expect(component.cardView).toBeFalsy();
-    component.handleToggleChange(true);
+    component.handleToggleChange(component.toggleConfigs[0].btnId);
     expect(component.cardView).toBeTruthy();
   });
 

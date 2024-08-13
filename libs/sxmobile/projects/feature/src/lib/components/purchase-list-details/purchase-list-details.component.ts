@@ -7,6 +7,7 @@ import { Router } from "@angular/router";
 import { PurchaseList } from "@hcworkspace/sxmobile/projects/model";
 import { ToggleConfigItem } from "../toggle-button/toggle-config-item";
 import { ProcurementProject } from "@hcworkspace/sxmobile/projects/model";
+import { DeviceWidth } from "../../assets/constants/device-width.constants";
 
 @Component({
   selector: 'mep-purchase-list-details',
@@ -19,6 +20,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
   breadCrumbs$: Observable<Breadcrumb[]>;
   toggleConfigs: ToggleConfigItem[] = [
     {
+      active: true,
       btnId: 'cardViewBtn',
       stylingMode: 'outlined',
       class: 'mobile-btn-outlined',
@@ -29,6 +31,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       imgBlack: '/assets/images/card-view-black.svg',
     },
     {
+      active: false,
       btnId: 'listViewBtn',
       stylingMode: 'outlined',
       class: 'mobile-btn-outlined',
@@ -39,7 +42,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
       imgBlack: '/assets/images/list-view-black.svg',
     },
   ];
-  innerWidth: any;
+  innerWidth: number;
   toggleVisible = false;
   purchaseListItems = [
     {
@@ -93,33 +96,14 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
-    this.projectsFacade.setProjectBreadcrumbs([
-      {
-        id: 'projects',
-        name: 'Projects',
-        path: Urls.projects,
-      },
-      {
-        id: 'projectName',
-        name: this.selectedProject?.projectName,
-        path: `${Urls.projects}/${this.selectedProject?.id}`,
-      },
-      {
-        id: 'purchaseList',
-        name: this.selectedPurchaseList?.name,
-        path: `${Urls.purchaseList}/1`,
-      },
-    ]);
-
-    this.breadCrumbs$ = this.projectsFacade.projectBreadcrumbs$;
     this.toggleVisible = this.isToggleVisible();
     this.projectsFacade.selectedPurchaseList$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedPurchaseList) => {
       this.selectedPurchaseList = selectedPurchaseList;
     });
-    this.handleProjectChange();
+    this.setBreadcrumbs();
   }
 
-  handleProjectChange() {
+  setBreadcrumbs() {
     this.showSpinner = true;
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
 
@@ -139,7 +123,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
         {
           id: 'purchaseList',
           name: this.selectedPurchaseList?.name,
-          path: `${Urls.purchaseList}/1`,
+          path: `${this.selectedProject?.id}/${Urls.purchaseList}/${this.selectedPurchaseList?.id}`,
         },
       ]);
       this.showSpinner = false;
@@ -147,15 +131,15 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
     });
   }
 
-  onItemSelected($event: any) {
+  onItemSelected($event: number) {
     this.projectsFacade.projectBreadcrumbsChanged($event);
   }
 
   sortDirectionChanged($event: boolean) {
   }
 
-  handleToggleChange($event: boolean) {
-    this.cardView = $event;
+  handleToggleChange($event: string) {
+    this.cardView = $event === this.toggleConfigs[0].btnId;
   }
 
   @HostListener('window:resize', ['$event'])
@@ -165,7 +149,7 @@ export class PurchaseListDetailsComponent implements OnInit, OnDestroy {
 
   isToggleVisible() {
     this.innerWidth = window.innerWidth;
-    return this.innerWidth > 767;
+    return this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 
   addToQuickList(item, i) {

@@ -41,7 +41,7 @@ export const projectRoutes: Route[] = [
     resolve: { data: ProjectListsResolverService },
   },
   {
-    path: 'purchaselist/:listId',
+    path: ':projectId/purchaselist/:listId',
     pathMatch: 'full',
     component: PurchaseListDetailsComponent,
   },

@@ -38,7 +38,7 @@
         <div class="card-text-wrapper">
           <div class="card-title">{{ item.title }}</div>
           <div class="card-manufacturer">{{ item.manufacturer }}</div>
-          <div class="card-catalogCode">{{ item.catalogCode }}</div>
+          <div class="card-catalog-code">{{ item.catalogCode }}</div>
         </div>
         <div class="quick-list-btn-wrapper" *ngIf="!cardView">
           <dx-button
@@ -46,8 +46,6 @@
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
-            height="48px"
-            width="48px"
             *ngIf="!item.addedToQuickList"
             (click)="addToQuickList(item, i)"
           >
@@ -60,8 +58,6 @@
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              height="48px"
-              width="48px"
               (click)="removeFromQuickList(item, i)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon" />
@@ -78,8 +74,6 @@
             stylingMode="outlined"
             class="mobile-btn-outlined quick-list-btn"
             type="default"
-            height="48px"
-            width="48px"
             *ngIf="!item.addedToQuickList"
             (click)="addToQuickList(item, i)"
           >
@@ -92,8 +86,6 @@
               stylingMode="outlined"
               class="mobile-btn-outlined quick-list-btn"
               type="default"
-              height="48px"
-              width="48px"
               (click)="removeFromQuickList(item, i)"
             >
               <img src="/assets/images/bin-white.svg" class="chevron-icon" />

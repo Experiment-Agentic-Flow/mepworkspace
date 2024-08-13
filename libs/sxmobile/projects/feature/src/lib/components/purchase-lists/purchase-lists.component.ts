@@ -92,7 +92,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   handlePurchaseItemClick(purchaseList: PurchaseList) {
     this.projectsFacade.setSelectedPurchaseList(purchaseList);
-    this.router.navigate([`/purchaselist/${purchaseList.id}`]);
+    this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${purchaseList.id}`]);
   }
 
   ngOnDestroy(): void {

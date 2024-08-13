@@ -1,4 +1,5 @@
 export interface ToggleConfigItem {
+  active: boolean;
   btnId: string;
   stylingMode: string;
   class: string;

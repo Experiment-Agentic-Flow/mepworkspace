@@ -77,7 +77,7 @@
           margin-bottom: 4px;
         }
 
-        .card-manufacturer, .card-catalogCode {
+        .card-manufacturer, .card-catalog-code {
           color: $col_neutral_gray_6;
           font-size: $font-size-12;
           font-style: normal;
@@ -148,6 +148,8 @@
       float: right;
 
       .quick-list-btn {
+        height: 48px;
+        width: 48px;
         background-color: $col_trimble_blue;
       }
 
