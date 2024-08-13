@@ -37,7 +37,7 @@ export const createExtendedDataItemFailure = createAction(
 
 export const updateExtendedDataItem = createAction(
   '[Trimble Content Explorer] Update Extended Data Item',
-  props<{ itemId: string; updatedItemProps: Partial<TrimbleContentProps>, deletedItemsProps : Partial<TrimbleContentProps>  }>()
+  props<{ itemId: string; updatedItemProps: Partial<TrimbleContentProps>, deletedItemProps : Partial<TrimbleContentProps>  }>()
 );
 
 export const updateExtendedDataItemSuccess = createAction(

@@ -45,8 +45,8 @@ export class TrimbleContentExplorerFacade {
     this.store.dispatch(TrimbleContentExplorerActions.loadList());
   }
 
-  updateExtendedDataItem(itemId: string, updatedItemProps: Partial<TrimbleContentProps>, deletedItemsProps: Partial<TrimbleContentProps>): void {
-    this.store.dispatch(TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, updatedItemProps, deletedItemsProps }));
+  updateExtendedDataItem(itemId: string, updatedItemProps: Partial<TrimbleContentProps>, deletedItemProps: Partial<TrimbleContentProps>): void {
+    this.store.dispatch(TrimbleContentExplorerActions.updateExtendedDataItem({ itemId, updatedItemProps, deletedItemProps }));
   }
 
   createExtendedDataItem(item: TrimbleContentListItemCreation): void {

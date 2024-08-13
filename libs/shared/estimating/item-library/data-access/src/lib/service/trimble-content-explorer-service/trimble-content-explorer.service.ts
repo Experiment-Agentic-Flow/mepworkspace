@@ -38,14 +38,14 @@ export class TrimbleContentExplorerService {
     return this.httpClient.post<ContentList>(`${this.listManagementBaseURI}/contentlist/lists`, body);
   }
 
-  updateItem(listId: string, itemId: string, updates: Partial<TrimbleContentProps>, deletedItemsProps: Partial<TrimbleContentProps>): Observable<TrimbleContentListItem> {
+  updateItem(listId: string, itemId: string, updatedItemProps: Partial<TrimbleContentProps>, deletedItemProps: Partial<TrimbleContentProps>): Observable<TrimbleContentListItem> {
     let body: any[] = [];
-    if (updates != null) {
-      body = this.generatePatchOperations(updates, 'replace');
+    if (updatedItemProps != null) {
+      body = this.generatePatchOperations(updatedItemProps, 'replace');
     }
 
-    if (deletedItemsProps != null) {
-      body = body.concat(this.generatePatchOperations(deletedItemsProps, 'remove'));
+    if (deletedItemProps != null) {
+      body = body.concat(this.generatePatchOperations(deletedItemProps, 'remove'));
     }
 
     return this.httpClient.patch<TrimbleContentListItem>(
