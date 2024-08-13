@@ -290,7 +290,7 @@ describe('LibraryTakeoffEffects', () => {
 
   describe('pricingDetails$', () => {
     [undefined, null].forEach((discountMultiplier) => {
-      it(`should map content details loaded action into takeoff price loaded action using netPrice 
+      it(`should map content details loaded action into takeoff price loaded action using unitPrice 
         when discountMultiplier is ${JSON.stringify(discountMultiplier)}`, () => {
         const contentDetails = {
           unitPrice: 1.12,
@@ -312,7 +312,8 @@ describe('LibraryTakeoffEffects', () => {
       });
 
       [0, 1, 0.5].forEach((discountMultiplier) => {
-        it(`should map nePrice in content details loaded action into takeoff price loaded action when discountMultiplier is set to ${discountMultiplier}`, () => {
+        it(`should map content details loaded action into takeoff price loaded action using netPrice 
+            when discountMultiplier is set to ${discountMultiplier}`, () => {
           const netPrice = 1.12 * discountMultiplier;
           const contentDetails = {
             unitPrice: 1.12,
@@ -405,7 +406,7 @@ describe('LibraryTakeoffEffects', () => {
         },
         priceOrigin: PriceOrigin.CompanyDefined,
         discountMultiplier: 0.5,
-        unitPrice: 1.23,       
+        unitPrice: 1.23,
       };
 
       expect(emits[0]).toEqual(
