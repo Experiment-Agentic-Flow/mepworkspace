@@ -9,11 +9,10 @@
       <div class="sort-btn-wrapper">
         <mep-sort-button (isAscending)="sortDirectionChanged($event)"></mep-sort-button>
       </div>
-      <div class="toggle-btn-wrapper">
+      <div class="toggle-btn-wrapper" *ngIf="toggleVisible">
         <mep-toggle-button
           [toggleConfigs]="toggleConfigs"
           (toggleChange)="handleToggleChange($event)"
-          *ngIf="toggleVisible"
         ></mep-toggle-button>
       </div>
     </div>
