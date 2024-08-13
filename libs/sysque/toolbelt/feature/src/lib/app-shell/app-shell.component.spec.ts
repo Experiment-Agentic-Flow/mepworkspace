@@ -63,6 +63,7 @@ describe('AppShellComponent', () => {
     checkInvalidShortcuts: jest.fn().mockReturnValue(ElectricalSettingsReturnCodes.Success),
     sendPopupRoutingAction: jest.fn(),
     updateLocalStorage: jest.fn(),
+    getExistingFittings: jest.fn()
   };
 
   const item1: Item = {
@@ -112,7 +113,7 @@ describe('AppShellComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   let mockWorksharingService = <WorksharingService>(<unknown>{
@@ -1772,6 +1773,78 @@ describe('AppShellComponent', () => {
     expect(component.replaceAll).toBeFalsy();
   });
 
+  it('should handle storage event', () => {
+    const result: Item[] = [{
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSQUE_CONNECT_RESULT,
+      newValue: JSON.stringify('5'),
+    });
+  
+    component.msgPopupVisible = true;
+    component.dialogTitle = 'Test Title';
+    component.dialogBody = 'Test Body';
+  
+    
+    jest.spyOn(component.facade, 'updateStorage');
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('Test Storage Value');
+    jest.spyOn(component.facade,'getExistingFittings').mockReturnValue(result);
+  
+    component.handleStorageEvent(event);
+  
+    expect(component.msgPopupVisible).toBe(false);
+    expect(component.dialogTitle).toBe('Test Title');
+    expect(component.dialogBody).toBe('Test Body');
+    expect(component.facade.updateStorage).toHaveBeenCalled();
+    expect(component.facade.getStorage).toHaveBeenCalled();
+  });
+
   it('should hide the message popup and clear the dialog properties on okClickPopupMessage(Duplicate)', () => {
     // Act
     const mockWorksharingService = TestBed.inject(WorksharingService);
@@ -1925,4 +1998,70 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });
+
+  it('should handle storage event', () => {
+    // Arrange
+    const result: Item[] = [{
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      name: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      itemType: '',
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
+    const event = new StorageEvent(GlobalConstants.STORAGE, {
+      key: GlobalConstants.SYSQUE_CONNECT_RESULT,
+      newValue: JSON.stringify('7'),
+    });
+    jest.spyOn(component.facade, 'getStorage').mockReturnValue('testTitle');
+    jest.spyOn(component.facade, 'updateStorage');
+    jest.spyOn(appShellFacade, 'updateLocalStorage');
+    
+    // Act
+    component.handleStorageEvent(event);
+    
+    // Assert
+    expect(component.facade.updateStorage).toHaveBeenCalled();
+  });
 });
+

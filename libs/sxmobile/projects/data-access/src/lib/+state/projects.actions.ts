@@ -64,3 +64,9 @@ export const setSelectedProject = createAction(
   '[Projects] Set Selected Project',
   props<{ project: ProcurementProject }>()
 );
+
+
+export const setSelectedPurchaseList = createAction(
+  '[Projects] Set Selected Purchase List',
+  props<{ purchaseList: PurchaseList }>()
+);
