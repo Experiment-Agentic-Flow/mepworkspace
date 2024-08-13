@@ -31,9 +31,17 @@ describe('TypicalDropdownComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit isCreateNewTypical when openTypicalsMenu is called', () => {
+  it('should emit isCreateNewTypical and close the dropdown when openTypicalsMenu is called', () => {
     jest.spyOn(component.isCreateNewTypical, 'emit');
+    jest.spyOn(component.dropDownButton.instance, 'close');
     component.openTypicalsMenu();
     expect(component.isCreateNewTypical.emit).toHaveBeenCalledWith(true);
+    expect(component.dropDownButton.instance.close).toHaveBeenCalled();
+  });
+
+  it('should close the dropdown when itemClick is called', () => {
+    jest.spyOn(component.dropDownButton.instance, 'close');
+    component.itemClick();
+    expect(component.dropDownButton.instance.close).toHaveBeenCalled();
   });
 });
