@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CircuitProtectionDeviceType, DeviceType, VoltageLevel } from '../../../../../data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType } from '../../../../../data-access/src/lib/common.models';
 import { ProtectionComponent } from './protection.component';
 
 describe('ProtectionComponent', () => {
@@ -18,7 +18,7 @@ describe('ProtectionComponent', () => {
 
     fixture = TestBed.createComponent(ProtectionComponent);
     component = fixture.componentInstance;
-    
+
     fixture.detectChanges();
   });
 
@@ -31,5 +31,12 @@ describe('ProtectionComponent', () => {
     const deviceType = CircuitProtectionDeviceType.AddOnRcd;
     component.onAddDevice(deviceType);
     expect(addDevice).toHaveBeenCalledWith(deviceType);
+  });
+
+  it('should onRemoveDevice', () => {
+    const removeDevice = jest.spyOn(component.removeDevice, 'emit');
+    const deviceType = CircuitProtectionDeviceType.AddOnRcd;
+    component.onRemoveDevice(deviceType);
+    expect(removeDevice).toHaveBeenCalledWith(deviceType);
   });
 });
