@@ -53,7 +53,7 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     private cd: ChangeDetectorRef, private proccessingService: ProcessingService,
   ) {}
 
-  ngOnInit(): void {
+  public ngOnInit(): void {
     this.isManageMode$ = this.selectSystemFacade.selectManageMode();
     this.isManageModeSubscription = this.isManageMode$.subscribe((data) => {
       this.width = data ? '490px' : '323px';
@@ -69,7 +69,14 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     });
   }
 
-  setWidth() {
+  public ngOnDestroy(): void {
+    if (this.isManageModeSubscription) {
+      this.isManageModeSubscription.unsubscribe();
+    }
+    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
+  }
+
+  public setWidth(): void {
     switch (this.panelName) {
       case 'addFittingPanel':
         this.width = '323px';
@@ -86,18 +93,11 @@ export class SelectSystemComponent implements OnInit, OnDestroy {
     }
   }
 
-  onValueChanged(e: any) {
+  public onValueChanged(e: any): void {
     this.valueChanged.emit(e);
   }
 
-  ngOnDestroy(): void {
-    if (this.isManageModeSubscription) {
-      this.isManageModeSubscription.unsubscribe();
-    }
-    window.removeEventListener('storage', this.handleStorageEvent.bind(this));
-  }
-
-  handleStorageEvent(event: StorageEvent) {
+  public handleStorageEvent(event: StorageEvent): void {
     if (event.key === GlobalConstants.SYSTEM_STATE) {
       const data = JSON.parse(event.newValue);
       console.log(`new system was selected: ${data.selectedSystem}`);
