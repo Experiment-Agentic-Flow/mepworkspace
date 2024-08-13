@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
-import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 
 /**
  * `EstimatesApiService`
@@ -19,10 +19,18 @@ export class EstimatesApiService implements EstimatesApi {
   selectedEstimateId$: Observable<string>;
   selectedEstimate$: Observable<Estimate>;
   selectedSubJob$: Observable<SubJob>;
+  laborUnits$: Observable<LaborUnits>;
 
   constructor(store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
+    this.laborUnits$ = this.selectedEstimate$.pipe(
+      map((selectedEstimate) =>
+        !selectedEstimate?.laborUnits || selectedEstimate.laborUnits == LaborUnits.UKLabour
+          ? LaborUnits.TrimbleLabor
+          : selectedEstimate.laborUnits
+      )
+    );
   }
 }
