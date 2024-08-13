@@ -35,6 +35,7 @@ export interface ICategoryScopeFacade {
   getAddFamilyInformationDialogType(item: IFamilyInformationItem): void;
   createAddFamilyInformationBasedOnItemType(dialogType: AddFamilyInformationTypeDialog): void;
   sendDrawingOptions(drawingAction: string, drawingObjectProperties: DockableDrawingObject): void;
+  getSysqueConnectState(): boolean;
 }
 
 export const CATEGORY_SCOPE_FACADE_TOKEN = new InjectionToken<ICategoryScopeFacade>('CATEGORY_SCOPE_FACADE_TOKEN');
