@@ -18,9 +18,10 @@ import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { Observable, Subject, of, takeUntil } from 'rxjs';
 import { Router } from '@angular/router';
 import { TypicalsWorkBreakdownQuantityComponent } from '../work-breakdown-quantity/work-breakdown-quantity.component';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
 
 @Component({
   selector: 'manage-typicals',
@@ -36,6 +37,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     ReactiveFormsModule,
     SharedUserInterfaceMepDialogModule,
     SharedUserInterfaceMepSpinnerModule,
+    NgxTrimDirectiveModule,
     TypicalsWorkBreakdownQuantityComponent,
     TypicalItemsComponent,
   ],
@@ -74,7 +76,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   ngOnInit(): void {
     this.isSpinnerVisible$ = of(false);
     this.manageTypicalsForm = new FormGroup({
-      typicalsName: new FormControl(''),
+      typicalsName: new FormControl('', [Validators.required]),
     });
 
     this.typicalsFacade.isTypicalSuccessfullyCreated$
@@ -92,6 +94,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
     if (this.isEditTypicals) {
       this.isDisabledSaveButton = true;
     }
+  }
+
+  public get typicalName() {
+    return this.manageTypicalsForm.get('typicalsName') || null;
   }
 
   closePopUp() {
@@ -115,9 +121,19 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy, OnChanges {
   }
 
   createTypicals() {
-    this.isSpinnerVisible$ = of(true);
-    const typicalsName = this.manageTypicalsForm.get('typicalsName').value;
-    const createTypicalRequest = { estimateId: this.estimateId, name: typicalsName };
-    this.typicalsFacade.createTypical(createTypicalRequest);
+    this.isOnSubmit = true;
+
+    if(this.manageTypicalsForm.valid) {
+      this.isSpinnerVisible$ = of(true);
+      const createTypicalRequest = { estimateId: this.estimateId, name: this.typicalName.value };
+      this.typicalsFacade.createTypical(createTypicalRequest);
+    }
+  }
+  private isTypicalNameInvalid() {
+    return !this.typicalName.valid && this.isOnSubmit;
+  }
+
+  public get showErrorForWhitespaceInvalidTypicalsName() {
+    return this.isTypicalNameInvalid() && (this.typicalName.errors?.required);
   }
 }
