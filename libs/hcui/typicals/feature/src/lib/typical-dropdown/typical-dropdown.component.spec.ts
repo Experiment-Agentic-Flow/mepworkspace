@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TypicalDropdownComponent } from './typical-dropdown.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('TypicalDropdownComponent', () => {
   let component: TypicalDropdownComponent;
@@ -8,7 +9,16 @@ describe('TypicalDropdownComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TypicalDropdownComponent]
+      imports: [
+        TypicalDropdownComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ]
     })
     .compileComponents();
     
@@ -19,5 +29,11 @@ describe('TypicalDropdownComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should emit isCreateNewTypical when openTypicalsMenu is called', () => {
+    jest.spyOn(component.isCreateNewTypical, 'emit');
+    component.openTypicalsMenu();
+    expect(component.isCreateNewTypical.emit).toHaveBeenCalledWith(true);
   });
 });
