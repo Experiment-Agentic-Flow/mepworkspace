@@ -20,7 +20,6 @@ export interface MEPToolbarItem extends dxToolbarItem {
   tooltip?: Signal<string>;
   templateCssClass?: string;
   items?: DropDownButtonItem[];
-  showArrowIcon?: boolean;
   id?: string;
   url?: string;
   imageSrc?: string;
@@ -30,7 +29,6 @@ export interface MEPToolbarItem extends dxToolbarItem {
   name?: string;
   useSignals?: boolean;
   isVisible?: Signal<boolean>;
-  dropdownTemplateRef?: any;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
