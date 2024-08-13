@@ -11,6 +11,7 @@ import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-i
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { Router } from "@angular/router";
 
 @Directive({ selector: '[mepSpinner]' })
 class MepSpinnerDirectiveStub {
@@ -261,5 +262,16 @@ describe('PurchaseListsComponent', () => {
         );
       });
     });
+  });
+
+  it('should navigate to selected purchase list', () => {
+    const router = TestBed.inject(Router);
+    const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
+
+    component.selectedProject = mockSelectProject;
+
+    component.handlePurchaseItemClick({ id: 'id' } as PurchaseList);
+
+    expect(routerSpy).toHaveBeenCalledWith(['projects/1/purchaselist/id']);
   });
 });
