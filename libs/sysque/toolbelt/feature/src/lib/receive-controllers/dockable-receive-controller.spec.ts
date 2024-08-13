@@ -13,6 +13,7 @@ import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -37,7 +38,7 @@ describe('DockableReceiveController', () => {
     setProcessingFieldFabConduits: jest.fn(),
     setProcessingExtendTrimError: jest.fn(),
     setProcessingConduitRunsBendAngleError: jest.fn(),
-    setProcessingConduitRunsAngleError: jest.fn(),
+    setProcessingConduitRunsAngleError: jest.fn()
   });
 
   let dockableMessagesService: DockableMessagesService = <DockableMessagesService>(<unknown>{
@@ -48,7 +49,10 @@ describe('DockableReceiveController', () => {
     setSpecificationMissing: jest.fn(),
     setSelectionMismatchEquipment: jest.fn(),
     setFamilyNotExists: jest.fn(),
-    setCodeCheckingExceedingMaximumAngle: jest.fn()
+    setCodeCheckingExceedingMaximumAngle: jest.fn(),
+    setWireFillSpecInformationNotAvailable: jest.fn(),
+    setCommentsOrConduitIdMissing: jest.fn(),
+    setUpdatingExtendedData: jest.fn()
   });
 
   let acrylicSurfaceService: jest.Mocked<AcrylicSurfaceService>;
@@ -298,6 +302,24 @@ describe('DockableReceiveController', () => {
     expect(spy).toHaveBeenCalledWith(true);
   });
 
+  it('should call setWireFillSpecInformationNotAvailable when WireFillSpecInformationNotAvailable is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setWireFillSpecInformationNotAvailable');
+    controller.WireFillSpecInformationNotAvailable();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setCommentsOrConduitIdMissing when CommentsOrConduitIdMissing is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setCommentsOrConduitIdMissing');
+    controller.CommentsOrConduitIdMissing();
+    expect(spy).toHaveBeenCalledWith(true);
+  });
+
+  it('should call setUpdatingExtendedData when UpdatingExtendedData is called', () => {
+    const spy = jest.spyOn(dockableMessagesService, 'setUpdatingExtendedData');
+    controller.UpdatingExtendedData(2);
+    expect(spy).toHaveBeenCalledWith(2);
+  });
+
   it('should call setCodeCheckingExceedingMaximumAngle when CodeCheckingExceedingMaximumAngle is called', () => {
     const spy = jest.spyOn(dockableMessagesService, 'setCodeCheckingExceedingMaximumAngle');
     controller.CodeCheckingExceedingMaximumAngle(true, 90, 30);
@@ -309,4 +331,13 @@ describe('DockableReceiveController', () => {
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
+
+  it('should update local storage with SYSQUE_CONNECT_RESULT', () => {
+    const response: SysQueGaugeReturnCodes = SysQueGaugeReturnCodes.Success;
+    const updateDispatchLocalStorageSpy = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+  
+    controller.SysQueConnectResult(response);
+  
+    expect(updateDispatchLocalStorageSpy).toHaveBeenCalledWith(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
+  });
 });

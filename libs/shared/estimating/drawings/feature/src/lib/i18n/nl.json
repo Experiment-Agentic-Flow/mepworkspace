@@ -76,7 +76,8 @@
     "linkedDrawingsEmptyText": "Gelinkte tekeningen worden hier weergegeven.",
     "link": "Linken",
     "linkButtonTooltip": "Link de geselecteerde huidige tekeningversie aan de geselecteerde nieuwe tekeningversie",
-    "unlinkButtonTooltip": "Link verwijderen"
+    "unlinkButtonTooltip": "Link verwijderen",
+    "drawingVersioning": "Versiebeheer van tekeningen"
   },
   "noDrawingList": {
     "title": "Er zijn geen tekeningen om weer te geven!",

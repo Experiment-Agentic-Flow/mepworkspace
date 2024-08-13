@@ -127,16 +127,6 @@ export const initializeProjectListSuccess = createAction(
   props<{ projectList: string[] }>()
 );
 
-export const initializeWireFillList = createAction(
-  ToolbeltActionsNames.InitializeWireFill(),
-  props<{ projectName: string, categoryName:string}>()
-);
-
-export const initializeWireFillListSuccess = createAction(
-  ToolbeltActionsNames.InitializeWireFillSuccess(),
-  props<{ wireFillList: string[] }>()
-);
-
 export const getProcessFittingStatus = createAction(ToolbeltActionsNames.getProcessFittingStatus());
 
 export const getProcessFittingStatusSuccess = createAction(
@@ -144,28 +134,11 @@ export const getProcessFittingStatusSuccess = createAction(
   props<{ status: BooleanObject }>()
 );
 
-export const checkPanelSystem = createAction(ToolbeltActionsNames.checkPanelSystem(), props<{ systemName: string }>());
-
-export const checkPanelSystemSuccess = createAction(
-  ToolbeltActionsNames.checkPanelSystemSuccess(),
-  props<{ isPanelType: BooleanObject }>()
-);
-
 export const InitializePanelList = createAction(ToolbeltActionsNames.InitializePanelList());
 
 export const InitializePanelListSuccess = createAction(
   ToolbeltActionsNames.InitializePanelListSuccess(),
   props<{ dockPanelList: PanelDetails[] }>()
-);
-
-export const getDockableCircuitList = createAction(
-  ToolbeltActionsNames.getDockableCircuitList(),
-  props<{ projectName: string; panelName: string }>()
-);
-
-export const getDockableCircuitListSuccess = createAction(
-  ToolbeltActionsNames.getDockableCircuitListSuccess(),
-  props<{ circuitList: string[] }>()
 );
 
 export const updateIsHangerNeeded = createAction(

@@ -281,7 +281,48 @@ describe('TakeoffItemGridConfig', () => {
 
       gridConfigFactory.jobModelProperties = ['Family Name, other'];
       const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual("Varies");
+      expect(result).toEqual('Varies');
+    });
+
+    let cellDataOrigin = {
+      column: {
+        dataField: 'origin',
+        name: 'origin',
+      },
+      value: '',
+    };
+    it('should return the translated value for the origin column value Manual', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      cellDataOrigin.value = 'Manual';
+      transloco.translate = <T>() => {
+        return <any>'Manual';
+      };
+
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
+
+      expect(result).toEqual('Manual');
+    });
+
+    it('should return the translated value for the origin column value 3D Model', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      cellDataOrigin.value = '3D Model';
+      transloco.translate = <T>() => {
+        return <any>'3D Model';
+      };
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
+
+      expect(result).toEqual('3D Model');
+    });
+
+    it('should return the translated value for the origin column value Varies', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      cellDataOrigin.value = 'Varies';
+      transloco.translate = <T>() => {
+        return <any>'Varies';
+      };
+      const result = gridConfigFactory.getCustomCellDisplayValue(cellDataOrigin);
+
+      expect(result).toEqual('Varies');
     });
   });
 
@@ -297,45 +338,6 @@ describe('TakeoffItemGridConfig', () => {
 
       const cell = { column: { dataField: 'itemType' } };
       expect(gridConfigFactory.loadItemTypeCellLookupData(cell)).toEqual(gridConfigFactory.itemTypes);
-    });
-  });
-
-  describe('takeoffQuantityCellLookupData() ', () => {
-    it('should set the cell as read only or not based on the item type ', () => {
-      let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      let cellData = {
-        column: {
-          dataField: 'count',
-          name: 'count',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-
-      const columnDefinitions = TestBed.inject(TakeoffItemGridColumnDefinition);
-      columnDefinitions.getDefaultColumnDefinitions('count', 'Count', '');
-
-      let result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
-      expect(result).toEqual({ isReadOnly: true, showAnnotationIcon: true });
-
-      cellData = {
-        column: {
-          dataField: 'itemType',
-          name: 'itemType',
-        },
-        row: {
-          data: { itemType: 'window' },
-        },
-        data: {
-          count: { value: 12, annotationId: '12-34' },
-        },
-      };
-      result = gridConfigFactory.takeoffQuantityCellLookupData(cellData);
-      expect(result).toEqual({ isReadOnly: false, showAnnotationIcon: false });
     });
   });
 

@@ -33,6 +33,16 @@ body {
   background-image: url('./assets/icons/sxmobile-icon-marker.svg');
 }
 
+.mobile-btn-outlined {
+  color: $col_black !important;
+  border-color: $col_black !important;
+  border-radius: 4px;
+
+  &-text {
+    padding: 0 10px;
+  }
+}
+
 //custom card styles, to be applied through the app
 .mep-card {
   width: 100% !important;
