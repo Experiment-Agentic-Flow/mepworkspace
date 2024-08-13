@@ -421,6 +421,7 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
       _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickDeleteAutoCountButton();
+      _graphicalTakeoffAutoCountPage.ClickCloseAutoCountSidePanelButton();
     }
   }
 }

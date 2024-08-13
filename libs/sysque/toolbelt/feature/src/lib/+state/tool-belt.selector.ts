@@ -28,15 +28,9 @@ export const selectRootPath = createSelector(selectElectricalToolBeltState, (sta
 
 export const selectDockableProjectList = createSelector(selectElectricalToolBeltState, (state) => state.projectList);
 
-export const selectDockableWireSpecList = createSelector(selectElectricalToolBeltState, (state) => state.wireFillList);
-
 export const selectProcessFittStatus = createSelector(selectElectricalToolBeltState, (state) => state.processStatus);
 
 export const selectDockablePanelList = createSelector(selectElectricalToolBeltState, (state) => state.dockablePanelList);
-
-export const selectSystemType = createSelector(selectElectricalToolBeltState, (state) => state.isCableTaryType);
-
-export const selectDockableCircuitList = createSelector(selectElectricalToolBeltState, (state) => state.circuitList);
 
 export const selectHangerNeeded = createSelector(selectElectricalToolBeltState, (state) => state.isHangerUpdated);
 
