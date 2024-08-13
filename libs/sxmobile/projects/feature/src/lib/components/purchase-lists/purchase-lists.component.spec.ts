@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PurchaseListsComponent } from './purchase-lists.component';
 import { MockComponent, MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { SxmobileProjectsActions, SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { EMPTY, of } from 'rxjs';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { By } from '@angular/platform-browser';
@@ -9,14 +9,90 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 import { ProjectDetailsComponent } from '../project-details/project-details.component';
 import { PurchaseListItemComponent } from '../purchase-list-item/purchase-list-item.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+
+@Directive({ selector: '[mepSpinner]' })
+class MepSpinnerDirectiveStub {
+  @Input() mepSpinner;
+  @Input() mepSpinnerSize;
+}
 
 describe('PurchaseListsComponent', () => {
   let component: PurchaseListsComponent;
   let fixture: ComponentFixture<PurchaseListsComponent>;
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     projectBreadcrumbs$: EMPTY,
+    allPurchaseLists$: EMPTY,
+    allPurchaseListItems$: EMPTY,
+    allPresetLists$: EMPTY,
+    allPresetListItems$: EMPTY,
+    isLoadPurchaseListsFailure$: EMPTY,
+    selectedProject$: EMPTY,
   });
+  const mockSelectProject = {
+    id: '1',
+    projectName: 'Westminster Building',
+    managerName: 'Tom Green',
+    formattedAddress: '123 A St. Beverly Hills, CA 90210',
+    createdAt: new Date('01 July 2001').toDateString(),
+    startDate: new Date('17 July 2001').toDateString(),
+  };
+
+  const mockPresetLists: PresetList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+  ];
+
+  const mockPurchaseLists: PurchaseList[] = [
+    {
+      id: '1',
+      name: 'Office Supplies',
+      updatedAt: '2024-07-25T10:00:00Z',
+      ownerName: 'Alice Johnson',
+      itemCount: 15,
+      description: 'A collection of office supplies including pens, notepads, and staplers.',
+    },
+    {
+      id: '2',
+      name: 'Kitchen Appliances',
+      updatedAt: '2024-07-25T11:00:00Z',
+      ownerName: 'Bob Smith',
+      itemCount: 8,
+      description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+    },
+    {
+      id: '3',
+      name: 'Fitness Equipment',
+      updatedAt: '2024-07-25T12:00:00Z',
+      ownerName: 'Carol Lee',
+      itemCount: 5,
+      description: 'Fitness equipment including dumbbells, yoga mats, and a resistance band set.',
+    },
+    {
+      id: '4',
+      name: 'Books',
+      updatedAt: '2024-07-25T13:00:00Z',
+      ownerName: 'David Brown',
+      itemCount: 20,
+      description: 'A selection of books ranging from fiction to non-fiction and educational material.',
+    },
+  ];
+
+  const mockPurchaseListResponse: Paginated<PurchaseList> = {
+    items: mockPurchaseLists,
+    pageNumber: 1,
+    totalItems: 1,
+    totalPages: 1,
+    itemCount: 1,
+    pageSize: 1,
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -28,6 +104,7 @@ describe('PurchaseListsComponent', () => {
             defaultLang: 'en',
           },
         }),
+        MepSpinnerDirectiveStub,
       ],
       declarations: [
         PurchaseListsComponent,
@@ -99,6 +176,90 @@ describe('PurchaseListsComponent', () => {
       fixture.componentInstance.onItemSelected(2);
 
       expect(projectsFacade.projectBreadcrumbsChanged).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnInit', () => {
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(PurchaseListsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should call getListsInfo inside onInit hook', () => {
+      jest.spyOn(component, 'getListsInfo');
+      component.ngOnInit();
+      expect(component.getListsInfo).toHaveBeenCalled();
+    });
+
+    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
+      jest.spyOn(component, 'getListsInfo');
+      projectsFacade.allPresetListItems$ = of(mockPresetLists);
+      projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists);
+
+      component.ngOnInit();
+      projectsFacade.allPresetListItems$.subscribe((res: any) => {
+        expect(res).toEqual(mockPresetLists);
+      });
+
+      projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
+        expect(res).toEqual(mockPurchaseLists);
+      });
+    });
+
+    it('should subscribe on isLoadPurchaseListsFailure$ and return error message', () => {
+      jest.spyOn(component, 'getListsInfo');
+      projectsFacade.isLoadPurchaseListsFailure$ = of(
+        SxmobileProjectsActions.loadPurchaseListsFailure({ errorMessage: '' })
+      );
+
+      component.ngOnInit();
+
+      projectsFacade.isLoadPurchaseListsFailure$.subscribe((res: any) => {
+        expect(res).toEqual({ errorMessage: '' });
+      });
+    });
+
+    it('should subscribe on isLoadPurchaseListsSuccess$ and return error message', () => {
+      jest.spyOn(component, 'getListsInfo');
+      projectsFacade.isLoadPurchaseListsSuccess$ = of(
+        SxmobileProjectsActions.loadPurchaseListsSuccess({ purchaseLists: mockPurchaseListResponse })
+      );
+
+      component.ngOnInit();
+
+      projectsFacade.isLoadPurchaseListsSuccess$.subscribe((res: any) => {
+        expect(res).toEqual({ purchaseLists: mockPurchaseListResponse });
+      });
+    });
+
+    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
+      jest.spyOn(component, 'handleProjectChange');
+      jest.spyOn(projectsFacade, 'setProjectBreadcrumbs');
+      projectsFacade.selectedProject$ = of(mockSelectProject);
+
+      component.ngOnInit();
+      projectsFacade.selectedProject$.subscribe((res: any) => {
+        expect(res).toEqual(mockSelectProject);
+        expect(component.selectedProject).toEqual(mockSelectProject);
+
+        expect(component.showSpinner).toBe(true);
+        expect(projectsFacade.setProjectBreadcrumbs).toHaveBeenCalledWith(
+          {
+            id: 'projects',
+            name: 'Projects',
+            path: Urls.projects,
+          },
+          {
+            id: 'projectName',
+            name: mockSelectProject?.projectName,
+            path: `${Urls.projects}/${mockSelectProject?.id}`,
+          }
+        );
+      });
     });
   });
 });

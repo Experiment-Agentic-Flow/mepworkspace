@@ -104,7 +104,9 @@
               </div>
               <div class="project-data-container">
                 <sysque-switch-button 
-                  [buttonInfo]="projectDataButtonInfo">
+                  [buttonInfo]="projectDataButtonInfo"
+                  (switchClicked)="onProjectDataSwitchClicked($event)"
+                  (optionButtonClicked)="onProjectDataButtonClicked()">
                 </sysque-switch-button>
               </div>
             </div>
