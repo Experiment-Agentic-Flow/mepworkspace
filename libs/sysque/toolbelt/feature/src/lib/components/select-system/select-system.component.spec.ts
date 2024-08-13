@@ -74,6 +74,30 @@ describe('SelectSystemComponent', () => {
     expect(spy).toHaveBeenCalledWith('test');
   });
 
+  it('should set width to 323px for addFittingPanel', () => {
+    component.panelName = 'addFittingPanel';
+    component.setWidth();
+    expect(component.width).toBe('323px');
+  });
+
+  it('should set width to 490px for manageModePanel', () => {
+    component.panelName = 'manageModePanel';
+    component.setWidth();
+    expect(component.width).toBe('490px');
+  });
+
+  it('should set width to -webkit-fill-available for systemPanel', () => {
+    component.panelName = 'systemPanel';
+    component.setWidth();
+    expect(component.width).toBe('-webkit-fill-available');
+  });
+
+  it('should set width to 323px for unknown panelName', () => {
+    component.panelName = 'unknownPanel';
+    component.setWidth();
+    expect(component.width).toBe('323px');
+  });
+
   it('should unsubscribe from isManageMode$ when component is destroyed', () => {
     const spy = jest.spyOn(component.isManageModeSubscription, 'unsubscribe');
     component.ngOnDestroy();
