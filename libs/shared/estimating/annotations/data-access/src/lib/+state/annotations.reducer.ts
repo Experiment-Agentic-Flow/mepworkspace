@@ -1,11 +1,14 @@
 import { AnnotationCommands, AnnotationCommandsUnion } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   Annotation,
+  AnnotationFilterState,
   AnnotationGroup,
   CommonContinuationPointProps,
   CommonTakeoffAnnotationProps,
   CrudOperation,
+  DEFAULT_LAYER,
   TakeoffAnnotation,
+  UNKNOWN_USER,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -64,6 +67,8 @@ import {
   toggleEstimatingFilters,
   unlinkAnnotationSuccess,
   unlinkTakeoffsSuccess,
+  updateAnnotationBaseFilters,
+  updateAnnotationFilterCategories,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
   updateAnnotationScale,
@@ -71,6 +76,7 @@ import {
   updateAnnotationScaleSuccess,
   updateCurrentAdderOrElevationValue,
   updateDescriptionsByTakeoffIdsSuccess,
+  updateFilterTakeoffIds,
   updateLinkedViewAnnotationSuccess,
 } from './annotations.actions';
 
@@ -118,6 +124,8 @@ export interface AnnotationsState {
   isDetailsPanelPinned: boolean;
   showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
+  filterTakeoffIds: string[];
+  baseFilters: AnnotationFilterState;
   isMeasurementReportInProgress: boolean;
   currentAdderOrElevationValue?: number;
   isAutoAlignComplete: boolean;
@@ -153,6 +161,8 @@ export const initialState: AnnotationsState = {
   isDetailsPanelPinned: false,
   showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
+  filterTakeoffIds: [],
+  baseFilters: new AnnotationFilterState(),
   isMeasurementReportInProgress: false,
   currentAdderOrElevationValue: null,
   isAutoAlignComplete: false,
@@ -196,6 +206,7 @@ export function annotationsReducer(
         state = {
           ...state,
           drawingId: action.payload,
+          baseFilters: new AnnotationFilterState(),
           annotationGroups: [],
         };
       }
@@ -232,11 +243,18 @@ export function annotationsReducer(
         annotationGroups.push(savedGroup);
       }
       updateMultiPageGroups(annotationGroups, savedGroup);
+
+      const filterTakeoffIds =
+        state.filterTakeoffIds.length > 0
+          ? Array.from(new Set(state.filterTakeoffIds.concat(savedGroup.estimateLineItemId)))
+          : state.filterTakeoffIds;
+
       state = {
         ...state,
         annotationGroups,
         annotationsSaved: buildAnnotationsSaved([savedGroup.id], savedGroup.drawingId, replacedAnnotationGroups),
         currentAnnotation: null,
+        filterTakeoffIds,
       };
       break;
     }
@@ -294,6 +312,7 @@ export function annotationsReducer(
 
       const annotationGroups = [...state.annotationGroups];
       const savedGroupIds: string[] = [];
+      const savedTakeoffIds: string[] = [];
       const deletedGroupIds: string[] = [];
 
       const replacedAnnotationGroups: AnnotationGroup[] = [];
@@ -312,6 +331,9 @@ export function annotationsReducer(
             const replaced = annotationGroups[existingIndex];
             replacedAnnotationGroups.push(replaced);
             savedGroupIds.push(saveObject.annotationGroup.id);
+            if (saveObject.annotationGroup.estimateLineItemId) {
+              savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+            }
 
             annotationGroups[existingIndex] = saveObject.annotationGroup as AnnotationGroup;
           }
@@ -322,6 +344,9 @@ export function annotationsReducer(
             // if save
             annotationGroups.push(saveObject.annotationGroup as AnnotationGroup);
             savedGroupIds.push(saveObject.annotationGroup.id);
+            if (saveObject.annotationGroup.estimateLineItemId) {
+              savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+            }
           }
         }
       });
@@ -338,11 +363,17 @@ export function annotationsReducer(
       const annotationsDeleted =
         deletedGroupIds.length > 0 ? buildAnnotationsDeleted(drawingId, annotationGroups) : state.annotationsDeleted;
 
+      const filterTakeoffIds =
+        state.filterTakeoffIds.length > 0
+          ? Array.from(new Set(state.filterTakeoffIds.concat(savedTakeoffIds)))
+          : state.filterTakeoffIds;
+
       state = {
         ...state,
         annotationGroups,
         annotationsSaved,
         annotationsDeleted,
+        filterTakeoffIds,
       };
       break;
     }
@@ -410,6 +441,44 @@ export function annotationsReducer(
         ...state,
         isAnnotationGroupError: false,
         isAnnotationGroupDeleted: false,
+      };
+      break;
+    }
+    case updateAnnotationFilterCategories.type: {
+      const annotationFilterState: AnnotationFilterState = cloneDeep(state.baseFilters);
+      action.annotationGroups.forEach((group) => {
+        if (group.annotations.some((annotation) => annotation.hidden === true)) {
+          return;
+        }
+
+        const userId = group.user?.id || UNKNOWN_USER;
+        annotationFilterState.usersChecked[userId] ??= true;
+
+        const layerId = group.annotations[0].layerId || DEFAULT_LAYER;
+        annotationFilterState.layersChecked[layerId] ??= true;
+      });
+
+      state = {
+        ...state,
+        baseFilters: annotationFilterState,
+      };
+      break;
+    }
+    case updateFilterTakeoffIds.type: {
+      const zeroTakeoffIds = action.takeoffIds.length === 0;
+      const oneEmptyTakeoffId = action.takeoffIds.length === 1 && action.takeoffIds[0]?.trim().length === 0;
+      const enableBaseFilters = zeroTakeoffIds || oneEmptyTakeoffId;
+
+      state = {
+        ...state,
+        filterTakeoffIds: enableBaseFilters ? [] : action.takeoffIds,
+      };
+      break;
+    }
+    case updateAnnotationBaseFilters.type: {
+      state = {
+        ...state,
+        baseFilters: action.baseFilters,
       };
       break;
     }

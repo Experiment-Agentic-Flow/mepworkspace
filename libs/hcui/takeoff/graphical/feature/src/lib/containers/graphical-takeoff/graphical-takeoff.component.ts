@@ -393,7 +393,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.takeoffPanelFacade.takeoffPanelCancelled();
         }
 
-        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && linkingProgress === LinkedViewStep.notStarted) {
+        if ((this.isScaleSet || !selectedDrawing.isDigitalDrawing) && 
+        (linkingProgress === LinkedViewStep.notStarted || linkingProgress === LinkedViewStep.secondLinkAdded)) {
           this.openAndEnableBottomPanel();
         } else {
           this.closeAndDisableBottomPanel();
@@ -682,10 +683,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private closeAndOpenBottomPanelDuringLinkedView() {
     this.linkedViewService.linkingProgress$?.pipe(takeUntil(this.unsubscribe$)).subscribe((linkingProgress) => {
-      if (linkingProgress !== LinkedViewStep.notStarted) {
-        this.closeAndDisableBottomPanel();
-      } else {
-        this.openAndEnableBottomPanel();
+      switch (linkingProgress) {
+        case LinkedViewStep.notStarted:
+        case LinkedViewStep.secondLinkAdded:    
+          this.openAndEnableBottomPanel();
+          break;
+        case LinkedViewStep.started:
+        case LinkedViewStep.firstLinkAdded:
+          this.closeAndDisableBottomPanel();
+          break;
       }
     });
   }

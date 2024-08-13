@@ -20,12 +20,24 @@ export abstract class AnnotationsApi {
    */
   readonly deleteLinkedGroupConfirmed$: Observable<AnnotationGroup>;
 
+  /** Emits the annotations groups filtered:
+   * - by Users, Layers and Annotation Type from the UI;
+   * - or alternatively, by takeoffIds set via the `updateFilterTakeoffIds` method.
+   */
+  readonly filteredAnnotationGroups$: Observable<AnnotationGroup[]>;
+
   /**
    * Emits the current adder or elevation value.
    */
   currentAdderOrElevationValue$: Observable<number>;
 
   abstract updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number): void;
+
+  /**
+   * Updates the takeoffIds to filter the annotations groups (see `filteredAnnotationGroups$`).
+   * Send an empty array to clear the filter.
+   */
+  abstract updateFilterTakeoffIds(takeoffIds: string[]): void;
 
   abstract setOrderAndSaveAnnotationGroups(groupIds: string[], orderDirection: OrderDirection): void;
 
