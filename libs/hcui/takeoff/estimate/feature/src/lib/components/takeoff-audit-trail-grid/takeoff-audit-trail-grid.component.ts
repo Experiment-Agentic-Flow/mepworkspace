@@ -94,7 +94,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
-  @ViewChild('typicalDropDownTemplate', { static: true }) typicalDropDownTemplate: TemplateRef<any>;
+  @ViewChild('typicalDropDownTemplate', { static: true }) typicalDropDownComponent: TemplateRef<any>;
 
   constructor(
     private stateService: StateService,
@@ -222,7 +222,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultCustomHtmlToolbarItem,
         id: 'typicals',
-        htmlTemplateRef: this.typicalDropDownTemplate,
+        htmlTemplateRef: this.typicalDropDownComponent,
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
