@@ -1,4 +1,5 @@
 import { Component, EventEmitter, HostListener, Input, Output } from "@angular/core";
+import { DeviceWidth } from "../../assets/constants/device-width.constants";
 
 @Component({
   selector: 'mep-sort-button',
@@ -16,7 +17,7 @@ export class SortButtonComponent {
   activeBtn = this.ascending;
   ascendingText = 'Sort by: A to Z';
   descendingText = 'Sort by: Z to A';
-  innerWidth: any;
+  innerWidth: number;
   fullButtonSize = false;
 
   ngOnInit() {
@@ -41,6 +42,6 @@ export class SortButtonComponent {
   }
 
   isFullButtonSize() {
-    return this.checkForScreenSize && this.innerWidth > 767;
+    return this.checkForScreenSize && this.innerWidth > DeviceWidth.mobileMaxWidth;
   }
 }

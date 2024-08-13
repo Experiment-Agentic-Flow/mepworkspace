@@ -8,14 +8,14 @@ import { ToggleConfigItem } from "./toggle-config-item";
 })
 export class ToggleButtonComponent {
 
-  firstBtnActive = true;
   @Input() toggleConfigs: ToggleConfigItem[];
-  @Output() toggleChange: EventEmitter<boolean> = new EventEmitter<boolean>();
+  @Output() toggleChange: EventEmitter<string> = new EventEmitter<string>();
 
-  handleToggleClick(toggled: boolean) {
+  handleToggleClick(toggled: boolean, i: number) {
     if (!toggled) {
-      this.firstBtnActive = !this.firstBtnActive;
-      this.toggleChange.emit(this.firstBtnActive);
+      this.toggleConfigs.forEach(config => config.active = false);
+      this.toggleConfigs[i].active = true;
+      this.toggleChange.emit(this.toggleConfigs[i].btnId);
     }
   }
 }

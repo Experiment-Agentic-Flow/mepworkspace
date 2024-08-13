@@ -11,6 +11,7 @@ describe('ToggleButtonComponent', () => {
 
   const mockToggleConfigs: ToggleConfigItem[] = [
     {
+      active: true,
       btnId: 'cardViewBtn',
       stylingMode: 'outlined',
       class: 'mobile-btn-outlined',
@@ -21,6 +22,7 @@ describe('ToggleButtonComponent', () => {
       imgBlack: '/assets/images/card-view-black.svg',
     },
     {
+      active: false,
       btnId: 'listViewBtn',
       stylingMode: 'outlined',
       class: 'mobile-btn-outlined',
@@ -58,14 +60,14 @@ describe('ToggleButtonComponent', () => {
     const firstButton = de.query(By.css(`#${mockToggleConfigs[0].btnId}`));
     firstButton.triggerEventHandler('click', null);
 
-    expect(component.firstBtnActive).toBe(true);
+    expect(component.toggleConfigs[0].active).toBe(true);
     expect(component.toggleChange.emit).not.toHaveBeenCalled();
 
     // Click second button
     const secondButton = de.query(By.css(`#${mockToggleConfigs[1].btnId}`));
     secondButton.triggerEventHandler('click', null);
 
-    expect(component.firstBtnActive).toBe(false);
-    expect(component.toggleChange.emit).toHaveBeenCalledWith(false);
+    expect(component.toggleConfigs[0].active).toBe(false);
+    expect(component.toggleChange.emit).toHaveBeenCalledWith(component.toggleConfigs[1].btnId);
   });
 });
