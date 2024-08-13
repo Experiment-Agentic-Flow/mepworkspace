@@ -23,6 +23,11 @@ body {
   height: 24px;
   justify-content: center;
   align-content: center;
+
+  &-large {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .icon-chevron-right {
@@ -31,6 +36,10 @@ body {
 
 .icon-marker {
   background-image: url('./assets/icons/sxmobile-icon-marker.svg');
+}
+
+.icon-folder-outline {
+  background-image: url('./assets/icons/sxmobile-icon-folder-outline.svg');
 }
 
 .mobile-btn-outlined {
@@ -82,17 +91,5 @@ body {
     font-weight: 500;
     font-size: 18px;
     padding: 0 10px;
-  }
-}
-
-.breadcrumbs-container {
-  .navigation-breadcrumbs {
-    .breadcrumb-active {
-      span {
-        max-width: 65vw;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-    }
   }
 }
