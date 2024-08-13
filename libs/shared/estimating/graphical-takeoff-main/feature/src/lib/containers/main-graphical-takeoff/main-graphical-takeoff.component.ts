@@ -47,7 +47,7 @@ import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/ap
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
-import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { flags } from '@hcworkspace/shared/estimating/graphical-takeoff-main/flags';
@@ -90,6 +90,7 @@ import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } f
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -154,6 +155,14 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
 
+  newVersionToast: boolean;
+  newVersionConfig = {
+    id: 'drawingnewVersion',
+    type: 'snack-feature',
+    okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.drawingNewVersion.compareButton'),
+    icon: 'stars',
+  };
+
   isDrawingCompareListDialogVisible = false;
   revisedDrawingForCompare: Drawing;
 
@@ -177,7 +186,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     );
   readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
   annotationGroupIdToDelete: string = null;
-  
+
   /**
    * TODO: Use `annotationGroupsBySubJob$`
    */
@@ -367,7 +376,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     public annotationsFacade: AnnotationsFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    private drawingViewsApi: DrawingViewsApi
+    private drawingViewsApi: DrawingViewsApi,
+    private drawingCompareApi: DrawingCompareApi
   ) {
     effect(() => {
       const context = this.symbolPointsFacade.activeContext();
@@ -516,6 +526,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (!this.activeDrawing.isDigitalDrawing) {
           this.closeLeftCanvasPanel();
         }
+
+        this.newVersionToast = (this.activeDrawing?.status == StatusType.NewVersion);
       });
 
     this.estimatesApi.selectedEstimateId$
@@ -832,6 +844,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (command.id === 'canvasDrawingCompare' && !command.state) {
       this.isDrawingComparePanelOpen = true;
+      this.newVersionToast = false;
     }
   }
 
@@ -845,6 +858,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         this.isDrawingComparePanelOpen = false;
+        this.drawingCompareApi.toggleNewVersionOverlay(false);
         this.isDrawingCompareListDialogVisible = true;
       });
   }
@@ -1629,5 +1643,15 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsFacade.activeContext.set({ type: SymbolPointContextType.none });
+  }
+
+  onNewVersionOverlayCompare() {
+    this.isDrawingComparePanelOpen = true;
+    this.drawingCompareApi.toggleNewVersionOverlay(true);
+    this.newVersionToast = false;
+  }
+
+  closeContext() {
+    this.newVersionToast = false;
   }
 }
