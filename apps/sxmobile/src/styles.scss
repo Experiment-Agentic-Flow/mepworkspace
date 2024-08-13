@@ -23,6 +23,11 @@ body {
   height: 24px;
   justify-content: center;
   align-content: center;
+
+  &-large {
+    width: 48px;
+    height: 48px;
+  }
 }
 
 .icon-chevron-right {
@@ -31,6 +36,10 @@ body {
 
 .icon-marker {
   background-image: url('./assets/icons/sxmobile-icon-marker.svg');
+}
+
+.icon-folder-outline {
+  background-image: url('./assets/icons/sxmobile-icon-folder-outline.svg');
 }
 
 .mobile-btn-outlined {
@@ -60,7 +69,7 @@ body {
   padding: 16px 8px 16px 16px;
 
   .item-name {
-    word-break: break-all;
+    word-break: break-word;
   }
 }
 
