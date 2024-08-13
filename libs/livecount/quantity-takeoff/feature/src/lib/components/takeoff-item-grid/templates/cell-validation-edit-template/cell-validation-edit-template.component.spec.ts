@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { CellValidationEditTemplateComponent } from './cell-validation-edit-template.component';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { Component, Directive, Input } from '@angular/core';
+import { Component, Directive, Input, Pipe, PipeTransform } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { validateDevExtremeLicense } from 'devextreme-license-validator';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 validateDevExtremeLicense();
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -42,6 +43,7 @@ describe('CellValidationEditTemplateComponent', () => {
         }),
         DxDataGridModule,
         DxTooltipModule,
+        TranslocoLocaleModule,
       ],
       declarations: [
         CellValidationEditTemplateComponent,
@@ -49,6 +51,9 @@ describe('CellValidationEditTemplateComponent', () => {
         WrapperComponent,
         SvgIconComponentStub,
         MockComponent(DxNumberBoxComponent),
+      ],
+      providers: [
+        provideTranslocoLocale(),
       ],
     }).compileComponents();
 
@@ -61,10 +66,10 @@ describe('CellValidationEditTemplateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should display the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+  it('should display the annotation icon when hasAnnotation is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const dataSourceRow = {};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true }};
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -73,11 +78,6 @@ describe('CellValidationEditTemplateComponent', () => {
         cellTemplate: 'cellValidationEditTemplate',
       },
     ];
-
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
 
     fixture.detectChanges();
     tick(100);
@@ -90,14 +90,10 @@ describe('CellValidationEditTemplateComponent', () => {
     expect(annotationIcon).toBeDefined();
   }));
 
-  it('should display tooltip on the annotation icon when showAnnotationIcon is true', fakeAsync(() => {
+  it('should display tooltip on the annotation icon when hasAnnotation is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
-    const cellLookupData = { cellText: 3, isReadOnly: true, showAnnotationIcon: true };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
     const component = fixture.componentInstance;
-    const dataSourceRow = {};
+    const dataSourceRow = { count: { isReadOnly: false, value: 10, hasAnnotation: true }};
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -119,11 +115,7 @@ describe('CellValidationEditTemplateComponent', () => {
   it('should set read-only-cell ngClass when isReadOnly is true', fakeAsync(() => {
     const fixture = TestBed.createComponent(WrapperComponent);
     const component = fixture.componentInstance;
-    const cellLookupData = { cellText: 3, isReadOnly: true };
-    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
-      takeoffQuantityCellLookupData: () => cellLookupData,
-    };
-    const dataSourceRow = {};
+    const dataSourceRow = { count: { isReadOnly: true, value: 10, hasAnnotation: false }};
     component.dataSource = [dataSourceRow];
     component.columns = [
       {
@@ -142,6 +134,37 @@ describe('CellValidationEditTemplateComponent', () => {
     ) as HTMLDivElement;
 
     expect(cellTemplate.attributes.getNamedItem('class').value).toContain('read-only-cell');
+    expect(cellTemplate.innerHTML).toContain('disabled');
+  }));
+
+  it('should show quantity cell text with two decimal places', fakeAsync(() => {
+    const fixture = TestBed.createComponent(WrapperComponent);
+    const cellLookupData = { cellText: 266.528, isReadOnly: true, showAnnotationIcon: false };
+    fixture.componentInstance.extensionMethods = <QuantityTakeoffGridExtensionMethods>{
+      takeoffQuantityCellLookupData: () => cellLookupData,
+    };
+    const component = fixture.componentInstance;
+    component.dataSource = [
+      {
+        netVolume: {
+          value: 266.528,
+          isReadOnly: true,
+          showAnnotationIcon: false
+        },
+      },
+    ];
+    component.columns = [
+      {
+        dataField: 'netVolume.value',
+        name: 'netVolume',
+        cellTemplate: 'cellValidationEditTemplate',
+      },
+    ];
+    fixture.detectChanges();
+    tick(100);
+
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    expect(cellTemplate.innerText).toEqual('266.53');
   }));
 
   it('onDataChange() should  call setValue()', () => {
