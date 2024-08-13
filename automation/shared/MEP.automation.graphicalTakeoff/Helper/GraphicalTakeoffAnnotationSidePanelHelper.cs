@@ -94,6 +94,21 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void SetHighlighterColorBlue()
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.ClickHighlighterColorPicker();
+      _graphicalTakeoffAnnotationSidePanelPage.ClickColorBlue();
+      _waitHelper.PowerNap("large");
+    }
+
+    public void SetHighlighterWidth(string highlighterWidth)
+    {
+      _graphicalTakeoffAnnotationSidePanelPage.SendKeysStrokeWidthField(highlighterWidth);
+      _waitHelper.PowerNap("large");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
+    }
+
     public void SetLinePattern(string linePattern)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickLinePatternDropdown();

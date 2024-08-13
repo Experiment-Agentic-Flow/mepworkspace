@@ -71,9 +71,11 @@ export function updateProperty(
   }
   if (itemProps.discountMultiplier !== undefined) {
     updatedItem.itemProps.discountMultiplier = itemProps.discountMultiplier;
+    updatedItem.itemProps.discountMultiplierManuallyChanged = itemProps.discountMultiplierManuallyChanged;
   }
   if (itemProps.netPrice !== undefined) {
     updatedItem.itemProps.netPrice = itemProps.netPrice;
+    updatedItem.itemProps.netPriceManuallyChanged = itemProps.netPriceManuallyChanged;
   }
 
   return updatedItem;

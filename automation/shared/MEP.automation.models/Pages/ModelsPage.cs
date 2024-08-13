@@ -28,6 +28,8 @@ namespace liveCount_e2e.Pages.Models
     private By _byApplyButton = By.CssSelector("modus-button[color=\"primary\"][class=\"hydrated\"]");
     private By _byTakeoffQuantityTextBox = By.ClassName("dx-texteditor-container");
     private By _byPropertiesMappingDropdown = By.ClassName("propertyListItems-shared");
+    private By _byPropertyStructureDropdown = By.ClassName("dx-texteditor-container");
+    private By _byPropertyStructureDropdownItems = By.ClassName("propertyListItems-shared");
 
     #endregion // By Locators
 
@@ -133,6 +135,14 @@ namespace liveCount_e2e.Pages.Models
       {
         ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
       }
+    }
+    public void ClickPropertyStructureDropdown() => ActionsHelper.Click(_byPropertyStructureDropdown);
+
+    public void SelectOrDeselectAPropertyStructureDropdownItemsByValue(string[] PropertyStructure)
+    {
+      ClickPropertyStructureDropdown();
+      foreach (string properties in PropertyStructure)
+        ActionsHelper.ClickOnEqualText(_byPropertyStructureDropdownItems, properties);
     }
 
     #endregion // Methods

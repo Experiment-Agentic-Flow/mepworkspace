@@ -73,6 +73,15 @@ export class MepGridRowEditingService {
             args.value = minValue;
           }
         }
+
+        if (this.editingOptions.trimValues) {
+          if (args.value && Array.isArray(args.value)) {
+            args.value = args.value.map((val) => (val as string).trim());
+          } else if (typeof args.value === 'string' || args.value instanceof String) {
+            args.value = (args.value as string).trim();
+          }
+        }
+
         defaultValueChangeHandler(args);
       };
     }

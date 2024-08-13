@@ -12,17 +12,17 @@ import { ApplicationSettingsService} from '@hcworkspace/shared/application-setti
 //and SharedApplicationSettingsDataAccessModule imports EffectsModule.forFeature([ApplicationSettingsEffects])
 
 export class HcuiApplicationSettingsEffects {
-  updateWbsForest$ = createEffect(() =>
+  updateApplicationForWbs$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiApplicationSettingsActions.saveApplicationWbsForest),
+      ofType(HcuiApplicationSettingsActions.updateApplicationForWbs),
       exhaustMap((action) => {
         return this.applicationSettingsService.saveApplicationSettings(action.applicationSettings).pipe(
           map((applicationSettings) => {
-            return HcuiApplicationSettingsActions.saveApplicationWbsForestSuccess({ applicationSettings });
+            return HcuiApplicationSettingsActions.updateApplicationForWbsSuccess({ applicationSettings });
           }),
           catchError((error) => {
             this.handleError('Set Wbs Forest Success', error);
-            return of(HcuiApplicationSettingsActions.saveApplicationWbsForestFailure({ error }));
+            return of(HcuiApplicationSettingsActions.updateApplicationForWbsFailure({ error }));
           })
         );
       })
