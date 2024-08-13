@@ -163,10 +163,6 @@
     },
     "drawing": "Drawing",
     "deletedDrawing": "Deleted Drawing",
-    "overlayShownAlert": {
-      "message": "Warning, all existing and new annotations are associated with the active drawing and not the drawing overlay",
-      "closeButton": "Close Overlay"
-    },
     "versusAbbreviation": "vs"
   },
   "quantityPopup": {

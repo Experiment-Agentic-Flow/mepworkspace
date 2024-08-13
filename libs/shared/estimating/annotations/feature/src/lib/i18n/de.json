@@ -158,11 +158,7 @@
       "unsuccessful": "Der Zeichnungsvergleich war nicht erfolgreich. Bitte versuchen Sie es erneut."
     },
     "drawing": "Zeichnung",
-    "deletedDrawing": "Gelöschte Zeichnung",
-    "overlayShownAlert": {
-      "message": "Achtung, alle vorhandenen und neuen Anmerkungen sind mit der aktiven Zeichnung und nicht mit der Zeichnungsüberlagerung verbunden",
-      "closeButton": "Überlagerung schließen"
-    }
+    "deletedDrawing": "Gelöschte Zeichnung"
   },
   "quantityPopup": {
     "lengthMeasurement": "Längenmessung",
