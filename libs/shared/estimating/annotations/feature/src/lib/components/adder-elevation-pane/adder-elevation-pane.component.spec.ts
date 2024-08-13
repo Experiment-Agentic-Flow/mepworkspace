@@ -6,6 +6,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
+import { MockModule } from 'ng-mocks';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('AdderElevationPaneComponent', () => {
   let component: AdderElevationPaneComponent;
@@ -18,14 +22,14 @@ describe('AdderElevationPaneComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
         FormsModule,
         ReactiveFormsModule,
-        DxTooltipModule,
-        DxTemplateModule,
+        MockModule(DxTooltipModule),
+        MockModule(DxTemplateModule),
         DxNumberBoxModule,
       ],
       declarations: [AdderElevationPaneComponent],
@@ -204,10 +208,10 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('commitButtonDisabled', () => {
-    it('should disable the commit button even if the input is valid',  async () => {
+    it('should disable the commit button even if the input is valid', async () => {
       component.adderElevationMode = 'Elevation';
       component.ngOnInit(); // ensure validators are updated
-      
+
       fixture.detectChanges();
 
       const commitButton: HTMLButtonElement = fixture.debugElement.nativeElement.querySelector('#commitButton');
@@ -249,15 +253,15 @@ describe('AdderElevationPaneComponent', () => {
   });
 
   describe('enableCommitButton', () => {
-    it('should set commitButtonDisabled to false', async () => {     
+    it('should set commitButtonDisabled to false', async () => {
       component.commitButtonDisabled = true;
-      
+
       component.enableCommitButton();
 
       expect(component.commitButtonDisabled).toBe(false);
     });
   });
-  
+
   describe('onValueChanged', () => {
     it('should set the adder-elevation form value and enable the commit button.', async () => {
       const valueSpy = jest.spyOn(component.adderElevationControl, 'setValue');
