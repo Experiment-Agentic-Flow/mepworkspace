@@ -16,7 +16,6 @@ const getCurrentAnnotationGroup = createSelector(
   getAnnotationsState,
   (state: AnnotationsState) => state.currentAnnotation
 );
-
 const getPersistentAnnotationGroups = createSelector(getAnnotationsState, (state: AnnotationsState) => {
   return state.annotationGroups || [];
 });
@@ -64,6 +63,11 @@ const getAnnotationsSaved = createSelector(getAnnotationsState, (state: Annotati
 const getAnnotationsDeleted = createSelector(getAnnotationsState, (state) => {
   return state.annotationsDeleted;
 });
+
+const getPromptDeleteLinkedGroupId = createSelector(
+  getAnnotationsState,
+  (state: AnnotationsState) => state.promptDeleteLinkedGroupId
+);
 
 export const getIsAnnotationGroupUpdated = createSelector(
   getAnnotationsState,
@@ -381,4 +385,5 @@ export const annotationsQuery = {
   getSelectedGroupAdders,
   getShowAnnotationDetailsPanel,
   getSelectionFromExternal,
+  getPromptDeleteLinkedGroupId,
 };

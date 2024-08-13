@@ -439,6 +439,18 @@ export const setOrderAndSaveAnnotationGroups = createAction(
   })
 );
 
+export const promptDeleteLinkedGroupId = createAction(
+  '[Annotations] Prompt Delete Linked Group Id',
+  (groupId: string) => ({ groupId })
+);
+
+export const deleteLinkedGroupCancelled = createAction('[Annotations] Delete Linked Group Cancelled');
+
+export const deleteLinkedGroupConfirmed = createAction(
+  '[Annotations] Delete Linked Group Confirmed',
+  (annotationGroup: AnnotationGroup) => ({ annotationGroup })
+);
+
 const allAnnotationActions = union({
   setCurrentAnnotationGroup,
   resetCurrentAnnotationGroup,
@@ -532,6 +544,9 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
+  promptDeleteLinkedGroupId,
+  deleteLinkedGroupCancelled,
+  deleteLinkedGroupConfirmed,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
