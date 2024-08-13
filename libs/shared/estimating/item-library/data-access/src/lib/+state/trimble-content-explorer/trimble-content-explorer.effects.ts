@@ -65,7 +65,7 @@ export class TrimbleContentExplorerEffects {
       withLatestFrom(this.trimbleContentExplorerFacade.listId$),
       filter(([_, listId]) => !!listId),
       switchMap(([action, listId]) =>
-        this.trimbleContentExplorerService.updateItem(listId, action.itemId, action.updatedItemProps, action.deletedItemsProps).pipe(
+        this.trimbleContentExplorerService.updateItem(listId, action.itemId, action.updatedItemProps, action.deletedItemProps).pipe(
           map((response) => {
             return TrimbleContentExplorerActions.updateExtendedDataItemSuccess({
               id: action.itemId,
