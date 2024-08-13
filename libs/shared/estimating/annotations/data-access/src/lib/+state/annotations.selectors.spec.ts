@@ -52,7 +52,6 @@ describe('Annotations Selectors', () => {
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
         promptDeleteLinkedGroupId: '',
-        annotationLinkedGroupToDelete: null,
       },
     };
   });
