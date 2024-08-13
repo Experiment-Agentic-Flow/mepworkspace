@@ -118,7 +118,7 @@ describe('SystemPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   const item2: Item = {
@@ -168,7 +168,7 @@ describe('SystemPanelFrameComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(async () => {
