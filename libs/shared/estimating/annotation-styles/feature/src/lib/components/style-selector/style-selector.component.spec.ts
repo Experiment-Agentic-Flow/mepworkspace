@@ -8,7 +8,7 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockService } from 'ng-mocks';
+import { MockService, MockModule } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StyleSelectorComponent } from './style-selector.component';
 import { DxTooltipModule } from 'devextreme-angular';
@@ -42,7 +42,7 @@ describe('StyleSelectorComponent', () => {
           }
         }),
         TranslocoLocaleModule,
-        DxTooltipModule
+        MockModule(DxTooltipModule)
       ],
       declarations: [StyleSelectorComponent],
       providers: [

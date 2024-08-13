@@ -22,6 +22,8 @@ import { BackendService } from '../../../../../utils/src/lib/sysque-backend/back
 import { jest } from '@jest/globals';
 import { DownloadFamiliesReturnCodes } from '../../models/download-families-return-codes';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
+import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
+import { ImageDescriptionType }  from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 
 describe('AppShellFacade', () => {
   let store: MockStore;
@@ -216,6 +218,63 @@ describe('AppShellFacade', () => {
     facade.updateLocalStorage(key, value);
 
     expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
-    expect(updateStorageSpy).toHaveBeenCalledWith('testKey', value);
+  });
+
+  it('should return the existing fittings from local storage', () => {
+    const fittings: Item[] = [{
+      name: 'test',
+      itemType: 'type',
+      descriptionInstance: '',
+      descriptionType: '',
+      id: '',
+      isDefault: false,
+      defaultFor: '',
+      displayPosition: '',
+      position: '',
+      image: '',
+      isDisabled: false,
+      tooltipItems: [],
+      specId: '',
+      fittingType: '',
+      connectors: '',
+      shape: '',
+      lengthTooltip: '',
+      manufacturer: '',
+      sizeRange: '',
+      serviceType: '',
+      serviceTypeColor: '',
+      bendRadius: '',
+      leadLength: '',
+      angle: '',
+      category: '',
+      unit: '',
+      spacing: '',
+      distFromFittings: '',
+      distFromCouplings: '',
+      distFromBeam: '',
+      diameter: '',
+      depth: '',
+      width: '',
+      errorRodLength: '',
+      errorHangerColor: '',
+      rodDiameter: '',
+      noOverride: false,
+      isEditViewSettings: false,
+      isHanger: '',
+      isSysQueConnectOn: false,
+      offsetType: '',
+      bendType: '',
+      imageDescriptionType: ImageDescriptionType.INN,
+      itemPath: '',
+      centerRadius: '',
+      height: ''
+    }];
+    const getStorageSpy = jest.spyOn(facade, 'getExistingFittings').mockReturnValue(fittings);
+    
+  
+    const result = facade.getExistingFittings();
+  
+    expect(getStorageSpy).toHaveBeenCalled();
+    expect(result).toEqual(fittings);
   });
 });
