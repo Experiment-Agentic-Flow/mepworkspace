@@ -41,12 +41,12 @@ describe('CompanyWbsComponent', () => {
       },
       get featureHvacIndustry$() {
         return of([]);
-      }
+      },
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
       setSelectedCategory() {},
-      getCompanyCategoriesWithoutTier() {}
+      getCompanyCategoriesWithoutTier() {},
     };
 
     const routerStub: Router = <any>{
@@ -156,7 +156,7 @@ describe('CompanyWbsComponent', () => {
     };
 
     const companyCategoryGridConfig: CompanyCategoryGridConfig = TestBed.inject(CompanyCategoryGridConfig);
-    companyCategoryGridConfig.getGridOptions = jasmine.createSpy('getGridOptions').and.returnValue(<any>{
+    companyCategoryGridConfig.getGridOptions = jest.fn().mockReturnValue(<any>{
       columns: columns,
       editing: {
         mode: 'cell',
@@ -165,11 +165,11 @@ describe('CompanyWbsComponent', () => {
     });
 
     const wbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-    spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
+    jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(wbsStateService, 'featureProFixedWBS$', 'get').mockReturnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
-    spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+    jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;
@@ -270,19 +270,27 @@ describe('CompanyWbsComponent', () => {
     ];
     const companySettings: CompanySettings = <any>{
       region: region,
-      selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Mechanical]
+      selectedIndustries: [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.HVAC,
+        DiscriminatorIndustry.Mechanical,
+      ],
     };
 
     const wbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-    spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
-    spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(false));
+    jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(wbsStateService, 'featureProFixedWBS$', 'get').mockReturnValue(of(true));
+    jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(false));
 
     const wbsFacade = TestBed.inject(WbsFacade);
-    spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+    jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate').and.returnValues('Phase', 'Area', 'Area');
+    jest
+      .spyOn(transloco, 'translate')
+      .mockReturnValueOnce('Phase')
+      .mockReturnValueOnce('Area')
+      .mockReturnValueOnce('Area');
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;
@@ -353,19 +361,28 @@ describe('CompanyWbsComponent', () => {
     ];
     const companySettings: CompanySettings = <any>{
       region: region,
-      selectedIndustries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Mechanical]
+      selectedIndustries: [
+        DiscriminatorIndustry.Electrical,
+        DiscriminatorIndustry.HVAC,
+        DiscriminatorIndustry.Mechanical,
+      ],
     };
 
     const wbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-    spyOnProperty(wbsStateService, 'featureProFixedWBS$').and.returnValue(of(true));
-    spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(true));
+    jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+    jest.spyOn(wbsStateService, 'featureProFixedWBS$', 'get').mockReturnValue(of(true));
+    jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(true));
 
     const wbsFacade = TestBed.inject(WbsFacade);
-    spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+    jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'translate').and.returnValues('Phase', 'Area', 'System','Work Breakdown');
+    jest
+      .spyOn(transloco, 'selectTranslate')
+      .mockReturnValueOnce(of('Phase'))
+      .mockReturnValueOnce(of('Area'))
+      .mockReturnValueOnce(of('System'))
+      .mockReturnValueOnce(of('Work Breakdown'));
 
     const fixture = TestBed.createComponent(CompanyWbsComponent);
     const component = fixture.componentInstance;
@@ -407,19 +424,29 @@ describe('CompanyWbsComponent', () => {
     expect(component.gridOptions).toBeDefined();
     expect(component.wbsList).toEqual(wbsList);
     expect(component.gridOptions.dataSource).toBeDefined();
-    expect(wbsFacade.getCompanyCategoriesWithoutTier).toHaveBeenCalledWith(region, [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Mechanical]);
+    expect(wbsFacade.getCompanyCategoriesWithoutTier).toHaveBeenCalledWith(region, [
+      DiscriminatorIndustry.Electrical,
+      DiscriminatorIndustry.HVAC,
+      DiscriminatorIndustry.Mechanical,
+    ]);
   });
 
   describe('openSelectedCategory', () => {
     it('should call setSelectedCategory', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
-      const setSelectedCategorySpy = spyOn(wbsFacade, 'setSelectedCategory');
+      const setSelectedCategorySpy = jest.spyOn(wbsFacade, 'setSelectedCategory');
 
       const fixture = TestBed.createComponent(CompanyWbsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
+      const selectedCategory = {
+        id: '1',
+        name: 'Area',
+        treeName: 'wbs3',
+        forestId: 'f1',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       component.openSelectedCategory(selectedCategory);
 
       expect(setSelectedCategorySpy).toHaveBeenCalledWith(selectedCategory);
@@ -427,13 +454,19 @@ describe('CompanyWbsComponent', () => {
 
     it('should navigate to the tags page when a category is selected', () => {
       const routerStub = TestBed.inject(Router);
-      const routeSpy = spyOn(routerStub, 'navigate');
+      const routeSpy = jest.spyOn(routerStub, 'navigate');
 
       const fixture = TestBed.createComponent(CompanyWbsComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      const selectedCategory = { id: '1', name: 'Area', treeName: 'wbs3', forestId: 'f1', industry: DiscriminatorIndustry.Electrical };
+      const selectedCategory = {
+        id: '1',
+        name: 'Area',
+        treeName: 'wbs3',
+        forestId: 'f1',
+        industry: DiscriminatorIndustry.Electrical,
+      };
       component.openSelectedCategory(selectedCategory);
 
       expect(routeSpy).toHaveBeenCalledWith(['/mycontent/companywbs/', selectedCategory.name]);

@@ -17,8 +17,8 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
     }).compileComponents();
@@ -54,21 +54,21 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       const newRowIndex = 1;
       const groupingInfo = {
         component: {
-          beginUpdate: jasmine.createSpy('beginUpdate'),
-          endUpdate: jasmine.createSpy('endUpdate'),
+          beginUpdate: jest.fn(),
+          endUpdate: jest.fn(),
           getCellElement() {
             return {
               click() {},
             };
           },
-          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          selectRows: jasmine.createSpy('selectRows'),
-          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue([]),
-          refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
-          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
-          option: jasmine.createSpy('option').and.returnValue([]),
-          cancelEditData: jasmine.createSpy('cancelEditData'),
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(false)
+          getRowIndexByKey: jest.fn().mockReturnValue(newRowIndex),
+          selectRows: jest.fn(),
+          getVisibleRows: jest.fn().mockReturnValue([]),
+          refresh: jest.fn().mockResolvedValue(<any>Promise.resolve()),
+          expandRow: jest.fn().mockResolvedValue(<any>Promise.resolve()),
+          option: jest.fn().mockReturnValue([]),
+          cancelEditData: jest.fn(),
+          hasEditData: jest.fn().mockReturnValue(false),
         },
         data: {
           collapsedItems: [areaNode],
@@ -81,7 +81,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       };
 
       const rowId = '1234';
-      Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
+      Guid.create = jest.fn().mockReturnValue(rowId);
       const forestId = areaNode.forestId;
       component.extensionMethods = {
         customerForestId: forestId,
@@ -106,13 +106,15 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       const optionSpy = groupingInfo.component.option;
       expect(optionSpy).toHaveBeenCalledTimes(3);
-      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
-      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+      expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][1]).toEqual({
         type: 'insert',
         data: expectedNewRowInfo,
         key: rowId,
       });
-      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', rowId);
+      expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
+      expect(optionSpy.mock.calls[2][1]).toEqual(rowId);
       expect(groupingInfo.component.cancelEditData).not.toHaveBeenCalled();
     }));
 
@@ -129,21 +131,21 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       const newRowIndex = 1;
       const groupingInfo = {
         component: {
-          beginUpdate: jasmine.createSpy('beginUpdate'),
-          endUpdate: jasmine.createSpy('endUpdate'),
+          beginUpdate: jest.fn(),
+          endUpdate: jest.fn(),
           getCellElement() {
             return {
               click() {},
             };
           },
-          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue([]),
-          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          option: jasmine.createSpy('option').and.returnValue([]),
-          selectRows: jasmine.createSpy('selectRows'),
-          refresh: jasmine.createSpy('refresh').and.returnValue(<any>Promise.resolve()),
-          expandRow: jasmine.createSpy('expandRow').and.returnValue(Promise.resolve()),
-          cancelEditData: jasmine.createSpy('cancelEditData'),
-          hasEditData: jasmine.createSpy('hasEditData').and.returnValue(true)
+          getVisibleRows: jest.fn().mockReturnValue([]),
+          getRowIndexByKey: jest.fn().mockReturnValue(newRowIndex),
+          option: jest.fn().mockReturnValue([]),
+          selectRows: jest.fn(),
+          refresh: jest.fn().mockReturnValue(Promise.resolve()),
+          expandRow: jest.fn().mockReturnValue(Promise.resolve()),
+          cancelEditData: jest.fn(),
+          hasEditData: jest.fn().mockReturnValue(true),
         },
         data: {
           collapsedItems: [areaNode],
@@ -155,7 +157,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
         },
       };
 
-      Guid.create = jasmine.createSpy('create').and.returnValue(areaNode.id);
+      Guid.create = jest.fn().mockReturnValue(areaNode.id);
       const forestId = areaNode.forestId;
       component.extensionMethods = {
         customerForestId: forestId,
@@ -180,14 +182,18 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       expect(groupingInfo.component.expandRow).toHaveBeenCalled();
 
       const optionSpy = groupingInfo.component.option;
-      expect(optionSpy).toHaveBeenCalledTimes(3);
-      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
-      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
-        type: 'insert',
-        data: expectedNewRowInfo,
-        key: areaNode.id,
-      });
-      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', areaNode.id);
+      expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][1]).toEqual([
+        {
+          type: 'update',
+          data: expectedNewRowInfo,
+          key: areaNode.id,
+          insertAfterKey: areaNode.id,
+        },
+      ]);
+      expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
+      expect(optionSpy.mock.calls[2][1]).toEqual(areaNode.id);
       expect(groupingInfo.component.cancelEditData).toHaveBeenCalled();
     }));
 
@@ -218,17 +224,17 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       const newRowIndex = 0;
       const groupingInfo = {
         component: {
-          beginUpdate: jasmine.createSpy('beginUpdate'),
-          endUpdate: jasmine.createSpy('endUpdate'),
+          beginUpdate: jest.fn(),
+          endUpdate: jest.fn(),
           getCellElement() {
             return {
               click() {},
             };
           },
-          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
-          option: jasmine.createSpy('option').and.returnValue([]),
-          hasEditData: jasmine.createSpy('hasEditData')
+          getRowIndexByKey: jest.fn().mockReturnValue(newRowIndex),
+          getVisibleRows: jest.fn().mockReturnValue(selectedRowsData),
+          option: jest.fn().mockReturnValue([]),
+          hasEditData: jest.fn(),
         },
         data: {
           items: [placeholderAreaCategory],
@@ -243,7 +249,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       };
 
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate').and.returnValue('nodeName');
+      const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue('nodeName');
 
       const expectedNewRowInfo = {
         id: placeholderAreaCategory.id,
@@ -274,15 +280,18 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       const optionSpy = groupingInfo.component.option;
       expect(optionSpy).toHaveBeenCalledTimes(5);
-      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
-      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+      expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][1]).toEqual({
         type: 'insert',
         data: expectedNewRowInfo,
         key: expectedNewRowInfo.id,
       });
-      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', expectedNewRowInfo.id);
-      expect(optionSpy.calls.all()[3].args[0]).toEqual('editing.changes');
-      expect(optionSpy.calls.all()[4].args[0]).toEqual('editing.changes', {
+      expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
+      expect(optionSpy.mock.calls[2][1]).toEqual(expectedNewRowInfo.id);
+      expect(optionSpy.mock.calls[3][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[4][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[4][1]).toEqual({
         type: 'insert',
         data: expectedPlaceholderPhaseCategory,
         key: expectedPlaceholderPhaseCategory.id,
@@ -305,17 +314,17 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           const newRowIndex = 1;
           const groupingInfo = {
             component: {
-              beginUpdate: jasmine.createSpy('beginUpdate'),
-              endUpdate: jasmine.createSpy('endUpdate'),
+              beginUpdate: jest.fn(),
+              endUpdate: jest.fn(),
               getCellElement() {
                 return {
                   click() {},
                 };
               },
-              getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-              getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
-              option: jasmine.createSpy('option').and.returnValue([]),
-              hasEditData: jasmine.createSpy('hasEditData')
+              getRowIndexByKey: jest.fn().mockReturnValue(newRowIndex),
+              getVisibleRows: jest.fn().mockReturnValue(selectedRowsData),
+              option: jest.fn().mockReturnValue([]),
+              hasEditData: jest.fn(),
             },
             data: {
               items: [areaNode],
@@ -327,7 +336,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
           };
 
           const rowId = '1234';
-          Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
+          Guid.create = jest.fn().mockReturnValue(rowId);
           const forestId = areaNode.forestId;
           component.extensionMethods = {
             customerForestId: forestId,
@@ -350,13 +359,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
           const optionSpy = groupingInfo.component.option;
           expect(optionSpy).toHaveBeenCalledTimes(3);
-          expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
-          expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+          expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
+          expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
+          expect(optionSpy.mock.calls[1][1][0]).toEqual({
             type: 'insert',
             data: expectedNewRowInfo,
-            key: areaNode.id,
+            key: '1234',
+            insertAfterKey: areaNode.id,
           });
-          expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', areaNode.id);
+          expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
+          expect(optionSpy.mock.calls[2][1]).toEqual('1234');
         }));
       }
     );
@@ -379,17 +391,17 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       const newRowIndex = 0;
       const groupingInfo = {
         component: {
-          beginUpdate: jasmine.createSpy('beginUpdate'),
-          endUpdate: jasmine.createSpy('endUpdate'),
+          beginUpdate: jest.fn(),
+          endUpdate: jest.fn(),
           getCellElement() {
             return {
               click() {},
             };
           },
-          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedRowsData),
-          option: jasmine.createSpy('option').and.returnValue([]),
-          hasEditData: jasmine.createSpy('hasEditData')
+          getRowIndexByKey: jest.fn().mockReturnValue(newRowIndex),
+          getVisibleRows: jest.fn().mockReturnValue(selectedRowsData),
+          option: jest.fn().mockReturnValue([]),
+          hasEditData: jest.fn(),
         },
         data: {
           items: [placeholderRow],
@@ -423,13 +435,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       const optionSpy = groupingInfo.component.option;
       expect(optionSpy).toHaveBeenCalledTimes(3);
-      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
-      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
-        type: 'insert',
+      expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][1][0]).toEqual({
+        type: 'update',
         data: expectedNewRowInfo,
         key: placeholderRow.id,
+        insertAfterKey: placeholderRow.id,
       });
-      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', placeholderRow.id);
+      expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
+      expect(optionSpy.mock.calls[2][1]).toEqual(placeholderRow.id);
     }));
 
     it('should add a new row to the correct category and remove the previous selected new row if isNewNode is true', fakeAsync(() => {
@@ -458,18 +473,18 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       ];
       const groupingInfo = {
         component: {
-          beginUpdate: jasmine.createSpy('beginUpdate'),
-          endUpdate: jasmine.createSpy('endUpdate'),
+          beginUpdate: jest.fn(),
+          endUpdate: jest.fn(),
           getCellElement() {
             return {
               click() {},
             };
           },
-          getRowIndexByKey: jasmine.createSpy('getRowIndexByKey').and.returnValue(newRowIndex),
-          deleteRow: jasmine.createSpy('deleteRow'),
-          getVisibleRows: jasmine.createSpy('getVisibleRows').and.returnValue(selectedNewRow),
-          option: jasmine.createSpy('option').and.returnValue([]),
-          hasEditData: jasmine.createSpy('hasEditData')
+          getRowIndexByKey: jest.fn().mockReturnValue(newRowIndex),
+          deleteRow: jest.fn(),
+          getVisibleRows: jest.fn().mockReturnValue(selectedNewRow),
+          option: jest.fn().mockReturnValue([]),
+          hasEditData: jest.fn(),
         },
         data: {
           items: [areaNode],
@@ -481,7 +496,7 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
       };
 
       const rowId = '1234';
-      Guid.create = jasmine.createSpy('create').and.returnValue(rowId);
+      Guid.create = jest.fn().mockReturnValue(rowId);
       const forestId = areaNode.forestId;
       component.extensionMethods = {
         customerForestId: forestId,
@@ -505,13 +520,16 @@ describe('WbsExtendedGroupingCellTemplateComponent', () => {
 
       const optionSpy = groupingInfo.component.option;
       expect(optionSpy).toHaveBeenCalledTimes(3);
-      expect(optionSpy.calls.all()[0].args[0]).toEqual('editing.changes');
-      expect(optionSpy.calls.all()[1].args[0]).toEqual('editing.changes', {
+      expect(optionSpy.mock.calls[0][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][0]).toEqual('editing.changes');
+      expect(optionSpy.mock.calls[1][1][0]).toEqual({
         type: 'insert',
         data: expectedNewRowInfo,
         key: rowId,
+        insertAfterKey: areaNode.id,
       });
-      expect(optionSpy.calls.all()[2].args[0]).toEqual('editing.editRowKey', rowId);
+      expect(optionSpy.mock.calls[2][0]).toEqual('editing.editRowKey');
+      expect(optionSpy.mock.calls[2][1]).toEqual(rowId);
     }));
   });
 });

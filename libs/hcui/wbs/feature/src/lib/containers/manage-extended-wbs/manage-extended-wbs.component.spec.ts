@@ -52,10 +52,10 @@ describe('ManageExtendedWbsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        DevextremeTestDoublesModule
+        DevextremeTestDoublesModule,
       ],
       declarations: [
         ManageExtendedWbsComponent,
@@ -98,7 +98,7 @@ describe('ManageExtendedWbsComponent', () => {
     const isManageWbsSliderOpen = [];
     component.isManageWbsSliderOpen$.subscribe((result) => isManageWbsSliderOpen.push(result));
 
-    const closeManageWbsSliderSpy = spyOn(component.closeManageWbsSlider, 'emit');
+    const closeManageWbsSliderSpy = jest.spyOn(component.closeManageWbsSlider, 'emit');
 
     component.onCancel();
 
@@ -115,7 +115,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
 
-      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
       component.gridOptions = <any>{
         columns: [
           {
@@ -172,7 +172,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
 
-      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
       component.isNodeReactivated = true;
 
       component.ngOnInit();
@@ -185,7 +185,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'wbsNodes$').and.returnValue(of([<any>{ id: '1' }, <any>{ id: '2' }]));
 
-      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
       component.isNodeReactivated = false;
 
       component.ngOnInit();
@@ -298,7 +298,7 @@ describe('ManageExtendedWbsComponent', () => {
   });
 
   it('ngOnChanges() should call updateDataSource', () => {
-    const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+    const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
     component.ngOnChanges();
     expect(updateDataSourceSpy).toHaveBeenCalledTimes(1);
   });
@@ -317,7 +317,7 @@ describe('ManageExtendedWbsComponent', () => {
     .it('onEditorPrepared() should set the placeholder on the added row', (placeholder, times) => {
       const event = <any>{ editorOptions: { placeholder: placeholder } };
       const translocoService = TestBed.inject(TranslocoService);
-      const translateSpy = spyOn(translocoService, 'translate');
+      const translateSpy = jest.spyOn(translocoService, 'translate');
 
       component.gridOptions.onEditorPrepared(event);
 
@@ -329,7 +329,7 @@ describe('ManageExtendedWbsComponent', () => {
       const customerForestId = '1234Forest';
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
@@ -374,7 +374,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultNode]));
-      const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
@@ -418,7 +418,7 @@ describe('ManageExtendedWbsComponent', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
-      const bulkUpdateNodesSpy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodesSpy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
@@ -578,7 +578,7 @@ describe('ManageExtendedWbsComponent', () => {
       component.gridOptions.onRowClick(event);
 
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('deleteTagDisabled');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('deleteTagDisabled');
       const result = [];
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe((tooltipText) => {
         result.push(tooltipText);
@@ -599,7 +599,7 @@ describe('ManageExtendedWbsComponent', () => {
 
     it('should enable the trashcan button if the row of type "data" is not already selected and the row is not a placeholder or in editing', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue('deleteTagEnabled');
+      jest.spyOn(translocoService, 'translate').mockReturnValue('deleteTagEnabled');
 
       const fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       const component = fixture.componentInstance;
@@ -666,7 +666,7 @@ describe('ManageExtendedWbsComponent', () => {
     expect(customRule.reevaluate).toBeTruthy();
     expect(customRule.validationCallback).toBeDefined();
 
-    const validateExistingWbsSpy = spyOn(component, 'validateExistingWbs');
+    const validateExistingWbsSpy = jest.spyOn(component, 'validateExistingWbs');
     customRule.validationCallback(<any>{ value: 'nodeName' });
 
     expect(validateExistingWbsSpy).toHaveBeenCalledWith({ value: 'nodeName' } as any);
@@ -688,7 +688,7 @@ describe('ManageExtendedWbsComponent', () => {
     const component = fixture.componentInstance;
     fixture.detectChanges();
 
-    const deleteSelectedNodeSpy = spyOn(component, 'deleteSelectedNode');
+    const deleteSelectedNodeSpy = jest.spyOn(component, 'deleteSelectedNode');
 
     component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
@@ -800,7 +800,7 @@ describe('ManageExtendedWbsComponent', () => {
   describe('onSavingWbs()', () => {
     it('should set event.cancel on true if event changes array is empty', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
-      const createNodeSpy = spyOn(wbsFacade, 'createNode');
+      const createNodeSpy = jest.spyOn(wbsFacade, 'createNode');
 
       const event = <any>{
         cancel: false,
@@ -815,7 +815,7 @@ describe('ManageExtendedWbsComponent', () => {
 
     it('should do nothing if event.changes type is remove', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
-      const createNodeSpy = spyOn(wbsFacade, 'createNode');
+      const createNodeSpy = jest.spyOn(wbsFacade, 'createNode');
 
       const event = <any>{
         changes: [
@@ -832,7 +832,7 @@ describe('ManageExtendedWbsComponent', () => {
 
     it('should create the node using the newWbsTagNode if it is not a deleted one', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
-      const createNodeSpy = spyOn(wbsFacade, 'createNode');
+      const createNodeSpy = jest.spyOn(wbsFacade, 'createNode');
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of('customerForestId'));
 
       const wbsNode = {
@@ -872,7 +872,7 @@ describe('ManageExtendedWbsComponent', () => {
       spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([deletedWbsNode]));
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([]));
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       component = fixture.componentInstance;
@@ -917,7 +917,7 @@ describe('ManageExtendedWbsComponent', () => {
       spyOnProperty(wbsFacade, 'deletedWbsNodes$').and.returnValue(of([]));
       spyOnProperty(wbsFacade, 'defaultNodeCopies$').and.returnValue(of([defaultWbsNodeCopy]));
       spyOnProperty(wbsFacade, 'customerForestId$').and.returnValue(of(customerForestId));
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       fixture = TestBed.createComponent(ManageExtendedWbsComponent);
       component = fixture.componentInstance;
