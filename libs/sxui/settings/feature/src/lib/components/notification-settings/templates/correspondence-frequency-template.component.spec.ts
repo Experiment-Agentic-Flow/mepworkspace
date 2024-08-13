@@ -1,10 +1,12 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-
 import { CorrespondenceFrequencyTemplateComponent } from './correspondence-frequency-template.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { Component } from '@angular/core';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
