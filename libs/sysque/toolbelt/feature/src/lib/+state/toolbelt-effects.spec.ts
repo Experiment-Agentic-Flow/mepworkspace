@@ -31,22 +31,16 @@ import {
   InitializeRootPath,
   initializeProjectList,
   initializeProjectListSuccess,
-  initializeWireFillList,
-  initializeWireFillListSuccess,
   getProcessFittingStatus,
   getProcessFittingStatusSuccess,
   InitializePanelList,
   InitializePanelListSuccess,
-  getDockableCircuitList,
-  getDockableCircuitListSuccess,
   updateIsHangerNeeded,
   updateIsHangerNeededSuccess,
   updateIsClearanceSuccess,
   updateIsClearance,
   CheckInvalidShortcuts,
   CheckInvalidShortcutsSuccess,
-  checkPanelSystem,
-  checkPanelSystemSuccess,
   GetConfigurationLocationSuccess,
   GetConfigurationLocation,
   GetProjectsList,
@@ -224,14 +218,10 @@ describe('ToolbeltEffects', () => {
 
   dataInitializerService.InitializeRootPath = jest.fn(() => of('test'));
   dataInitializerService.InitializeProjectList = jest.fn(() => of([]));
-  dataInitializerService.InitializeWireList = jest.fn(() => of([]));
   dataInitializerService.getDockPanelList = jest.fn(() => of([]));
   dataInitializerService.getProcessStatus = jest.fn(() => of({ value: false }));
-  dataInitializerService.CheckPanelSystem = jest.fn(() => of({ value: false }));
-  dataInitializerService.getCircuitList = jest.fn(() => of([]));
   dataInitializerService.updateHangerNeeded = jest.fn(() => of({ value: false }));
   dataInitializerService.updateClearance = jest.fn(() => of({ value: false }));
-  dataInitializerService.InitializeWireList = jest.fn(() => of([]));
   dataInitializerService.onProcessFittingsOnly = jest.fn(() => of(undefined));
 
   backendService.getTreeViewRootDirectory = jest.fn(() =>
@@ -422,15 +412,6 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should initialize wirefillspec list', () => {
-    actions$ = of(initializeWireFillList);
-    const spy = jest.spyOn(dataInitializerService, 'InitializeWireList');
-    effects.WireFillListAction$.subscribe((res) => {
-      expect(res).toEqual(initializeWireFillListSuccess({ wireFillList: res.wireFillList }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   it('should initialize initial process status', () => {
     actions$ = of(getProcessFittingStatus);
     const spy = jest.spyOn(dataInitializerService, 'getProcessStatus');
@@ -440,29 +421,11 @@ describe('ToolbeltEffects', () => {
     });
   });
 
-  it('should get system type', () => {
-    actions$ = of(checkPanelSystem);
-    const spy = jest.spyOn(dataInitializerService, 'CheckPanelSystem');
-    effects.GetSystemTypeAction$.subscribe((res) => {
-      expect(res).toEqual(checkPanelSystemSuccess({ isPanelType: res.isPanelType }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
   it('should initialize panel  list', () => {
     actions$ = of(InitializePanelList);
     const spy = jest.spyOn(dataInitializerService, 'getDockPanelList');
     effects.GetPanelListAction$.subscribe((res) => {
       expect(res).toEqual(InitializePanelListSuccess({ dockPanelList: res.dockPanelList }));
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('should initialize circuit list', () => {
-    actions$ = of(getDockableCircuitList);
-    const spy = jest.spyOn(dataInitializerService, 'getCircuitList');
-    effects.GetCircuitListAction$.subscribe((res) => {
-      expect(res).toEqual(getDockableCircuitListSuccess({ circuitList: res.circuitList }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
   });

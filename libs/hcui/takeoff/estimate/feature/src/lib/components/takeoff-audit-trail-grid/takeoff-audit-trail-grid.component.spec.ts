@@ -748,9 +748,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       tick(100);
 
       expect(noDataSpan.innerText).toEqual('');
-      expect(noDataSpan.innerHTML).toContain(
-        'class="nodatatext-content"'
-      );
+      expect(noDataSpan.innerHTML).toContain('class="nodatatext-content"');
     }));
   });
 
@@ -1438,8 +1436,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
       component.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ getSelectedRowsData() {} } } };
 
-       const router = TestBed.inject(Router);
-       const routerSpy = spyOn(router, 'navigate');
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'navigate');
 
       component.openTypicalsMenu();
 
@@ -1478,7 +1476,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(estimateTakeoffFacade.setSelectedItems).toHaveBeenCalledWith([{ id: '1', quantity: 10 }] as any);
     });
-
   });
 
   describe('openAttachmentsPanel', () => {
@@ -2714,7 +2711,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       fixture.detectChanges();
 
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
@@ -2722,9 +2719,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
         },
       };
 
-      let assemblyProperties = { itemFrequency: 0}
+      let assemblyProperties = { itemFrequency: 0 };
       assemblyTakeoffFacade.assemblySelectedForEdit = jasmine.createSpy('assemblySelectedForEdit');
-      assemblyTakeoffService.getAssemblyContents = () => of([{ assemblyProperties: assemblyProperties} as EstimateLineItem]);
+      assemblyTakeoffService.getAssemblyContents = () =>
+        of([{ assemblyProperties: assemblyProperties } as EstimateLineItem]);
 
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
@@ -2748,7 +2746,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       let buttonIsDisabled = false;
-      const toolbarItem = component.gridOptions.toolbarOptions.items.find(item => item.id === 'editAssembly');
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find((item) => item.id === 'editAssembly');
       toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
       component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [] });
       fixture.detectChanges();
@@ -2756,13 +2754,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       buttonIsDisabled = false;
       toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{isAssembly: false}] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ isAssembly: false }] });
       fixture.detectChanges();
       expect(buttonIsDisabled).toBeTruthy();
 
       buttonIsDisabled = true;
       toolbarItem.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
-      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{isAssembly: true}] });
+      component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ isAssembly: true }] });
       fixture.detectChanges();
       expect(buttonIsDisabled).toBeFalsy();
     });
@@ -2798,5 +2796,47 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(buttonTooltipText).toEqual('' + testcase.tooltip);
       });
     });
+  });
+
+  it('should prevent default action when CTRL+A is pressed', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    const preventDefaultSpy = jasmine.createSpy('preventDefault');
+    const mockWindowEvent = {
+      which: 65, // "A" key
+      keyCode: 65,
+      ctrlKey: true,
+      preventDefault: preventDefaultSpy,
+    };
+
+    (window as any).event = mockWindowEvent;
+
+    fixture.detectChanges();
+
+    component.onCtrlAShortcut();
+
+    expect(preventDefaultSpy).toHaveBeenCalled();
+  });
+
+  it('should not prevent default action when other keys are pressed', () => {
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+
+    const preventDefaultSpy = jasmine.createSpy('preventDefault');
+    const mockWindowEvent = {
+      which: 66, // "B" key
+      keyCode: 66,
+      ctrlKey: true,
+      preventDefault: preventDefaultSpy,
+    };
+
+    (window as any).event = mockWindowEvent;
+
+    fixture.detectChanges();
+
+    component.onCtrlAShortcut();
+
+    expect(preventDefaultSpy).not.toHaveBeenCalled();
   });
 });

@@ -6,7 +6,7 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { LaborCustomDataField } from '../../utils/labor-custom-data-field';
-import { LaborHelper } from '../../utils/labor-helper';
+import { LaborHelperService } from '../../utils/labor-helper.service';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -74,6 +74,27 @@ export class ColumnFactory {
       visible: false,
     }),
     createColumnOptions({
+      dataField: `itemProps.${LaborCustomDataField.NECANormal}`,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: `itemProps.${LaborCustomDataField.NECADifficult}`,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
+      dataField: `itemProps.${LaborCustomDataField.NECAVeryDifficult}`,
+      caption: 'labor',
+      alignment: 'right',
+      cellTemplate: 'precisionThreeCell',
+      visible: false,
+    }),
+    createColumnOptions({
       dataField: 'itemProps.priceQuantity',
       caption: 'priceQuantity',
     }),
@@ -85,13 +106,14 @@ export class ColumnFactory {
 
   constructor(
     private translocoService: TranslocoService,
+    private laborHelperService:LaborHelperService, 
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
   getColumns(labor: LaborUnits): Observable<Array<MEPColumnOptions>> {
-    let laborDataField = LaborHelper.getLaborDataField(labor);
+    let laborDataField = this.laborHelperService.getLaborDataField(labor);
     let providerColumns = [];
 
     if (laborDataField) {

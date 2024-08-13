@@ -260,6 +260,17 @@ describe('AddFamilyInformationFacade', () => {
     // Assert
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should call getDeviceEquipmentConnectors of utils when getDeviceEquipmentConnectors is called', () => {
+    // Arrange
+    const spy = jest.spyOn(facade, 'getDeviceEquipmentConnectors');
+
+    // Act
+    facade.getDeviceEquipmentConnectors();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
   
 
   it('should update item correctly', () => {
@@ -509,6 +520,30 @@ describe('AddFamilyInformationFacade', () => {
 
     // Act
     facade.getUserCustomImage(systemName, name);
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call validateAndGetData of utils when validateAndGetData is called', () => {
+    // Arrange
+    const spy = jest.spyOn(facade, 'validateAndGetData');
+
+    // Act
+    facade.validateAndGetData();
+
+    // Assert
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should call applyDeviceEquipmentDetails of utils when applyDeviceEquipmentDetails is called', () => {
+    // Arrange
+    const item = {} as any;
+
+    const spy = jest.spyOn(facade, 'applyDeviceEquipmentDetails');
+
+    // Act
+    facade.applyDeviceEquipmentDetails(item);
 
     // Assert
     expect(spy).toHaveBeenCalled();

@@ -206,6 +206,14 @@ describe('AppShellComponent', () => {
       return EMPTY;
     },
     setFamilyNotExists: jest.fn(),
+    get wireFillSpecInformationNotAvailable$() {
+      return EMPTY;
+    },
+    setWireFillSpecInformationNotAvailable: jest.fn(),
+    get commentsOrConduitIdMissing$() {
+      return EMPTY;
+    },
+    setCommentsOrConduitIdMissing: jest.fn(),
     get conduitSelectionNominalSize$() {
       return EMPTY;
     },
@@ -230,6 +238,10 @@ describe('AppShellComponent', () => {
       return EMPTY;
     },
     setUpdatingNominalSizeStatus: jest.fn(),
+    get updatingExtendedDataStatus$() {
+      return EMPTY;
+    },
+    setUpdatingExtendedDataStatus: jest.fn()
   });
 
   beforeEach(async () => {
@@ -873,10 +885,10 @@ describe('AppShellComponent', () => {
     expect(component.popupDialogBody).toBe('');
   });
 
-  it('should update isSelectionMismatchEquipment to true when selectionMismatchEquipment$ emits true', () => {
+  it('should update isWireFillSpecInformationNotAvailable to true when wireFillSpecInformationNotAvailable$ emits true', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'selectionMismatchEquipment$', {
+    Object.defineProperty(mockDockableMessagesService, 'wireFillSpecInformationNotAvailable$', {
       get: jest.fn(() => of(true)),
     });
 
@@ -886,15 +898,15 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isSelectionMismatchEquipment).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.SelectionMismatchCableTrayTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
+    expect(component.isWireFillSpecInformationNotAvailable).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.WireFillSpecInformationNotAvailableTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.WireFillSpecInformationNotAvailableBody);
   });
 
-  it('should not update isSelectionMismatchEquipment when selectionMismatchEquipment$ emits false', () => {
+  it('should not update isWireFillSpecInformationNotAvailable when wireFillSpecInformationNotAvailable$ emits false', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'selectionMismatchEquipment$', {
+    Object.defineProperty(mockDockableMessagesService, 'wireFillSpecInformationNotAvailable$', {
       get: jest.fn(() => of(false)),
     });
 
@@ -904,15 +916,15 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isSelectionMismatchEquipment).toBe(false);
+    expect(component.isWireFillSpecInformationNotAvailable).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });
 
-  it('should update isFamilyNotExists to true when familyNotExists$ emits true', () => {
+  it('should update isCommentsOrConduitIdMissing to true when commentsOrConduitIdMissing$ emits true', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'familyNotExists$', {
+    Object.defineProperty(mockDockableMessagesService, 'commentsOrConduitIdMissing$', {
       get: jest.fn(() => of(true)),
     });
 
@@ -922,15 +934,15 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isFamilyNotExists).toBe(true);
-    expect(component.popupDialogTitle).toBe(GlobalConstants.FamilyNotExistsTitle);
-    expect(component.popupDialogBody).toBe(GlobalConstants.FamilyNotExistsBody);
+    expect(component.isCommentsOrConduitIdMissing).toBe(true);
+    expect(component.popupDialogTitle).toBe(GlobalConstants.CommentsOrConduitIdMissingTitle);
+    expect(component.popupDialogBody).toBe(GlobalConstants.CommentsOrConduitIdMissingBody);
   });
 
-  it('should not update isFamilyNotExists when familyNotExists$ emits false', () => {
+  it('should not update isCommentsOrConduitIdMissing when commentsOrConduitIdMissing$ emits false', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
-    Object.defineProperty(mockDockableMessagesService, 'familyNotExists$', {
+    Object.defineProperty(mockDockableMessagesService, 'commentsOrConduitIdMissing$', {
       get: jest.fn(() => of(false)),
     });
 
@@ -940,7 +952,7 @@ describe('AppShellComponent', () => {
     fixture.detectChanges();
 
     // Assert
-    expect(component.isFamilyNotExists).toBe(false);
+    expect(component.isCommentsOrConduitIdMissing).toBe(false);
     expect(component.popupDialogTitle).toBe('');
     expect(component.popupDialogBody).toBe('');
   });
@@ -1034,6 +1046,40 @@ describe('AppShellComponent', () => {
     // Arrange
     const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
     Object.defineProperty(mockDockableMessagesService, 'updatingNominalSizeStatus$', {
+      get: jest.fn(() => of(0)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    // Assert
+    expect(component.progressBarBody).toBe('');
+    expect(component.progressBarTitle).toBe('');
+  });
+
+  it('should update processingBody when updatingExtendedDataStatus$ emits a value bigger than 0', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'updatingExtendedDataStatus$', {
+      get: jest.fn(() => of(2)),
+    });
+
+    // Act
+    fixture = TestBed.createComponent(AppShellComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    
+    // Assert
+    expect(component.progressBarBody).toBe(GlobalConstants.UpdatingExtendedDataStatusBody + ' ' + 2 + ' ' + GlobalConstants.UpdatingNominalSizeStatusBodyElements);
+    expect(component.progressBarTitle).toBe(GlobalConstants.UpdateExtendedDataStatusTitle);
+  });
+
+  it('should reset processingBody when updatingExtendedDataStatus$ emits a 0 value', () => {
+    // Arrange
+    const mockDockableMessagesService = TestBed.inject(DockableMessagesService);
+    Object.defineProperty(mockDockableMessagesService, 'updatingExtendedDataStatus$', {
       get: jest.fn(() => of(0)),
     });
 

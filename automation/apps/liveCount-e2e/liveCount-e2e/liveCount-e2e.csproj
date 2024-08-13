@@ -14,11 +14,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
+    <EmbeddedResource Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
+    <None Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
+    <SpecFlowFeatureFiles Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
+    <SpecFlowObsoleteCodeBehindFiles Remove="Steps\Annotations\LinkedLength\ScaleChange\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <UpToDateCheckInput Remove="features\annotations\unlinkedlength\annotationproperties\CreateNewStyleFromCanvas.feature" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.9.0" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="126.0.6478.6100" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="127.0.6533.9900" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
 
@@ -297,15 +305,12 @@
     <Folder Include="Features\Annotations\AutoCount\SecondaryAutoCount\" />
     <Folder Include="Features\Annotations\AutoCount\PrimaryAutoCount\RepeatPrimaryAutoCountSearch\" />
     <Folder Include="Features\Annotations\Circle\BasicDraw\" />
-    <Folder Include="Features\Annotations\Circle\CopyPaste\" />
-    <Folder Include="Features\Annotations\Circle\Delete\" />
     <Folder Include="Features\Annotations\Dimension\Delete\" />
     <Folder Include="Features\Annotations\Dimension\Move\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\BasicDraw\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\CopyPaste\" />
     <Folder Include="Features\Annotations\FreehandHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LineHighlighter\Basic Draw\" />
-    <Folder Include="Features\Annotations\LineHighlighter\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\Delete\" />
     <Folder Include="Features\Annotations\LinkedArea\Move\" />
     <Folder Include="Features\Annotations\LinkedLength\Isometric\" />
@@ -327,8 +332,6 @@
     <Folder Include="Features\SecondaryDrawingWindow\LaunchSecondaryDrawingWindow\" />
     <Folder Include="Features\SecondaryDrawingWindow\SyncFromPrimaryToSecondary\" />
     <Folder Include="Features\TakeoffManager\Views\" />
-    <Folder Include="Steps\Annotations\LineHighlighter\CopyPaste\" />
-    <Folder Include="Steps\Annotations\LinkedLength\ScaleChange\" />
   </ItemGroup>
 
   <ItemGroup>

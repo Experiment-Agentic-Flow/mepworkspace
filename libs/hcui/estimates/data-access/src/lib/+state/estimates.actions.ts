@@ -42,7 +42,7 @@ export const failedProjectCreationFromManageEstimate = createAction(
 export const createEstimateJob = createAction(
   '[Estimates] Create Estimate Job',
   props<{
-    estimate: Estimate,
+    estimate: Estimate;
     isNewProject: boolean;
     projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
     userId?: string;
@@ -58,6 +58,7 @@ export const createEstimateJobFailed = createAction(
   '[Estimates] Create Estimate Job Failed',
   props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
+export const openEstimateOnCreateSuccess = createAction('[Estimates] Open Estimate On Create Success');
 
 export const setIsOnManageEstimate = createAction(
   '[Estimates] Set isOnManageEstimate',
