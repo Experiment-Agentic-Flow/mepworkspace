@@ -85,7 +85,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
   describe('onManageWbsClicked', () => {
     it('should close the dropdown', () => {
-      spyOn(component.openDropDown, 'next');
+      jest.spyOn(component.openDropDown, 'next');
       fixture.detectChanges();
 
       component.onManageWbsClicked();
@@ -97,7 +97,7 @@ describe('WbsExtendedSelectionComponent', () => {
   describe('set grid configuration on ngOnInit', () => {
     it('should set specific configuration to the grid', () => {
       fixture.detectChanges();
-      const updateDataSourceSpy = spyOn(component, 'updateDataSource');
+      const updateDataSourceSpy = jest.spyOn(component, 'updateDataSource');
       component.dataSource = <any>{};
 
       component.ngOnInit();
@@ -164,8 +164,8 @@ describe('WbsExtendedSelectionComponent', () => {
         style: { padding: undefined },
       },
     };
-    const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
-    const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
+    const closeSpy = jest.spyOn(dropdown.instance, 'close');
+    const openSpy = jest.spyOn(dropdown.instance, 'open');
     const args = {
       component: <any>{
         _$content: [{ style: {} }],
@@ -199,8 +199,8 @@ describe('WbsExtendedSelectionComponent', () => {
         style: { padding: undefined },
       },
     };
-    const closeSpy = spyOn(dropdown.instance, 'close').and.callThrough();
-    const openSpy = spyOn(dropdown.instance, 'open').and.callThrough();
+    const closeSpy = jest.spyOn(dropdown.instance, 'close');
+    const openSpy = jest.spyOn(dropdown.instance, 'open');
     const args = {
       component: <any>{
         _$content: [{ style: {} }],
@@ -216,8 +216,8 @@ describe('WbsExtendedSelectionComponent', () => {
   });
 
   it('should close the dropdown on "Add or Remove Tags" click', () => {
-    spyOn(component.openDropDown, 'next');
-    const onManageWbsClickedSpy = spyOn(component, 'onManageWbsClicked').and.callThrough();
+    jest.spyOn(component.openDropDown, 'next');
+    const onManageWbsClickedSpy = jest.spyOn(component, 'onManageWbsClicked');
     fixture.detectChanges();
     const selectedElement = fixture.debugElement.query(By.css('#manageWbsButton')).nativeElement;
 
@@ -256,7 +256,7 @@ describe('WbsExtendedSelectionComponent', () => {
         },
       },
     };
-    spyOn(component.openDropDown, 'next');
+    jest.spyOn(component.openDropDown, 'next');
 
     component.onDropDownBoxOpened(event);
 
@@ -307,7 +307,7 @@ describe('WbsExtendedSelectionComponent', () => {
           content: () => contentElement,
         },
       };
-      spyOn(component.openDropDown, 'next');
+      jest.spyOn(component.openDropDown, 'next');
       component.isSimpleMode = testCase.isSimpleMode;
 
       component.onDropDownBoxOpened(event);
@@ -329,7 +329,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
   it('should not display the dropdown wbsDropdownBox when no tags for any wbs categories', () => {
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of([]));
+    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of([]));
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of([]);
 
@@ -398,7 +398,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -458,7 +458,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: nameTree2, color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -537,7 +537,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -567,7 +567,7 @@ describe('WbsExtendedSelectionComponent', () => {
         isSelected: true,
       };
       const event = <any>{ data: selectedWbsNode, rowType: 'data' };
-      spyOn(component.openDropDown, 'next');
+      jest.spyOn(component.openDropDown, 'next');
 
       fixture.detectChanges();
       component.selectedNodesExtended = [selectedWbsNode];
@@ -593,9 +593,9 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: nameTree2, color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService, 'translate').and.returnValue(nameTree1).and.returnValue(nameTree2);
+      jest.spyOn(translocoService, 'translate').mockReturnValue(nameTree1).mockReturnValue(nameTree2);
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -625,7 +625,7 @@ describe('WbsExtendedSelectionComponent', () => {
         isSelected: false,
       };
       const event = <any>{ data: { ...selectedWbsNode }, rowType: 'data' };
-      spyOn(component.openDropDown, 'next');
+      jest.spyOn(component.openDropDown, 'next');
 
       fixture.detectChanges();
 
@@ -672,7 +672,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -736,7 +736,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -802,7 +802,7 @@ describe('WbsExtendedSelectionComponent', () => {
         { id: treeId2, name: 'Tree2', color: colorTree2 },
       ];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const forestId = 'forest1';
       const wbsNodes: WbsNode[] = [
@@ -928,7 +928,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       const wbsTrees: WorkBreakdownTree[] = [wbsTree];
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
       component.form = new FormBuilder().group({
         workBreakdowns: new FormBuilder().group({
@@ -949,7 +949,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       component.isSimpleMode = true;
 
-      spyOn(component.itemSelected, 'emit');
+      jest.spyOn(component.itemSelected, 'emit');
 
       component.onValueChanged({});
 
@@ -961,7 +961,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
       component.isSimpleMode = false;
 
-      spyOn(component.itemSelected, 'emit');
+      jest.spyOn(component.itemSelected, 'emit');
 
       component.onValueChanged({});
 
@@ -970,7 +970,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
     it('should NOT call setSelectedNodesExtended() if isSimpleMode is true?', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const setSelectedNodesExtendedSpy = spyOn(wbsFacade, 'setSelectedNodesExtended');
+      const setSelectedNodesExtendedSpy = jest.spyOn(wbsFacade, 'setSelectedNodesExtended');
       component.isSimpleMode = false;
 
       component.onValueChanged({});
@@ -980,7 +980,7 @@ describe('WbsExtendedSelectionComponent', () => {
 
     it('should call setSelectedNodesExtended() if isSimpleMode is false', () => {
       const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-      const setSelectedNodesExtendedSpy = spyOn(wbsFacade, 'setSelectedNodesExtended');
+      const setSelectedNodesExtendedSpy = jest.spyOn(wbsFacade, 'setSelectedNodesExtended');
       component.isSimpleMode = true;
 
       component.onValueChanged({});
@@ -1019,7 +1019,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1088,7 +1088,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1147,7 +1147,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1201,7 +1201,7 @@ describe('WbsExtendedSelectionComponent', () => {
       ];
 
       const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+      jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
       const wbsNodes: WbsNode[] = [
         {
@@ -1386,10 +1386,10 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'selectedNodesExtended$').and.returnValue(of(usedWorkBreakdowns));
+    jest.spyOn(wbsFacade, 'selectedNodesExtended$', 'get').mockReturnValue(of(usedWorkBreakdowns));
     component.form = new FormBuilder().group({
       workBreakdowns: new FormBuilder().group({
         WorkBreakdown3: <any>{},
@@ -1494,7 +1494,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: treeId2, name: nameTree2, color: colorTree2 },
     ];
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
     const forestId = 'forest1';
     const nodeId1 = '1';
@@ -1612,7 +1612,7 @@ describe('WbsExtendedSelectionComponent', () => {
       { id: '678', name: 'WorkBreakdown4', color: 'green' },
     ];
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of(activeNodes);
@@ -1667,9 +1667,9 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
-    spyOnProperty(wbsFacade, 'selectedNodesExtended$').and.returnValue(of(wbsNodes));
+    jest.spyOn(wbsFacade, 'selectedNodesExtended$', 'get').mockReturnValue(of(wbsNodes));
     wbsFacade.wbsNodes$ = new BehaviorSubject<WbsNode[]>(wbsNodes);
     component.form = new FormBuilder().group({
       workBreakdowns: new FormBuilder().group({}),
@@ -1745,7 +1745,7 @@ describe('WbsExtendedSelectionComponent', () => {
     ];
 
     const wbsStateService: WbsStateService = TestBed.inject(WbsStateService);
-    spyOnProperty(wbsStateService, 'estimateWbsTreeList$').and.returnValue(of(wbsTrees));
+    jest.spyOn(wbsStateService, 'estimateWbsTreeList$', 'get').mockReturnValue(of(wbsTrees));
 
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);
     wbsFacade.wbsNodes$ = of(activeNodes);

@@ -31,7 +31,7 @@ describe('WbsTagsService', () => {
   describe('onSaveTag', () => {
     it('should create a new node with the name provided if it is not a deleted one', () => {
       const wbsFacade = TestBed.inject(WbsFacade);
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
       const expectedSelectedCategory = {
         id: '1',
         name: 'categor1',
@@ -44,7 +44,7 @@ describe('WbsTagsService', () => {
       wbsFacade.deletedWbsNodes$ = of([]);
 
       const tagId = '4321';
-      Guid.create = jasmine.createSpy('create').and.returnValue(tagId);
+      Guid.create = jest.fn().mockReturnValue(tagId);
 
       const subject = TestBed.inject(WbsTagsService);
 
@@ -86,7 +86,7 @@ describe('WbsTagsService', () => {
       wbsFacade.selectedCategory$ = of(expectedSelectedCategory);
       wbsFacade.deletedWbsNodes$ = of([deletedWbsNode]);
       wbsFacade.defaultNodeCopies$ = of([]);
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const subject = TestBed.inject(WbsTagsService);
 
@@ -129,7 +129,7 @@ describe('WbsTagsService', () => {
       wbsFacade.selectedCategory$ = of(expectedSelectedCategory);
       wbsFacade.deletedWbsNodes$ = of([]);
       wbsFacade.defaultNodeCopies$ = of([defaultWbsNodeCopy]);
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       const subject = TestBed.inject(WbsTagsService);
 
@@ -163,7 +163,7 @@ describe('WbsTagsService', () => {
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       wbsFacade.wbsNodes$ = of([
         <any>{
@@ -225,7 +225,7 @@ describe('WbsTagsService', () => {
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
 
       wbsFacade.wbsNodes$ = of([
         <any>{
@@ -295,7 +295,7 @@ describe('WbsTagsService', () => {
       };
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      const bulkUpdateNodespy = spyOn(wbsFacade, 'bulkUpdateNodes');
+      const bulkUpdateNodespy = jest.spyOn(wbsFacade, 'bulkUpdateNodes');
       wbsFacade.wbsNodes$ = of([
         <any>{
           id: '1',

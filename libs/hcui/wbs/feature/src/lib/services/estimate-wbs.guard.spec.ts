@@ -104,7 +104,7 @@ describe('Estimates Wbs Guard', () => {
     expect(emits).toEqual([true]);
   });
 
-  [{ hvac: true},{ hvac: false}].forEach((featureEnabled) =>
+  [{ hvac: true }, { hvac: false }].forEach((featureEnabled) =>
     it('should activate, when estimate not contain company wbs', () => {
       const region = 'UK';
       const companyCategories = [
@@ -140,11 +140,11 @@ describe('Estimates Wbs Guard', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(featureEnabled.hvac));
+      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+      jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(featureEnabled.hvac));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -211,11 +211,11 @@ describe('Estimates Wbs Guard', () => {
       };
 
       const wbsStateService = TestBed.inject(WbsStateService);
-      spyOnProperty(wbsStateService, 'companySettings$').and.returnValue(of(companySettings));
-      spyOnProperty(wbsStateService, 'featureHvacIndustry$').and.returnValue(of(hvacEnabled));
+      jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
+      jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);
-      spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').and.returnValue(of(companyCategories));
+      jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
 
       const workBreakdownTreeList = [
         <WorkBreakdownTree>{
@@ -242,7 +242,7 @@ describe('Estimates Wbs Guard', () => {
 
       subject.canActivate(next).subscribe((result) => emits.push(result));
 
-      spyOn(subject, 'buildTree').and.callFake(() => expected$);
+      jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
 
       expect(subject.canActivate(next)).toBeObservable(expected$);
     })
