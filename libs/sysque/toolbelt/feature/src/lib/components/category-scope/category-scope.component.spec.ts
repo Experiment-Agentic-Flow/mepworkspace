@@ -48,6 +48,7 @@ describe('CategoryScopeComponent', () => {
     getAddFamilyInformationDialogType: jest.fn().mockReturnValue(''),
     createAddFamilyInformationBasedOnItemType: jest.fn().mockReturnValue([]),
     getLocalStorage: jest.fn(),
+    getSysqueConnectState: jest.fn().mockReturnValue(true),
     windowKey: {
       next: jest.fn(),
     },
@@ -105,7 +106,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   const famInfoItem = fittingItem1 as IFamilyInformationItem;
@@ -157,7 +158,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
   const item: Item = {
     displayPosition: 'testPosition',
@@ -205,7 +206,7 @@ describe('CategoryScopeComponent', () => {
     imageDescriptionType: ImageDescriptionType.INN,
     itemPath: '',
     centerRadius: '',
-    height: '',
+    height: ''
   };
 
   beforeEach(() => {
@@ -313,7 +314,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
 
@@ -370,17 +371,18 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const dockedState = {
       selectedSystem: 'system',
       selectedCategory: 'category',
       onlyFittingProcess: false,
       isHangerNeeded: false,
-    }; // Update with your actual DockedState structure
+      isSysQueConnectOn: false,
+    }; 
     jest.spyOn(mockCategoryScopeFacade, 'getLocalStorage').mockReturnValue(dockedState);
     const spy = jest.spyOn(mockCategoryScopeFacade, 'sendDrawingOptions');
-
+    jest.spyOn(mockCategoryScopeFacade, 'getSysqueConnectState').mockReturnValue(true);
     component.onItemClick(item);
 
     const expectedDrawingObject: DockableDrawingObject = {
@@ -389,7 +391,7 @@ describe('CategoryScopeComponent', () => {
       itemName: item.name,
       itemType: item.itemType,
       isProcessOnlyFitting: dockedState.onlyFittingProcess,
-      isSysQueConnectOn: false,
+      isSysQueConnectOn: true,
       isHangerNeeded: dockedState.isHangerNeeded,
     };
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, expectedDrawingObject);
@@ -442,7 +444,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.name, hasDescription: true };
 
@@ -498,7 +500,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionInstance, hasDescription: true };
 
@@ -554,7 +556,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: item.descriptionType, hasDescription: true };
 
@@ -610,7 +612,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const imageLabel: IImageLabel = { label: '', hasDescription: false };
 
@@ -700,7 +702,7 @@ describe('CategoryScopeComponent', () => {
       bendType: '',
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const contextMenus = new QueryList<DxContextMenuComponent>();
     contextMenus.reset([contextMenu1, contextMenu2] as DxContextMenuComponent[]);
@@ -843,7 +845,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -904,7 +906,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     component.updateMenuItems(item);
 
@@ -960,7 +962,7 @@ describe('CategoryScopeComponent', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     component.updateMenuItems(item);
 

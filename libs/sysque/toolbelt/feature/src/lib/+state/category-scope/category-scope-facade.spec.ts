@@ -126,7 +126,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(
@@ -189,7 +189,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -251,7 +251,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -313,7 +313,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, defaultCategory, 'Dockable', firstCategory);
 
@@ -375,7 +375,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const result = facade.menuItemsUpdate(item, 'Conduit', 'Dockable', firstCategory);
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
@@ -436,7 +436,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
 
     const result: TooltipItem[] = facade.getTooltipItemInfo(item, 'Conduit');
@@ -516,7 +516,7 @@ describe('CategoryScopeFacade', () => {
       imageDescriptionType: ImageDescriptionType.INN,
       itemPath: '',
       centerRadius: '',
-      height: '',
+      height: ''
     };
     const mockResult: Item[] = [result];
     const systemName: string = 'system';
