@@ -14,6 +14,7 @@ import { DockableMessagesService } from '../../../../../toolbelt/utils/src/lib/s
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { from } from 'rxjs';
+import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 
 export class DockableReceiveController {
   constructor(private localStorageService: LocalStorageService, private worksharingService: WorksharingService,
@@ -209,6 +210,11 @@ export class DockableReceiveController {
 
   public CloseAction(): void {
     this.acrylicSurfaceService.hide();
+  }
+
+  
+  public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_CONNECT_RESULT, response);
   }
 
 }

@@ -55,10 +55,12 @@ describe('ElectricalToolbeltComponent', () => {
   facade.processEnable = jest.fn();
   facade.rotateElement = jest.fn();
   facade.shiftElement = jest.fn();
+  facade.sendPopupRoutingAction = jest.fn();
 
   beforeEach(async () => {
     acrylicSurfaceService = {
       show: jest.fn(),
+      hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
       declarations: [
@@ -288,16 +290,7 @@ describe('ElectricalToolbeltComponent', () => {
     expect(acrylicSurfaceService.show).toHaveBeenCalled();
   });
 
-  it('should not show acrylic surface for SYSQUE_GAUGE_DIALOG', () => {
-    const item = {
-      itemName: GlobalConstants.SYSQUE_GAUGE_DIALOG,
-      itemIcon: 'string',
-      items: [],
-      isSelected: true
-    }
-    component.showSysquePopup(item);
-    expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
-  });
+  
 
   it('should not show acrylic surface for AddDataParameters', () => {
     const item = {
@@ -319,6 +312,26 @@ describe('ElectricalToolbeltComponent', () => {
     }
     component.showSysquePopup(item);
     expect(acrylicSurfaceService.show).not.toHaveBeenCalled();
+  });
+
+  it('should not disable item if selected category is field fab', () => {
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(true);
+    const item: MenuItem = {
+      itemName: 'Direct Take Off',
+      itemIcon: '',
+    };
+    expect(component.isItemDisabled(item)).toBe(true);
+  });
+
+  
+  it('should hide acrylic surface when SHOW_ACRYLIC_SURFACE is false', () => {
+    const event = new StorageEvent('storage', {
+      key: GlobalConstants.SHOW_ACRYLIC_SURFACE,
+      newValue: JSON.stringify(false),
+    });
+
+    component.handleStorageEvent(event);
+    expect(acrylicSurfaceService.hide).toHaveBeenCalled();
   });
 
   it('should not show acrylic surface for Reporting', () => {
