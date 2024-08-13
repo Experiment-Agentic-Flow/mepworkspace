@@ -233,7 +233,7 @@ export class JunctionBoxFamilyInformation implements OnInit {
   }
 
   public onProjectDataSwitchClicked(button: SysqueSwitchButtonVM): void {
-    this.isProjectDataBtnDisabled = button.enabled;
+    this.isProjectDataBtnDisabled = !button.enabled;
   }
 
   //#region alert

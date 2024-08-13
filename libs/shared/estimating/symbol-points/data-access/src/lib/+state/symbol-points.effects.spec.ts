@@ -19,6 +19,7 @@ import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsEffects } from './symbol-points.effects';
 import { SymbolPointsFacade } from './symbol-points.facade';
 import { SymbolPointsState, initialState } from './symbol-points.reducer';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('SymbolPointsEffects', () => {
   let actions$: Observable<any>;
@@ -27,11 +28,14 @@ describe('SymbolPointsEffects', () => {
   let symbolPointsFacade: SymbolPointsFacade;
   let store: MockStore<SymbolPointsState>;
   let customerFacadeStub: CustomerFacade;
+  let toastService: ToastService;
 
   beforeEach(() => {
     symbolPointsFacade = MockService(SymbolPointsFacade, {
       selectedCompanySymbolPointIds$: of(['5']),
     });
+
+    toastService = MockService(ToastService, {});
 
     symbolPointsService = MockService(SymbolPointsService);
 
@@ -53,6 +57,7 @@ describe('SymbolPointsEffects', () => {
         SymbolPointsEffects,
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
+        { provide: ToastService, useValue: toastService },
         { provide: SymbolPointsFacade, useValue: symbolPointsFacade },
         { provide: SymbolPointsService, useValue: symbolPointsService },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
