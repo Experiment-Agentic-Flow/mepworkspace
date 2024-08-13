@@ -77,22 +77,20 @@ namespace liveCount_e2e.Helper
       }
     }
 
-    //public void DrawDimensionWithPolarMode()
-    //{
-    //  PointCoords[] xyPointCoords = { new(85, 85), new(200, 70), new(210, 250), new(85, 260) };
-    //  PointCoords[] fivePointDrawCoordsPolar = { new(85, 85), new(100, 100), new(150, 100), new(200, 100), new(250, 100) };
-    //  PointCoords[] lastManualCountPoint = { new(250, 85) };
+    public void DrawDimensionWithPolarMode()
+    {
+      PointCoords[] xyPointCoords = { new(85, 85), new(200, 70) };
 
-    //  _leftHandNavigationPanelPage.ClickSettingsLink();
-    //  _waitHelper.WaitUntilUrlContains("settings");
-    //  _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
-    //  Thread.Sleep(5000);
-    //  _headerPage.ClickGoBackLink();
-    //  _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-    //  _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
-    //  _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    //  DrawDimensionOnLayerStyle("custom");
-    //}
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _waitHelper.WaitUntilUrlContains("settings");
+      _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
+      Thread.Sleep(5000);
+      _headerPage.ClickGoBackLink();
+      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Dimension", xyPointCoords);
+    }
 
     public void UpdateDimensionStyleProperties()
     {

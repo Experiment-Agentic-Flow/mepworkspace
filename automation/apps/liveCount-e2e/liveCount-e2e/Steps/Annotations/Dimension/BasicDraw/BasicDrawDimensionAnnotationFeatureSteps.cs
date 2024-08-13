@@ -1,13 +1,12 @@
 using liveCount_e2e.Helper;
-using liveCount_e2e.Pages.Header;
 using liveCount_e2e.TestData.CommonAnnotationData;
 using liveCount_e2e.TestData.Dimension;
 using MEP.automation.core.Helpers;
+using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.graphicalTakeoff.TestData.DefaultDrawingScales;
-using MEP.automation.settings.Pages;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
@@ -52,7 +51,7 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     #region Toaster Message Data
 
-    private CanvasToasterMessages deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
+    private CanvasToasterMessages _deleteAnnotation = JsonConvert.DeserializeObject<List<CanvasToasterMessages>>(File.ReadAllText(@"TestData/CanvasToasterMessages.json"))[3];
 
     #endregion Toaster Message Data
 
@@ -62,15 +61,18 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
+    private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasScaleHelper _canvasScaleHelper;
     private CanvasSetupHelper _canvasSetupHelper;
+    private CanvasToasterPage _canvasToasterPage;
     private DimensionHelper _dimensionHelper;
-    private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
-    private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
-    private HeaderPage _headerPage;
+    private DrawingsHelper _drawingsHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    private UserSettingsPage _userSettingsPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -82,16 +84,19 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasContextMenuPage canvasContextMenuPage,
+     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
+     CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasScaleHelper canvasScaleHelper,
      CanvasSetupHelper canvasSetupHelper,
+     CanvasToasterPage canvasToasterPage,
      DimensionHelper dimensionHelper,
-     GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
-     GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
-     HeaderPage headerpage,
+     DrawingsHelper drawingsHelper,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LC_AssertHelper assertHelper,
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      ScenarioContext scenarioContext,
-     UserSettingsPage userSettingsPage,
      WaitHelper waitHelper
      )
     {
@@ -99,15 +104,18 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
+      _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasScaleHelper = canvasScaleHelper;
       _canvasSetupHelper = canvasSetupHelper;
+      _canvasToasterPage = canvasToasterPage;
       _dimensionHelper = dimensionHelper;
-      _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
-      _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
-      _headerPage = headerpage;
+      _drawingsHelper = drawingsHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _isMetric = scenarioContext.IsMetric();
-      _userSettingsPage = userSettingsPage;
       _waitHelper = waitHelper;
       InitializeData();
     }
@@ -119,11 +127,25 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
       _expectedAnnotationType = common[5];
       _dimensionLengthImperial = data[0];
       _updatedStyleData = data[1];
+      _dimensionLengthMetric = data[2];
+      _resizedDimensionMetric = data[3];
+      _dimensionLengthCalibratedScale = data[6];
+      _dimensionLengthImperialPolar = data[4];
+      _dimensionLengthScaleUpdateCanvas = data[5];
+      _updatedDrawingPageScale = data[7];
     }
 
     #endregion Constructor
 
     #region Scenario: Draw a dimension Annotation on default layer and style, update style, copy paste and lock annotation
+
+    /// <summary>
+    /// This scenario test the following functionality:
+    /// 1. Draw a dimension annotation on default layer and style > validate the annotation properties side panel
+    /// 2. Update individual style dimension properties > validate the annotation properties side panel
+    /// 3. Copy and paste the dimension annotation on same drawing > validate the note annotation
+    /// 4. Lock the dimension annotation via the context menu > validate the context menu
+    /// </summary>
 
     [Then(@"the estimator copy and pastes the dimension on the same drawing")]
     public void ThenTheEstimatorCopyAndPastesTheDimensionOnTheSameDrawing()
@@ -180,151 +202,169 @@ namespace liveCount_e2e.Steps.Annotations.Dimension.BasicDraw
 
     #endregion Scenario: Draw a dimension Annotation on default layer and style, update style, copy paste and lock annotation
 
-    //[Then(@"the estimator validates the dimension annotation drawn on custom layer and style")]
-    //public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnCustomLayerAndStyle()
-    //{
-    //  _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
-    //}
+    #region Scenario: Draw a dimension Annotation with on custom layer and style, resize and copy paste
 
-    //[Then(@"the estimator validates the dimension annotation drawn on default layer and style")]
-    //public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnOnDefaultLayerAndStyle()
-    //{
-    //  _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.defaultTotalLength);
-    //}
+    /// <summary>
+    /// This scenario test the following functionality:
+    /// 1. Draw a dimension annotation on custom layer and style > validate the annotation properties side panel
+    /// 2. Resize the dimension annotation > validate the annotation properties side panel
+    /// 3. Copy and Paste the dimension annotation on a different drawing > validate the annotation properties side panel
+    /// </summary>
 
-    //[Then(@"the estimator validates the dimension annotation drawn with polar mode on default layer and style")]
-    //public void ThenTheEstimatorValidatesTheDimensionAnnotationDrawnWithPolarModeOnDefaultLayerAndStyle()
-    //{
-    //  _assertHelper.DimensionAssertHelper(_expectedDimensionStyleData, _expectedDimensionLengthData.polarModeTotalLength);
-    //}
+    [Then(@"the estimator copy and pastes the dimension on a different drawing")]
+    public void ThenTheEstimatorCopyAndPastesTheDimensionOnADifferentDrawing()
+    {
+      PointCoords[] selectPastedDimensionCoords = { new(490, 475) };
+      PointCoords[] deSelectDimensionCoords = { new(160, 160) };
 
-    //[When(@"the estimator locks the dimension annotation via the context menu")]
-    //public void WhenTheEstimatorLocksTheDimensionAnnotationViaTheContextMenu()
-    //{
-    //  PointCoords[] xyPointCoords = {
-    //    new(85, 85),
-    //    new(85, 200)
-    //  };
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimensionCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPastedDimensionCoords);
+      _assertHelper.DimensionAssertHelper(_customStyleData, _resizedDimensionMetric);
+    }
 
-    //  _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-    //  _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Dimension", xyPointCoords);
-    //  _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption (85, 85, "lock");
-    //}
+    [When(@"the estimator draws a dimension annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
+    {
+      PointCoords[] selectDimensionCoords = { new(100, 85) };
 
-    //[When(@"the estimator selects the dimension annotation")]
-    //public void WhenTheEstimatorSelectsTheDimensionAnnotation()
-    //{
-    //  int[] xyCoords = { xy150CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord };
-    //  _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    //}
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _dimensionHelper.DrawDimensionOnLayerStyle("custom");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.DimensionAssertHelper(_customStyleData, _dimensionLengthMetric);
+    }
 
-    //[When(@"the estimator selects the dimension annotation drawn with polar active")]
-    //public void WhenTheEstimatorSelectsTheDimensionAnnotationDrawnWithPolarActive()
-    //{
-    //  int[] xyCoords = { 100, 85 };
-    //  _canvasAnnotationHelper.MoveMouseToXYCoordsLeftClick(xyCoords);
-    //}
+    [When(@"the estimator resizes the dimension annotation")]
+    public void WhenTheEstimatorResizesTheDimensionAnnotation()
+    {
+      RectangleCoords moveStartEndCoords = new(200, 85, 300, 300);
+      PointCoords[] deSelectDimensionCoords = { new(500, 500) };
+      PointCoords[] selectDimensionCoords = { new(160, 160) };
 
-    //[When(@"the estimator upload a single page drawing, activates polar mode then draws a dimension annotation on default layer with default style")]
-    //public void WhenTheEstimatorUploadASinglePageDrawingActivatesPolarModeThenDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
-    //{
-    //  DrawDefaultDimensionPolarMode();
-    //}
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimensionCoords);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimensionCoords);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _assertHelper.DimensionAssertHelper(_customStyleData, _resizedDimensionMetric);
+    }
 
-    //[When(@"the estimator upload a single page drawing and draws a dimension annotation on custom layer with custom style")]
-    //public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
-    //{
-    //  _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-    //  DrawCustomDimension();
-    //}
+    #endregion Scenario: Draw a dimension Annotation with on custom layer and style, resize and copy paste
 
-    //[When(@"the estimator upload a single page drawing and draws a dimension annotation on default layer with default style")]
-    //public void WhenTheEstimatorUploadASinglePageDrawingAndDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
-    //{
-    //  _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-    //  DrawDefaultDimension();
-    //}
+    #region Scenario: Update dimension Annotation Layer, Move and Delete Annotation
 
-    //[When(@"the estimator uploads a multi page drawing and draws a dimension annotation on default layer with default style")]
-    //public void WhenTheEstimatorUploadsAMultiPageDrawingAndDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyle()
-    //{
-    //  _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-    //  DrawDefaultDimension();
-    //}
+    /// <summary>
+    /// This scenario test the following functionality:
+    /// 1. Draw a dimension annotation on custom layer and style > validate the annotation properties side panel
+    /// 2. Update Layer > validate the annotation properties side panel
+    /// 3. Move the dimension annotation to a new location > validate the annotation properties side panel
+    /// 4. Delete the dimension annotaiton > validate toaster message
+    /// </summary>
 
-    //[When(@"the estimator uploads a multiple page drawing and draws a dimension annotation on custom layer with custom style")]
-    //public void WhenTheEstimatorUploadsAMultiplePageDrawingAndDrawsADimensionAnnotationOnCustomLayerWithCustomStyle()
-    //{
-    //  _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-    //  DrawCustomDimension();
-    //}
+    [Then(@"the estimator deletes the dimension annotation")]
+    public void ThenTheEstimatorDeletesTheDimensionAnnotation()
+    {
+      int[] xyCoords = { -775, -255 };
+      _canvasAnnotationHelper.DeleteAnnotationWithDelete(xyCoords);
+      _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
+      Assert.Equal(_deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
+    }
 
-    //private void DrawCustomDimension()
-    //{
-    //  int[] xyCoords1 = {
-    //    xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-    //    xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-    //  };
+    [Then(@"the estimator moves the dimension to a new location")]
+    public void ThenTheEstimatorMovesTheDimensionToANewLocation()
+    {
+      RectangleCoords moveStartEndCoords = new(85, 85, 300, 300);
+      PointCoords[] deSelectDimension = { new(500, 500) };
+      PointCoords[] selectDimensionMoved = { new(300, 300) };
+      PointCoords[] selectDimension = { new(85, 85) };
 
-    //  _expectedDimensionLengthData = _imperialDimensionData;
-    //  _expectedDimensionStyleData = _customDimensionStyleData;
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectDimension);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimension);
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionMoved);
+      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+      Assert.Equal(_dimensionLengthMetric.totalLength, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalDimensionLength());
+    }
 
-    //  if (_isMetric)
-    //  {
-    //    _expectedDimensionLengthData = _metricDimensionData;
-    //    _expectedDimensionStyleData = _customDimensionStyleData;
-    //  }
+    [When(@"the estimator updates the dimension layer")]
+    public void WhenTheEstimatorUpdatesTheDimensionLayer()
+    {
+      PointCoords[] selectDimension = { new(85, 85) };
+      PointCoords[] deSelectDimension = { new(500, 500) };
 
-    //  _leftHandNavigationPanelPage.ClickDrawingsLink();
-    //  _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-    //  _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    //  _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
-    //}
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimension);
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectDimension);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimension);
+      Assert.Equal(_defaultStyleData.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
+    }
 
-    //private void DrawDefaultDimension()
-    //{
-    //  int[] xyCoords1 = {
-    //    xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-    //    xy200CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord
-    //  };
+    #endregion Scenario: Update dimension Annotation Layer, Move and Delete Annotation
 
-    //  _expectedDimensionLengthData = _imperialDimensionData;
-    //  _expectedDimensionStyleData = _defaultDimensionStyleData;
+    #region Scenario: Draw dimension with polar mode and update drawing scale
 
-    //  if (_isMetric)
-    //  {
-    //    _expectedDimensionLengthData = _metricDimensionData;
-    //    _expectedDimensionStyleData = _defaultDimensionStyleData;
-    //  }
-    //  _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    //  _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
-    //}
+    [Then(@"estimator calibrates the drawings scale for the dimension annotation")]
+    public void ThenEstimatorCalibratesTheDrawingsScaleForTheDimensionAnnotation()
+    {
+      PointCoords[] selectDimensionCoords = { new(100, 85) };
+      PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
-    //private void DrawDefaultDimensionPolarMode()
-    //{
-    //  int[] xyCoords1 = {
-    //    xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord,
-    //    xy200CanvasCoordinates.xCoord, xy200CanvasCoordinates.yCoord
-    //  };
+      _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _waitHelper.PowerNap("medium");
+      _assertHelper.DimensionAssertHelper(_defaultStyleData, _dimensionLengthCalibratedScale);
+    }
 
-    //  _expectedDimensionLengthData = _imperialDimensionData;
-    //  _expectedDimensionStyleData = _defaultDimensionStyleData;
+    [Then(@"the estimator updates the drawing page scale for the dimension annotation")]
+    public void ThenTheEstimatorUpdatesTheDrawingPageScaleForTheDimensionAnnotation()
+    {
+      PointCoords[] selectPolygonCoords = { new(150, 150) };
 
-    //  if (_isMetric)
-    //  {
-    //    _expectedDimensionLengthData = _metricDimensionData;
-    //    _expectedDimensionStyleData = _defaultDimensionStyleData;
-    //  }
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _waitHelper.WaitUntilUrlContains("drawings");
+      _drawingsHelper.ClickScaleDropdownUpdateScale(0, "3/16\" = 1'");
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
+      _waitHelper.PowerNap("large");
+      _assertHelper.DimensionAssertHelper(_defaultStyleData, _updatedDrawingPageScale);
+    }
 
-    //  _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-    //  _leftHandNavigationPanelPage.ClickSettingsLink();
-    //  _waitHelper.WaitUntilUrlContains("settings", Times.MINUTE);
-    //  _userSettingsPage.ClickPolarAngleRadioButtonByIndex(5);
-    //  Thread.Sleep(5000);
-    //  _headerPage.ClickGoBackLink();
-    //  _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
-    //  _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
-    //  _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    //  _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("Dimension", "Click", xyCoords1);
+    [When(@"the estimator draws a dimension annotation on default layer with default style using polar mode")]
+    public void WhenTheEstimatorDrawsADimensionAnnotationOnDefaultLayerWithDefaultStyleUsingPolarMode()
+    {
+      PointCoords[] selectDimensionCoords = { new(100, 85) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _dimensionHelper.DrawDimensionWithPolarMode();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _waitHelper.PowerNap("medium");
+      _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
+      _assertHelper.DimensionAssertHelper(_defaultStyleData, _dimensionLengthImperialPolar);
+    }
+
+    [When(@"the estimator updates the canvas drawing scale for the dimension annotation")]
+    public void WhenTheEstimatorUpdatesTheCanvasDrawingScaleForTheDimensionAnnotation()
+    {
+      PointCoords[] selectDimensionCoords = { new(100, 85) };
+
+      _canvasSetupHelper.SetScale(_imperialScales.threeSixteenthToOne, "canvas");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectDimensionCoords);
+      _assertHelper.DimensionAssertHelper(_defaultStyleData, _dimensionLengthScaleUpdateCanvas);
+    }
+
+    #endregion Scenario: Draw dimension with polar mode and update drawing scale
   }
 }
