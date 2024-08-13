@@ -108,7 +108,7 @@ export class GlobalConstants {
   public static IS_SYSQUE_CONNECT_ON = 'isSysQueConnectOn';
   public static IS_DIRECT_TAKEOFF_ENABLED = 'isDirectTakeOffEnabled';
   public static SYSQUE_CONNECT_RESULT = 'sysQueConnectResult';
-  public static SHOW_ACRYLIC_SURFACE = 'showacrylicSurface';
+  public static SHOW_ACRYLIC_SURFACE = 'showAcrylicSurface';
   public static EXISTING_DOCK_STATE = 'existingDockState';
 
   //#region Annotation Settings data
