@@ -3,7 +3,10 @@ import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { flags } from '@hcworkspace/shared/estimating/drawing-compare/flags';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { take } from 'rxjs';
+import { combineLatest, map, take } from 'rxjs';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-saved-overlays',
@@ -27,7 +30,9 @@ export class SavedOverlaysComponent implements OnChanges {
 
   constructor(
     private savedOverlaysService: SavedOverlaysService,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private drawingCompareApi: DrawingCompareApi,
+    private drawingsApi: DrawingsApi
   ) {
 
     // this gets invoked, at minimum, when the user clicks the Close Overlay button on the Alert that appears above the drawing window
@@ -37,6 +42,19 @@ export class SavedOverlaysComponent implements OnChanges {
 
     this.featureFlagsApi.getFeatureFlagStatus(flags.TruEst_LC_RealignDrawings).pipe(take(1))
     .subscribe(featureFlag => this.featureRealignDrawingsEnabled = featureFlag);
+
+    combineLatest([this.drawingCompareApi.newVersionOverlayToggle$, this.drawingsApi.selectedDrawing$])
+    .pipe(
+      map(([toggleState, selectedDrawing]) => ({ toggleState, selectedDrawing })),
+      takeUntilDestroyed()
+    )
+    .subscribe(({ toggleState, selectedDrawing }) => {
+      const newOverlay = this.overlaysForDrawing?.find(overlay => overlay.revisedDrawingId === selectedDrawing.id);
+      if (toggleState && !!newOverlay) {
+        this.currentToggledOnId = newOverlay.id;
+        this.showOverlayClicked.emit({ show: true, overlayId: newOverlay.id });
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -78,6 +96,7 @@ export class SavedOverlaysComponent implements OnChanges {
   // value property binding *changes*, so we talk to it directly.
   getCurrentOverlayToggleState(): boolean {
     let state = false;
+    this.drawingCompareApi.toggleNewVersionOverlay(false);
     if (this.currentOverlayToggleComponent?.option)
       state = this.currentOverlayToggleComponent.option('value');
 

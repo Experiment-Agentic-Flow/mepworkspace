@@ -1,0 +1,19 @@
+import * as DrawingCompareActions from './drawing-compare.actions';
+import { DrawingCompareState, drawingCompareReducer, initialDrawingCompareState } from './drawing-compare.reducer';
+
+describe('DrawingCompare Reducer', () => {
+  it('should return the previous state', () => {
+    const action = {} as any;
+    const result = drawingCompareReducer(undefined, action);
+
+    expect(result).toBe(initialDrawingCompareState);
+  });
+
+  it('should set the newVersionOverlayToggle in state when toggleNewVersionOverlay is executed', () => {
+    const action = DrawingCompareActions.toggleNewVersionOverlay({ value: true });
+    const result: DrawingCompareState = drawingCompareReducer(undefined, action);
+
+    expect(result).toBeDefined();
+    expect(result.newVersionOverlayToggle).toEqual(true);
+  });
+});
