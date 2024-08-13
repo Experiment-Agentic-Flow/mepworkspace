@@ -1,18 +1,12 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  CompanySymbolPointsIds,
-  DefaultSymbolPointIds,
-  SymbolPointResponse,
-  SymbolPoints,
-} from '@hcworkspace/shared/estimating/symbol-points/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, debounceTime, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { SymbolPointsService } from '../services/symbol-points.service';
 import * as SymbolPointsActions from './symbol-points.actions';
 import { SymbolPointsFacade } from './symbol-points.facade';
@@ -25,10 +19,10 @@ export class SymbolPointsEffects {
       ofType(SymbolPointsActions.loadSymbolPoints),
       switchMap(() => {
         return this.symbolPointsService.getAllIds().pipe(
-          filter((IdsResponse: DefaultSymbolPointIds) => IdsResponse.data && IdsResponse.data.length > 0),
-          switchMap((IdsResponse: DefaultSymbolPointIds) => {
-            return this.symbolPointsService.getByIds(IdsResponse.data).pipe(
-              map((response: SymbolPoints) => SymbolPointsActions.loadSymbolPointsSuccess({ payload: response.data })),
+          filter((idsResponse) => idsResponse.data && idsResponse.data.length > 0),
+          switchMap((idsResponse) => {
+            return this.symbolPointsService.getByIds(idsResponse.data).pipe(
+              map((response) => SymbolPointsActions.loadSymbolPointsSuccess({ payload: response.data })),
               catchError(() => of(SymbolPointsActions.loadSymbolPointsFailure()))
             );
           }),
@@ -42,8 +36,8 @@ export class SymbolPointsEffects {
     this.actions$.pipe(
       ofType(SymbolPointsActions.loadCompanySettings),
       switchMap(() => {
-        return this.symbolPointsService.getCompanySelectedSymbolPointsIds().pipe(
-          map((response: CompanySymbolPointsIds) =>
+        return this.symbolPointsService.getCompanySettings().pipe(
+          map((response) =>
             SymbolPointsActions.loadCompanySettingsSuccess({
               chosenDefaultSymbolPointIds: response.data.chosenDefaultSymbolPointIds,
               chosenSymbolPointIds: response.data.chosenSymbolPointIds,
@@ -57,23 +51,46 @@ export class SymbolPointsEffects {
     )
   );
 
-  saveCompanySelectedSymbolPointIds$ = createEffect(() =>
+  /**
+   * Save company settings as found in state. It is expected that the code that dispatches this action has already
+   * updated the state (optimistically).
+   */
+  saveCompanySettings$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SymbolPointsActions.saveCompanySelectedSymbolPointIds),
-      switchMap((action) => {
+      ofType(SymbolPointsActions.saveCompanySettings),
+      debounceTime(4000),
+      withLatestFrom(
+        this.symbolPointsFacade.selectedDefaultSymbolPointIds$,
+        this.symbolPointsFacade.selectedCompanySymbolPointIds$
+      ),
+      switchMap(([_action, chosenDefaultSymbolPointIds, chosenSymbolPointIds]) => {
         return this.symbolPointsService
-          .saveCompanySelectedSymbolPointIds(action.chosenSymbolPointIds, action.areDefaultSymbolPointIds)
+          .saveCompanySettings({
+            chosenDefaultSymbolPointIds,
+            chosenSymbolPointIds,
+          })
           .pipe(
-            map((savedCompanySymbolPointIds: CompanySymbolPointsIds) => {
-              this.toastService.success(this.translocoService.translate('symbolPoints.symbolPointsUpdated'));
-              return SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess(savedCompanySymbolPointIds.data);
-            }),
+            map(() => SymbolPointsActions.saveCompanySettingsSuccess()),
             catchError(() => {
               this.toastService.error(this.translocoService.translate('symbolPoints.symbolPointsCouldNotBeUpdated'));
-              return of(SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure());
+              return of(SymbolPointsActions.saveCompanySettingsFailure());
             })
           );
       })
+    )
+  );
+
+  reloadCompanySettingsOnSaveFailure$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.saveCompanySettingsFailure),
+      map(() => SymbolPointsActions.loadCompanySettings())
+    )
+  );
+
+  toggleCompanySelectedSymbolPoint$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SymbolPointsActions.toggleCompanySelectedSymbolPoint),
+      map(() => SymbolPointsActions.saveCompanySettings())
     )
   );
 
@@ -82,7 +99,7 @@ export class SymbolPointsEffects {
       ofType(SymbolPointsActions.createCustomCompanySymbolPoint),
       switchMap((payload) => {
         return this.symbolPointsService.createCompanySymbolPoint(payload.name, payload.svgSymbolContent).pipe(
-          map((symbolPointResponse: SymbolPointResponse) => {
+          map((symbolPointResponse) => {
             this.toastService.success(this.translocoService.translate('symbolPoints.customSymbolPointCreated'));
             return SymbolPointsActions.createCustomCompanySymbolPointSuccess({ symbolPoint: symbolPointResponse.data });
           }),
@@ -95,23 +112,11 @@ export class SymbolPointsEffects {
     )
   );
 
-  //save selected custom company symbol point after creating with success
   saveSelectedCustomCompanySymbolPointAfterCreating$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SymbolPointsActions.createCustomCompanySymbolPointSuccess),
       withLatestFrom(this.symbolPointsFacade.selectedCompanySymbolPointIds$),
-      switchMap(([action, selectedCompanySymbolPointIds]) => {
-        const newSelectedCompanySymbolPointIds = [...selectedCompanySymbolPointIds, action.symbolPoint.id];
-
-        return this.symbolPointsService.saveCompanySelectedSymbolPointIds(newSelectedCompanySymbolPointIds, false).pipe(
-          map((savedCompanySymbolPointIds: CompanySymbolPointsIds) => {
-            return SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess(savedCompanySymbolPointIds.data);
-          }),
-          catchError(() => {
-            return of(SymbolPointsActions.saveCompanySelectedSymbolPointIdsFailure());
-          })
-        );
-      })
+      map(() => SymbolPointsActions.saveCompanySettings())
     )
   );
 

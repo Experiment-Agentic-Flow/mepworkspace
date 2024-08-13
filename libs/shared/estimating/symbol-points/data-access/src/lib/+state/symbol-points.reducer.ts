@@ -36,18 +36,35 @@ const symbolPointsReducer = createReducer(
     };
   }),
 
-  on(SymbolPointsActions.saveCompanySelectedSymbolPointIdsSuccess, (state, action) => {
-    return {
-      ...state,
-      selectedCompanySymbolPointIds: action.chosenSymbolPointIds,
-      selectedDefaultSymbolPointIds: action.chosenDefaultSymbolPointIds,
-    };
+  on(SymbolPointsActions.toggleCompanySelectedSymbolPoint, (state, action) => {
+    const symbolPoint = state.allSymbolPoints.find((sp) => sp.id === action.symbolPointId);
+    if (!symbolPoint) {
+      return state;
+    }
+
+    const isDefault = symbolPoint.isDefault;
+
+    const selectedIds = isDefault ? state.selectedDefaultSymbolPointIds : state.selectedCompanySymbolPointIds;
+    const newSelectedIds = action.selected
+      ? [...selectedIds, action.symbolPointId]
+      : selectedIds.filter((id) => action.symbolPointId !== id);
+
+    return isDefault
+      ? {
+          ...state,
+          selectedDefaultSymbolPointIds: newSelectedIds,
+        }
+      : {
+          ...state,
+          selectedCompanySymbolPointIds: newSelectedIds,
+        };
   }),
 
   on(SymbolPointsActions.createCustomCompanySymbolPointSuccess, (state, action) => {
     return {
       ...state,
       allSymbolPoints: [...state.allSymbolPoints, action.symbolPoint],
+      selectedCompanySymbolPointIds: [...state.selectedCompanySymbolPointIds, action.symbolPoint.id],
     };
   })
 );

@@ -1,7 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
 import * as symbolPointsActions from './symbol-points.actions';
 import * as fromSymbolPoints from './symbol-points.reducer';
 import { symbolPointsQuery } from './symbol-points.selectors';
@@ -21,28 +20,8 @@ export class SymbolPointsFacade {
 
   constructor(private store: Store<fromSymbolPoints.SymbolPointsPartialState>) {}
 
-  async toggleCompanySelectedSymbolPoint(symbolPointId: string, selected: boolean) {
-    const symbolPoints = await firstValueFrom(this.allSymbolPoints$);
-    const symbolPoint = symbolPoints.find((sp) => sp.id === symbolPointId);
-    if (!symbolPoint) {
-      return;
-    }
-
-    const isDefault = symbolPoint.isDefault;
-
-    const selectedIds = isDefault
-      ? await firstValueFrom(this.selectedDefaultSymbolPointIds$)
-      : await firstValueFrom(this.selectedCompanySymbolPointIds$);
-    const newSelectedIds = selected
-      ? [...selectedIds, symbolPointId]
-      : selectedIds.filter((id) => id !== symbolPointId);
-
-    this.store.dispatch(
-      symbolPointsActions.saveCompanySelectedSymbolPointIds({
-        chosenSymbolPointIds: newSelectedIds,
-        areDefaultSymbolPointIds: isDefault,
-      })
-    );
+  toggleCompanySelectedSymbolPoint(symbolPointId: string, selected: boolean) {
+    this.store.dispatch(symbolPointsActions.toggleCompanySelectedSymbolPoint({ symbolPointId, selected }));
   }
 
   createCompanySymbolPoint(name: string, svgSymbolContent: string) {
