@@ -19,6 +19,6 @@
   </div>
 </ng-template>
 
-<ng-template #dropdownTemplate>
-  <mep-typical-dropdown (isCreateNewTypical)="openTypicalsMenu()"></mep-typical-dropdown>
+<ng-template #typicalDropDownTemplate>
+  <mep-typical-dropdown [disableButton$]="disableTypicalButton$" (isCreateNewTypical)="openTypicalsMenu()"></mep-typical-dropdown>
 </ng-template>
