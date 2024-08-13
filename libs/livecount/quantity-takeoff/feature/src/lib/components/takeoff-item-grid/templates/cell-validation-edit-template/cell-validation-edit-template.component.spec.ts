@@ -148,6 +148,8 @@ describe('CellValidationEditTemplateComponent', () => {
       {
         netVolume: {
           value: 266.528,
+          isReadOnly: true,
+          showAnnotationIcon: false
         },
       },
     ];
