@@ -24,10 +24,7 @@ export interface ICategoryScopeFacade {
   downloadFitting(itemId: string): Observable<boolean>;
   getFittings(systemName: string, categoryName: string): Promise<Item[]>;
   getTooltipItemInfo(item: Item, category: string): TooltipItem[];
-  setRemoveDefaultFitting(
-    menuItemProperties: MenuItemProperties,
-    isDefault: boolean
-  ): Promise<FittingDefaultReturnCodes>;
+  setRemoveDefaultFitting(menuItemProperties: MenuItemProperties, isDefault: boolean): Promise<FittingDefaultReturnCodes>;
   getLocalStorageUpdateForManageDest(): void;
   enableDisableFitting(menuItemProperties: MenuItemProperties): Promise<FittingEnableDisableReturnCodes>;
   updateLocalStorage(key: string, value: any): void;

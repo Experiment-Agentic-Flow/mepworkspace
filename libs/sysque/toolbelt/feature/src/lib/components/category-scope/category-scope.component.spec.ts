@@ -1026,20 +1026,18 @@ it('should handle "remove default"', () => {
   expect(component.setRemoveDefaultLogic).toHaveBeenCalledWith(event, fittingItem1, index);
 });
 
-  it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault',async () => {
+  it('should handle SetRemoveDefaultStatesReturnCodes.SetAsDefault or SetRemoveDefaultStatesReturnCodes.RemoveAsDefault', async () => {
     component.fittingList = [fittingItem1];
     component.selectedSystem = 'Test System';
     component.selectedCategory = 'Test Category';
     const event = { itemData: { text: GlobalConstants.SetAsDefault } };
     const index = 0;
-    jest
-      .spyOn(component.categoryFacade, 'setRemoveDefaultFitting')
-      .mockReturnValue(Promise.resolve(FittingDefaultReturnCodes.SetAsDefault));
+    jest.spyOn(component.categoryFacade, 'setRemoveDefaultFitting').mockReturnValue(Promise.resolve(FittingDefaultReturnCodes.SetAsDefault));
     jest.spyOn(component.categoryFacade, 'getFittings').mockReturnValue(Promise.resolve([fittingItem1]));
     jest.spyOn(component, 'casesSetOrRemoveDefault');
     jest.spyOn(component, 'updateItemsList');
 
-  await component.setRemoveDefaultLogic(event, fittingItem1, index);
+    await component.setRemoveDefaultLogic(event, fittingItem1, index);
 
     expect(component.casesSetOrRemoveDefault).toHaveBeenCalled();
   });

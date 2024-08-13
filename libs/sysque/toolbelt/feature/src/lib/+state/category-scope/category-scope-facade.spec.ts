@@ -523,11 +523,17 @@ describe('CategoryScopeFacade', () => {
     const categoryName: string = 'category';
     const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(mockResult);
   
-    facade.getFittings(systemName, categoryName).then((result) => {
-      expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [systemName, categoryName]);
-      expect(result).toEqual(mockResult);
-      done();
-    }).catch(done);
+    facade
+      .getFittings(systemName, categoryName)
+      .then((result) => {
+        expect(spy).toHaveBeenCalledWith(GlobalConstants.GetFittingsBySystemNameAndCategory, [
+          systemName,
+          categoryName
+        ]);
+        expect(result).toEqual(mockResult);
+        done();
+      })
+      .catch(done);
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
