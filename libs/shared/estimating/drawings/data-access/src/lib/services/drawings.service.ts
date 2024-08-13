@@ -98,7 +98,7 @@ export class DrawingsService {
           correlationId: Guid.create().toString(),
           originalDrawing: originalDrawing, 
           revisedDrawing: revisedDrawing, 
-          transformMatrix: matrixAsString,
+          transformMatrix: matrix,
           estimateId: estimateId
         }
     );
