@@ -76,7 +76,8 @@
     "linkedDrawingsEmptyText": "Linked drawings will show here.",
     "linkButton": "Link",
     "linkButtonTooltip": "Link the selected current drawing version to the selected new drawing version",
-    "unlinkButtonTooltip": "Remove link"
+    "unlinkButtonTooltip": "Remove link",
+    "drawingVersioning": "Drawing Versioning"
   },
   "noDrawingList": {
     "title": "There are no drawings to display!",

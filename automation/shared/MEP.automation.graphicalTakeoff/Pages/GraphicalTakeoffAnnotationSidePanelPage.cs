@@ -93,6 +93,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAnnotationPropertiesStyleDropdown() => ActionsHelper.Click(_byStyleDropdown);
 
+    public void ClickColorBlue() => ActionsHelper.Click(_byPresetColorPalette, index: 17);
+
     public void ClickColorGreen() => ActionsHelper.Click(_byPresetColorPalette, index: 74);
 
     public void ClickColorPicker(int index) => ActionsHelper.Click(_byColorPicker, index: index);
@@ -104,6 +106,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickColorYellow() => ActionsHelper.Click(_byPresetColorPalette, index: 53);
 
     public void ClickFillColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 0);
+
+    public void ClickHighlighterColorPicker() => ActionsHelper.Click(_byAnnotationPropertiesColorPicker, index: 0);
 
     public void ClickIncludeInCheckBox() => ActionsHelper.Click(_byIncludeInCheckBox);
 
@@ -151,6 +155,17 @@ namespace MEP.automation.graphicalTakeoff.Pages
     {
       ActionsHelper.Click(_annotationPropertiesSidePanel);
       ActionsHelper.PressDownArrowKey();
+    }
+
+    public void MoveHighlighterTransparencySlider(int transparencySliderValue)
+    {
+      ActionsHelper.SafeClickWithOffset(_byTransparencySlider, -151, 0);
+
+      for (int i = 0; i < transparencySliderValue; i++)
+      {
+        _actions.SendKeys(Keys.Right);
+      }
+      _actions.Perform();
     }
 
     public void MoveSidePanelTransparencySlider(int transparencySliderValue)

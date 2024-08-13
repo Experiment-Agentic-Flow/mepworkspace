@@ -1,7 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 
-import { Paginated, ProcurementProject } from '@hcworkspace/sxmobile/projects/model';
+import { Paginated, PresetList, ProcurementProject, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import * as projectsActions from './projects.actions';
 
 export const PROJECTS_FEATURE_KEY = 'projects';
@@ -9,6 +9,9 @@ export const PROJECTS_FEATURE_KEY = 'projects';
 export interface SxmobileProjectsState {
   projectBreadcrumbs: Breadcrumb[];
   projects: Paginated<ProcurementProject>;
+  presetLists: Paginated<PresetList>;
+  purchaseLists: Paginated<PurchaseList>;
+  selectedProject: ProcurementProject;
 }
 
 export interface ProjectsPartialState {
@@ -25,6 +28,23 @@ export const initialState: SxmobileProjectsState = {
     pageNumber: null,
     pageSize: null,
   },
+  purchaseLists: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
+  presetLists: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+  },
+  selectedProject: null,
 };
 
 export const projectsReducer = createReducer(
@@ -48,14 +68,41 @@ export const projectsReducer = createReducer(
     ...state,
     projects: {
       ...action.projects,
-      items: [
-        ...state.projects.items,
-        ...(action.projects?.items ?? []),
-      ]
+      items: [...state.projects.items, ...(action.projects?.items ?? [])],
     },
   })),
   on(projectsActions.refreshProjects, (state) => ({
     ...state,
     projects: initialState.projects,
+  })),
+  on(projectsActions.refreshPresetLists, (state) => ({
+    ...state,
+    presetLists: initialState.presetLists,
+  })),
+  on(projectsActions.refreshPurchaseLists, (state) => ({
+    ...state,
+    purchaseLists: initialState.purchaseLists,
+  })),
+  on(projectsActions.loadPresetListsSuccess, (state, action) => {
+    return {
+      ...state,
+      presetLists: {
+        ...action.presetLists,
+        items: [...state?.presetLists?.items, ...(action?.presetLists?.items ?? [])],
+      },
+    };
+  }),
+  on(projectsActions.loadPurchaseListsSuccess, (state, action) => {
+    return {
+      ...state,
+      purchaseLists: {
+        ...action.purchaseLists,
+        items: [...state?.purchaseLists?.items, ...(action?.purchaseLists?.items ?? [])],
+      },
+    };
+  }),
+  on(projectsActions.setSelectedProject, (state, { project }) => ({
+    ...state,
+    selectedProject: project,
   }))
 );
