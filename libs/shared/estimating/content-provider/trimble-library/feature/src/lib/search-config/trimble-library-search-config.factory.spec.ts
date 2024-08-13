@@ -8,11 +8,11 @@ import {
   TOPAZ_COMPONENT_PROVIDER_KEY,
   TopazComponentProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
+import { TrimbleLibrarySearchAdapterFactory } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { TrimbleLibrarySearchAdapterFactory } from '../adapter/trimble-library-search-adapter.factory';
 import { TrimbleLibrarySearchConfig } from './trimble-library-search-config';
 import { TrimbleLibrarySearchConfigFactory } from './trimble-library-search-config.factory';
 

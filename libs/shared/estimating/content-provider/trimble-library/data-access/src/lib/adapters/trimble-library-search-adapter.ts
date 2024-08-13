@@ -28,7 +28,7 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
     let discoverySearchResults = this.discoverySearchAdapter.runPagedSearchQuery(pagedSearchParams);
 
     return discoverySearchResults.pipe(
-      map((response) => response ?? { totalItems: 0, items: [] }),
+      map((response) => response ?? ({ totalCount: 0, data: [] } as PagedSearchResults)),
       switchMap((response: PagedSearchResults) => {
         return this.setCustomProperties(response.data as DiscoveryItem[]).then((items) => {
           response.data = items;
@@ -46,7 +46,7 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
     return new Promise((resolve, reject) => {
       this.trimbleContentExplorerApi.extendedData$
         .pipe(
-          filter((extendedData) => !!extendedData && extendedData.length > 0),
+          filter((extendedData) => !!extendedData),
           take(1)
         )
         .subscribe((extendedData) => {
@@ -103,7 +103,7 @@ export class TrimbleLibrarySearchAdapter implements ContentSearchAdapter {
     categoryKey: string,
     categoryValue: any,
     parentCategories: SearchFilterCategory[]
-  ): Observable<any[]> {
+  ): Observable<SearchFilterCategory[]> {
     return this.discoverySearchAdapter.loadFilterSubCategories(categoryKey, categoryValue, parentCategories);
   }
 }
