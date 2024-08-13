@@ -60,7 +60,7 @@ body {
   padding: 16px 8px 16px 16px;
 
   .item-name {
-    word-break: break-all;
+    word-break: break-word;
   }
 }
 
@@ -82,5 +82,17 @@ body {
     font-weight: 500;
     font-size: 18px;
     padding: 0 10px;
+  }
+}
+
+.breadcrumbs-container {
+  .navigation-breadcrumbs {
+    .breadcrumb-active {
+      span {
+        max-width: 65vw;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
   }
 }
