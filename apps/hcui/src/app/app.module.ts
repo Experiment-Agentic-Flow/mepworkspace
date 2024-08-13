@@ -133,6 +133,7 @@ import {
 import { SharedEstimatingContentProviderItemLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { SharedEstimatingContentProviderTopazAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/feature';
 import { SharedEstimatingContentProviderTopazComponentFeatureModule } from '@hcworkspace/shared/estimating/content-provider/topaz-component/feature';
+import { SharedEstimatingContentProviderTrimbleLibraryDataAccessModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/data-access';
 import { SharedEstimatingContentProviderTrimbleLibraryFeatureModule } from '@hcworkspace/shared/estimating/content-provider/trimble-library/feature';
 import { SharedEstimatingContentProviderWorkbenchAssembliesFeatureModule } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/feature';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
@@ -175,9 +176,7 @@ import {
 } from '@hcworkspace/shared/estimating/item-library/feature';
 import { StateService as SharedEstimatingSymbolPointsFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { SharedEstimatingUtilitiesRegionsIndustriesModule } from '@hcworkspace/shared/estimating/utilities/regions-industries';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
 import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -321,7 +320,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-
 
 @NgModule({
   declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
@@ -492,12 +490,13 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: SharedEstimatingSymbolPointsFeatureStateServiceInterface,
       useExisting: SharedEstimatingSymbolPointsFeatureStateService,
     },
-    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService }
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   ],
   imports: [
     AppEndpointModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
     SharedEstimatingContentProviderTrimbleLibraryFeatureModule,
+    SharedEstimatingContentProviderTrimbleLibraryDataAccessModule,
     SharedLegacyUtilsCommonModule,
     BrowserModule,
     HttpClientModule,
