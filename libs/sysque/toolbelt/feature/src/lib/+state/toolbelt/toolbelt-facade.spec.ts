@@ -212,4 +212,15 @@ describe('ToolbeltFacade', () => {
 
     expect(dispatchSpy).not.toHaveBeenCalled();
   });
+
+  it('should send popup routing with no dialogs', () => {
+    const itemName = 'testItem';
+    const selectedSystemName = 'testSystem';
+    const selectedCategory = 'testCategory';
+    const spy = jest.spyOn(backendService.messageHandler, 'sendRequestAsync');
+  
+    facade.sendPopupRoutingNoDialogs(itemName, selectedSystemName, selectedCategory);
+  
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.HandleCommandsWithNoDialogs, [itemName, selectedSystemName, selectedCategory]);
+  });
 });
