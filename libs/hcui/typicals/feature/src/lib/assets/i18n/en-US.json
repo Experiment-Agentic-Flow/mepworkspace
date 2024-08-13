@@ -4,7 +4,11 @@
     "create": "Create",
     "cancel": "Cancel",
     "closeButtonTooltip": "Close",
-    "typicalsNameLabel": "Name"
+    "typicalsNameLabel": "Name",
+    "validationMessage": {
+      "typicalNameRequired": "Typical name is required",
+      "typicalNameUnique": "Typical name must be unique"
+    }
   },
   "workBreakdown": {
     "workBreakdownQuantity": "Work Breakdown and Quantity",
